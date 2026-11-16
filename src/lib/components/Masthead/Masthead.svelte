@@ -220,7 +220,6 @@
 	}
 
 	.rt-masthead__row {
-		max-width: 80rem;
 		margin: 0 auto;
 		padding: 0 2rem;
 		box-sizing: border-box;
@@ -394,7 +393,6 @@
 	}
 
 	.rt-masthead__menu-inner {
-		max-width: 80rem;
 		margin: 0 auto;
 		padding: 0 2rem;
 		box-sizing: border-box;

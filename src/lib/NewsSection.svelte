@@ -214,7 +214,6 @@
 
 <style>
 	.home {
-		max-width: 80rem;
 		margin: 0 auto;
 		padding: 0 2rem 3rem;
 		box-sizing: border-box;

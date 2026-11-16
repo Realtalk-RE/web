@@ -331,7 +331,6 @@
 
 <style>
 	.settings {
-		max-width: 80rem;
 		margin: 0 auto;
 		padding: 3rem 1rem;
 	}

@@ -1,13 +1,4 @@
 <script>
-	/**
-	 * The frame every masthead section page sits in, matching the News sheet (NewsSection, canvas
-	 * N1): the full width up to 80rem with 2rem gutters, one Paper sheet under the masthead, Line
-	 * edges open on top with rounded bottom corners, and the section's name in Display over a Line
-	 * rule. Phones drop the frame (N6): one column with 1.25rem gutters.
-	 *
-	 * title: the section's name. intro: an optional line under it. action: an optional snippet
-	 * at the head's right (SectionHead's action). children: the page body.
-	 */
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 
 	let { title, intro = '', action, children } = $props();
@@ -28,7 +19,6 @@
 <style>
 	.page {
 		width: 100%;
-		max-width: 80rem;
 		margin: 0 auto;
 		padding: 0 2rem 3rem;
 		box-sizing: border-box;

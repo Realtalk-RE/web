@@ -114,7 +114,6 @@
 		justify-content: center;
 		gap: 1.5rem;
 		width: 100%;
-		max-width: 80rem;
 		margin: 1.5rem auto 0;
 		padding-top: 1rem;
 		border-top: 1px solid var(--rt-line);

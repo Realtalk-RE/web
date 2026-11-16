@@ -1,11 +1,11 @@
 <script>
-	import favicon from '#lib/assets/favicon.svg';
 	import '#lib/styles/tokens.css';
 	import '#lib/styles/motion.css';
 	import { ClerkProvider } from 'svelte-clerk';
 	import TabBar from '#lib/components/TabBar/TabBar.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import LiveDock from '#lib/LiveDock.svelte';
+	import PageScrollbar from '#lib/PageScrollbar.svelte';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { dock } from '#lib/spaces/dock.svelte.js';
 	import { page } from '$app/state';
@@ -68,7 +68,19 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href="/favicon.ico" sizes="48x48" />
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+	<link rel="manifest" href="/site.webmanifest" />
+	<meta property="og:site_name" content="RealTalk" />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={page.url.href} />
+	<meta property="og:image" content="{page.url.origin}/og-image.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="Real deals. Real people. Real talk. — realtalk" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:image" content="{page.url.origin}/og-image.png" />
 </svelte:head>
 
 <ClerkProvider>
@@ -88,17 +100,17 @@
 			</div>
 		{/if}
 	</div>
+	<PageScrollbar />
 </ClerkProvider>
 
 <style>
-	/* The page scrollbar: its gutter is always reserved, so pages don't jump sideways when
-	   they start or stop scrolling. A thin pill in Line that fills out on hover, on a
-	   transparent track — tokens only.
-	   Chrome/Safari: a fixed 10px gutter; the thumb is drawn 4px wide (transparent borders
-	   clip it) and grows to 8px under the pointer. (Chrome ignores these pseudo-elements when
-	   scrollbar-width/-color are set, so those are Firefox-only below.) */
-	:global(html) {
-		scrollbar-gutter: stable;
+	@media (pointer: fine) {
+		:global(html) {
+			scrollbar-width: none;
+		}
+		:global(html::-webkit-scrollbar) {
+			display: none;
+		}
 	}
 	:global(::-webkit-scrollbar) {
 		width: 10px;
@@ -119,10 +131,8 @@
 		border-width: 1px;
 		background-color: var(--rt-ink-2);
 	}
-	/* Firefox: no pseudo-elements; its own thin bar already widens on hover. */
 	@supports not selector(::-webkit-scrollbar) {
-		:global(html) {
-			scrollbar-width: thin;
+		:global(body) {
 			scrollbar-color: var(--rt-line) transparent;
 		}
 	}

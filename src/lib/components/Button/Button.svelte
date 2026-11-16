@@ -21,7 +21,7 @@
 	import { burst } from '../Confetti/Confetti.svelte';
 
 	let {
-		variant = 'primary', // 'primary' | 'secondary' | 'tertiary' | 'outline' | 'tint' | 'ghost' | 'link' | 'inverse' | 'icon'
+		variant = 'primary', // 'primary' | 'secondary' | 'tertiary' | 'outline' | 'tint' | 'ghost' | 'ghost-quiet' | 'link' | 'inverse' | 'icon'
 		size = 'default', // 'large' (56, beside a 56px field) | 'default' (48) | 'compact' (44, in rows and bars) | 'small' (40, in the masthead)
 		shape = 'pill', // 'pill' | 'squircle' | 'circle'
 		disabled = false,
@@ -314,6 +314,13 @@
 	/* Ghost — no fill, Ink. */
 	.rt-button--ghost {
 		background: none;
+		color: var(--rt-ink);
+	}
+	.rt-button--ghost-quiet {
+		background: none;
+		color: var(--rt-ink-2);
+	}
+	.rt-button--ghost-quiet:hover:not(:disabled) {
 		color: var(--rt-ink);
 	}
 

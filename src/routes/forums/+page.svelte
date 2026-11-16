@@ -69,6 +69,7 @@
 	let notice = $state('');
 
 	const visibleFeeds = $derived(multi ? feeds.slice(0, maxFeeds) : feeds.slice(0, 1));
+	const canAddFeed = $derived(multi && visibleFeeds.length < maxFeeds);
 
 	// Restore this device's columns after hydration (the server always renders the default).
 	$effect(() => {
@@ -534,18 +535,10 @@
 	style:--forums-count={visibleFeeds.length}
 >
 	{#if multi}
-		<SectionHead title="Forums" level={1}>
-			{#snippet action()}
-				{#if visibleFeeds.length < maxFeeds}
-					<Button variant="outline" size="compact" onclick={addFeed}>
-						<Icon name="plus" size={20} />Add feed
-					</Button>
-				{/if}
-			{/snippet}
-		</SectionHead>
+		<SectionHead title="Forums" level={1} />
 	{/if}
 
-	<div class="forums__columns">
+	<div class="forums__columns" class:forums__columns--addable={canAddFeed}>
 		{#each visibleFeeds as feed, index (feed.key)}
 			<FeedColumn
 				{framed}
@@ -578,6 +571,20 @@
 				{@render feedPosts(feed, index === 0)}
 			</FeedColumn>
 		{/each}
+		{#if canAddFeed}
+			<div class="forums__add">
+				<Button
+					variant="ghost-quiet"
+					size="compact"
+					shape="circle"
+					onclick={addFeed}
+					aria-label="Add another feed"
+					title="Add another feed"
+				>
+					<Icon name="columns-plus-right" size={24} />
+				</Button>
+			</div>
+		{/if}
 	</div>
 </main>
 
@@ -598,7 +605,6 @@
 />
 
 <style>
-	/* Phones: one feed, edge to edge on the screen ground. */
 	.forums {
 		display: flex;
 		flex-direction: column;
@@ -608,14 +614,12 @@
 		padding: 0 0 3rem;
 		font-family: var(--rt-font-family);
 	}
-	/* Tablets: the one feed gets its Line frame. */
 	.forums--framed {
 		padding: 1rem 1rem 3rem;
 	}
-	/* Desktop: two or three feeds side by side, sharing the section width (80rem, like News). */
 	.forums--multi {
 		width: 100%;
-		max-width: 80rem;
+		max-width: none;
 		box-sizing: border-box;
 		padding: 1.5rem 2rem 3rem;
 	}
@@ -628,6 +632,14 @@
 		display: grid;
 		grid-template-columns: repeat(var(--forums-count), minmax(0, 1fr));
 		gap: 1rem;
+	}
+	.forums--multi .forums__columns--addable {
+		grid-template-columns: repeat(var(--forums-count), minmax(0, 1fr)) auto;
+	}
+	.forums__add {
+		position: sticky;
+		top: 1rem;
+		padding-top: 0.25rem;
 	}
 
 	.forums__embed {

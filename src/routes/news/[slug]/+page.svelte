@@ -400,7 +400,6 @@
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.topics__inner {
-		max-width: 80rem;
 		margin: 0 auto;
 		padding: 0 1.25rem;
 		overflow-x: auto;

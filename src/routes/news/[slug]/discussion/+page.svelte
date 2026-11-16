@@ -440,7 +440,6 @@
 		grid-template-columns: minmax(0, 1fr) 22.5rem;
 		gap: 2rem;
 		align-items: start;
-		max-width: 80rem;
 		margin: 0 auto;
 		padding: 0 2rem 4rem;
 		font-family: var(--rt-font-family);

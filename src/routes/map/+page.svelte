@@ -337,9 +337,7 @@
 		:global(body:has(.map--full)) {
 			margin: 0;
 		}
-		/* The page never scrolls here, so give the map the scrollbar's reserved gutter too. */
 		:global(html:has(.map--full)) {
-			scrollbar-gutter: auto;
 			overflow: hidden;
 		}
 		:global(.app-shell:has(.map--full)) {
