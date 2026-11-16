@@ -106,23 +106,32 @@ export async function getListing(id, center) {
 // Info views for the map — neighborhood metrics as a rows × cols grid (0..1) laid over the
 // same 9 km search area as the pins, from GET /api/v1/markets/{code}/layers: rent growth and
 // median price by zip (Zillow), blended across the grid. Each view carries its source and
-// month (rule 03). Crime isn't one of them: there's no source for it at this detail yet.
+// month (rule 03). Crime comes from FBI agency reports, so it is agency-level, not per block.
 
 // How each layer is painted, picked here by layer id. Zillow's zip data is certain, so it
 // colors the 3D buildings and roads (look: 'buildings'); the ramp is named, never a color —
 // the colors live in the design system's ImmersiveMap/infoRamps.js. `ramp` (token pair) stays
 // for callers that only know two-color ramps.
 const LOOKS = {
-	'rent-growth': { look: 'buildings', rampName: 'heat' },
+	'rent-growth': { look: 'buildings', rampName: 'growth' },
+	flood: { look: 'buildings', rampName: 'flood' },
+	crime: { look: 'buildings', rampName: 'heat' },
+	schools: { look: 'buildings', rampName: 'growth' },
 	price: { look: 'buildings', rampName: 'teal-red' }
 };
 const RAMPS = {
 	'rent-growth': ['var(--rt-wash)', 'var(--rt-up)'],
+	flood: ['var(--rt-wash)', 'var(--rt-blue)'],
+	crime: ['var(--rt-up)', 'var(--rt-error)'],
+	schools: ['var(--rt-error)', 'var(--rt-up)'],
 	price: ['var(--rt-map-ramp-start)', 'var(--rt-map-ramp-end)']
 };
 
 /** "+3.1%" / "−1.9%" for a percent layer; "$356k" / "$1.29M" for a dollar layer. */
 function layerLabel(kind, value) {
+	if (kind === 'score') return `${Math.round(value)}% proficient`;
+	if (kind === 'rate') return `${Math.round(value).toLocaleString('en-US')} per 100k`;
+	if (kind === 'risk') return value <= 0 ? 'Minimal' : 'High';
 	if (kind === 'percent') return `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}%`;
 	if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(2).replace(/0$/, '')}M`;
 	return `$${Math.round(value / 1000)}k`;
@@ -159,6 +168,28 @@ export async function listInfoViews(market = 'PHX') {
 		const body = await res.json();
 		return (body?.layers ?? []).map(toInfoView);
 	} catch {
+		return [];
+	}
+}
+
+export async function loadViewportInfoViews({ lat, lon, spanMeters }, signal) {
+	const query = new URLSearchParams({
+		lat: lat.toFixed(4),
+		lon: lon.toFixed(4),
+		span: String(Math.round(spanMeters))
+	});
+	try {
+		const res = await fetch(`/api/v1/map/layers?${query}`, { signal });
+		if (!res.ok) return [];
+		const body = await res.json();
+		const center = { lat: body.center.latitude, lon: body.center.longitude };
+		return (body?.layers ?? []).map((layer) => ({
+			...toInfoView(layer),
+			center,
+			spanMeters: body.span_meters
+		}));
+	} catch (error) {
+		if (error?.name === 'AbortError') throw error;
 		return [];
 	}
 }

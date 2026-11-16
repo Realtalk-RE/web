@@ -3,7 +3,12 @@
 	import MapTools from '#lib/components/MapTools/MapTools.svelte';
 	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
 	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
-	import { getListing, listInfoViews, listListings } from '#lib/listings/data.js';
+	import {
+		getListing,
+		listInfoViews,
+		listListings,
+		loadViewportInfoViews
+	} from '#lib/listings/data.js';
 	import { markets, compareMarkets, compareSource, listProfiles } from '#lib/market/markets.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { page } from '$app/state';
@@ -27,8 +32,98 @@
 	let infoViews = $state([]);
 	let activeInfoView = $state(null);
 
+	const START_CENTER = { lat: 33.4152, lon: -111.8315 };
+	const START_SPAN = 16000;
+	const SPAN_BUCKETS = [8000, 16000, 32000, 64000, 128000];
+	const FIELD_PAD = 1.5;
+	const FIELD_RELOAD_MS = 400;
+	const METERS_PER_DEGREE_LAT = 110540;
+	const METERS_PER_DEGREE_LON_AT_EQUATOR = 111320;
+
 	let areaTimer;
 	let areaSearch = 0;
+	let fieldTimer;
+	let fieldAbort;
+	let fieldRequest = 0;
+	let fieldPatch = null;
+	let lastBounds = null;
+
+	const perDegreeLon = (lat) => METERS_PER_DEGREE_LON_AT_EQUATOR * Math.cos((lat * Math.PI) / 180);
+
+	function patchAround(center, span) {
+		const halfLat = span / 2 / METERS_PER_DEGREE_LAT;
+		const halfLon = span / 2 / perDegreeLon(center.lat);
+		return {
+			center,
+			span,
+			south: center.lat - halfLat,
+			north: center.lat + halfLat,
+			west: center.lon - halfLon,
+			east: center.lon + halfLon
+		};
+	}
+
+	function fieldTargetFor(bounds) {
+		const lat = (bounds.north + bounds.south) / 2;
+		const lon = (bounds.east + bounds.west) / 2;
+		const lonMeters = perDegreeLon(lat);
+		const need =
+			Math.max(
+				(bounds.east - bounds.west) * lonMeters,
+				(bounds.north - bounds.south) * METERS_PER_DEGREE_LAT
+			) * FIELD_PAD;
+		const span = SPAN_BUCKETS.find((bucket) => bucket >= need);
+		if (!span) return null;
+		const stepLat = span / 4 / METERS_PER_DEGREE_LAT;
+		const stepLon = span / 4 / lonMeters;
+		return {
+			center: { lat: Math.round(lat / stepLat) * stepLat, lon: Math.round(lon / stepLon) * stepLon },
+			span
+		};
+	}
+
+	function patchCovers(patch, bounds) {
+		return (
+			!!patch &&
+			bounds.south >= patch.south &&
+			bounds.north <= patch.north &&
+			bounds.west >= patch.west &&
+			bounds.east <= patch.east
+		);
+	}
+
+	function loadField(target, { fallbackToMarket = false } = {}) {
+		fieldAbort?.abort();
+		fieldAbort = new AbortController();
+		const request = ++fieldRequest;
+		loadViewportInfoViews({ ...target.center, spanMeters: target.span }, fieldAbort.signal).then(
+			async (views) => {
+				if (request !== fieldRequest) return;
+				if (!views.length && fallbackToMarket) {
+					infoViews = await listInfoViews();
+					return;
+				}
+				fieldPatch = patchAround(target.center, target.span);
+				infoViews = views;
+			},
+			() => {}
+		);
+	}
+
+	function onFieldAreaChange(bounds) {
+		lastBounds = bounds;
+		if (activeInfoView === null) return;
+		const target = fieldTargetFor(bounds);
+		if (!target) return;
+		if (patchCovers(fieldPatch, bounds) && fieldPatch.span === target.span) return;
+		clearTimeout(fieldTimer);
+		fieldTimer = setTimeout(() => loadField(target), FIELD_RELOAD_MS);
+	}
+
+	$effect(() => {
+		activeInfoView;
+		if (activeInfoView !== null && lastBounds) untrack(() => onFieldAreaChange(lastBounds));
+	});
 
 	function searchArea(bounds) {
 		const bbox = [bounds.west, bounds.south, bounds.east, bounds.north].map((v) => v.toFixed(4)).join(',');
@@ -42,14 +137,19 @@
 
 	function onAreaChange(bounds) {
 		if (!bounds) return;
+		onFieldAreaChange(bounds);
 		clearTimeout(areaTimer);
 		areaTimer = setTimeout(() => searchArea(bounds), 450);
 	}
 
 	$effect(() => {
 		listListings().then((loaded) => (listings = loaded));
-		listInfoViews().then((loaded) => (infoViews = loaded));
-		return () => clearTimeout(areaTimer);
+		loadField({ center: START_CENTER, span: START_SPAN }, { fallbackToMarket: true });
+		return () => {
+			clearTimeout(areaTimer);
+			clearTimeout(fieldTimer);
+			fieldAbort?.abort();
+		};
 	});
 
 	let pins = $derived(
@@ -93,7 +193,7 @@
 	// The tools only exist on desktop; a ?compare link opened on a phone shows the plain map.
 	let toolsShown = $derived(toolsOpen && isDesktop);
 
-	const layerIcons = { 'rent-growth': 'growth', price: 'tag' };
+	const layerIcons = { 'rent-growth': 'growth', price: 'tag', flood: 'layers', crime: 'shield', schools: 'book' };
 	let layers = $derived(
 		infoViews.map((v) => ({ id: v.id, label: v.label, icon: layerIcons[v.id] ?? 'layers' }))
 	);

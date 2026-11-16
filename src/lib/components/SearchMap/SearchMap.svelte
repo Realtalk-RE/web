@@ -52,8 +52,8 @@
 		look === 'buildings' && info?.values?.length
 			? {
 					values: info.values,
-					center,
-					spanMeters: areaMeters,
+					center: info.center ?? center,
+					spanMeters: info.spanMeters ?? areaMeters,
 					ramp: info.rampName ?? info.ramp,
 					buildings: true,
 					roads: true
@@ -68,10 +68,10 @@
 		const rows = info.values.length;
 		const cols = info.values[0].length;
 		const field = areaField({
-			center,
+			center: info.center ?? center,
 			rows,
 			cols,
-			cellMeters: areaMeters / cols,
+			cellMeters: (info.spanMeters ?? areaMeters) / cols,
 			value: (r, c) => info.values[r][c]
 		});
 		// On the ground: under the roads, so streets and buildings stay white on top.

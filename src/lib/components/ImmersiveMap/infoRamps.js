@@ -11,12 +11,14 @@
 
 /** Stops spread evenly over 0..1, low → high. */
 export const INFO_RAMPS = {
-	// Certain data (e.g. rent growth): green → yellow → orange → red, on buildings and roads.
+	// Certain data: green → yellow → orange → red, on buildings and roads.
 	heat: ['#1A9850', '#91CF60', '#FEE08B', '#FC8D59', '#D73027'],
 	// Certain data (e.g. median price): teal → red, on buildings and roads.
 	'teal-red': ['#1FB5C8', '#7FBFA8', '#E3A23B', '#D7302B'],
 	// Uncertain data (e.g. crime): a light → red pair for the soft blurred ground field.
-	'haze-red': ['#FDE0DC', '#D7302B']
+	'haze-red': ['#FDE0DC', '#D7302B'],
+	growth: ['#D73027', '#FC8D59', '#FEE08B', '#91CF60', '#1A9850'],
+	flood: ['#D4E4F5', '#8FBCE8', '#3B82D6', '#0B3C8C']
 };
 
 /** Glowing dots for stations shown with an info view. */
