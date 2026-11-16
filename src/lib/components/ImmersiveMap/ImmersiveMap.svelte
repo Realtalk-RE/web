@@ -182,9 +182,14 @@
 	onMount(() => {
 		let disposed = false;
 		let cleanup = () => {};
-		import('@coet/map')
-			.then((mod) => {
+		Promise.all([
+			import('@coet/map'),
+			import('maplibre-gl'),
+			import('maplibre-gl/dist/maplibre-gl-worker.mjs?url')
+		])
+			.then(([mod, maplibre, worker]) => {
 				if (disposed) return;
+				maplibre.setWorkerUrl(worker.default);
 				lib = mod;
 				map = new mod.COETMap(host, {
 					camera,
