@@ -1,9 +1,17 @@
 <script>
 	/** Canvas artboard 14 — Plus paywall. Same rows, features and state as the canvas. */
 	import PricingModal from '#lib/components/PricingModal/PricingModal.svelte';
+	import { loadMembershipPrices, formatPrice } from '#lib/membershipPrices.js';
 
 	let billing = $state('monthly');
-	const price = $derived(billing === 'yearly' ? '$120/year' : '$12/month');
+	let prices = $state(null);
+	$effect(() => {
+		loadMembershipPrices().then(
+			(p) => (prices = p),
+			() => {}
+		);
+	});
+	const price = $derived(formatPrice(billing === 'yearly' ? prices?.yearly : prices?.monthly));
 
 	const rows = [
 		{ label: 'Feed, posts and polls', free: true, plus: true },

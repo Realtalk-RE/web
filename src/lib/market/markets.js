@@ -85,7 +85,12 @@ export function compareSource(a, b) {
 /** A market's homes for sale as PropertyCards (no photos yet: the card shows its map). */
 export async function homesIn(code) {
 	const listings = await listListings(code);
-	return listings.slice(0, 6).map((l) => ({
+	return listings.slice(0, 6).map(toHomeCard);
+}
+
+/** @param {any} l */
+export function toHomeCard(l) {
+	return {
 		id: l.id,
 		image: '',
 		imageAlt: l.title,
@@ -98,5 +103,5 @@ export async function homesIn(code) {
 		date: l.stats.find((s) => s.label === 'Days listed')?.value
 			? `${l.stats.find((s) => s.label === 'Days listed').value} days listed`
 			: ''
-	}));
+	};
 }

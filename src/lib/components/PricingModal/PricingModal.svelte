@@ -15,17 +15,19 @@
 	 * Rule 01: Start Plus is the only Blue action.
 	 */
 	let {
-		variant = 'desktop', // 'desktop' | 'mobile'
+		variant = 'desktop',
 		billing = $bindable('monthly'),
-		price = '$12/month',
-		rows = [], // [{ label, free: true | false | '3 a month', plus: true | 'Unlimited' }]
-		features = [], // mobile: [{ icon, title, subtitle, soon? }]
+		price = '',
+		rows = [],
+		features = [],
 		note = 'Badges stay free on every plan. Nobody can pay for a check mark.',
 		cancelNote = 'Cancel in one click. We remind you 3 days before you’re charged.',
 		onstart,
 		onrestore,
 		onclose
 	} = $props();
+
+	const startLabel = $derived(price ? `Start Plus · ${price}` : 'Start Plus');
 
 	const billingOptions = [
 		{ id: 'monthly', label: 'Monthly' },
@@ -82,7 +84,7 @@
 		<div class="rt-pricing__foot">
 			<span class="rt-pricing__note">{note}</span>
 			<span class="rt-pricing__actions">
-				<Button variant="primary" onclick={onstart}>Start Plus · {price}</Button>
+				<Button variant="primary" onclick={onstart}>{startLabel}</Button>
 			</span>
 		</div>
 	</div>
@@ -123,7 +125,7 @@
 			</ul>
 		</div>
 		<div class="rt-pricing__sticky">
-			<button type="button" class="rt-pricing__cta" onclick={onstart}>Start Plus · {price}</button>
+			<button type="button" class="rt-pricing__cta" onclick={onstart}>{startLabel}</button>
 			<span class="rt-pricing__note rt-pricing__note--center">{cancelNote}</span>
 		</div>
 	</div>

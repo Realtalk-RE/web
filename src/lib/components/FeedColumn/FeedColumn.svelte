@@ -1,22 +1,8 @@
 <script>
-	/**
-	 * RealTalk FeedColumn — the forum feed's container. The feed sits straight on the screen
-	 * ground, with no fill and no shadow. Strokes in Line mark out the section and
-	 * PostCard's own dividers mark out each post (rule 06: subtract the card, keep the lines).
-	 *
-	 * A head that sticks to the top of the page while the feed scrolls under it: an optional
-	 * Title row (`title`, plus a ghost × when `onclose` is set, so a column can be dismissed),
-	 * then the `tabs` snippet, usually a CategoryTabs strip that picks the column's forum. The
-	 * posts are the `children`.
-	 *
-	 * framed: true (wide screens, several feeds side by side) draws a Line all round the
-	 * column with Squircle 40 corners (the card radius from the shape tokens); false (phones, one feed) draws only the Line under the head, so the feed runs
-	 * edge to edge.
-	 */
 	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
 
-	let { title = '', framed = false, closeLabel = '', onclose, tabs, children } = $props();
+	let { title = '', framed = false, closeLabel = '', onclose, tabs, pinned, children } = $props();
 </script>
 
 <section
@@ -24,7 +10,7 @@
 	class:rt-feed-column--framed={framed}
 	aria-label={title ? `${title} feed` : 'Feed'}
 >
-	{#if title || tabs}
+	{#if title || tabs || pinned}
 		<header class="rt-feed-column__head">
 			{#if title}
 				<div class="rt-feed-column__bar">
@@ -43,6 +29,9 @@
 				</div>
 			{/if}
 			{#if tabs}{@render tabs()}{/if}
+			{#if pinned}
+				<div class="rt-feed-column__pinned">{@render pinned()}</div>
+			{/if}
 		</header>
 	{/if}
 
@@ -64,7 +53,6 @@
 		border-radius: var(--rt-radius-squircle-40);
 		corner-shape: var(--rt-corner-shape);
 	}
-	/* The stuck head keeps the column's top corners, and clips the tabs' hover tint to them. */
 	.rt-feed-column--framed .rt-feed-column__head {
 		overflow: clip;
 		border-start-start-radius: var(--rt-radius-squircle-40);
@@ -72,7 +60,6 @@
 		corner-shape: var(--rt-corner-shape);
 	}
 
-	/* The head rides the top of the page on the screen ground, so posts slide under it. */
 	.rt-feed-column__head {
 		position: sticky;
 		top: 0;
@@ -101,8 +88,15 @@
 		white-space: nowrap;
 	}
 
-	/* CategoryTabs draws its own Line; the head's Line already closes the section. */
 	.rt-feed-column__head :global(.rt-category-tabs) {
+		border-bottom: 0;
+	}
+
+	.rt-feed-column__pinned {
+		border-top: 1px solid var(--rt-line);
+		background: var(--rt-screen);
+	}
+	.rt-feed-column__pinned :global(.rt-post-composer) {
 		border-bottom: 0;
 	}
 

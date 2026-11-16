@@ -1,16 +1,4 @@
 <script>
-	/**
-	 * Forums — canvas board 06 / N5: the social side, under the news masthead. The feeds sit
-	 * straight on the screen ground in FeedColumns, with strokes, not cards, marking out each
-	 * column and post (rule 04: every post looks the same). Phones get one feed. From 1024px
-	 * up, two feeds sit side by side (three from 1440px), each with its own forum picker; the
-	 * member can add or close columns, and the picks are remembered on this device.
-	 * Everything here is live against apps/server's /api/v1/posts: likes, reposts, shares and
-	 * votes update at once (in every column showing that post) and roll back if the server
-	 * refuses; replies, threads, polls and attachments persist; and a member can edit or
-	 * delete only their own posts (the More menu only appears on those, and the server
-	 * enforces it again).
-	 */
 	import { untrack } from 'svelte';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
@@ -36,7 +24,6 @@
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
 
-	// ---- layout --------------------------------------------------------------------
 	const tablet = viewportVariant(640);
 	const desktop = viewportVariant(1024);
 	const wide = viewportVariant(1440);
@@ -47,9 +34,6 @@
 	const labelFor = (id) =>
 		id === 'all' ? 'All forums' : (forumCategories.find((c) => c.id === id)?.label ?? id);
 
-	// ---- feeds ---------------------------------------------------------------------
-	// Each feed column keeps its own forum, posts and open thread. A post can show in more
-	// than one column, so every change to a post is applied across all of them.
 	const STORE_KEY = 'rt-forums-feeds';
 	const DEFAULT_FEEDS = ['all', 'single-family'];
 	let nextKey = 0;
@@ -61,7 +45,9 @@
 		error: '',
 		loadedFor: '',
 		openThread: '',
-		replyDraft: ''
+		replyDraft: '',
+		draft: '',
+		attached: []
 	});
 
 	let feeds = $state(DEFAULT_FEEDS.map(newFeed));
@@ -71,7 +57,6 @@
 	const visibleFeeds = $derived(multi ? feeds.slice(0, maxFeeds) : feeds.slice(0, 1));
 	const canAddFeed = $derived(multi && visibleFeeds.length < maxFeeds);
 
-	// Restore this device's columns after hydration (the server always renders the default).
 	$effect(() => {
 		try {
 			const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null');
@@ -81,7 +66,6 @@
 				if (!same) feeds = saved.map(newFeed);
 			}
 		} catch {
-			// storage blocked — keep the default columns
 		}
 		restored = true;
 	});
@@ -91,7 +75,6 @@
 		try {
 			localStorage.setItem(STORE_KEY, JSON.stringify(categories));
 		} catch {
-			// storage blocked — the columns just won't be remembered
 		}
 	});
 
@@ -110,8 +93,6 @@
 		}
 	}
 
-	// Load a column when it appears or changes forum, and again once the Clerk session is
-	// known (so the feed includes this member's own reactions and votes).
 	$effect(() => {
 		const tags = visibleFeeds.map((f) => `${f.category}|${signedIn}`);
 		untrack(() =>
@@ -169,7 +150,6 @@
 		return false;
 	}
 
-	// Apply `optimistic` now; reconcile with the server's post, or roll back on failure.
 	async function interact(post, optimistic, call) {
 		if (!requireSignIn()) return;
 		const before = findPost(post.id);
@@ -199,7 +179,7 @@
 				flash('Link copied.');
 			}
 		} catch {
-			return; // the share sheet was dismissed
+			return;
 		}
 		if (signedIn) interact(p, { ...p, shares: p.shares + 1 }, () => api.share(p.id));
 	}
@@ -249,8 +229,7 @@
 		}
 	}
 
-	// ---- replies -------------------------------------------------------------------
-	let replies = $state({}); // postId → replies, loaded when opened (shared by all columns)
+	let replies = $state({});
 
 	async function toggleReplies(feed, p) {
 		if (feed.openThread === p.id) {
@@ -281,9 +260,6 @@
 		}
 	}
 
-	// ---- profile -------------------------------------------------------------------
-	// A member posts under their forum handle. The server assigns one from their email the
-	// first time we ask (ENG-708); they rename it in Settings.
 	let profile = $state(null);
 
 	$effect(() => {
@@ -301,9 +277,6 @@
 		}
 	}
 
-	// ---- composer ------------------------------------------------------------------
-	// One composer, at the top of the first column (rule 01: one Blue action per screen).
-	let inlineDraft = $state('');
 	let composerOpen = $state(false);
 	let composerMode = $state('new');
 	let composerBody = $state('');
@@ -311,19 +284,11 @@
 	let editing = $state(null);
 	let composerBusy = $state(false);
 	let composerError = $state('');
+	let composerFeed = $state(null);
 
-	let composerFor = $state('');
 	const composerCategory = $derived(
-		composerFor ||
-			(visibleFeeds[0]?.category && visibleFeeds[0].category !== 'all'
-				? visibleFeeds[0].category
-				: 'single-family')
+		composerFeed && composerFeed.category !== 'all' ? composerFeed.category : 'single-family'
 	);
-
-	function startFirstPost(feed) {
-		composerFor = feed.category === 'all' ? '' : feed.category;
-		openComposer();
-	}
 
 	let listings = $state([]);
 	$effect(() => {
@@ -331,39 +296,34 @@
 	});
 	const listingsById = $derived(Object.fromEntries(listings.map((l) => [l.id, l])));
 
-	// Canvas N5: Calculation, Poll and Property chips under the field. No Photo chip until there
-	// is somewhere to store media (same rule as the sheet's tools).
 	const attachTools = [
 		{ id: 'calc', label: 'Calculation', icon: 'calculator' },
 		{ id: 'poll', label: 'Poll', icon: 'poll' },
 		{ id: 'listing', label: 'Property', icon: 'home' }
 	];
-	let attached = $state([]);
 	let composerTools = $state([]);
 
-	function openComposer() {
+	function openComposer(feed) {
+		const tools = [...feed.attached];
+		const body = feed.draft;
+		feed.attached = [];
 		if (!requireSignIn()) {
-			attached = [];
+			feed.draft = '';
 			return;
 		}
-		composerTools = [...attached];
-		attached = [];
+		composerFeed = feed;
+		composerTools = tools;
 		composerMode = 'new';
-		composerBody = inlineDraft;
+		composerBody = body;
 		composerSentiment = '';
 		composerError = '';
 		editing = null;
 		composerOpen = true;
 	}
 
-	// Typing in the feed's composer opens the full sheet, carrying the first keystrokes.
 	$effect(() => {
-		if (inlineDraft && !composerOpen) openComposer();
-	});
-
-	// Picking an attach chip opens the sheet with that tool already added.
-	$effect(() => {
-		if (attached.length && !composerOpen) openComposer();
+		const started = visibleFeeds.find((f) => f.draft || f.attached.length);
+		if (started && !untrack(() => composerOpen)) untrack(() => openComposer(started));
 	});
 
 	function openEditor(p) {
@@ -391,7 +351,7 @@
 						f.posts = [created, ...f.posts];
 					}
 				}
-				inlineDraft = '';
+				if (composerFeed) composerFeed.draft = '';
 			}
 			composerOpen = false;
 		} catch (err) {
@@ -402,7 +362,7 @@
 	}
 
 	function cancelComposer() {
-		inlineDraft = '';
+		if (composerFeed) composerFeed.draft = '';
 	}
 
 	const composerListings = $derived(
@@ -416,7 +376,6 @@
 		}))
 	);
 
-	// ---- rendering helpers ---------------------------------------------------------
 	const cardProps = (feed, p) => ({
 		avatarSrc: p.avatarSrc,
 		handle: p.handle,
@@ -519,7 +478,7 @@
 					: `Nobody has started a ${forum?.label.toLowerCase() ?? ''} thread yet. Your question could help the next investor.`}
 			>
 				{#snippet action()}
-					<Button variant="primary" onclick={() => startFirstPost(feed)}>
+					<Button variant="primary" onclick={() => openComposer(feed)}>
 						Write the first post
 					</Button>
 				{/snippet}
@@ -554,19 +513,17 @@
 					/>
 				{/snippet}
 
-				{#if index === 0}
+				{#snippet pinned()}
 					<PostComposer
 						avatarSrc={ctx.user?.imageUrl ?? ''}
 						attachments={attachTools}
-						bind:attached
-						bind:value={inlineDraft}
-						onpost={() => {
-							composerFor = '';
-							openComposer();
-						}}
+						bind:attached={feed.attached}
+						bind:value={feed.draft}
+						onpost={() => openComposer(feed)}
 					/>
-					{#if notice}<p class="forums__notice" role="status">{notice}</p>{/if}
-				{/if}
+				{/snippet}
+
+				{#if index === 0 && notice}<p class="forums__notice" role="status">{notice}</p>{/if}
 
 				{@render feedPosts(feed, index === 0)}
 			</FeedColumn>

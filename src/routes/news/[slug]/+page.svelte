@@ -48,6 +48,7 @@
 	import { topics } from '#lib/topics.js';
 	import { useMeter } from '#lib/meter.js';
 	import { readIntent, pitchFor } from '#lib/intent.js';
+	import { loadMembershipPrices, plusNote } from '#lib/membershipPrices.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	let article = $state(null);
@@ -59,6 +60,15 @@
 	let dealOpen = $state(false);
 	let dealGate = $state(null);
 	const intent = $derived(gate || dealGate ? readIntent() : null);
+	let prices = $state(null);
+
+	$effect(() => {
+		if ((gate || dealGate) && !prices)
+			loadMembershipPrices().then(
+				(p) => (prices = p),
+				() => {}
+			);
+	});
 
 	const ctx = useClerkContext();
 
@@ -309,7 +319,7 @@
 				variant="sheet"
 				reason="{gate.used} stories read this month"
 				title={pitchFor(intent, 'Keep reading with RealTalk Plus')}
-				note="One flat price, no per-door fees. Free keeps working, and you can cancel in one click."
+				note={plusNote(prices)}
 				ctaLabel="See RealTalk Plus"
 				links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 				oncta={() => goto('/membership')}
@@ -340,7 +350,7 @@
 					<Paywall
 						reason="{dealGate.used} deals checked this month"
 						title={pitchFor(intent, 'Check every deal with RealTalk Plus')}
-						note="One flat price, no per-door fees. Free keeps working, and you can cancel in one click."
+						note={plusNote(prices)}
 						ctaLabel="See RealTalk Plus"
 						links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 						oncta={() => goto('/membership')}
@@ -368,7 +378,10 @@
 					<Paywall
 						reason="{dealGate.used} deals checked this month"
 						title={pitchFor(intent, 'See every way this deal could work')}
-						note="Your best way is above. Plus shows the other ways and checks every deal after this one. Free keeps working, and you can cancel in one click."
+						note={plusNote(
+							prices,
+							'Your best way is above. Plus shows the other ways and checks every deal after this one.'
+						)}
 						ctaLabel="See RealTalk Plus"
 						links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 						oncta={() => goto('/membership')}

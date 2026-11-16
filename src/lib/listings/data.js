@@ -56,6 +56,8 @@ export function toListing(l, center) {
 		originalPrice: cut ? l.original_price : undefined,
 		priceCut: cut,
 		specs: specsOf(l),
+		propertyType: l.property_type ?? '',
+		units: l.units ?? 0,
 		title: l.title,
 		address: l.address,
 		stats: statsOf(l),

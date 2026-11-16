@@ -34,9 +34,6 @@
 		return sections.find((s) => s.href && s.href !== '/' && path.startsWith(s.href))?.id ?? '';
 	});
 
-	// The N2 menu. Properties open the map filtered to them, markets open their market page
-	// (which links on to the filtered map); only calculators that
-	// have a page are listed.
 	const newsMenu = {
 		tiles: [
 			{ icon: 'today', name: 'News brief', note: 'Today’s market news', href: '/' },
@@ -45,8 +42,18 @@
 			{ icon: 'reply', name: 'Forums', note: 'Ask people doing it', href: '/forums' },
 			{ icon: 'podcasts', name: 'Podcasts', note: 'Deals, out loud', href: '/podcasts' },
 			{ icon: 'home', name: 'Get started', note: 'Never bought a rental?', href: '/start' },
-			{ icon: 'scale', name: 'Compare markets', note: 'Two cities, side by side', href: '/map?compare=AUS' },
-			{ icon: 'briefcase', name: 'My rentals', note: 'Doors and monthly books', href: '/rentals' },
+			{
+				icon: 'scale',
+				name: 'Compare markets',
+				note: 'Two cities, side by side',
+				href: '/map?compare=AUS'
+			},
+			{
+				icon: 'briefcase',
+				name: 'My portfolio',
+				note: 'Your homes, rents and cash flow',
+				href: '/portfolio'
+			},
 			{ icon: 'poll', name: 'Would you buy this?', note: 'Vote on real deals', href: '/polls' },
 			{ icon: 'verify', name: 'How we check', note: 'Badges earned by proof', href: '/trust' },
 			{ icon: 'star', name: 'Manager reviews', note: 'From verified owners', href: '/managers' },
@@ -60,7 +67,7 @@
 			['fixer', 'Fixers'],
 			['land', 'Land'],
 			['commercial', 'Commercial']
-		].map(([type, label]) => ({ label, href: `/map?type=${type}` })),
+		].map(([type, label]) => ({ label, href: `/properties/${type}` })),
 		markets: [
 			{ code: 'PHX', name: 'Phoenix' },
 			{ code: 'AUS', name: 'Austin' },
@@ -68,7 +75,7 @@
 			{ code: 'IND', name: 'Indianapolis' },
 			{ code: 'LAS', name: 'Las Vegas' },
 			{ name: 'All markets' }
-		].map((m) => ({ ...m, href: m.code ? `/markets/${m.code}` : '/map' })),
+		].map((m) => ({ ...m, href: m.code ? `/markets/${m.code}` : '/markets' })),
 		calculators: [
 			{
 				id: 'cash-flow',

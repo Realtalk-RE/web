@@ -1,16 +1,18 @@
-/**
- * The cash flow calculator's math and script — canvas artboards N4a / N4b. Plain JS with no
- * UI so the iOS and Android calculators can mirror it line for line.
- *
- * Values are the strings typed into each step (digits and a dot). A blank tax or insurance
- * value means "estimate it": the calculator uses the market median and flags the row.
- */
 
-/** The six questions, one at a time. `canSkip` offers "I don’t know, estimate it". */
 export const cashFlowSteps = [
-	{ key: 'price', question: 'What’s the price?', prefix: '$', suffix: '', placeholder: '412,500' },
+	{
+		key: 'price',
+		label: 'Purchase price',
+		hint: 'The listed price. A counter offer changes everything below.',
+		question: 'What’s the price?',
+		prefix: '$',
+		suffix: '',
+		placeholder: '412,500'
+	},
 	{
 		key: 'down',
+		label: 'Down payment',
+		hint: 'Most lenders want 20 to 25% on a rental.',
 		question: 'How much are you putting down?',
 		prefix: '',
 		suffix: '%',
@@ -18,6 +20,8 @@ export const cashFlowSteps = [
 	},
 	{
 		key: 'rate',
+		label: 'Interest rate',
+		hint: 'Your quote, or today’s 30-year average for investors.',
 		question: 'What’s your interest rate?',
 		prefix: '',
 		suffix: '%',
@@ -25,6 +29,8 @@ export const cashFlowSteps = [
 	},
 	{
 		key: 'rent',
+		label: 'Rent',
+		hint: 'What similar homes nearby rent for.',
 		question: 'What will it rent for each month?',
 		prefix: '$',
 		suffix: '/mo',
@@ -32,6 +38,8 @@ export const cashFlowSteps = [
 	},
 	{
 		key: 'tax',
+		label: 'Property tax',
+		hint: 'Leave blank and we estimate it.',
 		question: 'Property tax each month?',
 		prefix: '$',
 		suffix: '/mo',
@@ -40,6 +48,8 @@ export const cashFlowSteps = [
 	},
 	{
 		key: 'ins',
+		label: 'Insurance',
+		hint: 'Leave blank and we estimate it.',
 		question: 'Insurance each month?',
 		prefix: '$',
 		suffix: '/mo',
@@ -48,28 +58,20 @@ export const cashFlowSteps = [
 	}
 ];
 
-/** Market medians used when a value is left blank (Mesa, AZ). */
 export const estimates = { tax: 150, ins: 120 };
 
-/** Keep what a person types to a number: digits and a dot, nine characters at most. */
 export function cleanNumber(text) {
 	return String(text)
 		.replace(/[^0-9.]/g, '')
 		.slice(0, 9);
 }
 
-/** Whole dollars with a true minus sign: "−$196", "$2,450". */
 export function money(n) {
 	return (n < 0 ? '−$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
 }
 
-/**
- * Monthly cash flow after every bill. A 30-year fixed loan; repairs and vacancy are 15% of
- * rent. `price` overrides the typed price (to test a counter-offer).
- */
 export function cashFlow(values, price) {
 	const cost = price || Number(values.price) || 0;
-	// Only a blank down payment is the 25% default; a typed 0 is no money down (the whole price borrowed).
 	const down = (values.down === '' || values.down == null ? 25 : Number(values.down) || 0) / 100;
 	const rate = (Number(values.rate) || 6.75) / 1200;
 	const rent = Number(values.rent) || 0;
@@ -92,7 +94,6 @@ export function cashFlow(values, price) {
 	};
 }
 
-/** The result bars, Rent first: [{ label, amount, estimated, lead }]. */
 export function cashFlowRows(result) {
 	return [
 		{ label: 'Rent', amount: result.rent, lead: true },
@@ -103,7 +104,6 @@ export function cashFlowRows(result) {
 	];
 }
 
-/** "We estimated tax and insurance", or "No estimates". */
 export function estimateNote(result) {
 	const guessed = [result.taxEstimated && 'tax', result.insEstimated && 'insurance'].filter(
 		Boolean
@@ -111,7 +111,6 @@ export function estimateNote(result) {
 	return guessed.length ? `We estimated ${guessed.join(' and ')}` : 'No estimates';
 }
 
-/** "Help me with next steps" — four questions, then a plan. */
 export const nextStepQuestions = [
 	{ key: 'first', question: 'Is this your first rental?', answers: ['Yes', 'No'] },
 	{
@@ -138,12 +137,10 @@ export const nextStepQuestions = [
 	}
 ];
 
-/** An answer that means "I don't know" — the calculator fills in its estimate. */
 export function isUnsure(answer) {
 	return /know|Not sure/.test(answer);
 }
 
-/** The verdict and the three-step plan once every question is answered. */
 export function nextStepPlan(values, answers, counterOffer = 395000) {
 	const result = cashFlow(values);
 	const gap = answers[3]?.answer ?? '';

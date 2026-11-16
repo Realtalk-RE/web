@@ -1,7 +1,7 @@
 <script>
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 
-	let { title, intro = '', action, children } = $props();
+	let { title, intro = '', action, toolbar, children } = $props();
 </script>
 
 <main class="page">
@@ -9,6 +9,7 @@
 		<header class="page__head">
 			<SectionHead {title} level={1} size="display" {action} />
 			{#if intro}<p class="page__intro">{intro}</p>{/if}
+			{#if toolbar}<div class="page__toolbar">{@render toolbar()}</div>{/if}
 		</header>
 		<div class="page__body">
 			{@render children?.()}
@@ -46,6 +47,11 @@
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
+	}
+	.page__toolbar {
+		display: flex;
+		justify-content: flex-start;
+		margin-top: 1.25rem;
 	}
 
 	.page__body {

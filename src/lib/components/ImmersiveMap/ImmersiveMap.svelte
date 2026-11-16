@@ -25,7 +25,7 @@
 	 * stations: { kind: 'police' } | null — those stations as glowing dots (color: ./infoRamps.js)
 	 *           Both need the engine's setInfoColoring / setStations; without them they do nothing.
 	 */
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { infoRamp, stationColor } from './infoRamps.js';
 
 	let {
@@ -89,7 +89,10 @@
 		casing: 'var(--rt-line)',
 		building: 'var(--rt-paper)'
 	};
-	const paletteCss = () => (infoView ? INFO_PALETTE_CSS : PALETTE_CSS);
+	const INFO_SWITCH_SETTLE_MS = 260;
+
+	let shown = $state.raw({ overlays, coloring, stations, infoView });
+	const paletteCss = () => (shown.infoView ? INFO_PALETTE_CSS : PALETTE_CSS);
 
 	let host = $state();
 	// Every palette role resolves against this element, so the map follows the page's light or
@@ -194,7 +197,7 @@
 				map = new mod.COETMap(host, {
 					camera,
 					palette: mod.resolveCssPalette(paletteHost(), paletteCss()),
-					overlays: resolveOverlays(overlays),
+					overlays: resolveOverlays(shown.overlays),
 					zoomRange,
 					pitchRange,
 					bounds,
@@ -232,19 +235,86 @@
 		};
 	});
 
-	// Overlays changed, or the theme flipped: repaint the base map and the overlays.
+	let fadeCanvas = $state();
+	let fadePhase = $state('idle');
+
+	const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+	function captureFrame() {
+		const engine = map?.map;
+		const source = engine?.getCanvas?.();
+		if (!source || !fadeCanvas) return Promise.resolve(false);
+		if (fadeCanvas.previousElementSibling !== source) source.after(fadeCanvas);
+		return new Promise((resolve) => {
+			engine.once('render', () => {
+				fadeCanvas.width = source.width;
+				fadeCanvas.height = source.height;
+				fadeCanvas.style.width = source.style.width;
+				fadeCanvas.style.height = source.style.height;
+				const context = fadeCanvas.getContext('2d');
+				if (!context) return resolve(false);
+				context.clearRect(0, 0, fadeCanvas.width, fadeCanvas.height);
+				context.drawImage(source, 0, 0);
+				resolve(true);
+			});
+			engine.triggerRepaint();
+		});
+	}
+
+	const isDifferentView = (next, current) =>
+		next.infoView !== current.infoView ||
+		next.coloring !== current.coloring ||
+		next.overlays !== current.overlays ||
+		next.stations !== current.stations;
+
+	function afterRepaintSettles(done) {
+		let finished = false;
+		const finish = () => {
+			if (finished) return;
+			finished = true;
+			done();
+		};
+		map?.map?.once('idle', finish);
+		setTimeout(finish, INFO_SWITCH_SETTLE_MS);
+	}
+
+	$effect(() => {
+		const next = { overlays, coloring, stations, infoView };
+		const switchingView = !!map && isDifferentView(next, untrack(() => shown));
+		if (!switchingView || prefersReducedMotion()) {
+			shown = next;
+			return;
+		}
+		let superseded = false;
+		captureFrame().then((captured) => {
+			if (superseded) return;
+			if (!captured) {
+				shown = next;
+				return;
+			}
+			fadePhase = 'hold';
+			shown = next;
+			afterRepaintSettles(() => {
+				if (!superseded) fadePhase = 'fading';
+			});
+		});
+		return () => {
+			superseded = true;
+		};
+	});
+
 	let lastTick = 0;
 	let lastInfo = infoView;
 	let firstRun = true;
 	$effect(() => {
-		const list = overlays;
+		const list = shown.overlays;
 		const tick = themeTick;
 		if (!map) return;
 		if (firstRun) {
 			firstRun = false;
 			return;
 		}
-		const info = infoView;
+		const info = shown.infoView;
 		if (tick !== lastTick || info !== lastInfo) {
 			lastTick = tick;
 			lastInfo = info;
@@ -253,13 +323,11 @@
 		map.setOverlays(resolveOverlays(list));
 	});
 
-	// Colored buildings/roads and stations. Runs after the effect above, so a theme flip repaints
-	// the base map first and then re-applies these on top. Skipped when the engine lacks the API.
 	$effect(() => {
-		const c = coloring;
-		const s = stations;
+		const c = shown.coloring;
+		const s = shown.stations;
 		void themeTick;
-		void infoView;
+		void shown.infoView;
 		if (!map) return;
 		if (typeof map.setInfoColoring === 'function') {
 			try {
@@ -344,7 +412,15 @@
 <div class="rt-immersive-map">
 	<div class="rt-immersive-map__surface" bind:this={host} role="region" aria-label={label}></div>
 
-	<!-- Marker elements wait here until the map takes them over its places. -->
+	<canvas
+		class="rt-immersive-map__fade"
+		class:rt-immersive-map__fade--hold={fadePhase === 'hold'}
+		class:rt-immersive-map__fade--fading={fadePhase === 'fading'}
+		bind:this={fadeCanvas}
+		aria-hidden="true"
+		ontransitionend={() => (fadePhase = 'idle')}
+	></canvas>
+
 	<div class="rt-immersive-map__marker-holder">
 		{#each markers as m (m.id)}
 			<div class="rt-immersive-map__marker" bind:this={markerEls[String(m.id)]}>
@@ -375,6 +451,24 @@
 	.rt-immersive-map__surface {
 		position: absolute;
 		inset: 0;
+	}
+
+	.rt-immersive-map__fade {
+		position: absolute;
+		top: 0;
+		left: 0;
+		pointer-events: none;
+		opacity: 0;
+		visibility: hidden;
+	}
+	.rt-immersive-map__fade--hold {
+		opacity: 1;
+		visibility: visible;
+	}
+	.rt-immersive-map__fade--fading {
+		opacity: 0;
+		visibility: visible;
+		transition: opacity var(--rt-motion-slow) var(--rt-motion-ease);
 	}
 
 	.rt-immersive-map__marker-holder {

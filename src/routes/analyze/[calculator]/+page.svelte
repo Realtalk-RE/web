@@ -7,6 +7,8 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import { useMeter } from '#lib/meter.js';
 	import { readIntent, pitchFor } from '#lib/intent.js';
+	import { loadMembershipPrices, plusNote } from '#lib/membershipPrices.js';
+	import * as forums from '#lib/forums/api.js';
 
 	let { data } = $props();
 
@@ -21,8 +23,38 @@
 	let answers = $state([]);
 	let gate = $state(null);
 	const intent = $derived(gate ? readIntent() : null);
+	let prices = $state(null);
+
+	$effect(() => {
+		if (gate && !prices)
+			loadMembershipPrices().then(
+				(p) => (prices = p),
+				() => {}
+			);
+	});
 
 	const ctx = useClerkContext();
+
+	const POSTABLE = new Set(['cash-flow']);
+	const CALC_KEYS = ['price', 'down', 'rate', 'rent', 'tax', 'ins'];
+
+	async function postReceipt(note) {
+		if (!ctx.auth.userId) {
+			goto('/auth');
+			return false;
+		}
+		await forums.ensureProfile();
+		const calculation = Object.fromEntries(CALC_KEYS.map((k) => [k, values[k] ?? '']));
+		await forums.createPost(
+			forums.toCreateRequest({
+				category: 'single-family',
+				body: note.trim() || `Ran the numbers on this one. Check my math?`,
+				sentiment: '',
+				embed: { kind: 'calculation', calculation }
+			})
+		);
+		return true;
+	}
 
 	async function meterRun() {
 		const result = await useMeter('calculator', crypto.randomUUID(), {
@@ -33,8 +65,6 @@
 		return true;
 	}
 
-	// A home's "Run my numbers" (the map's listing detail) links here with ?price=&rent=, so
-	// the questions it already knows the answer to start filled in. Only plain numbers count.
 	const prefill = (c) =>
 		Object.fromEntries(
 			c.steps
@@ -42,7 +72,6 @@
 				.filter(([, v]) => v && /^\d+(\.\d+)?$/.test(v))
 		);
 
-	// Moving between calculators starts the new one from its first question.
 	$effect.pre(() => {
 		values = { ...blank(calculator), ...prefill(calculator) };
 		stepping = true;
@@ -74,13 +103,19 @@
 			bind:helping
 			bind:answers
 			onrun={meterRun}
+			onpost={POSTABLE.has(calculator.id) ? postReceipt : undefined}
+			forumName="Single-family"
+			sourcesHref="/trust"
 			locked={!!gate}
 		>
 			{#snippet upsell()}
 				<Paywall
 					reason="{gate.used} deals checked this month"
 					title={pitchFor(intent, 'See every line behind your number')}
-					note="Your number is above. Plus shows every cost behind it and checks every deal after this one. One flat price, no per-door fees. Free keeps working, and you can cancel in one click."
+					note={plusNote(
+						prices,
+						'Your number is above. Plus shows every cost behind it and checks every deal after this one.'
+					)}
 					ctaLabel="See RealTalk Plus"
 					links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 					oncta={() => goto('/membership')}
@@ -92,6 +127,11 @@
 
 <style>
 	.calculator {
-		padding: 0 1rem 4rem;
+		padding: 0 2rem 4rem;
+	}
+	@media (max-width: 40rem) {
+		.calculator {
+			padding: 0 1rem 3rem;
+		}
 	}
 </style>

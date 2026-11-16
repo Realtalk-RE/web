@@ -155,7 +155,7 @@
 
 :root:root
 	:is(
-		.rt-calc-result__sources,
+		.rt-receipt__foot a,
 		.rt-reader__sources,
 		.rt-section-head__link,
 		.rt-breaking-banner__link,
@@ -175,7 +175,7 @@
 }
 :root:root
 	:is(
-		.rt-calc-result__sources,
+		.rt-receipt__foot a,
 		.rt-reader__sources,
 		.rt-section-head__link,
 		.rt-breaking-banner__link,

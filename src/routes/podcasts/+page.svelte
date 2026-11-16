@@ -19,6 +19,9 @@
 
 	const activeId = $derived(page.url.searchParams.get('show') ?? ALL_EPISODES);
 	const activeShow = $derived(shows.find((s) => s.id === activeId));
+	const headTitle = $derived(
+		activeId === ALL_EPISODES || !activeShow ? 'Podcasts' : activeShow.name
+	);
 	const options = $derived(shows.map((s) => ({ id: s.id, label: s.name })));
 	const metaFor = (episode) =>
 		activeId === ALL_EPISODES ? episode.date : `${activeShow?.name ?? ''} · ${episode.date}`;
@@ -63,21 +66,22 @@
 	}
 </script>
 
-<svelte:head><title>Podcasts · RealTalk</title></svelte:head>
+<svelte:head><title>{headTitle} · RealTalk</title></svelte:head>
 
-<PageSheet title="Podcasts" intro="Every full episode from David Greene's channel, by show.">
-	{#if options.length}
-		<div class="podcasts__shows" bind:this={showsStrip}>
-			<SegmentedControl
-				size="small"
-				label="Shows"
-				{options}
-				active={activeId}
-				onchange={pickShow}
-			/>
-		</div>
-		{#if activeShow?.note}<p class="podcasts__note">{activeShow.note}</p>{/if}
-	{/if}
+<PageSheet title={headTitle} intro={activeShow?.note ?? ''}>
+	{#snippet toolbar()}
+		{#if options.length}
+			<div class="podcasts__shows" bind:this={showsStrip}>
+				<SegmentedControl
+					size="small"
+					label="Shows"
+					{options}
+					active={activeId}
+					onchange={pickShow}
+				/>
+			</div>
+		{/if}
+	{/snippet}
 
 	{#if loading}
 		<div class="podcasts__grid" aria-busy="true">
@@ -126,12 +130,9 @@
 <style>
 	.podcasts__shows {
 		display: flex;
+		max-width: 100%;
 		overflow-x: auto;
 		scrollbar-width: none;
-	}
-	.podcasts__note {
-		margin: -0.5rem 0 0;
-		color: var(--rt-ink-2);
 	}
 	.podcasts__grid {
 		display: grid;

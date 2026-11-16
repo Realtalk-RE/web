@@ -3,7 +3,6 @@
 	import MapTools from '#lib/components/MapTools/MapTools.svelte';
 	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
 	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
-	import MapNews from './MapNews.svelte';
 	import { getListing, listInfoViews, listListings } from '#lib/listings/data.js';
 	import { markets, compareMarkets, compareSource, listProfiles } from '#lib/market/markets.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
@@ -255,8 +254,6 @@
 	/>
 {/snippet}
 
-<!-- Desktop keeps the map on screen and opens the home (or Map tools) inside the left panel;
-     mobile swaps the map for the full-screen detail. -->
 <main class="map" class:map--full={isDesktop || !selectedListing}>
 	{#if selectedListing && !isDesktop}
 		{@render listingDetail(selectedListing, 'mobile')}
@@ -319,30 +316,42 @@
 				</div>
 			{/if}
 		</div>
-		<MapNews />
+		<div class="map__peek-placeholder" aria-hidden="true"></div>
 	{/if}
 </main>
 
 <style>
+	:global(.app-shell__content:has(> .map)) {
+		max-width: none;
+	}
 	.map {
 		--map-masthead-height: 7.75rem;
-		--map-news-peek: 4rem;
+		--map-peek-height: 4rem;
+		--map-gutter: 1rem;
 		position: relative;
 		width: 100%;
 		box-sizing: border-box;
+		padding-inline: var(--map-gutter);
 	}
 	.map__canvas {
 		position: relative;
 		height: calc(100vh - 8rem);
+		border-radius: var(--rt-radius-squircle-24);
+		overflow: hidden;
+		isolation: isolate;
 	}
 
 	.map__stage {
 		position: relative;
 	}
 
+	.map__peek-placeholder {
+		height: var(--map-peek-height);
+	}
+
 	@media (min-width: 768px) {
 		.map--full .map__canvas {
-			height: calc(100dvh - var(--map-masthead-height) - var(--map-news-peek));
+			height: calc(100dvh - var(--map-masthead-height) - var(--map-peek-height));
 			min-height: 30rem;
 		}
 	}
@@ -367,6 +376,9 @@
 		.map--full .map__scrim,
 		.map--full .map__filter-overlay {
 			position: absolute;
+		}
+		.map--full .map__scrim {
+			border-radius: var(--rt-radius-squircle-24);
 		}
 		.map--full .map__filter-overlay {
 			padding: 2rem;

@@ -1,21 +1,14 @@
 <script>
-	/**
-	 * RealTalk Calculator — canvas artboards N4a / N4b, the cash flow calculator under the
-	 * masthead. A 760px column drawn in Line (no top edge, Squircle 24 at the foot): the
-	 * "Analyze › Cash flow" trail, then — once someone asks for help — Next steps on top, then
-	 * the home being run (56px photo, title, where it came from, Edit numbers) over either
-	 * the questions one at a time (CalculatorStep) or the result (CalculatorResult).
-	 * Running the last question shows the result and counts a run; Edit numbers starts over.
-	 * The math lives in ./cashFlow.js and ./calculators.js so native apps can mirror it. Pass
-	 * `calculator` (one of ./calculators.js) to run cap rate, BRRRR and the rest; left unset it
-	 * runs cash flow. "Help me with next steps" only shows for calculators that have a plan.
-	 */
 	import Button from '../Button/Button.svelte';
+	import Icon from '../Icon/Icon.svelte';
+	import SegmentedControl from '../SegmentedControl/SegmentedControl.svelte';
 	import CalculatorStep from './CalculatorStep.svelte';
-	import CalculatorResult from './CalculatorResult.svelte';
+	import CalculatorFields from './CalculatorFields.svelte';
+	import CalculatorReceipt from './CalculatorReceipt.svelte';
+	import CalculatorShare from './CalculatorShare.svelte';
 	import CalculatorNextSteps from './CalculatorNextSteps.svelte';
 	import { cashFlow } from './cashFlow.js';
-	import { calculators } from './calculators.js';
+	import { calculators, formatValue } from './calculators.js';
 
 	let {
 		calculator = calculators[0],
@@ -34,12 +27,9 @@
 		answers = $bindable([]),
 		note = $bindable(''),
 		posted = $bindable(false),
-		avatarSrc = '',
-		cityLabel = '',
 		forumName = '',
-		sourcesLabel = '',
+		sourcesLabel = 'Sources',
 		sourcesHref = '#',
-		postHref = '#',
 		oncopy,
 		onsend,
 		onpost,
@@ -47,14 +37,45 @@
 		upsell
 	} = $props();
 
+	const MODES = [
+		{ id: 'all', label: 'All at once' },
+		{ id: 'one', label: 'One at a time' }
+	];
+
 	const result = $derived(cashFlow(values));
 	const summary = $derived(calculator.run(values));
+	const receipt = $derived(calculator.receipt(values));
+	const pending = $derived(
+		stepping
+			? calculator.steps
+					.filter((s, i) => i >= step && !values[s.key])
+					.map((s) => s.key)
+			: []
+	);
+	const today = new Date().toLocaleDateString('en-US', {
+		month: 'short',
+		day: 'numeric',
+		year: 'numeric'
+	});
+	const figure = $derived(
+		`${summary.format === 'money' && summary.up && summary.value > 0 ? '+' : ''}${formatValue(summary.value, summary.format)}${summary.per ?? ''}`
+	);
+	const plain = $derived(
+		calculator.plain?.(values, title) ??
+			`${title || 'This deal'}: ${summary.label.toLowerCase()} comes to ${formatValue(summary.value, summary.format)}${summary.per ? ' a month' : ''}. ${summary.note}.`
+	);
+
+	let sharing = $state(false);
+	let shareBusy = $state(false);
+	let shareError = $state('');
+	let done = $state('');
 
 	function edit() {
 		stepping = true;
 		step = 0;
 		helping = false;
 		answers = [];
+		done = '';
 	}
 
 	async function run() {
@@ -62,90 +83,181 @@
 		stepping = false;
 		runs += 1;
 		posted = false;
+		done = '';
+	}
+
+	function pickMode(id) {
+		if (id === 'one' && !stepping) edit();
+		else if (id === 'all' && stepping) run();
+	}
+
+	async function post(text) {
+		if (!onpost) return false;
+		shareBusy = true;
+		shareError = '';
+		try {
+			const ok = (await onpost(text, result)) !== false;
+			if (ok) posted = true;
+			return ok;
+		} catch (err) {
+			shareError = err?.message || 'Couldn’t post that. Try again.';
+			return false;
+		} finally {
+			shareBusy = false;
+		}
+	}
+
+	async function copyLink() {
+		try {
+			await navigator.clipboard.writeText(window.location.href);
+		} catch {
+			return;
+		}
 	}
 </script>
 
-<main class="rt-calculator">
-	<nav class="rt-calculator__trail" aria-label="Breadcrumb">
-		<a href={sectionHref}>{section}</a><span aria-hidden="true">›</span><b aria-current="page"
-			>{name}</b
-		>
-	</nav>
-
-	{#if helping}
-		<div class="rt-calculator__part">
-			<CalculatorNextSteps {values} bind:answers {oncopy} {onsend} />
+<div class="rt-calculator">
+	<div class="rt-calculator__work">
+		<div class="rt-calculator__intro">
+			<nav class="rt-calculator__trail" aria-label="Breadcrumb">
+				<a href={sectionHref}>{section}</a><span aria-hidden="true">›</span><span
+					aria-current="page">{name}</span
+				>
+			</nav>
+			<h1>{name}</h1>
+			{#if calculator.pitch}<p>{calculator.pitch}</p>{/if}
 		</div>
-	{/if}
 
-	<section class="rt-calculator__part" aria-label="{name} calculator">
 		<div class="rt-calculator__subject">
 			{#if image}<img src={image} alt="" />{/if}
 			<span class="rt-calculator__about">
 				<b>{title}</b>
 				{#if source}<span>{source}</span>{/if}
 			</span>
-			{#if !stepping}
-				<Button variant="outline" size="small" onclick={edit}>Edit numbers</Button>
-			{/if}
+			<div class="rt-calculator__modes">
+				<SegmentedControl
+					size="compact"
+					label="How to enter numbers"
+					options={MODES}
+					active={stepping ? 'one' : 'all'}
+					onchange={pickMode}
+				/>
+			</div>
 		</div>
 
 		{#if stepping}
-			<CalculatorStep steps={calculator.steps} bind:step bind:values onrun={run} />
+			<section class="rt-calculator__stepping" aria-label="One question at a time">
+				<CalculatorStep steps={calculator.steps} bind:step bind:values onrun={run} />
+			</section>
 		{:else}
-			<CalculatorResult
-				{result}
+			<CalculatorFields steps={calculator.steps} fields={calculator.fields} bind:values />
+		{/if}
+
+		{#if locked && upsell}
+			{@render upsell()}
+		{/if}
+
+		{#if helping && !stepping}
+			<CalculatorNextSteps {values} bind:answers {oncopy} {onsend} />
+		{/if}
+	</div>
+
+	<aside class="rt-calculator__rail" aria-label="Receipt">
+		<div class="rt-calculator__receipt">
+			<CalculatorReceipt
+				{receipt}
 				{summary}
-				{runs}
+				{pending}
 				{locked}
 				{sourcesLabel}
 				{sourcesHref}
-				{avatarSrc}
-				{cityLabel}
-				{forumName}
-				{postHref}
-				{posted}
-				bind:note
-				onpost={onpost
-					? async () => {
-							if ((await onpost(note, result)) !== false) posted = true;
-						}
-					: undefined}
+				title="{name} receipt"
+				place={title}
+				date={today}
+				run="Run {Math.max(1, runs)}"
 			/>
-			{#if locked && upsell}
-				{@render upsell()}
-			{:else if !helping && calculator.nextSteps}
-				<span>
-					<Button variant="secondary" onclick={() => (helping = true)}
-						>Help me with next steps</Button
-					>
-				</span>
-			{/if}
+		</div>
+
+		{#if stepping}
+			<span class="rt-calculator__wait">Share shows up once the receipt is complete.</span>
+		{:else if !locked}
+			<Button variant="primary" size="large" aria-haspopup="dialog" onclick={() => (sharing = true)}>
+				<Icon name="upload" size={20} />Share
+			</Button>
 		{/if}
-	</section>
-</main>
+
+		{#if done && !stepping}
+			<p class="rt-calculator__done" role="status">
+				<Icon name="check" size={20} stroke={2.4} /><span>{done}</span>
+			</p>
+		{/if}
+
+		{#if !stepping && !locked && !helping && calculator.nextSteps}
+			<Button variant="secondary" onclick={() => (helping = true)}>Help me with next steps</Button>
+		{/if}
+	</aside>
+</div>
+
+<CalculatorShare
+	bind:open={sharing}
+	bind:note
+	subject={title}
+	{figure}
+	up={summary.up}
+	{forumName}
+	{plain}
+	busy={shareBusy}
+	error={shareError}
+	onpost={onpost ? post : undefined}
+	onpdf={() => window.print()}
+	onlink={copyLink}
+	ondone={(message) => (done = message)}
+/>
 
 <style>
 	.rt-calculator {
-		display: flex;
-		flex-direction: column;
-		max-width: 47.5rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 26.25rem;
+		gap: 3rem;
+		align-items: start;
+		max-width: 76rem;
 		margin: 0 auto;
-		border: 1px solid var(--rt-line);
-		border-top: 0;
-		border-radius: 0 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
+		padding-top: 1.75rem;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);
 	}
 
+	.rt-calculator__work {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.rt-calculator__intro {
+		display: flex;
+		flex-direction: column;
+		gap: 0.375rem;
+	}
+	.rt-calculator__intro h1 {
+		margin: 0;
+		font-size: var(--rt-display-size);
+		line-height: var(--rt-display-line);
+		font-weight: var(--rt-display-weight);
+		letter-spacing: var(--rt-display-tracking);
+	}
+	.rt-calculator__intro p {
+		margin: 0;
+		color: var(--rt-ink-2);
+	}
 	.rt-calculator__trail {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 1.25rem 1.75rem;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 	.rt-calculator__trail a {
@@ -156,30 +268,22 @@
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
 	}
-	.rt-calculator__trail b {
-		font-weight: 600;
-		color: var(--rt-ink);
-	}
-
-	.rt-calculator__part {
-		display: flex;
-		flex-direction: column;
-		gap: 1.25rem;
-		padding: 1.75rem;
-		border-top: 1px solid var(--rt-line);
-	}
 
 	.rt-calculator__subject {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.875rem;
+		padding: 0.75rem;
+		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
+		corner-shape: var(--rt-corner-shape);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
 	}
-	/* An 18px corner on a 56px photo: Squircle 24 − 6px. */
 	.rt-calculator__subject img {
-		width: 3.5rem;
-		height: 3.5rem;
+		flex: none;
+		width: 4rem;
+		height: 4rem;
 		object-fit: cover;
-		border-radius: calc(var(--rt-radius-squircle-24) - 0.375rem);
+		border-radius: calc(var(--rt-radius-squircle-24) - 0.125rem);
 		corner-shape: var(--rt-corner-shape);
 	}
 	.rt-calculator__about {
@@ -187,6 +291,7 @@
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
+		padding-left: 0.25rem;
 	}
 	.rt-calculator__about b {
 		font-weight: 600;
@@ -195,5 +300,85 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
+	}
+	.rt-calculator__modes {
+		flex: none;
+		width: 17rem;
+	}
+
+	.rt-calculator__stepping {
+		padding: 2rem;
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+	}
+
+	.rt-calculator__rail {
+		position: sticky;
+		top: 1.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.rt-calculator__rail > :global(.rt-button) {
+		width: 100%;
+		gap: 0.625rem;
+	}
+	.rt-calculator__wait {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+		text-align: center;
+	}
+	.rt-calculator__done {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		margin: 0;
+		padding: 0.75rem 1rem;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: color-mix(in srgb, var(--rt-up) 8%, transparent);
+		font-weight: 600;
+	}
+	.rt-calculator__done :global(svg) {
+		flex: none;
+		color: var(--rt-up);
+	}
+
+	@media (max-width: 64rem) {
+		.rt-calculator {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2rem;
+		}
+		.rt-calculator__rail {
+			position: static;
+		}
+	}
+	@media (max-width: 40rem) {
+		.rt-calculator__subject {
+			flex-wrap: wrap;
+		}
+		.rt-calculator__modes {
+			width: 100%;
+		}
+		.rt-calculator__stepping {
+			padding: 1.25rem;
+		}
+	}
+
+	@media print {
+		:global(body *) {
+			visibility: hidden;
+		}
+		.rt-calculator__receipt,
+		.rt-calculator__receipt :global(*) {
+			visibility: visible;
+		}
+		.rt-calculator__receipt {
+			position: absolute;
+			inset: 0 auto auto 0;
+			width: 26.25rem;
+		}
 	}
 </style>
