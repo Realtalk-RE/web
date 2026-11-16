@@ -1,90 +1,145 @@
 <script>
-	/**
-	 * Podcasts — canvas artboard N6 "Podcasts": the newest episode on top (PodcastEpisode),
-	 * then the shows, two-up (PodcastShow). Shows and the newest episode come from
-	 * /api/v1/podcasts (each show's RSS feed); play streams the episode's audio file.
-	 */
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
-	import PodcastEpisode from '#lib/components/Podcast/PodcastEpisode.svelte';
-	import PodcastShow from '#lib/components/Podcast/PodcastShow.svelte';
-	import VideoRail from '#lib/components/VideoRail/VideoRail.svelte';
-	import { listShows, latestEpisode } from '#lib/podcasts/data.js';
-	import { listVideos } from '#lib/videos/data.js';
+	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
+	import { ALL_EPISODES, listShows, listEpisodes } from '#lib/podcasts/data.js';
+
+	const PAGE_SIZE = 24;
 
 	let shows = $state([]);
-	let episode = $state(null);
-	let playing = $state(false);
-	let audio = $state();
+	let episodes = $state([]);
+	let loading = $state(true);
+	let failed = $state(false);
+	let shown = $state(PAGE_SIZE);
 
-	// The episode's own audio file; the button's state follows the player, so it also
-	// resets when the episode ends.
-	function togglePlay() {
-		if (!audio || !episode?.audioUrl) return;
-		if (audio.paused) audio.play().catch(() => (playing = false));
-		else audio.pause();
-	}
-
-	function download() {
-		if (episode?.audioUrl) window.open(episode.audioUrl, '_blank', 'noopener');
-	}
-	// Past recordings (there's no separate Videos section any more — they live here).
-	let recorded = $state([]);
+	const activeId = $derived(page.url.searchParams.get('show') ?? ALL_EPISODES);
+	const activeShow = $derived(shows.find((s) => s.id === activeId));
+	const options = $derived(shows.map((s) => ({ id: s.id, label: s.name })));
+	const metaFor = (episode) =>
+		activeId === ALL_EPISODES ? episode.date : `${activeShow?.name ?? ''} · ${episode.date}`;
 
 	$effect(() => {
 		listShows().then((loaded) => (shows = loaded));
-		latestEpisode().then((loaded) => (episode = loaded));
-		listVideos().then((loaded) => (recorded = loaded));
 	});
+
+	$effect(() => {
+		const showId = activeId;
+		loading = true;
+		failed = false;
+		shown = PAGE_SIZE;
+		listEpisodes(showId)
+			.then((loaded) => {
+				if (showId === activeId) episodes = loaded;
+			})
+			.catch(() => {
+				if (showId === activeId) failed = true;
+			})
+			.finally(() => {
+				if (showId === activeId) loading = false;
+			});
+	});
+
+	let showsStrip = $state();
+
+	$effect(() => {
+		activeId;
+		options.length;
+		const picked = showsStrip?.querySelector('[aria-pressed="true"]');
+		if (!picked) return;
+		const overflowRight = picked.offsetLeft + picked.offsetWidth - showsStrip.clientWidth;
+		showsStrip.scrollLeft = Math.max(0, overflowRight + 16);
+	});
+
+	function pickShow(id) {
+		const url = new URL(page.url);
+		if (id === ALL_EPISODES) url.searchParams.delete('show');
+		else url.searchParams.set('show', id);
+		goto(url, { replace: true, reset: false });
+	}
 </script>
 
 <svelte:head><title>Podcasts · RealTalk</title></svelte:head>
 
-<PageSheet title="Podcasts">
-	{#if episode}
-		<PodcastEpisode {...episode} {playing} onplay={togglePlay} ondownload={download} />
-		<audio
-			bind:this={audio}
-			src={episode.audioUrl}
-			preload="none"
-			onplay={() => (playing = true)}
-			onpause={() => (playing = false)}
-			onended={() => (playing = false)}
-		></audio>
+<PageSheet title="Podcasts" intro="Every full episode from David Greene's channel, by show.">
+	{#if options.length}
+		<div class="podcasts__shows" bind:this={showsStrip}>
+			<SegmentedControl
+				size="small"
+				label="Shows"
+				{options}
+				active={activeId}
+				onchange={pickShow}
+			/>
+		</div>
+		{#if activeShow?.note}<p class="podcasts__note">{activeShow.note}</p>{/if}
 	{/if}
-	{#if shows.length}
-		<h2 class="podcasts__head">Daily and weekly</h2>
-		<div class="podcasts__shows">
-			{#each shows as show (show.id)}
-				<PodcastShow {...show} href="/podcasts#{show.id}" />
+
+	{#if loading}
+		<div class="podcasts__grid" aria-busy="true">
+			{#each { length: 10 }, index (index)}
+				<Skeleton kind="card" label="Loading episodes" />
 			{/each}
 		</div>
-	{/if}
-	{#if recorded.length}
-		<div class="podcasts__recorded">
-			<VideoRail title="Recorded episodes" href="/podcasts" videos={recorded} />
+	{:else if failed}
+		<EmptyState
+			icon="podcasts"
+			title="Episodes didn't load"
+			note="YouTube didn't answer. Try again in a minute."
+		>
+			{#snippet action()}
+				<Button variant="outline" onclick={() => pickShow(activeId)}>Try again</Button>
+			{/snippet}
+		</EmptyState>
+	{:else if episodes.length}
+		<div class="podcasts__grid">
+			{#each episodes.slice(0, shown) as episode (episode.id)}
+				<VideoCard
+					image={episode.image}
+					title={episode.title}
+					duration={episode.duration}
+					meta={metaFor(episode)}
+					onplay={() => window.open(episode.href, '_blank', 'noopener')}
+				/>
+			{/each}
 		</div>
+		{#if episodes.length > shown}
+			<div class="podcasts__more">
+				<Button variant="tertiary" onclick={() => (shown += PAGE_SIZE)}>
+					Show more · {episodes.length - shown} left
+				</Button>
+			</div>
+		{/if}
+	{:else}
+		<EmptyState
+			icon="podcasts"
+			title="No episodes yet"
+			note="New episodes show up here as soon as they're on YouTube."
+		/>
 	{/if}
 </PageSheet>
 
 <style>
-	.podcasts__head {
-		margin: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
-	}
 	.podcasts__shows {
+		display: flex;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.podcasts__note {
+		margin: -0.5rem 0 0;
+		color: var(--rt-ink-2);
+	}
+	.podcasts__grid {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.5rem 1rem;
+		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+		gap: 2rem 1.25rem;
 	}
-	.podcasts__recorded {
-		max-width: 24rem;
-	}
-	@media (min-width: 768px) {
-		.podcasts__shows {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
+	.podcasts__more {
+		display: flex;
+		justify-content: center;
 	}
 </style>
