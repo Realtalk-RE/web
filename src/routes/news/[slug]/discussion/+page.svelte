@@ -33,6 +33,7 @@
 	import { getArticle, listArticles, shareStory } from '#lib/articles.js';
 	import { topics } from '#lib/topics.js';
 	import { useMeter } from '#lib/meter.js';
+	import { usePlusOffer } from '#lib/plusOffer.svelte.js';
 
 	let article = $state(null);
 	let more = $state([]);
@@ -43,6 +44,10 @@
 	let tab = $state('top');
 
 	const ctx = useClerkContext();
+	const offer = usePlusOffer(() => !!ctx.auth.userId);
+	$effect(() => {
+		if (gate) offer.load();
+	});
 
 	$effect(() => {
 		if (!article || !ctx.isLoaded) return;
@@ -319,12 +324,17 @@
 			{#if gate}
 				<Paywall
 					variant="sheet"
-					reason="You’ve read your {gate.limit} free articles this month"
+					progress={{ used: gate.used, limit: gate.limit, noun: 'stories' }}
 					title="Keep reading with RealTalk Plus"
-					note="One flat price, no per-door fees, cancel in one click."
+					note="One flat price, no per-door fees. Free keeps working."
+					benefits={offer.benefits}
+					plans={offer.plans}
+					busy={offer.busy}
+					terms={offer.terms}
 					ctaLabel="See RealTalk Plus"
 					links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 					oncta={() => goto('/membership')}
+					oncheckout={offer.checkout}
 				/>
 			{:else}
 				<div class="thread__tabs">
