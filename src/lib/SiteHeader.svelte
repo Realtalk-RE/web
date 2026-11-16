@@ -16,6 +16,7 @@
 	import NewsMenu from '#lib/components/NewsMenu/NewsMenu.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+		import Logo from '#lib/components/Logo/Logo.svelte';
 
 	const ctx = useClerkContext();
 
@@ -87,14 +88,50 @@
 	};
 
 	// Desktop drops the tile row — the sections row right above it already lists those places.
-	// The phone sheet keeps it: Forums isn't in the tab bar.
 	const { tiles, ...menuColumns } = newsMenu;
+	const tabRoutes = ['/', '/podcasts', '/analyze', '/map'];
+	const phoneTiles = tiles.filter((tile) => !tabRoutes.includes(tile.href));
 
 	let menuOpen = $state(false);
-	let sheetOpen = $state(false);
+	let dropOpen = $state(false);
+
+	let hidden = $state(false);
+	let lastScrollY = 0;
+	let scrollPosition = $state(0);
+	let mastheadHeight = $state(0);
+	const SCROLL_REVEAL_ZONE = 80;
+	const SCROLL_TOLERANCE = 4;
+
+	const compactShown = $derived(dropOpen || (scrollPosition > mastheadHeight && !hidden));
+
+	function trackScroll() {
+		const y = window.scrollY;
+		const delta = y - lastScrollY;
+		lastScrollY = y;
+		scrollPosition = y;
+		if (menuOpen || dropOpen || y < SCROLL_REVEAL_ZONE) hidden = false;
+		else if (delta > SCROLL_TOLERANCE) hidden = true;
+		else if (delta < -SCROLL_TOLERANCE) hidden = false;
+	}
+
+	$effect(() => {
+		window.addEventListener('scroll', trackScroll, { passive: true });
+		return () => window.removeEventListener('scroll', trackScroll);
+	});
+
+	let bar = $state('default');
+	$effect(() => {
+		const requested = page.url.searchParams.get('bar');
+		try {
+			if (requested) sessionStorage.setItem('rt-bar', requested);
+			bar = requested ?? sessionStorage.getItem('rt-bar') ?? 'default';
+		} catch {
+			bar = requested ?? 'default';
+		}
+	});
 	afterNavigate(() => {
 		menuOpen = false;
-		sheetOpen = false;
+		dropOpen = false;
 	});
 
 	// Signed in: Subscribe + avatar. Membership status isn't exposed to the client yet, so a
@@ -148,15 +185,18 @@
 		if (menuOpen && header && !header.contains(e.target)) menuOpen = false;
 	}}
 	onkeydown={(e) => {
-		if (e.key === 'Escape' && sheetOpen) sheetOpen = false;
+		if (e.key === 'Escape') {
+			dropOpen = false;
+		}
 	}}
 />
 
 <!-- Both variants render; CSS picks one by width, so the server-rendered page never flashes
      the wrong bar before hydration. -->
-<div class="site-header site-header--desktop" bind:this={header}>
+<div class="site-header site-header--desktop" class:site-header--hidden={hidden} bind:this={header}>
 	<Masthead
 		variant="desktop"
+		{bar}
 		{sections}
 		{active}
 		{account}
@@ -173,38 +213,63 @@
 		{#snippet menu()}<NewsMenu {...menuColumns} onaction={() => goto('/analyze')} />{/snippet}
 	</Masthead>
 </div>
-<div class="site-header site-header--mobile">
+<div class="site-header site-header--mobile" bind:clientHeight={mastheadHeight}>
 	<Masthead
 		variant="mobile"
 		{live}
-		menuOpen={sheetOpen}
-		onmenu={() => (sheetOpen = !sheetOpen)}
+		menuOpen={dropOpen}
+		onmenu={() => (dropOpen = !dropOpen)}
 		onsearch={() => {}}
 	/>
 </div>
 
-<!-- The phone menu: the same NewsMenu, stacked to the sheet's width, under a close bar. -->
-{#if sheetOpen}
-	<div class="site-header__scrim" aria-hidden="true" onclick={() => (sheetOpen = false)}></div>
-	<div class="site-header__sheet" role="dialog" aria-modal="true" aria-label="Menu">
-		<div class="site-header__sheet-bar">
-			<h2>Menu</h2>
-			<Button
-				variant="ghost"
-				size="compact"
-				shape="circle"
-				aria-label="Close menu"
-				onclick={() => (sheetOpen = false)}
-			>
-				<Icon name="x" size={22} />
-			</Button>
-		</div>
-		<NewsMenu {tiles} {...menuColumns} onaction={() => goto('/analyze')} />
+<div class="site-header__compact" class:site-header__compact--shown={compactShown} inert={!compactShown}>
+	<Button
+		variant="ghost"
+		size="compact"
+		shape="circle"
+		aria-label={dropOpen ? 'Close menu' : 'Menu'}
+		aria-expanded={dropOpen}
+		onclick={() => (dropOpen = !dropOpen)}
+	>
+		<Icon name={dropOpen ? 'x' : 'menu'} size={22} />
+	</Button>
+	<a href="/" class="site-header__compact-brand" aria-label="realtalk home">
+		<Logo kind="lockup" tone="ink" size={20} />
+	</a>
+	<span aria-hidden="true"></span>
+</div>
+
+{#if dropOpen}
+	<div class="site-header__scrim" aria-hidden="true" onclick={() => (dropOpen = false)}></div>
+	<div class="site-header__drop">
+		<NewsMenu tiles={phoneTiles} properties={menuColumns.properties} markets={menuColumns.markets} flat onaction={() => goto('/analyze')} />
 	</div>
 {/if}
 
 <style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 30;
+		transition: transform 220ms ease-out;
+	}
+
+	.site-header--hidden {
+		transform: translateY(-100%);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-header {
+			transition: none;
+		}
+	}
+
 	.site-header--mobile {
+		display: none;
+	}
+
+	.site-header__compact {
 		display: none;
 	}
 
@@ -216,59 +281,81 @@
 		opacity: 0.4;
 	}
 
-	.site-header__sheet {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		top: 2rem;
-		z-index: 41;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		box-sizing: border-box;
-		padding: 0.5rem 0.75rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
-		background: var(--rt-screen);
-		border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
-		corner-shape: var(--rt-corner-shape);
-		box-shadow: var(--rt-shadow-lift);
-		font-family: var(--rt-font-family);
-		animation: site-header-up 220ms ease-out;
-	}
-
-	@keyframes site-header-up {
-		from {
-			transform: translateY(100%);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.site-header__sheet {
-			animation: none;
-		}
-	}
-
-	.site-header__sheet-bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 0 0 0.5rem 0.75rem;
-	}
-
-	.site-header__sheet-bar h2 {
-		margin: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
-		color: var(--rt-ink);
-	}
-
 	@media (max-width: 767px) {
 		.site-header--desktop {
 			display: none;
 		}
 		.site-header--mobile {
 			display: block;
+		}
+	}
+
+	@media (max-width: 767px) {
+		.site-header--mobile {
+			position: relative;
+		}
+
+		.site-header__compact {
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			z-index: 42;
+			display: grid;
+			grid-template-columns: 2.75rem 1fr 2.75rem;
+			align-items: center;
+			height: 3.5rem;
+			box-sizing: border-box;
+			padding: 0 0.75rem;
+			background: var(--rt-paper);
+			box-shadow: inset 0 -1px 0 var(--rt-line);
+			transform: translateY(-100%);
+			transition: transform 220ms ease-out;
+			pointer-events: none;
+		}
+
+		.site-header__compact--shown {
+			transform: none;
+			pointer-events: auto;
+		}
+
+		.site-header__compact-brand {
+			display: flex;
+			justify-content: center;
+			color: var(--rt-ink);
+			text-decoration: none;
+		}
+
+		.site-header__drop {
+			position: fixed;
+			top: 3.5rem;
+			left: 0;
+			right: 0;
+			z-index: 41;
+			box-sizing: border-box;
+			max-height: calc(100dvh - 3.5rem);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			padding: 0 0 calc(1.5rem + env(safe-area-inset-bottom, 0px));
+			background: var(--rt-paper);
+			border-radius: 0 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24);
+			corner-shape: var(--rt-corner-shape);
+			box-shadow: var(--rt-shadow-lift);
+			animation: site-header-down 220ms ease-out;
+		}
+	}
+
+	@keyframes site-header-down {
+		from {
+			transform: translateY(-100%);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.site-header__compact,
+		.site-header__drop {
+			transition: none;
+			animation: none;
 		}
 	}
 </style>

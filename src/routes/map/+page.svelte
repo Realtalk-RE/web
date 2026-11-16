@@ -27,9 +27,29 @@
 	let infoViews = $state([]);
 	let activeInfoView = $state(null);
 
+	let areaTimer;
+	let areaSearch = 0;
+
+	function searchArea(bounds) {
+		const bbox = [bounds.west, bounds.south, bounds.east, bounds.north].map((v) => v.toFixed(4)).join(',');
+		const search = ++areaSearch;
+		listListings('PHX', bbox).then((loaded) => {
+			if (search !== areaSearch) return;
+			listings = loaded;
+			selectedIndex = null;
+		});
+	}
+
+	function onAreaChange(bounds) {
+		if (!bounds) return;
+		clearTimeout(areaTimer);
+		areaTimer = setTimeout(() => searchArea(bounds), 450);
+	}
+
 	$effect(() => {
 		listListings().then((loaded) => (listings = loaded));
 		listInfoViews().then((loaded) => (infoViews = loaded));
+		return () => clearTimeout(areaTimer);
 	});
 
 	let pins = $derived(
@@ -233,7 +253,42 @@
 	{@render listingDetail(selectedListing, 'desktop')}
 {/snippet}
 
-{#snippet mapTools()}
+	{#snippet filterSheet()}
+	<FilterSheet
+		variant={viewport.variant}
+		{priceMin}
+		{priceMax}
+		bind:priceLow
+		bind:priceHigh
+		strategies={[
+			{
+				id: 'cashflow',
+				icon: 'trend-up',
+				title: 'Cash flow',
+				subtitle: 'Rent covers every cost'
+			},
+			{
+				id: 'appreciation',
+				icon: 'poll',
+				title: 'Appreciation',
+				subtitle: 'Bet on the market rising'
+			},
+			{
+				id: 'fixrefi',
+				icon: 'wrench',
+				title: 'Fix and refinance',
+				subtitle: 'Buy, rehab, pull cash out'
+			}
+		]}
+		bind:selectedStrategy
+		homesCount={listings.length}
+		onclose={() => (filterOpen = false)}
+		onclearall={clearFilters}
+		onshowhomes={() => (filterOpen = false)}
+	/>
+	{/snippet}
+
+	{#snippet mapTools()}
 	<MapTools
 		{layers}
 		bind:activeLayer={activeInfoView}
@@ -270,52 +325,23 @@
 					bind:selectedPin={selectedIndex}
 					onpinclick={(i) => (selectedIndex = i)}
 					onlistingclick={(i) => (selectedIndex = i)}
+					onareachange={onAreaChange}
 					variant={viewport.variant}
 					{infoViews}
 					bind:activeInfoView
 					detail={selectedListing ? desktopDetail : undefined}
 					tools={mapTools}
 					bind:toolsOpen
+					filter={filterOpen && isDesktop ? filterSheet : undefined}
 				/>
 			</div>
-			{#if filterOpen}
+		</div>
+			{#if filterOpen && !isDesktop}
 				<div class="map__scrim"></div>
 				<div class="map__filter-overlay">
-					<FilterSheet
-						variant={viewport.variant}
-						{priceMin}
-						{priceMax}
-						bind:priceLow
-						bind:priceHigh
-						strategies={[
-							{
-								id: 'cashflow',
-								icon: 'trend-up',
-								title: 'Cash flow',
-								subtitle: 'Rent covers every cost'
-							},
-							{
-								id: 'appreciation',
-								icon: 'poll',
-								title: 'Appreciation',
-								subtitle: 'Bet on the market rising'
-							},
-							{
-								id: 'fixrefi',
-								icon: 'wrench',
-								title: 'Fix and refinance',
-								subtitle: 'Buy, rehab, pull cash out'
-							}
-						]}
-						bind:selectedStrategy
-						homesCount={listings.length}
-						onclose={() => (filterOpen = false)}
-						onclearall={clearFilters}
-						onshowhomes={() => (filterOpen = false)}
-					/>
+					{@render filterSheet()}
 				</div>
 			{/if}
-		</div>
 		<div class="map__peek-placeholder" aria-hidden="true"></div>
 	{/if}
 </main>
@@ -350,8 +376,15 @@
 	}
 
 	@media (min-width: 768px) {
+		.map--full {
+			padding-inline: 0;
+		}
+		.map--full .map__peek-placeholder {
+			display: none;
+		}
 		.map--full .map__canvas {
-			height: calc(100dvh - var(--map-masthead-height) - var(--map-peek-height));
+			height: calc(100dvh - var(--map-masthead-height));
+			border-radius: 0;
 			min-height: 30rem;
 		}
 	}
@@ -376,9 +409,6 @@
 		.map--full .map__scrim,
 		.map--full .map__filter-overlay {
 			position: absolute;
-		}
-		.map--full .map__scrim {
-			border-radius: var(--rt-radius-squircle-24);
 		}
 		.map--full .map__filter-overlay {
 			padding: 2rem;

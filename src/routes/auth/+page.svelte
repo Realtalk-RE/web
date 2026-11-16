@@ -11,7 +11,8 @@
 	import Input from '#lib/components/Input/Input.svelte';
 	import Logo from '#lib/components/Logo/Logo.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
-	import Icon from '#lib/components/Icon/Icon.svelte';
+	import Icon from "#lib/components/Icon/Icon.svelte";
+	import ProviderMark from "#lib/components/ProviderMark/ProviderMark.svelte";
 
 	const ctx = useClerkContext();
 
@@ -74,7 +75,7 @@
 <div class="auth">
 	<header class="auth__top">
 		<a href="/" aria-label="RealTalk home" class="auth__brand">
-			<Logo kind="lockup" tone="ink" size={24} />
+			<Logo kind="lockup" tone="blue" size={28} />
 		</a>
 	</header>
 
@@ -87,10 +88,14 @@
 				</div>
 
 				<div class="auth__oauth">
-					<Button variant="outline" size="large" shape="squircle" onclick={() => continueWith('oauth_apple')}>
-						Continue with Apple
-					</Button>
+					<div class="auth__apple">
+						<Button variant="outline" size="large" shape="squircle" onclick={() => continueWith('oauth_apple')}>
+							<ProviderMark provider="apple" />
+							Continue with Apple
+						</Button>
+					</div>
 					<Button variant="outline" size="large" shape="squircle" onclick={() => continueWith('oauth_google')}>
+						<ProviderMark provider="google" />
 						Continue with Google
 					</Button>
 				</div>
@@ -148,15 +153,17 @@
 	.auth__top {
 		display: flex;
 		align-items: center;
-		height: 4rem;
-		padding: 0 1.25rem;
-		max-width: 26rem;
+		justify-content: center;
+		height: 5.5rem;
+		padding: 1.25rem 2rem;
 		width: 100%;
-		margin: 0 auto;
+		margin: 0;
 		box-sizing: border-box;
+		background: var(--rt-blue);
+		color: var(--rt-on-cta);
 	}
 	.auth__brand {
-		color: var(--rt-ink);
+		color: var(--rt-on-cta);
 		text-decoration: none;
 	}
 	.auth__brand:focus-visible {
@@ -166,7 +173,7 @@
 	.auth__main {
 		flex: 1;
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		justify-content: center;
 		padding: 2rem 1.25rem 3rem;
 		box-sizing: border-box;
@@ -217,7 +224,15 @@
 		flex-direction: column;
 		gap: 0.75rem;
 	}
+	.auth__apple :global(.rt-button) {
+		background: var(--rt-ink);
+		color: var(--rt-paper);
+	}
 	.auth__oauth :global(.rt-button) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.625rem;
 		width: 100%;
 	}
 	.auth__divider {

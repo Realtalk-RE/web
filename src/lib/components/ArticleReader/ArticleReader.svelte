@@ -1,22 +1,4 @@
 <script>
-	/**
-	 * RealTalk ArticleReader — a story's reading view.
-	 *  - page (canvas N3): a 240px gutter with the section (Title, Ink 2) and the market's change,
-	 *    beside an 820px column: Display headline, dek in Title Ink 2, the author bar (40px mark,
-	 *    desk name, "date · read · sources", Save and Share on Wash), the 16:9 figure with its
-	 *    caption, then the body.
-	 *  - thread (canvas N3b): a toolbar (Back · Save, Share, More), the market tag and "Section ·
-	 *    Updated …", Display headline, the body, the author bar (32px mark, a "9 sources" pill
-	 *    link), and a Meta note on corrections (rule 03).
-	 *  - phone (canvas N10): a sticky bar (Back · Listen, Share, Download, Save) with a Line under
-	 *    it — once the headline scrolls away the bar shows it, cut to one line, and keeps only
-	 *    Listen and Save. Then the Display headline, the dek in Ink 2, the author (44px avatar or
-	 *    the mark, the Verified owner seal if earned, "Updated 3h ago · 6 min read · 9 sources"),
-	 *    a full-bleed photo, the body with its section heads, `children` (a figure, a chart), and
-	 *    a full-width "9 sources" pill (rule 03). Listen is the 44px Ink play button, never Blue.
-	 * The author is a staff desk (the realtalk mark, never an avatar) unless `avatarSrc` is set.
-	 * body: paragraphs of plain text; an item { heading } starts a section (Title).
-	 */
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Badge from '../Badge/Badge.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -24,12 +6,12 @@
 	import Tag from '../Tag/Tag.svelte';
 
 	let {
-		variant = 'page', // 'page' | 'thread' | 'phone'
+		variant = 'page',
 		section = '',
 		market = '',
-		sentiment = '', // 'up' | 'down' | ''
+		sentiment = '',
 		sentimentLabel = '',
-		kicker = '', // thread: "Markets · Updated 20 minutes ago"
+		kicker = '',
 		headline = '',
 		dek = '',
 		author = '',
@@ -39,10 +21,11 @@
 		imageAlt = '',
 		caption = '',
 		body = [],
+		sections = [],
 		sourcesLabel = '',
 		sourcesHref = '#',
 		note = '',
-		verified = false, // phone: the Verified owner seal after a member author's name
+		verified = false,
 		saved = false,
 		playing = false,
 		onback,
@@ -56,13 +39,26 @@
 
 	const thread = $derived(variant === 'thread');
 	const phone = $derived(variant === 'phone');
+	const articleSections = $derived(
+		sections.length ? sections : body.length ? [{ layout: 'stack', parts: body.map(legacyPart) }] : []
+	);
 
-	// Phone: the bar picks up the headline once it has scrolled out from under the bar.
+	function legacyPart(item) {
+		return typeof item === 'string' ? { text: item } : item;
+	}
+
+	function imageOf(block) {
+		return block.parts.find((part) => part.image);
+	}
+
+	function textOf(block) {
+		return block.parts.filter((part) => !part.image);
+	}
+
 	let headlineEl = $state();
 	let pastHeadline = $state(false);
 	$effect(() => {
 		if (!phone || !headlineEl || typeof IntersectionObserver === 'undefined') return;
-		// Watch against whatever actually scrolls the reader (a sheet, a pane, or the page).
 		let root = headlineEl.parentElement;
 		while (root && !/(auto|scroll)/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
 		const observer = new IntersectionObserver(
@@ -109,14 +105,47 @@
 	</div>
 {/snippet}
 
-{#snippet paragraphs()}
-	{#each body as paragraph, i (i)}
-		{#if typeof paragraph === 'object' && paragraph?.heading}
-			<h2 class="rt-reader__heading">{paragraph.heading}</h2>
-		{:else}
-			<p class="rt-reader__body">{paragraph}</p>
-		{/if}
-	{/each}
+{#snippet figureView(src, alt, figcaption)}
+	<figure class="rt-reader__figure">
+		<img src={src} alt={alt ?? ''} />
+		{#if figcaption}<figcaption>{figcaption}</figcaption>{/if}
+	</figure>
+{/snippet}
+
+{#snippet partView(part)}
+	{#if part?.image}
+		{@render figureView(part.image.url, part.image.alt, part.image.caption)}
+	{:else if part?.heading}
+		<h2 class="rt-reader__heading">{part.heading}</h2>
+	{:else if part?.text}
+		<p class="rt-reader__body">{part.text}</p>
+	{/if}
+{/snippet}
+
+{#snippet blockView(block)}
+	{#if block.layout === 'image-left' || block.layout === 'image-right'}
+		<div class="rt-reader__block rt-reader__block--split rt-reader__block--{block.layout}">
+			{#if block.layout === 'image-left'}{@render partView(imageOf(block))}{/if}
+			<div class="rt-reader__split-text">
+				{#each textOf(block) as part, i (i)}{@render partView(part)}{/each}
+			</div>
+			{#if block.layout === 'image-right'}{@render partView(imageOf(block))}{/if}
+		</div>
+	{:else if block.layout === 'text-left' || block.layout === 'text-right'}
+		<div class="rt-reader__block rt-reader__block--split rt-reader__block--{block.layout}">
+			{#each block.parts as part, i (i)}
+				<div class="rt-reader__split-text">{@render partView(part)}</div>
+			{/each}
+		</div>
+	{:else}
+		<div class="rt-reader__block rt-reader__block--stack">
+			{#each block.parts as part, i (i)}{@render partView(part)}{/each}
+		</div>
+	{/if}
+{/snippet}
+
+{#snippet articleBody()}
+	{#each articleSections as block, i (i)}{@render blockView(block)}{/each}
 {/snippet}
 
 <article class="rt-reader rt-reader--{variant}">
@@ -169,7 +198,7 @@
 		</div>
 		{#if image}<img class="rt-reader__bleed" src={image} alt={imageAlt} />{/if}
 		<div class="rt-reader__text">
-			{@render paragraphs()}
+			{@render articleBody()}
 			{@render children?.()}
 			{#if sourcesLabel}
 				<a class="rt-reader__sources rt-reader__sources--wide" href={sourcesHref}
@@ -210,7 +239,7 @@
 			>{#if market}{@render marketTag()}{/if}{kicker}</span
 		>
 		<h1 class="rt-reader__headline">{headline}</h1>
-		{@render paragraphs()}
+		{@render articleBody()}
 		{@render authorBar()}
 		{#if note}<p class="rt-reader__note">{note}</p>{/if}
 	{:else}
@@ -223,12 +252,9 @@
 			{#if dek}<p class="rt-reader__dek">{dek}</p>{/if}
 			{@render authorBar()}
 			{#if image}
-				<figure class="rt-reader__figure">
-					<img src={image} alt={imageAlt} />
-					{#if caption}<figcaption>{caption}</figcaption>{/if}
-				</figure>
+				{@render figureView(image, imageAlt, caption)}
 			{/if}
-			{@render paragraphs()}
+			{@render articleBody()}
 		</div>
 	{/if}
 </article>
@@ -291,7 +317,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Reading text keeps Body size on a 28px line. */
 	.rt-reader__body {
 		margin: 0;
 		line-height: var(--rt-title-line);
@@ -429,10 +454,48 @@
 		margin: 0;
 	}
 
-	/* ---- phone (canvas N10) ---- */
+	.rt-reader__block--stack {
+		display: contents;
+	}
+
+	.rt-reader__block--split {
+		display: grid;
+		gap: 1rem;
+		align-items: start;
+	}
+
+	.rt-reader__block--image-left,
+	.rt-reader__block--image-right {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.rt-reader__block--text-left {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	}
+
+	.rt-reader__block--text-right {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	}
+
+	.rt-reader__split-text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		min-width: 0;
+	}
+
+	.rt-reader__block:first-child > .rt-reader__heading:first-child,
+	.rt-reader__split-text > .rt-reader__heading:first-child {
+		margin-top: 0;
+	}
+
 	.rt-reader--phone {
 		display: flex;
 		flex-direction: column;
+	}
+
+	.rt-reader--phone .rt-reader__block--split {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.rt-reader__bar {
@@ -531,10 +594,6 @@
 		letter-spacing: var(--rt-title-tracking);
 	}
 
-	.rt-reader__heading:first-child {
-		margin-top: 0;
-	}
-
 	.rt-reader__sources--wide {
 		justify-content: space-between;
 		height: 3.25rem;
@@ -547,6 +606,10 @@
 		.rt-reader--page {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 1rem;
+		}
+
+		.rt-reader__block--split {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

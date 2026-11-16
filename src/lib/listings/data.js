@@ -74,11 +74,11 @@ export function toListing(l, center) {
 	};
 }
 
-/** A market's homes for sale (default Phoenix), or [] when they can't load. */
-export async function listListings(market = 'PHX') {
+export async function listListings(market = 'PHX', bbox = '') {
 	try {
-		const body = await cached(`listings:list:${market}`, async () => {
-			const res = await fetch(`/api/v1/listings?market=${encodeURIComponent(market)}`);
+		const query = bbox ? `&bbox=${encodeURIComponent(bbox)}` : '';
+		const body = await cached(`listings:list:${market}:${bbox}`, async () => {
+			const res = await fetch(`/api/v1/listings?market=${encodeURIComponent(market)}${query}`);
 			if (!res.ok) throw new Error('Could not load listings.');
 			return res.json();
 		});

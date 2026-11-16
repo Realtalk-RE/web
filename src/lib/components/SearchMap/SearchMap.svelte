@@ -1,43 +1,4 @@
 <script>
-	/**
-	 * RealTalk SearchMap — the mobile search/map screen: search input + filter button over
-	 * the real-world ImmersiveMap (flat to start; tilt it into 3D buildings with two
-	 * fingers, a right-drag or the tilt button), house pins (one can carry a price-cut
-	 * callout), and a bottom sheet with a horizontal listing carousel.
-	 *
-	 * pins: [{ x, y (0–100, across the area), callout?, calloutDirection?: 'up' | 'down' }]
-	 *       or [{ lat, lon, … }] to place a pin at a real coordinate
-	 * center: { lat, lon } the area is laid around
-	 * variant: 'mobile' (default — rounded card, bottom sheet carousel) | 'desktop' (full
-	 *          bleed, no radius; search + filters top left with the listings card under
-	 *          them, map controls on the right, the info-view legend top center). Same convention as
-	 *          PricingModal / SettingsList / SpacesRoom — the caller picks the variant.
-	 * infoViews: [{ id, label, values: number[][] (rows of 0–1 over the search area),
-	 *              ramp: [cssLow, cssHigh], low, high, source, look?, rampName?, stations? }]
-	 *              — the layers button opens a picker; choosing one turns the city white and
-	 *              paints that metric (an "info view"), with a legend chip and its source line
-	 *              (rule 03). How it's painted:
-	 *              look: 'haze' (default — uncertain data) a soft blurred color field on the
-	 *                    ground, under the streets and buildings;
-	 *                    'buildings' (certain data) the 3D buildings and roads in the area
-	 *                    take the value's color, city-builder style — no ground field.
-	 *              rampName: 'heat' | 'teal-red' | 'haze-red' — a named info-view ramp
-	 *                    (ImmersiveMap/infoRamps.js); overrides `ramp`, and the legend shows
-	 *                    all its stops. A haze uses its first and last stops.
-	 *              stations: 'police' — those stations as glowing dots over the view.
-	 * activeInfoView: bindable id of the info view on screen, or null for the normal map.
-	 * detail: optional snippet (desktop only). When given, it takes the homes panel's place
-	 *         — e.g. a ListingDetail variant="desktop" for the selected home — so the map
-	 *         and the highlighted pin stay in view. Omit it to show the homes list again.
-	 * tools: optional snippet (desktop only) — artboard 07's Map tools (a MapTools: layers +
-	 *        comparison). When given, the control stack's top button is Compare instead of
-	 *        layers; pressing it toggles `toolsOpen`, and while open the snippet takes the
-	 *        homes panel's place (it wins over `detail`) with the map still on screen. Layer
-	 *        choice then lives in the tools (bind activeInfoView to the MapTools' activeLayer).
-	 * toolsOpen: bindable — whether the tools are showing.
-	 * Desktop legend: artboard 07's top-center card (MapLegendChip variant="card") between the
-	 *        left column and the controls; its × turns the info view off.
-	 */
 	import Icon from '../Icon/Icon.svelte';
 	import Input from '../Input/Input.svelte';
 	import SearchMapListingCard from './SearchMapListingCard.svelte';
@@ -59,12 +20,14 @@
 		selectedPin = $bindable(null),
 		onpinclick,
 		onlistingclick,
+		onareachange,
 		variant = 'mobile',
 		infoViews = [],
 		activeInfoView = $bindable(null),
 		detail,
 		tools,
-		toolsOpen = $bindable(false)
+		toolsOpen = $bindable(false),
+		filter
 	} = $props();
 
 	let isDesktop = $derived(variant === 'desktop');
@@ -151,6 +114,7 @@
 			oncamerachange={(p) => {
 				bearing = p.bearing;
 				pitched = p.pitch > 0.1;
+				onareachange?.(map?.currentBounds() ?? null);
 			}}
 		>
 			{#snippet marker(m)}
@@ -188,19 +152,7 @@
 		</button>
 	</div>
 
-	<div class="rt-search-map__controls">
-		<MapControls
-			oncompare={hasTools ? () => (toolsOpen = !toolsOpen) : undefined}
-			compareOpen={hasTools && toolsOpen}
-			onlayers={!hasTools && infoViews.length ? () => (layersOpen = !layersOpen) : undefined}
-			onzoomin={() => map?.zoomIn()}
-			onzoomout={() => map?.zoomOut()}
-			ontilt={() => map?.toggleTilt()}
-			oncompass={() => map?.resetNorth()}
-			{bearing}
-			{pitched}
-		/>
-
+	{#snippet layerPicker()}
 		{#if layersOpen && !hasTools}
 			<div class="rt-search-map__layers" role="radiogroup" aria-label="Map layers">
 				<p class="rt-search-map__layers-title">Info view</p>
@@ -219,7 +171,51 @@
 				{/each}
 			</div>
 		{/if}
-	</div>
+	{/snippet}
+
+	{#if isDesktop}
+		<div class="rt-search-map__side">
+			<div class="rt-search-map__actions">
+				<MapControls
+					part="actions"
+					oncompare={hasTools ? () => (toolsOpen = !toolsOpen) : undefined}
+					compareOpen={hasTools && toolsOpen}
+					onlayers={!hasTools && infoViews.length ? () => (layersOpen = !layersOpen) : undefined}
+				/>
+				{@render layerPicker()}
+			</div>
+			{#if filter}
+				{@render filter()}
+			{/if}
+			{#if hasTools && toolsOpen}
+				{@render tools()}
+			{/if}
+		</div>
+		<div class="rt-search-map__view">
+			<MapControls
+				part="view"
+				onzoomin={() => map?.zoomIn()}
+				onzoomout={() => map?.zoomOut()}
+				ontilt={() => map?.toggleTilt()}
+				oncompass={() => map?.resetNorth()}
+				{bearing}
+				{pitched}
+			/>
+		</div>
+	{:else}
+		<div class="rt-search-map__controls">
+			<MapControls
+				onlayers={infoViews.length ? () => (layersOpen = !layersOpen) : undefined}
+				onzoomin={() => map?.zoomIn()}
+				onzoomout={() => map?.zoomOut()}
+				ontilt={() => map?.toggleTilt()}
+				oncompass={() => map?.resetNorth()}
+				{bearing}
+				{pitched}
+			/>
+			{@render layerPicker()}
+		</div>
+	{/if}
 
 	{#snippet legend()}
 		{#if info}
@@ -252,11 +248,7 @@
 				/>
 			</div>
 		{/if}
-		{#if hasTools && toolsOpen}
-			<div class="rt-search-map__tools">
-				{@render tools()}
-			</div>
-		{:else if detail}
+		{#if detail}
 			<section class="rt-search-map__panel rt-search-map__panel--detail" aria-label="Home details">
 				{@render detail()}
 			</section>
@@ -466,17 +458,13 @@
 		right: auto;
 		width: 22rem;
 	}
-	.rt-search-map--desktop .rt-search-map__controls {
-		top: 1.5rem;
-		right: 1.5rem;
-	}
 
 	/* Desktop legend — centered in the space between the left column and the controls. */
 	.rt-search-map__legend-slot {
 		position: absolute;
 		top: 1.5rem;
 		left: calc(1.5rem + 22rem + 1rem);
-		right: calc(1.5rem + 2.75rem + 1rem);
+		right: calc(1.5rem + 22rem + 1rem);
 		z-index: 3;
 		display: flex;
 		justify-content: center;
@@ -488,17 +476,31 @@
 		box-sizing: border-box;
 	}
 
-	/* Map tools — the left column under the search bar, down to the bottom edge. */
-	.rt-search-map__tools {
+	.rt-search-map__side {
 		position: absolute;
-		top: 5.5rem;
-		left: 1.5rem;
+		top: 1.5rem;
+		right: 1.5rem;
 		bottom: 1.5rem;
 		z-index: 3;
 		width: 22rem;
 		display: flex;
 		flex-direction: column;
+		gap: 0.75rem;
 		min-height: 0;
+		pointer-events: none;
+	}
+	.rt-search-map__side > * {
+		pointer-events: auto;
+	}
+	.rt-search-map__actions {
+		position: relative;
+		align-self: flex-end;
+	}
+	.rt-search-map__view {
+		position: absolute;
+		right: 1rem;
+		bottom: 1rem;
+		z-index: 4;
 	}
 
 	.rt-search-map__panel {

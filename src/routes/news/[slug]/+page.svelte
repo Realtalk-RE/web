@@ -43,6 +43,7 @@
 		shareStory,
 		isEditor,
 		saveArticle,
+		uploadArticleImage,
 		idFromSlug
 	} from '#lib/articles.js';
 	import { topics } from '#lib/topics.js';
@@ -98,6 +99,8 @@
 			goto(`/news/${saved.slug}`, { replaceState: true, noScroll: true, keepFocus: true });
 		}
 	}
+
+	const uploadImage = async (file) => uploadArticleImage(file, await getToken());
 
 	function cancelEdit() {
 		if (dirty && !confirm('Discard your changes to this story?')) return;
@@ -188,7 +191,7 @@
 		[
 			article.headline,
 			article.dek,
-			...article.body.map((p) => (typeof p === 'string' ? p : p.heading))
+			...article.body.flatMap((section) => section.parts.map((part) => part.heading ?? part.text))
 		]
 			.filter(Boolean)
 			.join('\n\n');
@@ -270,7 +273,13 @@
 	{:else if loaded && !article}
 		<p class="story__status">This story isn’t available. It may have been taken down.</p>
 	{:else if article && editing}
-		<ArticleEditor {article} onsave={saveEdit} oncancel={cancelEdit} ondirty={(d) => (dirty = d)} />
+		<ArticleEditor
+			{article}
+			onsave={saveEdit}
+			oncancel={cancelEdit}
+			ondirty={(d) => (dirty = d)}
+			{uploadImage}
+		/>
 	{:else if article}
 		{#if editor}
 			<div class="story__edit">

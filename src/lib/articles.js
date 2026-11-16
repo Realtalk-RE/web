@@ -1,7 +1,3 @@
-// Articles from apps/server's GET /api/v1/articles, mapped once for every page that shows
-// stories (home, article page). The API returns headline, dek, topic, sentiment, byline,
-// sources and a body (blocks of { heading } or { text }) — no images yet, so pages show only
-// what's real. Stories rewritten before bodies existed send an empty body.
 import { cached, forget } from '#lib/cache.js';
 
 /**
@@ -27,12 +23,11 @@ export function idFromSlug(slug) {
 	return match ? match[1].toLowerCase() : null;
 }
 
-/** API body blocks → ArticleReader's body: a string per paragraph, { heading } per section. */
-function toBody(blocks) {
-	if (!Array.isArray(blocks)) return [];
-	return blocks
-		.map((b) => (b?.heading ? { heading: b.heading } : b?.text ? b.text : null))
-		.filter(Boolean);
+function toSections(body) {
+	if (!Array.isArray(body)) return [];
+	return body
+		.filter((section) => Array.isArray(section?.parts))
+		.map((section) => ({ layout: section.layout ?? 'stack', parts: section.parts }));
 }
 
 function toArticle(a) {
@@ -50,7 +45,7 @@ function toArticle(a) {
 		time: a.time,
 		sourcesHref: a.sources_href,
 		date: a.date,
-		body: toBody(a.body),
+		body: toSections(a.body),
 		readMinutes: a.read_minutes || 0,
 		href: `/news/${slug}`,
 		discussionHref: `/news/${slug}/discussion`
@@ -150,19 +145,26 @@ export async function isEditor(token) {
 	}
 }
 
-/**
- * Save an editor's change to a story: { topic, headline, dek, body } where body is the page's
- * shape (a string per paragraph, { heading } per section). Resolves the story as saved; its
- * slug follows the new headline.
- */
 export async function saveArticle(token, id, { topic, headline, dek, body }) {
-	const blocks = body.map((b) => (typeof b === 'string' ? { text: b } : { heading: b.heading }));
 	const data = await reviewRequest(token, 'PUT', `/${encodeURIComponent(id)}/content`, {
 		topic,
 		headline,
 		dek,
-		body: blocks
+		body
 	});
 	forget('articles:list');
 	return toArticle(data.article);
+}
+
+export async function uploadArticleImage(file, token) {
+	const form = new FormData();
+	form.append('image', file);
+	const res = await fetch('/api/v1/review/articles/images', {
+		method: 'POST',
+		headers: { Authorization: `Bearer ${token}` },
+		body: form
+	});
+	const data = await res.json().catch(() => ({}));
+	if (!res.ok) throw new ReviewError(data?.error ?? 'Could not upload this image.', res.status);
+	return { url: data.url };
 }

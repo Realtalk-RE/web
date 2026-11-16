@@ -407,6 +407,16 @@
 	export function currentCameraPosition() {
 		return map?.currentCameraPosition() ?? camera;
 	}
+	export function currentBounds() {
+		const bounds = map?.map?.getBounds();
+		if (!bounds) return null;
+		return {
+			west: bounds.getWest(),
+			south: bounds.getSouth(),
+			east: bounds.getEast(),
+			north: bounds.getNorth()
+		};
+	}
 </script>
 
 <div class="rt-immersive-map">
@@ -483,12 +493,30 @@
 		overflow: visible;
 	}
 
-	/* The library's attribution control, in the design system's type and colors. */
 	.rt-immersive-map :global(.maplibregl-ctrl-attrib) {
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		background: var(--rt-paper);
 		color: var(--rt-ink-2);
+		border-radius: var(--rt-radius-pill);
+		box-shadow: var(--rt-shadow-lift);
+		overflow: hidden;
+	}
+	.rt-immersive-map :global(.maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show)) {
+		width: 2.25rem;
+		height: 2.25rem;
+		margin: 1rem;
+		padding: 0;
+	}
+	.rt-immersive-map :global(.maplibregl-ctrl-attrib-button) {
+		width: 2.25rem;
+		height: 2.25rem;
+		margin: 0;
+		border-radius: 0;
+		background-color: var(--rt-ink);
+		background-image: none;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill-rule='evenodd'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E") center / 1rem no-repeat;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill-rule='evenodd'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E") center / 1rem no-repeat;
 	}
 	.rt-immersive-map :global(.maplibregl-ctrl-attrib a) {
 		color: var(--rt-ink-2);

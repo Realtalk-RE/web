@@ -54,6 +54,24 @@
 	let restored = $state(false);
 	let notice = $state('');
 
+	const PENDING_POST_KEY = 'rt-pending-post';
+	function stashPendingPost(body) {
+		try {
+			sessionStorage.setItem(PENDING_POST_KEY, body);
+		} catch {
+		}
+	}
+	$effect(() => {
+		if (!signedIn) return;
+		try {
+			const pending = sessionStorage.getItem(PENDING_POST_KEY);
+			if (!pending) return;
+			sessionStorage.removeItem(PENDING_POST_KEY);
+			feeds[0].draft = pending;
+		} catch {
+		}
+	});
+
 	const visibleFeeds = $derived(multi ? feeds.slice(0, maxFeeds) : feeds.slice(0, 1));
 	const canAddFeed = $derived(multi && visibleFeeds.length < maxFeeds);
 
@@ -307,10 +325,6 @@
 		const tools = [...feed.attached];
 		const body = feed.draft;
 		feed.attached = [];
-		if (!requireSignIn()) {
-			feed.draft = '';
-			return;
-		}
 		composerFeed = feed;
 		composerTools = tools;
 		composerMode = 'new';
@@ -344,6 +358,11 @@
 					await api.editPost(editing.id, { body: draft.body, sentiment: draft.sentiment })
 				);
 			} else {
+				if (!signedIn) {
+					stashPendingPost(draft.body);
+					goto(resolve('/auth'));
+					return;
+				}
 				if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
 				const created = await api.createPost(api.toCreateRequest(draft, listingsById));
 				for (const f of feeds) {

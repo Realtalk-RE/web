@@ -21,9 +21,11 @@
 	import Ticker from '../Ticker/Ticker.svelte';
 	import Pager from '../Pager/Pager.svelte';
 	import MastheadAccount from './MastheadAccount.svelte';
+	import { flushSync } from 'svelte';
 
 	let {
 		variant = 'desktop', // 'desktop' | 'mobile'
+		bar = 'default',
 		sections = [], // [{ id, label, menu?: true }]
 		active = '',
 		menuOpen = false,
@@ -50,15 +52,102 @@
 
 	let query = $state('');
 	let strip = $state();
+	let searchOpen = $state(false);
+	let searchForm;
+	let searchBar;
+	let searchScrim;
+	let searchInput;
+	let searchTrigger = null;
+	let closing = false;
+
+	const MORPH_MS = 240;
+	const MORPH_EASE = 'cubic-bezier(0.2, 0.7, 0.2, 1)';
 
 	function page(direction) {
 		strip?.scrollBy({ left: direction * strip.clientWidth * 0.8, behavior: 'smooth' });
+	}
+
+	function reducedMotion() {
+		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	}
+
+	function morphTransform(from, to) {
+		const sx = from.width / to.width;
+		const sy = from.height / to.height;
+		return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${sx}, ${sy})`;
+	}
+
+	function openSearch(trigger) {
+		if (searchOpen) return;
+		flushSync(() => {
+			searchOpen = true;
+			searchTrigger = trigger ?? null;
+		});
+		searchInput.focus({ preventScroll: true });
+		if (reducedMotion()) return;
+
+		const to = searchBar.getBoundingClientRect();
+		const from = searchTrigger?.getBoundingClientRect();
+		if (from?.width) {
+			searchBar.animate(
+				[
+					{ transform: morphTransform(from, to), opacity: 0.6 },
+					{ transform: 'none', opacity: 1 }
+				],
+				{ duration: MORPH_MS, easing: MORPH_EASE }
+			);
+		} else {
+			searchBar.animate(
+				[
+					{ transform: 'translateY(-0.5rem)', opacity: 0 },
+					{ transform: 'none', opacity: 1 }
+				],
+				{ duration: MORPH_MS, easing: MORPH_EASE }
+			);
+		}
+		searchScrim.animate([{ opacity: 0 }, { opacity: 0.4 }], { duration: MORPH_MS });
+	}
+
+	function closeSearch() {
+		if (!searchOpen || closing) return;
+		const trigger = searchTrigger;
+		const finish = () => {
+			closing = false;
+			searchOpen = false;
+			if (trigger instanceof HTMLButtonElement) trigger.focus({ preventScroll: true });
+		};
+		const to = trigger?.getBoundingClientRect();
+		if (reducedMotion() || !to?.width) return finish();
+
+		closing = true;
+		const from = searchBar.getBoundingClientRect();
+		const animation = searchBar.animate(
+			[
+				{ transform: 'none', opacity: 1 },
+				{ transform: morphTransform(to, from), opacity: 0.6 }
+			],
+			{ duration: MORPH_MS, easing: MORPH_EASE }
+		);
+		searchScrim.animate([{ opacity: 0.4 }, { opacity: 0 }], { duration: MORPH_MS });
+		animation.onfinish = finish;
+	}
+
+	function submitSearch(e) {
+		e.preventDefault();
+		onsearch?.(query);
+		closeSearch();
 	}
 </script>
 
 <svelte:window
 	onkeydown={(e) => {
-		if (e.key === 'Escape' && menuOpen) onmenu?.();
+		if (e.key === 'Escape') {
+			if (searchOpen) closeSearch();
+			else if (menuOpen) onmenu?.();
+		} else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+			e.preventDefault();
+			openSearch(searchForm);
+		}
 	}}
 />
 
@@ -85,7 +174,7 @@
 				type="button"
 				class="rt-masthead__icon"
 				aria-label="Search"
-				onclick={() => onsearch?.('')}
+				onclick={(e) => openSearch(e.currentTarget)}
 			>
 				<Icon name="search" size={22} />
 			</button>
@@ -102,16 +191,14 @@
 		{/if}
 	</header>
 {:else}
-	<header class="rt-masthead rt-masthead--desktop">
+	<header class="rt-masthead rt-masthead--desktop" class:rt-masthead--accent={bar === 'accent'}>
 		<div class="rt-masthead__row rt-masthead__top">
 			{@render lockup('desktop')}
 			<form
 				class="rt-masthead__search"
 				role="search"
-				onsubmit={(e) => {
-					e.preventDefault();
-					onsearch?.(query);
-				}}
+				bind:this={searchForm}
+				onsubmit={submitSearch}
 			>
 				<label for="rt-masthead-q" class="rt-masthead__sr">Search</label>
 				<span class="rt-masthead__search-icon"><Icon name="search" size={18} /></span>
@@ -120,6 +207,7 @@
 					bind:value={query}
 					placeholder="Search markets, deals, articles, people"
 					autocomplete="off"
+					onfocus={() => openSearch(searchForm)}
 				/>
 				<kbd aria-hidden="true">⌘K</kbd>
 			</form>
@@ -202,6 +290,27 @@
 	</header>
 {/if}
 
+{#if searchOpen}
+	<div class="rt-masthead__layer" role="dialog" aria-modal="true" aria-label="Search">
+		<div class="rt-masthead__scrim" bind:this={searchScrim} onclick={closeSearch} aria-hidden="true"></div>
+		<form class="rt-masthead__sbar" role="search" bind:this={searchBar} onsubmit={submitSearch}>
+			<span class="rt-masthead__search-icon"><Icon name="search" size={18} /></span>
+			<input
+				bind:this={searchInput}
+				bind:value={query}
+				type="text"
+				enterkeyhint="search"
+				placeholder="Search markets, deals, articles, people"
+				aria-label="Search"
+				autocomplete="off"
+			/>
+			<button type="button" class="rt-masthead__sclose" aria-label="Close search" onclick={closeSearch}>
+				<Icon name="x" size={18} />
+			</button>
+		</form>
+	</div>
+{/if}
+
 <style>
 	.rt-masthead {
 		position: relative;
@@ -274,6 +383,9 @@
 		background: var(--rt-wash);
 		font: inherit;
 		color: var(--rt-ink);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		overflow: hidden;
 	}
 
 	.rt-masthead__search input::placeholder {
@@ -350,7 +462,7 @@
 
 	.rt-masthead__sections {
 		height: 3.25rem;
-		padding-inline: 1.25rem;
+		padding-inline: 2rem;
 		align-items: stretch;
 		gap: 0.25rem;
 		overflow-x: auto;
@@ -438,6 +550,7 @@
 		grid-template-columns: 2.75rem 1fr 2.75rem;
 		align-items: center;
 		padding: 0.5rem 0.75rem;
+		box-shadow: inset 0 -1px 0 var(--rt-line);
 	}
 
 	.rt-masthead__icon {
@@ -486,14 +599,132 @@
 		white-space: nowrap;
 	}
 
+	.rt-masthead__layer {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		letter-spacing: var(--rt-body-tracking);
+	}
+
+	.rt-masthead__scrim {
+		position: absolute;
+		inset: 0;
+		background: var(--rt-ink);
+		opacity: 0.4;
+		cursor: pointer;
+	}
+
+	.rt-masthead__sbar {
+		position: absolute;
+		top: 0.75rem;
+		left: 1rem;
+		right: 1rem;
+		margin: 0 auto;
+		max-width: 35rem;
+		height: 3rem;
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0 0.375rem 0 1rem;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		box-shadow: var(--rt-shadow-lift);
+		transform-origin: 0 0;
+	}
+
+	.rt-masthead__sbar .rt-masthead__search-icon {
+		position: static;
+		transform: none;
+		flex: none;
+	}
+
+	.rt-masthead__sbar input {
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		font: inherit;
+		color: var(--rt-ink);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		overflow: hidden;
+	}
+
+	.rt-masthead__sbar input::placeholder {
+		color: var(--rt-ink-2);
+	}
+
+	.rt-masthead__sbar input:focus {
+		outline: none;
+	}
+
+	.rt-masthead__sclose {
+		flex: none;
+		width: 2.5rem;
+		height: 2.5rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: none;
+		color: var(--rt-ink-2);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+	}
+
+	.rt-masthead__sclose:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
+	@media (min-width: 768px) {
+		.rt-masthead__sbar {
+			top: 1.125rem;
+		}
+	}
+
 	@media (max-width: 767px) {
 		.rt-masthead__row {
 			padding: 0 1rem;
+		}
+
+		.rt-masthead__sbar {
+			border-radius: var(--rt-radius-squircle-24);
+			corner-shape: var(--rt-corner-shape);
 		}
 
 		.rt-masthead__search kbd,
 		.rt-masthead__top :global(.rt-meter) {
 			display: none;
 		}
+	}
+
+	.rt-masthead--accent .rt-masthead__top {
+		background: var(--rt-blue);
+		color: var(--rt-on-cta);
+	}
+
+	.rt-masthead--accent .rt-masthead__lockup :global(.rt-logo--lockup) {
+		color: var(--rt-on-cta);
+	}
+
+	.rt-masthead--accent .rt-masthead__search input {
+		background: var(--rt-paper);
+	}
+
+	.rt-masthead--accent :global(.rt-masthead-account .rt-masthead-account__text) {
+		color: var(--rt-on-cta);
+	}
+
+	.rt-masthead--accent :global(.rt-masthead-account .rt-button--primary) {
+		background: var(--rt-paper);
+		color: var(--rt-blue);
 	}
 </style>
