@@ -242,6 +242,9 @@
 		background: none;
 		color: var(--rt-ink);
 	}
+	.rt-button--ghost:hover:not(:disabled) {
+		background: var(--rt-wash);
+	}
 	.rt-button--ghost-quiet {
 		background: none;
 		color: var(--rt-ink-2);
