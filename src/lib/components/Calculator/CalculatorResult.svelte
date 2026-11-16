@@ -19,9 +19,10 @@
 	import { formatValue } from './calculators.js';
 
 	let {
-		result, // from cashFlow() — the cash flow calculator's shape
-		summary, // or any calculator's run(values) (./calculators.js); wins over `result`
+		result,
+		summary,
 		runs = 1,
+		locked = false,
 		sourcesLabel = '',
 		sourcesHref = '#',
 		avatarSrc = '',
@@ -60,55 +61,57 @@
 				<span class="rt-calc-result__label">{shown.label}</span>
 				<span class="rt-calc-result__value" class:rt-calc-result__value--up={up}>
 					<Icon name={up ? 'trend-up' : 'trend-down'} size={26} stroke={2.5} />
-					{formatValue(shown.value, shown.format)}{#if shown.per}<span
-							class="rt-calc-result__per">{shown.per}</span
+					{formatValue(shown.value, shown.format)}{#if shown.per}<span class="rt-calc-result__per"
+							>{shown.per}</span
 						>{/if}
 				</span>
 			</span>
 			<span class="rt-calc-result__note">Run {runs} · {shown.note}</span>
 		</div>
 
-		{#each rows as row (row.label)}
-			<div class="rt-calc-result__row" class:rt-calc-result__row--lead={row.lead}>
-				<span class="rt-calc-result__fill" style:width={width(row.amount)}></span>
-				<span class="rt-calc-result__words">
-					<span>{row.label}</span>
-					{#if row.estimated}<Tag kind="accent" label="Estimated" />{/if}
-					<span class="rt-calc-result__amount">{money(row.amount)}</span>
-				</span>
-			</div>
-		{/each}
+		{#if !locked}
+			{#each rows as row (row.label)}
+				<div class="rt-calc-result__row" class:rt-calc-result__row--lead={row.lead}>
+					<span class="rt-calc-result__fill" style:width={width(row.amount)}></span>
+					<span class="rt-calc-result__words">
+						<span>{row.label}</span>
+						{#if row.estimated}<Tag kind="accent" label="Estimated" />{/if}
+						<span class="rt-calc-result__amount">{money(row.amount)}</span>
+					</span>
+				</div>
+			{/each}
+		{/if}
 
 		{#if sourcesLabel}<a class="rt-calc-result__sources" href={sourcesHref}>{sourcesLabel}</a>{/if}
 	</div>
 
-	{#if onpost || posted}
-	<div class="rt-calc-result__post">
-		{#if posted}
-			<p class="rt-calc-result__posted" role="status">
-				<span class="rt-calc-result__check"><Icon name="check" size={20} /></span>
-				<span class="rt-calc-result__posted-text">
-					<b>Posted to the {forumName} forum.</b> Numbers and sources are attached.
-				</span>
-				<a href={postHref}>View post</a>
-			</p>
-		{:else}
-			<div class="rt-calc-result__compose">
-				<Avatar src={avatarSrc} alt="" size={40} />
-				<label class="rt-calc-result__hidden" for="rt-calc-note-{uid}"
-					>Add a note to your post</label
-				>
-				<input
-					id="rt-calc-note-{uid}"
-					class="rt-calc-result__input"
-					placeholder="Add a note, then post this result"
-					bind:value={note}
-				/>
-				{#if cityLabel}<Tag kind="city" label={cityLabel} />{/if}
-				<Button variant="primary" shape="squircle" onclick={onpost}>Post</Button>
-			</div>
-		{/if}
-	</div>
+	{#if !locked && (onpost || posted)}
+		<div class="rt-calc-result__post">
+			{#if posted}
+				<p class="rt-calc-result__posted" role="status">
+					<span class="rt-calc-result__check"><Icon name="check" size={20} /></span>
+					<span class="rt-calc-result__posted-text">
+						<b>Posted to the {forumName} forum.</b> Numbers and sources are attached.
+					</span>
+					<a href={postHref}>View post</a>
+				</p>
+			{:else}
+				<div class="rt-calc-result__compose">
+					<Avatar src={avatarSrc} alt="" size={40} />
+					<label class="rt-calc-result__hidden" for="rt-calc-note-{uid}"
+						>Add a note to your post</label
+					>
+					<input
+						id="rt-calc-note-{uid}"
+						class="rt-calc-result__input"
+						placeholder="Add a note, then post this result"
+						bind:value={note}
+					/>
+					{#if cityLabel}<Tag kind="city" label={cityLabel} />{/if}
+					<Button variant="primary" shape="squircle" onclick={onpost}>Post</Button>
+				</div>
+			{/if}
+		</div>
 	{/if}
 </div>
 

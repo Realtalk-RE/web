@@ -4,6 +4,7 @@
 	import PricingModal from '#lib/components/PricingModal/PricingModal.svelte';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { cached } from '#lib/cache.js';
+	import { limits } from '#lib/meter.js';
 	import { PUBLIC_STRIPE_PRICE_ID_MONTHLY, PUBLIC_STRIPE_PRICE_ID_YEARLY } from '$app/env/public';
 
 	const ctx = useClerkContext();
@@ -87,25 +88,30 @@
 		bind:billing
 		price={priceLabel}
 		rows={[
-			{ label: 'Deal analyzer with sources', free: '3 a month', plus: 'Unlimited' },
-			{ label: 'Map layers and compare', free: '1 layer', plus: 'All' },
-			{ label: 'Books that match your bank', free: false, plus: true }
+			{
+				label: 'Deal checks with sources',
+				free: `${limits.calculator} a month`,
+				plus: 'Unlimited'
+			},
+			{ label: 'News and market stories', free: `${limits.article} a month`, plus: 'Unlimited' },
+			{ label: 'Books that match your bank', free: false, plus: 'Soon' }
 		]}
 		features={[
 			{
-				icon: 'poll',
-				title: 'Unlimited deal analyzer',
-				subtitle: 'Run the numbers on every listing, not just three a month.'
+				icon: 'calculator',
+				title: 'Unlimited deal checks',
+				subtitle: `Run the numbers on every listing, not just ${limits.calculator} a month.`
 			},
 			{
-				icon: 'map',
-				title: 'Every map layer',
-				subtitle: 'Compare schools, flood risk, rent comps.'
+				icon: 'today',
+				title: 'Every story, every market',
+				subtitle: `Read past the ${limits.article} free stories a month.`
 			},
 			{
-				icon: 'book',
+				icon: 'bank',
 				title: 'Books that match your bank',
-				subtitle: 'Lending matched to what you can close.'
+				subtitle: 'Every rent and repair, reconciled to your bank account.',
+				soon: true
 			}
 		]}
 		onstart={startCheckout}

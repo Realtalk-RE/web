@@ -10,12 +10,12 @@
 	 *           read). Place it in a positioned container; it fills that container's width.
 	 */
 	let {
-		variant = 'card', // 'card' | 'sheet'
+		variant = 'card',
 		reason = '',
-		title = 'Get unlimited access for $1.99 your first month',
-		note = 'Then $12/month. One flat price, no per-door fees, cancel in one click.',
-		ctaLabel = 'Claim this offer',
-		links = [], // [{ label, href }]
+		title = 'Keep going with RealTalk Plus',
+		note = 'One flat price, no per-door fees. Free keeps working, and you can cancel in one click.',
+		ctaLabel = 'See RealTalk Plus',
+		links = [],
 		level = 2,
 		oncta
 	} = $props();

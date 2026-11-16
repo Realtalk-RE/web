@@ -1,13 +1,4 @@
 <script>
-	/**
-	 * One calculator — canvas artboards N4a / N4b on a real page, for any calculator on the
-	 * Analyze tab (cash flow, cap rate, BRRRR, DSCR, house hack, flip). Starts on the first
-	 * question with nothing filled in. Posting a result to a forum, and saving runs, wait on the
-	 * forums API and run history, so the Post panel is left out (no `onpost`) rather than faked.
-	 *
-	 * Each run counts toward the free meter (4 a month, ENG-699). Past it, the result stays
-	 * hidden and the Paywall card (canvas N0) offers RealTalk Plus — and Sign in when signed out.
-	 */
 	import Calculator from '#lib/components/Calculator/Calculator.svelte';
 	import Paywall from '#lib/components/Paywall/Paywall.svelte';
 	import { findCalculator } from '#lib/components/Calculator/calculators.js';
@@ -15,6 +6,7 @@
 	import { page } from '$app/state';
 	import { useClerkContext } from 'svelte-clerk';
 	import { useMeter } from '#lib/meter.js';
+	import { readIntent, pitchFor } from '#lib/intent.js';
 
 	let { data } = $props();
 
@@ -27,7 +19,8 @@
 	let runs = $state(0);
 	let helping = $state(false);
 	let answers = $state([]);
-	let gate = $state(null); // the meter's answer when a run was refused
+	let gate = $state(null);
+	const intent = $derived(gate ? readIntent() : null);
 
 	const ctx = useClerkContext();
 
@@ -36,7 +29,8 @@
 			signedIn: !!ctx.auth.userId
 		});
 		gate = result.allowed ? null : result;
-		return result.allowed;
+		if (gate) helping = false;
+		return true;
 	}
 
 	// A home's "Run my numbers" (the map's listing detail) links here with ?price=&rent=, so
@@ -80,29 +74,24 @@
 			bind:helping
 			bind:answers
 			onrun={meterRun}
-		/>
+			locked={!!gate}
+		>
+			{#snippet upsell()}
+				<Paywall
+					reason="{gate.used} deals checked this month"
+					title={pitchFor(intent, 'See every line behind your number')}
+					note="Your number is above. Plus shows every cost behind it and checks every deal after this one. One flat price, no per-door fees. Free keeps working, and you can cancel in one click."
+					ctaLabel="See RealTalk Plus"
+					links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
+					oncta={() => goto('/membership')}
+				/>
+			{/snippet}
+		</Calculator>
 	{/key}
-
-	{#if gate}
-		<div class="calculator__paywall">
-			<Paywall
-				reason="You’ve used your {gate.limit} free calculator runs this month"
-				title="Run every deal with RealTalk Plus"
-				note="One flat price, no per-door fees, cancel in one click."
-				ctaLabel="See RealTalk Plus"
-				links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
-				oncta={() => goto('/membership')}
-			/>
-		</div>
-	{/if}
 </div>
 
 <style>
 	.calculator {
 		padding: 0 1rem 4rem;
-	}
-	.calculator__paywall {
-		max-width: 47.5rem;
-		margin: 1.5rem auto 0;
 	}
 </style>

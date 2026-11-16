@@ -220,6 +220,7 @@
 	}
 
 	.rt-masthead__row {
+		max-width: 100rem;
 		margin: 0 auto;
 		padding: 0 2rem;
 		box-sizing: border-box;

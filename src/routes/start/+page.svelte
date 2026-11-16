@@ -1,17 +1,11 @@
 <script>
-	/**
-	 * Get started — for someone who has never bought a rental. Three questions, each built from
-	 * the design's inputs: what you want a rental to do (RadioCard, the strategy cards from the
-	 * filter sheet), where (MarketMenu, artboard 05), and how many bedrooms (Stepper, artboard
-	 * 03). Then one blue action to the matching market with the answers carried along, plus the
-	 * cash-flow calculator. Nothing is stored; the answers live in the URL it sends you to.
-	 */
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import RadioCard from '#lib/components/RadioCard/RadioCard.svelte';
 	import MarketMenu from '#lib/components/MarketMenu/MarketMenu.svelte';
 	import Stepper from '#lib/components/Stepper/Stepper.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
+	import { saveIntent } from '#lib/intent.js';
 
 	const goals = [
 		{
@@ -44,6 +38,16 @@
 	let goal = $state('cashflow');
 	let market = $state('IND');
 	let beds = $state(3);
+
+	function keepAnswers() {
+		const city = markets.find((m) => m.code === market)?.name.split(',')[0] ?? '';
+		saveIntent({ goal, market, city, beds });
+	}
+
+	function go(href) {
+		keepAnswers();
+		goto(href);
+	}
 
 	const goalNote = {
 		cashflow:
@@ -92,13 +96,13 @@
 	</section>
 
 	<div class="start__actions">
-		<Button variant="primary" onclick={() => goto(`/markets/${market}?goal=${goal}&beds=${beds}`)}>
+		<Button variant="primary" onclick={() => go(`/markets/${market}?goal=${goal}&beds=${beds}`)}>
 			Show me {markets.find((m) => m.code === market)?.name.split(',')[0]}
 		</Button>
-		<Button variant="tertiary" onclick={() => goto('/analyze/cash-flow')}>
+		<Button variant="tertiary" onclick={() => go('/analyze/cash-flow')}>
 			Run a deal’s numbers
 		</Button>
-		<Button variant="tertiary" onclick={() => goto('/polls')}>Practice on real deals</Button>
+		<Button variant="tertiary" onclick={() => go('/polls')}>Practice on real deals</Button>
 	</div>
 </PageSheet>
 

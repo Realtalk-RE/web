@@ -24,7 +24,8 @@
 		name = 'Cash flow',
 		image = '',
 		title = '',
-		source = '', // e.g. "From dana_flips’ post · listed $412,500"
+		source = '',
+		locked = false,
 		stepping = $bindable(false),
 		step = $bindable(0),
 		values = $bindable({}),
@@ -41,8 +42,9 @@
 		postHref = '#',
 		oncopy,
 		onsend,
-		onpost, // (note, result) => Promise<boolean> | boolean; leave unset to hide the Post panel
-		onrun // () => Promise<boolean> | boolean; return false to keep the result hidden (paywall)
+		onpost,
+		onrun,
+		upsell
 	} = $props();
 
 	const result = $derived(cashFlow(values));
@@ -95,6 +97,7 @@
 				{result}
 				{summary}
 				{runs}
+				{locked}
 				{sourcesLabel}
 				{sourcesHref}
 				{avatarSrc}
@@ -109,7 +112,9 @@
 						}
 					: undefined}
 			/>
-			{#if !helping && calculator.nextSteps}
+			{#if locked && upsell}
+				{@render upsell()}
+			{:else if !helping && calculator.nextSteps}
 				<span>
 					<Button variant="secondary" onclick={() => (helping = true)}
 						>Help me with next steps</Button

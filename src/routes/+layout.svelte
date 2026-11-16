@@ -5,7 +5,6 @@
 	import TabBar from '#lib/components/TabBar/TabBar.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import LiveDock from '#lib/LiveDock.svelte';
-	import PageScrollbar from '#lib/PageScrollbar.svelte';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { dock } from '#lib/spaces/dock.svelte.js';
 	import { page } from '$app/state';
@@ -100,17 +99,11 @@
 			</div>
 		{/if}
 	</div>
-	<PageScrollbar />
 </ClerkProvider>
 
 <style>
-	@media (pointer: fine) {
-		:global(html) {
-			scrollbar-width: none;
-		}
-		:global(html::-webkit-scrollbar) {
-			display: none;
-		}
+	:global(html) {
+		overflow-y: scroll;
 	}
 	:global(::-webkit-scrollbar) {
 		width: 10px;
@@ -132,7 +125,8 @@
 		background-color: var(--rt-ink-2);
 	}
 	@supports not selector(::-webkit-scrollbar) {
-		:global(body) {
+		:global(html) {
+			scrollbar-width: thin;
 			scrollbar-color: var(--rt-line) transparent;
 		}
 	}
@@ -150,7 +144,10 @@
 	}
 	.app-shell__content {
 		flex: 1;
+		width: 100%;
+		max-width: 100rem;
 		min-width: 0;
+		margin: 0 auto;
 	}
 	/* Live sidebar: header and page, then a 390px column (the room's phone width) that runs
 	   the window's full height at the right, like Twitter Spaces. */

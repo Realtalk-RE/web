@@ -67,11 +67,11 @@
 
 	const lead = $derived(articles[0]);
 	const feature = $derived(articles[1]);
-	const sideHeadlines = $derived(articles.slice(2, 4));
+	const SIDE_HEADLINE_COUNT = 4;
+	const sideHeadlines = $derived(articles.slice(2, 2 + SIDE_HEADLINE_COUNT));
 
-	// N1's second row — a lead story beside two compact ones — repeated for the rest.
 	const rows = $derived.by(() => {
-		const rest = articles.slice(4);
+		const rest = articles.slice(2 + SIDE_HEADLINE_COUNT);
 		const out = [];
 		for (let i = 0; i < rest.length; i += 3) out.push(rest.slice(i, i + 3));
 		return out;
@@ -88,22 +88,24 @@
 
 {#snippet chart()}
 	{#if trend}
-		<TrendChart
-			title={trend.title}
-			value={trend.value}
-			change={trend.change}
-			up={trend.up}
-			points={trend.points}
-			min={trend.min}
-			max={trend.max}
-			yTicks={trend.yTicks}
-			xTicks={trend.xTicks}
-			label={trend.label}
-			tips={trend.tips}
-		/>
-		<p class="home__source">
-			Source · <a href={trend.sourceHref} target="_blank" rel="noopener">{trend.source}</a>
-		</p>
+		<div class="home__chart">
+			<TrendChart
+				title={trend.title}
+				value={trend.value}
+				change={trend.change}
+				up={trend.up}
+				points={trend.points}
+				min={trend.min}
+				max={trend.max}
+				yTicks={trend.yTicks}
+				xTicks={trend.xTicks}
+				label={trend.label}
+				tips={trend.tips}
+			/>
+			<p class="home__source">
+				Source · <a href={trend.sourceHref} target="_blank" rel="noopener">{trend.source}</a>
+			</p>
+		</div>
 	{/if}
 {/snippet}
 
@@ -133,18 +135,22 @@
 							media={chart}
 						/>
 					{:else}
-						{@render chart()}
-						{#if error}
-							<p class="home__status home__status--error">{error}</p>
-						{:else if loaded}
-							<EmptyState
-								icon="today"
-								title="No {topic ? `${topic.label.toLowerCase()} ` : ''}stories yet"
-								note="We publish once a story checks out. Check back soon."
-							/>
-						{:else}
-							<Skeleton kind="text" count={2} label="Loading stories" />
-						{/if}
+						<div class="home__empty">
+							{@render chart()}
+							<div class="home__empty-note">
+								{#if error}
+									<p class="home__status home__status--error">{error}</p>
+								{:else if loaded}
+									<EmptyState
+										icon="today"
+										title="No {topic ? `${topic.label.toLowerCase()} ` : ''}stories yet"
+										note="We publish once a story checks out. Check back soon."
+									/>
+								{:else}
+									<Skeleton kind="text" count={2} label="Loading stories" />
+								{/if}
+							</div>
+						</div>
 					{/if}
 				</div>
 
@@ -240,6 +246,28 @@
 	}
 	.home__status--error {
 		color: var(--rt-error);
+	}
+
+	.home__chart {
+		max-width: 55.5rem;
+	}
+	.home__empty {
+		display: grid;
+		grid-template-columns: minmax(0, 55.5rem) minmax(16rem, 1fr);
+		gap: 2rem;
+		align-items: center;
+	}
+	.home__empty .home__chart {
+		max-width: none;
+	}
+	@media (max-width: 1399px) {
+		.home__empty {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	.home__empty-note :global(.rt-empty-state),
+	.home__empty-note .home__status {
+		margin: 0;
 	}
 
 	.home__source {

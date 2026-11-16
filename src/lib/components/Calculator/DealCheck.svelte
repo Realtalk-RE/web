@@ -25,12 +25,7 @@
 	import { dealCheck, dealFields, returnLabel } from './dealCheck.js';
 	import { parseDeal } from './dealParse.js';
 
-	let {
-		open = $bindable(false),
-		context = '', // e.g. the article's headline: "Reading: …"
-		onrun,
-		onclose
-	} = $props();
+	let { open = $bindable(false), context = '', locked = false, onrun, onclose, upsell } = $props();
 
 	const uid = $props.id();
 	const blankValues = () => Object.fromEntries(dealFields.map((f) => [f.key, '']));
@@ -46,6 +41,13 @@
 
 	const result = $derived(dealCheck(values));
 	const ready = $derived(Number(values.price) > 0);
+	const shownStrategies = $derived(
+		locked
+			? [result.strategies.find((s) => s.id === result.best) ?? result.strategies[0]].filter(
+					Boolean
+				)
+			: result.strategies
+	);
 
 	$effect(() => {
 		if (!dialog) return;
@@ -201,7 +203,7 @@
 			{:else}
 				<p class="rt-deal__summary">{result.summary}</p>
 				<ul class="rt-deal__strategies">
-					{#each result.strategies as s (s.id)}
+					{#each shownStrategies as s (s.id)}
 						<li class="rt-deal__strategy" class:rt-deal__strategy--quiet={s.verdict === 'missing'}>
 							<div class="rt-deal__strategy-head">
 								<span class="rt-deal__strategy-name">{s.name}</span>
@@ -220,6 +222,7 @@
 						</li>
 					{/each}
 				</ul>
+				{#if locked && upsell}{@render upsell()}{/if}
 				{#if result.assumptions.length}
 					<p class="rt-deal__fine">
 						<b>Sources:</b>

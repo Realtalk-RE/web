@@ -47,6 +47,7 @@
 	} from '#lib/articles.js';
 	import { topics } from '#lib/topics.js';
 	import { useMeter } from '#lib/meter.js';
+	import { readIntent, pitchFor } from '#lib/intent.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	let article = $state(null);
@@ -54,9 +55,10 @@
 	let loaded = $state(false);
 	let error = $state('');
 	let shared = $state(false);
-	let gate = $state(null); // the meter's answer when this story was refused
+	let gate = $state(null);
 	let dealOpen = $state(false);
-	let dealGate = $state(null); // the meter's answer when a deal check was refused
+	let dealGate = $state(null);
+	const intent = $derived(gate || dealGate ? readIntent() : null);
 
 	const ctx = useClerkContext();
 
@@ -138,11 +140,8 @@
 		const result = await useMeter('calculator', crypto.randomUUID(), {
 			signedIn: !!ctx.auth.userId
 		});
-		if (!result.allowed) {
-			dealGate = result;
-			dealOpen = false;
-		}
-		return result.allowed;
+		dealGate = result.allowed ? null : result;
+		return true;
 	}
 
 	const others = $derived(more.filter((a) => a.id !== article?.id).slice(0, 5));
@@ -308,9 +307,9 @@
 		{#if gate}
 			<Paywall
 				variant="sheet"
-				reason="You’ve read your {gate.limit} free articles this month"
-				title="Keep reading with RealTalk Plus"
-				note="One flat price, no per-door fees, cancel in one click."
+				reason="{gate.used} stories read this month"
+				title={pitchFor(intent, 'Keep reading with RealTalk Plus')}
+				note="One flat price, no per-door fees. Free keeps working, and you can cancel in one click."
 				ctaLabel="See RealTalk Plus"
 				links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 				oncta={() => goto('/membership')}
@@ -339,9 +338,9 @@
 			<aside class="story__deal" aria-label="Check a deal">
 				{#if dealGate}
 					<Paywall
-						reason="You’ve used your {dealGate.limit} free calculator runs this month"
-						title="Check every deal with RealTalk Plus"
-						note="One flat price, no per-door fees, cancel in one click."
+						reason="{dealGate.used} deals checked this month"
+						title={pitchFor(intent, 'Check every deal with RealTalk Plus')}
+						note="One flat price, no per-door fees. Free keeps working, and you can cancel in one click."
 						ctaLabel="See RealTalk Plus"
 						links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 						oncta={() => goto('/membership')}
@@ -363,7 +362,19 @@
 				bind:open={dealOpen}
 				context={`Reading: ${article.headline}`}
 				onrun={meterDealCheck}
-			/>
+				locked={!!dealGate}
+			>
+				{#snippet upsell()}
+					<Paywall
+						reason="{dealGate.used} deals checked this month"
+						title={pitchFor(intent, 'See every way this deal could work')}
+						note="Your best way is above. Plus shows the other ways and checks every deal after this one. Free keeps working, and you can cancel in one click."
+						ctaLabel="See RealTalk Plus"
+						links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
+						oncta={() => goto('/membership')}
+					/>
+				{/snippet}
+			</DealCheck>
 		{/if}
 	{:else}
 		<div class="story__loading">

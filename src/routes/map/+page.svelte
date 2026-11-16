@@ -3,6 +3,7 @@
 	import MapTools from '#lib/components/MapTools/MapTools.svelte';
 	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
 	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
+	import MapNews from './MapNews.svelte';
 	import { getListing, listInfoViews, listListings } from '#lib/listings/data.js';
 	import { markets, compareMarkets, compareSource, listProfiles } from '#lib/market/markets.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
@@ -260,68 +261,72 @@
 	{#if selectedListing && !isDesktop}
 		{@render listingDetail(selectedListing, 'mobile')}
 	{:else}
-		<div class="map__canvas">
-			<SearchMap
-				bind:searchValue
-				placeholder="Search Phoenix, Mesa, Gilbert…"
-				{pins}
-				homesCount={listings.length}
-				{listings}
-				onfilter={() => (filterOpen = true)}
-				bind:selectedPin={selectedIndex}
-				onpinclick={(i) => (selectedIndex = i)}
-				onlistingclick={(i) => (selectedIndex = i)}
-				variant={viewport.variant}
-				{infoViews}
-				bind:activeInfoView
-				detail={selectedListing ? desktopDetail : undefined}
-				tools={mapTools}
-				bind:toolsOpen
-			/>
+		<div class="map__stage">
+			<div class="map__canvas">
+				<SearchMap
+					bind:searchValue
+					placeholder="Search Phoenix, Mesa, Gilbert…"
+					{pins}
+					homesCount={listings.length}
+					{listings}
+					onfilter={() => (filterOpen = true)}
+					bind:selectedPin={selectedIndex}
+					onpinclick={(i) => (selectedIndex = i)}
+					onlistingclick={(i) => (selectedIndex = i)}
+					variant={viewport.variant}
+					{infoViews}
+					bind:activeInfoView
+					detail={selectedListing ? desktopDetail : undefined}
+					tools={mapTools}
+					bind:toolsOpen
+				/>
+			</div>
+			{#if filterOpen}
+				<div class="map__scrim"></div>
+				<div class="map__filter-overlay">
+					<FilterSheet
+						variant={viewport.variant}
+						{priceMin}
+						{priceMax}
+						bind:priceLow
+						bind:priceHigh
+						strategies={[
+							{
+								id: 'cashflow',
+								icon: 'trend-up',
+								title: 'Cash flow',
+								subtitle: 'Rent covers every cost'
+							},
+							{
+								id: 'appreciation',
+								icon: 'poll',
+								title: 'Appreciation',
+								subtitle: 'Bet on the market rising'
+							},
+							{
+								id: 'fixrefi',
+								icon: 'wrench',
+								title: 'Fix and refinance',
+								subtitle: 'Buy, rehab, pull cash out'
+							}
+						]}
+						bind:selectedStrategy
+						homesCount={listings.length}
+						onclose={() => (filterOpen = false)}
+						onclearall={clearFilters}
+						onshowhomes={() => (filterOpen = false)}
+					/>
+				</div>
+			{/if}
 		</div>
-	{/if}
-
-	{#if filterOpen}
-		<div class="map__scrim"></div>
-		<div class="map__filter-overlay">
-			<FilterSheet
-				variant={viewport.variant}
-				{priceMin}
-				{priceMax}
-				bind:priceLow
-				bind:priceHigh
-				strategies={[
-					{
-						id: 'cashflow',
-						icon: 'trend-up',
-						title: 'Cash flow',
-						subtitle: 'Rent covers every cost'
-					},
-					{
-						id: 'appreciation',
-						icon: 'poll',
-						title: 'Appreciation',
-						subtitle: 'Bet on the market rising'
-					},
-					{
-						id: 'fixrefi',
-						icon: 'wrench',
-						title: 'Fix and refinance',
-						subtitle: 'Buy, rehab, pull cash out'
-					}
-				]}
-				bind:selectedStrategy
-				homesCount={listings.length}
-				onclose={() => (filterOpen = false)}
-				onclearall={clearFilters}
-				onshowhomes={() => (filterOpen = false)}
-			/>
-		</div>
+		<MapNews />
 	{/if}
 </main>
 
 <style>
 	.map {
+		--map-masthead-height: 7.75rem;
+		--map-news-peek: 4rem;
 		position: relative;
 		width: 100%;
 		box-sizing: border-box;
@@ -331,39 +336,14 @@
 		height: calc(100vh - 8rem);
 	}
 
-	/* Desktop — the map fills everything under the masthead, edge to edge. The shell is
-	   pinned to the viewport on this page only, so the page itself never scrolls. */
+	.map__stage {
+		position: relative;
+	}
+
 	@media (min-width: 768px) {
-		:global(body:has(.map--full)) {
-			margin: 0;
-		}
-		:global(html:has(.map--full)) {
-			overflow: hidden;
-		}
-		:global(.app-shell:has(.map--full)) {
-			height: 100dvh;
-			min-height: 0;
-			overflow: hidden;
-		}
-		:global(.app-shell:has(.map--full) .app-shell__content) {
-			display: flex;
-			flex-direction: column;
-			min-height: 0;
-		}
-		.map--full {
-			flex: 1;
-			display: flex;
-			flex-direction: column;
-			width: 100%;
-			max-width: none;
-			min-height: 0;
-			margin: 0;
-			padding: 0;
-		}
 		.map--full .map__canvas {
-			flex: 1;
-			height: auto;
-			min-height: 0;
+			height: calc(100dvh - var(--map-masthead-height) - var(--map-news-peek));
+			min-height: 30rem;
 		}
 	}
 	.map__scrim {
@@ -383,8 +363,6 @@
 		z-index: 10;
 	}
 
-	/* Desktop — scrim and filter sheet cover only the map under the masthead, and the
-	   sheet sits in the middle of it. */
 	@media (min-width: 768px) {
 		.map--full .map__scrim,
 		.map--full .map__filter-overlay {
