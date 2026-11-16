@@ -1,0 +1,967 @@
+<script>
+	import Icon from '../Icon/Icon.svelte';
+	import { cities } from '../Tag/cities.js';
+
+	let {
+		open = false,
+		query = $bindable(''),
+		scope = $bindable('all'),
+		variant = 'desktop',
+		placeholder = 'Search markets, deals, articles, people',
+		recents = [],
+		markets = [],
+		topics = [],
+		popular = [],
+		popularTitle = 'Most read today',
+		results = [],
+		onselect,
+		onclose,
+		onfollow,
+		onsearchall,
+		onpickrecent
+	} = $props();
+
+	const SCOPES = [
+		{ id: 'all', label: 'All', kind: '' },
+		{ id: 'articles', label: 'Articles', kind: 'Article' },
+		{ id: 'properties', label: 'Properties', kind: 'Property' },
+		{ id: 'people', label: 'People', kind: 'Person' },
+		{ id: 'forums', label: 'Forums', kind: 'Forum post' }
+	];
+
+	const KINDS = {
+		Article: { icon: 'today', tone: 'var(--rt-blue-text)', tint: 10 },
+		Property: { icon: 'home', tone: 'var(--rt-ink)', tint: 0 },
+		'Forum post': { icon: 'reply', tone: cities.LAS.ink, tint: 12 },
+		Market: { icon: 'pin', tone: cities.PHX.ink, tint: 12 },
+		Person: { icon: 'account', tone: 'var(--rt-ink)', tint: 0 }
+	};
+
+	let field = $state();
+	let active = $state(0);
+
+	const desktop = $derived(variant === 'desktop');
+	const hasQuery = $derived(query.trim().length > 0);
+	const scopeKind = $derived(SCOPES.find((s) => s.id === scope)?.kind ?? '');
+	const scopeLabel = $derived(SCOPES.find((s) => s.id === scope)?.label ?? 'All');
+	const hits = $derived(scopeKind ? results.filter((r) => r.kind === scopeKind) : results);
+
+	$effect(() => {
+		query;
+		scope;
+		active = 0;
+	});
+
+	$effect(() => {
+		if (!open) return;
+		const frame = requestAnimationFrame(() => field?.focus({ preventScroll: true }));
+		return () => cancelAnimationFrame(frame);
+	});
+
+	$effect(() => {
+		if (!open) return;
+		const before = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+		return () => {
+			document.body.style.overflow = before;
+		};
+	});
+
+	$effect(() => {
+		if (!open) return;
+		document.getElementById(`rt-search-hit-${active}`)?.scrollIntoView({ block: 'nearest' });
+	});
+
+	function tileStyle(hit) {
+		const kind = KINDS[hit.kind] ?? KINDS.Article;
+		const tint = kind.tint ? `color-mix(in srgb, ${kind.tone} ${kind.tint}%, transparent)` : 'var(--rt-wash)';
+		return `--tile-tint: ${tint}; --tile-ink: ${kind.tone};`;
+	}
+
+	function pickRecent(text) {
+		query = text;
+		onpickrecent?.(text);
+		field?.focus({ preventScroll: true });
+	}
+
+	function onkeydown(event) {
+		if (event.key === 'ArrowDown' && hits.length) {
+			event.preventDefault();
+			active = (active + 1) % hits.length;
+		} else if (event.key === 'ArrowUp' && hits.length) {
+			event.preventDefault();
+			active = (active - 1 + hits.length) % hits.length;
+		} else if (event.key === 'Enter') {
+			event.preventDefault();
+			if (hits[active]) onselect?.(hits[active]);
+			else if (hasQuery) onsearchall?.(query.trim());
+		} else if (event.key === 'Escape') {
+			event.preventDefault();
+			onclose?.();
+		}
+	}
+</script>
+
+{#snippet searchField()}
+	<div class="rt-search__field">
+		<span class="rt-search__glass"><Icon name="search" size={20} /></span>
+		<input
+			bind:this={field}
+			bind:value={query}
+			type="text"
+			role="combobox"
+			aria-label="Search"
+			aria-expanded={hasQuery}
+			aria-controls="rt-search-hits"
+			aria-activedescendant={hasQuery && hits.length ? `rt-search-hit-${active}` : undefined}
+			enterkeyhint="search"
+			autocomplete="off"
+			spellcheck="false"
+			{placeholder}
+			{onkeydown}
+		/>
+		{#if hasQuery}
+			<button
+				type="button"
+				class="rt-search__clear"
+				aria-label="Clear search"
+				onclick={() => {
+					query = '';
+					field?.focus({ preventScroll: true });
+				}}
+			>
+				<Icon name="x" size={14} stroke={3} />
+			</button>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet scopeChips(role)}
+	<div class="rt-search__scopes" role={role === 'tabs' ? 'tablist' : 'group'} aria-label="Filter results">
+		{#each SCOPES as item (item.id)}
+			<button
+				type="button"
+				role={role === 'tabs' ? 'tab' : undefined}
+				aria-selected={role === 'tabs' ? scope === item.id : undefined}
+				aria-pressed={role === 'tabs' ? undefined : scope === item.id}
+				class="rt-search__scope"
+				class:rt-search__scope--on={scope === item.id}
+				onclick={() => (scope = item.id)}
+			>
+				{item.label}
+			</button>
+		{/each}
+	</div>
+{/snippet}
+
+{#snippet hitRow(hit, index)}
+	<a
+		id="rt-search-hit-{index}"
+		class="rt-search__hit"
+		class:rt-search__hit--on={index === active}
+		role="option"
+		aria-selected={index === active}
+		href={hit.href ?? '#'}
+		style={tileStyle(hit)}
+		onclick={(event) => {
+			event.preventDefault();
+			onselect?.(hit);
+		}}
+		onmousemove={() => (active = index)}
+	>
+		{#if hit.img}
+			<img class="rt-search__thumb" class:rt-search__thumb--round={hit.kind === 'Person'} src={hit.img} alt="" />
+		{:else}
+			<span class="rt-search__thumb rt-search__thumb--icon">
+				<Icon name={hit.icon ?? KINDS[hit.kind]?.icon ?? 'search'} size={22} />
+			</span>
+		{/if}
+		<span class="rt-search__hit-words">
+			<b>{hit.title}</b>
+			<span>{hit.kind} · {hit.meta}</span>
+		</span>
+		{#if desktop && index === active}<span class="rt-search__enter">Enter ↵</span>{/if}
+	</a>
+{/snippet}
+
+{#snippet marketCard(market)}
+	<div class="rt-search__market">
+		<a class="rt-search__market-card" href={market.href ?? '#'} onclick={(event) => {
+			event.preventDefault();
+			onselect?.({ ...market, kind: 'Market', title: market.name });
+		}}>
+			<span class="rt-search__market-top">
+				<span class="rt-search__dot" style:background={market.color}></span>
+				<b>{market.code}</b>
+				<span>{market.metric}</span>
+			</span>
+			<span class="rt-search__market-value">
+				<b>{market.value}</b>
+				<span class="rt-search__chg" class:rt-search__chg--up={market.up}>
+					<Icon name={market.up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{market.change}
+				</span>
+			</span>
+		</a>
+		<button
+			type="button"
+			class="rt-search__follow"
+			class:rt-search__follow--on={market.following}
+			aria-pressed={market.following}
+			onclick={() => onfollow?.(market.code)}
+		>
+			<Icon name={market.following ? 'check' : 'plus'} size={16} stroke={2.5} />
+			{market.following ? 'Following' : 'Follow'}
+		</button>
+	</div>
+{/snippet}
+
+{#snippet popularRows()}
+	{#each popular as story, i (story.href ?? story.title)}
+		<a
+			class="rt-search__story"
+			class:rt-search__story--first={i === 0}
+			href={story.href ?? '#'}
+			onclick={(event) => {
+				event.preventDefault();
+				onselect?.({ ...story, kind: 'Article' });
+			}}
+		>
+			<span class="rt-search__story-n">{i + 1}</span>
+			<span class="rt-search__story-words">
+				<b>{story.title}</b>
+				<span>{story.meta}</span>
+			</span>
+			{#if story.img}<img src={story.img} alt="" />{/if}
+		</a>
+	{/each}
+{/snippet}
+
+{#if open}
+	<div class="rt-search rt-search--{variant}">
+		{#if desktop}
+			<button type="button" class="rt-search__scrim" aria-label="Close search" tabindex="-1" onclick={onclose}></button>
+		{/if}
+		<div class="rt-search__dialog" role="dialog" aria-modal="true" aria-label="Search">
+			<div class="rt-search__top">
+				{#if desktop}
+					<div class="rt-search__head">
+						<h1>Search</h1>
+						<button type="button" class="rt-search__close" onclick={onclose}>
+							Close<span>Esc</span>
+						</button>
+					</div>
+					{@render searchField()}
+					{#if recents.length}
+						<div class="rt-search__recents">
+							{#each recents as text (text)}
+								<button type="button" class="rt-search__recent" onclick={() => pickRecent(text)}>
+									<Icon name="clock" size={14} />{text}
+								</button>
+							{/each}
+						</div>
+					{/if}
+					{#if hasQuery}
+						<div class="rt-search__results">
+							{@render scopeChips('group')}
+							<div id="rt-search-hits" class="rt-search__hits" role="listbox" aria-label="Results">
+								{#each hits as hit, index (hit.id)}{@render hitRow(hit, index)}{/each}
+								{#if !hits.length}
+									<span class="rt-search__none">Nothing in {scopeLabel} for “{query.trim()}”. Try All.</span>
+								{/if}
+							</div>
+							{#if onsearchall}
+								<button type="button" class="rt-search__all" onclick={() => onsearchall(query.trim())}>
+									See all results for “{query.trim()}”
+								</button>
+							{/if}
+						</div>
+					{/if}
+				{:else}
+					{#if !hasQuery}
+						<div class="rt-search__bar">
+							<button type="button" class="rt-search__back" aria-label="Back" onclick={onclose}>
+								<Icon name="chevron-left" size={22} stroke={2} />
+							</button>
+							<b>Search</b>
+							<span></span>
+						</div>
+					{/if}
+					<div class="rt-search__fieldrow" class:rt-search__fieldrow--query={hasQuery}>
+						{@render searchField()}
+						{#if hasQuery}
+							<button type="button" class="rt-search__cancel" onclick={onclose}>Cancel</button>
+						{/if}
+					</div>
+					{#if hasQuery}{@render scopeChips('tabs')}{/if}
+				{/if}
+			</div>
+
+			{#if hasQuery && !desktop}
+				<div id="rt-search-hits" class="rt-search__phone-hits" role="listbox" aria-label="Results">
+					{#each hits as hit, index (hit.id)}{@render hitRow(hit, index)}{/each}
+					{#if !hits.length}
+						<span class="rt-search__none">Nothing in {scopeLabel} for “{query.trim()}”. Try All.</span>
+					{/if}
+				</div>
+			{/if}
+
+			{#if !hasQuery}
+				{#if markets.length}
+					<section class="rt-search__section">
+						<h2>Popular markets</h2>
+						<div class="rt-search__markets">
+							{#each markets as market (market.code)}{@render marketCard(market)}{/each}
+						</div>
+					</section>
+				{/if}
+				{#if topics.length}
+					<section class="rt-search__section">
+						<h2>Explore topics</h2>
+						<div class="rt-search__topics">
+							{#each topics as topic (topic.label)}
+								<a
+									class="rt-search__topic"
+									href={topic.href ?? '#'}
+									style:--tone={topic.tone}
+									onclick={(event) => {
+										event.preventDefault();
+										onselect?.({ ...topic, kind: 'Topic', title: topic.label });
+									}}
+								>
+									{topic.label}
+								</a>
+							{/each}
+						</div>
+					</section>
+				{/if}
+				{#if popular.length}
+					<section class="rt-search__section rt-search__section--stories">
+						<h2>{popularTitle}</h2>
+						<div class="rt-search__stories">{@render popularRows()}</div>
+					</section>
+				{/if}
+			{/if}
+
+			{#if desktop}
+				<div class="rt-search__foot" aria-hidden="true">
+					<span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span>
+				</div>
+			{/if}
+		</div>
+	</div>
+{/if}
+
+<style>
+	.rt-search {
+		--rt-search-lead: 1.0625rem;
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		letter-spacing: var(--rt-body-tracking);
+		color: var(--rt-ink);
+	}
+
+	.rt-search--desktop {
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
+		padding-top: 1rem;
+	}
+
+	.rt-search__scrim {
+		position: absolute;
+		inset: 0;
+		padding: 0;
+		border: 0;
+		background: color-mix(in srgb, var(--rt-ink) 40%, transparent);
+		cursor: default;
+	}
+
+	.rt-search__dialog {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		background: var(--rt-paper);
+	}
+
+	.rt-search--desktop .rt-search__dialog {
+		width: min(72.5rem, calc(100% - 2rem));
+		max-height: calc(100vh - 2rem);
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		box-shadow: var(--rt-shadow-lift);
+	}
+
+	.rt-search--mobile .rt-search__dialog {
+		position: absolute;
+		inset: 0;
+		background: var(--rt-screen);
+		padding-bottom: 7.5rem;
+	}
+
+	.rt-search__top {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 1.75rem 2rem;
+	}
+
+	.rt-search--mobile .rt-search__top {
+		gap: 0;
+		padding: 0;
+	}
+
+	.rt-search__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.rt-search__head h1,
+	.rt-search__section h2 {
+		margin: 0;
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-title-weight);
+		letter-spacing: var(--rt-title-tracking);
+	}
+
+	.rt-search__close {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		height: 2.25rem;
+		padding: 0 0.375rem 0 0.75rem;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-wash);
+		color: var(--rt-ink);
+		font: inherit;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.rt-search__close span {
+		height: 1.5rem;
+		padding: 0 0.5rem;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
+		line-height: 1.5rem;
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__field {
+		position: relative;
+	}
+
+	.rt-search__glass {
+		position: absolute;
+		left: 1.125rem;
+		top: 0;
+		bottom: 0;
+		display: flex;
+		align-items: center;
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__field input {
+		width: 100%;
+		height: 3.5rem;
+		box-sizing: border-box;
+		padding: 0 3.25rem 0 3.125rem;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		outline: 0;
+		background: var(--rt-wash);
+		font: inherit;
+		font-size: var(--rt-search-lead);
+		color: var(--rt-ink);
+		appearance: none;
+	}
+
+	.rt-search__field input::placeholder {
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__clear {
+		position: absolute;
+		right: 0.625rem;
+		top: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-ink-2);
+		color: var(--rt-paper);
+		cursor: pointer;
+		transform: translateY(-50%);
+	}
+
+	.rt-search__recents,
+	.rt-search__scopes {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.rt-search__recent {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		height: 2.25rem;
+		padding: 0 0.875rem;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: none;
+		box-shadow: inset 0 0 0 1px var(--rt-line);
+		color: var(--rt-ink);
+		font: inherit;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.rt-search__recent :global(svg) {
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__results {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.rt-search__scope {
+		height: 2.25rem;
+		padding: 0 0.875rem;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-wash);
+		color: var(--rt-ink);
+		font: inherit;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.rt-search__scope--on {
+		background: var(--rt-ink);
+		color: var(--rt-paper);
+	}
+
+	.rt-search__hits {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.rt-search__hit {
+		display: flex;
+		align-items: center;
+		gap: 0.875rem;
+		padding: 0.625rem 0.75rem;
+		border-radius: 20px;
+		corner-shape: var(--rt-corner-shape);
+		color: var(--rt-ink);
+		text-decoration: none;
+	}
+
+	.rt-search__hit--on {
+		background: var(--rt-wash);
+	}
+
+	.rt-search__hit:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
+	.rt-search__thumb {
+		flex: none;
+		width: 3rem;
+		height: 3rem;
+		border-radius: 14px;
+		corner-shape: var(--rt-corner-shape);
+		object-fit: cover;
+	}
+
+	.rt-search__thumb--round {
+		border-radius: var(--rt-radius-pill);
+	}
+
+	.rt-search__thumb--icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--tile-tint);
+		color: var(--tile-ink);
+	}
+
+	.rt-search__hit-words {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.rt-search__hit-words b {
+		overflow: hidden;
+		font-weight: 600;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.rt-search__hit-words span,
+	.rt-search__enter {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__enter {
+		flex: none;
+	}
+
+	.rt-search__none {
+		padding: 1rem 0.75rem;
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__all {
+		align-self: flex-start;
+		padding: 0.25rem 0.75rem;
+		border: 0;
+		background: none;
+		color: var(--rt-blue-text);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.rt-search__section {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 1.75rem 2rem;
+		border-top: 1px solid var(--rt-line);
+	}
+
+	.rt-search__markets {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	.rt-search__market {
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+		min-width: 0;
+	}
+
+	.rt-search__market-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.375rem;
+		padding: 0.875rem 1rem;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
+		color: var(--rt-ink);
+		text-decoration: none;
+	}
+
+	.rt-search__market-top,
+	.rt-search__market-value {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.rt-search__market-value {
+		align-items: baseline;
+	}
+
+	.rt-search__market-top b {
+		font-weight: 600;
+	}
+
+	.rt-search__market-top span:last-child {
+		font-size: var(--rt-meta-size);
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__dot {
+		width: 10px;
+		height: 10px;
+		border-radius: var(--rt-radius-pill);
+	}
+
+	.rt-search__market-value b {
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-title-weight);
+		letter-spacing: var(--rt-title-tracking);
+	}
+
+	.rt-search__chg {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		font-weight: 600;
+		color: var(--rt-ink);
+	}
+
+	.rt-search__chg--up {
+		color: var(--rt-up);
+	}
+
+	.rt-search__follow {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		height: 2rem;
+		padding: 0 0.75rem 0 0.5rem;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: none;
+		color: var(--rt-ink);
+		font: inherit;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.rt-search__follow--on {
+		background: var(--rt-wash);
+	}
+
+	.rt-search__topics {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.rt-search__topic {
+		display: inline-flex;
+		align-items: center;
+		height: 2.5rem;
+		padding: 0 1rem;
+		border-radius: var(--rt-radius-pill);
+		background: color-mix(in srgb, var(--tone) 12%, transparent);
+		color: color-mix(in srgb, var(--tone) 75%, var(--rt-ink));
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.rt-search__stories {
+		display: flex;
+		flex-direction: column;
+		margin-top: -1rem;
+	}
+
+	.rt-search__story {
+		display: flex;
+		gap: 1rem;
+		padding: 1rem 0;
+		border-top: 1px solid var(--rt-line);
+		color: var(--rt-ink);
+		text-decoration: none;
+	}
+
+	.rt-search__story--first {
+		border-top: 0;
+	}
+
+	.rt-search__story-n {
+		flex: none;
+		width: 1.5rem;
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: 600;
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__story-words {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-width: 0;
+	}
+
+	.rt-search__story-words b {
+		font-size: var(--rt-search-lead);
+		line-height: 1.5625rem;
+		font-weight: 600;
+		letter-spacing: -0.014em;
+	}
+
+	.rt-search__story-words span {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__story img {
+		flex: none;
+		width: 8.75rem;
+		height: 6.5625rem;
+		border-radius: 18px;
+		corner-shape: var(--rt-corner-shape);
+		object-fit: cover;
+	}
+
+	.rt-search__foot {
+		display: flex;
+		gap: 1.25rem;
+		margin-top: auto;
+		padding: 1rem 2rem;
+		border-top: 1px solid var(--rt-line);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__bar {
+		display: grid;
+		grid-template-columns: 2.75rem 1fr 2.75rem;
+		align-items: center;
+		padding: 3.5rem 0.5rem 0;
+	}
+
+	.rt-search__bar b {
+		text-align: center;
+		font-size: var(--rt-search-lead);
+		font-weight: 600;
+	}
+
+	.rt-search__back {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--rt-ink);
+		cursor: pointer;
+	}
+
+	.rt-search__fieldrow {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		padding: 0.75rem 1.25rem 1rem;
+	}
+
+	.rt-search__fieldrow--query {
+		padding: 3.5rem 1.25rem 0.75rem;
+	}
+
+	.rt-search__fieldrow .rt-search__field {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.rt-search--mobile .rt-search__field input {
+		height: 3rem;
+		font-size: var(--rt-body-size);
+	}
+
+	.rt-search__cancel {
+		height: 2.75rem;
+		padding: 0 0.25rem;
+		border: 0;
+		background: none;
+		color: var(--rt-ink);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.rt-search--mobile .rt-search__scopes {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		padding: 0.25rem 1.25rem 0.75rem;
+		border-bottom: 1px solid var(--rt-line);
+		scrollbar-width: none;
+	}
+
+	.rt-search--mobile .rt-search__scope {
+		flex: none;
+	}
+
+	.rt-search__phone-hits {
+		display: flex;
+		flex-direction: column;
+		padding: 0.25rem 1.25rem;
+	}
+
+	.rt-search__phone-hits .rt-search__hit {
+		gap: 0.75rem;
+		padding: 0.75rem 0;
+		border-bottom: 1px solid var(--rt-line);
+		border-radius: 0;
+		background: none;
+	}
+
+	.rt-search__phone-hits .rt-search__thumb {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+
+	.rt-search--mobile .rt-search__section {
+		padding: 1.25rem 0;
+		gap: 0.875rem;
+	}
+
+	.rt-search--mobile .rt-search__section h2,
+	.rt-search--mobile .rt-search__topics,
+	.rt-search--mobile .rt-search__stories {
+		padding-inline: 1.25rem;
+	}
+
+	.rt-search--mobile .rt-search__markets {
+		display: flex;
+		gap: 0.625rem;
+		padding-inline: 1.25rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.rt-search--mobile .rt-search__market {
+		flex: none;
+		width: 10.5rem;
+	}
+
+	.rt-search--mobile .rt-search__story-words b {
+		font-size: var(--rt-body-size);
+		line-height: 1.4375rem;
+	}
+
+	.rt-search--mobile .rt-search__story img {
+		width: 5.5rem;
+		height: 4.125rem;
+	}
+
+	.rt-search--mobile .rt-search__stories {
+		margin-top: -0.75rem;
+	}
+</style>
