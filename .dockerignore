@@ -1,0 +1,11 @@
+node_modules
+.svelte-kit
+build
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+.claude
+.DS_Store
+*.log

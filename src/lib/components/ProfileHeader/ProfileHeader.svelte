@@ -1,0 +1,231 @@
+<script>
+	/**
+	 * RealTalk ProfileHeader — canvas artboard 09 "Profile". A 200px cover photo; a 112px
+	 * avatar that overlaps it by half, on a 4px Paper ring; outlined More and Notify buttons;
+	 * the name in Display and the handle; the bio; an icon meta row (place, doors, since);
+	 * followers with a small face stack; Follow (Ink) and Message (outlined), side by side.
+	 * Put ProfileTabs (same folder) under it. Profiles skip the screen wash.
+	 *
+	 * meta: [{ icon: 'pin' | 'home' | 'calendar' | …, label }] (plain strings work too)
+	 */
+	import Avatar from '../Avatar/Avatar.svelte';
+	import AvatarGroup from '../Avatar/AvatarGroup.svelte';
+	import Icon from '../Icon/Icon.svelte';
+
+	let {
+		coverSrc = '',
+		coverAlt = '',
+		avatarSrc = '',
+		name = '',
+		handle = '',
+		bio = '',
+		meta = [],
+		followers = 0,
+		following = 0,
+		followerAvatars = [],
+		isFollowing = false,
+		actions = true, // false hides the tools, follower counts and Follow / Message (no social graph yet)
+		onfollow,
+		onmessage,
+		onmore,
+		onnotify
+	} = $props();
+</script>
+
+<div class="rt-profile-header">
+	{#if coverSrc}
+		<img class="rt-profile-header__cover" src={coverSrc} alt={coverAlt} />
+	{:else}
+		<div class="rt-profile-header__cover"></div>
+	{/if}
+
+	<div class="rt-profile-header__body">
+		<div class="rt-profile-header__top">
+			<span class="rt-profile-header__avatar"><Avatar src={avatarSrc} alt={name} size={112} /></span
+			>
+			{#if actions}<div class="rt-profile-header__tools">
+					<button type="button" aria-label="More" onclick={onmore}
+						><Icon name="more" size={18} /></button
+					>
+					<button type="button" aria-label="Notify me" onclick={onnotify}>
+						<Icon name="bell" size={18} />
+					</button>
+				</div>{/if}
+		</div>
+
+		<div class="rt-profile-header__who">
+			<h1 class="rt-profile-header__name">{name}</h1>
+			{#if handle}<span class="rt-profile-header__soft">{handle}</span>{/if}
+		</div>
+
+		{#if bio}<p class="rt-profile-header__bio">{bio}</p>{/if}
+
+		{#if meta.length}
+			<div class="rt-profile-header__meta">
+				{#each meta as item, i (i)}
+					<span>
+						{#if typeof item === 'object' && item.icon}<Icon name={item.icon} size={16} />{/if}
+						{typeof item === 'object' ? item.label : item}
+					</span>
+				{/each}
+			</div>
+		{/if}
+
+		{#if actions}<div class="rt-profile-header__counts">
+				{#if followerAvatars.length}
+					<AvatarGroup
+						people={followerAvatars.map((src) => ({ src, alt: '' }))}
+						max={3}
+						size={24}
+					/>
+				{/if}
+				<span class="rt-profile-header__soft">
+					<b>{followers.toLocaleString('en-US')}</b> followers ·
+					<b>{following.toLocaleString('en-US')}</b>
+					following
+				</span>
+			</div>{/if}
+
+		{#if actions}<div class="rt-profile-header__actions">
+				<button
+					type="button"
+					class="rt-profile-header__follow"
+					class:rt-profile-header__follow--on={isFollowing}
+					onclick={onfollow}
+				>
+					{isFollowing ? 'Following' : 'Follow'}
+				</button>
+				<button type="button" class="rt-profile-header__message" onclick={onmessage}>Message</button
+				>
+			</div>{/if}
+	</div>
+</div>
+
+<style>
+	.rt-profile-header {
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink);
+	}
+
+	.rt-profile-header__cover {
+		display: block;
+		width: 100%;
+		height: 12.5rem;
+		object-fit: cover;
+		background: var(--rt-wash);
+	}
+
+	.rt-profile-header__body {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 0 2rem;
+	}
+
+	.rt-profile-header__top {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		margin-top: -3.5rem;
+	}
+	.rt-profile-header__avatar {
+		display: flex;
+		border-radius: 50%;
+		box-shadow:
+			0 0 0 4px var(--rt-paper),
+			var(--rt-shadow-raise);
+	}
+
+	.rt-profile-header__tools {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.rt-profile-header__tools button,
+	.rt-profile-header__message {
+		border: 0;
+		background: var(--rt-paper);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
+		color: var(--rt-ink);
+		cursor: pointer;
+	}
+	.rt-profile-header__tools button {
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.rt-profile-header__who {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+	.rt-profile-header__name {
+		margin: 0;
+		font-size: var(--rt-display-size);
+		line-height: var(--rt-display-line);
+		font-weight: var(--rt-display-weight);
+		letter-spacing: var(--rt-display-tracking);
+	}
+	.rt-profile-header__soft {
+		color: var(--rt-ink-2);
+	}
+	.rt-profile-header__soft b {
+		color: var(--rt-ink);
+		font-weight: 600;
+	}
+	.rt-profile-header__bio {
+		margin: 0;
+	}
+
+	.rt-profile-header__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.25rem;
+		color: var(--rt-ink-2);
+	}
+	.rt-profile-header__meta span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+	}
+
+	.rt-profile-header__counts {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.rt-profile-header__actions {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+		padding-top: 0.25rem;
+	}
+	.rt-profile-header__follow,
+	.rt-profile-header__message {
+		height: 2.75rem;
+		border-radius: var(--rt-radius-pill);
+		font: inherit;
+		font-weight: 600;
+	}
+	.rt-profile-header__follow {
+		border: 0;
+		background: var(--rt-ink);
+		color: var(--rt-paper);
+		cursor: pointer;
+	}
+	.rt-profile-header__follow--on {
+		background: var(--rt-wash);
+		color: var(--rt-ink);
+	}
+	.rt-profile-header button:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+</style>

@@ -1,0 +1,22 @@
+{
+	"$comment": "The color roles every platform's palette fills. Apps map their own design tokens onto these; the library holds no colors of its own.",
+	"roles": {
+		"sky": "space and sky behind the globe and above the horizon",
+		"horizon": "the haze where the ground meets the sky (also the fog)",
+		"land": "bare ground",
+		"residential": "built-up land",
+		"park": "parks, woods, grass",
+		"water": "seas, lakes, rivers",
+		"waterLabel": "names on water",
+		"shade": "hillshade shadow",
+		"paper": "ice, hillshade highlight",
+		"roadMajor": "highways and arterials",
+		"roadMinor": "streets and paths",
+		"casing": "road edges, rail",
+		"boundary": "country and state borders",
+		"building": "3D buildings",
+		"label": "place and street names",
+		"labelStrong": "city names",
+		"halo": "the outline around every name"
+	}
+}

@@ -1,0 +1,6 @@
+{
+	"tiles": "https://tiles.openfreemap.org/planet",
+	"glyphs": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+	"terrain": "https://tiles.mapterhorn.com/{z}/{x}/{y}.webp",
+	"attribution": ["© OpenStreetMap", "© OpenMapTiles", "OpenFreeMap", "© Mapterhorn"]
+}

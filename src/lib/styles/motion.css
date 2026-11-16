@@ -1,0 +1,445 @@
+/*
+ * RealTalk motion — hover, press, focus and enter transitions for every interactive part of
+ * every component, so nothing on screen snaps. It extends the motion Button already has (a
+ * spring rise with the Raise shadow on hover, a press-in on click) to the rest of the system
+ * in five kinds, plus page and overlay transitions:
+ *
+ *   cards      whole-card links/buttons: darken on hover (no rise, no shadow — the design
+ *              canvas draws hover as a color change), settle on press
+ *   ctas       small filled actions inside components: rise 2px into Raise, like Button
+ *   rows       list rows and nav items: a 4% Ink tint on hover, never a new color
+ *   links      text links: the underline fades in in the link's own color
+ *   icons      icon buttons: a small spring pop, press-in
+ *   chips      tabs, chips, segmented options, poll answers: press-in only
+ *   overlays   sheets, modals, menus and popups fade and rise in when they open
+ *   pages      a short crossfade and rise between routes (View Transitions)
+ *
+ * No new colors, radii or shadows (rule 05): tints are color-mix of Ink into Paper, shadows
+ * are Lift and Raise. Movement is skipped under prefers-reduced-motion; color and shadow
+ * changes stay, since they carry the hover state on their own.
+ *
+ * Specificity: transitions sit in :where() (0 specificity) so a component's own transition
+ * always wins. Hover rules are prefixed with :root:root (0,3,0) so they beat a component's scoped base
+ * styles; components that already style their own hover are left out of these lists.
+ */
+
+:root {
+	/* Button's spring, shared. */
+	--rt-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--rt-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--rt-motion-press: 90ms;
+	--rt-motion: 220ms;
+	--rt-motion-slow: 420ms;
+	/* Hover tint: 4% Ink laid into Paper, so it reads on a Paper card and stays opaque. */
+	--rt-motion-tint: color-mix(in srgb, var(--rt-ink) 4%, var(--rt-paper));
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+	:root {
+		/* stiffness 300 · damping 22 · mass 1 — a little overshoot, then settles. */
+		--rt-motion-ease: linear(
+			0,
+			0.09,
+			0.29,
+			0.52,
+			0.72,
+			0.87,
+			0.97,
+			1.03,
+			1.05,
+			1.05,
+			1.04,
+			1.02,
+			1.01,
+			1
+		);
+	}
+}
+
+/* ------------------------------------------------------------------ base transitions -- */
+
+:where(a, button, label, summary, input, select, textarea, [role='button'], [role='tab'], [role='option'], [role='menuitem'])[class*='rt-'],
+:where([class*='rt-']) :where(a, button, summary, [role='button'], [role='tab'], [role='option'], [role='menuitem']) {
+	transition-property:
+		color, background-color, border-color, box-shadow, opacity, translate, scale, filter,
+		text-decoration-color, outline-offset;
+	transition-duration: var(--rt-motion);
+	transition-timing-function: var(--rt-motion-ease-out);
+}
+
+/* A focus ring for anything that didn't draw its own. */
+:where([class*='rt-']):focus-visible {
+	outline: var(--rt-focus-ring);
+	outline-offset: var(--rt-focus-offset);
+}
+
+/* Disabled things don't respond. */
+:root:root :is([class*='rt-']):is(:disabled, [aria-disabled='true']) {
+	transform: none !important;
+	translate: none !important;
+	scale: none !important;
+}
+
+/* ----------------------------------------------------------------------------- cards -- */
+
+:root:root
+	:is(
+		.rt-article-card,
+		.rt-badge-tile,
+		.rt-calc-run,
+		.rt-calc-tile,
+		.rt-deal-poll__property,
+		.rt-live-room,
+		.rt-manager-review,
+		.rt-podcast-episode,
+		.rt-property-card,
+		.rt-radio-card,
+		.rt-recap,
+		.rt-search-listing:not(.rt-search-listing--row),
+		.rt-spaces-room-card,
+		.rt-video-card,
+		.rt-news-menu__tile,
+		.rt-map-comparison__panel,
+		.rt-ad,
+		.rt-rail-card__link
+	):is(a, button, label, [role='button']):hover {
+	filter: brightness(0.95);
+}
+
+/* Podcast shows: only the cover darkens, so the name and note under it stay crisp. */
+:root:root .rt-podcast-show .rt-podcast-cover {
+	transition: filter var(--rt-motion) var(--rt-motion-ease-out);
+}
+:root:root .rt-podcast-show:hover .rt-podcast-cover {
+	filter: brightness(0.88);
+}
+
+/* ------------------------------------------------------------------------------ ctas -- */
+
+:root:root
+	:is(
+		.rt-ad__action,
+		.rt-map-popup__cta,
+		.rt-pricing__cta,
+		.rt-spouse-link__cta,
+		.rt-price-report__action,
+		.rt-profile-header__follow,
+		.rt-profile-header__message,
+		.rt-map-comparison__save,
+		.rt-thread-composer__add
+	):hover:not(:disabled) {
+	box-shadow: var(--rt-shadow-raise);
+	transition-duration: var(--rt-motion-slow);
+	transition-timing-function: var(--rt-motion-ease);
+}
+
+/* ------------------------------------------------------------------------------ rows -- */
+
+:root:root
+	:is(
+		.rt-activity,
+		.rt-portfolio__row,
+		.rt-settings__item,
+		.rt-settings__nav-item,
+		.rt-story-row,
+		.rt-video-row,
+		.rt-news-menu__link,
+		.rt-now-playing__room,
+		.rt-calendar__day,
+		.rt-spaces-room__listeners
+	):hover:not(:disabled, [aria-current], [aria-selected='true'], [aria-pressed='true'], [class*='--selected'], [class*='--active'], [class*='--in-range'], [class*='--start'], [class*='--end']) {
+	background-color: var(--rt-motion-tint);
+}
+
+/* ----------------------------------------------------------------------------- links -- */
+
+:root:root
+	:is(
+		.rt-calc-result__sources,
+		.rt-reader__sources,
+		.rt-section-head__link,
+		.rt-breaking-banner__link,
+		.rt-map-comparison__link,
+		.rt-property-card__source,
+		.rt-masthead-account__text,
+		.rt-settings__value,
+		.rt-post-poll__undo,
+		.rt-pricing__restore,
+		.rt-filter-sheet__clear,
+		.rt-calendar__quick-range
+	) {
+	text-decoration-line: underline;
+	text-decoration-thickness: 1.5px;
+	text-underline-offset: 0.2em;
+	text-decoration-color: transparent;
+}
+:root:root
+	:is(
+		.rt-calc-result__sources,
+		.rt-reader__sources,
+		.rt-section-head__link,
+		.rt-breaking-banner__link,
+		.rt-map-comparison__link,
+		.rt-property-card__source,
+		.rt-masthead-account__text,
+		.rt-settings__value,
+		.rt-post-poll__undo,
+		.rt-pricing__restore,
+		.rt-filter-sheet__clear,
+		.rt-calendar__quick-range
+	):hover {
+	text-decoration-color: currentColor;
+}
+
+/* The masthead's section links: the same underline, under the label. */
+:root:root .rt-masthead__section:hover:not([aria-current]) {
+	color: var(--rt-ink);
+}
+
+/* ----------------------------------------------------------------------------- icons -- */
+
+:root:root
+	:is(
+		.rt-reader__icon,
+		.rt-masthead__icon,
+		.rt-masthead-account__icon,
+		.rt-masthead-account__avatar,
+		.rt-map-controls__round,
+		.rt-pricing__icon-button,
+		.rt-pricing__close,
+		.rt-post-card__like,
+		.rt-listing-detail__back,
+		.rt-listing-detail__favorite,
+		.rt-map-popup__close,
+		.rt-filter-sheet__close,
+		.rt-breaking-banner__dismiss,
+		.rt-input__clear,
+		.rt-pager__btn,
+		.rt-stepper__button,
+		.rt-calendar__nav,
+		.rt-settings__back,
+		.rt-thread-composer__remove,
+		.rt-thread-composer__cancel,
+		.rt-video-player__big-play,
+		.rt-search-map__filter
+	):hover:not(:disabled) {
+	transition-duration: var(--rt-motion-slow);
+	transition-timing-function: var(--rt-motion-ease);
+}
+
+/* ------------------------------------------------------------------------- movement -- */
+
+@media (prefers-reduced-motion: no-preference) {
+	/* CTAs rise like Button. */
+	:root:root
+		:is(
+			.rt-ad__action,
+			.rt-map-popup__cta,
+			.rt-pricing__cta,
+			.rt-spouse-link__cta,
+			.rt-price-report__action,
+			.rt-profile-header__follow,
+			.rt-profile-header__message,
+			.rt-map-comparison__save,
+			.rt-thread-composer__add
+		):hover:not(:disabled) {
+		translate: 0 -2px;
+	}
+
+	/* Icon buttons pop. */
+	:root:root
+		:is(
+			.rt-reader__icon,
+			.rt-masthead__icon,
+			.rt-masthead-account__icon,
+			.rt-masthead-account__avatar,
+			.rt-map-controls__round,
+			.rt-pricing__icon-button,
+			.rt-pricing__close,
+			.rt-post-card__like,
+			.rt-listing-detail__back,
+			.rt-listing-detail__favorite,
+			.rt-map-popup__close,
+			.rt-filter-sheet__close,
+			.rt-breaking-banner__dismiss,
+			.rt-input__clear,
+			.rt-pager__btn,
+			.rt-stepper__button,
+			.rt-calendar__nav,
+			.rt-settings__back,
+			.rt-thread-composer__remove,
+			.rt-thread-composer__cancel,
+			.rt-video-player__big-play,
+			.rt-search-map__filter,
+			.rt-map-pin
+		):hover:not(:disabled) {
+		scale: 1.08;
+	}
+
+	/* Rows nudge their icon toward where they lead. */
+	:root:root :is(.rt-settings__item, .rt-settings__nav-item, .rt-news-menu__link):hover svg:last-child {
+		translate: 2px 0;
+		transition: translate var(--rt-motion-slow) var(--rt-motion-ease);
+	}
+
+	/* Press: everything with a hover gives a little on click, faster than it rose. */
+	:root:root
+		:is(
+			.rt-article-card,
+			.rt-badge-tile,
+			.rt-calc-run,
+			.rt-calc-tile,
+			.rt-deal-poll__property,
+			.rt-live-room,
+			.rt-manager-review,
+			.rt-podcast-episode,
+			.rt-podcast-show,
+			.rt-property-card,
+			.rt-radio-card,
+			.rt-recap,
+			.rt-search-listing,
+			.rt-spaces-room-card,
+			.rt-video-card,
+			.rt-news-menu__tile,
+			.rt-map-comparison__panel,
+			.rt-ad,
+			.rt-rail-card__link,
+			.rt-ad__action,
+			.rt-map-popup__cta,
+			.rt-pricing__cta,
+			.rt-spouse-link__cta,
+			.rt-price-report__action,
+			.rt-profile-header__follow,
+			.rt-profile-header__message,
+			.rt-map-comparison__save,
+			.rt-thread-composer__add
+		):active:not(:disabled) {
+		translate: 0 1px;
+		transition-duration: var(--rt-motion-press);
+		transition-timing-function: ease-out;
+	}
+	:root:root
+		:is(
+			.rt-reader__icon,
+			.rt-masthead__icon,
+			.rt-masthead-account__icon,
+			.rt-masthead-account__avatar,
+			.rt-map-controls__round,
+			.rt-pricing__icon-button,
+			.rt-pricing__close,
+			.rt-post-card__like,
+			.rt-post-card__more-button,
+			.rt-listing-detail__back,
+			.rt-listing-detail__favorite,
+			.rt-map-popup__close,
+			.rt-filter-sheet__close,
+			.rt-breaking-banner__dismiss,
+			.rt-input__clear,
+			.rt-pager__btn,
+			.rt-stepper__button,
+			.rt-calendar__nav,
+			.rt-settings__back,
+			.rt-thread-composer__remove,
+			.rt-thread-composer__cancel,
+			.rt-video-player__big-play,
+			.rt-search-map__filter,
+			.rt-map-pin
+		):active:not(:disabled) {
+		scale: 0.92;
+		transition-duration: var(--rt-motion-press);
+		transition-timing-function: ease-out;
+	}
+	:root:root
+		:is(
+			.rt-category-tabs__tab,
+			.rt-chart-card__range,
+			.rt-post-composer__chip,
+			.rt-thread-composer__chip,
+			.rt-thread-composer__option,
+			.rt-thread-composer__options-button,
+			.rt-thread-composer__meta-button,
+			.rt-segmented__option,
+			.rt-profile-tabs__tab,
+			.rt-tab-bar__tab,
+			.rt-activity__chip,
+			.rt-deal-poll__answer,
+			.rt-post-poll__option,
+			.rt-follow-row__toggle,
+			.rt-topic-rail__link,
+			.rt-property-card__city,
+			.rt-news-menu__calc,
+			.rt-video-rail__dot,
+			.rt-video-player__chapter,
+			.rt-video-player__text-button,
+			.rt-select__field,
+			.rt-settings__item,
+			.rt-settings__nav-item,
+			.rt-market-menu__row,
+			.rt-latest__row,
+			.rt-portfolio__row,
+			.rt-story-row,
+			.rt-video-row,
+			.rt-activity,
+			.rt-calendar__day
+		):active:not(:disabled) {
+		scale: 0.97;
+		transition-duration: var(--rt-motion-press);
+		transition-timing-function: ease-out;
+	}
+
+	/* -------------------------------------------------------------------- overlays -- */
+
+	:root:root
+		:is(
+			.rt-filter-sheet,
+			.rt-pricing,
+			.rt-thread-composer__sheet,
+			.rt-paywall,
+			.rt-clip-sheet,
+			.rt-map-popup,
+			.rt-masthead__menu-inner,
+			.rt-post-card__menu
+		) {
+		animation: rt-motion-enter var(--rt-motion-slow) var(--rt-motion-ease-out) both;
+	}
+	:root:root :is(.rt-paywall__scrim, .rt-thread-composer) {
+		animation: rt-motion-fade var(--rt-motion) ease-out both;
+	}
+
+	/* ----------------------------------------------------------------------- pages -- */
+
+	/* Only the page body moves; the masthead and tab bar stay put. */
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none;
+	}
+	::view-transition-old(rt-page) {
+		animation: rt-motion-fade 140ms ease-in reverse both;
+	}
+	::view-transition-new(rt-page) {
+		animation: rt-motion-enter 320ms var(--rt-motion-ease-out) both;
+	}
+	::view-transition-group(rt-page) {
+		animation-duration: 320ms;
+	}
+}
+
+@keyframes rt-motion-enter {
+	from {
+		opacity: 0;
+		translate: 0 8px;
+	}
+	to {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+
+@keyframes rt-motion-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}

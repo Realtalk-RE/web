@@ -1,0 +1,16 @@
+{
+	"name": "@coet/map",
+	"version": "0.1.0",
+	"description": "COET's map for the web: the ImmersiveMap look (globe, terrain, tilt, 3D buildings) drawn by MapLibre GL JS from OpenStreetMap world tiles.",
+	"license": "MIT",
+	"type": "module",
+	"main": "./src/index.js",
+	"exports": {
+		".": "./src/index.js"
+	},
+	"files": ["src", "../shared"],
+	"peerDependencies": {
+		"maplibre-gl": "6.15.0"
+	},
+	"sideEffects": ["*.css"]
+}

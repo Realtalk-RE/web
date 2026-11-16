@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+<rect width="1200" height="750" fill="#EAF1FB"></rect>
+<rect y="590" width="1200" height="160" fill="#E3E6EB"></rect>
+<circle cx="150" cy="380" r="110" fill="#B8C6D8"></circle>
+<circle cx="250" cy="440" r="90" fill="#A9B9CE"></circle>
+<circle cx="90" cy="470" r="80" fill="#A9B9CE"></circle>
+<rect x="160" y="480" width="16" height="115" fill="#7F93AD"></rect>
+<circle cx="1060" cy="400" r="100" fill="#B8C6D8"></circle>
+<circle cx="980" cy="470" r="80" fill="#A9B9CE"></circle>
+<rect x="1050" y="490" width="16" height="105" fill="#7F93AD"></rect>
+<rect x="340" y="300" width="520" height="295" fill="#FFFFFF"></rect>
+<rect x="340" y="455" width="520" height="140" fill="#F5F7FA"></rect>
+<polygon points="310,312 600,165 890,312" fill="#4A5466"></polygon>
+<polygon points="340,312 860,312 860,324 340,324" fill="#E3E6EB"></polygon>
+<circle cx="600" cy="252" r="26" fill="#9FB7D6"></circle>
+<line x1="600" y1="324" x2="600" y2="595" stroke="#E3E6EB" stroke-width="6"></line>
+<rect x="385" y="350" width="80" height="90" fill="#9FB7D6"></rect>
+<rect x="495" y="350" width="80" height="90" fill="#9FB7D6"></rect>
+<rect x="625" y="350" width="80" height="90" fill="#9FB7D6"></rect>
+<rect x="735" y="350" width="80" height="90" fill="#9FB7D6"></rect>
+<polygon points="385,350 425,350 385,390" fill="#C3D4EA"></polygon>
+<polygon points="495,350 535,350 495,390" fill="#C3D4EA"></polygon>
+<polygon points="625,350 665,350 625,390" fill="#C3D4EA"></polygon>
+<polygon points="735,350 775,350 735,390" fill="#C3D4EA"></polygon>
+<rect x="380" y="458" width="300" height="14" fill="#5C6678"></rect>
+<rect x="520" y="458" width="160" height="14" fill="#5C6678"></rect>
+<rect x="520" y="458" width="160" height="14" fill="#4A5466"></rect>
+<rect x="360" y="452" width="480" height="16" fill="#4A5466"></rect>
+<rect x="372" y="468" width="10" height="122" fill="#C9D2DC"></rect>
+<rect x="595" y="468" width="10" height="122" fill="#C9D2DC"></rect>
+<rect x="818" y="468" width="10" height="122" fill="#C9D2DC"></rect>
+<rect x="400" y="495" width="90" height="70" fill="#9FB7D6"></rect>
+<rect x="710" y="495" width="90" height="70" fill="#9FB7D6"></rect>
+<rect x="520" y="490" width="50" height="100" fill="#0B1220"></rect>
+<rect x="630" y="490" width="50" height="100" fill="#0B1220"></rect>
+<rect x="500" y="590" width="200" height="12" fill="#C9D2DC"></rect>
+<rect x="480" y="602" width="240" height="12" fill="#D6DCE4"></rect>
+<ellipse cx="420" cy="598" rx="60" ry="18" fill="#B8C6D8"></ellipse>
+<ellipse cx="780" cy="598" rx="60" ry="18" fill="#B8C6D8"></ellipse>
+</svg>

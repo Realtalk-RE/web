@@ -1,0 +1,399 @@
+<script>
+	import SearchMap from '#lib/components/SearchMap/SearchMap.svelte';
+	import MapTools from '#lib/components/MapTools/MapTools.svelte';
+	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
+	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
+	import { getListing, listInfoViews, listListings } from '#lib/listings/data.js';
+	import { markets, compareMarkets, compareSource, listProfiles } from '#lib/market/markets.js';
+	import { viewportVariant } from '#lib/viewport.svelte.js';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import { untrack } from 'svelte';
+
+	const viewport = viewportVariant();
+
+	const priceMin = 250000;
+	const priceMax = 650000;
+
+	let searchValue = $state('');
+	let listings = $state([]);
+	let filterOpen = $state(false);
+	let selectedIndex = $state(null);
+
+	let priceLow = $state(priceMin);
+	let priceHigh = $state(priceMax);
+	let selectedStrategy = $state('');
+
+	let infoViews = $state([]);
+	let activeInfoView = $state(null);
+
+	$effect(() => {
+		listListings().then((loaded) => (listings = loaded));
+		listInfoViews().then((loaded) => (infoViews = loaded));
+	});
+
+	let pins = $derived(
+		listings.map((listing) => ({
+			x: listing.x,
+			y: listing.y,
+			callout: listing.priceCut ? `$${Math.round(listing.price / 1000)}k` : undefined,
+			calloutDirection: listing.priceCut ? 'down' : undefined
+		}))
+	);
+
+	let selectedListing = $derived(selectedIndex === null ? null : listings[selectedIndex]);
+	let isDesktop = $derived(viewport.variant === 'desktop');
+
+	/** "Run my numbers": the cash-flow calculator with this home's price and rent filled in. */
+	async function runNumbers(listing) {
+		// A third-party home's rent estimate is fetched on demand (see getListing).
+		const rent = listing.rent ?? (await getListing(listing.id))?.rent;
+		const params = new URLSearchParams({ price: String(listing.price) });
+		if (rent) params.set('rent', String(rent));
+		goto(`/analyze/cash-flow?${params}`);
+	}
+
+	// Map tools (canvas artboard 07): the map's Compare button opens one column on the left
+	// with what to map (the info views) and what to compare (cities or homes). Desktop only.
+	// ?compare=<code> is the market Phoenix is compared with, so a comparison can be linked:
+	// it opens the tools on the Compare card, and the URL follows the chosen city.
+	const home = 'PHX';
+	const others = markets.filter((m) => m.code !== home);
+	const linkedCity = (() => {
+		const code = page.url.searchParams.get('compare');
+		return others.some((m) => m.code === code) ? code : null;
+	})();
+
+	let toolsOpen = $state(!!linkedCity);
+	let toolsStage = $state(linkedCity ? 'compare' : 'metric');
+	let compareLevel = $state('city');
+	let cityOther = $state(linkedCity);
+	let homeOther = $state(null);
+
+	// The tools only exist on desktop; a ?compare link opened on a phone shows the plain map.
+	let toolsShown = $derived(toolsOpen && isDesktop);
+
+	const layerIcons = { 'rent-growth': 'growth', price: 'tag' };
+	let layers = $derived(
+		infoViews.map((v) => ({ id: v.id, label: v.label, icon: layerIcons[v.id] ?? 'layers' }))
+	);
+	const levels = [
+		{ id: 'city', label: 'City', icon: 'map', noun: 'city' },
+		{ id: 'property', label: 'Property', icon: 'home', noun: 'home' }
+	];
+
+	// One layer is always on while the tools are open: the first, if none was picked.
+	$effect(() => {
+		const count = infoViews.length;
+		if (!toolsShown || !count) return;
+		untrack(() => {
+			if (!activeInfoView) activeInfoView = infoViews[0].id;
+		});
+	});
+
+	// Market numbers, from /api/v1/markets; asked for once, when the tools first open.
+	// A failed load returns {} and must not re-trigger this effect.
+	let profiles = $state({});
+	let profilesRequested = false;
+	$effect(() => {
+		if (!toolsShown || profilesRequested) return;
+		profilesRequested = true;
+		listProfiles().then((p) => (profiles = p));
+	});
+
+	// The URL carries the city comparison while the tools are open.
+	$effect(() => {
+		const want = toolsShown ? cityOther : null;
+		untrack(() => {
+			if ((page.url.searchParams.get('compare') ?? null) === want) return;
+			const url = new URL(page.url);
+			if (want) url.searchParams.set('compare', want);
+			else url.searchParams.delete('compare');
+			goto(url, { replace: true, reset: false });
+		});
+	});
+
+	const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+	/** Bars scale to the larger of the two; a row only shows when both sides have the number. */
+	function row(label, a, b, fmt) {
+		if (typeof a !== 'number' || typeof b !== 'number') return null;
+		const max = Math.max(a, b) || 1;
+		return {
+			label,
+			thisValue: fmt(a),
+			otherValue: fmt(b),
+			thisPercent: Math.round((a / max) * 100),
+			otherPercent: Math.round((b / max) * 100)
+		};
+	}
+	const homeName = (l) =>
+		[money(l.price), l.specs?.split(' · ').at(-1)].filter(Boolean).join(' · ');
+	const perSqFt = (l) => (l.squareFeet ? l.price / l.squareFeet : undefined);
+
+	// "This home" is the one picked on the map, else the first in the list.
+	let thisHome = $derived(selectedListing ?? listings[0] ?? null);
+	let otherHome = $derived(
+		listings.find((l) => l.id === homeOther && l.id !== thisHome?.id) ?? null
+	);
+
+	let compare = $derived.by(() => {
+		if (compareLevel === 'property') {
+			const a = thisHome;
+			const b = otherHome;
+			const rows =
+				a && b
+					? [
+							row('Price', a.price, b.price, money),
+							row('Original price', a.originalPrice, b.originalPrice, money),
+							row('Est. rent', a.rent, b.rent, (v) => `${money(v)}/mo`),
+							row('Price per sq ft', perSqFt(a), perSqFt(b), money),
+							row('Days listed', a.daysListed, b.daysListed, String)
+						].filter(Boolean)
+					: [];
+			const sites = [...new Set([a, b].map((l) => l?.listingSite).filter(Boolean))];
+			return {
+				thisName: a ? homeName(a) : '',
+				options: listings
+					.filter((l) => l !== a)
+					.map((l) => ({ id: l.id, name: homeName(l), note: l.specs })),
+				otherId: b?.id ?? null,
+				rows,
+				source: rows.length ? `Listed on ${sites.join(', ') || 'the listing sites'}` : '',
+				emptyText: !listings.length
+					? 'No homes to compare yet.'
+					: b
+						? 'These two homes share no numbers to compare yet.'
+						: 'Pick a home to compare with.'
+			};
+		}
+		const a = profiles[home];
+		const b = cityOther ? profiles[cityOther] : null;
+		const rows = compareMarkets(a, b);
+		return {
+			thisName: markets.find((m) => m.code === home)?.name ?? home,
+			options: others.map((m) => ({
+				id: m.code,
+				name: m.name,
+				note:
+					typeof profiles[m.code]?.median_price === 'number'
+						? `Median price ${money(profiles[m.code].median_price)}`
+						: ''
+			})),
+			otherId: cityOther,
+			rows,
+			source: rows.length ? `Sources · ${compareSource(a, b)}` : '',
+			emptyText: !cityOther
+				? 'Pick a city to compare with.'
+				: !a || !b
+					? 'No market numbers to compare yet.'
+					: 'These two cities share no numbers to compare yet.'
+		};
+	});
+
+	function pickOther(id) {
+		if (compareLevel === 'property') homeOther = id;
+		else cityOther = id;
+	}
+
+	function clearAll() {
+		toolsStage = 'metric';
+		compareLevel = 'city';
+		cityOther = null;
+		homeOther = null;
+	}
+
+	function clearFilters() {
+		priceLow = priceMin;
+		priceHigh = priceMax;
+		selectedStrategy = '';
+	}
+</script>
+
+<svelte:head><title>Map · RealTalk</title></svelte:head>
+
+{#snippet listingDetail(listing, detailVariant)}
+	<ListingDetail
+		variant={detailVariant}
+		title={listing.title}
+		specs={listing.specs}
+		stats={listing.stats}
+		postedByName={listing.postedByName}
+		postedByMeta={listing.postedByMeta}
+		postedByAvatarSrc={listing.postedByAvatarSrc}
+		verifiedCaption={listing.verifiedCaption}
+		originalPrice={listing.originalPrice}
+		price={listing.price}
+		cutLabel={listing.cutLabel ?? ''}
+		onback={() => (selectedIndex = null)}
+		oncta={() => runNumbers(listing)}
+	/>
+{/snippet}
+
+{#snippet desktopDetail()}
+	{@render listingDetail(selectedListing, 'desktop')}
+{/snippet}
+
+{#snippet mapTools()}
+	<MapTools
+		{layers}
+		bind:activeLayer={activeInfoView}
+		bind:stage={toolsStage}
+		{levels}
+		bind:level={compareLevel}
+		thisName={compare.thisName}
+		options={compare.options}
+		otherId={compare.otherId}
+		onotherchange={pickOther}
+		rows={compare.rows}
+		source={compare.source}
+		emptyText={compare.emptyText}
+		layersEmptyText="No map layers for Phoenix yet."
+		onclearall={clearAll}
+		onsave={() => navigator.clipboard?.writeText(page.url.href)}
+		onclose={() => (toolsOpen = false)}
+	/>
+{/snippet}
+
+<!-- Desktop keeps the map on screen and opens the home (or Map tools) inside the left panel;
+     mobile swaps the map for the full-screen detail. -->
+<main class="map" class:map--full={isDesktop || !selectedListing}>
+	{#if selectedListing && !isDesktop}
+		{@render listingDetail(selectedListing, 'mobile')}
+	{:else}
+		<div class="map__canvas">
+			<SearchMap
+				bind:searchValue
+				placeholder="Search Phoenix, Mesa, Gilbert…"
+				{pins}
+				homesCount={listings.length}
+				{listings}
+				onfilter={() => (filterOpen = true)}
+				bind:selectedPin={selectedIndex}
+				onpinclick={(i) => (selectedIndex = i)}
+				onlistingclick={(i) => (selectedIndex = i)}
+				variant={viewport.variant}
+				{infoViews}
+				bind:activeInfoView
+				detail={selectedListing ? desktopDetail : undefined}
+				tools={mapTools}
+				bind:toolsOpen
+			/>
+		</div>
+	{/if}
+
+	{#if filterOpen}
+		<div class="map__scrim"></div>
+		<div class="map__filter-overlay">
+			<FilterSheet
+				variant={viewport.variant}
+				{priceMin}
+				{priceMax}
+				bind:priceLow
+				bind:priceHigh
+				strategies={[
+					{
+						id: 'cashflow',
+						icon: 'trend-up',
+						title: 'Cash flow',
+						subtitle: 'Rent covers every cost'
+					},
+					{
+						id: 'appreciation',
+						icon: 'poll',
+						title: 'Appreciation',
+						subtitle: 'Bet on the market rising'
+					},
+					{
+						id: 'fixrefi',
+						icon: 'wrench',
+						title: 'Fix and refinance',
+						subtitle: 'Buy, rehab, pull cash out'
+					}
+				]}
+				bind:selectedStrategy
+				homesCount={listings.length}
+				onclose={() => (filterOpen = false)}
+				onclearall={clearFilters}
+				onshowhomes={() => (filterOpen = false)}
+			/>
+		</div>
+	{/if}
+</main>
+
+<style>
+	.map {
+		position: relative;
+		width: 100%;
+		box-sizing: border-box;
+	}
+	.map__canvas {
+		position: relative;
+		height: calc(100vh - 8rem);
+	}
+
+	/* Desktop — the map fills everything under the masthead, edge to edge. The shell is
+	   pinned to the viewport on this page only, so the page itself never scrolls. */
+	@media (min-width: 768px) {
+		:global(body:has(.map--full)) {
+			margin: 0;
+		}
+		/* The page never scrolls here, so give the map the scrollbar's reserved gutter too. */
+		:global(html:has(.map--full)) {
+			scrollbar-gutter: auto;
+			overflow: hidden;
+		}
+		:global(.app-shell:has(.map--full)) {
+			height: 100dvh;
+			min-height: 0;
+			overflow: hidden;
+		}
+		:global(.app-shell:has(.map--full) .app-shell__content) {
+			display: flex;
+			flex-direction: column;
+			min-height: 0;
+		}
+		.map--full {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			max-width: none;
+			min-height: 0;
+			margin: 0;
+			padding: 0;
+		}
+		.map--full .map__canvas {
+			flex: 1;
+			height: auto;
+			min-height: 0;
+		}
+	}
+	.map__scrim {
+		position: fixed;
+		inset: 0;
+		background: var(--rt-ink);
+		opacity: 0.4;
+		z-index: 9;
+	}
+	.map__filter-overlay {
+		position: fixed;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 1rem;
+		z-index: 10;
+	}
+
+	/* Desktop — scrim and filter sheet cover only the map under the masthead, and the
+	   sheet sits in the middle of it. */
+	@media (min-width: 768px) {
+		.map--full .map__scrim,
+		.map--full .map__filter-overlay {
+			position: absolute;
+		}
+		.map--full .map__filter-overlay {
+			padding: 2rem;
+		}
+	}
+</style>

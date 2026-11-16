@@ -1,0 +1,471 @@
+<script>
+	/**
+	 * RealTalk Masthead — the news site's nav bar, canvas N0 "Nav bar" (and the header of N1–N3).
+	 * One component, two variants, following PricingModal/SettingsList's `variant` split.
+	 *
+	 * desktop (N0/N1): masthead row · 72 (lockup, search with ⌘K, MastheadAccount), then — only
+	 *   while `live` is set — the live row · 60 (LiveRoom across the row's full width), sections
+	 *   row · 52 (Menu + sections, the market picker at the right), markets strip · 60 (Your
+	 *   markets, strip Tickers, and with `paged` the Pager that scrolls them). With `menuOpen`, the
+	 *   `menu` snippet (a NewsMenu, N2) drops over the page 4px under the sections row; Escape
+	 *   closes it.
+	 * mobile (N6): Menu · centered lockup · Search, then the LiveRoom across the row and compact
+	 *   Tickers. No Subscribe in the mobile bar — the bottom TabBar carries nav.
+	 *
+	 * Rule 01: Subscribe is the only filled-blue control in the chrome, and it disappears for
+	 * subscribers. Selection is Ink (2px underline), never blue. Tickers: up is green, down is Ink.
+	 */
+	import Logo from '../Logo/Logo.svelte';
+	import Icon from '../Icon/Icon.svelte';
+	import LiveRoom from '../LiveRoom/LiveRoom.svelte';
+	import Ticker from '../Ticker/Ticker.svelte';
+	import Pager from '../Pager/Pager.svelte';
+	import MastheadAccount from './MastheadAccount.svelte';
+
+	let {
+		variant = 'desktop', // 'desktop' | 'mobile'
+		sections = [], // [{ id, label, menu?: true }]
+		active = '',
+		menuOpen = false,
+		account = 'signedOut', // 'signedOut' | 'metered' | 'subscriber' — see MastheadAccount
+		freeLeft = 4,
+		avatar = '',
+		alerts = 0,
+		market = '',
+		live = null, // { host, initials, avatars: [url], count, title, href }
+		tickers = [], // [{ name, value, change, up, href? }]
+		paged = false,
+		menu,
+		onsection,
+		onmenu,
+		onsearch,
+		onsignin,
+		onsubscribe,
+		onmarket,
+		onmarkets,
+		onaccount,
+		onsaved,
+		onalerts
+	} = $props();
+
+	let query = $state('');
+	let strip = $state();
+
+	function page(direction) {
+		strip?.scrollBy({ left: direction * strip.clientWidth * 0.8, behavior: 'smooth' });
+	}
+</script>
+
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && menuOpen) onmenu?.();
+	}}
+/>
+
+{#snippet lockup(size)}
+	<a href="/" class="rt-masthead__lockup rt-masthead__lockup--{size}" aria-label="realtalk home">
+		<Logo kind="lockup" tone="ink" size={24} />
+	</a>
+{/snippet}
+
+{#if variant === 'mobile'}
+	<header class="rt-masthead rt-masthead--mobile">
+		<div class="rt-masthead__mbar">
+			<button
+				type="button"
+				class="rt-masthead__icon"
+				aria-label="Menu"
+				aria-expanded={menuOpen}
+				onclick={() => onmenu?.()}
+			>
+				<Icon name="menu" size={22} />
+			</button>
+			{@render lockup('mobile')}
+			<button
+				type="button"
+				class="rt-masthead__icon"
+				aria-label="Search"
+				onclick={() => onsearch?.('')}
+			>
+				<Icon name="search" size={22} />
+			</button>
+		</div>
+		{#if live || tickers.length}
+			<div class="rt-masthead__mstrip">
+				{#if live}<div class="rt-masthead__mrow"><LiveRoom {...live} full /></div>{/if}
+				{#if tickers.length}
+					<div class="rt-masthead__mrow rt-masthead__scroll">
+						{#each tickers as t (t.name)}<Ticker {...t} variant="compact" />{/each}
+					</div>
+				{/if}
+			</div>
+		{/if}
+	</header>
+{:else}
+	<header class="rt-masthead rt-masthead--desktop">
+		<div class="rt-masthead__row rt-masthead__top">
+			{@render lockup('desktop')}
+			<form
+				class="rt-masthead__search"
+				role="search"
+				onsubmit={(e) => {
+					e.preventDefault();
+					onsearch?.(query);
+				}}
+			>
+				<label for="rt-masthead-q" class="rt-masthead__sr">Search</label>
+				<span class="rt-masthead__search-icon"><Icon name="search" size={18} /></span>
+				<input
+					id="rt-masthead-q"
+					bind:value={query}
+					placeholder="Search markets, deals, articles, people"
+					autocomplete="off"
+				/>
+				<kbd aria-hidden="true">⌘K</kbd>
+			</form>
+			<MastheadAccount
+				{account}
+				{freeLeft}
+				{avatar}
+				{alerts}
+				{onsignin}
+				{onsubscribe}
+				{onaccount}
+				{onsaved}
+				{onalerts}
+			/>
+		</div>
+
+		{#if live}
+			<!-- Live sits between the search row and the sections, and only while it's live. -->
+			<div class="rt-masthead__row rt-masthead__live"><LiveRoom {...live} full /></div>
+		{/if}
+
+		<nav class="rt-masthead__row rt-masthead__sections" aria-label="Sections">
+			{#each sections as s (s.id)}
+				<button
+					type="button"
+					class="rt-masthead__section"
+					class:rt-masthead__section--active={s.id === active || (s.menu && menuOpen)}
+					aria-current={s.id === active ? 'page' : undefined}
+					aria-expanded={s.menu ? menuOpen : undefined}
+					onclick={() => (s.menu ? onmenu?.() : onsection?.(s.id))}
+				>
+					{s.label}
+					{#if s.menu}
+						<span class="rt-masthead__caret" class:rt-masthead__caret--open={menuOpen}
+							><Icon name="chevron-down" size={16} /></span
+						>
+					{/if}
+				</button>
+			{/each}
+			{#if market}
+				<button
+					type="button"
+					class="rt-masthead__section rt-masthead__section--active rt-masthead__market"
+					onclick={() => onmarket?.()}
+				>
+					<Icon name="pin" size={16} />{market}<Icon name="chevron-down" size={16} />
+				</button>
+			{/if}
+		</nav>
+
+		{#if tickers.length}
+			<div class="rt-masthead__strip-wrap">
+				<div class="rt-masthead__row rt-masthead__strip">
+					{#if tickers.length}
+						<button
+							type="button"
+							class="rt-masthead__section rt-masthead__markets"
+							onclick={() => onmarkets?.()}
+						>
+							Your markets<Icon name="chevron-down" size={16} />
+						</button>
+						<div class="rt-masthead__scroll rt-masthead__scroll--fade" bind:this={strip}>
+							{#each tickers as t (t.name)}<Ticker
+									{...t}
+									href={t.href ?? '#'}
+									variant="strip"
+								/>{/each}
+						</div>
+						{#if paged}<Pager onprev={() => page(-1)} onnext={() => page(1)} />{/if}
+					{/if}
+				</div>
+			</div>
+		{/if}
+
+		{#if menuOpen && menu}
+			<div class="rt-masthead__menu" class:rt-masthead__menu--under-live={live}>
+				<div class="rt-masthead__menu-inner">{@render menu()}</div>
+			</div>
+		{/if}
+	</header>
+{/if}
+
+<style>
+	.rt-masthead {
+		position: relative;
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		letter-spacing: var(--rt-body-tracking);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.rt-masthead--desktop {
+		z-index: 20;
+		box-shadow: 0 1px 0 var(--rt-line);
+	}
+
+	.rt-masthead__row {
+		max-width: 80rem;
+		margin: 0 auto;
+		padding: 0 2rem;
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+	}
+
+	.rt-masthead__top {
+		height: 4.5rem;
+		gap: 1.5rem;
+	}
+
+	/* The lockup is the Logo's own (mark on the word's baseline); this is just the link. */
+	.rt-masthead__lockup {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--rt-ink);
+		text-decoration: none;
+	}
+
+	.rt-masthead__lockup:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
+	.rt-masthead__search {
+		position: relative;
+		flex: 1;
+		max-width: 35rem;
+		margin: 0 auto;
+	}
+
+	.rt-masthead__search-icon {
+		position: absolute;
+		left: 1rem;
+		top: 50%;
+		display: flex;
+		transform: translateY(-50%);
+		color: var(--rt-ink-2);
+	}
+
+	.rt-masthead__search input {
+		width: 100%;
+		height: 2.75rem;
+		box-sizing: border-box;
+		padding: 0 4rem 0 2.75rem;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-wash);
+		font: inherit;
+		color: var(--rt-ink);
+	}
+
+	.rt-masthead__search input::placeholder {
+		color: var(--rt-ink-2);
+	}
+
+	.rt-masthead__search input:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
+	.rt-masthead__search kbd {
+		position: absolute;
+		right: 0.625rem;
+		top: 50%;
+		transform: translateY(-50%);
+		height: 1.5rem;
+		padding: 0 0.5rem;
+		border-radius: var(--rt-radius-pill);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
+		font: inherit;
+		font-size: var(--rt-meta-size);
+		line-height: 1.5rem;
+		color: var(--rt-ink-2);
+	}
+
+	.rt-masthead__section {
+		flex: none;
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--rt-ink-2);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.rt-masthead__section:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
+	}
+
+	.rt-masthead__section--active {
+		color: var(--rt-ink);
+	}
+
+	.rt-masthead__section[aria-current='page'] {
+		box-shadow: inset 0 -2px 0 var(--rt-ink);
+	}
+
+	.rt-masthead__sections {
+		height: 3.25rem;
+		align-items: stretch;
+		gap: 1.75rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.rt-masthead__caret {
+		display: flex;
+		transition: transform 120ms ease-out;
+	}
+
+	.rt-masthead__caret--open {
+		transform: rotate(180deg);
+	}
+
+	.rt-masthead__market {
+		margin-left: auto;
+		gap: 0.375rem;
+	}
+
+	.rt-masthead__strip-wrap {
+		border-top: 1px solid var(--rt-line);
+	}
+
+	/* The live row: the pill across the full row, no rules around it. */
+	.rt-masthead__live {
+		height: 3.75rem;
+	}
+
+	.rt-masthead__strip {
+		height: 3.75rem;
+		gap: 0.75rem;
+	}
+
+	.rt-masthead__markets {
+		height: 2.75rem;
+		color: var(--rt-ink);
+	}
+
+	.rt-masthead__scroll {
+		display: flex;
+		gap: 0.5rem;
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.rt-masthead__scroll--fade {
+		flex: 1;
+		mask-image: linear-gradient(to right, black 92%, transparent);
+	}
+
+	/* The N2 menu: 4px under the sections row, over the strip and the page. */
+	.rt-masthead__menu {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 8rem;
+		z-index: 25;
+	}
+	.rt-masthead__menu--under-live {
+		top: 11.75rem;
+	}
+
+	.rt-masthead__menu-inner {
+		max-width: 80rem;
+		margin: 0 auto;
+		padding: 0 2rem;
+		box-sizing: border-box;
+	}
+
+	/* Mobile — N6: 44 · lockup · 44 grid, then the live room and ticker chips. */
+	.rt-masthead--mobile {
+		background: transparent;
+	}
+
+	.rt-masthead__mbar {
+		display: grid;
+		grid-template-columns: 2.75rem 1fr 2.75rem;
+		align-items: center;
+		padding: 0.5rem 0.75rem;
+	}
+
+	.rt-masthead__icon {
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--rt-ink-2);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+	}
+
+	.rt-masthead__icon:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
+	}
+
+	.rt-masthead__mstrip {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 0 1.25rem 1.25rem;
+	}
+
+	.rt-masthead__mrow {
+		display: flex;
+		gap: 0.5rem;
+		margin: 0 -1.25rem;
+		padding: 0 1.25rem;
+		overflow: hidden;
+	}
+
+	.rt-masthead__mrow.rt-masthead__scroll {
+		overflow-x: auto;
+	}
+
+	.rt-masthead__sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	@media (max-width: 767px) {
+		.rt-masthead__row {
+			padding: 0 1rem;
+		}
+
+		.rt-masthead__search kbd,
+		.rt-masthead__top :global(.rt-meter) {
+			display: none;
+		}
+	}
+</style>

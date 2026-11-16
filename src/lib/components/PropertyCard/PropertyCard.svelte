@@ -1,0 +1,337 @@
+<script>
+	/**
+	 * RealTalk PropertyCard — canvas artboard 04 "Property cards · photo or map". An 8px-inset
+	 * Lift card (Squircle 40, media at 40 − 8). The media switches between the photo and a
+	 * small map with the price pinned and the nearest road. A Paper market chip top left.
+	 * Then the price in Display (the old one struck through), specs, an outlined
+	 * Rent / Costs / Cash flow strip (rule 02: Up green, down Ink), a plain-words caption,
+	 * and "Sources · date" (rule 03: every number has a source and a date).
+	 */
+	import Icon from '../Icon/Icon.svelte';
+
+	let {
+		cityLabel = '',
+		cityHref = '#',
+		image = '',
+		imageAlt = '',
+		near = '', // e.g. '6 min to Loop 202' — shown on the map view
+		view = $bindable('photo'), // 'photo' | 'map'
+		price,
+		originalPrice,
+		specs = '',
+		rent,
+		costs,
+		cashFlow,
+		caption = '',
+		sourcesHref = '#',
+		date = ''
+	} = $props();
+
+	// No photo yet: show the map and drop the switch.
+	const showMap = $derived(view === 'map' || !image);
+	const fmt = (n) => (typeof n === 'number' ? `$${n.toLocaleString('en-US')}` : n);
+	const cashFlowUp = $derived(typeof cashFlow === 'number' && cashFlow >= 0);
+	const cashFlowLabel = $derived(
+		typeof cashFlow === 'number'
+			? `${cashFlow >= 0 ? '+' : '−'}$${Math.abs(cashFlow).toLocaleString('en-US')}`
+			: cashFlow
+	);
+</script>
+
+<article class="rt-property-card">
+	<div class="rt-property-card__media">
+		{#if showMap}
+			<div class="rt-property-card__map" role="img" aria-label="Map showing {specs}">
+				<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+					<path class="rt-property-card__park" d="M262 -10 C 300 60 320 120 410 150 L 410 -10 Z" />
+					<path
+						class="rt-property-card__water"
+						d="M-10 228 C 80 206 150 250 230 232 S 360 196 410 214"
+					/>
+					<g class="rt-property-card__roads">
+						<path
+							d="M-10 90H410M-10 170H410M70 -10V310M190 -10V310M310 -10V310"
+							stroke-width="10"
+						/>
+						<path d="M-10 130H410M130 -10V310M250 -10V310" stroke-width="5" />
+						<path d="M-10 290 L 410 30" stroke-width="14" />
+					</g>
+					<g class="rt-property-card__lots">
+						<rect x="82" y="102" width="40" height="22" rx="5" />
+						<rect x="142" y="140" width="40" height="22" rx="5" />
+						<rect x="202" y="102" width="40" height="22" rx="5" />
+						<rect x="262" y="180" width="40" height="22" rx="5" />
+						<rect x="82" y="180" width="40" height="22" rx="5" />
+					</g>
+				</svg>
+				<span class="rt-property-card__pin">
+					<span class="rt-property-card__pin-label">{fmt(price)}</span>
+					<span class="rt-property-card__pin-tip"></span>
+				</span>
+				{#if near}<span class="rt-property-card__near">{near}</span>{/if}
+			</div>
+		{:else}
+			<img class="rt-property-card__photo" src={image} alt={imageAlt} />
+		{/if}
+
+		{#if image}
+			<div class="rt-property-card__views" role="group" aria-label="View">
+				<button type="button" aria-pressed={view === 'photo'} onclick={() => (view = 'photo')}>
+					Photo
+				</button>
+				<button type="button" aria-pressed={view === 'map'} onclick={() => (view = 'map')}>
+					Map
+				</button>
+			</div>
+		{/if}
+		{#if cityLabel}<a class="rt-property-card__city" href={cityHref}>{cityLabel}</a>{/if}
+	</div>
+
+	<div class="rt-property-card__body">
+		<div>
+			<div class="rt-property-card__price">
+				<span class="rt-property-card__price-now">{fmt(price)}</span>
+				{#if originalPrice}<s>{fmt(originalPrice)}</s>{/if}
+			</div>
+			<span class="rt-property-card__specs">{specs}</span>
+		</div>
+
+		<div class="rt-property-card__stats">
+			<div class="rt-property-card__stat">
+				<span>Rent</span><b>{fmt(rent)}</b>
+			</div>
+			<div class="rt-property-card__stat">
+				<span>Costs</span><b>{fmt(costs)}</b>
+			</div>
+			<div class="rt-property-card__stat">
+				<span>Cash flow</span>
+				<b class="rt-property-card__cash" class:rt-property-card__cash--up={cashFlowUp}>
+					<Icon name={cashFlowUp ? 'trend-up' : 'trend-down'} size={16} />{cashFlowLabel}
+				</b>
+			</div>
+		</div>
+
+		{#if caption}<span class="rt-property-card__caption">{caption}</span>{/if}
+		<a class="rt-property-card__source" href={sourcesHref}>
+			Sources{#if date}&nbsp;· {date}{/if}
+		</a>
+	</div>
+</article>
+
+<style>
+	.rt-property-card {
+		display: flex;
+		flex-direction: column;
+		padding: 0.5rem;
+		background: var(--rt-paper);
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		box-shadow: var(--rt-shadow-lift);
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink);
+	}
+
+	/* Media radius = card radius − its 8px inset. */
+	.rt-property-card__media {
+		position: relative;
+	}
+	.rt-property-card__photo,
+	.rt-property-card__map {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
+		corner-shape: var(--rt-corner-shape);
+		object-fit: cover;
+	}
+	.rt-property-card__map {
+		position: relative;
+		overflow: hidden;
+		background: var(--rt-wash);
+	}
+	.rt-property-card__map svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.rt-property-card__park {
+		fill: var(--rt-up);
+		fill-opacity: 0.18;
+	}
+	.rt-property-card__water {
+		fill: none;
+		stroke: var(--rt-blue);
+		stroke-opacity: 0.28;
+		stroke-width: 10;
+		stroke-linecap: round;
+	}
+	.rt-property-card__roads {
+		fill: none;
+		stroke: var(--rt-paper);
+		stroke-linecap: round;
+	}
+	.rt-property-card__lots {
+		fill: var(--rt-line);
+	}
+
+	.rt-property-card__pin {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -100%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--rt-ink) 24%, transparent));
+	}
+	.rt-property-card__pin-label {
+		height: 2rem;
+		padding: 0 0.75rem;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-ink);
+		color: var(--rt-paper);
+		font-size: var(--rt-meta-size);
+		line-height: 2rem;
+		font-weight: 600;
+	}
+	.rt-property-card__pin-tip {
+		width: 0.625rem;
+		height: 0.625rem;
+		margin-top: -0.3125rem;
+		transform: rotate(45deg);
+		background: var(--rt-ink);
+	}
+
+	/* Chips over the media all ride on Raise. */
+	.rt-property-card__near,
+	.rt-property-card__views,
+	.rt-property-card__city {
+		position: absolute;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		box-shadow: var(--rt-shadow-raise);
+		font-size: var(--rt-meta-size);
+	}
+	.rt-property-card__near {
+		left: 0.75rem;
+		bottom: 0.75rem;
+		height: 1.75rem;
+		padding: 0 0.75rem;
+		line-height: 1.75rem;
+		color: var(--rt-ink-2);
+	}
+	.rt-property-card__views {
+		top: 0.75rem;
+		right: 0.75rem;
+		display: flex;
+		padding: 3px;
+	}
+	.rt-property-card__views button {
+		height: 1.625rem;
+		padding: 0 0.75rem;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: transparent;
+		color: var(--rt-ink);
+		font: inherit;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.rt-property-card__views button[aria-pressed='true'] {
+		background: var(--rt-line);
+	}
+	.rt-property-card__city {
+		top: 0.75rem;
+		left: 0.75rem;
+		height: 2rem;
+		padding: 0 0.875rem;
+		line-height: 2rem;
+		font-weight: 600;
+		color: var(--rt-ink);
+		text-decoration: none;
+	}
+	.rt-property-card__views button:focus-visible,
+	.rt-property-card__city:focus-visible,
+	.rt-property-card__source:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
+	.rt-property-card__body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding: 1rem 0.75rem 0.75rem;
+	}
+	.rt-property-card__price {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+	.rt-property-card__price-now {
+		font-size: var(--rt-display-size);
+		line-height: var(--rt-display-line);
+		font-weight: var(--rt-display-weight);
+		letter-spacing: var(--rt-display-tracking);
+	}
+	.rt-property-card__price s {
+		color: var(--rt-ink-2);
+	}
+	.rt-property-card__specs {
+		display: block;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+
+	.rt-property-card__stats {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		padding: 0.75rem 0;
+		border: 1px solid var(--rt-line);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+	}
+	.rt-property-card__stat {
+		display: flex;
+		flex-direction: column;
+		padding: 0 1rem;
+	}
+	.rt-property-card__stat + .rt-property-card__stat {
+		border-left: 1px solid var(--rt-line);
+	}
+	.rt-property-card__stat span {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.rt-property-card__stat b {
+		font-weight: 600;
+	}
+	.rt-property-card__cash {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		white-space: nowrap;
+	}
+	.rt-property-card__cash--up {
+		color: var(--rt-up);
+	}
+
+	.rt-property-card__caption {
+		color: var(--rt-ink-2);
+	}
+	.rt-property-card__source {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+		color: var(--rt-blue-text);
+		text-decoration: none;
+	}
+</style>

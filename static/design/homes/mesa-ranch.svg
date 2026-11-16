@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+<rect width="1200" height="750" fill="#EAF1FB"></rect>
+<circle cx="980" cy="170" r="64" fill="#F5F8FD"></circle>
+<path d="M0 480 L160 390 L300 450 L470 350 L650 455 L820 395 L1000 465 L1200 405 V570 H0Z" fill="#D6E0EC"></path>
+<rect y="550" width="1200" height="200" fill="#E3E6EB"></rect>
+<polygon points="705,560 895,560 1060,750 610,750" fill="#F5F7FA"></polygon>
+<polygon points="520,560 576,560 600,750 470,750" fill="#F5F7FA"></polygon>
+<circle cx="110" cy="465" r="78" fill="#B8C6D8"></circle>
+<circle cx="170" cy="500" r="52" fill="#A9B9CE"></circle>
+<rect x="104" y="500" width="12" height="62" fill="#7F93AD"></rect>
+<rect x="200" y="385" width="760" height="175" fill="#FFFFFF"></rect>
+<polygon points="165,395 300,298 860,298 995,395" fill="#4A5466"></polygon>
+<polygon points="300,298 860,298 840,312 320,312" fill="#5C6678"></polygon>
+<rect x="200" y="395" width="760" height="10" fill="#E3E6EB"></rect>
+<rect x="700" y="430" width="200" height="130" fill="#F5F7FA" stroke="#C9D2DC" stroke-width="3"></rect>
+<line x1="700" y1="462" x2="900" y2="462" stroke="#C9D2DC" stroke-width="3"></line>
+<line x1="700" y1="494" x2="900" y2="494" stroke="#C9D2DC" stroke-width="3"></line>
+<line x1="700" y1="526" x2="900" y2="526" stroke="#C9D2DC" stroke-width="3"></line>
+<rect x="520" y="440" width="56" height="120" fill="#0B1220"></rect>
+<circle cx="565" cy="502" r="4" fill="#C9D2DC"></circle>
+<rect x="250" y="430" width="150" height="82" fill="#9FB7D6"></rect>
+<polygon points="250,430 300,430 250,480" fill="#C3D4EA"></polygon>
+<line x1="325" y1="430" x2="325" y2="512" stroke="#FFFFFF" stroke-width="4"></line>
+<rect x="420" y="430" width="70" height="82" fill="#9FB7D6"></rect>
+<polygon points="420,430 455,430 420,465" fill="#C3D4EA"></polygon>
+<ellipse cx="300" cy="560" rx="70" ry="22" fill="#B8C6D8"></ellipse>
+<ellipse cx="455" cy="560" rx="40" ry="16" fill="#A9B9CE"></ellipse>
+<rect x="1040" y="380" width="30" height="185" rx="15" fill="#8FA3BC"></rect>
+<path d="M1040 470 h-26 a14 14 0 0 1 -14 -14 v-46" fill="none" stroke="#8FA3BC" stroke-width="22" stroke-linecap="round"></path>
+<path d="M1070 440 h22 a14 14 0 0 0 14 -14 v-40" fill="none" stroke="#8FA3BC" stroke-width="22" stroke-linecap="round"></path>
+</svg>
