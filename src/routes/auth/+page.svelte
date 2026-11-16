@@ -75,7 +75,7 @@
 <div class="auth">
 	<header class="auth__top">
 		<a href="/" aria-label="RealTalk home" class="auth__brand">
-			<Logo kind="lockup" tone="blue" size={28} />
+			<Logo kind="lockup" tone="ink" size={28} />
 		</a>
 	</header>
 
@@ -159,11 +159,11 @@
 		width: 100%;
 		margin: 0;
 		box-sizing: border-box;
-		background: var(--rt-blue);
-		color: var(--rt-on-cta);
+		background: var(--rt-screen);
+		color: var(--rt-ink);
 	}
 	.auth__brand {
-		color: var(--rt-on-cta);
+		color: var(--rt-ink);
 		text-decoration: none;
 	}
 	.auth__brand:focus-visible {

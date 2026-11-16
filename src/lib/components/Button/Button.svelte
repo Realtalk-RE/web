@@ -4,12 +4,8 @@
 	 * (ink), tertiary (wash), icon (circular, raised). 48px tall, pill. States: rest, focus
 	 * (2px blue ring, 3px out), disabled (40%). Matches canvas artboard 02.
 	 *
-	 * Motion (tangible, never decorative): on hover the button rises 2px on a spring and picks
-	 * up the Raise shadow (icon buttons step up to Lift); on press it settles back down fast.
-	 * Snappy in, slower out. Any SVG icon inside gets a one-shot "boop" on pointer enter that
-	 * finishes even if the pointer leaves. `celebrate` fires a Confetti burst from the button
-	 * on click — save it for real wins (payment done, first post), not routine actions.
-	 * All spatial motion is opt-in behind prefers-reduced-motion: no-preference.
+	 * `celebrate` fires a Confetti burst from the button on click — save it for real wins
+	 * (payment done, first post), not routine actions.
 	 *
 	 * The N4–N7 screens add: outline (Paper with a Line edge — Back, Edit numbers, answer
 	 * chips), tint (a 10% Blue wash in Blue Text, meta — "I don't know, estimate it"), ghost
@@ -22,28 +18,16 @@
 
 	let {
 		variant = 'primary', // 'primary' | 'secondary' | 'tertiary' | 'outline' | 'tint' | 'ghost' | 'ghost-quiet' | 'link' | 'inverse' | 'icon'
-		size = 'default', // 'large' (56, beside a 56px field) | 'default' (48) | 'compact' (44, in rows and bars) | 'small' (40, in the masthead)
+		size = 'default', // 'large' (56, beside a 56px field) | 'default' (48) | 'compact' (44, in rows and bars) | 'small' (36, in the masthead)
 		shape = 'pill', // 'pill' | 'squircle' | 'circle'
 		disabled = false,
 		type = 'button',
 		celebrate = false,
+		href = undefined,
 		children,
 		onclick,
-		onpointerenter,
 		...rest
 	} = $props();
-
-	const BOOP_MS = 600;
-	let booping = $state(false);
-	let boopTimer;
-
-	function handleEnter(event) {
-		onpointerenter?.(event);
-		if (disabled || booping) return;
-		booping = true;
-		clearTimeout(boopTimer);
-		boopTimer = setTimeout(() => (booping = false), BOOP_MS);
-	}
 
 	function handleClick(event) {
 		if (celebrate) burst(event.currentTarget);
@@ -51,17 +35,30 @@
 	}
 </script>
 
-<button
-	class="rt-button rt-button--{variant} rt-button--{size} rt-button--{shape}"
-	class:rt-button--boop={booping}
-	{type}
-	{disabled}
-	onclick={handleClick}
-	onpointerenter={handleEnter}
-	{...rest}
->
+{#snippet content()}
 	{@render children?.()}
-</button>
+{/snippet}
+
+{#if href}
+	<a
+		class="rt-button rt-button--{variant} rt-button--{size} rt-button--{shape}"
+		{href}
+		onclick={handleClick}
+		{...rest}
+	>
+		{@render content()}
+	</a>
+{:else}
+	<button
+		class="rt-button rt-button--{variant} rt-button--{size} rt-button--{shape}"
+		{type}
+		{disabled}
+		onclick={handleClick}
+		{...rest}
+	>
+		{@render content()}
+	</button>
+{/if}
 
 <style>
 	.rt-button {
@@ -154,17 +151,10 @@
 		opacity: var(--rt-disabled-opacity);
 	}
 
-	/* Hover depth — color-free, so it holds under reduced motion too. */
 	.rt-button:hover:not(:disabled) {
-		box-shadow: var(--rt-shadow-raise);
 		transition:
 			background-color 0.15s ease,
-			opacity 0.15s ease,
-			box-shadow var(--rt-button-spring-time) var(--rt-button-spring),
-			transform var(--rt-button-spring-time) var(--rt-button-spring);
-	}
-	.rt-button--icon:hover:not(:disabled) {
-		box-shadow: var(--rt-shadow-lift);
+			opacity 0.15s ease;
 	}
 	.rt-button:active:not(:disabled) {
 		box-shadow: none;
@@ -176,74 +166,10 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		/* Rise on hover, press in on click. Translate only — scaling the whole button blurs
-		   the label. */
-		.rt-button:hover:not(:disabled) {
-			transform: translateY(-2px);
-		}
 		.rt-button:active:not(:disabled) {
 			transform: translateY(1px);
 		}
 
-		/* Boop: a one-shot nudge on any icon inside the button, then it settles back. */
-		.rt-button--boop :global(svg) {
-			animation: rt-button-boop 600ms
-				linear(
-					0,
-					0.181,
-					0.571,
-					0.976,
-					1.249,
-					1.367,
-					1.328,
-					1.195,
-					1.048,
-					0.927,
-					0.868,
-					0.87,
-					0.912,
-					0.97,
-					1.019,
-					1.045,
-					1.05,
-					1.037,
-					1.016,
-					0.998,
-					0.985,
-					0.981,
-					0.984,
-					0.992,
-					0.999,
-					1.005,
-					1.007,
-					1.006,
-					1.004,
-					1.001,
-					0.999,
-					0.998,
-					0.998,
-					0.998,
-					0.999,
-					1,
-					1.001,
-					1.001,
-					1.001,
-					1,
-					1
-				);
-		}
-	}
-
-	@keyframes rt-button-boop {
-		0% {
-			transform: rotate(0deg) scale(1);
-		}
-		35% {
-			transform: rotate(-12deg) scale(1.12);
-		}
-		100% {
-			transform: rotate(0deg) scale(1);
-		}
 	}
 
 	/* Sizes — compact rows (composer) and the masthead use shorter buttons, same pill. */
@@ -252,8 +178,8 @@
 		padding: 0 1.25rem;
 	}
 	.rt-button--small {
-		height: 2.5rem;
-		padding: 0 1.25rem;
+		height: 2.25rem;
+		padding: 0 1rem;
 	}
 	.rt-button--large {
 		height: 3.5rem;

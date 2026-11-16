@@ -349,7 +349,7 @@
 	{/if}
 
 	<div class="rt-map-tools__footer">
-		<Button variant="link" onclick={onclearall}>Clear all</Button>
+		<Button variant="ghost" onclick={onclearall}>Clear all</Button>
 		<Button variant="secondary" onclick={onsave}>Save comparison</Button>
 	</div>
 </aside>

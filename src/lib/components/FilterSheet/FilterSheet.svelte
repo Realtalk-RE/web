@@ -69,7 +69,7 @@
 	</div>
 
 	<footer class="rt-filter-sheet__footer">
-		<button type="button" class="rt-filter-sheet__clear" onclick={onclearall}>Clear all</button>
+		<Button variant="ghost" onclick={onclearall}>Clear all</Button>
 		<Button variant="secondary" onclick={onshowhomes}>Show {homesCount.toLocaleString()} homes</Button>
 	</footer>
 </div>
@@ -158,14 +158,5 @@
 		justify-content: space-between;
 		padding: 1.25rem 1.5rem;
 		border-top: 1px solid var(--rt-line);
-	}
-	.rt-filter-sheet__clear {
-		border: none;
-		background: transparent;
-		font-size: var(--rt-body-size);
-		font-weight: 600;
-		color: var(--rt-ink);
-		text-decoration: underline;
-		cursor: pointer;
 	}
 </style>

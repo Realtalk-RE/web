@@ -34,7 +34,7 @@
 	</div>
 	{#if links.length}
 		<nav class="rt-paywall__links" aria-label="Account and legal">
-			{#each links as link (link.label)}<a href={link.href ?? '#'}>{link.label}</a>{/each}
+			{#each links as link (link.label)}<Button variant="ghost" size="compact" href={link.href ?? '#'}>{link.label}</Button>{/each}
 		</nav>
 	{/if}
 </section>
