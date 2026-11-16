@@ -107,7 +107,8 @@
 					title={episode.title}
 					duration={episode.duration}
 					meta={metaFor(episode)}
-					onplay={() => window.open(episode.href, '_blank', 'noopener')}
+					href={episode.href}
+					external
 				/>
 			{/each}
 		</div>

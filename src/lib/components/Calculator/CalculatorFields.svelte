@@ -1,6 +1,6 @@
 <script>
 	import Tag from '../Tag/Tag.svelte';
-	import { cleanNumber } from './cashFlow.js';
+	import { cleanNumber, termYears } from './cashFlow.js';
 
 	let { steps = [], fields = [], values = $bindable({}) } = $props();
 
@@ -8,7 +8,11 @@
 	const byKey = $derived(Object.fromEntries(steps.map((s) => [s.key, s])));
 	const sections = $derived(
 		(fields.length ? fields : [{ label: 'Your numbers', note: '', keys: steps.map((s) => s.key) }])
-			.map((f) => ({ ...f, items: f.keys.map((k) => byKey[k]).filter(Boolean) }))
+			.map((f) => ({
+				...f,
+				note: f.loan ? `${termYears(values)}-year fixed` : f.note,
+				items: f.keys.map((k) => byKey[k]).filter(Boolean)
+			}))
 			.filter((f) => f.items.length)
 	);
 
@@ -16,6 +20,10 @@
 		const typed = cleanNumber(event.currentTarget.value);
 		event.currentTarget.value = typed;
 		values = { ...values, [key]: typed };
+	}
+
+	function choose(key, event) {
+		values = { ...values, [key]: event.currentTarget.value };
 	}
 </script>
 
@@ -44,14 +52,26 @@
 						{#if item.prefix}<span class="rt-calc-fields__prefix" aria-hidden="true"
 								>{item.prefix}</span
 							>{/if}
-						<input
-							{id}
-							value={values[item.key] ?? ''}
-							placeholder={item.placeholder}
-							inputmode="decimal"
-							autocomplete="off"
-							oninput={(event) => type(item.key, event)}
-						/>
+						{#if item.options}
+							<select
+								{id}
+								value={values[item.key] ?? ''}
+								onchange={(event) => choose(item.key, event)}
+							>
+								{#each item.options as option (option.value)}
+									<option value={option.value}>{option.label}</option>
+								{/each}
+							</select>
+						{:else}
+							<input
+								{id}
+								value={values[item.key] ?? ''}
+								placeholder={item.placeholder}
+								inputmode="decimal"
+								autocomplete="off"
+								oninput={(event) => type(item.key, event)}
+							/>
+						{/if}
 						{#if item.suffix}<span class="rt-calc-fields__suffix" aria-hidden="true"
 								>{item.suffix}</span
 							>{/if}
@@ -146,6 +166,26 @@
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		color: var(--rt-ink);
+	}
+	.rt-calc-fields__field select {
+		width: 100%;
+		height: 3.25rem;
+		box-sizing: border-box;
+		padding: 0 2.5rem 0 1rem;
+		border: 0;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+		outline: none;
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: 600;
+		color: var(--rt-ink);
+		appearance: auto;
+	}
+	.rt-calc-fields__field select:focus-visible {
+		box-shadow: inset 0 0 0 2px var(--rt-blue);
 	}
 	.rt-calc-fields__field--prefixed input {
 		padding-left: 2rem;

@@ -1,0 +1,80 @@
+{
+  "posts": [
+    {
+      "id": "fake-post-001",
+      "parent_id": "",
+      "article_id": "",
+      "handle": "sample-investor",
+      "avatar_url": "",
+      "category": "single-family",
+      "city_label": "Chandler, AZ",
+      "sentiment": "up",
+      "body": "Sample post: Just ran the numbers on a 3 bd in Chandler near Ocotillo. Cash flow looks positive at current rent estimates. Anyone else buying in this area?",
+      "embed": null,
+      "created_at": "2026-11-15T15:30:00Z",
+      "edited": false,
+      "reactions": { "like": 12, "bull": 4, "bear": 1 },
+      "replies": 2,
+      "reposts": 1,
+      "shares": 0,
+      "my_reaction": "",
+      "reposted": false,
+      "mine": false,
+      "poll": null
+    },
+    {
+      "id": "fake-post-002",
+      "parent_id": "",
+      "article_id": "",
+      "handle": "sample-landlord",
+      "avatar_url": "",
+      "category": "multifamily",
+      "city_label": "Chandler, AZ",
+      "sentiment": "down",
+      "body": "Sample post: Property taxes on the duplex went up again this year. Still worth holding, but the margin is thinner than it was last year.",
+      "embed": null,
+      "created_at": "2026-11-14T09:10:00Z",
+      "edited": true,
+      "reactions": { "like": 7, "bull": 0, "bear": 5 },
+      "replies": 1,
+      "reposts": 0,
+      "shares": 1,
+      "my_reaction": "",
+      "reposted": false,
+      "mine": false,
+      "poll": {
+        "id": "fake-poll-001",
+        "ends_at": "2026-11-20T00:00:00Z",
+        "closed": false,
+        "my_vote": "",
+        "options": [
+          { "id": "fake-option-001", "label": "Sell", "votes": 3 },
+          { "id": "fake-option-002", "label": "Hold", "votes": 6 },
+          { "id": "fake-option-003", "label": "Buy another", "votes": 2 }
+        ]
+      }
+    },
+    {
+      "id": "fake-post-003",
+      "parent_id": "",
+      "article_id": "",
+      "handle": "sample-newbie",
+      "avatar_url": "",
+      "category": "fixers",
+      "city_label": "Tempe, AZ",
+      "sentiment": "",
+      "body": "Sample post: First time looking at a fixer-upper. What do you check first before making an offer?",
+      "embed": null,
+      "created_at": "2026-11-16T07:45:00Z",
+      "edited": false,
+      "reactions": { "like": 3, "bull": 0, "bear": 0 },
+      "replies": 0,
+      "reposts": 0,
+      "shares": 0,
+      "my_reaction": "",
+      "reposted": false,
+      "mine": false,
+      "poll": null
+    }
+  ]
+}

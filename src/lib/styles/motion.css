@@ -282,7 +282,6 @@
 		transition: translate var(--rt-motion-slow) var(--rt-motion-ease);
 	}
 
-	/* Press: everything with a hover gives a little on click, faster than it rose. */
 	:root:root
 		:is(
 			.rt-article-card,
@@ -315,74 +314,6 @@
 			.rt-thread-composer__add
 		):active:not(:disabled) {
 		translate: 0 1px;
-		transition-duration: var(--rt-motion-press);
-		transition-timing-function: ease-out;
-	}
-	:root:root
-		:is(
-			.rt-reader__icon,
-			.rt-masthead__icon,
-			.rt-masthead-account__icon,
-			.rt-masthead-account__avatar,
-			.rt-map-controls__round,
-			.rt-pricing__icon-button,
-			.rt-pricing__close,
-			.rt-post-card__like,
-			.rt-post-card__more-button,
-			.rt-listing-detail__back,
-			.rt-listing-detail__favorite,
-			.rt-map-popup__close,
-			.rt-filter-sheet__close,
-			.rt-breaking-banner__dismiss,
-			.rt-input__clear,
-			.rt-pager__btn,
-			.rt-stepper__button,
-			.rt-calendar__nav,
-			.rt-settings__back,
-			.rt-thread-composer__remove,
-			.rt-thread-composer__cancel,
-			.rt-video-player__big-play,
-			.rt-search-map__filter,
-			.rt-map-pin
-		):active:not(:disabled) {
-		scale: 0.92;
-		transition-duration: var(--rt-motion-press);
-		transition-timing-function: ease-out;
-	}
-	:root:root
-		:is(
-			.rt-category-tabs__tab,
-			.rt-chart-card__range,
-			.rt-post-composer__chip,
-			.rt-thread-composer__chip,
-			.rt-thread-composer__option,
-			.rt-thread-composer__options-button,
-			.rt-thread-composer__meta-button,
-			.rt-segmented__option,
-			.rt-profile-tabs__tab,
-			.rt-tab-bar__tab,
-			.rt-activity__chip,
-			.rt-deal-poll__answer,
-			.rt-post-poll__option,
-			.rt-follow-row__toggle,
-			.rt-topic-rail__link,
-			.rt-property-card__city,
-			.rt-news-menu__calc,
-			.rt-video-rail__dot,
-			.rt-video-player__chapter,
-			.rt-video-player__text-button,
-			.rt-select__field,
-			.rt-settings__item,
-			.rt-settings__nav-item,
-			.rt-market-menu__row,
-			.rt-latest__row,
-			.rt-portfolio__row,
-			.rt-story-row,
-			.rt-video-row,
-			.rt-activity,
-			.rt-calendar__day
-		):active:not(:disabled) {
-		scale: 0.97;
 		transition-duration: var(--rt-motion-press);
 		transition-timing-function: ease-out;
 	}

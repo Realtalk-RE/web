@@ -1,5 +1,21 @@
 
+export const MORTGAGE_TERMS = [10, 15, 20, 30, 40, 50];
+export const DEFAULT_TERM = 30;
+
+export const termStep = {
+	key: 'term',
+	label: 'Loan term',
+	hint: 'Longer terms lower the payment and cost more interest.',
+	question: 'How long is the loan?',
+	prefix: '',
+	suffix: '',
+	placeholder: '',
+	default: String(DEFAULT_TERM),
+	options: MORTGAGE_TERMS.map((years) => ({ value: String(years), label: `${years} years` }))
+};
+
 export const cashFlowSteps = [
+	termStep,
 	{
 		key: 'price',
 		label: 'Purchase price',
@@ -70,13 +86,26 @@ export function money(n) {
 	return (n < 0 ? '−$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
 }
 
+export function termYears(values) {
+	const years = Number(values?.term);
+	return MORTGAGE_TERMS.includes(years) ? years : DEFAULT_TERM;
+}
+
+export function monthlyPayment(loan, annualRatePercent, years = DEFAULT_TERM) {
+	const months = years * 12;
+	const monthlyRate = annualRatePercent / 1200;
+	return monthlyRate
+		? (loan * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months))
+		: loan / months;
+}
+
 export function cashFlow(values, price) {
 	const cost = price || Number(values.price) || 0;
 	const down = (values.down === '' || values.down == null ? 25 : Number(values.down) || 0) / 100;
-	const rate = (Number(values.rate) || 6.75) / 1200;
+	const rate = Number(values.rate) || 6.75;
 	const rent = Number(values.rent) || 0;
 	const loan = cost * (1 - down);
-	const mortgage = rate ? (loan * rate) / (1 - Math.pow(1 + rate, -360)) : loan / 360;
+	const mortgage = monthlyPayment(loan, rate, termYears(values));
 	const taxEstimated = values.tax === '';
 	const insEstimated = values.ins === '';
 	const tax = taxEstimated ? estimates.tax : Number(values.tax);

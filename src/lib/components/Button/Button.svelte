@@ -74,6 +74,7 @@
 		height: 3rem;
 		padding: 0 1.5rem;
 		border: 0;
+		text-decoration: none;
 		border-radius: var(--rt-radius-pill);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);

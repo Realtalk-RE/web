@@ -22,11 +22,12 @@
 		currentCalculator = '',
 		prompt = 'Run any calculator on a home you’re watching.',
 		actionLabel = 'Add a property',
+		flat = false,
 		onaction
 	} = $props();
 </script>
 
-<nav class="rt-news-menu" aria-label="Menu">
+<nav class="rt-news-menu" class:rt-news-menu--flat={flat} aria-label="Menu">
 	{#if tiles.length}
 		<ul class="rt-news-menu__tiles">
 			{#each tiles as tile (tile.name)}
@@ -67,6 +68,7 @@
 			</ul>
 		</div>
 
+		{#if calculators.length}
 		<div class="rt-news-menu__col rt-news-menu__col--calcs">
 			<h2 class="rt-news-menu__head">Calculators</h2>
 			<ul class="rt-news-menu__calcs">
@@ -83,6 +85,7 @@
 				{/each}
 			</ul>
 		</div>
+		{/if}
 
 		<div class="rt-news-menu__col rt-news-menu__col--prompt">
 			<p>{prompt}</p>
@@ -108,7 +111,14 @@
 		letter-spacing: var(--rt-body-tracking);
 	}
 
-	.rt-news-menu ul {
+	.rt-news-menu--flat {
+		overflow: visible;
+		background: none;
+		border-radius: 0;
+		box-shadow: none;
+	}
+
+	.rt-news-menu :where(ul) {
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -300,7 +310,7 @@
 	@container (max-width: 34rem) {
 		.rt-news-menu__tiles {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			padding: 1.25rem;
+			padding: 1.5rem;
 		}
 
 		.rt-news-menu__columns {
@@ -308,7 +318,7 @@
 		}
 
 		.rt-news-menu__col {
-			padding: 1.5rem 1.5rem 1.75rem;
+			padding: 1.5rem;
 		}
 
 		.rt-news-menu__col + .rt-news-menu__col {

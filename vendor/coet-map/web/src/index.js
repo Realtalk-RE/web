@@ -274,8 +274,9 @@ export class COETMap {
 						[o.bounds.northEast.lon, o.bounds.northEast.lat]
 					]
 				: undefined,
-			attributionControl: { compact: true }
+			attributionControl: false
 		});
+		this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 		this.map.on('move', () => this.options.onCameraChange?.(this.currentCameraPosition()));
 		this.map.on('movestart', (e) => {
 			if (e.originalEvent) this.options.onInteraction?.();

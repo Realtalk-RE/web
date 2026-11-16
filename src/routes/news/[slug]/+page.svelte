@@ -47,9 +47,16 @@
 		idFromSlug
 	} from '#lib/articles.js';
 	import { topics } from '#lib/topics.js';
-	import { useMeter } from '#lib/meter.js';
+	import { useMeter, limits } from '#lib/meter.js';
+	import { startPlusCheckout } from '#lib/checkout.js';
+	import ReadsProgress from '#lib/components/ReadsProgress/ReadsProgress.svelte';
 	import { readIntent, pitchFor } from '#lib/intent.js';
-	import { loadMembershipPrices, plusNote } from '#lib/membershipPrices.js';
+	import {
+		loadMembershipPrices,
+		plusNote,
+		planChart,
+		plusBenefits
+	} from '#lib/membershipPrices.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	let article = $state(null);
@@ -72,6 +79,37 @@
 	});
 
 	const ctx = useClerkContext();
+
+	const CANCEL_TERMS = 'Cancel in one click. We remind you 3 days before you’re charged.';
+	let checkoutBusy = $state('');
+	let checkoutError = $state('');
+	let meterStatus = $state(null);
+
+	const nudge = $derived(
+		meterStatus && !meterStatus.member && !gate && meterStatus.limit - meterStatus.used <= 2
+			? meterStatus
+			: null
+	);
+
+	function teaserOf(sections) {
+		const parts = (sections ?? [])
+			.flatMap((section) => section.parts ?? [])
+			.filter((part) => part.text)
+			.slice(0, 2);
+		return parts.length ? [{ layout: 'stack', parts }] : [];
+	}
+
+	async function checkout(interval) {
+		checkoutBusy = interval;
+		checkoutError = '';
+		try {
+			await startPlusCheckout({ signedIn: !!ctx.auth.userId, prices, interval });
+		} catch (err) {
+			checkoutError = err instanceof Error ? err.message : 'Could not start checkout.';
+		} finally {
+			checkoutBusy = '';
+		}
+	}
 
 	// Editing: only for editors, and only once the server says so.
 	let editor = $state(false);
@@ -123,7 +161,9 @@
 		const id = article.id;
 		const signedIn = !!ctx.auth.userId;
 		useMeter('article', id, { signedIn }).then((result) => {
-			if (article?.id === id) gate = result.allowed ? null : result;
+			if (article?.id !== id) return;
+			meterStatus = result;
+			gate = result.allowed ? null : result;
 		});
 	});
 
@@ -290,14 +330,19 @@
 				</p>
 			</div>
 		{/if}
+		{#if nudge}
+			<div class="story__nudge">
+				<ReadsProgress used={nudge.used} limit={nudge.limit} noun="stories" />
+			</div>
+		{/if}
 		{#if phone}
 			<ArticleReader
 				variant="phone"
 				headline={article.headline}
-				dek={gate ? '' : article.dek}
+				dek={article.dek}
 				author={article.author}
 				{meta}
-				body={gate ? [] : article.body}
+				body={gate ? teaserOf(article.body) : article.body}
 				sourcesLabel={article.sourcesHref && !gate
 					? `Original story${article.outlet ? ` · ${article.outlet}` : ''}`
 					: ''}
@@ -316,22 +361,27 @@
 				sentiment={article.sentiment}
 				sentimentLabel={article.sentimentLabel}
 				headline={article.headline}
-				dek={gate ? '' : article.dek}
+				dek={article.dek}
 				author={article.author}
 				{meta}
-				body={gate ? [] : article.body}
+				body={gate ? teaserOf(article.body) : article.body}
 				onshare={share}
 			/>
 		{/if}
 		{#if gate}
 			<Paywall
 				variant="sheet"
-				reason="{gate.used} stories read this month"
+				progress={{ used: gate.used, limit: gate.limit, noun: 'stories' }}
 				title={pitchFor(intent, 'Keep reading with RealTalk Plus')}
-				note={plusNote(prices)}
+				note="One flat price, no per-door fees. Free keeps working."
+				benefits={plusBenefits(limits)}
+				plans={planChart(prices)}
+				busy={checkoutBusy}
+				terms={checkoutError || CANCEL_TERMS}
 				ctaLabel="See RealTalk Plus"
 				links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 				oncta={() => goto('/membership')}
+				oncheckout={checkout}
 			/>
 		{/if}
 		<div class="story__after" class:story__after--held={gate}>
@@ -357,7 +407,7 @@
 			<aside class="story__deal" aria-label="Check a deal">
 				{#if dealGate}
 					<Paywall
-						reason="{dealGate.used} deals checked this month"
+						progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
 						title={pitchFor(intent, 'Check every deal with RealTalk Plus')}
 						note={plusNote(prices)}
 						ctaLabel="See RealTalk Plus"
@@ -385,7 +435,7 @@
 			>
 				{#snippet upsell()}
 					<Paywall
-						reason="{dealGate.used} deals checked this month"
+						progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
 						title={pitchFor(intent, 'See every way this deal could work')}
 						note={plusNote(
 							prices,
@@ -456,12 +506,21 @@
 	/* Gated: room for the paywall sheet, which rises from the page's foot (N3). */
 	.story--gated {
 		position: relative;
-		min-height: 40rem;
+		min-height: 58rem;
 		overflow: hidden;
 	}
 	.story__after.story__after--held,
 	.story--gated .story__more {
 		display: none;
+	}
+
+	.story__nudge {
+		margin: 0 0 0.75rem 17rem;
+	}
+	@media (max-width: 767px) {
+		.story__nudge {
+			margin-left: 0;
+		}
 	}
 
 	.story__back {

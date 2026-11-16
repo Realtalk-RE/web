@@ -31,3 +31,46 @@ export function plusNote(prices, lead = '') {
 		.filter(Boolean)
 		.join(' ');
 }
+
+export function plusBenefits(limits) {
+	return [
+		`Every story and market, past the ${limits.article} free a month`,
+		`Unlimited deal checks, not ${limits.calculator} a month`,
+		'Badges stay free on every plan'
+	];
+}
+
+export function planChart(prices) {
+	const monthly = prices?.monthly;
+	const yearly = prices?.yearly;
+	const plans = [];
+	if (yearly) {
+		const perMonth = formatAmount({ ...yearly, unit_amount: Math.round(yearly.unit_amount / 12) });
+		const saved = monthly
+			? Math.round((1 - yearly.unit_amount / (monthly.unit_amount * 12)) * 100)
+			: 0;
+		plans.push({
+			id: 'yearly',
+			label: 'Yearly',
+			price: formatAmount(yearly),
+			unit: '/year',
+			note: `${perMonth} a month, billed yearly`,
+			badge: saved > 0 ? `Save ${saved}%` : '',
+			best: true,
+			cta: 'Get yearly'
+		});
+	}
+	if (monthly) {
+		plans.push({
+			id: 'monthly',
+			label: 'Monthly',
+			price: formatAmount(monthly),
+			unit: '/month',
+			note: 'Cancel in one click',
+			badge: '',
+			best: !yearly,
+			cta: 'Get monthly'
+		});
+	}
+	return plans;
+}

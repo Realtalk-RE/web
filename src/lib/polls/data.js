@@ -39,6 +39,7 @@ const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 export function toPoll(p) {
 	return {
 		id: p.id,
+		listingId: p.property?.listing_id ?? '',
 		avatarSrc: p.avatar_url,
 		handle: p.handle,
 		verified: p.verified,
@@ -86,7 +87,37 @@ export async function vote(id, answer) {
 	return toPoll(body.poll);
 }
 
-/** Save a one-line reason on the viewer's vote. Resolves to the updated poll. */
+const LISTING_POLL_PROMPT = 'Would you buy this?';
+const LISTING_POLL_DAYS = 7;
+
+async function openPollForListing(market, listingId) {
+	const body = await request('GET', `?market=${encodeURIComponent(market)}`);
+	return (body?.polls ?? []).map(toPoll).find((p) => p.listingId === listingId && !p.closed);
+}
+
+async function createListingPoll(market, listing) {
+	const body = await request('POST', '', {
+		market,
+		prompt: LISTING_POLL_PROMPT,
+		days: LISTING_POLL_DAYS,
+		property: {
+			listing_id: listing.id,
+			image: listing.image ?? '',
+			image_alt: listing.imageAlt ?? '',
+			price: listing.price,
+			original_price: listing.originalPrice ?? 0,
+			specs: listing.specs ?? ''
+		}
+	});
+	return toPoll(body.poll);
+}
+
+export async function voteOnListing({ market, listing, answer }) {
+	const poll =
+		(await openPollForListing(market, listing.id)) ?? (await createListingPoll(market, listing));
+	return vote(poll.id, answer);
+}
+
 export async function saveReason(id, text) {
 	const body = await request('PUT', `/${encodeURIComponent(id)}/reason`, { text });
 	return toPoll(body.poll);

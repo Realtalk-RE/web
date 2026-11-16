@@ -206,6 +206,9 @@
   }
   .rt-input--search .rt-input__field input {
     padding: 0 3.25rem 0 3rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
   }
 
   .rt-input__label {

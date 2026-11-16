@@ -60,7 +60,37 @@
 
 		<Paywall
 			variant="sheet"
-			reason="You’ve read your 4 free articles this month"
+			progress={{ used: 5, limit: 5, noun: 'stories' }}
+			title="Keep reading with RealTalk Plus"
+			note="One flat price, no per-door fees. Free keeps working."
+			benefits={[
+				'Every story and market, past the 5 free a month',
+				'Unlimited deal checks, not 4 a month',
+				'Badges stay free on every plan'
+			]}
+			plans={[
+				{
+					id: 'yearly',
+					label: 'Yearly',
+					price: '$99',
+					unit: '/year',
+					note: '$8.25 a month, billed yearly',
+					badge: 'Save 31%',
+					best: true,
+					cta: 'Get yearly'
+				},
+				{
+					id: 'monthly',
+					label: 'Monthly',
+					price: '$12',
+					unit: '/month',
+					note: 'Cancel in one click',
+					badge: '',
+					best: false,
+					cta: 'Get monthly'
+				}
+			]}
+			terms="Cancel in one click. We remind you 3 days before you’re charged."
 			links={paywallLinks}
 		/>
 	</div>

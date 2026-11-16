@@ -431,10 +431,6 @@
 			animation-timing-function: cubic-bezier(0.15, 0.8, 0.3, 1);
 			animation-fill-mode: forwards;
 		}
-		.rt-post-card__actions button:active .rt-post-card__heart {
-			transform: scale(0.88);
-			transition: transform 80ms ease-out;
-		}
 	}
 
 	@keyframes rt-post-card-wham {

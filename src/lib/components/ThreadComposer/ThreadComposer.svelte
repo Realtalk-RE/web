@@ -17,11 +17,11 @@
 	 *  - Calculation: the cash-flow calculator's six inputs with a live CalcBars preview —
 	 *    the numbers in the post are exactly the numbers on the form (rule 03: dated);
 	 *  - "Add to thread": a small avatar row that opens another post under this one;
-	 *  - footer: "Post options" (Bull / Bear call) left, Post right — the one filled-blue
+	 *  - footer: "Post options" left, Post right — the one filled-blue
 	 *    action in the sheet (rule 01). Post stays disabled until there is something to post.
 	 * `tools` opens a new thread with those tools already added ('poll' | 'calc' | 'listing') —
 	 * the feed composer's attach chips (canvas N5) hand their picks over this way.
-	 * mode 'edit' keeps only the words and the Bull / Bear call: polls and attachments can't
+	 * mode 'edit' keeps only the words: polls and attachments can't
 	 * change after people have voted or replied.
 	 *
 	 * Built on the native <dialog> (showModal) so focus is trapped, Escape cancels and the
@@ -34,7 +34,6 @@
 	import Tag from '../Tag/Tag.svelte';
 	import CalcBars from '../CalcBars/CalcBars.svelte';
 	import PropertyCard from '../PropertyCard/PropertyCard.svelte';
-	import SegmentedControl from '../SegmentedControl/SegmentedControl.svelte';
 	import { forumCategories } from '../CategoryTabs/CategoryTabs.svelte';
 	import { cashFlow, cashFlowRows, estimateNote, money } from '../Calculator/cashFlow.js';
 
@@ -47,7 +46,6 @@
 		category = 'single-family',
 		cityLabel = '',
 		body = '',
-		sentiment = '',
 		listings = [], // [{ id, title, image, imageAlt, price, originalPrice, specs, rent, costs, cashFlow, caption, date }]
 		tools = [], // 'poll' | 'calc' | 'listing' — added when a new thread opens
 		busy = false,
@@ -58,6 +56,7 @@
 	} = $props();
 
 	const POLL_DURATIONS = [1, 6, 24, 72, 168];
+	const MIN_OPTIONS = 2;
 	const MAX_OPTIONS = 4;
 	const MAX_THREAD = 9;
 	const calcFields = [
@@ -74,14 +73,13 @@
 	let dialog = $state();
 	let textField = $state();
 	let draft = $state(freshDraft());
-	let panel = $state(''); // '' | 'market' | 'listing' | 'options'
+	let panel = $state('');
 
 	function freshDraft() {
 		return {
 			category,
 			cityLabel,
 			body,
-			sentiment,
 			poll: null, // { options: string[], hours: number }
 			listing: null,
 			calc: null, // { price, down, rate, rent, tax, ins } as typed
@@ -196,7 +194,6 @@
 		onsubmit?.({
 			category: draft.category,
 			cityLabel: draft.cityLabel.trim(),
-			sentiment: draft.sentiment,
 			body: draft.body.trim(),
 			poll: draft.poll
 				? { options: draft.poll.options.map((o) => o.trim()).filter(Boolean), hours: draft.poll.hours }
@@ -276,14 +273,26 @@
 					{#if draft.poll}
 						<div class="rt-thread-composer__poll">
 							{#each draft.poll.options.keys() as i (i)}
-								<label class="rt-thread-composer__hidden" for="rt-poll-{uid}-{i}">Option {i + 1}</label>
-								<input
-									id="rt-poll-{uid}-{i}"
-									class="rt-thread-composer__option"
-									maxlength="80"
-									placeholder="Option {i + 1}"
-									bind:value={draft.poll.options[i]}
-								/>
+								<div class="rt-thread-composer__option-row">
+									<label class="rt-thread-composer__hidden" for="rt-poll-{uid}-{i}">Option {i + 1}</label>
+									<input
+										id="rt-poll-{uid}-{i}"
+										class="rt-thread-composer__option"
+										maxlength="80"
+										placeholder="Option {i + 1}"
+										bind:value={draft.poll.options[i]}
+									/>
+									{#if draft.poll.options.length > MIN_OPTIONS}
+										<button
+											type="button"
+											class="rt-thread-composer__remove rt-thread-composer__remove--inline"
+											aria-label="Remove option {i + 1}"
+											onclick={() => draft.poll.options.splice(i, 1)}
+										>
+											<Icon name="x" size={16} />
+										</button>
+									{/if}
+								</div>
 							{/each}
 							{#if draft.poll.options.length < MAX_OPTIONS}
 								<button
@@ -432,31 +441,12 @@
 			{/if}
 		</div>
 
-		{#if panel === 'options'}
-			<div class="rt-thread-composer__options">
-				<span>Your call</span>
-				<SegmentedControl
-					label="Your call"
-					size="compact"
-					options={[
-						{ id: '', label: 'None' },
-						{ id: 'up', label: 'Bull' },
-						{ id: 'down', label: 'Bear' }
-					]}
-					active={draft.sentiment}
-					onchange={(id) => (draft.sentiment = id)}
-				/>
-			</div>
-		{/if}
-
 		{#if error}<p class="rt-thread-composer__error" role="alert">{error}</p>{/if}
 
 		<footer class="rt-thread-composer__footer">
 			<button
 				type="button"
 				class="rt-thread-composer__options-button"
-				aria-expanded={panel === 'options'}
-				onclick={() => (panel = panel === 'options' ? '' : 'options')}
 			>
 				<Icon name="sliders" size={20} />Post options
 			</button>
@@ -658,6 +648,15 @@
 		outline: var(--rt-focus-ring);
 		outline-offset: 0;
 	}
+	.rt-thread-composer__option-row {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.rt-thread-composer__option-row .rt-thread-composer__option {
+		flex: 1;
+		min-width: 0;
+	}
 	.rt-thread-composer__option--add {
 		border-style: dashed;
 		color: var(--rt-ink-2);
@@ -816,16 +815,6 @@
 		cursor: default;
 	}
 
-	.rt-thread-composer__options {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.75rem 1.5rem;
-		border-top: 1px solid var(--rt-line);
-		font-weight: 600;
-	}
-
 	.rt-thread-composer__error {
 		margin: 0;
 		padding: 0 1.5rem 0.5rem;
@@ -869,8 +858,7 @@
 	@media (max-width: 30rem) {
 		.rt-thread-composer__header,
 		.rt-thread-composer__body,
-		.rt-thread-composer__footer,
-		.rt-thread-composer__options {
+		.rt-thread-composer__footer {
 			padding-left: 1rem;
 			padding-right: 1rem;
 		}

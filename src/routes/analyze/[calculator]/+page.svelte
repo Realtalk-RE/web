@@ -13,7 +13,7 @@
 	let { data } = $props();
 
 	const calculator = $derived(findCalculator(data.id));
-	const blank = (c) => Object.fromEntries(c.steps.map((s) => [s.key, '']));
+	const blank = (c) => Object.fromEntries(c.steps.map((s) => [s.key, s.default ?? '']));
 
 	let stepping = $state(true);
 	let step = $state(0);

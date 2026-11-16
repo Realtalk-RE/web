@@ -87,26 +87,33 @@
 </script>
 
 {#snippet chart()}
-	{#if trend}
-		<div class="home__chart">
-			<TrendChart
-				title={trend.title}
-				value={trend.value}
-				change={trend.change}
-				up={trend.up}
-				points={trend.points}
-				min={trend.min}
-				max={trend.max}
-				yTicks={trend.yTicks}
-				xTicks={trend.xTicks}
-				label={trend.label}
-				tips={trend.tips}
-			/>
-			<p class="home__source">
-				Source · <a href={trend.sourceHref} target="_blank" rel="noopener">{trend.source}</a>
-			</p>
-		</div>
-	{/if}
+	<div class="home__chart-row" class:home__chart-row--solo={!videos.length}>
+		{#if trend}
+			<div class="home__chart">
+				<TrendChart
+					title={trend.title}
+					value={trend.value}
+					change={trend.change}
+					up={trend.up}
+					points={trend.points}
+					min={trend.min}
+					max={trend.max}
+					yTicks={trend.yTicks}
+					xTicks={trend.xTicks}
+					label={trend.label}
+					tips={trend.tips}
+				/>
+				<p class="home__source">
+					Source · <a href={trend.sourceHref} target="_blank" rel="noopener">{trend.source}</a>
+				</p>
+			</div>
+		{/if}
+		{#if videos.length}
+			<div class="home__video">
+				<VideoRail {videos} href="/podcasts" />
+			</div>
+		{/if}
+	</div>
 {/snippet}
 
 <main class="home">
@@ -208,9 +215,6 @@
 					</div>
 				</section>
 			</div>
-			{#if videos.length}
-				<div class="home__rail"><VideoRail {videos} href="/podcasts" /></div>
-			{/if}
 			{#if latest.length}
 				<div class="home__rail"><LatestList items={latest} /></div>
 			{/if}
@@ -248,8 +252,26 @@
 		color: var(--rt-error);
 	}
 
+	.home__chart-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(12rem, 16.25rem);
+		gap: 1.75rem;
+		align-items: start;
+	}
+	.home__chart-row--solo {
+		grid-template-columns: minmax(0, 1fr);
+	}
 	.home__chart {
+		min-width: 0;
 		max-width: 55.5rem;
+	}
+	.home__video {
+		min-width: 0;
+	}
+	@media (max-width: 1023px) {
+		.home__chart-row {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 	.home__empty {
 		display: grid;

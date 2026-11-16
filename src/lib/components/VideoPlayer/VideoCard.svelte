@@ -1,36 +1,33 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
-	/**
-	 * RealTalk VideoCard — canvas artboard 10 "Video cards".
-	 *  - variant 'card': an 8px-inset Lift card, a 16:9 thumbnail (radius 40 − 8), a frosted
-	 *    64px play button, the duration chip, how far you've watched, then the channel avatar,
-	 *    title and "channel · views · when".
-	 *  - variant 'row' ("Up next"): a 168 × 95 Squircle 24 thumbnail with its duration, the
-	 *    title and meta beside it. `locked` blurs the thumbnail under a "Mentees" chip.
-	 */
+
 	let {
 		variant = 'card',
-		href = '#',
+		href = '',
+		external = false,
 		image = '',
 		title = '',
 		channel = '',
 		channelAvatarSrc = '',
 		views = '',
 		time = '',
-		meta = '', // overrides channel · views · time
+		meta = '',
 		duration = '',
-		progress = 0, // 0..1, how much you've watched
+		progress = 0,
 		locked = false,
 		lockLabel = 'Mentees',
 		onplay
 	} = $props();
 
 	const line = $derived(meta || [channel, views, time].filter(Boolean).join(' · '));
+	const linkAttributes = $derived(
+		href ? { href, ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}) } : {}
+	);
 </script>
 
 {#if variant === 'row'}
-	<a class="rt-video-row" {href}>
+	<a class="rt-video-row" href={href || '#'}>
 		<span class="rt-video-row__thumb" class:rt-video-row__thumb--locked={locked}>
 			<img src={image} alt="" />
 			{#if locked}
@@ -45,13 +42,14 @@
 		</span>
 	</a>
 {:else}
-	<article class="rt-video-card">
-		<button
-			type="button"
-			class="rt-video-card__thumb"
-			aria-label="Play {title}{duration ? `, ${duration}` : ''}"
-			onclick={onplay}
-		>
+	<svelte:element
+		this={href ? 'a' : 'button'}
+		class="rt-video-card"
+		type={href ? undefined : 'button'}
+		onclick={onplay}
+		{...linkAttributes}
+	>
+		<span class="rt-video-card__thumb">
 			<img src={image} alt="" />
 			<span class="rt-video__play"><Icon name="play" size={22} /></span>
 			{#if duration}<span class="rt-video__duration">{duration}</span>{/if}
@@ -60,15 +58,15 @@
 					<span style:width="{progress * 100}%"></span>
 				</span>
 			{/if}
-		</button>
-		<div class="rt-video-card__about">
+		</span>
+		<span class="rt-video-card__about">
 			{#if channelAvatarSrc}<Avatar src={channelAvatarSrc} alt="" size={40} />{/if}
-			<div class="rt-video-card__words">
+			<span class="rt-video-card__words">
 				<b>{title}</b>
 				<span class="rt-video__meta">{line}</span>
-			</div>
-		</div>
-	</article>
+			</span>
+		</span>
+	</svelte:element>
 {/if}
 
 <style>
@@ -88,22 +86,26 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Card */
 	.rt-video-card {
+		display: block;
+		width: 100%;
 		padding: 0.5rem;
+		border: 0;
 		background: var(--rt-paper);
 		border-radius: var(--rt-radius-squircle-40);
 		corner-shape: var(--rt-corner-shape);
 		box-shadow: var(--rt-shadow-lift);
+		text-align: start;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.rt-video-card:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 	.rt-video-card__thumb {
 		position: relative;
 		display: block;
-		width: 100%;
-		padding: 0;
-		border: 0;
-		background: none;
-		cursor: pointer;
 	}
 	.rt-video-card__thumb img {
 		display: block;
@@ -113,13 +115,7 @@
 		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
 		corner-shape: var(--rt-corner-shape);
 	}
-	.rt-video-card__thumb:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
-		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
-	}
 
-	/* Over-photo chrome stays light-on-dark in both themes. */
 	.rt-video__play {
 		position: absolute;
 		left: 50%;
@@ -186,7 +182,6 @@
 		flex-direction: column;
 	}
 
-	/* Row */
 	.rt-video-row {
 		display: flex;
 		gap: 1rem;

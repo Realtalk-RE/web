@@ -24,7 +24,8 @@
 		cashFlow,
 		caption = '',
 		sourcesHref = '#',
-		date = ''
+		date = '',
+		vote
 	} = $props();
 
 	// No photo yet: show the map and drop the switch.
@@ -111,6 +112,7 @@
 			</div>
 		</div>
 
+		{#if vote}{@render vote()}{/if}
 		{#if caption}<span class="rt-property-card__caption">{caption}</span>{/if}
 		<a class="rt-property-card__source" href={sourcesHref}>
 			Sources{#if date}&nbsp;· {date}{/if}

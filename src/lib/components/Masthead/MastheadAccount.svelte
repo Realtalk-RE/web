@@ -82,7 +82,7 @@
 	}
 
 	.rt-masthead-account--out {
-		gap: 1.5rem;
+		gap: 0.25rem;
 	}
 
 	.rt-masthead-account__text,
@@ -97,7 +97,7 @@
 	}
 
 	.rt-masthead-account__text {
-		height: 2.75rem;
+		height: 2.25rem;
 		padding: 0 0.5rem;
 		font-weight: 600;
 	}

@@ -1,9 +1,15 @@
-import { cashFlow, cashFlowRows, cashFlowSteps, estimateNote, estimates } from './cashFlow.js';
+import {
+	cashFlow,
+	cashFlowRows,
+	cashFlowSteps,
+	estimateNote,
+	estimates,
+	monthlyPayment,
+	termStep,
+	termYears
+} from './cashFlow.js';
 
-export function mortgagePayment(loan, annualRatePercent) {
-	const rate = annualRatePercent / 1200;
-	return rate ? (loan * rate) / (1 - Math.pow(1 + rate, -360)) : loan / 360;
-}
+export { monthlyPayment as mortgagePayment };
 
 export function formatValue(value, format) {
 	if (format === 'percent') return `${value < 0 ? '−' : ''}${Math.abs(Math.round(value * 10) / 10).toFixed(1)}%`;
@@ -59,7 +65,7 @@ function loanGroup(values, fallbackDown, fallbackRate) {
 		lines: [
 			line('Price', price, 'plain', ['price']),
 			line(`Down payment · ${downPercent}%`, cash, 'plain', ['price', 'down']),
-			line(`Loan at ${rate}% · 30 yr`, price - cash, 'plain', ['price', 'down', 'rate'])
+			line(`Loan at ${rate}% · ${termYears(values)} yr`, price - cash, 'plain', ['price', 'down', 'rate'])
 		]
 	};
 }
@@ -125,7 +131,7 @@ const cashFlowCalculator = {
 	source: 'Monthly cash flow after the mortgage, tax, insurance, repairs and vacancy',
 	steps: cashFlowSteps,
 	fields: [
-		{ label: 'The loan', note: '30-year fixed', keys: ['price', 'down', 'rate'] },
+		{ label: 'The loan', loan: true, keys: ['term', 'price', 'down', 'rate'] },
 		{ label: 'Money in', note: 'Per month', keys: ['rent'] },
 		{ label: 'Money out', note: 'Per month', keys: ['tax', 'ins'] }
 	],
@@ -304,6 +310,7 @@ const dscrCalculator = {
 	title: 'Your rental',
 	source: 'Rent divided by the monthly payment. Most DSCR lenders want 1.25 or more.',
 	steps: [
+		termStep,
 		step('price', 'Purchase price', 'The listed price.', 'What’s the price?', '$', '', '412,500'),
 		step('down', 'Down payment', 'DSCR lenders usually want 20 to 25%.', 'How much are you putting down?', '', '%', '25'),
 		step('rate', 'Interest rate', 'DSCR loans run a little above a regular mortgage.', 'What’s the loan’s interest rate?', '', '%', '7.5'),
@@ -312,7 +319,7 @@ const dscrCalculator = {
 		step('ins', 'Insurance', 'Leave blank and we estimate it.', 'Insurance each month?', '$', '/mo', '120', true)
 	],
 	fields: [
-		{ label: 'The loan', note: '30-year fixed', keys: ['price', 'down', 'rate'] },
+		{ label: 'The loan', loan: true, keys: ['term', 'price', 'down', 'rate'] },
 		{ label: 'Money in', note: 'Per month', keys: ['rent'] },
 		{ label: 'Money out', note: 'Per month', keys: ['tax', 'ins'] }
 	],
@@ -320,7 +327,7 @@ const dscrCalculator = {
 		const price = num(values.price);
 		const down = num(values.down, 25) / 100;
 		const rent = num(values.rent);
-		const mortgage = mortgagePayment(price * (1 - down), num(values.rate, 7.5));
+		const mortgage = mortgagePayment(price * (1 - down), num(values.rate, 7.5), termYears(values));
 		const taxEstimated = blank(values.tax);
 		const insEstimated = blank(values.ins);
 		const tax = taxEstimated ? defaults.tax : num(values.tax);
@@ -378,6 +385,7 @@ const houseHackCalculator = {
 	title: 'Your house hack',
 	source: 'Live in one unit, rent the rest: what living there costs you each month.',
 	steps: [
+		termStep,
 		step('price', 'Purchase price', 'The listed price.', 'What’s the price?', '$', '', '520,000'),
 		step('down', 'Down payment', 'An FHA loan lets you put down 3.5%.', 'How much are you putting down?', '', '%', '3.5'),
 		step('rate', 'Interest rate', 'Your quote, or today’s 30-year average.', 'What’s your interest rate?', '', '%', '6.75'),
@@ -386,7 +394,7 @@ const houseHackCalculator = {
 		step('ins', 'Insurance', 'Leave blank and we estimate it.', 'Insurance each month?', '$', '/mo', '120', true)
 	],
 	fields: [
-		{ label: 'The loan', note: '30-year fixed', keys: ['price', 'down', 'rate'] },
+		{ label: 'The loan', loan: true, keys: ['term', 'price', 'down', 'rate'] },
 		{ label: 'Money in', note: 'Per month', keys: ['rent'] },
 		{ label: 'Money out', note: 'Per month', keys: ['tax', 'ins'] }
 	],

@@ -10,6 +10,7 @@
 	import PageSheet from '#lib/PageSheet.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
+	import ListingVote from '#lib/listings/ListingVote.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import { goto } from '$app/navigation';
@@ -98,7 +99,9 @@
 		<h2 class="market__head">Homes for sale here</h2>
 		<div class="market__homes">
 			{#each homes as home (home.id)}
-				<PropertyCard {...home} cityLabel={market.code} cityHref="/markets/{market.code}" />
+				<PropertyCard {...home} cityLabel={market.code} cityHref="/markets/{market.code}">
+					{#snippet vote()}<ListingVote market={market.code} listing={home} />{/snippet}
+				</PropertyCard>
 			{/each}
 		</div>
 	{/if}

@@ -1,19 +1,7 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk MapControls — the vertical control stack on the right edge of a map: a
-	 * layers/locate pill (shown when either handler is given), a zoom pill, a tilt toggle
-	 * (shown when `ontilt` is given) and a compass that turns with the map's bearing.
-	 * Icons are Phosphor, via Icon.
-	 *
-	 * bearing: radians, clockwise from north — turns the compass needle
-	 * pitched: whether the map is tilted — sets the tilt button's pressed state
-	 * oncompare: shows a Compare button (scales icon) at the top of the stack — the desktop
-	 *            SearchMap's way into Map tools (layers + comparison, artboard 07). It takes
-	 *            the layers button's place there. compareOpen sets its pressed state.
-	 *            Web only for now.
-	 */
 	let {
+		part,
 		oncompare,
 		compareOpen = false,
 		onlayers,
@@ -25,10 +13,12 @@
 		bearing = 0,
 		pitched = false
 	} = $props();
+	const showActions = $derived(part !== 'view');
+	const showView = $derived(part !== 'actions');
 </script>
 
 <div class="rt-map-controls">
-	{#if oncompare}
+	{#if showActions && oncompare}
 		<button
 			type="button"
 			class="rt-map-controls__round"
@@ -37,53 +27,56 @@
 			aria-pressed={compareOpen}
 			title="Compare"
 		>
-			<Icon name="scale" size={18} />
+			<Icon name="scale" size={16} />
 		</button>
 	{/if}
 
-	{#if onlayers || onlocate}
+	{#if showActions && (onlayers || onlocate)}
 		<div class="rt-map-controls__pill">
 			{#if onlayers}
 				<button type="button" onclick={onlayers} aria-label="Map layers">
-					<Icon name="layers" size={18} />
+					<Icon name="layers" size={16} />
 				</button>
 			{/if}
 			{#if onlayers && onlocate}<span class="rt-map-controls__divider"></span>{/if}
 			{#if onlocate}
 				<button type="button" onclick={onlocate} aria-label="Back to the start">
-					<Icon name="navigation" size={18} />
+					<Icon name="navigation" size={16} />
 				</button>
 			{/if}
 		</div>
 	{/if}
 
-	<div class="rt-map-controls__pill">
-		<button type="button" onclick={onzoomin} aria-label="Zoom in">
-			<Icon name="plus" size={18} />
-		</button>
-		<span class="rt-map-controls__divider"></span>
-		<button type="button" onclick={onzoomout} aria-label="Zoom out">
-			<Icon name="minus" size={18} />
-		</button>
-	</div>
+	{#if showView}
+		<div class="rt-map-controls__pill">
+			<button type="button" onclick={onzoomin} aria-label="Zoom in">
+				<Icon name="plus" size={16} />
+			</button>
+			<span class="rt-map-controls__divider"></span>
+			<button type="button" onclick={onzoomout} aria-label="Zoom out">
+				<Icon name="minus" size={16} />
+			</button>
+		</div>
+	{/if}
 
-	{#if ontilt}
+	{#if showView && ontilt}
 		<button
 			type="button"
-			class="rt-map-controls__round"
+			class="rt-map-controls__round rt-map-controls__round--label"
 			onclick={ontilt}
 			aria-label={pitched ? 'Look straight down' : 'Tilt the map'}
 			aria-pressed={pitched}
 		>
-			<Icon name={pitched ? 'grid' : 'perspective'} size={18} />
+			{pitched ? '3D' : '2D'}
 		</button>
 	{/if}
 
+	{#if showView}
 	<button type="button" class="rt-map-controls__round" onclick={oncompass} aria-label="Reset north">
 		<svg
 			viewBox="0 0 24 24"
-			width="18"
-			height="18"
+			width="16"
+			height="16"
 			aria-hidden="true"
 			style:transform="rotate({-bearing}rad)"
 			class="rt-map-controls__needle"
@@ -93,6 +86,7 @@
 			<path class="rt-map-controls__north" d="M12 3 15.5 12h-7Z" />
 		</svg>
 	</button>
+	{/if}
 </div>
 
 <style>
@@ -100,7 +94,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.5rem;
 	}
 
 	.rt-map-controls svg {
@@ -123,8 +117,8 @@
 
 	.rt-map-controls__pill button,
 	.rt-map-controls__round {
-		width: 2.75rem;
-		height: 2.75rem;
+		width: 2.25rem;
+		height: 2.25rem;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -139,7 +133,7 @@
 	}
 
 	.rt-map-controls__divider {
-		width: 1.5rem;
+		width: 1.25rem;
 		height: 1px;
 		background: var(--rt-line);
 	}
@@ -152,6 +146,12 @@
 	.rt-map-controls__round[aria-pressed='true'] {
 		background: var(--rt-ink);
 		color: var(--rt-paper);
+	}
+	.rt-map-controls__round--label {
+		font-size: var(--rt-meta-size);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: 0.02em;
 	}
 
 	.rt-map-controls__needle {

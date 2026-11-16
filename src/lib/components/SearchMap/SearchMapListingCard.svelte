@@ -138,12 +138,4 @@
 	.rt-search-listing--row .rt-search-listing__price {
 		margin-top: 0;
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		.rt-search-listing--row .rt-search-listing__media svg {
-			transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
-		}
-		.rt-search-listing--row:hover .rt-search-listing__media svg {
-			transform: scale(1.06);
-		}
-	}
 </style>

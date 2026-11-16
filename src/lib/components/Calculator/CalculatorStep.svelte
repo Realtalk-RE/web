@@ -47,23 +47,35 @@
 			{#if current.prefix}<span class="rt-calc-step__prefix" aria-hidden="true"
 					>{current.prefix}</span
 				>{/if}
-			<input
-				id="rt-calc-step-{uid}"
-				{value}
-				placeholder={current.placeholder}
-				inputmode="decimal"
-				autocomplete="off"
-				oninput={(event) => {
-					const typed = cleanNumber(event.currentTarget.value);
-					event.currentTarget.value = typed;
-					values = { ...values, [current.key]: typed };
-				}}
-				onkeydown={(event) => {
-					if (event.key !== 'Enter' || !value) return;
-					event.preventDefault();
-					go();
-				}}
-			/>
+			{#if current.options}
+				<select
+					id="rt-calc-step-{uid}"
+					{value}
+					onchange={(event) => (values = { ...values, [current.key]: event.currentTarget.value })}
+				>
+					{#each current.options as option (option.value)}
+						<option value={option.value}>{option.label}</option>
+					{/each}
+				</select>
+			{:else}
+				<input
+					id="rt-calc-step-{uid}"
+					{value}
+					placeholder={current.placeholder}
+					inputmode="decimal"
+					autocomplete="off"
+					oninput={(event) => {
+						const typed = cleanNumber(event.currentTarget.value);
+						event.currentTarget.value = typed;
+						values = { ...values, [current.key]: typed };
+					}}
+					onkeydown={(event) => {
+						if (event.key !== 'Enter' || !value) return;
+						event.preventDefault();
+						go();
+					}}
+				/>
+			{/if}
 			{#if current.suffix}<span class="rt-calc-step__suffix" aria-hidden="true"
 					>{current.suffix}</span
 				>{/if}
@@ -136,6 +148,28 @@
 		font-weight: 600;
 		letter-spacing: var(--rt-title-tracking);
 		color: var(--rt-ink);
+	}
+	.rt-calc-step__field select {
+		width: 100%;
+		height: 3.5rem;
+		box-sizing: border-box;
+		padding: 0 3rem 0 1.25rem;
+		border: 0;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-paper);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
+		outline: none;
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: 600;
+		letter-spacing: var(--rt-title-tracking);
+		color: var(--rt-ink);
+		appearance: auto;
+	}
+	.rt-calc-step__field select:focus-visible {
+		box-shadow: inset 0 0 0 2px var(--rt-blue);
 	}
 	.rt-calc-step__field--prefixed input {
 		padding-left: 2.5rem;
