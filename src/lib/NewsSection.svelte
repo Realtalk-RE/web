@@ -3,7 +3,6 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
-	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import LatestList from '#lib/components/LatestList/LatestList.svelte';
 	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
@@ -182,15 +181,16 @@
 		</div>
 
 		<aside class="home__aside">
-			{#if videos.length}
+			{#if videos[0]?.embed}
 				<div class="home__rail home__rail--video">
-					<VideoCard
-						image={videos[0].image}
+					<iframe
+						class="home__video"
+						src={videos[0].embed}
 						title={videos[0].title}
-						duration={videos[0].duration}
-						href={videos[0].href}
-						external
-					/>
+						allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+						allowfullscreen
+						loading="lazy"
+					></iframe>
 				</div>
 			{/if}
 			{#if latest.length}
@@ -337,9 +337,12 @@
 	.home__rail + .home__rail {
 		border-top: 1px solid var(--rt-line);
 	}
-	.home__rail--video :global(.rt-video-card) {
+	.home__video {
 		display: block;
 		width: 100%;
+		aspect-ratio: 16 / 9;
+		border: 0;
+		background: var(--rt-ink);
 	}
 	.home__newcomer-rail {
 		display: flex;

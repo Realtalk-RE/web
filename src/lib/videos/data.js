@@ -10,8 +10,34 @@ export function toVideo(v) {
 		imageAlt: v.title,
 		title: v.title,
 		duration: v.duration,
-		href: v.url
+		href: v.url,
+		embed: embedUrl(v.url)
 	};
+}
+
+function youtubeId(url) {
+	try {
+		const parsed = new URL(url);
+		if (parsed.hostname === 'youtu.be') return parsed.pathname.slice(1) || null;
+		return parsed.searchParams.get('v') || parsed.pathname.match(/^\/(?:embed|shorts)\/([\w-]+)/)?.[1] || null;
+	} catch {
+		return null;
+	}
+}
+
+export function embedUrl(url) {
+	const id = youtubeId(url);
+	if (!id) return null;
+	const params = new URLSearchParams({
+		autoplay: '1',
+		mute: '1',
+		loop: '1',
+		playlist: id,
+		playsinline: '1',
+		rel: '0',
+		modestbranding: '1'
+	});
+	return `https://www.youtube-nocookie.com/embed/${id}?${params}`;
 }
 
 /** The channel's latest videos, newest first, or [] when they can't load. */
