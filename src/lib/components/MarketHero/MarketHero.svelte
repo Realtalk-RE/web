@@ -8,7 +8,9 @@
 	<div class="rt-market-hero__backdrop" aria-hidden="true">
 		{@render backdrop?.()}
 	</div>
-	<div class="rt-market-hero__scrim" aria-hidden="true"></div>
+	<div class="rt-market-hero__blur" aria-hidden="true">
+		{#each [1, 2, 3, 4, 5] as step (step)}<span class="rt-market-hero__blur-step rt-market-hero__blur-step--{step}"></span>{/each}
+	</div>
 	<div class="rt-market-hero__body">
 		<span class="rt-market-hero__mark">
 			{#if mark}{@render mark()}{:else}<Icon name="pin" size={28} />{/if}
@@ -38,26 +40,78 @@
 		overflow: hidden;
 		background: var(--rt-wash);
 		font-family: var(--rt-font-family);
-		color: var(--rt-ink);
+		color: var(--rt-on-cta);
 	}
 	.rt-market-hero__backdrop {
 		position: absolute;
 		inset: 0;
 		z-index: -2;
 	}
-	.rt-market-hero__scrim {
+	.rt-market-hero__blur {
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		background:
-			linear-gradient(
-				to right,
-				color-mix(in srgb, var(--rt-screen) 94%, transparent) 0%,
-				color-mix(in srgb, var(--rt-screen) 70%, transparent) 38%,
-				transparent 70%
-			),
-			linear-gradient(to bottom, transparent 70%, var(--rt-screen) 100%);
 		pointer-events: none;
+	}
+	.rt-market-hero__blur-step {
+		position: absolute;
+		inset: 0;
+		-webkit-mask-image: linear-gradient(to right, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
+		mask-image: linear-gradient(to right, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
+		backdrop-filter: blur(var(--rt-blur-radius));
+		-webkit-backdrop-filter: blur(var(--rt-blur-radius));
+	}
+	.rt-market-hero__blur-step--1 {
+		--rt-blur-radius: 2px;
+		--rt-blur-solid: 55%;
+		--rt-blur-end: 75%;
+	}
+	.rt-market-hero__blur-step--2 {
+		--rt-blur-radius: 5px;
+		--rt-blur-solid: 45%;
+		--rt-blur-end: 65%;
+	}
+	.rt-market-hero__blur-step--3 {
+		--rt-blur-radius: 10px;
+		--rt-blur-solid: 35%;
+		--rt-blur-end: 55%;
+	}
+	.rt-market-hero__blur-step--4 {
+		--rt-blur-radius: 20px;
+		--rt-blur-solid: 25%;
+		--rt-blur-end: 45%;
+	}
+	.rt-market-hero__blur-step--5 {
+		--rt-blur-radius: 36px;
+		--rt-blur-solid: 15%;
+		--rt-blur-end: 35%;
+		background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
+	}
+	@media (max-width: 767px) {
+		.rt-market-hero__blur-step {
+			-webkit-mask-image: linear-gradient(to top, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
+			mask-image: linear-gradient(to top, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
+		}
+		.rt-market-hero__blur-step--1 {
+			--rt-blur-solid: 85%;
+			--rt-blur-end: 100%;
+		}
+		.rt-market-hero__blur-step--2 {
+			--rt-blur-solid: 75%;
+			--rt-blur-end: 95%;
+		}
+		.rt-market-hero__blur-step--3 {
+			--rt-blur-solid: 65%;
+			--rt-blur-end: 85%;
+		}
+		.rt-market-hero__blur-step--4 {
+			--rt-blur-solid: 55%;
+			--rt-blur-end: 75%;
+		}
+		.rt-market-hero__blur-step--5 {
+			--rt-blur-solid: 45%;
+			--rt-blur-end: 65%;
+		}
 	}
 	.rt-market-hero__body {
 		position: relative;
@@ -90,7 +144,7 @@
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
-		color: var(--rt-ink-2);
+		color: color-mix(in srgb, var(--rt-on-cta) 72%, transparent);
 	}
 	.rt-market-hero__name {
 		margin: 0;
@@ -108,14 +162,14 @@
 		margin: 0.25rem 0 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
+		color: color-mix(in srgb, var(--rt-on-cta) 72%, transparent);
 		font-variant-numeric: tabular-nums;
 	}
 	.rt-market-hero__description {
 		margin: 1rem 0 0;
 		max-width: 34rem;
 		padding-top: 1rem;
-		border-top: 1px solid var(--rt-line);
+		border-top: 1px solid color-mix(in srgb, var(--rt-on-cta) 28%, transparent);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		text-wrap: pretty;
@@ -130,7 +184,7 @@
 		margin: 0;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
+		color: color-mix(in srgb, var(--rt-on-cta) 72%, transparent);
 	}
 	.rt-market-hero__credit :global(a) {
 		color: inherit;
