@@ -64,16 +64,7 @@
 	});
 
 	const lead = $derived(articles[0]);
-	const feature = $derived(articles[1]);
-	const STRIP_COUNT = 3;
-	const strip = $derived(articles.slice(2, 2 + STRIP_COUNT));
-
-	const rows = $derived.by(() => {
-		const rest = articles.slice(2 + STRIP_COUNT);
-		const out = [];
-		for (let i = 0; i < rest.length; i += 3) out.push(rest.slice(i, i + 3));
-		return out;
-	});
+	const remaining = $derived(articles.slice(1));
 
 	const latest = $derived(
 		articles
@@ -94,187 +85,148 @@
 {/snippet}
 
 <main class="home">
-	<div class="home__sheet">
-		<header class="home__head">
-			<SectionHead {title} level={1} size="display" />
-			{#if topic}<TopicRail variant="nav" {topics} active={topic.id} label="" />{/if}
-		</header>
+	<div class="home__frame">
+		<div class="home__sheet">
+			{#if topic}
+				<header class="home__head">
+					<SectionHead {title} level={1} size="display" />
+					<TopicRail variant="nav" {topics} active={topic.id} label="" />
+				</header>
+			{:else}
+				<h1 class="home__sr-title">{title}</h1>
+			{/if}
 
-		<div class="home__main">
-			<section class="home__hero">
-				<div class="home__stack">
-					{#if trend}
-						<div class="home__chart">
-							<TrendChart
-								title={trend.title}
-								value={trend.value}
-								change={trend.change}
-								up={trend.up}
-								points={trend.points}
-								min={trend.min}
-								max={trend.max}
-								yTicks={trend.yTicks}
-								xTicks={trend.xTicks}
-								label={trend.label}
-								tips={trend.tips}
-							/>
-							<p class="home__source">
-								Source · <a href={trend.sourceHref} target="_blank" rel="noopener">{trend.source}</a
-								>
-							</p>
-						</div>
-					{/if}
-					<div class="home__lead">
-						{#if lead}
-							<Story
-								variant="lead"
-								href={lead.href}
-								kicker={lead.topicLabel}
-								headline={lead.headline}
-								dek={lead.dek}
-								{...byline(lead)}
-								market={trend?.market ?? ''}
-								sentiment={lead.sentiment}
-								sentimentLabel={lead.sentimentLabel}
-								sourcesHref={lead.sourcesHref}
-								date={lead.date}
-							>
-								{#snippet media()}
-									{#if lead.image}
-										<img class="home__lead-image" src={lead.image} alt={lead.imageAlt} />
-									{/if}
-								{/snippet}
-							</Story>
-							{#if feature}
-								<div class="home__callout">
-									<Story
-										variant="standard"
-										href={feature.href}
-										kicker={feature.topicLabel}
-										kickerTone="blue"
-										headline={feature.headline}
-										dek={feature.dek}
-										image={feature.image}
-										imageAlt={feature.imageAlt}
-										{...byline(feature)}
-									/>
-								</div>
-							{/if}
-						{:else}
-							<div class="home__empty-note">
-								{#if error}
-									<p class="home__status home__status--error">{error}</p>
-								{:else if loaded}
-									<EmptyState
-										icon="today"
-										title="No {topic ? `${topic.label.toLowerCase()} ` : ''}stories yet"
-										note="We publish once a story checks out. Check back soon."
-									/>
-								{:else}
-									<Skeleton kind="text" count={2} label="Loading stories" />
-								{/if}
+			<div class="home__main">
+				<section class="home__hero">
+					<div class="home__stack">
+						{#if trend}
+							<div class="home__chart">
+								<TrendChart
+									title={trend.title}
+									value={trend.value}
+									change={trend.change}
+									up={trend.up}
+									points={trend.points}
+									min={trend.min}
+									max={trend.max}
+									yTicks={trend.yTicks}
+									xTicks={trend.xTicks}
+									label={trend.label}
+									tips={trend.tips}
+								/>
+								<p class="home__source">
+									Source · <a href={trend.sourceHref} target="_blank" rel="noopener"
+										>{trend.source}</a
+									>
+								</p>
 							</div>
 						{/if}
+						<div class="home__lead">
+							{#if lead}
+								<Story
+									variant="lead"
+									href={lead.href}
+									kicker={lead.topicLabel}
+									headline={lead.headline}
+									dek={lead.dek}
+									{...byline(lead)}
+									market={trend?.market ?? ''}
+									sentiment={lead.sentiment}
+									sentimentLabel={lead.sentimentLabel}
+									sourcesHref={lead.sourcesHref}
+									date={lead.date}
+								>
+									{#snippet media()}
+										{#if lead.image}
+											<img class="home__lead-image" src={lead.image} alt={lead.imageAlt} />
+										{/if}
+									{/snippet}
+								</Story>
+							{:else}
+								<div class="home__empty-note">
+									{#if error}
+										<p class="home__status home__status--error">{error}</p>
+									{:else if loaded}
+										<EmptyState
+											icon="today"
+											title="No {topic ? `${topic.label.toLowerCase()} ` : ''}stories yet"
+											note="We publish once a story checks out. Check back soon."
+										/>
+									{:else}
+										<Skeleton kind="text" count={2} label="Loading stories" />
+									{/if}
+								</div>
+							{/if}
+						</div>
 					</div>
-				</div>
-				<div class="home__middle">
-					{#if videos[0]?.embed}
-						<iframe
-							class="home__video"
-							src={videos[0].embed}
-							title={videos[0].title}
-							allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-							allowfullscreen
-							loading="lazy"
-						></iframe>
-					{/if}
-					<section class="home__forums" aria-label="Top in forums">
-						<SectionHead title="Top in forums" href="/forums" />
-						{#if forumPosts.length}
-							{#each forumPosts as post (post.id)}
-								<a class="home__post" href="/forums">
-									<ActivityRow
-										avatarSrc={post.avatarSrc}
-										handle={post.handle}
-										time={relativeTime(post.createdAt)}
-										cityLabel={post.cityLabel}
-										text={preview(post.body)}
-										meta={postMeta(post)}
-									/>
-								</a>
-							{/each}
-						{:else if forumLoaded}
-							<EmptyState
-								icon="chat"
-								title="No posts yet"
-								note="Start the conversation in the forums."
-							/>
-						{:else}
-							<Skeleton kind="text" count={3} label="Loading forum posts" />
+					<div class="home__middle">
+						{#if videos[0]?.embed}
+							<iframe
+								class="home__video"
+								src={videos[0].embed}
+								title={videos[0].title}
+								allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+								allowfullscreen
+								loading="lazy"
+							></iframe>
 						{/if}
-					</section>
-				</div>
-			</section>
+						<section class="home__forums" aria-label="Top in forums">
+							<SectionHead title="Top in forums" href="/forums" />
+							{#if forumPosts.length}
+								{#each forumPosts as post (post.id)}
+									<a class="home__post" href="/forums">
+										<ActivityRow
+											avatarSrc={post.avatarSrc}
+											handle={post.handle}
+											time={relativeTime(post.createdAt)}
+											cityLabel={post.cityLabel}
+											text={preview(post.body)}
+											meta={postMeta(post)}
+										/>
+									</a>
+								{/each}
+							{:else if forumLoaded}
+								<EmptyState
+									icon="chat"
+									title="No posts yet"
+									note="Start the conversation in the forums."
+								/>
+							{:else}
+								<Skeleton kind="text" count={3} label="Loading forum posts" />
+							{/if}
+						</section>
+					</div>
+				</section>
 
-			<div class="home__newcomer-inline">{@render newcomerRail()}</div>
+				<div class="home__newcomer-inline">{@render newcomerRail()}</div>
+			</div>
 
-			{#if strip.length}
-				<section class="home__strip" aria-label="More top stories">
-					{#each strip as story, i (story.id)}
+			<aside class="home__aside">
+				<div class="home__rail home__newcomer-side">{@render newcomerRail()}</div>
+				{#if latest.length}
+					<div class="home__rail"><LatestList items={latest} /></div>
+				{/if}
+			</aside>
+		</div>
+		{#if remaining.length}
+			<section class="home__stories" aria-label="More stories">
+				{#each remaining as story (story.id)}
+					<div class="home__story">
 						<Story
-							variant="row"
+							variant={story.image ? 'standard' : 'compact'}
 							href={story.href}
 							kicker={story.topicLabel}
+							kickerTone="blue"
 							headline={story.headline}
+							dek={story.dek}
 							image={story.image}
 							imageAlt={story.imageAlt}
 							{...byline(story)}
-							divider={i > 0}
 						/>
-					{/each}
-				</section>
-			{/if}
-
-			{#each rows as [first, ...more] (first.id)}
-				<section class="home__second">
-					<Story
-						variant={first.image ? 'standard' : 'lead'}
-						href={first.href}
-						kicker={first.topicLabel}
-						kickerTone="blue"
-						headline={first.headline}
-						dek={first.dek}
-						image={first.image}
-						imageAlt={first.imageAlt}
-						{...byline(first)}
-					/>
-					{#if more.length}
-						<div class="home__more">
-							{#each more as story, i (story.id)}
-								<Story
-									variant={story.image ? 'row' : 'compact'}
-									href={story.href}
-									kicker={story.image ? story.topicLabel : ''}
-									kickerTone="blue"
-									headline={story.headline}
-									image={story.image}
-									imageAlt={story.imageAlt}
-									{...byline(story)}
-									divider={i > 0}
-								/>
-							{/each}
-						</div>
-					{/if}
-				</section>
-			{/each}
-		</div>
-
-		<aside class="home__aside">
-			{#if latest.length}
-				<div class="home__rail"><LatestList items={latest} /></div>
-			{/if}
-			<div class="home__rail home__newcomer-side">{@render newcomerRail()}</div>
-		</aside>
+					</div>
+				{/each}
+			</section>
+		{/if}
 	</div>
 </main>
 
@@ -286,14 +238,37 @@
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
-	.home__sheet {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 25rem;
+	.home__frame {
 		border: 1px solid var(--rt-line);
 		border-top: 0;
 		border-radius: 0 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
+	}
+	.home__sheet {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 25rem;
+	}
+	.home__stories {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2rem;
+		padding: 2rem;
+		border-top: 1px solid var(--rt-line);
+	}
+	.home__story {
+		flex: 1 1 20rem;
+		min-width: 0;
+	}
+	.home__sr-title {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 	.home__head {
 		grid-column: 1 / -1;
@@ -367,13 +342,6 @@
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 	}
-	.home__callout {
-		margin-top: 1.25rem;
-		padding: 1rem 1.25rem;
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-	}
 	.home__empty-note :global(.rt-empty-state),
 	.home__empty-note .home__status {
 		margin: 0;
@@ -386,29 +354,6 @@
 	}
 	.home__status--error {
 		color: var(--rt-error);
-	}
-
-	.home__strip {
-		display: flex;
-		flex-direction: column;
-		padding: 0.5rem 2rem;
-	}
-
-	.home__second {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-		gap: 1.75rem;
-		padding: 2rem;
-	}
-	.home__more {
-		display: flex;
-		flex-direction: column;
-	}
-	.home__more :global(.rt-story) {
-		padding-top: 0;
-	}
-	.home__more :global(.rt-story + .rt-story) {
-		padding-top: 1rem;
 	}
 
 	.home__aside {
@@ -457,6 +402,17 @@
 		gap: 0.5rem;
 	}
 
+	@media (min-width: 1024px) {
+		.home__middle {
+			contain: size;
+		}
+		.home__forums {
+			flex: 1;
+			min-height: 0;
+			overflow-y: auto;
+		}
+	}
+
 	@media (max-width: 1023px) {
 		.home__sheet {
 			grid-template-columns: minmax(0, 1fr);
@@ -484,23 +440,27 @@
 
 	@media (max-width: 767px) {
 		.home {
+			--home-phone-radius: calc(var(--rt-radius-squircle-24) - 0.5rem);
 			padding: 0 1.25rem 2rem;
 		}
-		.home__sheet {
+		.home__lead-image,
+		.home__middle .home__video {
+			border-radius: var(--home-phone-radius);
+		}
+		.home__frame {
 			border: 0;
 			background: none;
+		}
+		.home__stories {
+			padding: 1.25rem 0;
 		}
 		.home__head {
 			padding: 1rem 0 0;
 		}
-		.home__hero,
-		.home__second {
+		.home__hero {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 1rem;
 			padding: 1.25rem 0;
-		}
-		.home__strip {
-			padding: 0;
 		}
 		.home__rail {
 			padding: 1.5rem 0;
@@ -514,8 +474,7 @@
 	}
 	@supports (animation-timeline: view()) {
 		@media (prefers-reduced-motion: no-preference) {
-			.home__strip,
-			.home__second {
+			.home__story {
 				animation: rise-into-view linear both;
 				animation-timeline: view();
 				animation-range: entry 0% entry 55%;
