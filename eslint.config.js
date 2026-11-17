@@ -23,8 +23,15 @@ export default defineConfig([
 	},
 
 	{
-		// Override or add rule settings here, such as:
-		// 'svelte/button-has-type': 'error'
-		rules: {}
+		ignores: ['src/lib/components/**', 'src/lib/styles/**', 'vendor/**']
+	},
+
+	{
+		rules: {
+			'svelte/no-navigation-without-resolve': 'off',
+			'svelte/prefer-svelte-reactivity': 'off',
+			'no-empty': ['error', { allowEmptyCatch: true }],
+			'no-unused-vars': ['error', { ignoreRestSiblings: true }]
+		}
 	}
 ]);

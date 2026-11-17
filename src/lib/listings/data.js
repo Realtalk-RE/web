@@ -90,7 +90,8 @@ async function readJSON(res, fallback) {
 	return body;
 }
 
-const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.');
+const sentence = (text) =>
+	text.charAt(0).toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.');
 
 export function toPropertyDraft(p) {
 	return {
@@ -134,7 +135,11 @@ export async function uploadListingPhoto(file) {
 		body: JSON.stringify({ content_type: file.type, size_bytes: file.size })
 	});
 	const upload = await readJSON(res, 'Photos can’t be uploaded right now.');
-	const put = await fetch(upload.url, { method: upload.method, headers: { 'Content-Type': file.type }, body: file });
+	const put = await fetch(upload.url, {
+		method: upload.method,
+		headers: { 'Content-Type': file.type },
+		body: file
+	});
 	if (!put.ok) throw new ListingError('That photo didn’t upload. Try again.');
 	return upload.key;
 }

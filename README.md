@@ -71,19 +71,19 @@ The repo has to build on its own, so nothing in it may point outside this folder
 
 Service settings:
 
-| Setting | Value |
-| --- | --- |
-| Root Directory | empty (the repo root) |
-| Builder | Dockerfile (from `railway.json`) |
-| Target port | the port in `railway logs \| grep -i listening`, normally 8080 |
+| Setting        | Value                                                          |
+| -------------- | -------------------------------------------------------------- |
+| Root Directory | empty (the repo root)                                          |
+| Builder        | Dockerfile (from `railway.json`)                               |
+| Target port    | the port in `railway logs \| grep -i listening`, normally 8080 |
 
 Service variables (runtime):
 
-| Variable | Value |
-| --- | --- |
-| `API_ORIGIN` | the Go API's private address, e.g. `http://${{Server \| realtalk.RAILWAY_PRIVATE_DOMAIN}}:8080` |
-| `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | the production Clerk keys |
-| `PUBLIC_STRIPE_PRICE_ID_MONTHLY`, `PUBLIC_STRIPE_PRICE_ID_YEARLY` | the Stripe price IDs |
+| Variable                                                          | Value                                                                                           |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `API_ORIGIN`                                                      | the Go API's private address, e.g. `http://${{Server \| realtalk.RAILWAY_PRIVATE_DOMAIN}}:8080` |
+| `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`                | the production Clerk keys                                                                       |
+| `PUBLIC_STRIPE_PRICE_ID_MONTHLY`, `PUBLIC_STRIPE_PRICE_ID_YEARLY` | the Stripe price IDs                                                                            |
 
 The browser calls `/api/*` on the web's own domain. `src/hooks.server.js` forwards those
 requests to `API_ORIGIN`; in `pnpm dev`, Vite forwards them to `localhost:8080`.

@@ -19,7 +19,11 @@ function youtubeId(url) {
 	try {
 		const parsed = new URL(url);
 		if (parsed.hostname === 'youtu.be') return parsed.pathname.slice(1) || null;
-		return parsed.searchParams.get('v') || parsed.pathname.match(/^\/(?:embed|shorts)\/([\w-]+)/)?.[1] || null;
+		return (
+			parsed.searchParams.get('v') ||
+			parsed.pathname.match(/^\/(?:embed|shorts)\/([\w-]+)/)?.[1] ||
+			null
+		);
 	} catch {
 		return null;
 	}

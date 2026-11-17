@@ -11,8 +11,8 @@
 	import Input from '#lib/components/Input/Input.svelte';
 	import Logo from '#lib/components/Logo/Logo.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
-	import Icon from "#lib/components/Icon/Icon.svelte";
-	import ProviderMark from "#lib/components/ProviderMark/ProviderMark.svelte";
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
 
 	const ctx = useClerkContext();
 
@@ -89,12 +89,22 @@
 
 				<div class="auth__oauth">
 					<div class="auth__apple">
-						<Button variant="outline" size="large" shape="squircle" onclick={() => continueWith('oauth_apple')}>
+						<Button
+							variant="outline"
+							size="large"
+							shape="squircle"
+							onclick={() => continueWith('oauth_apple')}
+						>
 							<ProviderMark provider="apple" />
 							Continue with Apple
 						</Button>
 					</div>
-					<Button variant="outline" size="large" shape="squircle" onclick={() => continueWith('oauth_google')}>
+					<Button
+						variant="outline"
+						size="large"
+						shape="squircle"
+						onclick={() => continueWith('oauth_google')}
+					>
 						<ProviderMark provider="google" />
 						Continue with Google
 					</Button>

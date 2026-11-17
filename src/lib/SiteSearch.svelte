@@ -53,9 +53,7 @@
 		const phrase = terms.join(' ');
 		return items
 			.filter((item) => terms.every((term) => item.haystack.includes(term)))
-			.sort(
-				(a, b) => Number(b.haystack.startsWith(phrase)) - Number(a.haystack.startsWith(phrase))
-			)
+			.sort((a, b) => Number(b.haystack.startsWith(phrase)) - Number(a.haystack.startsWith(phrase)))
 			.slice(0, MAX_PER_KIND);
 	}
 
@@ -143,8 +141,7 @@
 	const marketCards = $derived(
 		markets
 			.filter(
-				(m) =>
-					profiles[m.code]?.median_rent && typeof profiles[m.code]?.rent_growth_1y === 'number'
+				(m) => profiles[m.code]?.median_rent && typeof profiles[m.code]?.rent_growth_1y === 'number'
 			)
 			.slice(0, MARKET_CARD_COUNT)
 			.map((m) => {

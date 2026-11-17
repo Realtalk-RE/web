@@ -17,7 +17,10 @@ export async function startPlusCheckout({ signedIn, prices, interval }) {
 	const res = await fetch('/api/v1/checkout-sessions', {
 		method: 'POST',
 		headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-		body: JSON.stringify({ price_id: price?.price_id ?? fallbackPriceIds[interval], mode: 'subscription' })
+		body: JSON.stringify({
+			price_id: price?.price_id ?? fallbackPriceIds[interval],
+			mode: 'subscription'
+		})
 	});
 	const body = await res.json();
 	if (!res.ok) throw new Error(body?.error ?? 'Could not start checkout.');

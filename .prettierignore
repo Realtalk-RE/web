@@ -7,3 +7,11 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# Mirrored from systems/design and COETMap by pnpm sync
+/src/lib/components/
+/src/lib/styles/
+/vendor/
+
+# Fixtures
+*.json

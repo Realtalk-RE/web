@@ -23,7 +23,7 @@ export function niceScale(values) {
 		const lo = Math.floor(min / step) * step;
 		let hi = Math.ceil(max / step) * step;
 		if (hi === lo) hi += 2 * step;
-		if ((hi - lo) / step % 2) hi += step;
+		if (((hi - lo) / step) % 2) hi += step;
 		if ((hi - lo) / step <= 4) return { lo, hi, ticks: [hi, (lo + hi) / 2, lo] };
 	}
 	return { lo: min, hi: max, ticks: [max, (min + max) / 2, min] };
@@ -56,7 +56,9 @@ export function toTrend(body) {
 			monthName(months[Math.floor((n - 1) / 2)], { month: 'short' }),
 			monthName(months[n - 1], { month: 'short' })
 		],
-		tips: months.map((d, i) => `${monthName(d, { month: 'short', year: 'numeric' })} · ${dollars(values[i])}`),
+		tips: months.map(
+			(d, i) => `${monthName(d, { month: 'short', year: 'numeric' })} · ${dollars(values[i])}`
+		),
 		label: `${body.name} ${body.metric.toLowerCase()}, last ${n - 1} months, ${up ? 'up' : 'down'} ${pct.toFixed(1)} percent`,
 		source: body.source,
 		sourceHref: body.source_url

@@ -113,32 +113,32 @@
 
 {#snippet theRoom()}
 	<div class="live-dock__stage">
-	<div class="live-dock__behind" class:live-dock__behind--dim={clipping} inert={clipping}>
-	<SpacesRoom
-		variant="mobile"
-		title={room.title}
-		live={room.live}
-		listenerCount={room.listenerCount}
-		speakers={room.speakers}
-		listeners={room.listeners}
-		bind:panel
-		{messages}
-		{requested}
-		canRequestToSpeak={room.live}
-		onrequesttospeak={() => (requested = true)}
-		onminimize={minimizeRoom}
-		onleave={leaveRoom}
-		onsend={send}
-		onclip={() => (clipping = true)}
-		onshare={share}
-	/>
-	</div>
-	{#if clipping}
-		<div class="live-dock__clip">
-			<SpacesClipSheet {clip} oncancel={() => (clipping = false)} onpost={postClip} />
+		<div class="live-dock__behind" class:live-dock__behind--dim={clipping} inert={clipping}>
+			<SpacesRoom
+				variant="mobile"
+				title={room.title}
+				live={room.live}
+				listenerCount={room.listenerCount}
+				speakers={room.speakers}
+				listeners={room.listeners}
+				bind:panel
+				{messages}
+				{requested}
+				canRequestToSpeak={room.live}
+				onrequesttospeak={() => (requested = true)}
+				onminimize={minimizeRoom}
+				onleave={leaveRoom}
+				onsend={send}
+				onclip={() => (clipping = true)}
+				onshare={share}
+			/>
 		</div>
-	{/if}
-	{#if shared}<p class="live-dock__toast" role="status">{shared}</p>{/if}
+		{#if clipping}
+			<div class="live-dock__clip">
+				<SpacesClipSheet {clip} oncancel={() => (clipping = false)} onpost={postClip} />
+			</div>
+		{/if}
+		{#if shared}<p class="live-dock__toast" role="status">{shared}</p>{/if}
 	</div>
 {/snippet}
 

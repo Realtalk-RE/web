@@ -16,7 +16,7 @@ function month() {
 function useLocally(kind, item) {
 	const limit = limits[kind];
 	const key = `rt-meter:${month()}:${kind}`;
-	let items = [];
+	let items;
 	try {
 		items = JSON.parse(localStorage.getItem(key) ?? '[]');
 	} catch {

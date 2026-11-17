@@ -175,10 +175,10 @@
 	const confirmer = createConfirm();
 </script>
 
-<svelte:head><title>My portfolio · RealTalk</title></svelte:head>
+<svelte:head><title>My doors · RealTalk</title></svelte:head>
 
 <PageSheet
-	title="My portfolio"
+	title="My doors"
 	intro="Every home you own, what it rents for and what it clears each month."
 >
 	{#if !authKnown}
@@ -209,7 +209,9 @@
 						<section class="portfolio__summary" aria-label="Summary">
 							<span class="portfolio__eyebrow">Equity</span>
 							<span class="portfolio__equity">{money(summary.equity)}</span>
-							<span class="portfolio__trend" class:portfolio__trend--up={summary.monthly_cash_flow > 0}
+							<span
+								class="portfolio__trend"
+								class:portfolio__trend--up={summary.monthly_cash_flow > 0}
 								>{signed(summary.monthly_cash_flow)} a month</span
 							>
 						</section>

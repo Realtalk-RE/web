@@ -10,7 +10,6 @@
 	import Avatar from '#lib/components/Avatar/Avatar.svelte';
 	import AvatarGroup from '#lib/components/Avatar/AvatarGroup.svelte';
 	import RadioCard from '#lib/components/RadioCard/RadioCard.svelte';
-	import MapComparison from '#lib/components/MapComparison/MapComparison.svelte';
 	import SearchMap from '#lib/components/SearchMap/SearchMap.svelte';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import MapPin from '#lib/components/ImmersiveMap/MapPin.svelte';

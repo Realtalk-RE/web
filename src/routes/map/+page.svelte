@@ -78,7 +78,10 @@
 		const stepLat = span / 4 / METERS_PER_DEGREE_LAT;
 		const stepLon = span / 4 / lonMeters;
 		return {
-			center: { lat: Math.round(lat / stepLat) * stepLat, lon: Math.round(lon / stepLon) * stepLon },
+			center: {
+				lat: Math.round(lat / stepLat) * stepLat,
+				lon: Math.round(lon / stepLon) * stepLon
+			},
 			span
 		};
 	}
@@ -127,7 +130,9 @@
 	});
 
 	function searchArea(bounds) {
-		const bbox = [bounds.west, bounds.south, bounds.east, bounds.north].map((v) => v.toFixed(4)).join(',');
+		const bbox = [bounds.west, bounds.south, bounds.east, bounds.north]
+			.map((v) => v.toFixed(4))
+			.join(',');
 		const search = ++areaSearch;
 		listListings('PHX', bbox).then((loaded) => {
 			if (search !== areaSearch) return;
@@ -198,7 +203,13 @@
 	// The tools only exist on desktop; a ?compare link opened on a phone shows the plain map.
 	let toolsShown = $derived(toolsOpen && isDesktop);
 
-	const layerIcons = { 'rent-growth': 'growth', price: 'tag', flood: 'layers', crime: 'shield', schools: 'book' };
+	const layerIcons = {
+		'rent-growth': 'growth',
+		price: 'tag',
+		flood: 'layers',
+		crime: 'shield',
+		schools: 'book'
+	};
 	let layers = $derived(
 		infoViews.map((v) => ({ id: v.id, label: v.label, icon: layerIcons[v.id] ?? 'layers' }))
 	);
@@ -358,7 +369,7 @@
 	{@render listingDetail(selectedListing, 'desktop')}
 {/snippet}
 
-	{#snippet filterSheet()}
+{#snippet filterSheet()}
 	<FilterSheet
 		variant={viewport.variant}
 		{priceMin}
@@ -391,9 +402,9 @@
 		onclearall={clearFilters}
 		onshowhomes={() => (filterOpen = false)}
 	/>
-	{/snippet}
+{/snippet}
 
-	{#snippet mapTools()}
+{#snippet mapTools()}
 	<MapTools
 		{layers}
 		bind:activeLayer={activeInfoView}
@@ -441,12 +452,12 @@
 				/>
 			</div>
 		</div>
-			{#if filterOpen && !isDesktop}
-				<div class="map__scrim"></div>
-				<div class="map__filter-overlay">
-					{@render filterSheet()}
-				</div>
-			{/if}
+		{#if filterOpen && !isDesktop}
+			<div class="map__scrim"></div>
+			<div class="map__filter-overlay">
+				{@render filterSheet()}
+			</div>
+		{/if}
 		<div class="map__peek-placeholder" aria-hidden="true"></div>
 	{/if}
 </main>
