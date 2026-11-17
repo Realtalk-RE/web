@@ -172,6 +172,32 @@ export async function listFeed({ category = 'all', limit = 30 } = {}) {
 	return (data.posts ?? []).map(toPost);
 }
 
+export const sortOptions = [
+	{ id: 'latest', label: 'Latest' },
+	{ id: 'top', label: 'Top' },
+	{ id: 'relevant', label: 'Relevant' }
+];
+
+const engagement = (p) => p.likes + p.bulls + p.bears + p.comments * 2 + p.reposts + p.shares;
+const HOURS_MS = 3600000;
+const RELEVANCE_AGE_OFFSET_HOURS = 2;
+const RELEVANCE_DECAY = 1.5;
+
+function relevance(p, now) {
+	const hours = Math.max(0, (now - new Date(p.createdAt).getTime()) / HOURS_MS);
+	return (engagement(p) + 1) / Math.pow(hours + RELEVANCE_AGE_OFFSET_HOURS, RELEVANCE_DECAY);
+}
+
+export function sortPosts(posts, sort, now = Date.now()) {
+	const byDate = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
+	const rank = {
+		latest: byDate,
+		top: (a, b) => engagement(b) - engagement(a) || byDate(a, b),
+		relevant: (a, b) => relevance(b, now) - relevance(a, now)
+	}[sort];
+	return rank ? [...posts].sort(rank) : posts;
+}
+
 const TOP_POST_POOL = 40;
 
 export function topPosts(posts, count = 4) {

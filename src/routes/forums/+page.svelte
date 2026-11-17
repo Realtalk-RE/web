@@ -5,7 +5,7 @@
 	import { resolve } from '$app/paths';
 	import CategoryTabs, { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
-	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
@@ -27,6 +27,7 @@
 	} from '#lib/listings/data.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as api from '#lib/forums/api.js';
+	import { inferHomeMarket } from '#lib/intent.js';
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
@@ -47,6 +48,7 @@
 	const newFeed = (category) => ({
 		key: nextKey++,
 		category,
+		sort: 'latest',
 		posts: [],
 		loading: true,
 		error: '',
@@ -65,8 +67,7 @@
 	function stashPendingPost(body) {
 		try {
 			sessionStorage.setItem(PENDING_POST_KEY, body);
-		} catch {
-		}
+		} catch {}
 	}
 	$effect(() => {
 		if (!signedIn) return;
@@ -75,8 +76,7 @@
 			if (!pending) return;
 			sessionStorage.removeItem(PENDING_POST_KEY);
 			feeds[0].draft = pending;
-		} catch {
-		}
+		} catch {}
 	});
 
 	const visibleFeeds = $derived(multi ? feeds.slice(0, maxFeeds) : feeds.slice(0, 1));
@@ -90,8 +90,7 @@
 				const same = saved.join() === untrack(() => feeds.map((f) => f.category).join());
 				if (!same) feeds = saved.map(newFeed);
 			}
-		} catch {
-		}
+		} catch {}
 		restored = true;
 	});
 	$effect(() => {
@@ -99,8 +98,7 @@
 		if (!untrack(() => restored)) return;
 		try {
 			localStorage.setItem(STORE_KEY, JSON.stringify(categories));
-		} catch {
-		}
+		} catch {}
 	});
 
 	async function loadFeed(feed) {
@@ -483,14 +481,15 @@
 			<Button variant="outline" size="compact" onclick={() => loadFeed(feed)}>Try again</Button>
 		</div>
 	{:else}
-		{#each feed.posts as p, i (p.id)}
+		{@const sorted = api.sortPosts(feed.posts, feed.sort)}
+		{#each sorted as p, i (p.id)}
 			{@const open = feed.openThread === p.id}
 			<div id={first ? `post-${p.id}` : undefined} class="forums__item">
 				{#if p.poll || p.embed}
 					<PostCard
 						{...cardProps(feed, p)}
 						threadBottom={open}
-						divider={!open && i < feed.posts.length - 1}
+						divider={!open && i < sorted.length - 1}
 					>
 						{#snippet embed()}{@render embedFor(p)}{/snippet}
 					</PostCard>
@@ -498,7 +497,7 @@
 					<PostCard
 						{...cardProps(feed, p)}
 						threadBottom={open}
-						divider={!open && i < feed.posts.length - 1}
+						divider={!open && i < sorted.length - 1}
 					/>
 				{/if}
 
@@ -526,9 +525,7 @@
 					: `Nobody has started a ${forum?.label.toLowerCase() ?? ''} thread yet. Your question could help the next investor.`}
 			>
 				{#snippet action()}
-					<Button variant="primary" onclick={() => openComposer(feed)}>
-						Write the first post
-					</Button>
+					<Button variant="primary" onclick={() => openComposer(feed)}>Write the first post</Button>
 				{/snippet}
 			</EmptyState>
 		{/each}
@@ -541,10 +538,6 @@
 	class:forums--multi={multi}
 	style:--forums-count={visibleFeeds.length}
 >
-	{#if multi}
-		<SectionHead title="Forums" level={1} />
-	{/if}
-
 	<div class="forums__columns" class:forums__columns--addable={canAddFeed}>
 		{#each visibleFeeds as feed, index (feed.key)}
 			<FeedColumn
@@ -552,6 +545,15 @@
 				title={multi ? labelFor(feed.category) : ''}
 				onclose={multi && visibleFeeds.length > 1 ? () => closeFeed(feed) : undefined}
 			>
+				{#snippet filter()}
+					<SortMenu
+						label="Sort posts"
+						options={api.sortOptions}
+						value={feed.sort}
+						onchange={(id) => (feed.sort = id)}
+					/>
+				{/snippet}
+
 				{#snippet tabs()}
 					<CategoryTabs
 						size={multi ? 'strip' : 'bar'}
@@ -599,6 +601,7 @@
 	avatarSrc={ctx.user?.imageUrl ?? ''}
 	handle={profile?.handle ?? ''}
 	category={composerCategory}
+	cityLabel={composerMode === 'new' ? (inferHomeMarket()?.code ?? '') : ''}
 	body={composerBody}
 	sentiment={composerSentiment}
 	listings={composerListings}
@@ -626,20 +629,19 @@
 	.forums {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
 		max-width: 38.75rem;
 		margin: 0 auto;
 		padding: 0 0 3rem;
 		font-family: var(--rt-font-family);
 	}
 	.forums--framed {
-		padding: 1rem 1rem 3rem;
+		padding: 0 0 3rem;
 	}
 	.forums--multi {
 		width: 100%;
 		max-width: none;
 		box-sizing: border-box;
-		padding: 1.5rem 2rem 3rem;
+		padding: 0 0 3rem;
 	}
 
 	.forums__columns {
@@ -649,7 +651,6 @@
 	.forums--multi .forums__columns {
 		display: grid;
 		grid-template-columns: repeat(var(--forums-count), minmax(0, 1fr));
-		gap: 1rem;
 	}
 	.forums--multi .forums__columns--addable {
 		grid-template-columns: repeat(var(--forums-count), minmax(0, 1fr)) auto;

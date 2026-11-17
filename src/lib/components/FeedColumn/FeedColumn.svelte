@@ -2,7 +2,7 @@
 	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
 
-	let { title = '', framed = false, closeLabel = '', onclose, tabs, pinned, children } = $props();
+	let { title = '', framed = false, closeLabel = '', onclose, filter, tabs, pinned, children } = $props();
 </script>
 
 <section
@@ -14,7 +14,10 @@
 		<header class="rt-feed-column__head">
 			{#if title}
 				<div class="rt-feed-column__bar">
-					<h2 class="rt-feed-column__title">{title}</h2>
+					<div class="rt-feed-column__heading">
+						<h2 class="rt-feed-column__title">{title}</h2>
+						{#if filter}{@render filter()}{/if}
+					</div>
 					{#if onclose}
 						<Button
 							variant="ghost"
@@ -49,15 +52,10 @@
 		color: var(--rt-ink);
 	}
 	.rt-feed-column--framed {
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
+		border-inline: 1px solid var(--rt-line);
 	}
-	.rt-feed-column--framed .rt-feed-column__head {
-		overflow: clip;
-		border-start-start-radius: var(--rt-radius-squircle-40);
-		border-start-end-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
+	.rt-feed-column--framed + .rt-feed-column--framed {
+		margin-inline-start: -1px;
 	}
 
 	.rt-feed-column__head {
@@ -76,6 +74,12 @@
 		min-height: 3.5rem;
 		padding: 0.375rem 0.75rem 0.375rem 1.5rem;
 		border-bottom: 1px solid var(--rt-line);
+	}
+	.rt-feed-column__heading {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-width: 0;
 	}
 	.rt-feed-column__title {
 		margin: 0;

@@ -288,6 +288,7 @@
 		<div class="rt-search__dialog" role="dialog" aria-modal="true" aria-label="Search" transition:rise>
 			{#if desktop}<h1 class="rt-search__title">Search</h1>{/if}
 			{@render searchBar()}
+			<div class="rt-search__scroll">
 			{#if desktop && (recents.length || hasQuery)}
 				<div class="rt-search__top">
 					{#if recents.length}
@@ -365,6 +366,8 @@
 				{/if}
 			{/if}
 
+			</div>
+
 			{#if desktop}
 				<div class="rt-search__foot" aria-hidden="true">
 					<span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span>
@@ -411,9 +414,17 @@
 		display: flex;
 		flex-direction: column;
 		box-sizing: border-box;
+		overflow: hidden;
+		background: var(--rt-paper);
+	}
+
+	.rt-search__scroll {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		background: var(--rt-paper);
 	}
 
 	.rt-search--desktop .rt-search__dialog {
@@ -426,12 +437,16 @@
 
 	.rt-search--mobile {
 		--rt-search-bar-block: 7.25rem;
+		background: var(--rt-screen);
 	}
 
 	.rt-search--mobile .rt-search__dialog {
 		position: absolute;
 		inset: 0;
 		background: var(--rt-screen);
+	}
+
+	.rt-search--mobile .rt-search__scroll {
 		padding-bottom: 7.5rem;
 	}
 
@@ -440,8 +455,7 @@
 	}
 
 	.rt-search__bar {
-		position: sticky;
-		top: 0;
+		flex: none;
 		z-index: 1;
 		display: flex;
 		align-items: center;
