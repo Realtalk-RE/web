@@ -33,7 +33,10 @@
 	let infoViews = $state([]);
 	let activeInfoView = $state(null);
 
-	const START_CENTER = { lat: 33.4152, lon: -111.8315 };
+	const DEFAULT_START_CENTER = { lat: 33.4152, lon: -111.8315 };
+	const requestedMarket = markets.find((m) => m.code === page.url.searchParams.get('market'));
+	const home = requestedMarket?.code ?? 'PHX';
+	const START_CENTER = requestedMarket?.center ?? DEFAULT_START_CENTER;
 	const START_SPAN = 16000;
 	const SPAN_BUCKETS = [8000, 16000, 32000, 64000, 128000, 200000];
 	const MAX_FIELD_SPAN = SPAN_BUCKETS.at(-1);
@@ -169,7 +172,7 @@
 			.map((v) => v.toFixed(4))
 			.join(',');
 		const search = ++areaSearch;
-		listListings('PHX', bbox).then((loaded) => {
+		listListings(home, bbox).then((loaded) => {
 			if (search !== areaSearch) return;
 			listings = loaded;
 			selectedIndex = null;
@@ -188,7 +191,7 @@
 	});
 
 	$effect(() => {
-		listListings().then((loaded) => (listings = loaded));
+		listListings(home).then((loaded) => (listings = loaded));
 		loadField({ center: START_CENTER, span: START_SPAN }, { fallbackToMarket: true });
 		return () => {
 			clearTimeout(areaTimer);
@@ -222,7 +225,6 @@
 	// with what to map (the info views) and what to compare (cities or homes). Desktop only.
 	// ?compare=<code> is the market Phoenix is compared with, so a comparison can be linked:
 	// it opens the tools on the Compare card, and the URL follows the chosen city.
-	const home = 'PHX';
 	const others = markets.filter((m) => m.code !== home);
 	const linkedCity = (() => {
 		const code = page.url.searchParams.get('compare');
@@ -384,6 +386,7 @@
 		postedByName={listing.postedByName}
 		postedByMeta={listing.postedByMeta}
 		postedByAvatarSrc={listing.postedByAvatarSrc}
+		postedByVerified={listing.postedByVerified}
 		verifiedCaption={listing.verifiedCaption}
 		originalPrice={listing.originalPrice}
 		price={listing.price}
@@ -459,6 +462,7 @@
 			<div class="map__canvas">
 				<SearchMap
 					bind:this={searchMap}
+					center={START_CENTER}
 					{notice}
 					onnoticeclose={() => (notice = '')}
 					bind:searchValue
@@ -477,11 +481,10 @@
 					detail={selectedListing ? desktopDetail : undefined}
 					tools={mapTools}
 					bind:toolsOpen
-					filter={filterOpen && isDesktop ? filterSheet : undefined}
 				/>
 			</div>
 		</div>
-		{#if filterOpen && !isDesktop}
+		{#if filterOpen}
 			<div class="map__scrim"></div>
 			<div class="map__filter-overlay">
 				{@render filterSheet()}
@@ -498,16 +501,13 @@
 	.map {
 		--map-masthead-height: 7.75rem;
 		--map-peek-height: 4rem;
-		--map-gutter: 1rem;
 		position: relative;
 		width: 100%;
 		box-sizing: border-box;
-		padding-inline: var(--map-gutter);
 	}
 	.map__canvas {
 		position: relative;
 		height: calc(100vh - 8rem);
-		border-radius: var(--rt-radius-squircle-24);
 		overflow: hidden;
 		isolation: isolate;
 	}
@@ -521,15 +521,11 @@
 	}
 
 	@media (min-width: 768px) {
-		.map--full {
-			padding-inline: 0;
-		}
 		.map--full .map__peek-placeholder {
 			display: none;
 		}
 		.map--full .map__canvas {
 			height: calc(100dvh - var(--map-masthead-height));
-			border-radius: 0;
 			min-height: 30rem;
 		}
 	}
@@ -544,9 +540,8 @@
 		position: fixed;
 		inset: 0;
 		display: flex;
-		align-items: center;
+		align-items: flex-end;
 		justify-content: center;
-		padding: 1rem;
 		z-index: 10;
 	}
 
@@ -556,6 +551,7 @@
 			position: absolute;
 		}
 		.map--full .map__filter-overlay {
+			align-items: center;
 			padding: 2rem;
 		}
 	}

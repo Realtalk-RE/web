@@ -1,5 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
+	import Badge from '../Badge/Badge.svelte';
 	/**
 	 * RealTalk ListingDetail — the mobile listing screen: image carousel w/ page dots,
 	 * back/favorite buttons, title/specs, a stat row, a posted-by row (reuses Avatar), a
@@ -23,6 +24,7 @@
 		postedByName = '',
 		postedByMeta = '',
 		postedByAvatarSrc = '',
+		postedByVerified = false,
 		verifiedLabel = 'Numbers checked',
 		verifiedCaption = '',
 		originalPrice,
@@ -80,7 +82,10 @@
 		<div class="rt-listing-detail__row">
 			<Avatar src={postedByAvatarSrc} alt={postedByName} size={40} />
 			<div class="rt-listing-detail__row-text">
-				<span class="rt-listing-detail__row-title">Posted by {postedByName}</span>
+				<span class="rt-listing-detail__row-title"
+					>Posted by {postedByName}{#if postedByVerified}
+						<Badge kind="realtalk" size={18} />{/if}</span
+				>
 				<span class="rt-listing-detail__row-meta">{postedByMeta}</span>
 			</div>
 		</div>
@@ -108,11 +113,9 @@
 
 <style>
 	.rt-listing-detail {
-		max-width: 22rem;
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
+		max-width: none;
+		border-radius: 0;
 		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-lift);
 		overflow: hidden;
 		font-family: var(--rt-font-family);
 	}
@@ -185,7 +188,6 @@
 		display: flex;
 		gap: 0.75rem;
 		padding-bottom: 1rem;
-		border-bottom: 1px solid var(--rt-line);
 		margin-bottom: 1rem;
 	}
 	.rt-listing-detail__stat {
@@ -213,6 +215,9 @@
 		flex-direction: column;
 	}
 	.rt-listing-detail__row-title {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
 		font-size: var(--rt-body-size);
 		font-weight: 600;
 		color: var(--rt-ink);
@@ -239,7 +244,6 @@
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 1rem 1.25rem;
-		border-top: 1px solid var(--rt-line);
 	}
 
 	/* Desktop — lives inside SearchMap's homes panel, which supplies the card. */

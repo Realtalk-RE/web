@@ -66,6 +66,7 @@ export function toListing(l, center) {
 		postedByName: l.posted_by?.name ?? '',
 		postedByMeta: l.posted_by?.meta ?? '',
 		postedByAvatarSrc: l.posted_by?.avatar_url ?? '',
+		postedByVerified: l.posted_by?.verified ?? false,
 		verifiedCaption: `Listed on ${l.listing_site || 'the listing site'}`,
 		cutLabel: cut ? 'Price cut' : '',
 		listingUrl: l.listing_url,

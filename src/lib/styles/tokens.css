@@ -29,6 +29,12 @@
 	--rt-cta: #005fcc;
 	--rt-on-cta: #ffffff;
 
+	--rt-gold-1: #fff3bf;
+	--rt-gold-2: #f3d974;
+	--rt-gold-3: #d9a93a;
+	--rt-gold-4: #a8741f;
+	--rt-gold-5: #6b4512;
+
 	/* Map ramp — maps and scores only. Five stops, light to dark. */
 	--rt-map-ramp-start: #eef3fb;
 	--rt-map-ramp-2: #c2d8f5;

@@ -79,10 +79,10 @@
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-		max-width: 24rem;
-		max-height: 100%;
+		max-width: none;
+		max-height: 90dvh;
 		background: var(--rt-paper);
-		border-radius: var(--rt-radius-squircle-40);
+		border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
 		corner-shape: var(--rt-corner-shape);
 		box-shadow: var(--rt-shadow-raise);
 		font-family: var(--rt-font-family);
@@ -137,6 +137,8 @@
 	/* Desktop — a wide card: price on the left, strategy on the right. */
 	.rt-filter-sheet--desktop {
 		max-width: 46rem;
+		max-height: 100%;
+		border-radius: var(--rt-radius-squircle-40);
 		box-shadow: var(--rt-shadow-lift);
 	}
 	.rt-filter-sheet--desktop .rt-filter-sheet__header {
@@ -157,6 +159,5 @@
 		align-items: center;
 		justify-content: space-between;
 		padding: 1.25rem 1.5rem;
-		border-top: 1px solid var(--rt-line);
 	}
 </style>

@@ -307,8 +307,7 @@
 		width: 100%;
 		height: 100%;
 		min-height: 32rem;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
+		border-radius: 0;
 		overflow: hidden;
 		font-family: var(--rt-font-family);
 	}
