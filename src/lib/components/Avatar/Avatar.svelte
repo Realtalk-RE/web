@@ -1,16 +1,29 @@
 <script>
-	/**
-	 * RealTalk Avatar — circle only (shape rule: Circle is for people only).
-	 * Sizes from the PDF: 80, 56, 40, 32. Falls back to a wash circle when there's no image.
-	 * initials (canvas N7's host, "DG"): Ink 600 letters on Paper, a third of the edge.
-	 */
-	let { src = '', alt = '', size = 40, initials = '' } = $props();
+	import Icon from '../Icon/Icon.svelte';
+	import {
+		defaultAvatar,
+		defaultAvatarByIndex,
+		defaultAvatarIndexFromSrc,
+		isPlaceholderPhoto
+	} from './defaultAvatar.js';
+
+	let { src = '', alt = '', size = 40, initials = '', seed = '' } = $props();
+
+	const chosenIndex = $derived(defaultAvatarIndexFromSrc(src));
+	const photo = $derived(
+		src && chosenIndex === null && !isPlaceholderPhoto(src) ? src : ''
+	);
+	const generated = $derived(
+		chosenIndex === null
+			? defaultAvatar(seed || alt || initials)
+			: defaultAvatarByIndex(chosenIndex)
+	);
 </script>
 
 <span class="rt-avatar" style:width="{size}px" style:height="{size}px">
-	{#if src}
-		<img {src} {alt} width={size} height={size} />
-	{:else if initials}
+	{#if photo}
+		<img src={photo} {alt} width={size} height={size} />
+	{:else if initials && chosenIndex === null}
 		<span
 			class="rt-avatar__initials"
 			style:font-size="{Math.round(size / 3)}px"
@@ -19,7 +32,16 @@
 			aria-hidden={alt ? undefined : 'true'}>{initials}</span
 		>
 	{:else}
-		<span class="rt-avatar__fallback" aria-hidden={alt ? undefined : 'true'}></span>
+		<span
+			class="rt-avatar__generated"
+			style:background={generated.background}
+			style:color={generated.glyph}
+			role={alt ? 'img' : undefined}
+			aria-label={alt || undefined}
+			aria-hidden={alt ? undefined : 'true'}
+		>
+			<Icon name={generated.icon} weight={generated.weight} size={Math.round(size * 0.5)} />
+		</span>
 	{/if}
 </span>
 
@@ -52,10 +74,11 @@
 		letter-spacing: 0;
 	}
 
-	.rt-avatar__fallback {
-		display: block;
+	.rt-avatar__generated {
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		width: 100%;
 		height: 100%;
-		background: var(--rt-line);
 	}
 </style>

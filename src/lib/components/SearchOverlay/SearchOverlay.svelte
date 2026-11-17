@@ -2,6 +2,7 @@
 	import { cubicOut } from 'svelte/easing';
 	import Icon from '../Icon/Icon.svelte';
 	import Button from '../Button/Button.svelte';
+	import Avatar from '../Avatar/Avatar.svelte';
 	import { cities } from '../Tag/cities.js';
 
 	let {
@@ -210,8 +211,10 @@
 		}}
 		onmousemove={() => (active = index)}
 	>
-		{#if hit.img}
-			<img class="rt-search__thumb" class:rt-search__thumb--round={hit.kind === 'Person'} src={hit.img} alt="" />
+		{#if hit.kind === 'Person'}
+			<Avatar src={hit.img} seed={hit.title} alt="" size={48} />
+		{:else if hit.img}
+			<img class="rt-search__thumb" src={hit.img} alt="" />
 		{:else}
 			<span class="rt-search__thumb rt-search__thumb--icon">
 				<Icon name={hit.icon ?? KINDS[hit.kind]?.icon ?? 'search'} size={22} />
@@ -627,10 +630,6 @@
 		border-radius: 14px;
 		corner-shape: var(--rt-corner-shape);
 		object-fit: cover;
-	}
-
-	.rt-search__thumb--round {
-		border-radius: var(--rt-radius-pill);
 	}
 
 	.rt-search__thumb--icon {

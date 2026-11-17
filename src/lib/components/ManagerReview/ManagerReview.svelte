@@ -38,7 +38,7 @@
 
 	{#if review}
 		<div class="rt-manager-review__review">
-			<Avatar src={review.avatarSrc} alt="" size={40} />
+			<Avatar src={review.avatarSrc} seed={name} alt="" size={40} />
 			<div class="rt-manager-review__review-words">
 				<span class="rt-manager-review__review-head">
 					<b>{review.handle}</b>

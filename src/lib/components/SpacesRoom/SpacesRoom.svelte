@@ -151,7 +151,7 @@
 			<div class="rt-spaces-room__speakers">
 				{#each speakers as speaker (speaker.id)}
 					<div class="rt-spaces-room__speaker">
-						<Avatar src={speaker.src} alt={speaker.alt ?? speaker.name} size={64} />
+						<Avatar src={speaker.src} seed={speaker.name} alt={speaker.alt ?? speaker.name} size={64} />
 						<span class="rt-spaces-room__speaker-name">{speaker.name}</span>
 						<span class="rt-spaces-room__speaker-role"
 							>{speaker.role === 'host' ? 'Host' : 'Speaker'}</span
@@ -165,7 +165,7 @@
 				<div class="rt-spaces-room__listeners-list">
 					{#each listeners as listener (listener.id)}
 						<div class="rt-spaces-room__listener">
-							<Avatar src={listener.src} alt={listener.alt ?? listener.name} size={32} />
+							<Avatar src={listener.src} seed={listener.name} alt={listener.alt ?? listener.name} size={32} />
 							<span>{listener.name}</span>
 						</div>
 					{/each}

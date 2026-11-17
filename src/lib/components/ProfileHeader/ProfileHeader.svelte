@@ -18,7 +18,9 @@
 		actions = true,
 		onedit,
 		onshare,
+		onsettings,
 		onphoto,
+		onbanner,
 		onfollow,
 		onmessage,
 		onmore,
@@ -27,7 +29,23 @@
 </script>
 
 <div class="rt-profile-header">
-	{#if coverSrc}
+	{#if onbanner}
+		<button
+			type="button"
+			class="rt-profile-header__cover-button"
+			aria-label="Change your banner"
+			onclick={onbanner}
+		>
+			{#if coverSrc}
+				<img class="rt-profile-header__cover" src={coverSrc} alt={coverAlt} />
+			{:else}
+				<span class="rt-profile-header__cover"></span>
+			{/if}
+			<span class="rt-profile-header__photo-badge rt-profile-header__cover-badge">
+				<Icon name="photo" size={16} />
+			</span>
+		</button>
+	{:else if coverSrc}
 		<img class="rt-profile-header__cover" src={coverSrc} alt={coverAlt} />
 	{:else}
 		<div class="rt-profile-header__cover"></div>
@@ -42,11 +60,11 @@
 					aria-label="Change your photo"
 					onclick={onphoto}
 				>
-					<Avatar src={avatarSrc} alt={name} size={112} />
+					<Avatar src={avatarSrc} seed={handle || name} alt={name} size={112} />
 					<span class="rt-profile-header__photo-badge"><Icon name="photo" size={16} /></span>
 				</button>
 			{:else}
-				<span class="rt-profile-header__avatar"><Avatar src={avatarSrc} alt={name} size={112} /></span>
+				<span class="rt-profile-header__avatar"><Avatar src={avatarSrc} seed={handle || name} alt={name} size={112} /></span>
 			{/if}
 			{#if actions}<div class="rt-profile-header__tools">
 					<button type="button" aria-label="More" onclick={onmore}
@@ -91,9 +109,14 @@
 				</span>
 			</div>{/if}
 
-		{#if onedit}<div class="rt-profile-header__actions">
+		{#if onedit}<div class="rt-profile-header__actions" style:--rt-actions={onsettings ? 3 : 2}>
 				<button type="button" class="rt-profile-header__follow" onclick={onedit}>Edit profile</button>
 				<button type="button" class="rt-profile-header__message" onclick={onshare}>Share profile</button>
+				{#if onsettings}
+					<button type="button" class="rt-profile-header__message" onclick={onsettings}>
+						Settings
+					</button>
+				{/if}
 			</div>
 		{:else if actions}<div class="rt-profile-header__actions">
 				<button
@@ -126,6 +149,20 @@
 		background: var(--rt-wash);
 	}
 
+	.rt-profile-header__cover-button {
+		position: relative;
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+	.rt-profile-header__cover-badge {
+		right: 1rem;
+		bottom: 1rem;
+	}
+
 	.rt-profile-header__body {
 		display: flex;
 		flex-direction: column;
@@ -142,9 +179,7 @@
 	.rt-profile-header__avatar {
 		display: flex;
 		border-radius: 50%;
-		box-shadow:
-			0 0 0 4px var(--rt-paper),
-			var(--rt-shadow-raise);
+		box-shadow: 0 0 0 4px var(--rt-paper);
 	}
 
 	.rt-profile-header__avatar--button {
@@ -163,7 +198,7 @@
 		border-radius: 50%;
 		background: var(--rt-paper);
 		color: var(--rt-ink);
-		box-shadow: var(--rt-shadow-raise);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -234,9 +269,9 @@
 
 	.rt-profile-header__actions {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(var(--rt-actions, 2), minmax(0, 1fr));
 		gap: 0.5rem;
-		max-width: 38.5rem;
+		max-width: calc(var(--rt-actions, 2) * 19.25rem);
 		padding-top: 0.25rem;
 	}
 	.rt-profile-header__follow,

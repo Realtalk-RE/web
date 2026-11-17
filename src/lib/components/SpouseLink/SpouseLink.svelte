@@ -30,7 +30,7 @@
 
 	<div class="rt-spouse-link__body">
 		<div class="rt-spouse-link__from">
-			<Avatar src={senderAvatarSrc} alt="" size={32} />
+			<Avatar src={senderAvatarSrc} seed={senderName} alt="" size={32} />
 			<span class="rt-spouse-link__soft-body">{message || `${senderName} sent you a house`}</span>
 		</div>
 		{#if image}<img class="rt-spouse-link__photo" src={image} alt={imageAlt} />{/if}

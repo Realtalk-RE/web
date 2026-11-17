@@ -66,7 +66,7 @@
 </script>
 
 <article class="rt-deal-poll">
-	<Avatar src={avatarSrc} alt="" size={40} />
+	<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
 	<div class="rt-deal-poll__main">
 		<div class="rt-deal-poll__ask">
 			<span class="rt-deal-poll__head">
@@ -150,7 +150,7 @@
 					{#each reasons as reason, i (i)}
 						{@const answer = answerFor(reason.answer)}
 						<div class="rt-deal-poll__reason">
-							<Avatar src={reason.avatarSrc} alt="" size={32} />
+							<Avatar src={reason.avatarSrc} seed={reason.who} alt="" size={32} />
 							<span class="rt-deal-poll__reason-words">
 								<span class="rt-deal-poll__reason-head">
 									<b>{reason.who}</b>

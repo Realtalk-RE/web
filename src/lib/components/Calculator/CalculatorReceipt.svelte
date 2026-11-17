@@ -145,6 +145,8 @@
 		container-type: inline-size;
 		display: flex;
 		flex-direction: column;
+		overflow: visible;
+		filter: drop-shadow(0 0.25rem 0.75rem color-mix(in oklab, var(--rt-ink) 14%, transparent));
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -157,17 +159,14 @@
 		flex-direction: column;
 		gap: 1rem;
 		padding: 1.75rem 1.75rem 1.25rem;
-		border-radius: var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0 0;
 		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-lift);
-		clip-path: inset(-3rem -3rem 0 -3rem);
 	}
 
 	.rt-receipt__tear {
-		height: 0.875rem;
+		height: 0.5rem;
 		background:
-			linear-gradient(135deg, var(--rt-paper) 50%, transparent 50%) 0 0 / 1.25rem 0.875rem repeat-x,
-			linear-gradient(225deg, var(--rt-paper) 50%, transparent 50%) 0 0 / 1.25rem 0.875rem repeat-x;
+			linear-gradient(135deg, var(--rt-paper) 50%, transparent 50%) 0 0 / 0.75rem 0.5rem repeat-x,
+			linear-gradient(225deg, var(--rt-paper) 50%, transparent 50%) 0 0 / 0.75rem 0.5rem repeat-x;
 	}
 
 	.rt-receipt__top {

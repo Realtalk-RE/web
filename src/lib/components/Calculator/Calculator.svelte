@@ -74,6 +74,19 @@
 	let shareError = $state('');
 	let done = $state('');
 	let printStage = $state('idle');
+	let gateDialog = $state();
+	let gateDismissed = $state(false);
+	const gateOpen = $derived(locked && !!upsell && !gateDismissed);
+
+	$effect(() => {
+		if (!locked) gateDismissed = false;
+	});
+
+	$effect(() => {
+		if (!gateDialog) return;
+		if (gateOpen && !gateDialog.open) gateDialog.showModal();
+		else if (!gateOpen && gateDialog.open) gateDialog.close();
+	});
 
 	function edit() {
 		stepping = true;
@@ -174,15 +187,12 @@
 			</Button>
 		{/if}
 
-		{#if locked && upsell}
-			{@render upsell()}
-		{/if}
-
 		{#if helping && !stepping}
 			<CalculatorNextSteps {values} bind:answers {oncopy} {onsend} />
 		{/if}
 	</div>
 
+	{#if !stepping}
 	<aside class="rt-calculator__rail" aria-label="Receipt">
 		{#key runs}
 			<ReceiptPrinter bind:stage={printStage}>
@@ -216,7 +226,19 @@
 			<Button variant="secondary" onclick={() => (helping = true)}>Help me with next steps</Button>
 		{/if}
 	</aside>
+	{/if}
 </div>
+
+{#if locked && upsell}
+	<dialog
+		class="rt-calculator__gate"
+		bind:this={gateDialog}
+		aria-label="Keep going with RealTalk Plus"
+		onclose={() => (gateDismissed = true)}
+	>
+		{@render upsell()}
+	</dialog>
+{/if}
 
 <CalculatorShare
 	bind:open={sharing}
@@ -236,11 +258,11 @@
 
 <style>
 	.rt-calculator {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 26.25rem;
-		gap: 3rem;
-		align-items: start;
-		max-width: 76rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 2rem;
+		max-width: 40rem;
 		margin: 0 auto;
 		padding-top: 1.75rem;
 		font-family: var(--rt-font-family);
@@ -250,6 +272,7 @@
 	}
 
 	.rt-calculator__work {
+		width: 100%;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
@@ -259,7 +282,9 @@
 	.rt-calculator__intro {
 		display: flex;
 		flex-direction: column;
+		align-items: center;
 		gap: 0.375rem;
+		text-align: center;
 	}
 	.rt-calculator__intro h1 {
 		margin: 0;
@@ -334,11 +359,27 @@
 	}
 
 	.rt-calculator__rail {
-		position: sticky;
-		top: 1.5rem;
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+		width: 100%;
+		max-width: 26.25rem;
+	}
+
+	.rt-calculator__gate {
+		box-sizing: border-box;
+		width: min(42rem, 100% - 2rem);
+		max-height: 100dvh;
+		margin: auto;
+		padding: 0;
+		border: 0;
+		overflow: auto;
+		background: transparent;
+		color: var(--rt-ink);
+	}
+	.rt-calculator__gate::backdrop {
+		background: color-mix(in srgb, var(--rt-ink) 32%, transparent);
+		backdrop-filter: blur(14px);
 	}
 	.rt-calculator__rail > :global(.rt-button) {
 		width: 100%;
@@ -360,15 +401,6 @@
 		color: var(--rt-up);
 	}
 
-	@media (max-width: 64rem) {
-		.rt-calculator {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 2rem;
-		}
-		.rt-calculator__rail {
-			position: static;
-		}
-	}
 	@media (max-width: 40rem) {
 		.rt-calculator__subject {
 			flex-wrap: wrap;

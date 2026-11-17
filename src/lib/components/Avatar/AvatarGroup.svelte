@@ -14,7 +14,7 @@
 <span class="rt-avatar-group">
 	{#each visible as person, i (i)}
 		<span class="rt-avatar-group__item" style:z-index={visible.length - i}>
-			<Avatar src={person.src} alt={person.alt} {size} />
+			<Avatar src={person.src} alt={person.alt} seed={person.seed ?? person.alt} {size} />
 		</span>
 	{/each}
 	{#if overflow > 0}

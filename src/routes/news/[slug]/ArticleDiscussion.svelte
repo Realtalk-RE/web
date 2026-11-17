@@ -194,6 +194,8 @@
 		comments: p.comments,
 		reposts: p.reposts,
 		shares: p.shares,
+		views: p.views,
+		onview: () => forum.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
 		onlike: () => toggleLike(p),

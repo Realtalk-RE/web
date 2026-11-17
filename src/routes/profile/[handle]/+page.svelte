@@ -130,6 +130,8 @@
 		comments: p.comments,
 		reposts: p.reposts,
 		shares: p.shares,
+		views: p.views,
+		onview: () => api.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
 		divider: i < posts.length - 1,
@@ -195,6 +197,7 @@
 		<div class="profile__layout">
 			<div class="profile__page">
 				<ProfileHeader
+					coverSrc={profile.bannerSrc}
 					avatarSrc={profile.avatarSrc}
 					name={profile.displayName || profile.handle}
 					handle="@{profile.handle}"

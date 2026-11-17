@@ -235,7 +235,7 @@
 		<div class="rt-thread-composer__body">
 			<div class="rt-thread-composer__post">
 				<div class="rt-thread-composer__rail">
-					<Avatar src={avatarSrc} alt="" size={40} />
+					<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
 					{#if mode === 'new'}<span class="rt-thread-composer__line"></span>{/if}
 				</div>
 
@@ -409,7 +409,7 @@
 				{#each draft.thread.keys() as i (i)}
 					<div class="rt-thread-composer__post">
 						<div class="rt-thread-composer__rail">
-							<Avatar src={avatarSrc} alt="" size={40} />
+							<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
 							<span class="rt-thread-composer__line"></span>
 						</div>
 						<div class="rt-thread-composer__main">
@@ -444,7 +444,7 @@
 						disabled={!draft.body.trim() || draft.thread.some((t) => !t.trim())}
 						onclick={() => draft.thread.push('')}
 					>
-						<Avatar src={avatarSrc} alt="" size={20} />
+						<Avatar src={avatarSrc} seed={handle} alt="" size={20} />
 						Add to thread
 					</button>
 				{/if}

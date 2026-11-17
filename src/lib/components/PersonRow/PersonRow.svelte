@@ -16,7 +16,7 @@
 </script>
 
 <div class="rt-person-row">
-	<Avatar src={avatarSrc} alt="" {size} />
+	<Avatar src={avatarSrc} seed={name} alt="" {size} />
 	<div class="rt-person-row__words">
 		<span class="rt-person-row__name">{name}</span>
 		{#if meta}<span class="rt-person-row__meta">{meta}</span>{/if}

@@ -10,7 +10,7 @@
 	import Tag from '../Tag/Tag.svelte';
 	import {
 		LAYOUTS,
-		LAYOUT_LABELS,
+		LAYOUT_OPTIONS,
 		blankPart,
 		blankSection,
 		kindOf,
@@ -241,7 +241,7 @@
 {#snippet authorBar()}
 	<div class="rt-reader__author">
 		{#if avatarSrc}
-			<Avatar src={avatarSrc} alt="" size={thread ? 32 : 40} />
+			<Avatar src={avatarSrc} seed={author} alt="" size={thread ? 32 : 40} />
 		{:else}
 			<span class="rt-reader__mark" aria-hidden="true"
 				><Logo kind="mark" size={thread ? 30 : 37} /></span
@@ -513,6 +513,7 @@
 		ondrop={(event) => dropOn(event, sections, index, 'section')}
 	>
 		<div class="rt-reader__blockbar">
+			<div class="rt-reader__blockgroup">
 			<Button
 				variant="ghost"
 				size="compact"
@@ -528,11 +529,13 @@
 			<div class="rt-reader__layout">
 				<Select
 					label="Layout"
-					options={LAYOUT_LABELS}
+					options={LAYOUT_OPTIONS}
 					value={LAYOUTS[block.layout].label}
 					onchange={(label) => pickLayout(block, label)}
 				/>
 			</div>
+			</div>
+			<div class="rt-reader__blockgroup">
 			<Button
 				variant="ghost"
 				size="compact"
@@ -565,6 +568,7 @@
 			>
 				<Icon name="trash" size={18} />
 			</Button>
+					</div>
 		</div>
 		<div
 			class="rt-reader__block {block.layout === 'stack'
@@ -647,7 +651,7 @@
 			{@render dekView()}
 			<div class="rt-reader__author">
 				{#if avatarSrc}
-					<Avatar src={avatarSrc} alt="" size={44} />
+					<Avatar src={avatarSrc} seed={author} alt="" size={44} />
 				{:else}
 					<span class="rt-reader__mark" aria-hidden="true"><Logo kind="mark" size={40} /></span>
 				{/if}
@@ -1110,12 +1114,18 @@
 	.rt-reader__blockbar {
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.rt-reader__blockgroup {
+		display: flex;
+		align-items: center;
 		gap: 0.25rem;
 	}
 
 	.rt-reader__layout {
-		flex: 1;
-		max-width: 14rem;
+		width: 14rem;
 	}
 
 	.rt-reader__editblock .rt-reader__block--stack {

@@ -439,25 +439,6 @@
 					<ReadsProgress used={nudge.used} limit={nudge.limit} noun="stories" />
 				{/if}
 				{#if editing && draft}
-					<ArticleReader
-						variant={phone ? 'phone' : 'thread'}
-						editing
-						kicker={[article.topicLabel, article.time && `${article.time} ago`]
-							.filter(Boolean)
-							.join(' · ')}
-						bind:headline={draft.headline}
-						bind:dek={draft.dek}
-						bind:sections={draft.sections}
-						bind:uploading
-						onupload={uploadImage}
-						author={article.author}
-						{meta}
-						sourcesLabel={sourceHost(article.sourcesHref)}
-						sourcesHref={article.sourcesHref || '#'}
-						onback={back}
-						onsave={toggleSave}
-						onshare={share}
-					/>
 					<div class="story__editbar" role="group" aria-label="Edit controls">
 						<div class="story__topic">
 							<Select label="Topic" options={topics.map((t) => t.label)} bind:value={draft.topic} />
@@ -493,6 +474,25 @@
 								{editError}
 							</p>{/if}
 					</div>
+					<ArticleReader
+						variant={phone ? 'phone' : 'thread'}
+						editing
+						kicker={[article.topicLabel, article.time && `${article.time} ago`]
+							.filter(Boolean)
+							.join(' · ')}
+						bind:headline={draft.headline}
+						bind:dek={draft.dek}
+						bind:sections={draft.sections}
+						bind:uploading
+						onupload={uploadImage}
+						author={article.author}
+						{meta}
+						sourcesLabel={sourceHost(article.sourcesHref)}
+						sourcesHref={article.sourcesHref || '#'}
+						onback={back}
+						onsave={toggleSave}
+						onshare={share}
+					/>
 				{:else if phone}
 					<ArticleReader
 						variant="phone"
@@ -694,14 +694,15 @@
 
 	.story__editbar {
 		position: sticky;
-		bottom: 0;
+		top: 0;
+		z-index: 4;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.75rem 0;
 		background: var(--rt-paper);
-		border-top: 1px solid var(--rt-line);
+		border-bottom: 1px solid var(--rt-line);
 	}
 	.story__topic {
 		flex: 1;

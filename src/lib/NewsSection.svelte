@@ -517,6 +517,25 @@
 		gap: 0.5rem;
 	}
 
+	@media (min-width: 1024px) and (max-width: 1279px) {
+		.home__sheet {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.home__aside {
+			flex-direction: row;
+			border-left: 0;
+			border-top: 1px solid var(--rt-line);
+		}
+		.home__aside > .home__rail {
+			flex: 1 1 0;
+			min-width: 0;
+		}
+		.home__rail + .home__rail {
+			border-top: 0;
+			border-left: 1px solid var(--rt-line);
+		}
+	}
+
 	@media (min-width: 1024px) {
 		.home__middle {
 			contain: size;

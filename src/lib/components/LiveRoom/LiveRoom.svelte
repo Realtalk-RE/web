@@ -69,7 +69,7 @@
 		{/if}
 		{#each avatars as src, i (i)}
 			<span class="rt-live-room__face" style:z-index={avatars.length - i}
-				><Avatar {src} alt="" size={36} /></span
+				><Avatar {src} seed={host + i} alt="" size={36} /></span
 			>
 		{/each}
 	</span>

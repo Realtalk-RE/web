@@ -6,6 +6,12 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Avatar from '#lib/components/Avatar/Avatar.svelte';
+	import AvatarPicker from '#lib/components/AvatarPicker/AvatarPicker.svelte';
+	import {
+		DEFAULT_AVATAR_COMBINATIONS,
+		defaultAvatarIndexFromSrc,
+		defaultAvatarToken
+	} from '#lib/components/Avatar/defaultAvatar.js';
 	import EditSheet from '#lib/components/EditSheet/EditSheet.svelte';
 	import ProfileHeader from '#lib/components/ProfileHeader/ProfileHeader.svelte';
 	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
@@ -16,6 +22,7 @@
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { inferHomeMarket } from '#lib/intent.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
+	import { resizeBanner, MAX_BANNER_SOURCE_BYTES } from '#lib/forums/banner.js';
 
 	const ctx = useClerkContext();
 	const wide = viewportVariant(1024);
@@ -37,7 +44,13 @@
 	let photoFile = $state(null);
 	let photoPreview = $state('');
 	let photoPicker = $state(null);
+	let chosenAvatar = $state(null);
+	let avatarOptions = $state([]);
+	let bannerFile = $state(null);
+	let bannerPreview = $state('');
+	let bannerPicker = $state(null);
 
+	const bannerSrc = $derived(profile?.banner_url ?? '');
 	const clerkName = $derived([ctx.user?.firstName, ctx.user?.lastName].filter(Boolean).join(' '));
 	const avatarSrc = $derived(profile?.avatar_url || ctx.user?.imageUrl || '');
 	const shownName = $derived(profile?.display_name || clerkName || profile?.handle || '');
@@ -89,18 +102,103 @@
 		sheet = 'details';
 	}
 
+	const AVATAR_OPTION_COUNT = 18;
+
+	function shuffleAvatarOptions() {
+		const picked = new Set();
+		const current = defaultAvatarIndexFromSrc(profile?.avatar_url);
+		if (current !== null) picked.add(current);
+		while (picked.size < AVATAR_OPTION_COUNT) {
+			picked.add(Math.floor(Math.random() * DEFAULT_AVATAR_COMBINATIONS));
+		}
+		avatarOptions = [...picked];
+	}
+
+	function chooseAvatar(index) {
+		chosenAvatar = index;
+		photoFile = null;
+		if (photoPreview) URL.revokeObjectURL(photoPreview);
+		photoPreview = '';
+		sheetError = '';
+	}
+
 	function openPhoto() {
 		photoFile = null;
 		photoPreview = '';
+		chosenAvatar = null;
+		shuffleAvatarOptions();
 		sheetError = '';
 		sheet = 'photo';
+	}
+
+	function openBanner() {
+		bannerFile = null;
+		bannerPreview = '';
+		sheetError = '';
+		sheet = 'banner';
 	}
 
 	function closeSheet() {
 		if (saving) return;
 		sheet = '';
 		if (photoPreview) URL.revokeObjectURL(photoPreview);
+		if (bannerPreview) URL.revokeObjectURL(bannerPreview);
 		photoPreview = '';
+		bannerPreview = '';
+	}
+
+	async function pickBanner(event) {
+		const file = event.currentTarget.files?.[0];
+		event.currentTarget.value = '';
+		if (!file) return;
+		if (!file.type.startsWith('image/')) {
+			sheetError = 'Pick an image: JPG, PNG or WebP.';
+			return;
+		}
+		if (file.size > MAX_BANNER_SOURCE_BYTES) {
+			sheetError = 'That image is over 15 MB. Pick a smaller one.';
+			return;
+		}
+		try {
+			const resized = await resizeBanner(file);
+			if (bannerPreview) URL.revokeObjectURL(bannerPreview);
+			bannerFile = resized;
+			bannerPreview = URL.createObjectURL(resized);
+			sheetError = '';
+		} catch (err) {
+			sheetError = err instanceof Error ? err.message : 'We couldn’t read that image.';
+		}
+	}
+
+	async function saveBanner() {
+		if (!bannerFile) {
+			sheetError = 'Choose an image first.';
+			return;
+		}
+		saving = true;
+		try {
+			profile = await forum.uploadBanner(bannerFile);
+			saving = false;
+			closeSheet();
+			flash('Banner updated.');
+		} catch (err) {
+			sheetError = err instanceof Error ? err.message : 'We couldn’t save that banner.';
+			saving = false;
+		}
+	}
+
+	async function removeBanner() {
+		saving = true;
+		try {
+			await forum.removeBanner();
+			profile = { ...profile, banner_url: '' };
+			saving = false;
+			closeSheet();
+			flash('Banner removed.');
+		} catch (err) {
+			sheetError = err instanceof Error ? err.message : 'We couldn’t remove that banner.';
+			saving = false;
+		}
 	}
 
 	function tooLong(field, label) {
@@ -151,22 +249,29 @@
 		if (photoPreview) URL.revokeObjectURL(photoPreview);
 		sheetError = '';
 		photoFile = file;
+		chosenAvatar = null;
 		photoPreview = URL.createObjectURL(file);
 	}
 
 	async function savePhoto() {
-		if (!photoFile) {
-			sheetError = 'Choose a photo first.';
+		if (!photoFile && chosenAvatar === null) {
+			sheetError = 'Choose a photo or an avatar first.';
 			return;
 		}
 		saving = true;
 		try {
-			await ctx.user.setProfileImage({ file: photoFile });
-			await ctx.user.reload();
-			profile = await forum.saveProfile({ handle: profile.handle, avatarUrl: ctx.user.imageUrl });
+			let avatarUrl;
+			if (chosenAvatar !== null) {
+				avatarUrl = defaultAvatarToken(chosenAvatar);
+			} else {
+				await ctx.user.setProfileImage({ file: photoFile });
+				await ctx.user.reload();
+				avatarUrl = ctx.user.imageUrl;
+			}
+			profile = await forum.saveProfile({ handle: profile.handle, avatarUrl });
 			saving = false;
 			closeSheet();
-			flash('Photo updated.');
+			flash('Profile picture updated.');
 		} catch (err) {
 			sheetError =
 				err instanceof Error && err.message ? err.message : 'We couldn’t save that photo.';
@@ -201,6 +306,8 @@
 		comments: p.comments,
 		reposts: p.reposts,
 		shares: p.shares,
+		views: p.views,
+		onview: () => forum.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
 		divider: i < posts.length - 1,
@@ -225,12 +332,11 @@
 			<Button variant="outline" onclick={load}>Try again</Button>
 		</Card>
 	{:else if profile}
-		<div class="me-profile__back">
-			<Button variant="ghost" size="compact" onclick={() => goto('/me')}>Settings</Button>
-		</div>
 		<div class="me-profile__layout">
 			<div class="me-profile__page">
 				<ProfileHeader
+					coverSrc={bannerSrc}
+					onbanner={openBanner}
 					{avatarSrc}
 					name={shownName}
 					handle="@{profile.handle}"
@@ -239,6 +345,7 @@
 					actions={false}
 					onedit={openDetails}
 					onshare={shareProfile}
+					onsettings={() => goto('/me/settings/account')}
 					onphoto={openPhoto}
 				/>
 				<div class="me-profile__tabs">
@@ -287,12 +394,17 @@
 	variant={viewport.variant}
 	{saving}
 	error={sheetError}
-	saveLabel="Save photo"
+	saveLabel="Save"
 	onclose={closeSheet}
 	onsave={savePhoto}
 >
 	<div class="me-profile__photo">
-		<Avatar src={photoPreview || avatarSrc} alt={shownName} size={112} />
+		<Avatar
+			src={photoPreview || (chosenAvatar !== null ? defaultAvatarToken(chosenAvatar) : avatarSrc)}
+			seed={profile?.handle ?? ''}
+			alt={shownName}
+			size={112}
+		/>
 		<input
 			class="me-profile__file"
 			type="file"
@@ -304,6 +416,48 @@
 			{photoFile ? 'Choose another' : 'Choose a photo'}
 		</Button>
 		<span class="me-profile__soft me-profile__meta">JPG, PNG or WebP, up to 10 MB.</span>
+		<AvatarPicker
+			options={avatarOptions}
+			selected={chosenAvatar}
+			onselect={chooseAvatar}
+			onshuffle={shuffleAvatarOptions}
+			label="Or pick an avatar"
+		/>
+	</div>
+</EditSheet>
+
+<EditSheet
+	open={sheet === 'banner'}
+	title="Banner"
+	variant={viewport.variant}
+	{saving}
+	error={sheetError}
+	saveLabel="Save banner"
+	onclose={closeSheet}
+	onsave={saveBanner}
+>
+	<div class="me-profile__banner">
+		{#if bannerPreview || bannerSrc}
+			<img class="me-profile__banner-preview" src={bannerPreview || bannerSrc} alt="" />
+		{:else}
+			<div class="me-profile__banner-preview"></div>
+		{/if}
+		<input
+			class="me-profile__file"
+			type="file"
+			accept="image/jpeg,image/png,image/webp"
+			bind:this={bannerPicker}
+			onchange={pickBanner}
+		/>
+		<Button variant="outline" size="compact" onclick={() => bannerPicker?.click()}>
+			{bannerFile ? 'Choose another' : 'Choose an image'}
+		</Button>
+		{#if bannerSrc && !bannerFile}
+			<Button variant="ghost" size="compact" onclick={removeBanner}>Remove banner</Button>
+		{/if}
+		<span class="me-profile__soft me-profile__meta">
+			JPG, PNG or WebP. It is cropped to a 3:1 banner.
+		</span>
 	</div>
 </EditSheet>
 
@@ -316,9 +470,6 @@
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);
-	}
-	.me-profile__back {
-		padding: 1rem 1.5rem 0.5rem;
 	}
 	.me-profile__title {
 		margin: 0 0 0.5rem;
@@ -360,6 +511,22 @@
 		padding: 0.5rem 0;
 		text-align: center;
 	}
+	.me-profile__banner {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.5rem 0;
+		text-align: center;
+	}
+	.me-profile__banner-preview {
+		display: block;
+		width: 100%;
+		aspect-ratio: 3 / 1;
+		object-fit: cover;
+		border-radius: var(--rt-radius-squircle-24);
+		background: var(--rt-wash);
+	}
 	.me-profile__file {
 		display: none;
 	}
@@ -376,11 +543,6 @@
 		font-size: var(--rt-meta-size);
 		box-shadow: var(--rt-shadow-lift);
 		z-index: 80;
-	}
-	@media (max-width: 767px) {
-		.me-profile__back {
-			padding: 0.5rem 0.5rem 0.25rem;
-		}
 	}
 	.me-profile__layout {
 		display: grid;

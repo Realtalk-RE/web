@@ -14,6 +14,7 @@
 		account = 'signedOut',
 		freeLeft = 4,
 		avatar = '',
+		avatarSeed = '',
 		alerts = 0,
 		market = '',
 		live = null,
@@ -27,7 +28,9 @@
 		onsubscribe,
 		onmarket,
 		onmarkets,
-		onaccount,
+		onprofile,
+		onsettings,
+		onsignout,
 		onsaved,
 		onalerts
 	} = $props();
@@ -116,10 +119,13 @@
 				{account}
 				{freeLeft}
 				{avatar}
+				{avatarSeed}
 				{alerts}
 				{onsignin}
 				{onsubscribe}
-				{onaccount}
+				{onprofile}
+				{onsettings}
+				{onsignout}
 				{onsaved}
 				{onalerts}
 			/>

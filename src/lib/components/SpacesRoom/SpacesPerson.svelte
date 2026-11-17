@@ -25,7 +25,7 @@
 
 <div class="rt-spaces-person" class:rt-spaces-person--labelled={labelled}>
 	<span class="rt-spaces-person__face" class:rt-spaces-person__face--speaking={speaking}>
-		<Avatar {src} {initials} alt={labelled ? '' : (alt ?? name)} {size} />
+		<Avatar {src} {initials} seed={name} alt={labelled ? '' : (alt ?? name)} {size} />
 		{#if speaking && labelled}
 			<span class="rt-spaces-person__badge"><SpacesWave size={14} /></span>
 		{/if}

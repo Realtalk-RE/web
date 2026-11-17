@@ -5,6 +5,7 @@
 
 	let {
 		avatarSrc = '',
+		avatarSeed = '',
 		value = $bindable(''),
 		placeholder = 'Ask the forum or share a deal',
 		attachments = [],
@@ -32,7 +33,7 @@
 		onclick={onopen ? openFromRow : undefined}
 		role="presentation"
 	>
-		<Avatar src={avatarSrc} alt="" size={40} />
+		<Avatar src={avatarSrc} seed={avatarSeed} alt="" size={40} />
 		{#if onopen}
 			<button type="button" class="rt-post-composer__input rt-post-composer__open" onclick={onopen}>
 				{placeholder}

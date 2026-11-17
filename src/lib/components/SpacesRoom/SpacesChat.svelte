@@ -41,7 +41,7 @@
 	<ol class="rt-spaces-chat__messages" aria-label="Messages" aria-live="polite">
 		{#each messages as message (message.id)}
 			<li>
-				<Avatar src={message.src} alt="" size={32} />
+				<Avatar src={message.src} seed={message.handle ?? message.name} alt="" size={32} />
 				<span class="rt-spaces-chat__words">
 					<span class="rt-spaces-chat__who"
 						><b>{message.handle}</b> <span>{message.time}</span></span

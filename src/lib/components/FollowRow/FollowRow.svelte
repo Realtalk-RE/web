@@ -18,7 +18,7 @@
 	{#if staff}
 		<span class="rt-follow-row__mark" aria-hidden="true"><Logo kind="mark" size={41} /></span>
 	{:else}
-		<Avatar src={avatarSrc} alt="" size={44} />
+		<Avatar src={avatarSrc} seed={handle || name} alt="" size={44} />
 	{/if}
 	<span class="rt-follow-row__words">
 		{#if href}<a class="rt-follow-row__name" {href}>{name}</a>{:else}<b>{name}</b>{/if}

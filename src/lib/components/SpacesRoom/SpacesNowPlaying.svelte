@@ -32,7 +32,7 @@
 				}
 			: undefined}
 	>
-		<span class="rt-now-playing__face"><Avatar {src} {initials} alt="" size={40} /></span>
+		<span class="rt-now-playing__face"><Avatar {src} {initials} seed={who} alt="" size={40} /></span>
 		<span class="rt-now-playing__words">
 			<span class="rt-now-playing__who"><SpacesWave size={14} />{who}</span>
 			<span class="rt-now-playing__title">{title}</span>

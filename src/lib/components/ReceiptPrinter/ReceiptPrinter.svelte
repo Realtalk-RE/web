@@ -3,6 +3,10 @@
 
 	const PROCESSING_MS = 700;
 	const FEED_MS = 1750;
+	const STEP_COUNT = 10;
+	const STEP_SPACING = 0.105;
+	const STEP_BURST_SECONDS = 0.13;
+	const SOUND_VOLUME = 0.22;
 	const LABELS = {
 		idle: 'Waiting for your answers',
 		processing: 'Running the numbers',
@@ -14,6 +18,7 @@
 		stage = $bindable('complete'),
 		feed = 'stepped',
 		animate = true,
+		sound = true,
 		labels = {},
 		label = 'Receipt printer',
 		header,
@@ -25,6 +30,59 @@
 	let still = $state(false);
 	const moving = $derived(animate && !still);
 	const showing = $derived(stage === 'printing' || stage === 'complete');
+
+	function playPrint() {
+		const Context = window.AudioContext || window.webkitAudioContext;
+		if (!Context) return () => {};
+		const context = new Context();
+		const length = Math.floor(context.sampleRate * STEP_BURST_SECONDS);
+		const noise = context.createBuffer(1, length, context.sampleRate);
+		const samples = noise.getChannelData(0);
+		for (let i = 0; i < length; i++) samples[i] = Math.random() * 2 - 1;
+		const master = context.createGain();
+		master.gain.value = SOUND_VOLUME;
+		master.connect(context.destination);
+		const start = context.currentTime + 0.02;
+		const feedSeconds = FEED_MS / 1000;
+		for (let step = 0; step < STEP_COUNT; step++) {
+			const at = start + step * STEP_SPACING * feedSeconds;
+			const hiss = context.createBufferSource();
+			hiss.buffer = noise;
+			const band = context.createBiquadFilter();
+			band.type = 'bandpass';
+			band.frequency.value = 2600 + (step % 3) * 500;
+			band.Q.value = 0.9;
+			const motor = context.createOscillator();
+			motor.type = 'square';
+			motor.frequency.value = 120;
+			const motorGain = context.createGain();
+			motorGain.gain.value = 0.05;
+			const envelope = context.createGain();
+			envelope.gain.setValueAtTime(0.0001, at);
+			envelope.gain.exponentialRampToValueAtTime(1, at + 0.01);
+			envelope.gain.exponentialRampToValueAtTime(0.0001, at + STEP_BURST_SECONDS);
+			hiss.connect(band).connect(envelope);
+			motor.connect(motorGain).connect(envelope);
+			envelope.connect(master);
+			hiss.start(at);
+			motor.start(at);
+			motor.stop(at + STEP_BURST_SECONDS);
+		}
+		const closer = setTimeout(() => context.close(), FEED_MS + 400);
+		return () => {
+			clearTimeout(closer);
+			context.close().catch(() => {});
+		};
+	}
+
+	$effect(() => {
+		if (stage !== 'printing' || !moving || !sound) return;
+		try {
+			return playPrint();
+		} catch {
+			return undefined;
+		}
+	});
 
 	$effect(() => {
 		const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -211,7 +269,8 @@
 		z-index: 3;
 		width: calc(100% - 3rem);
 		margin-top: calc(-1 * var(--rt-printer-inset) - 0.25rem);
-		clip-path: inset(0 -3rem -3rem -3rem);
+		overflow: visible;
+		clip-path: inset(0 -3rem -6rem -3rem);
 	}
 	.rt-receipt-printer__output--idle {
 		height: 0;

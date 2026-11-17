@@ -29,7 +29,7 @@
 
 <figure class="rt-spaces-clip rt-spaces-clip--{size}">
 	<figcaption class="rt-spaces-clip__who">
-		<Avatar src={speakerSrc} alt="" size={22} />
+		<Avatar src={speakerSrc} seed={speaker} alt="" size={22} />
 		<span>@{speaker}</span>
 		{#if length}<span class="rt-spaces-clip__length">{length}</span>{/if}
 	</figcaption>

@@ -4,6 +4,7 @@
 // carries the Clerk session token; the server checks ownership from that token, never from
 // anything in the request body.
 import { getToken } from 'svelte-clerk';
+import { me } from './me.svelte.js';
 
 /** A request failed; `status` is the HTTP status (0 for a network error). */
 export class ForumError extends Error {
@@ -83,6 +84,7 @@ export function toPost(p) {
 		reposts: p.reposts,
 		reposted: p.reposted,
 		shares: p.shares,
+		views: p.views ?? 0,
 		mine: p.mine,
 		embed: toEmbed(p.embed),
 		poll: p.poll
@@ -234,6 +236,8 @@ export async function listArticleReplies(slug, { sort = 'top', limit = 20, offse
 export async function getProfile() {
 	try {
 		const data = await request('GET', '/me/profile');
+		me.handle = data.profile?.handle ?? '';
+		me.avatarUrl = data.profile?.avatar_url ?? '';
 		return data.profile;
 	} catch (err) {
 		if (err instanceof ForumError && err.status === 404) return null;
@@ -249,7 +253,33 @@ export async function saveProfile({ handle, avatarUrl = '', ...details }) {
 	if (details.bio !== undefined) body.bio = details.bio;
 	if (details.location !== undefined) body.location = details.location;
 	const data = await request('PUT', '/me/profile', body);
+	me.handle = data.profile?.handle ?? me.handle;
+	me.avatarUrl = data.profile?.avatar_url ?? me.avatarUrl;
 	return data.profile;
+}
+
+export async function uploadBanner(image) {
+	const token = await getToken().catch(() => null);
+	let res;
+	try {
+		res = await fetch('/api/v1/me/profile/banner', {
+			method: 'PUT',
+			headers: {
+				'Content-Type': image.type,
+				...(token ? { Authorization: `Bearer ${token}` } : {})
+			},
+			body: image
+		});
+	} catch {
+		throw new ForumError('Can’t reach RealTalk right now. Check your connection.', 0);
+	}
+	const data = await res.json().catch(() => ({}));
+	if (!res.ok) throw new ForumError(data?.error ?? 'We couldn’t save that banner.', res.status);
+	return data.profile;
+}
+
+export async function removeBanner() {
+	await request('DELETE', '/me/profile/banner');
 }
 
 export const PROFILE_LIMITS = { displayName: 50, bio: 160, location: 40 };
@@ -288,6 +318,18 @@ export async function setReaction(id, kind) {
 export async function setRepost(id, on) {
 	const data = await request(on ? 'PUT' : 'DELETE', `/posts/${encodeURIComponent(id)}/repost`);
 	return toPost(data.post);
+}
+
+const viewed = new Set();
+
+export async function recordView(id) {
+	if (viewed.has(id)) return;
+	viewed.add(id);
+	try {
+		await request('POST', `/posts/${encodeURIComponent(id)}/view`, undefined, { auth: false });
+	} catch {
+		viewed.delete(id);
+	}
 }
 
 export async function share(id) {
@@ -367,6 +409,7 @@ export async function getPublicProfile(handle, { limit = 30 } = {}) {
 				displayName: data.profile.display_name ?? '',
 				bio: data.profile.bio ?? '',
 				location: data.profile.location ?? '',
+				bannerSrc: data.profile.banner_url ?? '',
 				joinedAt: data.profile.joined_at,
 				posts: data.profile.posts
 			},

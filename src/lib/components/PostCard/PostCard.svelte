@@ -10,11 +10,13 @@
 	 * actions spread evenly across the first 400px, so they line up post to post in any width
 	 * of column.
 	 *
-	 * Live state: `liked` / `reposted` color their action in Blue Text (never Error red — rule
-	 * 02 keeps red for errors). Liking "whams": the heart springs past full size and settles, a
-	 * Blue ring swells and fades, and eight sparks fly out on an even polar spread with a little
-	 * jitter. Un-liking is quiet. Every spatial part is skipped under prefers-reduced-motion
-	 * (the color change still says it worked).
+	 * Each action owns a color: Like rose, Repost Up green, Reply Blue Text, Share and Views
+	 * Ink 2 grey. Hover tints the action's color; `liked` / `reposted` hold it. Liking "whams":
+	 * the heart springs past full size and settles, a rose ring swells and fades, and eight
+	 * sparks fly out on an even polar spread with a little jitter. Reposting spins its arrows,
+	 * Reply pops, Share lifts. Un-liking is quiet. `views` (a number) shows a Views count that
+	 * only reads; `onview` fires once when half the post has been on screen. Every spatial part is skipped under prefers-reduced-motion (the color change
+	 * still says it worked). Rose is a documented exception (tokens/colors.md), kept here.
 	 * `mine` adds a More menu with Edit and Delete — only ever shown on the viewer's own post;
 	 * the server enforces the same rule.
 	 */
@@ -39,6 +41,7 @@
 		comments = 0,
 		reposts = 0,
 		shares = undefined, // a number shows the Share action
+		views = undefined, // a number shows the Views counter
 		liked = false,
 		reposted = false,
 		mine = false,
@@ -50,10 +53,27 @@
 		onreply,
 		onrepost,
 		onshare,
+		onview,
 		onedit,
 		ondelete,
 		embed
 	} = $props();
+
+	const VIEW_VISIBLE_RATIO = 0.5;
+
+	function reportView(node) {
+		if (!onview || typeof IntersectionObserver === 'undefined') return {};
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				observer.disconnect();
+				onview();
+			},
+			{ threshold: VIEW_VISIBLE_RATIO }
+		);
+		observer.observe(node);
+		return { destroy: () => observer.disconnect() };
+	}
 
 	const SPARKS = 8;
 	const BURST_MS = 600;
@@ -61,6 +81,9 @@
 
 	let sparks = $state([]);
 	let whamKey = $state(0);
+	let replyKey = $state(0);
+	let repostKey = $state(0);
+	let shareKey = $state(0);
 	let menuOpen = $state(false);
 	let moreButton = $state();
 	let burstTimer;
@@ -74,7 +97,6 @@
 	function handleLike(event) {
 		const willLike = !liked;
 		onlike?.(event);
-		// Quiet on undo, and skipped entirely for reduced motion.
 		if (!willLike || reducedMotion()) return;
 		whamKey += 1;
 		sparks = Array.from({ length: SPARKS }, (_, i) => ({
@@ -85,6 +107,21 @@
 		}));
 		clearTimeout(burstTimer);
 		burstTimer = setTimeout(() => (sparks = []), BURST_MS + 200);
+	}
+
+	function handleReply(event) {
+		replyKey += 1;
+		onreply?.(event);
+	}
+
+	function handleRepost(event) {
+		if (!reposted) repostKey += 1;
+		onrepost?.(event);
+	}
+
+	function handleShare(event) {
+		shareKey += 1;
+		onshare?.(event);
 	}
 
 	function closeMenu(event) {
@@ -98,10 +135,10 @@
 	}
 </script>
 
-<article class="rt-post-card" class:rt-post-card--divider={divider}>
+<article class="rt-post-card" class:rt-post-card--divider={divider} use:reportView>
 	<div class="rt-post-card__rail">
 		<span class="rt-post-card__thread" class:rt-post-card__thread--on={threadTop}></span>
-		<Avatar src={avatarSrc} alt="" size={40} />
+		<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
 		{#if threadBottom}<span class="rt-post-card__thread rt-post-card__thread--down"></span>{/if}
 	</div>
 
@@ -184,22 +221,40 @@
 				</span>
 				{likes}
 			</button>
-			<button type="button" aria-label="Reply" onclick={onreply}>
-				<Icon name="reply" size={20} />{comments}
+			<button type="button" class="rt-post-card__reply" aria-label="Reply" onclick={handleReply}>
+				{#key replyKey}
+					<span class="rt-post-card__glyph" class:rt-post-card__glyph--pop={replyKey > 0}>
+						<Icon name="reply" size={20} />
+					</span>
+				{/key}{comments}
 			</button>
 			<button
 				type="button"
+				class="rt-post-card__repost"
 				class:rt-post-card__action--on={reposted}
 				aria-label={reposted ? 'Undo repost' : 'Repost'}
 				aria-pressed={reposted}
-				onclick={onrepost}
+				onclick={handleRepost}
 			>
-				<Icon name="repost" size={20} />{reposts}
+				{#key repostKey}
+					<span class="rt-post-card__glyph" class:rt-post-card__glyph--spin={repostKey > 0}>
+						<Icon name="repost" size={20} weight={reposted ? 'bold' : 'regular'} />
+					</span>
+				{/key}{reposts}
 			</button>
 			{#if shares !== undefined}
-				<button type="button" aria-label="Share" onclick={onshare}>
-					<Icon name="share" size={20} />{shares}
+				<button type="button" class="rt-post-card__share" aria-label="Share" onclick={handleShare}>
+					{#key shareKey}
+						<span class="rt-post-card__glyph" class:rt-post-card__glyph--lift={shareKey > 0}>
+							<Icon name="share" size={20} />
+						</span>
+					{/key}{shares}
 				</button>
+			{/if}
+			{#if views !== undefined}
+				<span class="rt-post-card__views" role="img" aria-label="{views} views">
+					<Icon name="eye" size={20} />{views}
+				</span>
 			{/if}
 		</footer>
 	</div>
@@ -207,6 +262,8 @@
 
 <style>
 	.rt-post-card {
+		--rt-post-like: #f91880;
+		--rt-post-like-soft: #ff7eb6;
 		display: flex;
 		gap: 0.75rem;
 		padding: 0 1.5rem;
@@ -379,11 +436,39 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 	.rt-post-card__actions .rt-post-card__action--on {
-		color: var(--rt-blue-text);
 		font-weight: 600;
 	}
-
-	/* The wham. Everything sits on one 20px heart so the button never changes size. */
+	.rt-post-card__like {
+		--rt-action-tone: var(--rt-post-like);
+	}
+	.rt-post-card__reply {
+		--rt-action-tone: var(--rt-blue-text);
+	}
+	.rt-post-card__repost {
+		--rt-action-tone: var(--rt-up);
+	}
+	.rt-post-card__share {
+		--rt-action-tone: var(--rt-ink);
+	}
+	.rt-post-card__actions button {
+		transition: color var(--rt-motion, 220ms) var(--rt-motion-ease-out, ease);
+	}
+	.rt-post-card__actions button:hover,
+	.rt-post-card__actions .rt-post-card__action--on {
+		color: var(--rt-action-tone);
+	}
+	.rt-post-card__views {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		height: 2.75rem;
+		margin: -0.5rem 0 -0.75rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.rt-post-card__glyph {
+		display: grid;
+		place-items: center;
+	}
 	.rt-post-card__heart {
 		position: relative;
 		display: grid;
@@ -406,7 +491,7 @@
 	.rt-post-card__ring {
 		width: 1.25rem;
 		height: 1.25rem;
-		border: 2px solid var(--rt-blue);
+		border: 2px solid var(--rt-post-like);
 		border-radius: var(--rt-radius-pill);
 		opacity: 0;
 	}
@@ -417,20 +502,32 @@
 		opacity: 0;
 	}
 	.rt-post-card__spark--0 {
-		background: var(--rt-blue);
+		background: var(--rt-post-like);
 	}
 	.rt-post-card__spark--1 {
-		background: var(--rt-blue-text);
+		background: var(--rt-post-like-soft);
 	}
 	.rt-post-card__spark--2 {
-		background: var(--rt-up);
+		background: var(--rt-post-like);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-post-card__heart-icon--wham {
-			/* A spring: overshoot past full size, dip under, settle. */
 			animation: rt-post-card-wham 520ms
 				linear(0, 0.42 9%, 1.16 22%, 1.28 30%, 1.08 44%, 0.96 58%, 1.02 74%, 1) both;
+		}
+		.rt-post-card__glyph--pop {
+			animation: rt-post-card-pop 380ms var(--rt-motion-ease-out, ease-out) both;
+		}
+		.rt-post-card__glyph--spin {
+			animation: rt-post-card-spin 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+		}
+		.rt-post-card__glyph--lift {
+			animation: rt-post-card-lift 420ms var(--rt-motion-ease-out, ease-out) both;
+		}
+		.rt-post-card__actions button:active .rt-post-card__glyph,
+		.rt-post-card__actions button:active .rt-post-card__heart {
+			transform: scale(0.85);
 		}
 		.rt-post-card__ring {
 			animation: rt-post-card-ring 420ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
@@ -448,6 +545,36 @@
 		}
 		to {
 			transform: scale(1);
+		}
+	}
+	@keyframes rt-post-card-pop {
+		0% {
+			transform: scale(0.7) rotate(-12deg);
+		}
+		60% {
+			transform: scale(1.2) rotate(6deg);
+		}
+		100% {
+			transform: scale(1) rotate(0);
+		}
+	}
+	@keyframes rt-post-card-spin {
+		from {
+			transform: rotate(-360deg) scale(0.8);
+		}
+		to {
+			transform: rotate(0) scale(1);
+		}
+	}
+	@keyframes rt-post-card-lift {
+		0% {
+			transform: translateY(0);
+		}
+		35% {
+			transform: translateY(-5px);
+		}
+		100% {
+			transform: translateY(0);
 		}
 	}
 	@keyframes rt-post-card-ring {

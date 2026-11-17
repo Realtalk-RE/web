@@ -10,6 +10,10 @@
 	const uid = $props.id();
 	const buttonId = $derived(id ?? `rt-select-${uid}`);
 	let open = $state(false);
+	const items = $derived(
+		options.map((option) => (typeof option === 'string' ? { label: option } : option))
+	);
+	const selected = $derived(items.find((item) => item.label === value));
 	let root = $state();
 	let button = $state();
 
@@ -58,22 +62,36 @@
 		onclick={() => (open = !open)}
 	>
 		<span class="rt-select__label">{label}</span>
-		<span>{value}</span>
+		<span class="rt-select__value">
+			{#if selected?.icon}
+				<span class="rt-select__icon" class:rt-select__icon--flip={selected.flip}>
+					<Icon name={selected.icon} size={20} />
+				</span>
+			{/if}
+			{value}
+		</span>
 		<span class="rt-select__chevron"><Icon name="chevron-down" size={20} /></span>
 	</button>
 	{#if open}
 		<ul class="rt-select__menu" role="listbox" aria-label={label} {onkeydown}>
-			{#each options as option (option)}
+			{#each items as item (item.label)}
 				<li>
 					<button
 						type="button"
 						role="option"
-						aria-selected={option === value}
+						aria-selected={item.label === value}
 						class="rt-select__option"
-						onclick={() => pick(option)}
+						onclick={() => pick(item.label)}
 					>
-						{option}
-						{#if option === value}<Icon name="check" size={18} />{/if}
+						<span class="rt-select__value">
+							{#if item.icon}
+								<span class="rt-select__icon" class:rt-select__icon--flip={item.flip}>
+									<Icon name={item.icon} size={20} />
+								</span>
+							{/if}
+							{item.label}
+						</span>
+						{#if item.label === value}<Icon name="check" size={18} />{/if}
 					</button>
 				</li>
 			{/each}
@@ -116,6 +134,20 @@
 		outline: none;
 		border-color: var(--rt-blue);
 		box-shadow: 0 0 0 1px var(--rt-blue);
+	}
+
+	.rt-select__value {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.625rem;
+	}
+
+	.rt-select__icon {
+		display: flex;
+		color: var(--rt-ink-2);
+	}
+	.rt-select__icon--flip {
+		transform: scaleX(-1);
 	}
 
 	.rt-select__label {

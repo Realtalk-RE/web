@@ -8,14 +8,61 @@
 		account = 'signedOut',
 		freeLeft = 4,
 		avatar = '',
+		avatarSeed = '',
 		alerts = 0,
 		onsignin,
 		onsubscribe,
-		onaccount,
+		onprofile,
+		onsettings,
+		onsignout,
 		onsaved,
 		onalerts
 	} = $props();
+
+	let menuOpen = $state(false);
+	let root = $state();
+	let trigger = $state();
+
+	const items = $derived([
+		{ id: 'profile', icon: 'account', label: 'Visit profile', run: onprofile },
+		{ id: 'settings', icon: 'sliders', label: 'Settings', run: onsettings },
+		{ id: 'signout', icon: 'sign-out', label: 'Sign out', run: onsignout }
+	]);
+
+	function choose(item) {
+		menuOpen = false;
+		item.run?.();
+	}
+
+	function onkeydown(event) {
+		if (event.key === 'Escape' && menuOpen) {
+			menuOpen = false;
+			trigger?.focus();
+			return;
+		}
+		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+		event.preventDefault();
+		if (!menuOpen) {
+			menuOpen = true;
+			return;
+		}
+		const entries = [...root.querySelectorAll('[role="menuitem"]')];
+		const at = entries.indexOf(document.activeElement);
+		const next =
+			event.key === 'ArrowDown' ? Math.min(entries.length - 1, at + 1) : Math.max(0, at - 1);
+		entries[next]?.focus();
+	}
+
+	function onfocusout(event) {
+		if (!root.contains(event.relatedTarget)) menuOpen = false;
+	}
 </script>
+
+<svelte:window
+	onclick={(event) => {
+		if (menuOpen && root && !root.contains(event.target)) menuOpen = false;
+	}}
+/>
 
 <div class="rt-masthead-account" class:rt-masthead-account--out={account === 'signedOut'}>
 	{#if account === 'signedOut'}
@@ -47,14 +94,37 @@
 	{/if}
 
 	{#if account !== 'signedOut'}
-		<button
-			type="button"
-			class="rt-masthead-account__avatar"
-			aria-label="Your account"
-			onclick={() => onaccount?.()}
-		>
-			<Avatar src={avatar} alt="" size={32} />
-		</button>
+		<div class="rt-masthead-account__menu" bind:this={root} {onfocusout}>
+			<button
+				bind:this={trigger}
+				type="button"
+				class="rt-masthead-account__avatar"
+				aria-label="Your account"
+				aria-haspopup="menu"
+				aria-expanded={menuOpen}
+				{onkeydown}
+				onclick={() => (menuOpen = !menuOpen)}
+			>
+				<Avatar src={avatar} seed={avatarSeed} alt="" size={32} />
+			</button>
+			{#if menuOpen}
+				<ul class="rt-masthead-account__list" role="menu" aria-label="Your account" {onkeydown}>
+					{#each items as item (item.id)}
+						<li role="none">
+							<button
+								type="button"
+								role="menuitem"
+								class="rt-masthead-account__item"
+								onclick={() => choose(item)}
+							>
+								<Icon name={item.icon} size={20} />
+								{item.label}
+							</button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
 	{/if}
 </div>
 
@@ -139,6 +209,50 @@
 		content: '';
 		position: absolute;
 		inset: -0.375rem;
+	}
+
+	.rt-masthead-account__menu {
+		position: relative;
+		display: flex;
+	}
+
+	.rt-masthead-account__list {
+		position: absolute;
+		z-index: 30;
+		top: calc(100% + 0.75rem);
+		right: 0;
+		min-width: 13rem;
+		margin: 0;
+		padding: 0.5rem;
+		list-style: none;
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		box-shadow: var(--rt-shadow-lift);
+	}
+
+	.rt-masthead-account__item {
+		width: 100%;
+		height: 2.75rem;
+		padding: 0 0.75rem;
+		border: 0;
+		border-radius: 1rem;
+		corner-shape: var(--rt-corner-shape);
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		cursor: pointer;
+	}
+
+	.rt-masthead-account__item:hover,
+	.rt-masthead-account__item:focus-visible {
+		outline: none;
+		background: var(--rt-wash);
 	}
 
 	.rt-masthead-account__icon:focus-visible,

@@ -153,7 +153,7 @@
 		<h1 class="rt-settings__title">{title}</h1>
 		{#if profile}
 			{#snippet profileCard()}
-				<Avatar src={profile.avatarSrc} alt={profile.name} size={48} />
+				<Avatar src={profile.avatarSrc} seed={profile.handle || profile.name} alt={profile.name} size={48} />
 				<span class="rt-settings__text">
 					<span class="rt-settings__label rt-settings__label--strong rt-settings__name">
 						{profile.name}

@@ -33,7 +33,7 @@
 			{#if staff}
 				<span class="rt-byline__mark" aria-hidden="true"><Logo kind="mark" size={16} /></span>
 			{:else if avatarSrc}
-				<Avatar src={avatarSrc} alt="" size={18} />
+				<Avatar src={avatarSrc} seed={author} alt="" size={18} />
 			{/if}
 			{#if author}<b class="rt-byline__author">{author}</b>{/if}
 			{#if verified}<Badge kind="verified-owner" />{/if}

@@ -72,7 +72,7 @@
 				{#if near}<span class="rt-property-card__near">{near}</span>{/if}
 			</div>
 		{:else}
-			<img class="rt-property-card__photo" src={image} alt={imageAlt} />
+			<img class="rt-property-card__photo" src={image} alt={imageAlt} referrerpolicy="no-referrer" />
 		{/if}
 
 		{#if image}

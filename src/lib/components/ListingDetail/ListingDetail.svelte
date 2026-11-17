@@ -80,7 +80,7 @@
 		</div>
 
 		<div class="rt-listing-detail__row">
-			<Avatar src={postedByAvatarSrc} alt={postedByName} size={40} />
+			<Avatar src={postedByAvatarSrc} seed={postedByName} alt={postedByName} size={40} />
 			<div class="rt-listing-detail__row-text">
 				<span class="rt-listing-detail__row-title"
 					>Posted by {postedByName}{#if postedByVerified}

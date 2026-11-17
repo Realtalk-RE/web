@@ -29,7 +29,7 @@
 </script>
 
 <article class="rt-activity">
-	<Avatar src={avatarSrc} alt="" size={40} />
+	<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
 	<div class="rt-activity__main">
 		{#if replyTo}
 			<span class="rt-activity__soft">Replying to <a href={replyHref}>{replyTo}</a></span>

@@ -25,7 +25,7 @@
 
 <article class="rt-recap">
 	<div class="rt-recap__author">
-		<Avatar src={avatarSrc} alt="" size={40} />
+		<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
 		<span class="rt-recap__author-words">
 			<span class="rt-recap__handle">
 				<b>{handle}</b>

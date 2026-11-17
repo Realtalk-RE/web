@@ -126,7 +126,7 @@
 					title={pitchFor(intent, 'See every line behind your number', userPlace.place)}
 					{locateLabel}
 					onlocate={() => userPlace.request()}
-					note="Your number is above. Plus shows every cost behind it and checks every deal after this one."
+					note="Plus shows every cost behind your number and checks every deal after this one."
 					benefits={offer.benefits}
 					plans={offer.plans}
 					busy={offer.busy}

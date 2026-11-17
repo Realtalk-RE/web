@@ -13,6 +13,8 @@
 	import { page } from '$app/state';
 	import { goto, afterNavigate } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
+	import { getProfile } from '#lib/forums/api.js';
+	import { me } from '#lib/forums/me.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import NewsMenu from '#lib/components/NewsMenu/NewsMenu.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -133,6 +135,10 @@
 	// subscriber still sees Subscribe (it leads to /membership, which shows their plan).
 	const account = $derived(ctx.auth?.userId ? 'metered' : 'signedOut');
 
+	$effect(() => {
+		if (ctx.auth?.userId && !me.handle) getProfile().catch(() => {});
+	});
+
 	// The live banner shows only while the channel is actually live on YouTube
 	// (GET /api/v1/live, checked by the server at most once a minute). Re-asked every minute so
 	// it appears when a stream starts and disappears when it ends, without a reload.
@@ -173,6 +179,11 @@
 	});
 
 	let header = $state();
+
+	async function signOut() {
+		await ctx.clerk?.signOut();
+		goto('/');
+	}
 </script>
 
 <svelte:window
@@ -195,7 +206,8 @@
 		{active}
 		{account}
 		freeLeft={null}
-		avatar={ctx.user?.imageUrl ?? ''}
+		avatar={me.avatarUrl || (ctx.user?.imageUrl ?? '')}
+		avatarSeed={me.handle || (ctx.auth?.userId ?? '')}
 		{live}
 		{menuOpen}
 		onsearchopen={() => (searchOpen = true)}
@@ -203,7 +215,9 @@
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto('/auth')}
 		onsubscribe={() => openPlans()}
-		onaccount={() => goto('/me/profile')}
+		onprofile={() => goto('/me/profile')}
+		onsettings={() => goto('/me/settings/account')}
+		onsignout={signOut}
 	>
 		{#snippet menu()}<NewsMenu {...menuColumns} onaction={() => goto('/analyze')} />{/snippet}
 	</Masthead>

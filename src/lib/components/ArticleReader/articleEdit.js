@@ -1,12 +1,16 @@
 export const LAYOUTS = {
-	stack: { label: 'Stack', slots: null },
-	'image-left': { label: 'Image left', slots: ['image', 'text'] },
-	'image-right': { label: 'Image right', slots: ['image', 'text'] },
-	'text-left': { label: 'Text left', slots: ['text', 'text'] },
-	'text-right': { label: 'Text right', slots: ['text', 'text'] }
+	stack: { label: 'Stack', icon: 'rows', slots: null },
+	'image-left': { label: 'Image left', icon: 'split', slots: ['image', 'text'] },
+	'image-right': { label: 'Image right', icon: 'split', flip: true, slots: ['image', 'text'] },
+	'text-left': { label: 'Text left', icon: 'text-left', slots: ['text', 'text'] },
+	'text-right': { label: 'Text right', icon: 'text-right', slots: ['text', 'text'] }
 };
 
-export const LAYOUT_LABELS = Object.values(LAYOUTS).map((layout) => layout.label);
+export const LAYOUT_OPTIONS = Object.values(LAYOUTS).map(({ label, icon, flip }) => ({
+	label,
+	icon,
+	flip
+}));
 
 export const layoutNameFor = (label) =>
 	Object.keys(LAYOUTS).find((name) => LAYOUTS[name].label === label);

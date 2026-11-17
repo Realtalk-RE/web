@@ -19,11 +19,7 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
-	import {
-		createListing,
-		listListings,
-		lookupProperty
-	} from '#lib/listings/data.js';
+	import { createListing, listListings, lookupProperty } from '#lib/listings/data.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as api from '#lib/forums/api.js';
 	import { inferHomeMarket } from '#lib/intent.js';
@@ -433,6 +429,8 @@
 		comments: p.comments,
 		reposts: p.reposts,
 		shares: p.shares,
+		views: p.views,
+		onview: () => api.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
 		mine: p.mine,
@@ -506,7 +504,8 @@
 					{/each}
 					<div class="forums__reply">
 						<PostComposer
-							avatarSrc={ctx.user?.imageUrl ?? ''}
+							avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
+							avatarSeed={profile?.handle ?? ''}
 							placeholder="Reply to {p.handle}…"
 							bind:value={feed.replyDraft}
 							onpost={() => sendReply(feed, p)}
@@ -564,7 +563,8 @@
 
 				{#snippet pinned()}
 					<PostComposer
-						avatarSrc={ctx.user?.imageUrl ?? ''}
+						avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
+						avatarSeed={profile?.handle ?? ''}
 						attachments={attachTools}
 						bind:attached={feed.attached}
 						bind:value={feed.draft}
@@ -598,7 +598,7 @@
 <ThreadComposer
 	bind:open={composerOpen}
 	mode={composerMode}
-	avatarSrc={ctx.user?.imageUrl ?? ''}
+	avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
 	handle={profile?.handle ?? ''}
 	category={composerCategory}
 	cityLabel={composerMode === 'new' ? (inferHomeMarket()?.code ?? '') : ''}
