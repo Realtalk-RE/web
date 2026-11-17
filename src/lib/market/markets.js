@@ -9,7 +9,13 @@ import { listListings } from '#lib/listings/data.js';
 export const markets = [
 	{
 		code: 'PHX',
-		cover: '/design/markets/PHX.svg',
+		photo: {
+			id: '1729041534038-fdc1f9cf3d3a',
+			credit: 'Nils Huenerfuerst',
+			creditUrl: 'https://unsplash.com/@nhuenerfuerst',
+			sourceUrl: 'https://unsplash.com/photos/a-view-of-a-city-with-tall-buildings-RcDEbNQsjHU'
+		},
+		mentions: ['Phoenix', 'Valley of the Sun', 'Scottsdale', 'Tempe', 'Mesa', 'Chandler', 'Arizona'],
 		icon: '/design/markets/PHX-icon.svg',
 		name: 'Phoenix',
 		place: 'Phoenix, AZ',
@@ -18,7 +24,13 @@ export const markets = [
 	},
 	{
 		code: 'AUS',
-		cover: '/design/markets/AUS.svg',
+		photo: {
+			id: '1611005813863-6c1bc3d3908b',
+			credit: 'Max Miner',
+			creditUrl: 'https://unsplash.com/@mxmnr',
+			sourceUrl: 'https://unsplash.com/photos/3qZG-r4jOTw'
+		},
+		mentions: ['Austin', 'Travis County', 'Texas Hill Country'],
 		icon: '/design/markets/AUS-icon.svg',
 		name: 'Austin',
 		place: 'Austin, TX',
@@ -27,7 +39,13 @@ export const markets = [
 	},
 	{
 		code: 'DFW',
-		cover: '/design/markets/DFW.svg',
+		photo: {
+			id: '1631660975301-b2b65e80c98a',
+			credit: 'Max Fray',
+			creditUrl: 'https://unsplash.com/@thmxfy',
+			sourceUrl: 'https://unsplash.com/photos/a-city-skyline-is-reflected-in-the-still-water-of-a-pond-XrvijafWAH8'
+		},
+		mentions: ['Dallas', 'Fort Worth', 'DFW', 'Plano', 'Frisco'],
 		icon: '/design/markets/DFW-icon.svg',
 		name: 'Dallas–Fort Worth',
 		place: 'Dallas–Fort Worth, TX',
@@ -36,7 +54,13 @@ export const markets = [
 	},
 	{
 		code: 'IND',
-		cover: '/design/markets/IND.svg',
+		photo: {
+			id: '1745097752885-217f4c9f0cf4',
+			credit: 'Troy Allen',
+			creditUrl: 'https://unsplash.com/@tisfortroy',
+			sourceUrl: 'https://unsplash.com/photos/indianapolis-skyline-at-dusk-with-a-waterway-SSkx6BhKumo'
+		},
+		mentions: ['Indianapolis', 'Indiana', 'Indy'],
 		icon: '/design/markets/IND-icon.svg',
 		name: 'Indianapolis',
 		place: 'Indianapolis, IN',
@@ -45,7 +69,13 @@ export const markets = [
 	},
 	{
 		code: 'LAS',
-		cover: '/design/markets/LAS.svg',
+		photo: {
+			id: '1723585126886-f31a77294a43',
+			credit: 'Meg von Haartman',
+			creditUrl: 'https://unsplash.com/@traveleroohlala',
+			sourceUrl: 'https://unsplash.com/photos/a-night-view-of-the-las-vegas-strip-K2LItTZ5x08'
+		},
+		mentions: ['Las Vegas', 'Henderson', 'Clark County', 'Nevada'],
 		icon: '/design/markets/LAS-icon.svg',
 		name: 'Las Vegas',
 		place: 'Las Vegas, NV',
@@ -53,6 +83,10 @@ export const markets = [
 		center: { lat: 36.1699, lon: -115.1398 }
 	}
 ];
+
+export function photoSrc(market, width = 1600) {
+	return `https://images.unsplash.com/photo-${market.photo.id}?auto=format&fit=crop&q=70&w=${width}`;
+}
 
 export function marketFor(code) {
 	return markets.find((m) => m.code === code?.toUpperCase()) ?? null;

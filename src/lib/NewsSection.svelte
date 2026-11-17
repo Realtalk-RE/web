@@ -5,6 +5,7 @@
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import LatestList from '#lib/components/LatestList/LatestList.svelte';
 	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
+	import { photoSrc } from '#lib/market/markets.js';
 	import MarketTile from '#lib/components/MarketTile/MarketTile.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
@@ -97,7 +98,7 @@
 			return {
 				href: `/markets/${m.code}`,
 				icon: m.icon,
-				cover: m.cover,
+				cover: photoSrc(m, 600),
 				name: m.name,
 				note: figures.join(' · ') || 'Rent trend and homes for sale'
 			};

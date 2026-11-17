@@ -4,30 +4,36 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import CategoryTile from '#lib/components/CategoryTile/CategoryTile.svelte';
 	import MarketTile from '#lib/components/MarketTile/MarketTile.svelte';
-	import TimelineEvent from '#lib/components/TimelineEvent/TimelineEvent.svelte';
+	import StoryRow from '#lib/components/StoryRow/StoryRow.svelte';
+	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
-	import { markets, marketFor, listProfiles } from '#lib/market/markets.js';
+	import { markets, marketFor, listProfiles, photoSrc } from '#lib/market/markets.js';
 	import { money, growthLabel, figuresSource } from '#lib/market/figures.js';
-	import { FILTERS, filterCounts, marketActivity, popularEvents, groupByDay } from '#lib/market/activity.js';
+	import { FEED_FILTERS, marketFeed } from '#lib/market/feed.js';
 	import { inferHomeMarket } from '#lib/intent.js';
 
-	const CATEGORY_FILTERS = FILTERS.filter((f) => f.id !== 'all');
+	const CATEGORY_FILTERS = FEED_FILTERS.filter((f) => f.id !== 'all');
 	const DEFAULT_MARKET = markets[0];
+	const POPULAR_STORIES = 4;
+	const POPULAR_HOMES = 2;
+	const TILE_PHOTO_WIDTH = 600;
 
 	let profiles = $state({});
-	let events = $state([]);
-	let activityLoaded = $state(false);
+	let feed = $state({ stories: [], homes: [], priceCuts: 0, homeCount: 0 });
+	let feedLoaded = $state(false);
 	let homeCode = $state('');
 
 	const market = $derived(
 		marketFor(page.url.searchParams.get('market')) ?? marketFor(homeCode) ?? DEFAULT_MARKET
 	);
-	const popular = $derived(popularEvents(events));
-	const counts = $derived(filterCounts(events));
+	const stories = $derived(feed.stories.slice(0, POPULAR_STORIES));
+	const homes = $derived(feed.homes.slice(0, POPULAR_HOMES));
 	const source = $derived(figuresSource(Object.values(profiles)));
-
-	const dayLabel = (event) =>
-		groupByDay([event], market.timeZone)[0].label;
+	const categoryCounts = $derived({
+		stories: feed.stories.length,
+		homes: feed.homeCount,
+		charts: 2
+	});
 
 	function noteFor(code) {
 		const profile = profiles[code];
@@ -35,7 +41,7 @@
 			typeof profile?.median_rent === 'number' && `${money(profile.median_rent)} rent`,
 			typeof profile?.rent_growth_1y === 'number' && growthLabel(profile.rent_growth_1y)
 		].filter(Boolean);
-		return parts.join(' · ') || 'Rent trend and homes for sale';
+		return parts.join(' · ') || 'Stories, homes and charts';
 	}
 
 	$effect(() => {
@@ -45,12 +51,11 @@
 
 	$effect(() => {
 		const code = market.code;
-		events = [];
-		activityLoaded = false;
-		marketActivity(market).then((found) => {
+		feedLoaded = false;
+		marketFeed(market).then((found) => {
 			if (code !== market.code) return;
-			events = found;
-			activityLoaded = true;
+			feed = found;
+			feedLoaded = true;
 		});
 	});
 
@@ -65,8 +70,8 @@
 	<header class="discover__intro">
 		<h1 class="discover__display">Discover Markets</h1>
 		<p class="discover__lede">
-			Explore what’s happening in the five markets we cover: new homes for sale, price cuts and
-			deal polls, or browse by category.
+			Each market is its own feed of stories, homes for sale and charts. Pick one, or browse by
+			category.
 		</p>
 	</header>
 
@@ -87,22 +92,24 @@
 			<Button variant="tertiary" size="small" href="/markets/{market.code}">View all</Button>
 		</div>
 
-		{#if !activityLoaded}
-			<Skeleton kind="block" height="10rem" label="Loading {market.name} activity" />
-		{:else if !popular.length}
-			<p class="discover__meta">No activity in {market.place} right now.</p>
+		{#if !feedLoaded}
+			<Skeleton kind="block" height="10rem" label="Loading {market.name}" />
+		{:else if !stories.length && !homes.length}
+			<p class="discover__meta">Nothing in {market.place} yet.</p>
 		{:else}
 			<div class="discover__popular">
-				{#each popular as event (event.id)}
-					<TimelineEvent
-						variant="row"
-						time="{dayLabel(event)} · {event.time}"
-						title={event.title}
-						place={event.place}
-						image={event.image}
-						imageAlt={event.imageAlt}
-						href={event.href || undefined}
+				{#each stories as story (story.id)}
+					<StoryRow
+						href={story.href}
+						kicker={story.topicLabel}
+						title={story.headline}
+						meta={[story.outlet, story.time].filter(Boolean).join(' · ')}
+						image={story.image}
+						imageAlt={story.imageAlt}
 					/>
+				{/each}
+				{#each homes as home (home.listing.id)}
+					<PropertyCard {...home.card} cityLabel={market.code} cityHref="/markets/{market.code}" />
 				{/each}
 			</div>
 		{/if}
@@ -115,7 +122,7 @@
 				<CategoryTile
 					icon={f.icon}
 					label={f.label}
-					count="{activityLoaded ? counts[f.id] : '…'} in {market.code}"
+					count="{feedLoaded ? categoryCounts[f.id] : '…'} in {market.code}"
 					href="/markets/{market.code}?show={f.id}"
 				/>
 			{/each}
@@ -130,7 +137,7 @@
 					href="/markets/{m.code}"
 					name={m.name}
 					note={noteFor(m.code)}
-					cover={m.cover}
+					cover={photoSrc(m, TILE_PHOTO_WIDTH)}
 					icon={m.icon}
 				/>
 			{/each}
@@ -142,6 +149,7 @@
 					{#if i > 0}{', '}{/if}{#if s.href}<a href={s.href} target="_blank" rel="noopener">{s.name}</a>{:else}{s.name}{/if}
 				{/each}
 				{#if source.asOf}· {source.asOf}{/if}
+				· Photos from Unsplash
 			</p>
 		{/if}
 	</section>
