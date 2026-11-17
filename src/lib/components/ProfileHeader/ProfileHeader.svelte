@@ -1,13 +1,4 @@
 <script>
-	/**
-	 * RealTalk ProfileHeader — canvas artboard 09 "Profile". A 200px cover photo; a 112px
-	 * avatar that overlaps it by half, on a 4px Paper ring; outlined More and Notify buttons;
-	 * the name in Display and the handle; the bio; an icon meta row (place, doors, since);
-	 * followers with a small face stack; Follow (Ink) and Message (outlined), side by side.
-	 * Put ProfileTabs (same folder) under it. Profiles skip the screen wash.
-	 *
-	 * meta: [{ icon: 'pin' | 'home' | 'calendar' | …, label }] (plain strings work too)
-	 */
 	import Avatar from '../Avatar/Avatar.svelte';
 	import AvatarGroup from '../Avatar/AvatarGroup.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -24,7 +15,10 @@
 		following = 0,
 		followerAvatars = [],
 		isFollowing = false,
-		actions = true, // false hides the tools, follower counts and Follow / Message (no social graph yet)
+		actions = true,
+		onedit,
+		onshare,
+		onphoto,
 		onfollow,
 		onmessage,
 		onmore,
@@ -41,8 +35,19 @@
 
 	<div class="rt-profile-header__body">
 		<div class="rt-profile-header__top">
-			<span class="rt-profile-header__avatar"><Avatar src={avatarSrc} alt={name} size={112} /></span
-			>
+			{#if onphoto}
+				<button
+					type="button"
+					class="rt-profile-header__avatar rt-profile-header__avatar--button"
+					aria-label="Change your photo"
+					onclick={onphoto}
+				>
+					<Avatar src={avatarSrc} alt={name} size={112} />
+					<span class="rt-profile-header__photo-badge"><Icon name="photo" size={16} /></span>
+				</button>
+			{:else}
+				<span class="rt-profile-header__avatar"><Avatar src={avatarSrc} alt={name} size={112} /></span>
+			{/if}
 			{#if actions}<div class="rt-profile-header__tools">
 					<button type="button" aria-label="More" onclick={onmore}
 						><Icon name="more" size={18} /></button
@@ -86,7 +91,11 @@
 				</span>
 			</div>{/if}
 
-		{#if actions}<div class="rt-profile-header__actions">
+		{#if onedit}<div class="rt-profile-header__actions">
+				<button type="button" class="rt-profile-header__follow" onclick={onedit}>Edit profile</button>
+				<button type="button" class="rt-profile-header__message" onclick={onshare}>Share profile</button>
+			</div>
+		{:else if actions}<div class="rt-profile-header__actions">
 				<button
 					type="button"
 					class="rt-profile-header__follow"
@@ -136,6 +145,28 @@
 		box-shadow:
 			0 0 0 4px var(--rt-paper),
 			var(--rt-shadow-raise);
+	}
+
+	.rt-profile-header__avatar--button {
+		position: relative;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+	.rt-profile-header__photo-badge {
+		position: absolute;
+		right: 0.25rem;
+		bottom: 0.25rem;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		box-shadow: var(--rt-shadow-raise);
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 
 	.rt-profile-header__tools {
@@ -205,6 +236,7 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0.5rem;
+		max-width: 38.5rem;
 		padding-top: 0.25rem;
 	}
 	.rt-profile-header__follow,

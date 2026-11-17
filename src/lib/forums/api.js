@@ -217,10 +217,16 @@ export async function getProfile() {
 
 // ---- writes --------------------------------------------------------------------------
 
-export async function saveProfile({ handle, avatarUrl = '' }) {
-	const data = await request('PUT', '/me/profile', { handle, avatar_url: avatarUrl });
+export async function saveProfile({ handle, avatarUrl = '', ...details }) {
+	const body = { handle, avatar_url: avatarUrl };
+	if (details.displayName !== undefined) body.display_name = details.displayName;
+	if (details.bio !== undefined) body.bio = details.bio;
+	if (details.location !== undefined) body.location = details.location;
+	const data = await request('PUT', '/me/profile', body);
 	return data.profile;
 }
+
+export const PROFILE_LIMITS = { displayName: 50, bio: 160, location: 40 };
 
 export async function createPost(body) {
 	return toPost((await request('POST', '/posts', body)).post);
@@ -332,6 +338,9 @@ export async function getPublicProfile(handle, { limit = 30 } = {}) {
 			profile: {
 				handle: data.profile.handle,
 				avatarSrc: data.profile.avatar_url,
+				displayName: data.profile.display_name ?? '',
+				bio: data.profile.bio ?? '',
+				location: data.profile.location ?? '',
 				joinedAt: data.profile.joined_at,
 				posts: data.profile.posts
 			},

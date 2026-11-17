@@ -1,9 +1,4 @@
 <script>
-	/**
-	 * You — board 13's mobile screen: your profile card over the Settings sections, each row
-	 * opening its own screen at /me/settings/<section>. Desktop has no list screen in board
-	 * 13 (the split card shows the nav itself), so it goes straight to /me/settings/account.
-	 */
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
@@ -23,7 +18,6 @@
 	);
 	const email = $derived(ctx.user?.primaryEmailAddress?.emailAddress ?? '');
 
-	// The forum handle the server assigned from the member's email (ENG-708).
 	let handle = $state('');
 	$effect(() => {
 		if (!ctx.auth.userId || handle) return;
@@ -50,7 +44,8 @@
 		{
 			label: 'You',
 			items: [
-				{ id: 'account', icon: 'account', label: 'Account', onclick: open('account') },
+				{ id: 'profile', icon: 'account', label: 'Profile', onclick: () => goto('/me/profile') },
+				{ id: 'account', icon: 'key', label: 'Account', onclick: open('account') },
 				{ id: 'billing', icon: 'billing', label: 'Plan and billing', onclick: open('billing') }
 			]
 		},
@@ -79,7 +74,8 @@
 			profile={{
 				name: displayName,
 				handle: handle ? `@${handle}` : email,
-				avatarSrc: ctx.user?.imageUrl ?? ''
+				avatarSrc: ctx.user?.imageUrl ?? '',
+				onclick: () => goto('/me/profile')
 			}}
 			{groups}
 		/>

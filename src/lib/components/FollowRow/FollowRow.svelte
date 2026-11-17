@@ -1,11 +1,6 @@
 <script>
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Logo from '../Logo/Logo.svelte';
-	/**
-	 * RealTalk FollowRow — canvas N3b "People in this story". A 44px avatar (the realtalk mark
-	 * for `staff`, never an avatar), the name in 600, the handle in Meta Ink 2, a one-line bio in
-	 * Meta, and a 36px Follow toggle: Follow is Ink-filled, Following is a Line-edged outline.
-	 */
 	let {
 		name = '',
 		handle = '',
@@ -13,6 +8,8 @@
 		avatarSrc = '',
 		staff = false,
 		following = false,
+		followable = true,
+		href = '',
 		onfollow
 	} = $props();
 </script>
@@ -24,21 +21,22 @@
 		<Avatar src={avatarSrc} alt="" size={44} />
 	{/if}
 	<span class="rt-follow-row__words">
-		<b>{name}</b>
+		{#if href}<a class="rt-follow-row__name" {href}>{name}</a>{:else}<b>{name}</b>{/if}
 		{#if handle}<span class="rt-follow-row__handle">{handle}</span>{/if}
 		{#if bio}<span class="rt-follow-row__bio">{bio}</span>{/if}
 	</span>
-	<button
+	{#if followable}<button
 		type="button"
 		class="rt-follow-row__toggle"
 		aria-pressed={following}
 		aria-label="{following ? 'Following' : 'Follow'} {name}"
 		onclick={() => onfollow?.()}>{following ? 'Following' : 'Follow'}</button
-	>
+	>{/if}
 </div>
 
 <style>
 	.rt-follow-row {
+		position: relative;
 		display: flex;
 		gap: 0.75rem;
 		padding: 0.75rem 1.25rem;
@@ -66,8 +64,29 @@
 		flex-direction: column;
 	}
 
-	.rt-follow-row__words b {
+	.rt-follow-row__words b,
+	.rt-follow-row__name {
 		font-weight: 600;
+	}
+
+	.rt-follow-row__name {
+		color: var(--rt-ink);
+		text-decoration: none;
+	}
+
+	.rt-follow-row__name::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.rt-follow-row__name:hover {
+		text-decoration: underline;
+	}
+
+	.rt-follow-row__name:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 
 	.rt-follow-row__handle,

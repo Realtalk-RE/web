@@ -152,7 +152,7 @@
 	<div class="rt-settings rt-settings--mobile">
 		<h1 class="rt-settings__title">{title}</h1>
 		{#if profile}
-			<div class="rt-settings__profile">
+			{#snippet profileCard()}
 				<Avatar src={profile.avatarSrc} alt={profile.name} size={48} />
 				<span class="rt-settings__text">
 					<span class="rt-settings__label rt-settings__label--strong rt-settings__name">
@@ -161,7 +161,19 @@
 					</span>
 					<span class="rt-settings__sub">{profile.handle}</span>
 				</span>
-			</div>
+			{/snippet}
+			{#if profile.onclick}
+				<button
+					type="button"
+					class="rt-settings__profile rt-settings__profile--button"
+					onclick={profile.onclick}
+				>
+					{@render profileCard()}
+					<Icon name="chevron-right" size={18} />
+				</button>
+			{:else}
+				<div class="rt-settings__profile">{@render profileCard()}</div>
+			{/if}
 		{/if}
 		{#each groups as group, gi (group.label ?? gi)}
 			{#if group.label}<p class="rt-settings__group-label">{group.label}</p>{/if}
@@ -229,20 +241,16 @@
 	.rt-settings__card {
 		display: grid;
 		grid-template-columns: 20rem minmax(0, 1fr);
-		min-height: 47.5rem;
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-lift);
-		overflow: hidden;
+		align-items: start;
 	}
 
 	.rt-settings__nav {
+		position: sticky;
+		top: 1rem;
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
-		padding: 1rem;
-		border-right: 1px solid var(--rt-line);
+		padding: 0 1rem 0 0;
 	}
 
 	.rt-settings__nav-item {
@@ -347,6 +355,21 @@
 		border-radius: calc(var(--rt-radius-squircle-24) + 0.25rem);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
+	}
+	.rt-settings__profile--button {
+		width: 100%;
+		border: 0;
+		color: var(--rt-ink);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	.rt-settings__profile--button .rt-settings__text {
+		flex: 1;
+	}
+	.rt-settings__profile--button:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 	.rt-settings__name {
 		display: inline-flex;

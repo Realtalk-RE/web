@@ -1,11 +1,4 @@
 <script>
-	/**
-	 * Someone's profile — canvas artboard 09, opened by tapping a post's author (site map:
-	 * "Another user's profile", separate from your own /me). ProfileHeader over ProfileTabs,
-	 * then their posts as PostCards in a FeedColumn. Live against GET /api/v1/profiles/{handle}.
-	 * Follow / Message stay hidden until there's a social graph behind them — no buttons that
-	 * do nothing. Likes and reposts work here like in the forums; Reply opens the thread there.
-	 */
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
@@ -20,12 +13,15 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import * as api from '#lib/forums/api.js';
 	import { calcBars, profileHref } from '#lib/forums/embeds.js';
+	import ProfileRail from '#lib/ProfileRail.svelte';
+	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	const ctx = useClerkContext();
+	const wide = viewportVariant(1024);
 	const signedIn = $derived(!!ctx.auth?.userId);
 	const handle = $derived(page.params.handle);
 
-	let status = $state('loading'); // 'loading' | 'ready' | 'missing' | 'error'
+	let status = $state('loading');
 	let error = $state('');
 	let profile = $state(null);
 	let posts = $state([]);
@@ -48,7 +44,6 @@
 		}
 	}
 
-	// Reload when the handle changes, and once Clerk knows who's looking (so likes show as yours).
 	$effect(() => {
 		const h = handle;
 		if (!ctx.isLoaded) return;
@@ -187,38 +182,48 @@
 			<div><Button variant="outline" onclick={() => load(handle)}>Try again</Button></div>
 		</div>
 	{:else if profile}
-		<ProfileHeader
-			avatarSrc={profile.avatarSrc}
-			name={profile.handle}
-			handle="@{profile.handle}"
-			meta={[
-				{ icon: 'calendar', label: api.joinedLabel(profile.joinedAt) },
-				{ icon: 'chat', label: postsLabel(profile.posts) }
-			]}
-			actions={false}
-		/>
 		{#if mine}
 			<div class="profile__own">
-				<Button variant="outline" size="compact" onclick={() => goto('/me')}>
-					This is you · Settings
+				<Button variant="ghost" size="compact" onclick={() => goto('/me/profile')}>
+					This is you · Edit your profile
 				</Button>
 			</div>
 		{/if}
-		<ProfileTabs tabs={[{ id: 'posts', label: 'Posts' }]} active="posts" />
-
-		<FeedColumn title="">
-			{#each posts as p, i (p.id)}
-				{#if p.poll || p.embed}
-					<PostCard {...cardProps(p, i)}>
-						{#snippet embed()}{@render embedFor(p)}{/snippet}
-					</PostCard>
-				{:else}
-					<PostCard {...cardProps(p, i)} />
-				{/if}
-			{:else}
-				<p class="profile__empty">@{profile.handle} hasn't posted yet.</p>
-			{/each}
-		</FeedColumn>
+		<div class="profile__layout">
+			<div class="profile__page">
+				<ProfileHeader
+					avatarSrc={profile.avatarSrc}
+					name={profile.displayName || profile.handle}
+					handle="@{profile.handle}"
+					bio={profile.bio}
+					meta={[
+						...(profile.location ? [{ icon: 'pin', label: profile.location }] : []),
+						{ icon: 'calendar', label: api.joinedLabel(profile.joinedAt) },
+						{ icon: 'chat', label: postsLabel(profile.posts) }
+					]}
+					actions={false}
+				/>
+				<div class="profile__tabs">
+					<ProfileTabs tabs={[{ id: 'posts', label: 'Posts' }]} active="posts" />
+				</div>
+				<FeedColumn title="">
+					{#each posts as p, i (p.id)}
+						{#if p.poll || p.embed}
+							<PostCard {...cardProps(p, i)}>
+								{#snippet embed()}{@render embedFor(p)}{/snippet}
+							</PostCard>
+						{:else}
+							<PostCard {...cardProps(p, i)} />
+						{/if}
+					{:else}
+						<p class="profile__empty">@{profile.handle} hasn't posted yet.</p>
+					{/each}
+				</FeedColumn>
+			</div>
+			{#if wide.variant === 'desktop'}
+				<div class="profile__rail"><ProfileRail exclude={profile.handle} /></div>
+			{/if}
+		</div>
 	{/if}
 
 	{#if notice}<p class="profile__notice" role="status">{notice}</p>{/if}
@@ -226,9 +231,12 @@
 
 <style>
 	.profile {
-		max-width: 40rem;
+		max-width: 100rem;
 		margin: 0 auto;
-		padding-bottom: 2rem;
+		padding: 0 0 4rem;
+	}
+	.profile__tabs {
+		margin-top: 1rem;
 	}
 	.profile__status {
 		display: flex;
@@ -251,7 +259,7 @@
 		color: var(--rt-ink);
 	}
 	.profile__own {
-		padding: 1rem 2rem 0;
+		padding: 1rem 1.5rem 0.5rem;
 	}
 	.profile__embed {
 		display: flex;
@@ -277,5 +285,20 @@
 		color: var(--rt-paper);
 		font-size: var(--rt-meta-size);
 		box-shadow: var(--rt-shadow-lift);
+	}
+	.profile__layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.profile__rail {
+		padding-top: 1rem;
+	}
+	@media (min-width: 1024px) {
+		.profile__layout {
+			grid-template-columns: minmax(0, 1fr) 22rem;
+			gap: 2rem;
+			padding-right: 2rem;
+			align-items: start;
+		}
 	}
 </style>
