@@ -30,8 +30,18 @@ function toSections(body) {
 		.map((section) => ({ layout: section.layout ?? 'stack', parts: section.parts }));
 }
 
+function coverImage(sections) {
+	for (const section of sections) {
+		const picture = section.parts.find((part) => part?.image?.url)?.image;
+		if (picture) return picture;
+	}
+	return null;
+}
+
 function toArticle(a) {
 	const slug = a.slug || slugFor(a.headline, a.id);
+	const body = toSections(a.body);
+	const cover = coverImage(body);
 	return {
 		id: a.id,
 		slug,
@@ -45,7 +55,9 @@ function toArticle(a) {
 		time: a.time,
 		sourcesHref: a.sources_href,
 		date: a.date,
-		body: toSections(a.body),
+		body,
+		image: cover?.url ?? '',
+		imageAlt: cover?.alt ?? '',
 		readMinutes: a.read_minutes || 0,
 		href: `/news/${slug}`,
 		discussionHref: `/news/${slug}/discussion`
