@@ -1,4 +1,5 @@
 <script>
+	import { highlight } from '../Highlight/highlight.js';
 	/**
 	 * RealTalk ArticleCard — news phase (phase 4). The feed's one story shape — rule 04
 	 * extended to news: every story card looks the same. Topic tag, optional media, headline
@@ -40,7 +41,7 @@
 			{#if live}<LiveIndicator label={liveLabel} />{/if}
 		</div>
 
-		{#if headline}<h3 class="rt-article-card__headline"><span class="rt-highlight">{headline}</span></h3>{/if}
+		{#if headline}<h3 class="rt-article-card__headline"><span class="rt-highlight" use:highlight>{headline}</span></h3>{/if}
 		{#if dek}<p class="rt-article-card__dek">{dek}</p>{/if}
 
 		<div class="rt-article-card__byline">

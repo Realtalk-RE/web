@@ -1,4 +1,5 @@
 <script>
+	import { highlight } from '../Highlight/highlight.js';
 	/**
 	 * RealTalk Story — the story units from canvas N0 "Story units" (rule 04: every story looks
 	 * the same; only the headline size changes with its slot). The whole story is one link.
@@ -68,7 +69,7 @@
 		{/if}
 
 		{#if kicker}<Kicker label={kicker} tone={kickerTone} />{/if}
-		<span class="rt-story__headline"><span class="rt-highlight">{headline}</span></span>
+		<span class="rt-story__headline"><span class="rt-highlight" use:highlight>{headline}</span></span>
 		{#if dek && (variant === 'lead' || variant === 'standard')}
 			<span class="rt-story__dek">{dek}</span>
 		{/if}

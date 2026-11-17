@@ -3,6 +3,7 @@
 	import '#lib/styles/motion.css';
 	import { ClerkProvider } from 'svelte-clerk';
 	import TabBar from '#lib/components/TabBar/TabBar.svelte';
+	import Footer from '#lib/components/Footer/Footer.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import LiveDock from '#lib/LiveDock.svelte';
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
@@ -30,6 +31,37 @@
 	});
 
 	const chromeless = $derived(/^\/(design|auth|share|start)(\/|$)/.test(page.url.pathname));
+	const showFooter = $derived(!chromeless && !/^\/map(\/|$)/.test(page.url.pathname));
+
+	const footerColumns = [
+		{
+			title: 'Read',
+			links: [
+				{ label: 'News', href: '/' },
+				{ label: 'Podcasts', href: '/podcasts' },
+				{ label: 'Videos', href: '/videos' },
+				{ label: 'Forums', href: '/forums' }
+			]
+		},
+		{
+			title: 'Tools',
+			links: [
+				{ label: 'Map', href: '/map' },
+				{ label: 'Calculators', href: '/analyze' },
+				{ label: 'My doors', href: '/portfolio' },
+				{ label: 'What did you pay?', href: '/prices' }
+			]
+		},
+		{
+			title: 'Trust',
+			links: [
+				{ label: 'How we check', href: '/trust' },
+				{ label: 'Manager reviews', href: '/managers' },
+				{ label: 'Get started', href: '/start' },
+				{ label: 'RealTalk Plus', href: '/membership' }
+			]
+		}
+	];
 
 	const tabs = [
 		{ id: 'home', icon: 'today', label: 'Today' },
@@ -89,9 +121,15 @@
 	<div class="app-shell" class:app-shell--sidebar={sidebar}>
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}
-			<div class="app-shell__content" class:app-shell__content--tabbed={!chromeless}>
+			<div
+				class="app-shell__content"
+				class:app-shell__content--tabbed={!chromeless && !showFooter}
+			>
 				{@render children()}
 			</div>
+			{#if showFooter}
+				<div class="app-shell__footer"><Footer columns={footerColumns} /></div>
+			{/if}
 		</div>
 		{#if sidebar}<LiveDock layout="sidebar" />{/if}
 		{#if !chromeless && !sidebar}<LiveDock layout="sheet" />{/if}
@@ -167,12 +205,16 @@
 	.app-shell__content--tabbed {
 		padding-bottom: calc(3.75rem + 1px + env(safe-area-inset-bottom, 0px));
 	}
+	.app-shell__footer {
+		padding-bottom: calc(3.75rem + 1px + env(safe-area-inset-bottom, 0px));
+	}
 	/* Desktop navigates from the masthead; the floating tab bar is mobile only (N6). */
 	@media (min-width: 768px) {
 		.app-shell__nav {
 			display: none;
 		}
-		.app-shell__content--tabbed {
+		.app-shell__content--tabbed,
+		.app-shell__footer {
 			padding-bottom: 0;
 		}
 	}

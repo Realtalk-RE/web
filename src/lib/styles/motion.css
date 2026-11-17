@@ -377,6 +377,8 @@
 .rt-highlight {
 	--rt-marker: color-mix(in srgb, var(--rt-blue) 30%, transparent);
 	--rt-marker-deep: color-mix(in srgb, var(--rt-blue) 38%, transparent);
+	--rt-chip-start: 0em;
+	--rt-chip-end: 0.7em;
 	padding-inline: 0.18em;
 	margin-inline: -0.18em;
 	border-radius: 0.22em 0.55em 0.3em 0.5em;
@@ -390,6 +392,13 @@
 			transparent 99.5%
 		),
 		linear-gradient(
+			80deg,
+			transparent 4%,
+			var(--rt-marker-deep) 22%,
+			var(--rt-marker-deep) 76%,
+			transparent 94%
+		),
+		linear-gradient(
 			100deg,
 			transparent 6%,
 			var(--rt-marker-deep) 24%,
@@ -399,12 +408,29 @@
 	background-repeat: no-repeat;
 	background-size:
 		0% 0.86em,
-		0 0.56em;
+		0 0.86em,
+		0 0.86em;
 	background-position:
 		0 90%,
-		100% 100%;
+		0 90%,
+		100% 90%;
 	-webkit-box-decoration-break: clone;
 	box-decoration-break: clone;
+}
+
+.rt-highlight--start {
+	--rt-chip-start: 0.7em;
+	--rt-chip-end: 0em;
+}
+
+.rt-highlight--end {
+	--rt-chip-start: 0em;
+	--rt-chip-end: 0.7em;
+}
+
+.rt-highlight--both {
+	--rt-chip-start: 0.7em;
+	--rt-chip-end: 0.7em;
 }
 
 :is(a, article, .rt-story, .rt-story-card, .rt-article-card, .rt-latest__row):is(:hover, :focus-visible)
@@ -412,7 +438,8 @@
 h1:hover > .rt-highlight {
 	background-size:
 		100% 0.86em,
-		0.7em 0.56em;
+		var(--rt-chip-start) 0.86em,
+		var(--rt-chip-end) 0.86em;
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -32,6 +32,7 @@
 		idFromSlug
 	} from '#lib/articles.js';
 	import { topics } from '#lib/topics.js';
+	import { authorHref } from '#lib/staff.js';
 	import { useMeter, limits } from '#lib/meter.js';
 	import { startPlusCheckout } from '#lib/checkout.js';
 	import ReadsProgress from '#lib/components/ReadsProgress/ReadsProgress.svelte';
@@ -486,6 +487,7 @@
 						bind:uploading
 						onupload={uploadImage}
 						author={article.author}
+						authorHref={authorHref(article.author)}
 						{meta}
 						sourcesLabel={sourceHost(article.sourcesHref)}
 						sourcesHref={article.sourcesHref || '#'}
@@ -499,6 +501,7 @@
 						headline={article.headline}
 						dek={article.dek}
 						author={article.author}
+						authorHref={authorHref(article.author)}
 						{meta}
 						body={readerBody}
 						sections={readerSections}
@@ -522,6 +525,7 @@
 						body={readerBody}
 						sections={readerSections}
 						author={article.author}
+						authorHref={authorHref(article.author)}
 						{meta}
 						sourcesLabel={gate ? '' : sourceHost(article.sourcesHref)}
 						sourcesHref={article.sourcesHref || '#'}

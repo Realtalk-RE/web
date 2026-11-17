@@ -1,4 +1,5 @@
 <script>
+	import { highlight } from '../Highlight/highlight.js';
 	/**
 	 * RealTalk LatestList — canvas N0 "Latest list · newest in Blue Text" and N1's Latest rail.
 	 * An optional Blue Text SectionHead with a small SegmentedControl filter, then rows of time +
@@ -41,7 +42,7 @@
 		{#each items as item, i (item.id)}
 			<a class="rt-latest__row" href={item.href ?? '#'} onclick={onitem}>
 				<span class="rt-latest__time" class:rt-latest__time--new={i === 0}>{item.time}</span>
-				<span class="rt-latest__headline"><span class="rt-highlight">{item.headline}</span></span>
+				<span class="rt-latest__headline"><span class="rt-highlight" use:highlight>{item.headline}</span></span>
 			</a>
 		{/each}
 	</div>

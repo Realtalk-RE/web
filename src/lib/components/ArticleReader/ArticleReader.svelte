@@ -1,4 +1,5 @@
 <script>
+	import { highlight } from '../Highlight/highlight.js';
 	import { tick } from 'svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Badge from '../Badge/Badge.svelte';
@@ -31,6 +32,7 @@
 		headline = $bindable(''),
 		dek = $bindable(''),
 		author = '',
+		authorHref = '',
 		avatarSrc = '',
 		meta = '',
 		image = '',
@@ -238,6 +240,14 @@
 	</Tag>
 {/snippet}
 
+{#snippet authorName()}
+	{#if authorHref}
+		<a class="rt-reader__author-link" href={authorHref}><b>{author}</b></a>
+	{:else}
+		<b>{author}</b>
+	{/if}
+{/snippet}
+
 {#snippet authorBar()}
 	<div class="rt-reader__author">
 		{#if avatarSrc}
@@ -247,7 +257,7 @@
 				><Logo kind="mark" size={thread ? 30 : 37} /></span
 			>
 		{/if}
-		<span class="rt-reader__who"><b>{author}</b><span>{meta}</span></span>
+		<span class="rt-reader__who">{@render authorName()}<span>{meta}</span></span>
 		{#if thread}
 			{#if sourcesLabel}
 				<a class="rt-reader__sources" href={sourcesHref}
@@ -295,7 +305,7 @@
 			use:editable={{ get: () => headline, set: (value) => (headline = value) }}
 		></h1>
 	{:else}
-		<h1 class="rt-reader__headline" bind:this={headlineEl}><span class="rt-highlight">{headline}</span></h1>
+		<h1 class="rt-reader__headline" bind:this={headlineEl}><span class="rt-highlight" use:highlight>{headline}</span></h1>
 	{/if}
 {/snippet}
 
@@ -656,7 +666,7 @@
 					<span class="rt-reader__mark" aria-hidden="true"><Logo kind="mark" size={40} /></span>
 				{/if}
 				<span class="rt-reader__who"
-					><b>{author}{#if verified}<Badge kind="verified-owner" />{/if}</b><span>{meta}</span></span
+					><span class="rt-reader__name">{@render authorName()}{#if verified}<Badge kind="verified-owner" />{/if}</span><span>{meta}</span></span
 				>
 			</div>
 		</div>
@@ -825,6 +835,29 @@
 
 	.rt-reader__who b {
 		font-weight: 600;
+	}
+
+	.rt-reader__who .rt-reader__name {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		font-size: inherit;
+		color: var(--rt-ink);
+	}
+
+	.rt-reader__author-link {
+		align-self: flex-start;
+		color: var(--rt-ink);
+		text-decoration: none;
+	}
+
+	.rt-reader__author-link:hover b {
+		text-decoration: underline;
+	}
+
+	.rt-reader__author-link:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 
 	.rt-reader__who span,

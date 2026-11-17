@@ -1,4 +1,5 @@
 <script>
+	import { highlight } from '../Highlight/highlight.js';
 	/**
 	 * RealTalk StoryCard — canvas N10 "Phone articles", the News story list. One story per card,
 	 * edge to edge on the screen ground, a Line under it (rule 04: every story looks the same):
@@ -58,7 +59,7 @@
 		{/if}
 	</header>
 
-	<a class="rt-story-card__headline" {href} {onclick}><span class="rt-highlight">{headline}</span></a>
+	<a class="rt-story-card__headline" {href} {onclick}><span class="rt-highlight" use:highlight>{headline}</span></a>
 	{#if dek}<p class="rt-story-card__dek">{dek}</p>{/if}
 	{#if image}<img class="rt-story-card__image" src={image} alt={imageAlt} />{/if}
 
