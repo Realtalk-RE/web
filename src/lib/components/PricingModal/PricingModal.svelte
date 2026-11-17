@@ -32,6 +32,8 @@
 		busy ? 'Opening checkout…' : price ? `Start Plus · ${price}` : 'Start Plus'
 	);
 	const showing = $derived(overlay && open);
+	const desktopTitle = $derived(price ? `Pick your plan · ${price}` : 'Pick your plan');
+	const mobileTitle = $derived(price ? `RealTalk Plus · ${price}` : 'RealTalk Plus');
 
 	const billingOptions = [
 		{ id: 'monthly', label: 'Monthly' },
@@ -113,7 +115,7 @@
 			<Icon name="x" size={20} />
 		</button>
 		<div class="rt-pricing__head">
-			<h2 class="rt-pricing__title">Pick your plan</h2>
+			<h2 class="rt-pricing__title">{desktopTitle}</h2>
 			<span class="rt-pricing__soft">One flat price. No per-door fees, no add-ons.</span>
 		</div>
 		<div class="rt-pricing__billing">
@@ -168,7 +170,7 @@
 		<div class="rt-pricing__scroll">
 			<div class="rt-pricing__hero">
 				<span class="rt-pricing__glow"><Logo kind="tile" size={64} /></span>
-				<h2 class="rt-pricing__title">RealTalk Plus</h2>
+				<h2 class="rt-pricing__title">{mobileTitle}</h2>
 				<span class="rt-pricing__soft">One flat price. Every tool your doors need.</span>
 			</div>
 			<SegmentedControl
