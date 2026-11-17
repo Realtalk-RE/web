@@ -364,6 +364,9 @@
 	.home__rail + .home__rail {
 		border-top: 1px solid var(--rt-line);
 	}
+	.home__rail.home__rail--video {
+		padding: 0;
+	}
 	.home__post {
 		display: block;
 		color: inherit;
@@ -432,6 +435,9 @@
 		}
 		.home__rail {
 			padding: 1.5rem 0;
+		}
+		.home__rail.home__rail--video {
+			padding: 0;
 		}
 	}
 </style>
