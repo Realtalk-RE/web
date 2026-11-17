@@ -373,3 +373,22 @@
 		opacity: 1;
 	}
 }
+
+.rt-highlight {
+	padding-inline: 0.18em;
+	margin-inline: -0.18em;
+	border-radius: 0.22em 0.55em 0.3em 0.5em;
+	background-image: linear-gradient(
+		103deg,
+		transparent 0.5%,
+		color-mix(in srgb, var(--rt-blue) 34%, transparent) 2.5%,
+		color-mix(in srgb, var(--rt-blue) 26%, transparent) 55%,
+		color-mix(in srgb, var(--rt-blue) 32%, transparent) 97.5%,
+		transparent 99.5%
+	);
+	background-repeat: no-repeat;
+	background-size: 100% 0.86em;
+	background-position: 0 90%;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}

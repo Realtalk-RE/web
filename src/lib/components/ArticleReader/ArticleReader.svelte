@@ -295,7 +295,7 @@
 			use:editable={{ get: () => headline, set: (value) => (headline = value) }}
 		></h1>
 	{:else}
-		<h1 class="rt-reader__headline" bind:this={headlineEl}>{headline}</h1>
+		<h1 class="rt-reader__headline" bind:this={headlineEl}><span class="rt-highlight">{headline}</span></h1>
 	{/if}
 {/snippet}
 

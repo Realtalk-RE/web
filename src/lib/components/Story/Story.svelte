@@ -68,7 +68,7 @@
 		{/if}
 
 		{#if kicker}<Kicker label={kicker} tone={kickerTone} />{/if}
-		<span class="rt-story__headline">{headline}</span>
+		<span class="rt-story__headline"><span class="rt-highlight">{headline}</span></span>
 		{#if dek && (variant === 'lead' || variant === 'standard')}
 			<span class="rt-story__dek">{dek}</span>
 		{/if}

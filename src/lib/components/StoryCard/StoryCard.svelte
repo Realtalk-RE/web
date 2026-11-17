@@ -58,7 +58,7 @@
 		{/if}
 	</header>
 
-	<a class="rt-story-card__headline" {href} {onclick}>{headline}</a>
+	<a class="rt-story-card__headline" {href} {onclick}><span class="rt-highlight">{headline}</span></a>
 	{#if dek}<p class="rt-story-card__dek">{dek}</p>{/if}
 	{#if image}<img class="rt-story-card__image" src={image} alt={imageAlt} />{/if}
 

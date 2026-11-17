@@ -40,7 +40,7 @@
 			{#if live}<LiveIndicator label={liveLabel} />{/if}
 		</div>
 
-		{#if headline}<h3 class="rt-article-card__headline">{headline}</h3>{/if}
+		{#if headline}<h3 class="rt-article-card__headline"><span class="rt-highlight">{headline}</span></h3>{/if}
 		{#if dek}<p class="rt-article-card__dek">{dek}</p>{/if}
 
 		<div class="rt-article-card__byline">
