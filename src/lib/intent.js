@@ -1,3 +1,5 @@
+import { marketFor } from '#lib/market/markets.js';
+
 const STORAGE_KEY = 'rt-intent';
 const GOALS = new Set(['cashflow', 'appreciation', 'fixrefi']);
 
@@ -28,4 +30,8 @@ export function pitchFor(intent, fallback, place = null) {
 	if (goal === 'cashflow') return `Find the ${home} in ${city} that pays you every month`;
 	if (goal === 'appreciation') return `Know what every ${home} in ${city} costs you to hold`;
 	return `Run every fixer in ${city} before you make an offer`;
+}
+
+export function inferHomeMarket() {
+	return marketFor(readIntent()?.market);
 }

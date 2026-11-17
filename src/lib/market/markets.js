@@ -7,11 +7,11 @@ import { cached } from '#lib/cache.js';
 import { listListings } from '#lib/listings/data.js';
 
 export const markets = [
-	{ code: 'PHX', name: 'Phoenix' },
-	{ code: 'AUS', name: 'Austin' },
-	{ code: 'DFW', name: 'Dallas–Fort Worth' },
-	{ code: 'IND', name: 'Indianapolis' },
-	{ code: 'LAS', name: 'Las Vegas' }
+	{ code: 'PHX', name: 'Phoenix', place: 'Phoenix, AZ' },
+	{ code: 'AUS', name: 'Austin', place: 'Austin, TX' },
+	{ code: 'DFW', name: 'Dallas–Fort Worth', place: 'Dallas–Fort Worth, TX' },
+	{ code: 'IND', name: 'Indianapolis', place: 'Indianapolis, IN' },
+	{ code: 'LAS', name: 'Las Vegas', place: 'Las Vegas, NV' }
 ];
 
 export function marketFor(code) {
