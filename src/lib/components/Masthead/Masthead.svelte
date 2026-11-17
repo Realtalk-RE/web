@@ -52,7 +52,7 @@
 
 {#snippet lockup(size)}
 	<a href="/" class="rt-masthead__lockup rt-masthead__lockup--{size}" aria-label="realtalk home">
-		<Logo kind="lockup" tone="ink" size={24} />
+		<Logo kind="lockup" tone="ink" size={24} animated />
 	</a>
 {/snippet}
 

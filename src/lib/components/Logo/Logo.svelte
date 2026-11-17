@@ -1,5 +1,5 @@
 <script>
-	let { kind = 'tile', tone = 'blue', size = 48, label = 'realtalk', tiled = false } = $props();
+	let { kind = 'tile', tone = 'blue', size = 48, label = 'realtalk', tiled = false, animated = false } = $props();
 
 	const radius = $derived(Math.round(size >= 96 ? size * 0.25 : size * 0.3));
 	const markSize = $derived(size === 48 ? 24 : Math.round(size >= 96 ? size * 0.55 : size * 0.6));
@@ -21,7 +21,14 @@
 			stroke-width="71.4667"
 		/>
 		<path
-			d="M208.4 249.051H422.8M208.4 338.385H315.6"
+			class="rt-logo__line rt-logo__line--one"
+			d="M208.4 249.051H422.8"
+			stroke-width="44.6667"
+			stroke-linecap="round"
+		/>
+		<path
+			class="rt-logo__line rt-logo__line--two"
+			d="M208.4 338.385H315.6"
 			stroke-width="44.6667"
 			stroke-linecap="round"
 		/>
@@ -29,12 +36,13 @@
 {/snippet}
 
 {#if kind === 'mark'}
-	<span class="rt-logo rt-logo--mark" role="img" aria-label={label}>
+	<span class="rt-logo rt-logo--mark" class:rt-logo--animated={animated} role="img" aria-label={label}>
 		{@render mark(size)}
 	</span>
 {:else if kind === 'tile'}
 	<span
 		class="rt-logo rt-logo--tile rt-logo--{tone}"
+		class:rt-logo--animated={animated}
 		data-theme={theme}
 		role="img"
 		aria-label={label}
@@ -47,6 +55,7 @@
 {:else if tiled}
 	<span
 		class="rt-logo rt-logo--lockup rt-logo--tiled rt-logo--{tone}"
+		class:rt-logo--animated={animated}
 		style:font-size="{size}px"
 	>
 		<span
@@ -62,6 +71,7 @@
 {:else}
 	<span
 		class="rt-logo rt-logo--lockup rt-logo--{tone}"
+		class:rt-logo--animated={animated}
 		style:font-size="{size}px"
 	>
 		<span class="rt-logo__set">{@render mark(size)}</span><span class="rt-logo__word"
@@ -82,6 +92,60 @@
 	.rt-logo__mark {
 		display: block;
 		flex: none;
+	}
+
+	@keyframes rt-logo-post {
+		0% {
+			scale: 1;
+		}
+		22% {
+			scale: 0.86;
+		}
+		60% {
+			scale: 1.08;
+		}
+		80% {
+			scale: 0.98;
+		}
+		100% {
+			scale: 1;
+		}
+	}
+
+	@keyframes rt-logo-type {
+		0% {
+			scale: 0.3 0.6;
+			opacity: 0;
+		}
+		55% {
+			scale: 1.1 1.15;
+			opacity: 1;
+		}
+		80% {
+			scale: 0.97 0.97;
+		}
+		100% {
+			scale: 1 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.rt-logo--animated:hover .rt-logo__mark {
+			transform-origin: 27% 92%;
+			animation: rt-logo-post 480ms ease-out;
+		}
+
+		.rt-logo--animated:hover .rt-logo__line--one {
+			transform-box: fill-box;
+			transform-origin: left center;
+			animation: rt-logo-type 340ms ease-out 380ms backwards;
+		}
+
+		.rt-logo--animated:hover .rt-logo__line--two {
+			transform-box: fill-box;
+			transform-origin: left center;
+			animation: rt-logo-type 340ms ease-out 700ms backwards;
+		}
 	}
 
 	.rt-logo--tile {
