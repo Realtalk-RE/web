@@ -53,7 +53,6 @@
 	import { readIntent, pitchFor } from '#lib/intent.js';
 	import {
 		loadMembershipPrices,
-		plusNote,
 		planChart,
 		plusBenefits
 	} from '#lib/membershipPrices.js';
@@ -409,10 +408,15 @@
 					<Paywall
 						progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
 						title={pitchFor(intent, 'Check every deal with RealTalk Plus')}
-						note={plusNote(prices)}
+						note="Free keeps working. Plus checks every deal."
+						benefits={plusBenefits(limits)}
+						plans={planChart(prices)}
+						busy={checkoutBusy}
+						terms={checkoutError || CANCEL_TERMS}
 						ctaLabel="See RealTalk Plus"
 						links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 						oncta={() => goto('/membership')}
+						oncheckout={checkout}
 					/>
 				{:else}
 					<AdCard
@@ -437,13 +441,15 @@
 					<Paywall
 						progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
 						title={pitchFor(intent, 'See every way this deal could work')}
-						note={plusNote(
-							prices,
-							'Your best way is above. Plus shows the other ways and checks every deal after this one.'
-						)}
+						note="Your best way is above. Plus shows the other ways and checks every deal after this one."
+						benefits={plusBenefits(limits)}
+						plans={planChart(prices)}
+						busy={checkoutBusy}
+						terms={checkoutError || CANCEL_TERMS}
 						ctaLabel="See RealTalk Plus"
 						links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 						oncta={() => goto('/membership')}
+						oncheckout={checkout}
 					/>
 				{/snippet}
 			</DealCheck>

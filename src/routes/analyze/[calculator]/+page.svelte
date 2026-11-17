@@ -7,7 +7,8 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import { useMeter } from '#lib/meter.js';
 	import { readIntent, pitchFor } from '#lib/intent.js';
-	import { loadMembershipPrices, plusNote } from '#lib/membershipPrices.js';
+	import { loadMembershipPrices } from '#lib/membershipPrices.js';
+	import { usePlusOffer } from '#lib/plusOffer.svelte.js';
 	import * as forums from '#lib/forums/api.js';
 
 	let { data } = $props();
@@ -31,9 +32,11 @@
 				(p) => (prices = p),
 				() => {}
 			);
+		if (gate) offer.load();
 	});
 
 	const ctx = useClerkContext();
+	const offer = usePlusOffer(() => !!ctx.auth.userId);
 
 	const POSTABLE = new Set(['cash-flow']);
 	const CALC_KEYS = ['price', 'down', 'rate', 'rent', 'tax', 'ins'];
@@ -110,15 +113,17 @@
 		>
 			{#snippet upsell()}
 				<Paywall
-					reason="{gate.used} deals checked this month"
+					progress={{ used: gate.used, limit: gate.limit, noun: 'deal checks' }}
 					title={pitchFor(intent, 'See every line behind your number')}
-					note={plusNote(
-						prices,
-						'Your number is above. Plus shows every cost behind it and checks every deal after this one.'
-					)}
+					note="Your number is above. Plus shows every cost behind it and checks every deal after this one."
+					benefits={offer.benefits}
+					plans={offer.plans}
+					busy={offer.busy}
+					terms={offer.terms}
 					ctaLabel="See RealTalk Plus"
 					links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
 					oncta={() => goto('/membership')}
+					oncheckout={offer.checkout}
 				/>
 			{/snippet}
 		</Calculator>
