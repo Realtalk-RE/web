@@ -165,7 +165,7 @@ export async function createListing(draft) {
 			property_type: draft.propertyType,
 			units: draft.units ?? 0,
 			rent_estimate: draft.rentEstimate ?? 0,
-			listing_url: draft.listingUrl,
+			listing_url: draft.listingUrl ?? '',
 			image_key: draft.imageKey ?? ''
 		})
 	});

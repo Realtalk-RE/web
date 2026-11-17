@@ -129,7 +129,7 @@
 		</Button>
 	</div>
 	{#if !found}
-		<p class="rt-add-property__hint">Paste a Zillow, Redfin or Realtor.com link, or type the street, city and state.</p>
+		<p class="rt-add-property__hint">Paste a Zillow, Redfin or Realtor.com link, or type the street, city and state. Not listed anywhere yet? Type the address and fill in the details yourself.</p>
 	{/if}
 
 	{#if found}
