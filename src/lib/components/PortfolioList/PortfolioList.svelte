@@ -44,6 +44,7 @@
 	.rt-portfolio {
 		display: flex;
 		flex-direction: column;
+		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
 		border-top: 1px solid var(--rt-line);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
@@ -53,7 +54,7 @@
 		display: flex;
 		align-items: center;
 		gap: 1.25rem;
-		padding: 1.25rem 0;
+		padding: 1.25rem var(--rt-container-inset, 0rem);
 		border-bottom: 1px solid var(--rt-line);
 		color: inherit;
 		text-decoration: none;

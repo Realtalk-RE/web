@@ -50,7 +50,6 @@
 		listings = [],
 		tools = [],
 		lookupProperty = undefined,
-		uploadPropertyPhoto = undefined,
 		createProperty = undefined,
 		busy = false,
 		error = '',
@@ -372,21 +371,9 @@
 							<button type="button" aria-label="Attach a calculation" aria-pressed={!!draft.calc} onclick={toggleCalc}>
 								<Icon name="calculator" size={20} />
 							</button>
-							<button
-								type="button"
-								aria-label="Market"
-								aria-pressed={!!draft.cityLabel.trim() || panel === 'market'}
-								onclick={() => (panel = panel === 'market' ? '' : 'market')}
-							>
-								<Icon name="pin" size={20} />
-							</button>
 						</div>
 
-						{#if panel === 'market'}
-							<div class="rt-thread-composer__panel">
-								<Input label="Market (e.g. PHX)" bind:value={draft.cityLabel} />
-							</div>
-						{:else if panel === 'listing'}
+						{#if panel === 'listing'}
 							<ul class="rt-thread-composer__panel rt-thread-composer__listings" aria-label="Your listings">
 								{#each listings as listing (listing.id)}
 									<li>
@@ -410,7 +397,6 @@
 						{:else if panel === 'add-property'}
 							<AddPropertyForm
 								onlookup={lookupProperty}
-								onphoto={uploadPropertyPhoto}
 								onsave={addProperty}
 								oncancel={() => (panel = 'listing')}
 							/>

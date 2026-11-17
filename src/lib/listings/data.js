@@ -111,7 +111,8 @@ export function toPropertyDraft(p) {
 		units: p.units,
 		rentEstimate: p.rent_estimate,
 		listingUrl: p.listing_url,
-		listingSite: p.listing_site
+		listingSite: p.listing_site,
+		imageUrl: p.image_url ?? ''
 	};
 }
 
@@ -121,27 +122,6 @@ export async function lookupProperty(query) {
 	});
 	const body = await readJSON(res, 'We couldn’t look that up. Try again.');
 	return toPropertyDraft(body.property);
-}
-
-export const LISTING_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-export async function uploadListingPhoto(file) {
-	if (!LISTING_PHOTO_TYPES.includes(file.type)) {
-		throw new ListingError('Pick a JPEG, PNG or WebP photo.');
-	}
-	const res = await fetch('/api/v1/uploads', {
-		method: 'POST',
-		headers: await authHeaders(true),
-		body: JSON.stringify({ content_type: file.type, size_bytes: file.size })
-	});
-	const upload = await readJSON(res, 'Photos can’t be uploaded right now.');
-	const put = await fetch(upload.url, {
-		method: upload.method,
-		headers: { 'Content-Type': file.type },
-		body: file
-	});
-	if (!put.ok) throw new ListingError('That photo didn’t upload. Try again.');
-	return upload.key;
 }
 
 export async function createListing(draft) {
@@ -166,7 +146,7 @@ export async function createListing(draft) {
 			units: draft.units ?? 0,
 			rent_estimate: draft.rentEstimate ?? 0,
 			listing_url: draft.listingUrl ?? '',
-			image_key: draft.imageKey ?? ''
+			image_url: draft.imageUrl ?? ''
 		})
 	});
 	const body = await readJSON(res, 'We couldn’t add that property.');

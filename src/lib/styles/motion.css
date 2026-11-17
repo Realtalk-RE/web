@@ -139,6 +139,7 @@
 	:is(
 		.rt-activity,
 		.rt-portfolio__row,
+		.rt-post-card,
 		.rt-settings__item,
 		.rt-settings__nav-item,
 		.rt-story-row,
@@ -219,7 +220,6 @@
 		.rt-calendar__nav,
 		.rt-settings__back,
 		.rt-thread-composer__remove,
-		.rt-thread-composer__cancel,
 		.rt-video-player__big-play,
 		.rt-search-map__filter
 	):hover:not(:disabled) {
@@ -268,7 +268,6 @@
 			.rt-calendar__nav,
 			.rt-settings__back,
 			.rt-thread-composer__remove,
-			.rt-thread-composer__cancel,
 			.rt-video-player__big-play,
 			.rt-search-map__filter,
 			.rt-map-pin

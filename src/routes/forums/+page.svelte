@@ -22,8 +22,7 @@
 	import {
 		createListing,
 		listListings,
-		lookupProperty,
-		uploadListingPhoto
+		lookupProperty
 	} from '#lib/listings/data.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as api from '#lib/forums/api.js';
@@ -570,6 +569,7 @@
 						bind:attached={feed.attached}
 						bind:value={feed.draft}
 						onpost={() => openComposer(feed)}
+						onopen={() => openComposer(feed)}
 					/>
 				{/snippet}
 
@@ -606,7 +606,6 @@
 	sentiment={composerSentiment}
 	listings={composerListings}
 	lookupProperty={signedIn ? lookupProperty : undefined}
-	uploadPropertyPhoto={uploadListingPhoto}
 	createProperty={signedIn ? createComposerProperty : undefined}
 	tools={composerTools}
 	busy={composerBusy}
