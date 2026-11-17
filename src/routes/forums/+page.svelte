@@ -10,14 +10,21 @@
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
-	import CalcBars from '#lib/components/CalcBars/CalcBars.svelte';
+	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
+	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
 	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
 	import ThreadComposer from '#lib/components/ThreadComposer/ThreadComposer.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
-	import { calcBars, profileHref } from '#lib/forums/embeds.js';
-	import { listListings } from '#lib/listings/data.js';
+	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
+	import {
+		createListing,
+		listListings,
+		lookupProperty,
+		uploadListingPhoto
+	} from '#lib/listings/data.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as api from '#lib/forums/api.js';
 
@@ -225,26 +232,31 @@
 		}
 	}
 
-	async function removePost(p) {
-		if (!window.confirm('Delete this post? Replies to it go too. This can’t be undone.')) return;
-		const before = feeds.map((f) => ({ key: f.key, posts: f.posts }));
-		const beforeReplies = replies;
+	let deleteTarget = $state(null);
+	let deleteOpen = $state(false);
+	let deleteError = $state('');
+
+	function removePost(p) {
+		deleteTarget = p;
+		deleteError = '';
+		deleteOpen = true;
+	}
+
+	async function confirmRemovePost() {
+		const p = deleteTarget;
+		deleteError = '';
+		try {
+			await api.deletePost(p.id);
+		} catch (err) {
+			deleteError = err.message;
+			return false;
+		}
 		for (const f of feeds) f.posts = f.posts.filter((x) => x.id !== p.id);
 		replies = Object.fromEntries(
 			Object.entries(replies).map(([id, list]) => [id, list.filter((r) => r.id !== p.id)])
 		);
-		try {
-			await api.deletePost(p.id);
-			const parent = p.parentId && findPost(p.parentId);
-			if (parent) replacePost({ ...parent, comments: Math.max(0, parent.comments - 1) });
-		} catch (err) {
-			for (const f of feeds) {
-				const old = before.find((b) => b.key === f.key);
-				if (old) f.posts = old.posts;
-			}
-			replies = beforeReplies;
-			flash(err.message);
-		}
+		const parent = p.parentId && findPost(p.parentId);
+		if (parent) replacePost({ ...parent, comments: Math.max(0, parent.comments - 1) });
 	}
 
 	let replies = $state({});
@@ -384,6 +396,21 @@
 		if (composerFeed) composerFeed.draft = '';
 	}
 
+	async function createComposerProperty(fields) {
+		if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
+		const listing = await createListing(fields);
+		listings = [listing, ...listings];
+		return {
+			id: listing.id,
+			title: listing.title,
+			specs: listing.specs,
+			price: listing.price,
+			rent: listing.rent,
+			image: listing.image,
+			imageAlt: listing.imageAlt
+		};
+	}
+
 	const composerListings = $derived(
 		listings.map((l) => ({
 			id: l.id,
@@ -438,7 +465,9 @@
 		{#if p.embed?.kind === 'property'}
 			<PropertyCard {...p.embed.property} cityLabel={p.cityLabel} />
 		{:else if p.embed?.kind === 'calculation'}
-			<CalcBars {...calcBars(p.embed.calculation)} />
+			<ReceiptPrinter animate={false} label="Shared calculation">
+				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
+			</ReceiptPrinter>
 		{/if}
 	</div>
 {/snippet}
@@ -573,11 +602,24 @@
 	body={composerBody}
 	sentiment={composerSentiment}
 	listings={composerListings}
+	lookupProperty={signedIn ? lookupProperty : undefined}
+	uploadPropertyPhoto={uploadListingPhoto}
+	createProperty={signedIn ? createComposerProperty : undefined}
 	tools={composerTools}
 	busy={composerBusy}
 	error={composerError}
 	onsubmit={submitComposer}
 	oncancel={cancelComposer}
+/>
+
+<ConfirmDialog
+	bind:open={deleteOpen}
+	title={deleteTarget?.parentId ? 'Delete this reply?' : 'Delete this post?'}
+	message="Replies to it go too. This can’t be undone."
+	confirmLabel="Delete"
+	pendingLabel="Deleting…"
+	error={deleteError}
+	onconfirm={confirmRemovePost}
 />
 
 <style>

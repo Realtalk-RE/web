@@ -23,11 +23,32 @@ export function idFromSlug(slug) {
 	return match ? match[1].toLowerCase() : null;
 }
 
+const ARTICLE_PICTURE_PATH = '/api/v1/article-images/';
+
+export function pictureOnThisSite(link, origin = globalThis.location?.origin) {
+	if (!link || !origin) return link;
+	try {
+		const parsed = new URL(link);
+		if (!parsed.pathname.startsWith(ARTICLE_PICTURE_PATH)) return link;
+		return `${origin}${parsed.pathname}`;
+	} catch {
+		return link;
+	}
+}
+
+const withSitePicture = (part) =>
+	part?.image?.url
+		? { ...part, image: { ...part.image, url: pictureOnThisSite(part.image.url) } }
+		: part;
+
 function toSections(body) {
 	if (!Array.isArray(body)) return [];
 	return body
 		.filter((section) => Array.isArray(section?.parts))
-		.map((section) => ({ layout: section.layout ?? 'stack', parts: section.parts }));
+		.map((section) => ({
+			layout: section.layout ?? 'stack',
+			parts: section.parts.map(withSitePicture)
+		}));
 }
 
 function coverImage(sections) {

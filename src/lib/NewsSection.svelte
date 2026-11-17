@@ -322,7 +322,7 @@
 	.home__stack {
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
+		gap: 1.25rem;
 		min-width: 0;
 	}
 	.home__chart,
@@ -330,7 +330,7 @@
 		min-width: 0;
 	}
 	.home__chart + .home__lead {
-		padding-top: 2rem;
+		padding-top: 1.5rem;
 		border-top: 1px solid var(--rt-line);
 	}
 	.home__middle {
@@ -433,6 +433,9 @@
 	.home__post :global(.rt-activity) {
 		padding-inline: var(--home-row-bleed);
 	}
+	.home__post:last-child :global(.rt-activity) {
+		border-bottom: 0;
+	}
 	.home__video {
 		display: block;
 		width: 100%;
@@ -507,6 +510,27 @@
 		}
 		.home__newcomer-inline {
 			padding: 1.5rem 0;
+		}
+	}
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.home__strip,
+			.home__second {
+				animation: rise-into-view linear both;
+				animation-timeline: view();
+				animation-range: entry 0% entry 55%;
+			}
+		}
+	}
+
+	@keyframes rise-into-view {
+		from {
+			opacity: 0;
+			transform: translateY(1.5rem);
+		}
+		to {
+			opacity: 1;
+			transform: none;
 		}
 	}
 </style>

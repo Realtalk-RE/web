@@ -5,6 +5,8 @@
 	import TabBar from '#lib/components/TabBar/TabBar.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import LiveDock from '#lib/LiveDock.svelte';
+	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
+	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { dock } from '#lib/spaces/dock.svelte.js';
 	import { page } from '$app/state';
@@ -15,6 +17,7 @@
 	// Route changes crossfade and rise (motion.css: rt-page). Browsers without View
 	// Transitions, and people who asked for less motion, get the plain swap.
 	onNavigate((navigation) => {
+		closePlans();
 		if (!document.startViewTransition) return;
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
@@ -99,6 +102,7 @@
 			</div>
 		{/if}
 	</div>
+	<MembershipPlans overlay open={plans.open} onclose={closePlans} />
 </ClerkProvider>
 
 <style>

@@ -11,6 +11,8 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
+	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
 	import { markets } from '#lib/market/markets.js';
 	import { propertyTypes } from '#lib/properties/types.js';
 	import {
@@ -149,7 +151,14 @@
 	}
 
 	async function remove() {
-		if (!editingId || !confirm(`Remove ${draft.name || 'this property'} from your portfolio?`))
+		if (
+			!editingId ||
+			!(await confirmer.ask({
+				title: `Remove ${draft.name || 'this property'}?`,
+				message: 'It comes off your portfolio and your totals.',
+				confirmLabel: 'Remove'
+			}))
+		)
 			return;
 		saving = true;
 		try {
@@ -162,6 +171,8 @@
 			saving = false;
 		}
 	}
+
+	const confirmer = createConfirm();
 </script>
 
 <svelte:head><title>My portfolio · RealTalk</title></svelte:head>
@@ -292,6 +303,13 @@
 		</div>
 	{/if}
 </PageSheet>
+
+<ConfirmDialog
+	bind:open={confirmer.open}
+	{...confirmer.options}
+	onconfirm={confirmer.confirm}
+	oncancel={confirmer.cancel}
+/>
 
 <style>
 	.portfolio__layout {

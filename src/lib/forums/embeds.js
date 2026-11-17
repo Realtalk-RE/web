@@ -1,21 +1,27 @@
-// How a post's attachments render, shared by /forums and /profile/[handle].
-import { cashFlow, cashFlowRows, money } from '#lib/components/Calculator/cashFlow.js';
+import { findCalculator } from '#lib/components/Calculator/calculators.js';
+import { money } from '#lib/components/Calculator/cashFlow.js';
 
-/** A cash-flow calculation embed → CalcBars props. */
-export function calcBars(calculation) {
-	const result = cashFlow(calculation);
+const RECEIPT_CALCULATOR = 'cash-flow';
+
+const receiptDate = (when) => {
+	const date = when ? new Date(when) : new Date();
+	return Number.isNaN(date.getTime())
+		? ''
+		: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
+export function calcReceipt(calculation, createdAt) {
+	const calculator = findCalculator(RECEIPT_CALCULATOR);
+	const price = Number(calculation.price);
 	return {
-		title: `Cash flow · ${money(Number(calculation.price))}`,
-		result: `${money(result.cashFlow)}/mo`,
-		up: result.cashFlow >= 0,
-		rows: cashFlowRows(result).map((r) => ({
-			label: r.estimated ? `${r.label} (est.)` : r.label,
-			amount: r.amount,
-			display: money(r.amount)
-		})),
-		note: `${calculation.down || 25}% down · ${calculation.rate || 6.75}% · 30-year fixed`
+		receipt: calculator.receipt(calculation),
+		summary: calculator.run(calculation),
+		title: `${calculator.name} receipt`,
+		place: price ? money(price) : '',
+		date: receiptDate(createdAt),
+		sourcesLabel: 'Run your own',
+		sourcesHref: `/analyze/${RECEIPT_CALCULATOR}`
 	};
 }
 
-/** Where a handle's profile lives. */
 export const profileHref = (handle) => `/profile/${encodeURIComponent(handle)}`;

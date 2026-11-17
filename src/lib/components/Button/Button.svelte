@@ -17,7 +17,7 @@
 	import { burst } from '../Confetti/Confetti.svelte';
 
 	let {
-		variant = 'primary', // 'primary' | 'secondary' | 'tertiary' | 'outline' | 'tint' | 'ghost' | 'ghost-quiet' | 'link' | 'inverse' | 'icon'
+		variant = 'primary',
 		size = 'default', // 'large' (56, beside a 56px field) | 'default' (48) | 'compact' (44, in rows and bars) | 'small' (36, in the masthead)
 		shape = 'pill', // 'pill' | 'squircle' | 'circle'
 		disabled = false,
@@ -271,6 +271,14 @@
 	.rt-button--inverse {
 		background: var(--rt-on-cta);
 		color: var(--rt-cta);
+	}
+
+	.rt-button--destructive {
+		background: var(--rt-error);
+		color: var(--rt-paper);
+	}
+	.rt-button--destructive:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--rt-error) 88%, var(--rt-ink));
 	}
 
 	/* Icon — circular, paper, raised. No label (pass aria-label). */

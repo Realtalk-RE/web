@@ -53,7 +53,6 @@ test.beforeEach(async ({ page }) => {
 
 test('renders a live post with its poll and calculation', async ({ page }) => {
 	await page.goto('/forums');
-	// Playwright's default 1280px viewport shows two feeds; this checks the first one.
 	const post = page
 		.getByRole('region', { name: 'All forums feed' })
 		.locator('article')
@@ -62,9 +61,10 @@ test('renders a live post with its poll and calculation', async ({ page }) => {
 	await expect(post.getByText('1h · Edited')).toBeVisible();
 	await expect(post.getByRole('button', { name: 'Yes' })).toBeVisible();
 	await expect(post.getByText('8 votes · Ends in 20h')).toBeVisible();
-	await expect(post.getByText('−$194/mo')).toBeVisible();
+	const receipt = post.getByRole('article', { name: 'Cash flow receipt' });
+	await expect(receipt).toBeVisible();
+	await expect(receipt.getByText('−$194', { exact: true })).toBeVisible();
 	await expect(post.getByRole('button', { name: 'Like' })).toHaveText('4');
-	// Not the viewer's post: no Edit/Delete menu.
 	await expect(post.getByRole('button', { name: 'More' })).toHaveCount(0);
 });
 

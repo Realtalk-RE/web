@@ -84,10 +84,12 @@
 	{/snippet}
 
 	{#if loading}
-		<div class="podcasts__grid" aria-busy="true">
-			{#each { length: 10 }, index (index)}
-				<Skeleton kind="card" label="Loading episodes" />
-			{/each}
+		<div class="podcasts__frame">
+			<div class="podcasts__grid" aria-busy="true">
+				{#each { length: 8 }, index (index)}
+					<div class="podcasts__cell"><Skeleton kind="card" label="Loading episodes" /></div>
+				{/each}
+			</div>
 		</div>
 	{:else if failed}
 		<EmptyState
@@ -100,17 +102,22 @@
 			{/snippet}
 		</EmptyState>
 	{:else if episodes.length}
-		<div class="podcasts__grid">
-			{#each episodes.slice(0, shown) as episode (episode.id)}
-				<VideoCard
-					image={episode.image}
-					title={episode.title}
-					duration={episode.duration}
-					meta={metaFor(episode)}
-					href={episode.href}
-					external
-				/>
-			{/each}
+		<div class="podcasts__frame">
+			<div class="podcasts__grid">
+				{#each episodes.slice(0, shown) as episode (episode.id)}
+					<div class="podcasts__cell">
+						<VideoCard
+							variant="tile"
+							image={episode.image}
+							title={episode.title}
+							duration={episode.duration}
+							meta={metaFor(episode)}
+							href={episode.href}
+							external
+						/>
+					</div>
+				{/each}
+			</div>
 		</div>
 		{#if episodes.length > shown}
 			<div class="podcasts__more">
@@ -135,13 +142,58 @@
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
+	.podcasts__frame {
+		margin: -2rem -2rem 0;
+		overflow: hidden;
+	}
+	.podcasts__frame:last-child {
+		margin-bottom: -2rem;
+	}
 	.podcasts__grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-		gap: 2rem 1.25rem;
+		margin: 0 -1px -1px 0;
+	}
+	.podcasts__cell {
+		min-width: 0;
+		padding: 2rem;
+		border-right: 1px solid var(--rt-line);
+		border-bottom: 1px solid var(--rt-line);
+	}
+	@media (max-width: 767px) {
+		.podcasts__frame {
+			margin: -1.25rem 0 0;
+		}
+		.podcasts__frame:last-child {
+			margin-bottom: 0;
+		}
+		.podcasts__cell {
+			padding: 1.5rem 0 2rem;
+			border-right: 0;
+		}
 	}
 	.podcasts__more {
 		display: flex;
 		justify-content: center;
+	}
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.podcasts__cell {
+				animation: rise-into-view linear both;
+				animation-timeline: view();
+				animation-range: entry 0% entry 55%;
+			}
+		}
+	}
+
+	@keyframes rise-into-view {
+		from {
+			opacity: 0;
+			transform: translateY(1.5rem);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
 	}
 </style>

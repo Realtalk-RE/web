@@ -1,39 +1,94 @@
 <script>
+	import { cubicOut } from 'svelte/easing';
 	import Icon from '../Icon/Icon.svelte';
 	import Logo from '../Logo/Logo.svelte';
 	import SegmentedControl from '../SegmentedControl/SegmentedControl.svelte';
 	import Button from '../Button/Button.svelte';
-	/**
-	 * RealTalk PricingModal — canvas artboard 14 "Plus paywall".
-	 *  - desktop: a 720px Lift dialog (Squircle 40, 32px in). Close top right; "Pick your plan"
-	 *    and the one-line promise, centered; a compact Monthly / Yearly switch; a Free vs Plus
-	 *    table with Plus on a Blue wash band; then the badges promise and the one cta (no
-	 *    "Stay on Free" — Close top right already does that).
-	 *  - mobile: a full-screen sheet. Close and Restore; the Blue logo tile glowing; "RealTalk
-	 *    Plus"; an outlined Monthly / Yearly switch; features on framed Blue icon tiles (Soon
-	 *    marks what isn't shipped); a sticky cta (radius 40 − 16) and the cancel promise.
-	 * Rule 01: Start Plus is the only Blue action.
-	 */
+
 	let {
 		variant = 'desktop',
+		overlay = false,
+		open = true,
 		billing = $bindable('monthly'),
 		price = '',
 		rows = [],
 		features = [],
 		note = 'Badges stay free on every plan. Nobody can pay for a check mark.',
 		cancelNote = 'Cancel in one click. We remind you 3 days before you’re charged.',
+		busy = false,
+		error = '',
 		onstart,
 		onrestore,
 		onclose
 	} = $props();
 
-	const startLabel = $derived(price ? `Start Plus · ${price}` : 'Start Plus');
+	const BACKDROP_BLUR_PX = 8;
+	const VEIL_MS = 260;
+	const RISE_MS = 340;
+	const DESKTOP_START_SCALE = 0.96;
+	const DESKTOP_START_SHIFT_PX = 12;
+
+	const startLabel = $derived(
+		busy ? 'Opening checkout…' : price ? `Start Plus · ${price}` : 'Start Plus'
+	);
+	const showing = $derived(overlay && open);
 
 	const billingOptions = [
 		{ id: 'monthly', label: 'Monthly' },
 		{ id: 'yearly', label: 'Yearly · 2 months free' }
 	];
+
+	let frame = $state(null);
+
+	function prefersReducedMotion() {
+		return (
+			typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		);
+	}
+
+	function veil() {
+		return {
+			duration: prefersReducedMotion() ? 0 : VEIL_MS,
+			easing: cubicOut,
+			css: (t) =>
+				`opacity: ${t}; backdrop-filter: blur(${t * BACKDROP_BLUR_PX}px); -webkit-backdrop-filter: blur(${t * BACKDROP_BLUR_PX}px);`
+		};
+	}
+
+	function rise() {
+		const desktop = variant === 'desktop';
+		return {
+			duration: prefersReducedMotion() ? 0 : RISE_MS,
+			easing: cubicOut,
+			css: (t, u) =>
+				desktop
+					? `opacity: ${t}; transform: translateY(${u * DESKTOP_START_SHIFT_PX}px) scale(${DESKTOP_START_SCALE + (1 - DESKTOP_START_SCALE) * t});`
+					: `transform: translateY(${u * 100}%);`
+		};
+	}
+
+	$effect(() => {
+		if (!showing) return;
+		const root = document.documentElement;
+		const previousOverflow = root.style.overflow;
+		const returnFocusTo = document.activeElement;
+		root.style.overflow = 'hidden';
+		return () => {
+			root.style.overflow = previousOverflow;
+			if (returnFocusTo instanceof HTMLElement) returnFocusTo.focus();
+		};
+	});
+
+	$effect(() => {
+		if (showing && frame) frame.querySelector('[role="dialog"]')?.focus();
+	});
+
+	function closeOnEscape(event) {
+		if (showing && event.key === 'Escape') onclose?.();
+	}
 </script>
+
+<svelte:window onkeydown={closeOnEscape} />
 
 {#snippet cell(value, plus)}
 	{#if value === true}
@@ -45,8 +100,15 @@
 	{/if}
 {/snippet}
 
+{#snippet dialog()}
 {#if variant === 'desktop'}
-	<div class="rt-pricing rt-pricing--desktop" role="dialog" aria-label="Pick your plan">
+	<div
+		class="rt-pricing rt-pricing--desktop"
+		role="dialog"
+		aria-label="Pick your plan"
+		aria-modal={overlay || undefined}
+		tabindex="-1"
+	>
 		<button type="button" class="rt-pricing__close" onclick={onclose} aria-label="Close">
 			<Icon name="x" size={20} />
 		</button>
@@ -84,12 +146,19 @@
 		<div class="rt-pricing__foot">
 			<span class="rt-pricing__note">{note}</span>
 			<span class="rt-pricing__actions">
-				<Button variant="primary" onclick={onstart}>{startLabel}</Button>
+				<Button variant="primary" onclick={onstart} disabled={busy}>{startLabel}</Button>
 			</span>
 		</div>
+		{#if error}<span class="rt-pricing__error" role="alert">{error}</span>{/if}
 	</div>
 {:else}
-	<div class="rt-pricing rt-pricing--mobile" role="dialog" aria-label="RealTalk Plus">
+	<div
+		class="rt-pricing rt-pricing--mobile"
+		role="dialog"
+		aria-label="RealTalk Plus"
+		aria-modal={overlay || undefined}
+		tabindex="-1"
+	>
 		<div class="rt-pricing__bar">
 			<button type="button" class="rt-pricing__icon-button" onclick={onclose} aria-label="Close">
 				<Icon name="x" size={22} />
@@ -125,8 +194,32 @@
 			</ul>
 		</div>
 		<div class="rt-pricing__sticky">
-			<button type="button" class="rt-pricing__cta" onclick={onstart}>{startLabel}</button>
+			<button type="button" class="rt-pricing__cta" onclick={onstart} disabled={busy}>
+				{startLabel}
+			</button>
+			{#if error}
+				<span class="rt-pricing__error rt-pricing__note--center" role="alert">{error}</span>
+			{/if}
 			<span class="rt-pricing__note rt-pricing__note--center">{cancelNote}</span>
+		</div>
+	</div>
+{/if}
+{/snippet}
+
+{#if !overlay}
+	{@render dialog()}
+{:else if open}
+	<div class="rt-pricing-overlay rt-pricing-overlay--{variant}">
+		<button
+			type="button"
+			class="rt-pricing-overlay__scrim"
+			aria-label="Close"
+			tabindex="-1"
+			onclick={onclose}
+			transition:veil
+		></button>
+		<div class="rt-pricing-overlay__frame" bind:this={frame} transition:rise>
+			{@render dialog()}
 		</div>
 	</div>
 {/if}
@@ -406,5 +499,45 @@
 	}
 	.rt-pricing__note--center {
 		text-align: center;
+	}
+	.rt-pricing__error {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-error);
+	}
+	.rt-pricing:focus {
+		outline: none;
+	}
+
+	.rt-pricing-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 70;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	.rt-pricing-overlay__scrim {
+		position: fixed;
+		inset: 0;
+		padding: 0;
+		border: 0;
+		background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		cursor: default;
+	}
+	.rt-pricing-overlay--desktop {
+		display: grid;
+		place-items: center;
+		padding: 2rem 1rem;
+		box-sizing: border-box;
+	}
+	.rt-pricing-overlay__frame {
+		position: relative;
+		max-width: 100%;
+	}
+	.rt-pricing-overlay--mobile .rt-pricing-overlay__frame {
+		position: fixed;
+		inset: 0;
 	}
 </style>

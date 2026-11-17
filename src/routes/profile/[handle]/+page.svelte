@@ -8,11 +8,12 @@
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
-	import CalcBars from '#lib/components/CalcBars/CalcBars.svelte';
+	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
+	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
 	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import * as api from '#lib/forums/api.js';
-	import { calcBars, profileHref } from '#lib/forums/embeds.js';
+	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
@@ -160,7 +161,9 @@
 		{#if p.embed?.kind === 'property'}
 			<PropertyCard {...p.embed.property} cityLabel={p.cityLabel} />
 		{:else if p.embed?.kind === 'calculation'}
-			<CalcBars {...calcBars(p.embed.calculation)} />
+			<ReceiptPrinter animate={false} label="Shared calculation">
+				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
+			</ReceiptPrinter>
 		{/if}
 	</div>
 {/snippet}

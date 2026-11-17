@@ -1,5 +1,7 @@
 <script>
+	import { cubicOut } from 'svelte/easing';
 	import Icon from '../Icon/Icon.svelte';
+	import Button from '../Button/Button.svelte';
 	import { cities } from '../Tag/cities.js';
 
 	let {
@@ -72,6 +74,39 @@
 		document.getElementById(`rt-search-hit-${active}`)?.scrollIntoView({ block: 'nearest' });
 	});
 
+	const BACKDROP_BLUR_PX = 8;
+	const VEIL_MS = 240;
+	const RISE_MS = 320;
+	const DESKTOP_START_SCALE = 0.97;
+	const DESKTOP_START_SHIFT_PX = -8;
+
+	function prefersReducedMotion() {
+		return (
+			typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+		);
+	}
+
+	function veil() {
+		return {
+			duration: prefersReducedMotion() ? 0 : VEIL_MS,
+			easing: cubicOut,
+			css: (t) =>
+				`opacity: ${t}; backdrop-filter: blur(${t * BACKDROP_BLUR_PX}px); -webkit-backdrop-filter: blur(${t * BACKDROP_BLUR_PX}px);`
+		};
+	}
+
+	function rise() {
+		const fromDesktop = variant === 'desktop';
+		return {
+			duration: prefersReducedMotion() ? 0 : RISE_MS,
+			easing: cubicOut,
+			css: (t, u) =>
+				fromDesktop
+					? `opacity: ${t}; transform: translateY(${u * DESKTOP_START_SHIFT_PX}px) scale(${DESKTOP_START_SCALE + (1 - DESKTOP_START_SCALE) * t});`
+					: `opacity: ${t}; transform: translateY(${u * 2}rem);`
+		};
+	}
+
 	function tileStyle(hit) {
 		const kind = KINDS[hit.kind] ?? KINDS.Article;
 		const tint = kind.tint ? `color-mix(in srgb, ${kind.tone} ${kind.tint}%, transparent)` : 'var(--rt-wash)';
@@ -120,19 +155,21 @@
 			{placeholder}
 			{onkeydown}
 		/>
-		{#if hasQuery}
-			<button
-				type="button"
-				class="rt-search__clear"
-				aria-label="Clear search"
-				onclick={() => {
-					query = '';
-					field?.focus({ preventScroll: true });
-				}}
-			>
-				<Icon name="x" size={14} stroke={3} />
-			</button>
-		{/if}
+	</div>
+{/snippet}
+
+{#snippet searchBar()}
+	<div class="rt-search__bar">
+		{@render searchField()}
+		<Button
+			variant="tertiary"
+			shape="circle"
+			size={desktop ? 'large' : 'default'}
+			aria-label="Close search"
+			onclick={onclose}
+		>
+			<Icon name="x" size={desktop ? 22 : 20} stroke={2.5} />
+		</Button>
 	</div>
 {/snippet}
 
@@ -239,18 +276,20 @@
 {#if open}
 	<div class="rt-search rt-search--{variant}">
 		{#if desktop}
-			<button type="button" class="rt-search__scrim" aria-label="Close search" tabindex="-1" onclick={onclose}></button>
+			<button
+				type="button"
+				class="rt-search__scrim"
+				aria-label="Close search"
+				tabindex="-1"
+				onclick={onclose}
+				transition:veil|global
+			></button>
 		{/if}
-		<div class="rt-search__dialog" role="dialog" aria-modal="true" aria-label="Search">
-			<div class="rt-search__top">
-				{#if desktop}
-					<div class="rt-search__head">
-						<h1>Search</h1>
-						<button type="button" class="rt-search__close" onclick={onclose}>
-							Close<span>Esc</span>
-						</button>
-					</div>
-					{@render searchField()}
+		<div class="rt-search__dialog" role="dialog" aria-modal="true" aria-label="Search" transition:rise>
+			{#if desktop}<h1 class="rt-search__title">Search</h1>{/if}
+			{@render searchBar()}
+			{#if desktop && (recents.length || hasQuery)}
+				<div class="rt-search__top">
 					{#if recents.length}
 						<div class="rt-search__recents">
 							{#each recents as text (text)}
@@ -276,25 +315,9 @@
 							{/if}
 						</div>
 					{/if}
-				{:else}
-					{#if !hasQuery}
-						<div class="rt-search__bar">
-							<button type="button" class="rt-search__back" aria-label="Back" onclick={onclose}>
-								<Icon name="chevron-left" size={22} stroke={2} />
-							</button>
-							<b>Search</b>
-							<span></span>
-						</div>
-					{/if}
-					<div class="rt-search__fieldrow" class:rt-search__fieldrow--query={hasQuery}>
-						{@render searchField()}
-						{#if hasQuery}
-							<button type="button" class="rt-search__cancel" onclick={onclose}>Cancel</button>
-						{/if}
-					</div>
-					{#if hasQuery}{@render scopeChips('tabs')}{/if}
-				{/if}
-			</div>
+				</div>
+			{/if}
+			{#if !desktop && hasQuery}{@render scopeChips('tabs')}{/if}
 
 			{#if hasQuery && !desktop}
 				<div id="rt-search-hits" class="rt-search__phone-hits" role="listbox" aria-label="Results">
@@ -365,6 +388,7 @@
 	}
 
 	.rt-search--desktop {
+		--rt-search-bar-block: 5.5rem;
 		display: flex;
 		justify-content: center;
 		align-items: flex-start;
@@ -376,7 +400,9 @@
 		inset: 0;
 		padding: 0;
 		border: 0;
-		background: color-mix(in srgb, var(--rt-ink) 40%, transparent);
+		background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
 		cursor: default;
 	}
 
@@ -398,6 +424,10 @@
 		box-shadow: var(--rt-shadow-lift);
 	}
 
+	.rt-search--mobile {
+		--rt-search-bar-block: 7.25rem;
+	}
+
 	.rt-search--mobile .rt-search__dialog {
 		position: absolute;
 		inset: 0;
@@ -405,25 +435,40 @@
 		padding-bottom: 7.5rem;
 	}
 
+	.rt-search__title {
+		padding: 1.75rem 2rem 0;
+	}
+
+	.rt-search__bar {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		padding: 1rem 2rem;
+		background: inherit;
+	}
+
+	.rt-search--mobile .rt-search__bar {
+		padding: 3.5rem 1.25rem 0.75rem;
+	}
+
+	.rt-search__bar .rt-search__field {
+		flex: 1;
+		min-width: 0;
+	}
+
 	.rt-search__top {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		padding: 1.75rem 2rem;
+		padding: 0 2rem 1.75rem;
 	}
 
-	.rt-search--mobile .rt-search__top {
-		gap: 0;
-		padding: 0;
-	}
 
-	.rt-search__head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
 
-	.rt-search__head h1,
+	.rt-search__title,
 	.rt-search__section h2 {
 		margin: 0;
 		font-size: var(--rt-title-size);
@@ -432,32 +477,7 @@
 		letter-spacing: var(--rt-title-tracking);
 	}
 
-	.rt-search__close {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		height: 2.25rem;
-		padding: 0 0.375rem 0 0.75rem;
-		border: 0;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-wash);
-		color: var(--rt-ink);
-		font: inherit;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: 600;
-		cursor: pointer;
-	}
 
-	.rt-search__close span {
-		height: 1.5rem;
-		padding: 0 0.5rem;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-paper);
-		box-shadow: inset 0 0 0 1px var(--rt-line);
-		line-height: 1.5rem;
-		color: var(--rt-ink-2);
-	}
 
 	.rt-search__field {
 		position: relative;
@@ -477,7 +497,7 @@
 		width: 100%;
 		height: 3.5rem;
 		box-sizing: border-box;
-		padding: 0 3.25rem 0 3.125rem;
+		padding: 0 1.25rem 0 3.125rem;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		outline: 0;
@@ -492,23 +512,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	.rt-search__clear {
-		position: absolute;
-		right: 0.625rem;
-		top: 50%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 2rem;
-		height: 2rem;
-		padding: 0;
-		border: 0;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-ink-2);
-		color: var(--rt-paper);
-		cursor: pointer;
-		transform: translateY(-50%);
-	}
 
 	.rt-search__recents,
 	.rt-search__scopes {
@@ -567,16 +570,15 @@
 	.rt-search__hits {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		margin: 0 -2rem;
 	}
 
 	.rt-search__hit {
+		scroll-margin-top: var(--rt-search-bar-block);
 		display: flex;
 		align-items: center;
 		gap: 0.875rem;
-		padding: 0.625rem 0.75rem;
-		border-radius: 20px;
-		corner-shape: var(--rt-corner-shape);
+		padding: 0.625rem 2rem;
 		color: var(--rt-ink);
 		text-decoration: none;
 	}
@@ -637,7 +639,7 @@
 	}
 
 	.rt-search__none {
-		padding: 1rem 0.75rem;
+		padding: 1rem 2rem;
 		color: var(--rt-ink-2);
 	}
 
@@ -839,62 +841,17 @@
 		color: var(--rt-ink-2);
 	}
 
-	.rt-search__bar {
-		display: grid;
-		grid-template-columns: 2.75rem 1fr 2.75rem;
-		align-items: center;
-		padding: 3.5rem 0.5rem 0;
-	}
 
-	.rt-search__bar b {
-		text-align: center;
-		font-size: var(--rt-search-lead);
-		font-weight: 600;
-	}
 
-	.rt-search__back {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--rt-ink);
-		cursor: pointer;
-	}
 
-	.rt-search__fieldrow {
-		display: flex;
-		align-items: center;
-		gap: 0.625rem;
-		padding: 0.75rem 1.25rem 1rem;
-	}
 
-	.rt-search__fieldrow--query {
-		padding: 3.5rem 1.25rem 0.75rem;
-	}
 
-	.rt-search__fieldrow .rt-search__field {
-		flex: 1;
-		min-width: 0;
-	}
 
 	.rt-search--mobile .rt-search__field input {
 		height: 3rem;
 		font-size: var(--rt-body-size);
 	}
 
-	.rt-search__cancel {
-		height: 2.75rem;
-		padding: 0 0.25rem;
-		border: 0;
-		background: none;
-		color: var(--rt-ink);
-		font: inherit;
-		cursor: pointer;
-	}
 
 	.rt-search--mobile .rt-search__scopes {
 		flex-wrap: nowrap;

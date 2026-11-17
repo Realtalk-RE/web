@@ -50,15 +50,21 @@
 	const lined = $derived(divider && variant !== 'lead' && variant !== 'standard');
 </script>
 
-<a {href} class="rt-story rt-story--{variant}" class:rt-story--divider={lined} {onclick}>
+<a
+	{href}
+	class="rt-story rt-story--{variant}"
+	class:rt-story--divider={lined}
+	class:rt-story--text-only={variant === 'row' && !image}
+	{onclick}
+>
 	{#if variant === 'row' && image}
-		<img class="rt-story__thumb" src={image} alt={imageAlt} />
+		<span class="rt-story__frame rt-story__thumb"><img src={image} alt={imageAlt} /></span>
 	{/if}
 
 	<span class="rt-story__words">
 		{#if variant === 'lead' && media}<span class="rt-story__media">{@render media()}</span>{/if}
 		{#if variant === 'standard' && image}
-			<img class="rt-story__image" src={image} alt={imageAlt} />
+			<span class="rt-story__frame rt-story__image"><img src={image} alt={imageAlt} /></span>
 		{/if}
 
 		{#if kicker}<Kicker label={kicker} tone={kickerTone} />{/if}
@@ -141,13 +147,24 @@
 		margin-bottom: 0.25rem;
 	}
 
-	.rt-story__image {
+	.rt-story__frame {
 		display: block;
-		width: 100%;
-		aspect-ratio: 16 / 9;
-		object-fit: cover;
+		overflow: hidden;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+	}
+
+	.rt-story__frame img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.rt-story__image {
+		width: 100%;
+		aspect-ratio: 16 / 9;
 	}
 
 	.rt-story--row {
@@ -156,12 +173,25 @@
 		gap: 1rem;
 	}
 
+	.rt-story--row.rt-story--text-only {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
 	.rt-story__thumb {
 		width: 7.5rem;
 		height: 5.625rem;
-		object-fit: cover;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.rt-story__frame img {
+			transition: transform 450ms cubic-bezier(0.25, 1, 0.5, 1);
+		}
+
+		.rt-story:hover .rt-story__frame img,
+		.rt-story:focus-visible .rt-story__frame img {
+			transform: scale(1.04);
+			transition-duration: 250ms;
+		}
 	}
 
 	.rt-story__headline {

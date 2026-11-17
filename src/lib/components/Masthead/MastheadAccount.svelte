@@ -1,20 +1,11 @@
 <script>
-	/**
-	 * RealTalk MastheadAccount — canvas N0 "Nav bar · account states", the right end of the
-	 * masthead row. Subscribe (the one filled blue in the chrome, rule 01) shows until you
-	 * subscribe.
-	 *  - signedOut:  Sign in (Ink 600 text) · Subscribe.
-	 *  - metered:    the free-article Meter (counts down from 4; freeLeft=null hides it) ·
-	 *                Subscribe · your avatar.
-	 *  - subscriber: Saved stories · Alerts (a Blue dot when there are new ones) · your avatar.
-	 */
 	import Button from '../Button/Button.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import Meter from '../Meter/Meter.svelte';
 
 	let {
-		account = 'signedOut', // 'signedOut' | 'metered' | 'subscriber'
+		account = 'signedOut',
 		freeLeft = 4,
 		avatar = '',
 		alerts = 0,
@@ -28,9 +19,7 @@
 
 <div class="rt-masthead-account" class:rt-masthead-account--out={account === 'signedOut'}>
 	{#if account === 'signedOut'}
-		<button type="button" class="rt-masthead-account__text" onclick={() => onsignin?.()}
-			>Sign in</button
-		>
+		<Button variant="ghost" size="small" onclick={() => onsignin?.()}>Sign in</Button>
 	{:else if account === 'metered' && freeLeft != null}
 		<Meter label="{freeLeft} free {freeLeft === 1 ? 'article' : 'articles'} left" />
 	{:else if account === 'subscriber'}
@@ -85,7 +74,6 @@
 		gap: 0.25rem;
 	}
 
-	.rt-masthead-account__text,
 	.rt-masthead-account__icon,
 	.rt-masthead-account__avatar {
 		padding: 0;
@@ -94,12 +82,6 @@
 		color: var(--rt-ink);
 		font: inherit;
 		cursor: pointer;
-	}
-
-	.rt-masthead-account__text {
-		height: 2.25rem;
-		padding: 0 0.5rem;
-		font-weight: 600;
 	}
 
 	.rt-masthead-account__icon {
@@ -123,7 +105,6 @@
 		box-shadow: 0 0 0 2px var(--rt-paper);
 	}
 
-	/* A 32px avatar with a 44px hit area. */
 	.rt-masthead-account__avatar {
 		position: relative;
 		display: flex;
@@ -136,7 +117,6 @@
 		inset: -0.375rem;
 	}
 
-	.rt-masthead-account__text:focus-visible,
 	.rt-masthead-account__icon:focus-visible,
 	.rt-masthead-account__avatar:focus-visible {
 		outline: var(--rt-focus-ring);

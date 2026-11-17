@@ -245,6 +245,21 @@
 		stroke: var(--rt-up);
 	}
 
+	@media (prefers-reduced-motion: no-preference) {
+		.rt-trend-chart__line {
+			animation: rt-trend-chart-draw 1100ms cubic-bezier(0.65, 0, 0.35, 1) 150ms both;
+		}
+	}
+
+	@keyframes rt-trend-chart-draw {
+		from {
+			clip-path: inset(-10% 100% -10% 0);
+		}
+		to {
+			clip-path: inset(-10% -2% -10% 0);
+		}
+	}
+
 	/* Tooltip — same box as the line, so points sit at their percentages. */
 	.rt-trend-chart__hit {
 		position: absolute;

@@ -12,6 +12,7 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import { page } from '$app/state';
 	import { goto, afterNavigate } from '$app/navigation';
+	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import NewsMenu from '#lib/components/NewsMenu/NewsMenu.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -200,7 +201,7 @@
 		onmenu={() => (menuOpen = !menuOpen)}
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto('/auth')}
-		onsubscribe={() => goto('/membership')}
+		onsubscribe={() => openPlans()}
 		onaccount={() => goto('/me')}
 	>
 		{#snippet menu()}<NewsMenu {...menuColumns} onaction={() => goto('/analyze')} />{/snippet}

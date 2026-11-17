@@ -3,6 +3,7 @@
 	import Paywall from '#lib/components/Paywall/Paywall.svelte';
 	import { findCalculator } from '#lib/components/Calculator/calculators.js';
 	import { goto } from '$app/navigation';
+	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { page } from '$app/state';
 	import { useClerkContext } from 'svelte-clerk';
 	import { useMeter } from '#lib/meter.js';
@@ -122,7 +123,7 @@
 					terms={offer.terms}
 					ctaLabel="See RealTalk Plus"
 					links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
-					oncta={() => goto('/membership')}
+					oncta={() => openPlans()}
 					oncheckout={offer.checkout}
 				/>
 			{/snippet}

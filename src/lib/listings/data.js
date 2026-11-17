@@ -1,6 +1,7 @@
 // Homes for sale from apps/server's GET /api/v1/listings: member-posted listings merged with
 // RentCast's active listings, each linking to where the home is actually listed (Zillow,
 // Redfin, ...). Mapped here onto the shape SearchMap / ListingDetail / the forum composer use.
+import { getToken } from 'svelte-clerk';
 import { cached } from '#lib/cache.js';
 
 // SearchMap lays x/y pins (0-100) across an area this many meters wide around the market's
@@ -40,7 +41,6 @@ function statsOf(l) {
 	return stats.slice(0, 3);
 }
 
-/** One /api/v1/listings item → the listing shape the map and composer use. */
 export function toListing(l, center) {
 	const at = center ? toAreaPercent(center, l.latitude, l.longitude) : { x: 50, y: 50 };
 	const cut = l.original_price > l.price;
@@ -52,7 +52,7 @@ export function toListing(l, center) {
 		lat: l.latitude,
 		lon: l.longitude,
 		price: l.price,
-		rent: l.rent_estimate || undefined, // what Run my numbers pre-fills
+		rent: l.rent_estimate || undefined,
 		originalPrice: cut ? l.original_price : undefined,
 		priceCut: cut,
 		specs: specsOf(l),
@@ -60,6 +60,8 @@ export function toListing(l, center) {
 		units: l.units ?? 0,
 		title: l.title,
 		address: l.address,
+		image: l.image_url || '',
+		imageAlt: l.image_url ? `Photo of ${l.title}` : '',
 		stats: statsOf(l),
 		postedByName: l.posted_by?.name ?? '',
 		postedByMeta: l.posted_by?.meta ?? '',
@@ -68,10 +70,102 @@ export function toListing(l, center) {
 		cutLabel: cut ? 'Price cut' : '',
 		listingUrl: l.listing_url,
 		listingSite: l.listing_site,
-		// For Map tools' home-vs-home comparison; undefined when the API doesn't know.
 		squareFeet: l.square_feet || undefined,
 		daysListed: typeof l.days_listed === 'number' ? l.days_listed : undefined
 	};
+}
+
+export class ListingError extends Error {}
+
+async function authHeaders(json) {
+	const headers = json ? { 'Content-Type': 'application/json' } : {};
+	const token = await getToken().catch(() => null);
+	if (token) headers.Authorization = `Bearer ${token}`;
+	return headers;
+}
+
+async function readJSON(res, fallback) {
+	const body = await res.json().catch(() => ({}));
+	if (!res.ok) throw new ListingError(body?.error ? sentence(body.error) : fallback);
+	return body;
+}
+
+const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1) + (/[.!?]$/.test(text) ? '' : '.');
+
+export function toPropertyDraft(p) {
+	return {
+		market: p.market,
+		title: p.title,
+		address: p.address,
+		city: p.city,
+		state: p.state,
+		zipCode: p.zip_code,
+		latitude: p.latitude,
+		longitude: p.longitude,
+		price: p.price,
+		bedrooms: p.bedrooms,
+		bathrooms: p.bathrooms,
+		squareFeet: p.square_feet,
+		propertyType: p.property_type,
+		units: p.units,
+		rentEstimate: p.rent_estimate,
+		listingUrl: p.listing_url,
+		listingSite: p.listing_site
+	};
+}
+
+export async function lookupProperty(query) {
+	const res = await fetch(`/api/v1/listings/lookup?q=${encodeURIComponent(query)}`, {
+		headers: await authHeaders(false)
+	});
+	const body = await readJSON(res, 'We couldn’t look that up. Try again.');
+	return toPropertyDraft(body.property);
+}
+
+export const LISTING_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+export async function uploadListingPhoto(file) {
+	if (!LISTING_PHOTO_TYPES.includes(file.type)) {
+		throw new ListingError('Pick a JPEG, PNG or WebP photo.');
+	}
+	const res = await fetch('/api/v1/uploads', {
+		method: 'POST',
+		headers: await authHeaders(true),
+		body: JSON.stringify({ content_type: file.type, size_bytes: file.size })
+	});
+	const upload = await readJSON(res, 'Photos can’t be uploaded right now.');
+	const put = await fetch(upload.url, { method: upload.method, headers: { 'Content-Type': file.type }, body: file });
+	if (!put.ok) throw new ListingError('That photo didn’t upload. Try again.');
+	return upload.key;
+}
+
+export async function createListing(draft) {
+	const res = await fetch('/api/v1/listings', {
+		method: 'POST',
+		headers: await authHeaders(true),
+		body: JSON.stringify({
+			market: draft.market,
+			title: draft.title,
+			address: draft.address,
+			city: draft.city,
+			state: draft.state,
+			zip_code: draft.zipCode ?? '',
+			latitude: draft.latitude,
+			longitude: draft.longitude,
+			price: draft.price,
+			original_price: 0,
+			bedrooms: draft.bedrooms ?? 0,
+			bathrooms: draft.bathrooms ?? 0,
+			square_feet: draft.squareFeet ?? 0,
+			property_type: draft.propertyType,
+			units: draft.units ?? 0,
+			rent_estimate: draft.rentEstimate ?? 0,
+			listing_url: draft.listingUrl,
+			image_key: draft.imageKey ?? ''
+		})
+	});
+	const body = await readJSON(res, 'We couldn’t add that property.');
+	return toListing(body.listing);
 }
 
 export async function listListings(market = 'PHX', bbox = '') {

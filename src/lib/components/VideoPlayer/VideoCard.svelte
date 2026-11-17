@@ -45,13 +45,14 @@
 	<svelte:element
 		this={href ? 'a' : 'button'}
 		class="rt-video-card"
+		class:rt-video-card--tile={variant === 'tile'}
 		type={href ? undefined : 'button'}
 		onclick={onplay}
 		{...linkAttributes}
 	>
 		<span class="rt-video-card__thumb">
 			<img src={image} alt="" />
-			<span class="rt-video__play"><Icon name="play" size={22} /></span>
+			<span class="rt-video__play" data-theme="light"><Icon name="play" size={22} /></span>
 			{#if duration}<span class="rt-video__duration">{duration}</span>{/if}
 			{#if progress > 0}
 				<span class="rt-video-card__progress" aria-hidden="true">
@@ -106,14 +107,33 @@
 	.rt-video-card__thumb {
 		position: relative;
 		display: block;
+		overflow: hidden;
+		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
 	}
 	.rt-video-card__thumb img {
 		display: block;
 		width: 100%;
 		aspect-ratio: 16 / 9;
 		object-fit: cover;
-		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
-		corner-shape: var(--rt-corner-shape);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.rt-video-card__thumb img {
+			transition: transform 450ms cubic-bezier(0.25, 1, 0.5, 1);
+		}
+		.rt-video__play {
+			transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+		}
+		.rt-video-card:hover .rt-video-card__thumb img,
+		.rt-video-card:focus-visible .rt-video-card__thumb img {
+			transform: scale(1.04);
+			transition-duration: 250ms;
+		}
+		.rt-video-card:hover .rt-video__play,
+		.rt-video-card:focus-visible .rt-video__play {
+			transform: translate(-50%, -50%) scale(1.08);
+		}
 	}
 
 	.rt-video__play {
@@ -175,6 +195,19 @@
 		display: flex;
 		gap: 0.75rem;
 		padding: 1rem 0.5rem 0.5rem;
+	}
+
+	.rt-video-card--tile {
+		padding: 0;
+		background: none;
+		border-radius: 0;
+		box-shadow: none;
+	}
+	.rt-video-card--tile .rt-video-card__thumb {
+		border-radius: var(--rt-radius-squircle-24);
+	}
+	.rt-video-card--tile .rt-video-card__about {
+		padding: 0.75rem 0 0;
 	}
 	.rt-video-card__words,
 	.rt-video-row__words {

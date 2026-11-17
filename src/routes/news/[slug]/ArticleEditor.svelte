@@ -6,6 +6,8 @@
 	import Select from '#lib/components/Select/Select.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
+	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
 	import { topics } from '#lib/topics.js';
 
 	let { article, onsave, oncancel, ondirty, uploadImage } = $props();
@@ -144,9 +146,19 @@
 		sections.splice(at, 0, newSection());
 	}
 
-	function removeSection(index) {
-		if (sections[index].parts.some(filled) && !confirm('Remove this section and its text?')) return;
-		sections.splice(index, 1);
+	async function removeSection(index) {
+		const section = sections[index];
+		if (
+			section.parts.some(filled) &&
+			!(await confirmer.ask({
+				title: 'Remove this section?',
+				message: 'Its text and pictures go with it.',
+				confirmLabel: 'Remove'
+			}))
+		)
+			return;
+		const at = sections.indexOf(section);
+		if (at >= 0) sections.splice(at, 1);
 	}
 
 	function moveSection(from, to) {
@@ -168,7 +180,7 @@
 		return texts;
 	}
 
-	function setLayout(section, name) {
+	async function setLayout(section, name) {
 		if (!name || name === section.layout) return;
 		const slots = LAYOUTS[name].slots;
 		if (!slots) {
@@ -179,7 +191,11 @@
 		const dropped = section.parts.filter((part) => !keep.includes(part));
 		if (
 			dropped.some(filled) &&
-			!confirm(`Switch to ${LAYOUTS[name].label}? Parts that don't fit will be removed.`)
+			!(await confirmer.ask({
+				title: `Switch to ${LAYOUTS[name].label}?`,
+				message: 'Parts that don’t fit this layout will be removed.',
+				confirmLabel: 'Switch'
+			}))
 		) {
 			section.revision++;
 			return;
@@ -192,9 +208,18 @@
 		section.parts.push(newPart(kind));
 	}
 
-	function removePart(section, part) {
-		if (filled(part) && !confirm('Remove this part?')) return;
-		section.parts.splice(section.parts.indexOf(part), 1);
+	async function removePart(section, part) {
+		if (
+			filled(part) &&
+			!(await confirmer.ask({
+				title: 'Remove this part?',
+				message: 'What you wrote or added here goes with it.',
+				confirmLabel: 'Remove'
+			}))
+		)
+			return;
+		const at = section.parts.indexOf(part);
+		if (at >= 0) section.parts.splice(at, 1);
 	}
 
 	function movePart(section, from, to) {
@@ -321,6 +346,8 @@
 	}
 
 	const PART_HINT = { heading: 'Section head', text: 'Paragraph' };
+
+	const confirmer = createConfirm();
 </script>
 
 {#snippet imageSlot(part)}
@@ -586,6 +613,13 @@
 		</div>
 	</footer>
 </form>
+
+<ConfirmDialog
+	bind:open={confirmer.open}
+	{...confirmer.options}
+	onconfirm={confirmer.confirm}
+	oncancel={confirmer.cancel}
+/>
 
 <style>
 	.editor {

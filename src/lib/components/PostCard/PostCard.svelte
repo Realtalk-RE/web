@@ -62,6 +62,7 @@
 	let sparks = $state([]);
 	let whamKey = $state(0);
 	let menuOpen = $state(false);
+	let moreButton = $state();
 	let burstTimer;
 
 	function reducedMotion() {
@@ -92,6 +93,7 @@
 
 	function pick(action) {
 		menuOpen = false;
+		moreButton?.focus();
 		action?.();
 	}
 </script>
@@ -122,6 +124,7 @@
 							<button
 								type="button"
 								class="rt-post-card__more-button"
+								bind:this={moreButton}
 								aria-label="More"
 								aria-haspopup="menu"
 								aria-expanded={menuOpen}

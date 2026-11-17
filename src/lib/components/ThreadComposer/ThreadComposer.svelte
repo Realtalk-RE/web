@@ -34,6 +34,7 @@
 	import Tag from '../Tag/Tag.svelte';
 	import CalcBars from '../CalcBars/CalcBars.svelte';
 	import PropertyCard from '../PropertyCard/PropertyCard.svelte';
+	import AddPropertyForm from '../AddPropertyForm/AddPropertyForm.svelte';
 	import { forumCategories } from '../CategoryTabs/CategoryTabs.svelte';
 	import { cashFlow, cashFlowRows, estimateNote, money } from '../Calculator/cashFlow.js';
 
@@ -46,8 +47,11 @@
 		category = 'single-family',
 		cityLabel = '',
 		body = '',
-		listings = [], // [{ id, title, image, imageAlt, price, originalPrice, specs, rent, costs, cashFlow, caption, date }]
-		tools = [], // 'poll' | 'calc' | 'listing' — added when a new thread opens
+		listings = [],
+		tools = [],
+		lookupProperty = undefined,
+		uploadPropertyPhoto = undefined,
+		createProperty = undefined,
 		busy = false,
 		error = '',
 		maxLength = 2000,
@@ -95,7 +99,7 @@
 			panel = '';
 			if (mode === 'new') {
 				// One attachment at a time: the first tool handed over wins.
-				const tool = tools.find((t) => t !== 'listing' || listings.length);
+				const tool = tools.find((t) => t !== 'listing' || listings.length || canAddProperty);
 				if (tool === 'poll') togglePoll();
 				else if (tool === 'calc') toggleCalc();
 				else if (tool === 'listing') panel = 'listing';
@@ -177,6 +181,12 @@
 			if (panel === 'listing') panel = '';
 		}
 	}
+	const canAddProperty = $derived(!!lookupProperty && !!createProperty);
+
+	async function addProperty(fields) {
+		chooseListing(await createProperty(fields));
+	}
+
 	function chooseListing(listing) {
 		draft.listing = listing;
 		draft.calc = null;
@@ -354,7 +364,7 @@
 								type="button"
 								aria-label="Attach a listing"
 								aria-pressed={!!draft.listing || panel === 'listing'}
-								disabled={!listings.length}
+								disabled={!listings.length && !canAddProperty}
 								onclick={() => (panel = panel === 'listing' ? '' : 'listing')}
 							>
 								<Icon name="home" size={20} />
@@ -389,7 +399,21 @@
 										</button>
 									</li>
 								{/each}
+								{#if canAddProperty}
+									<li>
+										<Button variant="outline" size="compact" onclick={() => (panel = 'add-property')}>
+											<Icon name="plus" size={16} />Add a property
+										</Button>
+									</li>
+								{/if}
 							</ul>
+						{:else if panel === 'add-property'}
+							<AddPropertyForm
+								onlookup={lookupProperty}
+								onphoto={uploadPropertyPhoto}
+								onsave={addProperty}
+								oncancel={() => (panel = 'listing')}
+							/>
 						{/if}
 					{/if}
 				</div>

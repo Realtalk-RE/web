@@ -142,6 +142,7 @@
 
 <style>
 	.rt-receipt {
+		container-type: inline-size;
 		display: flex;
 		flex-direction: column;
 		font-family: var(--rt-font-family);
@@ -217,7 +218,13 @@
 	.rt-receipt__line--open {
 		color: var(--rt-ink-2);
 	}
-	.rt-receipt__words,
+	.rt-receipt__words {
+		flex: 0 1 auto;
+		min-width: 0;
+	}
+	.rt-receipt__line :global(.rt-tag) {
+		flex: none;
+	}
 	.rt-receipt__value {
 		flex: none;
 	}
@@ -322,5 +329,34 @@
 	.rt-receipt__foot a:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
+	}
+	@container (max-width: 20rem) {
+		.rt-receipt__paper {
+			padding: 1.25rem 1rem 1rem;
+		}
+		.rt-receipt__line {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			column-gap: 0.75rem;
+			row-gap: 0.25rem;
+			align-items: baseline;
+		}
+		.rt-receipt__words {
+			grid-column: 1;
+		}
+		.rt-receipt__value {
+			grid-column: 2;
+			grid-row: 1;
+		}
+		.rt-receipt__leader {
+			display: none;
+		}
+		.rt-receipt__line :global(.rt-tag) {
+			grid-column: 1;
+			justify-self: start;
+		}
+		.rt-receipt__total-value {
+			font-size: var(--rt-display-size);
+		}
 	}
 </style>

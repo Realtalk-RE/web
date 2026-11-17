@@ -4,6 +4,7 @@
 	 * systems/design components render correctly inside the real app.
 	 */
 	import Button from '#lib/components/Button/Button.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { fireworks, moneyRain } from '#lib/components/Confetti/Confetti.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
 	import Avatar from '#lib/components/Avatar/Avatar.svelte';
@@ -143,6 +144,16 @@
 		const watch = new MutationObserver(update);
 		watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 		return { destroy: () => watch.disconnect() };
+	}
+
+	const DEMO_DELETE_MS = 1200;
+	let confirmDemoOpen = $state(false);
+	let confirmDemoNote = $state('');
+
+	function demoDelete() {
+		return new Promise((resolve) => setTimeout(resolve, DEMO_DELETE_MS)).then(() => {
+			confirmDemoNote = 'Deleted (demo, nothing was removed).';
+		});
 	}
 
 	// 02 Buttons, tags, avatars, forum categories
@@ -425,6 +436,23 @@
 			<Button variant="tertiary" onclick={() => moneyRain()}>Money rain</Button>
 			<Button variant="tertiary" onclick={() => fireworks()}>Fireworks</Button>
 		</div>
+
+		<h2>Confirm</h2>
+		<p class="note">
+			ConfirmDialog: centered over a Screen veil, focus held inside, Escape or the veil cancels,
+			focus goes back to the button that opened it. {confirmDemoNote}
+		</p>
+		<div class="row">
+			<Button variant="destructive" onclick={() => (confirmDemoOpen = true)}>Delete post</Button>
+		</div>
+		<ConfirmDialog
+			bind:open={confirmDemoOpen}
+			title="Delete this post?"
+			message="Replies to it go too. This can’t be undone."
+			confirmLabel="Delete"
+			pendingLabel="Deleting…"
+			onconfirm={demoDelete}
+		/>
 
 		<h2>Forum categories</h2>
 		<CategoryTabs active={forumCategory} onchange={(id) => (forumCategory = id)} />

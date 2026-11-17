@@ -1,35 +1,16 @@
 <script>
-	/**
-	 * Article — canvas N3 "Article". Under the masthead, the N3 topic row (every news topic,
-	 * this story's underlined). Then ArticleReader's page layout: the topic and the market change
-	 * in the gutter, the Display headline, the dek, the author bar (the realtalk mark, "RealTalk
-	 * Staff", "date · N min read · via outlet"), then the body with its section heads. Stories
-	 * rewritten before bodies existed end at the dek. Either way the story closes with a link to
-	 * the original (rule 03: sources stay visible) and to its N3b discussion view. "More
-	 * stories" follows in the Story units the home page uses (rule 04).
-	 *
-	 * The URL is /news/<headline words>-<id>; only the id matters, so an old /news/<id> link,
-	 * or one made before a headline edit, is redirected to the current slug.
-	 *
-	 * Each story counts toward the free meter (5 a month, ENG-699; re-reading one doesn't count
-	 * again). Past it, the headline stays, the story and its link are held back, and the
-	 * Paywall sheet rises over the page (canvas N3), with Sign in when signed out.
-	 *
-	 * Partway down, a house AdCard asks "Have a deal?" and opens DealCheck (ENG-707): the reader
-	 * describes a deal, rules read the numbers, and plain math ranks every way it could work by
-	 * return on cash. Each check counts as a calculator run on the same meter.
-	 *
-	 * Editors (the server's ARTICLE_EDITOR_EMAILS / ARTICLE_REVIEWERS) see "Edit story" above
-	 * the headline. It swaps the reader for ArticleEditor; saving updates the story in place
-	 * (and its slug, when the headline changed). Leaving with unsaved changes asks first.
-	 */
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
+	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { goto, beforeNavigate } from '$app/navigation';
+	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import ArticleEditor from './ArticleEditor.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
-	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
+	import RailCard from '#lib/components/RailCard/RailCard.svelte';
+	import FigureList from '#lib/components/FigureList/FigureList.svelte';
+	import ArticleDiscussion from './ArticleDiscussion.svelte';
 	import ArticleReader from '#lib/components/ArticleReader/ArticleReader.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
@@ -51,11 +32,7 @@
 	import { startPlusCheckout } from '#lib/checkout.js';
 	import ReadsProgress from '#lib/components/ReadsProgress/ReadsProgress.svelte';
 	import { readIntent, pitchFor } from '#lib/intent.js';
-	import {
-		loadMembershipPrices,
-		planChart,
-		plusBenefits
-	} from '#lib/membershipPrices.js';
+	import { loadMembershipPrices, planChart, plusBenefits } from '#lib/membershipPrices.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	let article = $state(null);
@@ -110,7 +87,6 @@
 		}
 	}
 
-	// Editing: only for editors, and only once the server says so.
 	let editor = $state(false);
 	let editing = $state(false);
 	let dirty = $state(false);
@@ -139,22 +115,39 @@
 
 	const uploadImage = async (file) => uploadArticleImage(file, await getToken());
 
-	function cancelEdit() {
-		if (dirty && !confirm('Discard your changes to this story?')) return;
+	async function cancelEdit() {
+		if (
+			dirty &&
+			!(await confirmer.ask({
+				title: 'Discard your changes?',
+				message: 'Your edits to this story won’t be saved.',
+				confirmLabel: 'Discard'
+			}))
+		)
+			return;
 		dirty = false;
 		editing = false;
 	}
 
 	beforeNavigate((navigation) => {
 		if (!editing || !dirty) return;
-		if (navigation.type === 'leave') {
-			navigation.cancel(); // the browser shows its own "Leave site?" prompt
-			return;
-		}
-		if (!confirm('Leave without saving your changes to this story?')) navigation.cancel();
+		navigation.cancel();
+		if (navigation.type === 'leave' || !navigation.to) return;
+		const destination = navigation.to.url;
+		confirmer
+			.ask({
+				title: 'Leave without saving?',
+				message: 'Your changes to this story will be lost.',
+				confirmLabel: 'Leave'
+			})
+			.then((leave) => {
+				if (!leave) return;
+				dirty = false;
+				editing = false;
+				goto(destination);
+			});
 	});
 
-	// Count the view once the story is known and Clerk knows who's reading.
 	$effect(() => {
 		if (!article || !ctx.isLoaded) return;
 		const id = article.id;
@@ -168,7 +161,6 @@
 
 	$effect(() => {
 		const slug = page.params.slug;
-		// A save that changed the headline only renamed the URL: the story is already here.
 		if (untrack(() => loaded && article && idFromSlug(slug) === article.id)) return;
 		editing = false;
 		loaded = false;
@@ -196,9 +188,26 @@
 		return true;
 	}
 
-	const others = $derived(more.filter((a) => a.id !== article?.id).slice(0, 5));
-
-	const activeTopic = $derived(topics.find((t) => t.label === article?.topicLabel)?.id ?? '');
+	const RAIL_STORIES = 4;
+	const others = $derived(more.filter((a) => a.id !== article?.id));
+	const topic = $derived(topics.find((t) => t.label === article?.topicLabel));
+	const sameTopic = $derived(
+		others.filter((a) => a.topicLabel === article?.topicLabel).slice(0, RAIL_STORIES)
+	);
+	const railStories = $derived(sameTopic.length ? sameTopic : others.slice(0, RAIL_STORIES));
+	const figures = $derived(
+		article
+			? [
+					article.outlet && { label: 'Original outlet', value: article.outlet },
+					article.date && { label: 'Published', value: article.date },
+					article.readMinutes && { label: 'Read time', value: `${article.readMinutes} min` }
+				].filter(Boolean)
+			: []
+	);
+	const readerSections = $derived(!article ? [] : gate ? teaserOf(article.body) : article.body);
+	const readerBody = $derived(
+		article && !readerSections.length ? [article.dek].filter(Boolean) : []
+	);
 
 	const meta = $derived(
 		article
@@ -219,10 +228,6 @@
 		}
 	}
 
-	// Phones read the story in ArticleReader's phone variant (canvas N10): the sticky bar with
-	// Back, Listen, Download and Save. Each one does something real, with no server needed:
-	// Listen reads the story aloud with the browser's own voice, Download saves it as text,
-	// and Save keeps a bookmark in this browser.
 	const viewport = viewportVariant();
 	const phone = $derived(viewport.variant === 'mobile');
 
@@ -279,18 +284,20 @@
 	function toggleSave() {
 		const ids = readSaved().filter((id) => id !== article.id);
 		if (!saved) ids.unshift(article.id);
+		saved = !saved;
 		try {
 			localStorage.setItem(SAVED, JSON.stringify(ids.slice(0, 200)));
 		} catch {
-			// Storage blocked (private window): the bookmark lasts until the page closes.
+			return;
 		}
-		saved = !saved;
 	}
 
 	function back() {
 		if (history.length > 1) history.back();
 		else goto('/');
 	}
+
+	const confirmer = createConfirm();
 </script>
 
 <svelte:head>
@@ -298,333 +305,330 @@
 	{#if article?.dek}<meta name="description" content={article.dek} />{/if}
 </svelte:head>
 
-<div class="topics">
-	<div class="topics__inner">
-		<TopicRail variant="nav" label="News:" {topics} active={activeTopic} />
-	</div>
-</div>
-
-<main class="story" class:story--gated={gate}>
-	{#if !phone}<a class="story__back" href="/"><Icon name="arrow-left" size={18} />News</a>{/if}
-
-	{#if error}
-		<p class="story__status story__status--error">{error}</p>
-	{:else if loaded && !article}
-		<p class="story__status">This story isn’t available. It may have been taken down.</p>
-	{:else if article && editing}
-		<ArticleEditor
-			{article}
-			onsave={saveEdit}
-			oncancel={cancelEdit}
-			ondirty={(d) => (dirty = d)}
-			{uploadImage}
-		/>
-	{:else if article}
-		{#if editor}
-			<div class="story__edit">
-				<Button variant="outline" size="compact" onclick={() => (editing = true)}>Edit story</Button
-				>
-				<p class="story__status" role="status">
-					{savedNote ? 'Saved. Readers see the new version now.' : ''}
-				</p>
-			</div>
-		{/if}
-		{#if nudge}
-			<div class="story__nudge">
-				<ReadsProgress used={nudge.used} limit={nudge.limit} noun="stories" />
-			</div>
-		{/if}
-		{#if phone}
-			<ArticleReader
-				variant="phone"
-				headline={article.headline}
-				dek={article.dek}
-				author={article.author}
-				{meta}
-				body={gate ? teaserOf(article.body) : article.body}
-				sourcesLabel={article.sourcesHref && !gate
-					? `Original story${article.outlet ? ` · ${article.outlet}` : ''}`
-					: ''}
-				sourcesHref={article.sourcesHref}
-				{saved}
-				{playing}
-				onback={back}
-				onshare={share}
-				onlisten={gate ? undefined : listen}
-				ondownload={gate ? undefined : download}
-				onsave={toggleSave}
-			/>
-		{:else}
-			<ArticleReader
-				section={article.topicLabel}
-				sentiment={article.sentiment}
-				sentimentLabel={article.sentimentLabel}
-				headline={article.headline}
-				dek={article.dek}
-				author={article.author}
-				{meta}
-				body={gate ? teaserOf(article.body) : article.body}
-				onshare={share}
-			/>
-		{/if}
-		{#if gate}
+{#snippet dealPrompt()}
+	<aside class="story__deal" aria-label="Check a deal">
+		{#if dealGate}
 			<Paywall
-				variant="sheet"
-				progress={{ used: gate.used, limit: gate.limit, noun: 'stories' }}
-				title={pitchFor(intent, 'Keep reading with RealTalk Plus')}
-				note="One flat price, no per-door fees. Free keeps working."
+				progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
+				title={pitchFor(intent, 'Check every deal with RealTalk Plus')}
+				note="Free keeps working. Plus checks every deal."
 				benefits={plusBenefits(limits)}
 				plans={planChart(prices)}
 				busy={checkoutBusy}
 				terms={checkoutError || CANCEL_TERMS}
 				ctaLabel="See RealTalk Plus"
-				links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
-				oncta={() => goto('/membership')}
+				links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
+				oncta={() => openPlans()}
 				oncheckout={checkout}
 			/>
+		{:else}
+			<AdCard
+				tiles={[
+					{ icon: 'calculator', tone: 'ink' },
+					{ icon: 'house-split', tone: 'up' }
+				]}
+				title="Have a deal? See which way it works."
+				body="Describe it in your own words. We’ll check it as a rental, by the room, a BRRRR and a flip."
+				actionLabel="Check my deal"
+				onaction={() => (dealOpen = true)}
+			/>
 		{/if}
-		<div class="story__after" class:story__after--held={gate}>
-			{#if article.sourcesHref}
-				<a
-					class="story__sources"
-					href={article.sourcesHref}
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					Read the original{article.outlet ? ` at ${article.outlet}` : ''}<Icon
-						name="chevron-right"
-						size={18}
-					/>
-				</a>
-			{/if}
-			<a class="story__sources" href={article.discussionHref}
-				>Discussion<Icon name="chevron-right" size={18} /></a
-			>
-			<p class="story__status" role="status">{shared ? 'Link copied' : ''}</p>
-		</div>
-		{#if !gate}
-			<aside class="story__deal" aria-label="Check a deal">
-				{#if dealGate}
-					<Paywall
-						progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
-						title={pitchFor(intent, 'Check every deal with RealTalk Plus')}
-						note="Free keeps working. Plus checks every deal."
-						benefits={plusBenefits(limits)}
-						plans={planChart(prices)}
-						busy={checkoutBusy}
-						terms={checkoutError || CANCEL_TERMS}
-						ctaLabel="See RealTalk Plus"
-						links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
-						oncta={() => goto('/membership')}
-						oncheckout={checkout}
+	</aside>
+{/snippet}
+
+<div class="read" class:read--gated={gate}>
+	<main class="story">
+		{#if error}
+			<p class="story__status story__status--error">{error}</p>
+		{:else if loaded && !article}
+			<p class="story__status">This story isn’t available. It may have been taken down.</p>
+		{:else if article && editing}
+			<div class="story__sheet">
+				<ArticleEditor
+					{article}
+					onsave={saveEdit}
+					oncancel={cancelEdit}
+					ondirty={(d) => (dirty = d)}
+					{uploadImage}
+				/>
+			</div>
+		{:else if article}
+			<div class="story__sheet">
+				{#if editor}
+					<div class="story__edit">
+						<Button variant="outline" size="compact" onclick={() => (editing = true)}
+							>Edit story</Button
+						>
+						<p class="story__status" role="status">
+							{savedNote ? 'Saved. Readers see the new version now.' : ''}
+						</p>
+					</div>
+				{/if}
+				{#if nudge}
+					<ReadsProgress used={nudge.used} limit={nudge.limit} noun="stories" />
+				{/if}
+				{#if phone}
+					<ArticleReader
+						variant="phone"
+						headline={article.headline}
+						dek={article.dek}
+						author={article.author}
+						{meta}
+						body={readerBody}
+						sections={readerSections}
+						sourcesLabel={article.sourcesHref && !gate
+							? `Original story${article.outlet ? ` · ${article.outlet}` : ''}`
+							: ''}
+						sourcesHref={article.sourcesHref}
+						{saved}
+						{playing}
+						onback={back}
+						onshare={share}
+						onlisten={gate ? undefined : listen}
+						ondownload={gate ? undefined : download}
+						onsave={toggleSave}
 					/>
 				{:else}
-					<AdCard
-						tiles={[
-							{ icon: 'calculator', tone: 'ink' },
-							{ icon: 'house-split', tone: 'up' }
-						]}
-						title="Have a deal? See which way it works."
-						body="Describe it in your own words. We’ll check it as a rental, by the room, a BRRRR and a flip."
-						actionLabel="Check my deal"
-						onaction={() => (dealOpen = true)}
+					<ArticleReader
+						variant="thread"
+						kicker={[article.topicLabel, article.time && `${article.time} ago`]
+							.filter(Boolean)
+							.join(' · ')}
+						headline={article.headline}
+						body={readerBody}
+						sections={readerSections}
+						author={article.author}
+						{meta}
+						sourcesLabel={article.sourcesHref && !gate
+							? `Original${article.outlet ? ` · ${article.outlet}` : ''}`
+							: ''}
+						sourcesHref={article.sourcesHref || '#'}
+						note="Every story links to its source and date. Spot something wrong? Flag it and we’ll fix it in public."
+						onback={back}
+						onsave={toggleSave}
+						onshare={share}
 					/>
 				{/if}
-			</aside>
-			<DealCheck
-				bind:open={dealOpen}
-				context={`Reading: ${article.headline}`}
-				onrun={meterDealCheck}
-				locked={!!dealGate}
-			>
-				{#snippet upsell()}
-					<Paywall
-						progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
-						title={pitchFor(intent, 'See every way this deal could work')}
-						note="Your best way is above. Plus shows the other ways and checks every deal after this one."
-						benefits={plusBenefits(limits)}
-						plans={planChart(prices)}
-						busy={checkoutBusy}
-						terms={checkoutError || CANCEL_TERMS}
-						ctaLabel="See RealTalk Plus"
-						links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
-						oncta={() => goto('/membership')}
-						oncheckout={checkout}
-					/>
-				{/snippet}
-			</DealCheck>
-		{/if}
-	{:else}
-		<div class="story__loading">
-			<Skeleton kind="card" height="18rem" label="Loading the story" /><Skeleton
-				kind="text"
-				count={2}
-				label="Loading the story"
-			/>
-		</div>
-	{/if}
+				<p class="story__status" role="status">{shared ? 'Link copied' : ''}</p>
+			</div>
 
-	{#if others.length}
-		<section class="story__more" aria-label="More stories">
-			<h2 class="story__more-title">More stories</h2>
-			{#each others as s (s.id)}
-				<Story
-					variant="headline"
-					href={s.href}
-					kicker={s.topicLabel}
-					kickerTone="blue"
-					headline={s.headline}
-					author={s.outlet || s.author}
-					time={s.time}
+			{#if gate}
+				<Paywall
+					variant="sheet"
+					progress={{ used: gate.used, limit: gate.limit, noun: 'stories' }}
+					title={pitchFor(intent, 'Keep reading with RealTalk Plus')}
+					note="One flat price, no per-door fees. Free keeps working."
+					benefits={plusBenefits(limits)}
+					plans={planChart(prices)}
+					busy={checkoutBusy}
+					terms={checkoutError || CANCEL_TERMS}
+					ctaLabel="See RealTalk Plus"
+					links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
+					oncta={() => openPlans()}
+					oncheckout={checkout}
 				/>
-			{/each}
-		</section>
+			{:else}
+				{#if phone}{@render dealPrompt()}{/if}
+				<ArticleDiscussion {article} />
+			{/if}
+		{:else}
+			<div class="story__loading">
+				<Skeleton kind="card" height="18rem" label="Loading the story" /><Skeleton
+					kind="text"
+					count={2}
+					label="Loading the story"
+				/>
+			</div>
+		{/if}
+	</main>
+
+	{#if article && !gate && !editing}
+		<aside class="rail">
+			{#if !phone}{@render dealPrompt()}{/if}
+			{#if railStories.length}
+				<RailCard
+					title={sameTopic.length ? `More in ${article.topicLabel}` : 'More stories'}
+					href={sameTopic.length ? (topic?.href ?? '') : '/'}
+				>
+					{#each railStories as s, i (s.id)}
+						<div class="rail__story">
+							<Story
+								variant="compact"
+								href={s.href}
+								headline={s.headline}
+								author={s.outlet || s.author}
+								time={s.time}
+								divider={i > 0}
+							/>
+						</div>
+					{/each}
+				</RailCard>
+			{/if}
+			{#if figures.length}
+				<RailCard title="About this story" padded>
+					<FigureList {figures} />
+					{#if article.sourcesHref}
+						<a
+							class="rail__link"
+							href={article.sourcesHref}
+							target="_blank"
+							rel="noopener noreferrer"
+							>Read the original{article.outlet ? ` at ${article.outlet}` : ''}<Icon
+								name="chevron-right"
+								size={16}
+							/></a
+						>
+					{/if}
+				</RailCard>
+			{/if}
+		</aside>
 	{/if}
-</main>
+</div>
+
+{#if article && !gate}
+	<DealCheck
+		bind:open={dealOpen}
+		context={`Reading: ${article.headline}`}
+		onrun={meterDealCheck}
+		locked={!!dealGate}
+	>
+		{#snippet upsell()}
+			<Paywall
+				progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
+				title={pitchFor(intent, 'See every way this deal could work')}
+				note="Your best way is above. Plus shows the other ways and checks every deal after this one."
+				benefits={plusBenefits(limits)}
+				plans={planChart(prices)}
+				busy={checkoutBusy}
+				terms={checkoutError || CANCEL_TERMS}
+				ctaLabel="See RealTalk Plus"
+				links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
+				oncta={() => openPlans()}
+				oncheckout={checkout}
+			/>
+		{/snippet}
+	</DealCheck>
+{/if}
+
+<ConfirmDialog
+	bind:open={confirmer.open}
+	{...confirmer.options}
+	onconfirm={confirmer.confirm}
+	oncancel={confirmer.cancel}
+/>
 
 <style>
-	/* N3's topic row: a Paper band edged in Line under the masthead. */
-	.topics {
-		background: var(--rt-paper);
-		border-bottom: 1px solid var(--rt-line);
-	}
-	.topics__inner {
-		margin: 0 auto;
-		padding: 0 1.25rem;
-		overflow-x: auto;
-	}
-
-	/* The N3 reading width: 240px gutter + 32px + 820px column. */
-	.story {
-		max-width: 68.25rem;
-		margin: 0 auto;
-		padding: 2rem 1.25rem 4rem;
-		display: flex;
-		flex-direction: column;
+	.read {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 22.5rem;
 		gap: 2rem;
+		align-items: start;
+		max-width: 80rem;
+		margin: 0 auto;
+		padding: 0 2rem 4rem;
+		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		letter-spacing: var(--rt-body-tracking);
 		color: var(--rt-ink);
 	}
+	@media (max-width: 1023px) {
+		.read {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 0 1rem 4rem;
+		}
+	}
 
-	/* Gated: room for the paywall sheet, which rises from the page's foot (N3). */
-	.story--gated {
+	.read--gated {
 		position: relative;
 		min-height: 58rem;
 		overflow: hidden;
 	}
-	.story__after.story__after--held,
-	.story--gated .story__more {
-		display: none;
+
+	.story {
+		min-width: 0;
+		border: 1px solid var(--rt-line);
+		border-top: 0;
+		border-radius: 0 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-paper);
 	}
 
-	.story__nudge {
-		margin: 0 0 0.75rem 17rem;
+	.story__sheet {
+		overflow-wrap: anywhere;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding: 0.75rem 2rem 1.75rem;
+		border-bottom: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {
-		.story__nudge {
-			margin-left: 0;
+		.story__sheet {
+			padding: 0.5rem 1rem 1.25rem;
 		}
 	}
 
-	.story__back {
-		align-self: flex-start;
-		display: inline-flex;
+	.story__edit {
+		display: flex;
 		align-items: center;
-		gap: 0.375rem;
-		min-height: 2.75rem;
-		color: var(--rt-ink-2);
-		font-weight: 600;
-		text-decoration: none;
+		gap: 1rem;
+		padding-top: 0.75rem;
 	}
 
 	.story__status {
 		margin: 0;
 		color: var(--rt-ink-2);
 	}
+	.story__status:empty {
+		display: none;
+	}
+	.story > .story__status {
+		padding: 2rem;
+	}
 	.story__status--error {
 		color: var(--rt-error);
 	}
 
-	/* Editors' bar: above the headline, in the reading column. */
-	.story__edit {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		margin-left: 17rem;
-	}
-	@media (max-width: 767px) {
-		.story__edit {
-			margin-left: 0;
-		}
-	}
-
-	/* Lines up under ArticleReader's column, past the 240px gutter. */
-	.story__after {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		margin-left: 17rem;
-	}
-	@media (max-width: 767px) {
-		.story__after {
-			margin-left: 0;
-		}
-	}
-
-	.story__sources {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2.75rem;
-		color: var(--rt-blue-text);
-		font-weight: 600;
-		text-decoration: none;
-	}
-
-	.story__back:focus-visible,
-	.story__sources:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
-	}
-
-	/* The deal prompt sits in the reading column, between the story and More stories. */
 	.story__deal {
-		max-width: 26rem;
-		margin-left: 17rem;
+		min-width: 0;
 	}
-	@media (max-width: 767px) {
-		.story__deal {
-			max-width: none;
-			margin-left: 0;
-		}
+	.story > .story__deal {
+		padding: 1.25rem 1rem;
+		border-bottom: 1px solid var(--rt-line);
 	}
 
-	.story__more {
-		display: flex;
-		flex-direction: column;
-		max-width: 51.25rem;
-		margin-left: 17rem;
-	}
-	@media (max-width: 767px) {
-		.story__more {
-			margin-left: 0;
-		}
-	}
-
-	.story__more-title {
-		margin: 0 0 0.5rem;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
-	}
 	.story__loading {
 		display: grid;
 		gap: 1.5rem;
-		max-width: 47.5rem;
-		margin: 1.5rem auto 0;
+		padding: 2rem;
+	}
+
+	.rail {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+		min-width: 0;
+		padding-top: 1.5rem;
+	}
+
+	.rail__story {
+		padding: 0 1.25rem;
+	}
+
+	.rail__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+		color: var(--rt-blue-text);
+		text-decoration: none;
+	}
+
+	.rail__link:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 </style>
