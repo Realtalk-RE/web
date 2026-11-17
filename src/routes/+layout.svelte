@@ -29,16 +29,13 @@
 		});
 	});
 
-	// /design draws its own mastheads as specimens; /auth is a bare sign-in screen; /share is
-	// the spouse link a partner opens with no account.
-	const chromeless = $derived(/^\/(design|auth|share)(\/|$)/.test(page.url.pathname));
+	const chromeless = $derived(/^\/(design|auth|share|start)(\/|$)/.test(page.url.pathname));
 
-	// The canvas's tabs (N6): Today, Podcasts, Analyze, Map, You. Live is not a tab — it's the
-	// LiveDock (sidebar on wide screens, a sheet from the top banner on phones).
 	const tabs = [
 		{ id: 'home', icon: 'today', label: 'Today' },
 		{ id: 'podcasts', icon: 'podcasts', label: 'Podcasts' },
 		{ id: 'analyze', icon: 'analyze', label: 'Analyze' },
+		{ id: 'doors', icon: 'briefcase', label: 'My doors' },
 		{ id: 'map', icon: 'pin', label: 'Map' },
 		{ id: 'profile', icon: 'account', label: 'You' }
 	];
@@ -46,8 +43,9 @@
 		home: '/',
 		podcasts: '/podcasts',
 		analyze: '/analyze',
+		doors: '/portfolio',
 		map: '/map',
-		profile: '/me'
+		profile: '/me/profile'
 	};
 
 	let activeTab = $derived(
@@ -55,11 +53,13 @@
 			? 'podcasts'
 			: page.url.pathname.startsWith('/analyze')
 				? 'analyze'
-				: page.url.pathname.startsWith('/map')
-					? 'map'
-					: page.url.pathname.startsWith('/me')
-						? 'profile'
-						: 'home'
+				: page.url.pathname.startsWith('/portfolio')
+					? 'doors'
+					: page.url.pathname.startsWith('/map')
+						? 'map'
+						: page.url.pathname.startsWith('/me')
+							? 'profile'
+							: 'home'
 	);
 
 	// The Live sidebar only opens beside the page while you're in a room (wide screens). With
@@ -98,7 +98,7 @@
 		<!-- Desktop navigates from the masthead; the floating tab bar is mobile only (N6). -->
 		{#if !chromeless}
 			<div class="app-shell__nav">
-				<TabBar {tabs} active={activeTab} onchange={(id) => goto(routeFor[id])} />
+				<TabBar size="full" {tabs} active={activeTab} onchange={(id) => goto(routeFor[id])} />
 			</div>
 		{/if}
 	</div>
@@ -139,6 +139,9 @@
 		display: flex;
 		flex-direction: column;
 		min-height: 100vh;
+		min-height: 100dvh;
+		width: 100%;
+		max-width: 100%;
 	}
 	.app-shell__main {
 		flex: 1;
@@ -161,7 +164,7 @@
 		align-items: start;
 	}
 	.app-shell__content--tabbed {
-		padding-bottom: 6.5rem;
+		padding-bottom: calc(3.75rem + 1px + env(safe-area-inset-bottom, 0px));
 	}
 	/* Desktop navigates from the masthead; the floating tab bar is mobile only (N6). */
 	@media (min-width: 768px) {
@@ -172,12 +175,11 @@
 			padding-bottom: 0;
 		}
 	}
-	/* The tab bar floats, centered, 24px off the bottom (canvas 04 / N6). */
 	.app-shell__nav {
 		position: fixed;
-		left: 50%;
-		bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-		transform: translateX(-50%);
+		left: 0;
+		right: 0;
+		bottom: 0;
 		z-index: 10;
 	}
 </style>

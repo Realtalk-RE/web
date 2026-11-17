@@ -203,7 +203,7 @@
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto('/auth')}
 		onsubscribe={() => openPlans()}
-		onaccount={() => goto('/me')}
+		onaccount={() => goto('/me/profile')}
 	>
 		{#snippet menu()}<NewsMenu {...menuColumns} onaction={() => goto('/analyze')} />{/snippet}
 	</Masthead>

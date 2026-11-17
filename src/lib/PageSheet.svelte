@@ -65,7 +65,7 @@
 	/* Mobile — N6: one column, no frame. */
 	@media (max-width: 767px) {
 		.page {
-			padding: 0 1.25rem 2rem;
+			padding: 0 1rem 1.5rem;
 		}
 		.page__sheet {
 			border: 0;
@@ -75,8 +75,9 @@
 			padding: 1rem 0 0.75rem;
 		}
 		.page__body {
-			--rt-container-inset: 1.25rem;
-			padding: 1.25rem 0;
+			--rt-container-inset: 1rem;
+			gap: 1rem;
+			padding: 1rem 0;
 		}
 	}
 </style>

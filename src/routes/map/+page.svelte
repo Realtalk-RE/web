@@ -35,7 +35,8 @@
 
 	const START_CENTER = { lat: 33.4152, lon: -111.8315 };
 	const START_SPAN = 16000;
-	const SPAN_BUCKETS = [8000, 16000, 32000, 64000, 128000];
+	const SPAN_BUCKETS = [8000, 16000, 32000, 64000, 128000, 200000];
+	const MAX_FIELD_SPAN = SPAN_BUCKETS.at(-1);
 	const FIELD_PAD = 1.5;
 	const FIELD_RELOAD_MS = 400;
 	const METERS_PER_DEGREE_LAT = 110540;
@@ -48,6 +49,11 @@
 	let fieldRequest = 0;
 	let fieldPatch = null;
 	let lastBounds = null;
+	let searchMap = $state();
+	let notice = $state('');
+	let pausedView = null;
+
+	const activeViewLabel = () => infoViews.find((v) => v.id === activeInfoView)?.label ?? 'map';
 
 	const perDegreeLon = (lat) => METERS_PER_DEGREE_LON_AT_EQUATOR * Math.cos((lat * Math.PI) / 180);
 
@@ -114,19 +120,48 @@
 		);
 	}
 
+	function pauseOverlay() {
+		const label = activeViewLabel().toLowerCase();
+		pausedView = activeInfoView;
+		activeInfoView = null;
+		notice = `The ${label} overlay is off: this far out it can't show real detail. Zoom in to bring it back.`;
+	}
+
+	function resumeOverlay() {
+		activeInfoView = pausedView;
+		pausedView = null;
+		notice = '';
+	}
+
+	function zoomInToOverlay() {
+		notice = `Zoomed in so the ${activeViewLabel().toLowerCase()} overlay is visible.`;
+		searchMap?.flyToSpan(MAX_FIELD_SPAN / FIELD_PAD);
+	}
+
 	function onFieldAreaChange(bounds) {
 		lastBounds = bounds;
-		if (activeInfoView === null) return;
 		const target = fieldTargetFor(bounds);
-		if (!target) return;
+		if (pausedView !== null) {
+			if (target) resumeOverlay();
+			else return;
+		}
+		if (activeInfoView === null) return;
+		if (!target) {
+			pauseOverlay();
+			return;
+		}
 		if (patchCovers(fieldPatch, bounds) && fieldPatch.span === target.span) return;
 		clearTimeout(fieldTimer);
 		fieldTimer = setTimeout(() => loadField(target), FIELD_RELOAD_MS);
 	}
 
 	$effect(() => {
-		activeInfoView;
-		if (activeInfoView !== null && lastBounds) untrack(() => onFieldAreaChange(lastBounds));
+		if (activeInfoView === null || !lastBounds) return;
+		untrack(() => {
+			pausedView = null;
+			if (fieldTargetFor(lastBounds)) onFieldAreaChange(lastBounds);
+			else zoomInToOverlay();
+		});
 	});
 
 	function searchArea(bounds) {
@@ -223,7 +258,7 @@
 		const count = infoViews.length;
 		if (!toolsShown || !count) return;
 		untrack(() => {
-			if (!activeInfoView) activeInfoView = infoViews[0].id;
+			if (!activeInfoView && pausedView === null) activeInfoView = infoViews[0].id;
 		});
 	});
 
@@ -331,13 +366,6 @@
 		else cityOther = id;
 	}
 
-	function clearAll() {
-		toolsStage = 'metric';
-		compareLevel = 'city';
-		cityOther = null;
-		homeOther = null;
-	}
-
 	function clearFilters() {
 		priceLow = priceMin;
 		priceHigh = priceMax;
@@ -419,8 +447,6 @@
 		source={compare.source}
 		emptyText={compare.emptyText}
 		layersEmptyText="No map layers for Phoenix yet."
-		onclearall={clearAll}
-		onsave={() => navigator.clipboard?.writeText(page.url.href)}
 		onclose={() => (toolsOpen = false)}
 	/>
 {/snippet}
@@ -432,6 +458,9 @@
 		<div class="map__stage">
 			<div class="map__canvas">
 				<SearchMap
+					bind:this={searchMap}
+					{notice}
+					onnoticeclose={() => (notice = '')}
 					bind:searchValue
 					placeholder="Search Phoenix, Mesa, Gilbert…"
 					{pins}

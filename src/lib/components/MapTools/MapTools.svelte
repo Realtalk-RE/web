@@ -1,14 +1,12 @@
 <script>
 	/**
 	 * RealTalk MapTools — canvas artboard 07's "Map tools" column: what the map shows and
-	 * what it's compared with, in one place. Two cards, one open at a time (`stage`), and a
-	 * footer:
+	 * what it's compared with, in one place. Two cards, one open at a time (`stage`):
 	 *   1. Metric — "What to map?": a 2-column grid of layer tiles (icon + label, Wash, the
 	 *      chosen one ringed in Ink). Collapsed, it's a 64px pill: "Metric … {layer}".
 	 *   2. Compare — a "Compare by {level}" menu, "This {noun}" beside a "Compare with"
 	 *      picker, then the side-by-side rows (CompareRow layout="split") and their source
 	 *      (rule 03). Collapsed, it's a pill: "Compare … {this} vs {other}".
-	 *   3. Clear all · Save comparison.
 	 * The SearchMap desktop variant shows it in its left column (its `tools` snippet) when
 	 * the map's Compare button is pressed. Props only — it fetches nothing.
 	 *
@@ -25,7 +23,6 @@
 	 * emptyText: shown in place of the rows when there are none
 	 * layersEmptyText: shown in place of the tiles when there are no layers
 	 * onlayerchange(id), onlevelchange(id), onotherchange(id): fire after the bindable changes
-	 * onclearall, onsave: the footer's buttons
 	 * onclose: shows a × on the open card that leaves the tools (e.g. back to the homes list)
 	 *
 	 * Web only for now — no Swift / Kotlin siblings yet.
@@ -51,8 +48,6 @@
 		onlayerchange,
 		onlevelchange,
 		onotherchange,
-		onclearall,
-		onsave,
 		onclose
 	} = $props();
 
@@ -347,11 +342,6 @@
 			<b class="rt-map-tools__ellipsis">{summary}</b>
 		</button>
 	{/if}
-
-	<div class="rt-map-tools__footer">
-		<Button variant="ghost" onclick={onclearall}>Clear all</Button>
-		<Button variant="secondary" onclick={onsave}>Save comparison</Button>
-	</div>
 </aside>
 
 <style>
@@ -674,14 +664,6 @@
 	.rt-map-tools__empty--rows {
 		padding: 1.25rem 0.25rem 0;
 		margin: 0;
-	}
-
-	.rt-map-tools__footer {
-		flex: none;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 0.25rem 0.5rem 0;
 	}
 
 	.rt-map-tools button:focus-visible {

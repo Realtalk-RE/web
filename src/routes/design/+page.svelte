@@ -38,6 +38,7 @@
 	import AppBoard from './boards/App.svelte';
 	import LiveBoard from './boards/Live.svelte';
 	import PhoneArticlesBoard from './boards/PhoneArticles.svelte';
+	import PortfolioHoldingsBoard from './boards/PortfolioHoldings.svelte';
 	import CategoryTabs, { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
 
 	// Canvas demo people (static/design/people) — the faces the design canvas uses.
@@ -533,6 +534,8 @@
 	<LiveBoard />
 
 	<PhoneArticlesBoard />
+
+	<PortfolioHoldingsBoard />
 
 	<section>
 		<h2>Search map</h2>

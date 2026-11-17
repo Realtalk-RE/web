@@ -1,12 +1,9 @@
 <script>
-	/**
-	 * One market — canvas artboard 04 "Charts and property cards", as a page. The live rent
-	 * trend (TrendChart, same source as the News lead), a plain-English read of what it means
-	 * for a first-time buyer, the market switch (city tags, artboard 11), and sample homes as
-	 * PropertyCards with the monthly cash flow up front. Links on to the map, manager reviews and
-	 * local prices.
-	 */
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
+	import { page } from '$app/state';
+	import { readIntent } from '#lib/intent.js';
+	import { keyFigures, figuresSource } from '#lib/market/figures.js';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
@@ -24,6 +21,21 @@
 	let loaded = $state(false);
 	let profile = $state(null);
 	let homes = $state([]);
+	let goal = $state('');
+
+	const nextSteps = {
+		cashflow: { href: '/analyze/cash-flow', label: 'Check a home’s cash flow' },
+		appreciation: { href: '/analyze/cash-flow', label: 'See what a home costs to hold' },
+		fixrefi: { href: '/analyze/brrrr', label: 'Run a fixer’s numbers' }
+	};
+	const nextStep = $derived(nextSteps[goal]);
+	const figures = $derived(keyFigures(profile));
+	const source = $derived(figuresSource([profile]));
+
+	$effect(() => {
+		goal = page.url.searchParams.get('goal') || readIntent()?.goal || '';
+	});
+
 	$effect(() => {
 		const code = market.code;
 		trend = null;
@@ -53,6 +65,21 @@
 			/>
 		{/each}
 	</nav>
+
+	{#if figures.length}
+		<section class="market__figures" aria-label="Key figures">
+			<StatStrip size="body" stats={figures} />
+			{#if source.sources.length}
+				<p class="market__meta">
+					Source ·
+					{#each source.sources as s, i (s.name)}
+						{#if i > 0}{', '}{/if}{#if s.href}<a href={s.href} target="_blank" rel="noopener">{s.name}</a>{:else}{s.name}{/if}
+					{/each}
+					{#if source.asOf}· {source.asOf}{/if}
+				</p>
+			{/if}
+		</section>
+	{/if}
 
 	<div class="market__top">
 		<section class="market__trend" aria-label="Rent trend">
@@ -89,8 +116,11 @@
 				<Button variant="primary" onclick={() => goto(`/map?market=${market.code}`)}>
 					See homes on the map
 				</Button>
-				<Button variant="tertiary" onclick={() => goto('/managers')}>Manager reviews</Button>
-				<Button variant="tertiary" onclick={() => goto('/prices')}>What landlords pay</Button>
+				{#if nextStep}
+					<Button variant="secondary" href={nextStep.href}>{nextStep.label}</Button>
+				{/if}
+				<Button variant="link" href="/managers">Manager reviews</Button>
+				<Button variant="link" href="/prices">What landlords pay</Button>
 			</div>
 		</section>
 	</div>
@@ -125,6 +155,7 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
+	.market__figures,
 	.market__trend,
 	.market__plain {
 		display: flex;

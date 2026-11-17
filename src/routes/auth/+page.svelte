@@ -13,6 +13,9 @@
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
+
+	let appleNoticeOpen = $state(false);
 
 	const ctx = useClerkContext();
 
@@ -93,7 +96,7 @@
 							variant="outline"
 							size="large"
 							shape="squircle"
-							onclick={() => continueWith('oauth_apple')}
+							onclick={() => (appleNoticeOpen = true)}
 						>
 							<ProviderMark provider="apple" />
 							Continue with Apple
@@ -150,6 +153,17 @@
 		</div>
 	</main>
 </div>
+
+<ConfirmDialog
+	bind:open={appleNoticeOpen}
+	tone="default"
+	icon="info"
+	title="Apple sign-in is temporarily unavailable"
+	message="We're working on it. Please continue with Google or use your email or phone number instead."
+	confirmLabel="Continue with Google"
+	cancelLabel="Close"
+	onconfirm={() => continueWith('oauth_google')}
+/>
 
 <style>
 	.auth {

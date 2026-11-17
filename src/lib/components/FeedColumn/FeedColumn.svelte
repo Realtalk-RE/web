@@ -75,6 +75,11 @@
 		padding: 0.375rem 0.75rem 0.375rem 1.5rem;
 		border-bottom: 1px solid var(--rt-line);
 	}
+	@media (max-width: 767px) {
+		.rt-feed-column__bar {
+			padding-left: 1rem;
+		}
+	}
 	.rt-feed-column__heading {
 		display: flex;
 		align-items: center;

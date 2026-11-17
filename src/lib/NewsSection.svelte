@@ -8,11 +8,14 @@
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
+	import VideoRail from '#lib/components/VideoRail/VideoRail.svelte';
 	import { listArticles } from '#lib/articles.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { listVideos } from '#lib/videos/data.js';
 	import { listTopPosts, relativeTime } from '#lib/forums/api.js';
 	import { topics } from '#lib/topics.js';
+	import { markets, listProfiles } from '#lib/market/markets.js';
+	import { money, growthLabel } from '#lib/market/figures.js';
 
 	const newcomer = [
 		{
@@ -43,7 +46,13 @@
 	let videos = $state([]);
 	let forumPosts = $state([]);
 	let forumLoaded = $state(false);
-	const FORUM_COLUMN_POSTS = 6;
+	let profiles = $state({});
+	const FORUM_FEED_POSTS = 16;
+	const HERO_FORUM_POSTS = 6;
+	const BAND_FORUM_POSTS = 6;
+	const MIN_BAND_FORUM_POSTS = 3;
+	const BAND_VIDEOS = 3;
+	const STORIES_PER_BAND = 3;
 	const POST_PREVIEW_CHARS = 140;
 	const preview = (body) =>
 		body.length > POST_PREVIEW_CHARS ? `${body.slice(0, POST_PREVIEW_CHARS).trimEnd()}…` : body;
@@ -58,7 +67,8 @@
 			.finally(() => (loaded = true));
 		getMarketTrend().then((t) => (trend = t));
 		listVideos().then((v) => (videos = v));
-		listTopPosts(FORUM_COLUMN_POSTS)
+		listProfiles().then((found) => (profiles = found));
+		listTopPosts(FORUM_FEED_POSTS)
 			.then((p) => (forumPosts = p))
 			.finally(() => (forumLoaded = true));
 	});
@@ -73,7 +83,61 @@
 	);
 
 	const byline = (a) => ({ author: a.author || a.outlet, time: a.time });
+
+	const heroPosts = $derived(forumPosts.slice(0, HERO_FORUM_POSTS));
+
+	const marketTiles = $derived(
+		markets.map((m) => {
+			const profile = profiles[m.code];
+			const figures = [
+				typeof profile?.median_rent === 'number' && `${money(profile.median_rent)} rent`,
+				typeof profile?.rent_growth_1y === 'number' && growthLabel(profile.rent_growth_1y)
+			].filter(Boolean);
+			return {
+				href: `/markets/${m.code}`,
+				icon: 'pin',
+				name: m.name,
+				note: figures.join(' · ') || 'Rent trend and homes for sale'
+			};
+		})
+	);
+
+	const bands = $derived.by(() => {
+		const queue = [...remaining];
+		const out = [];
+		const stories = (count) => {
+			const items = queue.splice(0, count);
+			if (items.length) out.push({ kind: 'stories', items, imaged: items.every((s) => s.image) });
+		};
+		const media = (flip, videoStart, postStart) => {
+			const clips = videos.slice(videoStart, videoStart + BAND_VIDEOS).filter((v) => v.image);
+			const posts = forumPosts.slice(postStart, postStart + BAND_FORUM_POSTS);
+			if (clips.length && posts.length >= MIN_BAND_FORUM_POSTS)
+				out.push({ kind: 'media', flip, clips, posts });
+		};
+		stories(3);
+		media(false, 1, HERO_FORUM_POSTS);
+		stories(2);
+		out.push({ kind: 'markets' });
+		stories(3);
+		media(true, 1 + BAND_VIDEOS, HERO_FORUM_POSTS + BAND_FORUM_POSTS);
+		while (queue.length) stories(STORIES_PER_BAND);
+		return out;
+	});
 </script>
+
+{#snippet forumPost(post)}
+	<a class="home__post" href="/forums">
+		<ActivityRow
+			avatarSrc={post.avatarSrc}
+			handle={post.handle}
+			time={relativeTime(post.createdAt)}
+			cityLabel={post.cityLabel}
+			text={preview(post.body)}
+			meta={postMeta(post)}
+		/>
+	</a>
+{/snippet}
 
 {#snippet newcomerRail()}
 	<section class="home__newcomer-rail" aria-label="New to real estate investing?">
@@ -172,18 +236,9 @@
 						{/if}
 						<section class="home__forums" aria-label="Top in forums">
 							<SectionHead title="Top in forums" href="/forums" />
-							{#if forumPosts.length}
-								{#each forumPosts as post (post.id)}
-									<a class="home__post" href="/forums">
-										<ActivityRow
-											avatarSrc={post.avatarSrc}
-											handle={post.handle}
-											time={relativeTime(post.createdAt)}
-											cityLabel={post.cityLabel}
-											text={preview(post.body)}
-											meta={postMeta(post)}
-										/>
-									</a>
+							{#if heroPosts.length}
+								{#each heroPosts as post (post.id)}
+									{@render forumPost(post)}
 								{/each}
 							{:else if forumLoaded}
 								<EmptyState
@@ -208,22 +263,51 @@
 				{/if}
 			</aside>
 		</div>
-		{#if remaining.length}
+		{#if bands.length}
 			<section class="home__stories" aria-label="More stories">
-				{#each remaining as story (story.id)}
-					<div class="home__story">
-						<Story
-							variant={story.image ? 'standard' : 'compact'}
-							href={story.href}
-							kicker={story.topicLabel}
-							kickerTone="blue"
-							headline={story.headline}
-							dek={story.dek}
-							image={story.image}
-							imageAlt={story.imageAlt}
-							{...byline(story)}
-						/>
-					</div>
+				{#each bands as band, i (i)}
+					{#if band.kind === 'stories'}
+						<div class="home__band" style:--home-cols={band.items.length}>
+							{#each band.items as story (story.id)}
+								<div class="home__cell home__story">
+									<Story
+										variant={band.imaged ? 'standard' : 'headline'}
+										href={story.href}
+										kicker={story.topicLabel}
+										kickerTone="blue"
+										headline={story.headline}
+										dek={story.dek}
+										image={story.image}
+										imageAlt={story.imageAlt}
+										{...byline(story)}
+									/>
+								</div>
+							{/each}
+						</div>
+					{:else if band.kind === 'media'}
+						<div class="home__band home__band--media" class:home__band--flip={band.flip}>
+							<div class="home__cell home__cell--clips">
+								<VideoRail href="/videos" videos={band.clips} />
+							</div>
+							<section class="home__cell home__cell--forums" aria-label="More from forums">
+								<SectionHead title="Latest in forums" href="/forums" />
+								<div class="home__fit">
+									{#each band.posts as post (post.id)}
+										{@render forumPost(post)}
+									{/each}
+								</div>
+							</section>
+						</div>
+					{:else}
+						<section class="home__band home__band--markets" aria-label="Market highlights">
+							<div class="home__cell">
+								<SectionHead title="Market highlights" href="/markets" />
+								<div class="home__market-tiles">
+									{#each marketTiles as tile (tile.href)}<CalculatorTile {...tile} />{/each}
+								</div>
+							</div>
+						</section>
+					{/if}
 				{/each}
 			</section>
 		{/if}
@@ -250,15 +334,43 @@
 		grid-template-columns: minmax(0, 1fr) 25rem;
 	}
 	.home__stories {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 2rem;
-		padding: 2rem;
 		border-top: 1px solid var(--rt-line);
 	}
-	.home__story {
-		flex: 1 1 20rem;
+	.home__band {
+		display: grid;
+		grid-template-columns: repeat(var(--home-cols, 1), minmax(0, 1fr));
+	}
+	.home__band + .home__band {
+		border-top: 1px solid var(--rt-line);
+	}
+	.home__cell {
 		min-width: 0;
+		padding: 2rem;
+	}
+	.home__cell + .home__cell {
+		border-left: 1px solid var(--rt-line);
+	}
+	.home__band--media {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
+	.home__band--media.home__band--flip {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	}
+	.home__band--flip .home__cell--clips {
+		order: 2;
+	}
+	.home__cell--forums {
+		display: flex;
+		flex-direction: column;
+	}
+	.home__fit {
+		display: flex;
+		flex-direction: column;
+	}
+	.home__market-tiles {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 0.5rem;
 	}
 	.home__sr-title {
 		position: absolute;
@@ -407,9 +519,33 @@
 			contain: size;
 		}
 		.home__forums {
-			flex: 1;
+			flex: 1 1 0;
 			min-height: 0;
-			overflow-y: auto;
+			flex-wrap: wrap;
+			align-content: flex-start;
+			overflow: hidden;
+		}
+		.home__forums > :global(*) {
+			flex: 0 0 auto;
+			width: 100%;
+		}
+		.home__cell--forums {
+			contain: size;
+		}
+		.home__fit {
+			flex: 1 1 0;
+			min-height: 0;
+			flex-wrap: wrap;
+			align-content: flex-start;
+			overflow: hidden;
+		}
+		.home__fit > :global(*) {
+			flex: 0 0 auto;
+			width: 100%;
+		}
+		.home__forums > .home__post,
+		.home__fit > .home__post {
+			width: calc(100% + 2 * var(--home-row-bleed));
 		}
 	}
 
@@ -423,6 +559,24 @@
 		}
 		.home__newcomer-side {
 			display: none;
+		}
+		.home__band,
+		.home__band--media,
+		.home__band--media.home__band--flip {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.home__band--flip .home__cell--clips {
+			order: 0;
+		}
+		.home__cell + .home__cell {
+			border-left: 0;
+			border-top: 1px solid var(--rt-line);
+		}
+		.home__market-tiles {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.home__market-tiles > :global(*:last-child:nth-child(odd)) {
+			grid-column: 1 / -1;
 		}
 		.home__aside {
 			border-left: 0;
@@ -451,7 +605,7 @@
 			border: 0;
 			background: none;
 		}
-		.home__stories {
+		.home__cell {
 			padding: 1.25rem 0;
 		}
 		.home__head {

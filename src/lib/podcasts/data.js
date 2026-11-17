@@ -1,4 +1,5 @@
 import { cached } from '#lib/cache.js';
+import { videoIdFromLink } from '#lib/podcasts/youtube.js';
 
 export const ALL_EPISODES = 'all';
 
@@ -18,7 +19,8 @@ export function toEpisode(e) {
 		duration: e.length,
 		date: dateLabel(e.published_at),
 		image: e.thumbnail,
-		href: e.link
+		href: e.link,
+		videoId: videoIdFromLink(e.link) || (e.id && /^[A-Za-z0-9_-]{11}$/.test(e.id) ? e.id : '')
 	};
 }
 

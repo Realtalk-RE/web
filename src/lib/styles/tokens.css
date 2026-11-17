@@ -129,9 +129,33 @@
 	}
 }
 
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	background: var(--rt-screen);
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	overflow-x: clip;
+}
+
+@media (max-width: 767px) {
+	:root {
+		--rt-display-size: clamp(1.625rem, 7.4vw, 2rem);
+		--rt-display-line: calc(var(--rt-display-size) * 1.2);
+		--rt-title-size: clamp(1.0625rem, 4.8vw, 1.25rem);
+		--rt-title-line: calc(var(--rt-title-size) * 1.4);
+	}
+}
+
 body {
-	/* No browser margin: the masthead sits flush on every page, so it never jumps. */
 	margin: 0;
+	min-width: 0;
+	max-width: 100%;
+	overflow-x: clip;
 	background: var(--rt-screen);
 	color: var(--rt-ink);
 	font-family: var(--rt-font-family);

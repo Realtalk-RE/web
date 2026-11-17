@@ -158,18 +158,22 @@
 	</div>
 {/snippet}
 
+{#snippet closeButton()}
+	<Button
+		variant="tertiary"
+		shape="circle"
+		size={desktop ? 'small' : 'default'}
+		aria-label="Close search"
+		onclick={onclose}
+	>
+		<Icon name="x" size={desktop ? 18 : 20} stroke={2.5} />
+	</Button>
+{/snippet}
+
 {#snippet searchBar()}
 	<div class="rt-search__bar">
 		{@render searchField()}
-		<Button
-			variant="tertiary"
-			shape="circle"
-			size={desktop ? 'large' : 'default'}
-			aria-label="Close search"
-			onclick={onclose}
-		>
-			<Icon name="x" size={desktop ? 22 : 20} stroke={2.5} />
-		</Button>
+		{#if !desktop}{@render closeButton()}{/if}
 	</div>
 {/snippet}
 
@@ -286,7 +290,12 @@
 			></button>
 		{/if}
 		<div class="rt-search__dialog" role="dialog" aria-modal="true" aria-label="Search" transition:rise>
-			{#if desktop}<h1 class="rt-search__title">Search</h1>{/if}
+			{#if desktop}
+				<div class="rt-search__head">
+					<h1 class="rt-search__title">Search</h1>
+					{@render closeButton()}
+				</div>
+			{/if}
 			{@render searchBar()}
 			<div class="rt-search__scroll">
 			{#if desktop && (recents.length || hasQuery)}
@@ -450,7 +459,12 @@
 		padding-bottom: 7.5rem;
 	}
 
-	.rt-search__title {
+	.rt-search__head {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
 		padding: 1.75rem 2rem 0;
 	}
 

@@ -1,4 +1,4 @@
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { API_ORIGIN } from '$app/env/private';
 
 const DEV_API_ORIGIN = 'http://localhost:8080';

@@ -112,8 +112,7 @@
 							title={episode.title}
 							duration={episode.duration}
 							meta={metaFor(episode)}
-							href={episode.href}
-							external
+							href="/podcasts/{episode.id}"
 						/>
 					</div>
 				{/each}
@@ -156,7 +155,7 @@
 	}
 	.podcasts__cell {
 		min-width: 0;
-		padding: 2rem;
+		padding: 1rem;
 		border-right: 1px solid var(--rt-line);
 		border-bottom: 1px solid var(--rt-line);
 	}
@@ -168,7 +167,7 @@
 			margin-bottom: 0;
 		}
 		.podcasts__cell {
-			padding: 1.5rem 0 2rem;
+			padding: 0.75rem 0 1rem;
 			border-right: 0;
 		}
 	}

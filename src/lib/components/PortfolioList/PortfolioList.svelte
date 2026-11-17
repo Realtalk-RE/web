@@ -1,15 +1,30 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk PortfolioList — canvas artboard 05 "Profile". A person's properties: each row
-	 * is a 72px photo in a 4px Paper frame on Raise, the name in Title with its city in Ink 2,
-	 * and an arrow. Rows split by Line. "Add a property" closes the list.
-	 *
-	 * properties: [{ id, image, title, city, href, value?, tone?: 'up' }] — value is the
-	 * monthly cash flow on the profile's Doors tab (rule 02: up is green).
-	 * size: thumbnail edge, 72 (default) or 64 (Doors tab).
-	 */
 	let { properties = [], addLabel = 'Add a property', addHref = '#', size = 72, onadd } = $props();
+
+	const SPARK_WIDTH = 64;
+	const SPARK_HEIGHT = 28;
+	const SPARK_PAD = 3;
+
+	function sparkPath(points) {
+		const lo = Math.min(...points);
+		const hi = Math.max(...points);
+		const coords = points.map((v, i) => [
+			(i / (points.length - 1)) * SPARK_WIDTH,
+			SPARK_PAD + (1 - (v - lo) / (hi - lo || 1)) * (SPARK_HEIGHT - SPARK_PAD * 2)
+		]);
+		let d = `M${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)}`;
+		for (let i = 0; i < coords.length - 1; i++) {
+			const p0 = coords[i - 1] ?? coords[i];
+			const p1 = coords[i];
+			const p2 = coords[i + 1];
+			const p3 = coords[i + 2] ?? p2;
+			const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+			const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+			d += ` C${[...c1, ...c2, ...p2].map((z) => z.toFixed(1)).join(' ')}`;
+		}
+		return d;
+	}
 </script>
 
 <div class="rt-portfolio" style:--rt-thumb="{size / 16}rem">
@@ -20,7 +35,27 @@
 				<b>{property.title}</b>
 				<span>{property.city}</span>
 			</span>
-			{#if property.value}
+			{#if property.points}
+				<svg
+					class="rt-portfolio__spark"
+					width="64"
+					height="28"
+					viewBox="0 0 64 28"
+					preserveAspectRatio="none"
+					role="img"
+					aria-label="{property.title} value, past year"
+				>
+					<path d={sparkPath(property.points)} />
+				</svg>
+			{/if}
+			{#if property.detail}
+				<span class="rt-portfolio__figures">
+					<b>{property.value}</b>
+					<span class="rt-portfolio__detail" class:rt-portfolio__detail--up={property.tone === 'up'}>
+						{property.detail}
+					</span>
+				</span>
+			{:else if property.value}
 				<b class="rt-portfolio__value" class:rt-portfolio__value--up={property.tone === 'up'}>
 					{property.value}
 				</b>
@@ -67,7 +102,6 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 
-	/* Frame radius = photo radius (24) + its 4px frame. */
 	.rt-portfolio__thumb {
 		flex: none;
 		padding: 0.25rem;
@@ -119,6 +153,38 @@
 		font-weight: 600;
 	}
 	.rt-portfolio__value--up {
+		color: var(--rt-up);
+	}
+	.rt-portfolio__spark {
+		flex: none;
+	}
+	.rt-portfolio__spark path {
+		fill: none;
+		stroke: var(--rt-up);
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.rt-portfolio__figures {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		align-items: flex-end;
+		min-width: 5.75rem;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-variant-numeric: tabular-nums;
+	}
+	.rt-portfolio__figures b {
+		font-weight: 600;
+	}
+	.rt-portfolio__detail {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+		color: var(--rt-ink);
+	}
+	.rt-portfolio__detail--up {
 		color: var(--rt-up);
 	}
 	.rt-portfolio__arrow {

@@ -100,6 +100,7 @@
 
 <style>
 	.rt-story {
+		--rt-story-phone-radius: calc(var(--rt-radius-squircle-24) - 0.5rem);
 		display: flex;
 		flex-direction: column;
 		color: var(--rt-ink);
@@ -153,6 +154,12 @@
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);
+	}
+
+	@media (max-width: 767px) {
+		.rt-story__frame {
+			border-radius: var(--rt-story-phone-radius);
+		}
 	}
 
 	.rt-story__frame img {

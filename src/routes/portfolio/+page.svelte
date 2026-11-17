@@ -5,6 +5,11 @@
 	import PageSheet from '#lib/PageSheet.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
+	import HoldingsTable from '#lib/components/HoldingsTable/HoldingsTable.svelte';
+	import AllocationBar from '#lib/components/AllocationBar/AllocationBar.svelte';
+	import FigureList from '#lib/components/FigureList/FigureList.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
+	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Select from '#lib/components/Select/Select.svelte';
@@ -24,6 +29,26 @@
 		toDraft,
 		toWholeDollars
 	} from '#lib/portfolio/api.js';
+	import {
+		COLUMN_SETS,
+		RANGES,
+		chartOf,
+		portfolioSeries,
+		sliceRange,
+		VIEWS,
+		allocationOf,
+		cellOf,
+		cellsFor,
+		metricsOf,
+		money,
+		nextSort,
+		resolveSort,
+		signed,
+		signedPercent,
+		snapshotFigures,
+		sortHoldings,
+		totalsOf
+	} from '#lib/portfolio/holdings.js';
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth.userId);
@@ -51,8 +76,67 @@
 	let marketLabel = $state(NO_MARKET);
 	let typeLabel = $state(typeLabels[0]);
 
-	const money = (n) => `$${Math.abs(n).toLocaleString('en-US')}`;
-	const signed = (n) => `${n < 0 ? '−' : '+'}${money(n)}`;
+	let view = $state('overview');
+	let sortState = $state({ key: 'value', dir: 'desc' });
+
+	const sortable = $derived(COLUMN_SETS[view]);
+	const sort = $derived(resolveSort(sortable, sortState));
+	const totals = $derived(totalsOf(properties));
+	const sortLabel = $derived(
+		sort.key === 'title' ? 'house' : sortable.find((c) => c.key === sort.key).label
+	);
+	const sortNote = $derived(
+		`Sorted by ${sortLabel}, ${sort.dir === 'asc' ? 'low to high' : 'high to low'}`
+	);
+	const holdings = $derived(
+		properties.map((p) => ({
+			id: p.id,
+			title: p.name,
+			sub: [p.city, p.units > 1 ? `${p.units} doors` : '1 door'].filter(Boolean).join(' · '),
+			image: imageFor(p.type),
+			href: `/portfolio?edit=${p.id}`,
+			metrics: metricsOf(p)
+		}))
+	);
+	const hasTrend = $derived(view === 'overview' && holdings.some((h) => h.metrics.trend));
+	const columns = $derived(
+		hasTrend ? [...sortable, { key: 'trend', label: 'Past year', sortable: false }] : sortable
+	);
+	const tableRows = $derived(
+		sortHoldings(holdings, sort).map((h) => ({
+			...h,
+			cells: { ...cellsFor(sortable, h.metrics), trend: { points: h.metrics.trend } }
+		}))
+	);
+	const tableTotals = $derived({
+		cells: { ...cellsFor(sortable, totals), trend: { points: totals.trend } }
+	});
+	let range = $state('1Y');
+	const chart = $derived(
+		chartOf(
+			sliceRange(
+				portfolioSeries(properties),
+				RANGES.find((r) => r.id === range),
+				Date.now()
+			)
+		)
+	);
+	const figures = $derived(snapshotFigures(totals));
+	const allocation = $derived(allocationOf(properties, (p) => p.city));
+	const sourceDate = $derived(
+		properties.length
+			? new Date(Math.max(...properties.map((p) => Date.parse(p.updated_at)))).toLocaleDateString(
+					'en-US',
+					{ month: 'short', day: 'numeric', year: 'numeric' }
+				)
+			: ''
+	);
+	const headline = $derived(
+		totals.gain === null
+			? `${signed(totals.cashFlow)} a month`
+			: `${signed(totals.gain)} (${signedPercent(totals.gainPct)}) since you bought`
+	);
+	const headlineUp = $derived(totals.gain === null ? totals.cashFlow > 0 : totals.gain > 0);
 
 	const previewCashFlow = $derived(
 		toWholeDollars(draft.monthly_rent) -
@@ -75,22 +159,33 @@
 			: []
 	);
 
+	let phoneMetric = $state('yr');
+	const PHONE_METRICS = [
+		{ id: 'yr', label: '1Y' },
+		{ id: 'cashFlow', label: 'Cash flow' },
+		{ id: 'equity', label: 'Equity' }
+	];
+	const phoneDetail = (m) =>
+		phoneMetric === 'yr'
+			? cellOf('pct', m.yrPct)
+			: phoneMetric === 'cashFlow'
+				? { ...cellOf('signed', m.cashFlow), text: `${signed(m.cashFlow)}/mo` }
+				: cellOf('money', m.equity);
 	const rows = $derived(
-		properties.map((p) => ({
-			id: p.id,
-			image: imageFor(p.type),
-			title: p.name,
-			city: [
-				p.city,
-				propertyTypes.find((t) => t.id === p.type)?.name,
-				p.units > 1 ? `${p.units} units` : ''
-			]
-				.filter(Boolean)
-				.join(' · '),
-			value: `${signed(p.monthly_cash_flow)}/mo`,
-			tone: p.monthly_cash_flow > 0 ? 'up' : undefined,
-			href: `/portfolio?edit=${p.id}`
-		}))
+		holdings.map((h) => {
+			const detail = phoneDetail(h.metrics);
+			return {
+				id: h.id,
+				image: h.image,
+				title: h.title,
+				city: h.sub,
+				value: money(h.metrics.value),
+				detail: detail.text,
+				tone: detail.tone,
+				points: h.metrics.trend ?? undefined,
+				href: h.href
+			};
+		})
 	);
 
 	async function load() {
@@ -207,22 +302,104 @@
 				{:else}
 					{#if properties.length && summary}
 						<section class="portfolio__summary" aria-label="Summary">
-							<span class="portfolio__eyebrow">Equity</span>
-							<span class="portfolio__equity">{money(summary.equity)}</span>
-							<span
-								class="portfolio__trend"
-								class:portfolio__trend--up={summary.monthly_cash_flow > 0}
-								>{signed(summary.monthly_cash_flow)} a month</span
+							<span class="portfolio__eyebrow">Estimated value</span>
+							<span class="portfolio__equity">{money(totals.value)}</span>
+							<span class="portfolio__trend" class:portfolio__trend--up={headlineUp}
+								>{headline}</span
 							>
 						</section>
+						{#if chart}
+							<Card padding="2rem">
+								<div class="portfolio__card">
+									<TrendChart
+										title="My doors"
+										value={money(chart.last)}
+										change={chart.change}
+										up={chart.up}
+										points={chart.points}
+										tips={chart.tips}
+										yTicks={chart.yTicks}
+										xTicks={chart.xTicks}
+										label="Portfolio value, {range}"
+									/>
+									<SegmentedControl
+										label="Period"
+										size="small"
+										options={RANGES}
+										active={range}
+										onchange={(id) => (range = id)}
+									/>
+								</div>
+							</Card>
+						{/if}
 						<StatStrip stats={stats.filter((s) => s.label !== 'Equity')} />
+						<section class="portfolio__holdings" aria-label="Holdings">
+							<div class="portfolio__holdings-head">
+								<div class="portfolio__holdings-title">
+									<h2 class="portfolio__head">Holdings</h2>
+									<span class="portfolio__eyebrow" aria-live="polite">{sortNote}</span>
+								</div>
+								<div class="portfolio__views">
+									<SegmentedControl
+										label="Columns"
+										options={VIEWS}
+										active={view}
+										onchange={(id) => (view = id)}
+									/>
+								</div>
+							</div>
+							<div class="portfolio__table">
+								<HoldingsTable
+									{columns}
+									rows={tableRows}
+									totals={tableTotals}
+									{sort}
+									onsort={(key) => (sortState = nextSort(sort, key))}
+								/>
+							</div>
+							<div class="portfolio__list">
+								<SegmentedControl
+									label="Show"
+									size="small"
+									options={PHONE_METRICS}
+									active={phoneMetric}
+									onchange={(id) => (phoneMetric = id)}
+								/>
+								<PortfolioList
+									size={64}
+									properties={rows}
+									addLabel="Add another property"
+									onadd={() => openForm()}
+								/>
+							</div>
+							{#if sourceDate}
+								<span class="portfolio__eyebrow">Your entries · {sourceDate}</span>
+							{/if}
+						</section>
+						<div class="portfolio__pair-cards">
+							<Card padding="2rem">
+								<div class="portfolio__card">
+									<h2 class="portfolio__head">Snapshot</h2>
+									<FigureList {figures} />
+								</div>
+							</Card>
+							{#if allocation.length}
+								<Card padding="2rem">
+									<div class="portfolio__card">
+										<h2 class="portfolio__head">Where your money sits</h2>
+										<AllocationBar parts={allocation} />
+									</div>
+								</Card>
+							{/if}
+						</div>
+					{:else}
+						<PortfolioList
+							size={64}
+							properties={rows}
+							addLabel="Add your first property"
+							onadd={() => openForm()}
+						/>
 					{/if}
-					<PortfolioList
-						size={64}
-						properties={rows}
-						addLabel={properties.length ? 'Add another property' : 'Add your first property'}
-						onadd={() => openForm()}
-					/>
 				{/if}
 			</div>
 
@@ -232,6 +409,7 @@
 						<h2 class="portfolio__head">{editingId ? 'Edit property' : 'Add a property'}</h2>
 						<Input label="Name" placeholder="Mesa ranch" bind:value={draft.name} />
 						<Input label="Address" placeholder="Optional" bind:value={draft.address} />
+						<Input label="Purchased on" placeholder="2024-03-12" bind:value={draft.purchased_on} />
 						<div class="portfolio__pair">
 							<Input label="City" placeholder="Mesa" bind:value={draft.city} />
 							<Select label="Market" options={marketLabels} bind:value={marketLabel} />
@@ -351,6 +529,54 @@
 	}
 	.portfolio__trend--up {
 		color: var(--rt-up);
+	}
+	.portfolio__holdings {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+	.portfolio__holdings-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+	}
+	.portfolio__holdings-title {
+		display: flex;
+		flex-direction: column;
+	}
+	.portfolio__views {
+		width: min(26rem, 100%);
+	}
+	.portfolio__list {
+		display: block;
+	}
+	.portfolio__table {
+		display: none;
+	}
+	@media (min-width: 48rem) {
+		.portfolio__table {
+			display: block;
+		}
+		.portfolio__list {
+			display: none;
+		}
+	}
+	.portfolio__pair-cards {
+		display: grid;
+		gap: 2rem;
+		align-items: stretch;
+	}
+	@media (min-width: 48rem) {
+		.portfolio__pair-cards {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	.portfolio__card {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
 	}
 	.portfolio__form {
 		display: flex;

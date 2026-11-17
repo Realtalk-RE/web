@@ -178,6 +178,19 @@ export async function isEditor(token) {
 	}
 }
 
+export function sourceHost(href) {
+	try {
+		return new URL(href).hostname.replace(/^www\./, '');
+	} catch {
+		return '';
+	}
+}
+
+export async function deleteArticle(token, id) {
+	await setReviewStatus(token, id, 'rejected');
+	forget('articles:list');
+}
+
 export async function saveArticle(token, id, { topic, headline, dek, body }) {
 	const data = await reviewRequest(token, 'PUT', `/${encodeURIComponent(id)}/content`, {
 		topic,

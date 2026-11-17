@@ -163,12 +163,6 @@
 					source={toolsLevel === 'city'
 						? 'Sources · Zillow ZHVI, Zillow ZORI · Sample data'
 						: 'Listed on Zillow · Sample data'}
-					onclearall={() => {
-						toolsStage = 'metric';
-						toolsLevel = 'city';
-						toolsOther = null;
-					}}
-					onsave={() => {}}
 					onclose={() => (toolsOpen = false)}
 				/>
 			{/snippet}

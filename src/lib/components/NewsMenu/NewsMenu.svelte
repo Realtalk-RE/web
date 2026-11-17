@@ -309,8 +309,18 @@
 	/* Phone width: everything in one column, tiles two-up. */
 	@container (max-width: 34rem) {
 		.rt-news-menu__tiles {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			padding: 1.5rem;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0.25rem;
+			padding: 0.75rem 1rem;
+		}
+
+		.rt-news-menu__tile {
+			padding: 0.5rem 0;
+		}
+
+		.rt-news-menu__glyph {
+			width: 2.5rem;
+			height: 2.5rem;
 		}
 
 		.rt-news-menu__columns {
@@ -318,7 +328,7 @@
 		}
 
 		.rt-news-menu__col {
-			padding: 1.5rem;
+			padding: 1rem;
 		}
 
 		.rt-news-menu__col + .rt-news-menu__col {

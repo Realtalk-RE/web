@@ -16,7 +16,7 @@
 			{@render media()}
 		</div>
 	{/if}
-	<div class="rt-card__content" style:padding>
+	<div class="rt-card__content" style:--rt-card-padding={padding}>
 		{@render children?.()}
 	</div>
 </div>
@@ -28,6 +28,19 @@
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-lift);
 		overflow: hidden;
+	}
+
+	.rt-card__content {
+		padding: var(--rt-card-padding);
+	}
+
+	@media (max-width: 767px) {
+		.rt-card {
+			border-radius: var(--rt-radius-squircle-24);
+		}
+		.rt-card__content {
+			padding: min(var(--rt-card-padding), 1rem);
+		}
 	}
 
 	.rt-card__media {

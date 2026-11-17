@@ -1,0 +1,208 @@
+<script>
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import PageSheet from '#lib/PageSheet.svelte';
+	import VideoEmbed from '#lib/components/VideoPlayer/VideoEmbed.svelte';
+	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
+	import ArticleCard from '#lib/components/ArticleCard/ArticleCard.svelte';
+	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
+	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
+	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
+	import { relatedArticles } from '#lib/podcasts/youtube.js';
+	import { listArticles } from '#lib/articles.js';
+	import { listTopPosts, relativeTime } from '#lib/forums/api.js';
+
+	const POST_PREVIEW_CHARS = 140;
+	const MORE_EPISODES = 3;
+	const preview = (body) =>
+		body.length > POST_PREVIEW_CHARS ? `${body.slice(0, POST_PREVIEW_CHARS).trimEnd()}…` : body;
+	const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+	const postMeta = (p) =>
+		`${count(p.likes + p.bulls + p.bears, 'reaction')} · ${p.comments === 1 ? '1 reply' : `${p.comments} replies`}`;
+
+	let episodes = $state([]);
+	let articles = $state([]);
+	let posts = $state([]);
+	let loading = $state(true);
+	let failed = $state(false);
+
+	const id = $derived(page.params.id);
+	const episode = $derived(episodes.find((e) => e.id === id));
+	const related = $derived(episode ? relatedArticles(episode, articles) : { items: [] });
+	const moreFromShow = $derived(
+		episodes.filter((e) => e.showId === episode?.showId && e.id !== id).slice(0, MORE_EPISODES)
+	);
+
+	$effect(() => {
+		listEpisodes(ALL_EPISODES)
+			.then((list) => (episodes = list))
+			.catch(() => (failed = true))
+			.finally(() => (loading = false));
+		listArticles()
+			.then((list) => (articles = list))
+			.catch(() => {});
+		listTopPosts(4).then((list) => (posts = list));
+	});
+</script>
+
+<svelte:head><title>{episode ? episode.title : 'Podcast'} · RealTalk</title></svelte:head>
+
+{#if loading}
+	<PageSheet title="Podcasts">
+		<Skeleton kind="block" height="24rem" label="Loading episode" />
+	</PageSheet>
+{:else if !episode}
+	<PageSheet title="Podcasts">
+		<EmptyState
+			icon="podcasts"
+			title={failed ? 'Episodes didn’t load' : 'We can’t find that episode'}
+			note={failed ? 'YouTube didn’t answer. Try again in a minute.' : 'It may have been taken down.'}
+		>
+			{#snippet action()}
+				<Button variant="outline" href="/podcasts">All episodes</Button>
+			{/snippet}
+		</EmptyState>
+	</PageSheet>
+{:else}
+	<PageSheet title={episode.title} intro={[episode.show, episode.date].filter(Boolean).join(' · ')}>
+		<div class="episode__stage">
+			{#if episode.videoId}
+				<VideoEmbed videoId={episode.videoId} title={episode.title} />
+			{:else}
+				<EmptyState icon="podcasts" title="This episode can’t play here" note="Watch it on YouTube.">
+					{#snippet action()}
+						<Button variant="outline" href={episode.href} target="_blank" rel="noopener noreferrer">
+							Watch on YouTube
+						</Button>
+					{/snippet}
+				</EmptyState>
+			{/if}
+			{#if episode.summary}<p class="episode__summary">{episode.summary}</p>{/if}
+			{#if episode.href}
+				<div class="episode__links">
+					<Button variant="link" href={episode.href} target="_blank" rel="noopener noreferrer">
+						Watch on YouTube
+					</Button>
+				</div>
+			{/if}
+		</div>
+
+		<div class="episode__around">
+			<section class="episode__column" aria-label="Related reading">
+				<SectionHead title={related.matched ? 'Related reading' : 'Latest stories'} href="/" />
+				{#each related.items as article (article.id)}
+					<ArticleCard
+						topicLabel={article.topicLabel}
+						headline={article.headline}
+						dek={article.dek}
+						author={article.author}
+						time={article.time}
+						onclick={() => goto(article.href)}
+					/>
+				{:else}
+					<EmptyState icon="today" title="No stories yet" note="New stories land here as they publish." />
+				{/each}
+			</section>
+
+			<section class="episode__column" aria-label="Top in forums">
+				<SectionHead title="Top in forums" href="/forums" />
+				{#each posts as post (post.id)}
+					<a class="episode__post" href="/forums">
+						<ActivityRow
+							avatarSrc={post.avatarSrc}
+							handle={post.handle}
+							time={relativeTime(post.createdAt)}
+							cityLabel={post.cityLabel}
+							text={preview(post.body)}
+							meta={postMeta(post)}
+						/>
+					</a>
+				{:else}
+					<EmptyState
+						icon="chat"
+						title="No posts yet"
+						note="Start the conversation about this episode."
+					/>
+				{/each}
+				<Button variant="secondary" href="/forums">Join the discussion</Button>
+			</section>
+		</div>
+
+		{#if moreFromShow.length}
+			<section class="episode__more" aria-label="More from {episode.show}">
+				<SectionHead title="More from {episode.show}" href="/podcasts?show={episode.showId}" />
+				<div class="episode__more-grid">
+					{#each moreFromShow as more (more.id)}
+						<VideoCard
+							variant="tile"
+							image={more.image}
+							title={more.title}
+							duration={more.duration}
+							meta={more.date}
+							href="/podcasts/{more.id}"
+						/>
+					{/each}
+				</div>
+			</section>
+		{/if}
+	</PageSheet>
+{/if}
+
+<style>
+	.episode__stage {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		max-width: 56rem;
+	}
+	.episode__summary {
+		margin: 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink-2);
+	}
+	.episode__links {
+		display: flex;
+	}
+	.episode__around {
+		display: grid;
+		grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+		gap: 2rem;
+		align-items: start;
+	}
+	@media (max-width: 60rem) {
+		.episode__around {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	.episode__column {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		min-width: 0;
+	}
+	.episode__column :global(.rt-section-head),
+	.episode__more :global(.rt-section-head) {
+		padding: 0;
+	}
+	.episode__column > :global(.rt-button) {
+		align-self: flex-start;
+	}
+	.episode__post {
+		color: inherit;
+		text-decoration: none;
+	}
+	.episode__more {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.episode__more-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+		gap: 1.5rem;
+	}
+</style>

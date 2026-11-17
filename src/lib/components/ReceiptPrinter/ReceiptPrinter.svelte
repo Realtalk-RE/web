@@ -4,6 +4,7 @@
 	const PROCESSING_MS = 700;
 	const FEED_MS = 1750;
 	const LABELS = {
+		idle: 'Waiting for your answers',
 		processing: 'Running the numbers',
 		printing: 'Printing your receipt',
 		complete: 'Receipt printed'
@@ -23,7 +24,7 @@
 	const words = $derived({ ...LABELS, ...labels });
 	let still = $state(false);
 	const moving = $derived(animate && !still);
-	const showing = $derived(stage !== 'processing');
+	const showing = $derived(stage === 'printing' || stage === 'complete');
 
 	$effect(() => {
 		const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -66,6 +67,8 @@
 			>
 				{#if stage === 'complete'}
 					<Icon name="check" size={16} stroke={2.6} />
+				{:else if stage === 'idle'}
+					<span class="rt-receipt-printer__dot"></span>
 				{:else}
 					<span class="rt-receipt-printer__spinner" class:rt-receipt-printer__spinner--still={!moving}
 					></span>
@@ -82,7 +85,7 @@
 		<span class="rt-receipt-printer__slot" aria-hidden="true"></span>
 	</div>
 
-	<div class="rt-receipt-printer__output">
+	<div class="rt-receipt-printer__output" class:rt-receipt-printer__output--idle={stage === 'idle'}>
 		{#if showing}
 			<span class="rt-receipt-printer__mouth" aria-hidden="true"></span>
 		{/if}
@@ -209,6 +212,17 @@
 		width: calc(100% - 3rem);
 		margin-top: calc(-1 * var(--rt-printer-inset) - 0.25rem);
 		clip-path: inset(0 -3rem -3rem -3rem);
+	}
+	.rt-receipt-printer__output--idle {
+		height: 0;
+		visibility: hidden;
+	}
+	.rt-receipt-printer__dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: var(--rt-radius-pill);
+		background: currentColor;
+		opacity: 0.5;
 	}
 	.rt-receipt-printer__mouth {
 		position: absolute;

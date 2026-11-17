@@ -218,6 +218,12 @@
 	.rt-post-card--divider {
 		border-bottom: 1px solid var(--rt-line);
 	}
+	@media (max-width: 767px) {
+		.rt-post-card {
+			padding: 0 1rem;
+			gap: 0.625rem;
+		}
+	}
 
 	.rt-post-card__rail {
 		flex: none;

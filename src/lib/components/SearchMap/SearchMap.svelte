@@ -6,6 +6,7 @@
 	import MapPin from '../ImmersiveMap/MapPin.svelte';
 	import MapControls from '../MapComparison/MapControls.svelte';
 	import MapLegendChip from '../MapComparison/MapLegendChip.svelte';
+	import Toast from '../Toast/Toast.svelte';
 	import { areaField, placeInArea, zoomToFit } from '../ImmersiveMap/overlays.js';
 	import { infoRamp } from '../ImmersiveMap/infoRamps.js';
 
@@ -27,7 +28,9 @@
 		detail,
 		tools,
 		toolsOpen = $bindable(false),
-		filter
+		filter,
+		notice = '',
+		onnoticeclose
 	} = $props();
 
 	let isDesktop = $derived(variant === 'desktop');
@@ -64,7 +67,7 @@
 
 	// Uncertain data: a soft field on the ground.
 	let overlays = $derived.by(() => {
-		if (!info?.values?.length || look === 'buildings') return [];
+		if (!info?.values?.length) return [];
 		const rows = info.values.length;
 		const cols = info.values[0].length;
 		const field = areaField({
@@ -91,6 +94,13 @@
 	// x/y pins (0–100) spread across an area this many meters wide around `center`.
 	const areaMeters = 9000;
 	const startCamera = $derived({ ...center, zoom: zoomToFit(center.lat, areaMeters, variant === 'desktop' ? 760 : 380), bearing: 0, pitch: 0 });
+
+	const overlayViewportPx = $derived(variant === 'desktop' ? 760 : 380);
+
+	export function flyToSpan(spanMeters) {
+		const here = map?.currentCameraPosition() ?? startCamera;
+		map?.fly({ ...here, zoom: zoomToFit(here.lat, spanMeters, overlayViewportPx) });
+	}
 
 	let markers = $derived(
 		pins.map((pin, i) => {
@@ -144,6 +154,12 @@
 			{/snippet}
 		</ImmersiveMap>
 	</div>
+
+	{#if notice}
+		<div class="rt-search-map__notice">
+			<Toast message={notice} onclose={onnoticeclose} />
+		</div>
+	{/if}
 
 	<div class="rt-search-map__bar">
 		<div class="rt-search-map__input"><Input kind="search" {placeholder} bind:value={searchValue} /></div>
@@ -221,12 +237,13 @@
 		{#if info}
 			<div class="rt-search-map__legend">
 				<MapLegendChip
+					variant="card"
 					label={info.label}
+					unit={info.unit ?? ''}
 					low={info.low}
 					high={info.high}
 					stops={infoStops ?? undefined}
 				/>
-				{#if info.source}<p class="rt-search-map__source">Sources · {info.source}</p>{/if}
 			</div>
 		{/if}
 	{/snippet}
@@ -271,8 +288,8 @@
 			</section>
 		{/if}
 	{:else}
+		{@render legend()}
 		<div class="rt-search-map__sheet">
-			{@render legend()}
 			<div class="rt-search-map__handle"></div>
 			<p class="rt-search-map__count">{homesCount.toLocaleString()} homes in this area</p>
 			<div class="rt-search-map__carousel">
@@ -294,6 +311,25 @@
 		corner-shape: var(--rt-corner-shape);
 		overflow: hidden;
 		font-family: var(--rt-font-family);
+	}
+
+	.rt-search-map__notice {
+		position: absolute;
+		z-index: 4;
+		left: 1rem;
+		right: 1rem;
+		bottom: 5rem;
+		display: flex;
+		justify-content: center;
+		pointer-events: none;
+	}
+	.rt-search-map__notice > :global(*) {
+		pointer-events: auto;
+	}
+	.rt-search-map--desktop .rt-search-map__notice {
+		bottom: 1.5rem;
+		left: calc(1.5rem + 22rem + 1rem);
+		right: calc(1.5rem + 22rem + 1rem);
 	}
 
 	.rt-search-map__bar {
@@ -343,10 +379,10 @@
 		position: absolute;
 		left: 0;
 		right: 0;
-		bottom: 0;
+		bottom: var(--rt-search-map-sheet-bottom, 0px);
 		z-index: 3;
 		padding: 0.75rem 1.25rem 1.25rem;
-		border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
+		border-radius: var(--rt-search-map-sheet-radius, var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0);
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-raise);
 	}
@@ -425,25 +461,24 @@
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 	}
 
-	/* Legend — floats just above the sheet on mobile, bottom left on desktop. */
 	.rt-search-map__legend {
 		position: absolute;
+		top: 4.5rem;
 		left: 1rem;
-		bottom: calc(100% + 0.75rem);
+		right: 4.5rem;
 		z-index: 3;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.25rem;
 	}
-	.rt-search-map__source {
-		margin: 0;
-		padding: 0.125rem 0.5rem;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-paper);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
+	.rt-search-map__legend > :global(*) {
+		width: 100%;
+		box-sizing: border-box;
+	}
+	.rt-search-map__legend :global(.rt-map-legend-card) {
+		gap: 0.75rem;
+		padding-right: 1.25rem;
+	}
+	.rt-search-map__legend :global(.rt-map-legend-card__scale) {
+		flex: 1 1 auto;
+		width: auto;
 	}
 
 	/* Desktop — full bleed map. Left column: search + filters, then the homes card (or Map

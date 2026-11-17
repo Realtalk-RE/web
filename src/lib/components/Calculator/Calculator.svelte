@@ -46,6 +46,9 @@
 	const result = $derived(cashFlow(values));
 	const summary = $derived(calculator.run(values));
 	const receipt = $derived(calculator.receipt(values));
+	const unanswered = $derived(
+		calculator.steps.some((s) => !s.canSkip && !values[s.key])
+	);
 	const pending = $derived(
 		stepping
 			? calculator.steps
@@ -70,7 +73,7 @@
 	let shareBusy = $state(false);
 	let shareError = $state('');
 	let done = $state('');
-	let printStage = $state('complete');
+	let printStage = $state('idle');
 
 	function edit() {
 		stepping = true;
@@ -78,21 +81,26 @@
 		helping = false;
 		answers = [];
 		done = '';
-		printStage = 'complete';
+		printStage = 'idle';
 	}
 
-	async function run({ print = true } = {}) {
+	async function run() {
 		if (onrun && (await onrun()) === false) return;
 		stepping = false;
 		runs += 1;
 		posted = false;
 		done = '';
-		printStage = print ? 'processing' : 'complete';
+		printStage = 'processing';
 	}
 
 	function pickMode(id) {
 		if (id === 'one' && !stepping) edit();
-		else if (id === 'all' && stepping) run({ print: false });
+		else if (id === 'all' && stepping) {
+			stepping = false;
+			helping = false;
+			done = '';
+			printStage = 'idle';
+		}
 	}
 
 	async function post(text) {
@@ -155,6 +163,15 @@
 			</section>
 		{:else}
 			<CalculatorFields steps={calculator.steps} fields={calculator.fields} bind:values />
+			<Button
+				variant="primary"
+				size="large"
+				shape="squircle"
+				disabled={unanswered || printStage === 'processing' || printStage === 'printing'}
+				onclick={run}
+			>
+				{runs > 0 && printStage !== 'idle' ? 'Print again' : 'Print my receipt'}
+			</Button>
 		{/if}
 
 		{#if locked && upsell}
@@ -167,30 +184,26 @@
 	</div>
 
 	<aside class="rt-calculator__rail" aria-label="Receipt">
-		{#if stepping}
-			<span class="rt-calculator__wait">Your receipt prints once every question is answered.</span>
-		{:else}
-			{#key runs}
-				<ReceiptPrinter bind:stage={printStage}>
-					<CalculatorReceipt
-						{receipt}
-						{summary}
-						{pending}
-						{locked}
-						{sourcesLabel}
-						{sourcesHref}
-						title="{name} receipt"
-						place={title}
-						date={today}
-						run="Run {Math.max(1, runs)}"
-						/>
-				</ReceiptPrinter>
-			{/key}
-			{#if !locked && printStage === 'complete'}
-				<Button variant="primary" size="large" aria-haspopup="dialog" onclick={() => (sharing = true)}>
-					<Icon name="upload" size={20} />Share
-				</Button>
-			{/if}
+		{#key runs}
+			<ReceiptPrinter bind:stage={printStage}>
+				<CalculatorReceipt
+					{receipt}
+					{summary}
+					{pending}
+					{locked}
+					{sourcesLabel}
+					{sourcesHref}
+					title="{name} receipt"
+					place={title}
+					date={today}
+					run="Run {Math.max(1, runs)}"
+				/>
+			</ReceiptPrinter>
+		{/key}
+		{#if !stepping && !locked && printStage === 'complete'}
+			<Button variant="primary" size="large" aria-haspopup="dialog" onclick={() => (sharing = true)}>
+				<Icon name="upload" size={20} />Share
+			</Button>
 		{/if}
 
 		{#if done && !stepping}
@@ -330,12 +343,6 @@
 	.rt-calculator__rail > :global(.rt-button) {
 		width: 100%;
 		gap: 0.625rem;
-	}
-	.rt-calculator__wait {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-		text-align: center;
 	}
 	.rt-calculator__done {
 		display: flex;

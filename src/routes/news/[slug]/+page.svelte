@@ -6,7 +6,9 @@
 	import { page } from '$app/state';
 	import { goto, beforeNavigate } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
-	import ArticleEditor from './ArticleEditor.svelte';
+	import AdminBar from '#lib/components/AdminBar/AdminBar.svelte';
+	import Select from '#lib/components/Select/Select.svelte';
+	import { cleanBody, cloneSections, problem } from '#lib/components/ArticleReader/articleEdit.js';
 	import Button from '#lib/components/Button/Button.svelte';
 	import RailCard from '#lib/components/RailCard/RailCard.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
@@ -24,6 +26,8 @@
 		shareStory,
 		isEditor,
 		saveArticle,
+		deleteArticle,
+		sourceHost,
 		uploadArticleImage,
 		idFromSlug
 	} from '#lib/articles.js';
@@ -97,7 +101,10 @@
 
 	let editor = $state(false);
 	let editing = $state(false);
-	let dirty = $state(false);
+	let draft = $state(null);
+	let uploading = $state(false);
+	let saving = $state(false);
+	let editError = $state('');
 	let savedNote = $state(false);
 	$effect(() => {
 		if (!ctx.isLoaded || !ctx.auth.userId) {
@@ -109,21 +116,46 @@
 			.then((yes) => (editor = yes));
 	});
 
-	async function saveEdit(edit) {
-		const saved = await saveArticle(await getToken(), article.id, edit);
-		dirty = false;
-		editing = false;
-		article = saved;
-		savedNote = true;
-		setTimeout(() => (savedNote = false), 3000);
-		if (saved.slug !== page.params.slug) {
-			goto(`/news/${saved.slug}`, { replaceState: true, noScroll: true, keepFocus: true });
-		}
+	const snapshotOf = (content) =>
+		JSON.stringify({
+			topic: content.topic,
+			headline: content.headline,
+			dek: content.dek,
+			body: content.sections
+		});
+	const startSnapshot = $derived(
+		article
+			? snapshotOf({
+					topic: article.topicLabel,
+					headline: article.headline,
+					dek: article.dek,
+					sections: cleanBody(cloneSections(article.body))
+				})
+			: ''
+	);
+	const dirty = $derived(
+		draft ? snapshotOf({ ...draft, sections: cleanBody(draft.sections) }) !== startSnapshot : false
+	);
+
+	function openDraft() {
+		draft = {
+			topic: article.topicLabel,
+			headline: article.headline,
+			dek: article.dek,
+			sections: cloneSections(article.body)
+		};
+		editError = '';
+		editing = true;
 	}
 
-	const uploadImage = async (file) => uploadArticleImage(file, await getToken());
+	function closeDraft() {
+		editing = false;
+		draft = null;
+		editError = '';
+	}
 
-	async function cancelEdit() {
+	async function setEditMode(on) {
+		if (on) return openDraft();
 		if (
 			dirty &&
 			!(await confirmer.ask({
@@ -131,14 +163,59 @@
 				message: 'Your edits to this story won’t be saved.',
 				confirmLabel: 'Discard'
 			}))
-		)
+		) {
+			editing = true;
 			return;
-		dirty = false;
-		editing = false;
+		}
+		closeDraft();
 	}
 
+	async function saveDraft() {
+		editError = problem(draft.sections, uploading);
+		if (editError) return;
+		saving = true;
+		try {
+			const saved = await saveArticle(await getToken(), article.id, {
+				topic: draft.topic,
+				headline: draft.headline,
+				dek: draft.dek,
+				body: cleanBody(draft.sections)
+			});
+			article = saved;
+			closeDraft();
+			savedNote = true;
+			setTimeout(() => (savedNote = false), 3000);
+			if (saved.slug !== page.params.slug) {
+				goto(`/news/${saved.slug}`, { replaceState: true, noScroll: true, keepFocus: true });
+			}
+		} catch (err) {
+			editError = err instanceof Error ? err.message : 'Could not save this story.';
+		} finally {
+			saving = false;
+		}
+	}
+
+	async function deleteStory() {
+		const confirmed = await confirmer.ask({
+			title: 'Delete this story?',
+			message:
+				'It comes off the site right away. It stays in the review queue as Rejected, so it can be put back.',
+			confirmLabel: 'Delete story'
+		});
+		if (!confirmed) return;
+		try {
+			await deleteArticle(await getToken(), article.id);
+			closeDraft();
+			goto('/');
+		} catch (err) {
+			editError = err instanceof Error ? err.message : 'Could not delete this story.';
+		}
+	}
+
+	const uploadImage = async (file) => uploadArticleImage(file, await getToken());
+
 	beforeNavigate((navigation) => {
-		if (!editing || !dirty) return;
+		if (!draft || !dirty) return;
 		navigation.cancel();
 		if (navigation.type === 'leave' || !navigation.to) return;
 		const destination = navigation.to.url;
@@ -150,8 +227,7 @@
 			})
 			.then((leave) => {
 				if (!leave) return;
-				dirty = false;
-				editing = false;
+				closeDraft();
 				goto(destination);
 			});
 	});
@@ -170,7 +246,7 @@
 	$effect(() => {
 		const slug = page.params.slug;
 		if (untrack(() => loaded && article && idFromSlug(slug) === article.id)) return;
-		editing = false;
+		closeDraft();
 		loaded = false;
 		error = '';
 		gate = null;
@@ -352,32 +428,72 @@
 			<p class="story__status story__status--error">{error}</p>
 		{:else if loaded && !article}
 			<p class="story__status">This story isn’t available. It may have been taken down.</p>
-		{:else if article && editing}
-			<div class="story__sheet">
-				<ArticleEditor
-					{article}
-					onsave={saveEdit}
-					oncancel={cancelEdit}
-					ondirty={(d) => (dirty = d)}
-					{uploadImage}
-				/>
-			</div>
 		{:else if article}
+			{#if editor}
+				<AdminBar bind:checked={editing} onchange={setEditMode}>
+					{#if savedNote}<span role="status">Saved. Readers see the new version now.</span>{/if}
+				</AdminBar>
+			{/if}
 			<div class="story__sheet">
-				{#if editor}
-					<div class="story__edit">
-						<Button variant="outline" size="compact" onclick={() => (editing = true)}
-							>Edit story</Button
-						>
-						<p class="story__status" role="status">
-							{savedNote ? 'Saved. Readers see the new version now.' : ''}
-						</p>
-					</div>
-				{/if}
 				{#if nudge}
 					<ReadsProgress used={nudge.used} limit={nudge.limit} noun="stories" />
 				{/if}
-				{#if phone}
+				{#if editing && draft}
+					<ArticleReader
+						variant={phone ? 'phone' : 'thread'}
+						editing
+						kicker={[article.topicLabel, article.time && `${article.time} ago`]
+							.filter(Boolean)
+							.join(' · ')}
+						bind:headline={draft.headline}
+						bind:dek={draft.dek}
+						bind:sections={draft.sections}
+						bind:uploading
+						onupload={uploadImage}
+						author={article.author}
+						{meta}
+						sourcesLabel={sourceHost(article.sourcesHref)}
+						sourcesHref={article.sourcesHref || '#'}
+						onback={back}
+						onsave={toggleSave}
+						onshare={share}
+					/>
+					<div class="story__editbar" role="group" aria-label="Edit controls">
+						<div class="story__topic">
+							<Select label="Topic" options={topics.map((t) => t.label)} bind:value={draft.topic} />
+						</div>
+						<Button
+							variant="primary"
+							size="compact"
+							disabled={saving || !dirty}
+							onclick={saveDraft}
+						>
+							{saving ? 'Saving…' : 'Save changes'}
+						</Button>
+						<Button
+							variant="outline"
+							size="compact"
+							disabled={saving}
+							onclick={() => setEditMode(false)}
+						>
+							Discard
+						</Button>
+						<Button
+							variant="ghost"
+							size="compact"
+							shape="circle"
+							aria-label="Delete story"
+							title="Delete story"
+							disabled={saving}
+							onclick={deleteStory}
+						>
+							<Icon name="trash" size={20} />
+						</Button>
+						{#if editError}<p class="story__status story__status--error" role="alert">
+								{editError}
+							</p>{/if}
+					</div>
+				{:else if phone}
 					<ArticleReader
 						variant="phone"
 						headline={article.headline}
@@ -386,9 +502,7 @@
 						{meta}
 						body={readerBody}
 						sections={readerSections}
-						sourcesLabel={article.sourcesHref && !gate
-							? `Original story${article.outlet ? ` · ${article.outlet}` : ''}`
-							: ''}
+						sourcesLabel={gate ? '' : sourceHost(article.sourcesHref)}
 						sourcesHref={article.sourcesHref}
 						{saved}
 						{playing}
@@ -409,9 +523,7 @@
 						sections={readerSections}
 						author={article.author}
 						{meta}
-						sourcesLabel={article.sourcesHref && !gate
-							? `Original${article.outlet ? ` · ${article.outlet}` : ''}`
-							: ''}
+						sourcesLabel={gate ? '' : sourceHost(article.sourcesHref)}
 						sourcesHref={article.sourcesHref || '#'}
 						note="Every story links to its source and date. Spot something wrong? Flag it and we’ll fix it in public."
 						onback={back}
@@ -485,10 +597,7 @@
 							href={article.sourcesHref}
 							target="_blank"
 							rel="noopener noreferrer"
-							>Read the original{article.outlet ? ` at ${article.outlet}` : ''}<Icon
-								name="chevron-right"
-								size={16}
-							/></a
+							>{sourceHost(article.sourcesHref)}<Icon name="chevron-right" size={16} /></a
 						>
 					{/if}
 				</RailCard>
@@ -583,11 +692,21 @@
 		}
 	}
 
-	.story__edit {
+	.story__editbar {
+		position: sticky;
+		bottom: 0;
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 1rem;
-		padding-top: 0.75rem;
+		gap: 0.75rem;
+		padding: 0.75rem 0;
+		background: var(--rt-paper);
+		border-top: 1px solid var(--rt-line);
+	}
+	.story__topic {
+		flex: 1;
+		min-width: 10rem;
+		max-width: 16rem;
 	}
 
 	.story__status {

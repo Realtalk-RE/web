@@ -1,9 +1,25 @@
 <script>
+	import { tick } from 'svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Badge from '../Badge/Badge.svelte';
+	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
+	import Input from '../Input/Input.svelte';
 	import Logo from '../Logo/Logo.svelte';
+	import Select from '../Select/Select.svelte';
 	import Tag from '../Tag/Tag.svelte';
+	import {
+		LAYOUTS,
+		LAYOUT_LABELS,
+		blankPart,
+		blankSection,
+		kindOf,
+		layoutNameFor,
+		linkSegments,
+		reorderable,
+		setLayout
+	} from './articleEdit.js';
+	import { reorder } from './reorderMotion.js';
 
 	let {
 		variant = 'page',
@@ -12,8 +28,8 @@
 		sentiment = '',
 		sentimentLabel = '',
 		kicker = '',
-		headline = '',
-		dek = '',
+		headline = $bindable(''),
+		dek = $bindable(''),
 		author = '',
 		avatarSrc = '',
 		meta = '',
@@ -21,7 +37,10 @@
 		imageAlt = '',
 		caption = '',
 		body = [],
-		sections = [],
+		sections = $bindable([]),
+		editing = false,
+		uploading = $bindable(false),
+		onupload,
 		sourcesLabel = '',
 		sourcesHref = '#',
 		note = '',
@@ -40,8 +59,149 @@
 	const thread = $derived(variant === 'thread');
 	const phone = $derived(variant === 'phone');
 	const articleSections = $derived(
-		sections.length ? sections : body.length ? [{ layout: 'stack', parts: body.map(legacyPart) }] : []
+		editing || sections.length
+			? sections
+			: body.length
+				? [{ layout: 'stack', parts: body.map(legacyPart) }]
+				: []
 	);
+
+	const MISSING_IMAGE_TEXT = 'Add an image';
+	let pendingFocus = null;
+	let dragged = null;
+	let fileInput = $state();
+	let uploadTarget = null;
+	let busyImages = $state(new Set());
+	$effect(() => {
+		uploading = busyImages.size > 0;
+	});
+
+	function editable(node, { get, set, token }) {
+		node.textContent = get();
+		const onInput = () => set(node.textContent ?? '');
+		node.addEventListener('input', onInput);
+		if (token && pendingFocus === token) {
+			pendingFocus = null;
+			node.focus();
+		}
+		return { destroy: () => node.removeEventListener('input', onInput) };
+	}
+
+	function addSectionAt(at) {
+		sections.splice(at, 0, blankSection());
+	}
+
+	function addPart(block, kind, at = block.parts.length) {
+		const part = blankPart(kind);
+		block.parts.splice(at, 0, part);
+		pendingFocus = block.parts[at];
+		return tick();
+	}
+
+	function removeAt(list, index) {
+		list.splice(index, 1);
+	}
+
+	function onEnter(event, block, index) {
+		if (event.key !== 'Enter' || event.shiftKey || block.layout !== 'stack') return;
+		event.preventDefault();
+		addPart(block, 'text', index + 1);
+	}
+
+	function pickLayout(block, label) {
+		const name = layoutNameFor(label);
+		if (name) setLayout(block, name);
+	}
+
+	const scopeOf = (element, kind) =>
+		kind === 'part' ? element.closest('.rt-reader__block') : element.closest('.rt-reader');
+
+	function stepItem(event, list, from, to, kind) {
+		reorder(list, from, to, scopeOf(event.currentTarget, kind), kind);
+	}
+
+	function startDrag(event, list, item) {
+		dragged = { list, item };
+		event.dataTransfer.effectAllowed = 'move';
+		event.dataTransfer.setData('application/x-rt-edit', '');
+		const lifted = event.currentTarget.closest('[data-flip]');
+		requestAnimationFrame(() => lifted?.classList.add('rt-reader__lifted'));
+	}
+
+	function endDrag(event) {
+		dragged = null;
+		event.currentTarget.closest('[data-flip]')?.classList.remove('rt-reader__lifted');
+	}
+
+	function overDrop(event, list) {
+		if (dragged?.list !== list) return;
+		event.preventDefault();
+		event.dataTransfer.dropEffect = 'move';
+	}
+
+	function dropOn(event, list, index, kind) {
+		if (dragged?.list !== list) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const from = list.indexOf(dragged.item);
+		dragged = null;
+		document.querySelector('.rt-reader__lifted')?.classList.remove('rt-reader__lifted');
+		reorder(list, from, index, scopeOf(event.currentTarget, kind), kind, { anticipate: false });
+	}
+
+	function chooseImage(part) {
+		uploadTarget = part;
+		fileInput.click();
+	}
+
+	function onFileChosen(event) {
+		const file = event.currentTarget.files?.[0];
+		event.currentTarget.value = '';
+		if (file && uploadTarget) attachImage(uploadTarget, file);
+	}
+
+	function dropImage(event, part) {
+		const file = event.dataTransfer?.files?.[0];
+		if (!file) return;
+		event.preventDefault();
+		attachImage(part, file);
+	}
+
+	async function attachImage(part, file) {
+		if (!file.type.startsWith('image/')) {
+			part.error = 'Choose an image file.';
+			return;
+		}
+		part.error = '';
+		busyImages.add(part);
+		busyImages = new Set(busyImages);
+		try {
+			const { url } = await onupload(file);
+			part.image.url = url;
+		} catch (err) {
+			part.error = err instanceof Error ? err.message : 'Could not upload this image.';
+		} finally {
+			busyImages.delete(part);
+			busyImages = new Set(busyImages);
+		}
+	}
+
+	function useLink(part) {
+		part.error = '';
+		let link;
+		try {
+			link = new URL((part.link ?? '').trim());
+		} catch {
+			part.error = 'Paste a full image link that starts with https://.';
+			return;
+		}
+		if (link.protocol !== 'https:') {
+			part.error = 'Image links must start with https://.';
+			return;
+		}
+		part.image.url = link.href;
+		part.link = '';
+	}
 
 	function legacyPart(item) {
 		return typeof item === 'string' ? { text: item } : item;
@@ -112,14 +272,205 @@
 	</figure>
 {/snippet}
 
-{#snippet partView(part)}
-	{#if part?.image}
+{#snippet richText(text)}
+	{#each linkSegments(text) as segment, i (i)}
+		{#if segment.href}
+			<a class="rt-reader__ref" href={segment.href} target="_blank" rel="noopener noreferrer"
+				>{segment.label}</a
+			>
+		{:else}
+			{segment.text}
+		{/if}
+	{/each}
+{/snippet}
+
+{#snippet headlineView()}
+	{#if editing}
+		<h1
+			class="rt-reader__headline rt-reader__edit"
+			bind:this={headlineEl}
+			contenteditable="plaintext-only"
+			aria-label="Headline"
+			data-placeholder="Headline"
+			use:editable={{ get: () => headline, set: (value) => (headline = value) }}
+		></h1>
+	{:else}
+		<h1 class="rt-reader__headline" bind:this={headlineEl}>{headline}</h1>
+	{/if}
+{/snippet}
+
+{#snippet dekView()}
+	{#if editing}
+		<p
+			class="rt-reader__dek rt-reader__edit"
+			contenteditable="plaintext-only"
+			aria-label="Summary"
+			data-placeholder="Summary"
+			use:editable={{ get: () => dek, set: (value) => (dek = value) }}
+		></p>
+	{:else if dek}
+		<p class="rt-reader__dek">{dek}</p>
+	{/if}
+{/snippet}
+
+{#snippet imageEditor(part)}
+	<figure class="rt-reader__figure">
+		<div
+			class="rt-reader__drop"
+			class:rt-reader__drop--busy={busyImages.has(part)}
+			role="group"
+			aria-label="Image drop zone"
+			ondragover={(event) => event.dataTransfer?.types.includes('Files') && event.preventDefault()}
+			ondrop={(event) => dropImage(event, part)}
+		>
+			{#if part.image.url}
+				<img src={part.image.url} alt={part.image.alt} />
+			{:else}
+				<span>{MISSING_IMAGE_TEXT}</span>
+			{/if}
+			{#if busyImages.has(part)}<span class="rt-reader__uploading" role="status">Uploading…</span>{/if}
+		</div>
+		<div class="rt-reader__image-actions">
+			<Button
+				variant="tertiary"
+				size="compact"
+				disabled={busyImages.has(part)}
+				onclick={() => chooseImage(part)}
+			>
+				<Icon name="upload" size={18} />{part.image.url ? 'Replace image' : 'Choose image'}
+			</Button>
+		</div>
+		<div class="rt-reader__image-link">
+			<Input label="Or paste an https:// image link" bind:value={part.link} />
+			<Button
+				variant="tertiary"
+				size="compact"
+				disabled={!(part.link ?? '').trim()}
+				onclick={() => useLink(part)}>Use link</Button
+			>
+		</div>
+		<Input label="Alt text (describes the image)" bind:value={part.image.alt} />
+		{#if part.error}<p class="rt-reader__error" role="alert">{part.error}</p>{/if}
+		<figcaption
+			class="rt-reader__edit"
+			contenteditable="plaintext-only"
+			aria-label="Caption"
+			data-placeholder="Caption (optional)"
+			use:editable={{ get: () => part.image.caption, set: (value) => (part.image.caption = value) }}
+		></figcaption>
+	</figure>
+{/snippet}
+
+{#snippet partTools(block, index)}
+	<div class="rt-reader__tools">
+		{#if reorderable(block)}
+			<Button
+				variant="ghost"
+				size="small"
+				shape="circle"
+				draggable="true"
+				aria-label="Drag to reorder"
+				title="Drag to reorder"
+				ondragstart={(event) => startDrag(event, block.parts, block.parts[index])}
+				ondragend={endDrag}
+			>
+				<Icon name="grip" size={18} />
+			</Button>
+			<Button
+				variant="ghost"
+				size="small"
+				shape="circle"
+				aria-label="Move up"
+				title="Move up"
+				disabled={index === 0}
+				onclick={(event) => stepItem(event, block.parts, index, index - 1, 'part')}
+			>
+				<span class="rt-reader__turn"><Icon name="chevron-down" size={18} /></span>
+			</Button>
+			<Button
+				variant="ghost"
+				size="small"
+				shape="circle"
+				aria-label="Move down"
+				title="Move down"
+				disabled={index === block.parts.length - 1}
+				onclick={(event) => stepItem(event, block.parts, index, index + 1, 'part')}
+			>
+				<Icon name="chevron-down" size={18} />
+			</Button>
+		{/if}
+		{#if block.layout === 'stack'}
+			<Button
+				variant="ghost"
+				size="small"
+				shape="circle"
+				aria-label="Remove"
+				title="Remove"
+				onclick={() => removeAt(block.parts, index)}
+			>
+				<Icon name="trash" size={18} />
+			</Button>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet partView(part, block, index)}
+	{#if editing && block}
+		<div
+			class="rt-reader__editpart"
+			data-flip="part"
+			role="group"
+			aria-label={kindOf(part) === 'image' ? 'Image' : kindOf(part) === 'heading' ? 'Section head' : 'Paragraph'}
+			ondragover={(event) => overDrop(event, block.parts)}
+			ondrop={(event) => dropOn(event, block.parts, index, 'part')}
+		>
+			{@render partTools(block, index)}
+			{#if kindOf(part) === 'image'}
+				{@render imageEditor(part)}
+			{:else if kindOf(part) === 'heading'}
+				<h2
+					class="rt-reader__heading rt-reader__edit"
+					contenteditable="plaintext-only"
+					aria-label="Section head"
+					data-placeholder="Section head"
+					use:editable={{
+						get: () => part.heading,
+						set: (value) => (part.heading = value),
+						token: part
+					}}
+				></h2>
+			{:else}
+				<p
+					class="rt-reader__body rt-reader__edit"
+					contenteditable="plaintext-only"
+					aria-label="Paragraph"
+					data-placeholder="Write a paragraph"
+					onkeydown={(event) => onEnter(event, block, index)}
+					use:editable={{
+						get: () => part.text,
+						set: (value) => (part.text = value),
+						token: part
+					}}
+				></p>
+			{/if}
+		</div>
+	{:else if part?.image}
 		{@render figureView(part.image.url, part.image.alt, part.image.caption)}
 	{:else if part?.heading}
 		<h2 class="rt-reader__heading">{part.heading}</h2>
 	{:else if part?.text}
-		<p class="rt-reader__body">{part.text}</p>
+		<p class="rt-reader__body">{@render richText(part.text)}</p>
 	{/if}
+{/snippet}
+
+{#snippet editableParts(block)}
+	{#each block.parts as part, i (part)}
+		{#if block.layout === 'stack'}
+			{@render partView(part, block, i)}
+		{:else}
+			<div class="rt-reader__split-text">{@render partView(part, block, i)}</div>
+		{/if}
+	{/each}
 {/snippet}
 
 {#snippet blockView(block)}
@@ -144,8 +495,117 @@
 	{/if}
 {/snippet}
 
+{#snippet addSectionBar(at)}
+	<div class="rt-reader__addbar">
+		<Button variant="tertiary" size="compact" onclick={() => addSectionAt(at)}>
+			<Icon name="plus" size={18} />Add section
+		</Button>
+	</div>
+{/snippet}
+
+{#snippet editBlock(block, index)}
+	<div
+		class="rt-reader__editblock"
+		data-flip="section"
+		role="group"
+		aria-label="Section {index + 1}"
+		ondragover={(event) => overDrop(event, sections)}
+		ondrop={(event) => dropOn(event, sections, index, 'section')}
+	>
+		<div class="rt-reader__blockbar">
+			<Button
+				variant="ghost"
+				size="compact"
+				shape="circle"
+				draggable="true"
+				aria-label="Drag section to reorder"
+				title="Drag section to reorder"
+				ondragstart={(event) => startDrag(event, sections, block)}
+				ondragend={endDrag}
+			>
+				<Icon name="grip" size={18} />
+			</Button>
+			<div class="rt-reader__layout">
+				<Select
+					label="Layout"
+					options={LAYOUT_LABELS}
+					value={LAYOUTS[block.layout].label}
+					onchange={(label) => pickLayout(block, label)}
+				/>
+			</div>
+			<Button
+				variant="ghost"
+				size="compact"
+				shape="circle"
+				aria-label="Move section up"
+				title="Move section up"
+				disabled={index === 0}
+				onclick={(event) => stepItem(event, sections, index, index - 1, 'section')}
+			>
+				<span class="rt-reader__turn"><Icon name="chevron-down" size={18} /></span>
+			</Button>
+			<Button
+				variant="ghost"
+				size="compact"
+				shape="circle"
+				aria-label="Move section down"
+				title="Move section down"
+				disabled={index === sections.length - 1}
+				onclick={(event) => stepItem(event, sections, index, index + 1, 'section')}
+			>
+				<Icon name="chevron-down" size={18} />
+			</Button>
+			<Button
+				variant="ghost"
+				size="compact"
+				shape="circle"
+				aria-label="Delete section"
+				title="Delete section"
+				onclick={() => removeAt(sections, index)}
+			>
+				<Icon name="trash" size={18} />
+			</Button>
+		</div>
+		<div
+			class="rt-reader__block {block.layout === 'stack'
+				? 'rt-reader__block--stack'
+				: `rt-reader__block--split rt-reader__block--${block.layout}`}"
+		>
+			{#if block.layout === 'image-left' || block.layout === 'image-right'}
+				{#each block.parts as part, i (part)}
+					<div class="rt-reader__split-text" class:rt-reader__slot--last={kindOf(part) === 'image' && block.layout === 'image-right'}>
+						{@render partView(part, block, i)}
+					</div>
+				{/each}
+			{:else}
+				{@render editableParts(block)}
+			{/if}
+		</div>
+		{#if block.layout === 'stack'}
+			<div class="rt-reader__adds">
+				<Button variant="tertiary" size="compact" onclick={() => addPart(block, 'text')}>
+					<Icon name="plus" size={18} />Paragraph
+				</Button>
+				<Button variant="tertiary" size="compact" onclick={() => addPart(block, 'heading')}>
+					<Icon name="plus" size={18} />Section head
+				</Button>
+				<Button variant="tertiary" size="compact" onclick={() => addPart(block, 'image')}>
+					<Icon name="plus" size={18} />Image
+				</Button>
+			</div>
+		{/if}
+		{@render addSectionBar(index + 1)}
+	</div>
+{/snippet}
+
 {#snippet articleBody()}
-	{#each articleSections as block, i (i)}{@render blockView(block)}{/each}
+	{#if editing}
+		{@render addSectionBar(0)}
+		{#each articleSections as block, i (block)}{@render editBlock(block, i)}{/each}
+		<input bind:this={fileInput} type="file" accept="image/*" hidden onchange={onFileChosen} />
+	{:else}
+		{#each articleSections as block, i (i)}{@render blockView(block)}{/each}
+	{/if}
 {/snippet}
 
 <article class="rt-reader rt-reader--{variant}">
@@ -183,8 +643,8 @@
 			>
 		</div>
 		<div class="rt-reader__top">
-			<h1 class="rt-reader__headline" bind:this={headlineEl}>{headline}</h1>
-			{#if dek}<p class="rt-reader__dek">{dek}</p>{/if}
+			{@render headlineView()}
+			{@render dekView()}
 			<div class="rt-reader__author">
 				{#if avatarSrc}
 					<Avatar src={avatarSrc} alt="" size={44} />
@@ -238,7 +698,8 @@
 		<span class="rt-reader__kicker"
 			>{#if market}{@render marketTag()}{/if}{kicker}</span
 		>
-		<h1 class="rt-reader__headline">{headline}</h1>
+		{@render headlineView()}
+		{#if editing}{@render dekView()}{/if}
 		{@render articleBody()}
 		{@render authorBar()}
 		{#if note}<p class="rt-reader__note">{note}</p>{/if}
@@ -248,8 +709,8 @@
 			{#if market}{@render marketTag()}{/if}
 		</div>
 		<div class="rt-reader__column">
-			<h1 class="rt-reader__headline">{headline}</h1>
-			{#if dek}<p class="rt-reader__dek">{dek}</p>{/if}
+			{@render headlineView()}
+			{@render dekView()}
 			{@render authorBar()}
 			{#if image}
 				{@render figureView(image, imageAlt, caption)}
@@ -600,6 +1061,204 @@
 		margin-top: 0.5rem;
 		padding: 0 1rem;
 		font-size: var(--rt-body-size);
+	}
+
+	.rt-reader__ref {
+		color: var(--rt-blue-text);
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
+		overflow-wrap: anywhere;
+	}
+
+	.rt-reader__ref:focus-visible,
+	.rt-reader__edit:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
+	.rt-reader__edit {
+		min-height: 1.5em;
+		border-radius: var(--rt-radius-squircle-24);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+
+	.rt-reader__edit:hover {
+		background: var(--rt-wash);
+	}
+
+	.rt-reader__edit:empty::before {
+		content: attr(data-placeholder);
+		color: var(--rt-ink-2);
+	}
+
+	.rt-reader__editblock {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding: 0.5rem;
+		border: 1px dashed var(--rt-line);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+	}
+
+	.rt-reader__editblock:hover,
+	.rt-reader__editblock:focus-within {
+		border-color: var(--rt-blue);
+	}
+
+	.rt-reader__blockbar {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	.rt-reader__layout {
+		flex: 1;
+		max-width: 14rem;
+	}
+
+	.rt-reader__editblock .rt-reader__block--stack {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.rt-reader__slot--last {
+		order: 2;
+	}
+
+	.rt-reader__editpart {
+		position: relative;
+		min-width: 0;
+	}
+
+	.rt-reader__tools {
+		position: absolute;
+		top: -1.25rem;
+		right: 0;
+		z-index: 1;
+		display: flex;
+		gap: 0.125rem;
+		padding: 0.125rem;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		box-shadow: var(--rt-shadow-raise);
+		opacity: 0;
+		transition: opacity 0.12s ease-out;
+	}
+
+	.rt-reader__editpart:hover > .rt-reader__tools,
+	.rt-reader__editpart:focus-within > .rt-reader__tools {
+		opacity: 1;
+	}
+
+	@media (hover: none) {
+		.rt-reader__tools {
+			opacity: 1;
+		}
+	}
+
+	.rt-reader__tools:empty {
+		display: none;
+	}
+
+	.rt-reader__tools [draggable='true'],
+	.rt-reader__blockbar [draggable='true'] {
+		cursor: grab;
+	}
+
+	.rt-reader__tools [draggable='true']:active,
+	.rt-reader__blockbar [draggable='true']:active {
+		cursor: grabbing;
+	}
+
+	.rt-reader__lifted {
+		opacity: 0.45;
+		transition: opacity 0.15s ease-out;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rt-reader__lifted {
+			transition: none;
+		}
+	}
+
+	.rt-reader__turn {
+		display: inline-flex;
+		transform: rotate(180deg);
+	}
+
+	.rt-reader__adds,
+	.rt-reader__image-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.rt-reader__addbar {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.rt-reader__addbar::before,
+	.rt-reader__addbar::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: var(--rt-line);
+	}
+
+	.rt-reader__image-link {
+		display: flex;
+		align-items: flex-end;
+		gap: 0.5rem;
+	}
+
+	.rt-reader__image-link > :first-child {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.rt-reader__drop {
+		position: relative;
+		display: grid;
+		place-items: center;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border: 1px dashed var(--rt-line);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+	}
+
+	.rt-reader__drop img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.rt-reader__drop--busy img {
+		opacity: 0.6;
+	}
+
+	.rt-reader__uploading {
+		position: relative;
+		padding: 0.25rem 0.75rem;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+	}
+
+	.rt-reader__error {
+		margin: 0;
+		color: var(--rt-error);
+		font-size: var(--rt-meta-size);
 	}
 
 	@media (max-width: 767px) {

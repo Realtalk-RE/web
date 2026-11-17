@@ -1,11 +1,4 @@
 <script>
-	/**
-	 * RealTalk PostComposer — canvas artboards 06 / N5, the top row of the feed card: a 40px
-	 * avatar, "Ask the forum or share a deal", and a compact Post button. A Line under it.
-	 * attachments (N5): toggle chips under the field, lined up with the text (40px avatar +
-	 * 12px gap). Off on Wash in Ink; on in a 10% Blue wash in Blue Text. `attached` holds the
-	 * ids that are on.
-	 */
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -14,12 +7,18 @@
 		avatarSrc = '',
 		value = $bindable(''),
 		placeholder = 'Ask the forum or share a deal',
-		attachments = [], // [{ id, label, icon }]
+		attachments = [],
 		attached = $bindable([]),
-		onpost
+		onpost,
+		onopen
 	} = $props();
 
 	const uid = $props.id();
+
+	function openFromRow(event) {
+		if (event.target.closest('.rt-button')) return;
+		onopen?.();
+	}
 
 	function toggle(id) {
 		attached = attached.includes(id) ? attached.filter((a) => a !== id) : [...attached, id];
@@ -27,10 +26,21 @@
 </script>
 
 <div class="rt-post-composer">
-	<div class="rt-post-composer__row">
+	<div
+		class="rt-post-composer__row"
+		class:rt-post-composer__row--opens={onopen}
+		onclick={onopen ? openFromRow : undefined}
+		role="presentation"
+	>
 		<Avatar src={avatarSrc} alt="" size={40} />
-		<label class="rt-post-composer__label" for="rt-composer-{uid}">Write a post</label>
-		<input id="rt-composer-{uid}" class="rt-post-composer__input" {placeholder} bind:value />
+		{#if onopen}
+			<button type="button" class="rt-post-composer__input rt-post-composer__open" onclick={onopen}>
+				{placeholder}
+			</button>
+		{:else}
+			<label class="rt-post-composer__label" for="rt-composer-{uid}">Write a post</label>
+			<input id="rt-composer-{uid}" class="rt-post-composer__input" {placeholder} bind:value />
+		{/if}
 		<Button variant="primary" size="compact" onclick={onpost}>Post</Button>
 	</div>
 
@@ -89,8 +99,20 @@
 	.rt-post-composer__input::placeholder {
 		color: var(--rt-ink-2);
 	}
+	.rt-post-composer__row--opens {
+		cursor: text;
+	}
+	.rt-post-composer__open {
+		text-align: left;
+		color: var(--rt-ink-2);
+		cursor: text;
+	}
+	.rt-post-composer__open:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+		border-radius: var(--rt-radius-pill);
+	}
 
-	/* Lined up with the field: 40px avatar + 12px gap. */
 	.rt-post-composer__attach {
 		display: flex;
 		flex-wrap: wrap;

@@ -14,6 +14,7 @@
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as forum from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
+	import { inferHomeMarket } from '#lib/intent.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
 
 	const ctx = useClerkContext();
@@ -32,7 +33,7 @@
 	let sheet = $state('');
 	let saving = $state(false);
 	let sheetError = $state('');
-	let draft = $state({ displayName: '', handle: '', bio: '', location: '' });
+	let draft = $state({ displayName: '', handle: '', bio: '' });
 	let photoFile = $state(null);
 	let photoPreview = $state('');
 	let photoPicker = $state(null);
@@ -69,7 +70,10 @@
 
 	const meta = $derived(
 		[
-			profile?.location && { icon: 'pin', label: profile.location },
+			(profile?.location || inferHomeMarket()?.place) && {
+				icon: 'pin',
+				label: profile?.location || inferHomeMarket().place
+			},
 			joinedAt && { icon: 'calendar', label: forum.joinedLabel(joinedAt) },
 			{ icon: 'chat', label: postsLabel(postCount) }
 		].filter(Boolean)
@@ -79,8 +83,7 @@
 		draft = {
 			displayName: profile.display_name || clerkName,
 			handle: profile.handle,
-			bio: profile.bio,
-			location: profile.location
+			bio: profile.bio
 		};
 		sheetError = '';
 		sheet = 'details';
@@ -113,8 +116,7 @@
 			(!forum.HANDLE_PATTERN.test(handle) &&
 				'Handles use 2–30 lowercase letters, numbers or underscores.') ||
 			tooLong('displayName', 'Your name') ||
-			tooLong('bio', 'Your bio') ||
-			tooLong('location', 'Your location');
+			tooLong('bio', 'Your bio');
 		if (sheetError) return;
 		saving = true;
 		try {
@@ -123,7 +125,7 @@
 				avatarUrl: profile.avatar_url,
 				displayName: draft.displayName.trim(),
 				bio: draft.bio.trim(),
-				location: draft.location.trim()
+				location: inferHomeMarket()?.place ?? profile.location
 			});
 			sheet = '';
 			flash('Profile saved.');
@@ -277,7 +279,6 @@
 	<Input label="Handle" bind:value={draft.handle} />
 	<Input kind="multiline" rows={3} label="Bio" bind:value={draft.bio} />
 	<span class="me-profile__count">{[...draft.bio].length}/{forum.PROFILE_LIMITS.bio}</span>
-	<Input label="Location" placeholder="Mesa, AZ" bind:value={draft.location} />
 </EditSheet>
 
 <EditSheet

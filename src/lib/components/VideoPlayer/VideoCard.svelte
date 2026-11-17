@@ -52,7 +52,9 @@
 	>
 		<span class="rt-video-card__thumb">
 			<img src={image} alt="" />
-			<span class="rt-video__play" data-theme="light"><Icon name="play" size={22} /></span>
+			<span class="rt-video__play" data-theme="light"
+				><Icon name="play" size={variant === 'tile' ? 18 : 22} /></span
+			>
 			{#if duration}<span class="rt-video__duration">{duration}</span>{/if}
 			{#if progress > 0}
 				<span class="rt-video-card__progress" aria-hidden="true">
@@ -208,6 +210,22 @@
 	}
 	.rt-video-card--tile .rt-video-card__about {
 		padding: 0.75rem 0 0;
+	}
+	.rt-video-card--tile .rt-video__play,
+	.rt-video-card--tile:hover .rt-video__play,
+	.rt-video-card--tile:focus-visible .rt-video__play {
+		left: 0.875rem;
+		top: auto;
+		bottom: 0.875rem;
+		width: 2.75rem;
+		height: 2.75rem;
+		transform: none;
+		box-shadow: none;
+	}
+	.rt-video-card--tile .rt-video__duration {
+		right: auto;
+		left: 4.125rem;
+		bottom: 1.4375rem;
 	}
 	.rt-video-card__words,
 	.rt-video-row__words {

@@ -73,6 +73,10 @@
 	.rt-tab-bar--full {
 		display: flex;
 		gap: 0;
+		padding: 0 0 env(safe-area-inset-bottom, 0px);
+		border-radius: 0;
+		box-shadow: none;
+		border-top: 1px solid var(--rt-line);
 		background: color-mix(in srgb, var(--rt-paper) 88%, transparent);
 		backdrop-filter: blur(16px);
 		-webkit-backdrop-filter: blur(16px);

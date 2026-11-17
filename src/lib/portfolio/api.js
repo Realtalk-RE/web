@@ -50,7 +50,8 @@ export const emptyDraft = () => ({
 	loan_balance: '',
 	monthly_rent: '',
 	monthly_mortgage: '',
-	monthly_expenses: ''
+	monthly_expenses: '',
+	purchased_on: ''
 });
 
 const NUMBER_FIELDS = [
