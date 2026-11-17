@@ -489,7 +489,7 @@
 		min-height: 0;
 		pointer-events: none;
 	}
-	.rt-search-map__side > * {
+	.rt-search-map__side > :global(*) {
 		pointer-events: auto;
 	}
 	.rt-search-map__actions {
