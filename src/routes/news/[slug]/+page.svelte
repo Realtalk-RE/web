@@ -32,6 +32,7 @@
 	import { startPlusCheckout } from '#lib/checkout.js';
 	import ReadsProgress from '#lib/components/ReadsProgress/ReadsProgress.svelte';
 	import { readIntent, pitchFor } from '#lib/intent.js';
+	import { userPlace } from '#lib/place.svelte.js';
 	import { loadMembershipPrices, planChart, plusBenefits } from '#lib/membershipPrices.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
@@ -44,6 +45,13 @@
 	let dealOpen = $state(false);
 	let dealGate = $state(null);
 	const intent = $derived(gate || dealGate ? readIntent() : null);
+	const locateLabel = $derived(
+		intent || userPlace.place || userPlace.status === 'denied'
+			? ''
+			: userPlace.status === 'asking'
+				? 'Finding your town…'
+				: 'Use my location for local picks'
+	);
 	let prices = $state(null);
 
 	$effect(() => {
@@ -310,7 +318,9 @@
 		{#if dealGate}
 			<Paywall
 				progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
-				title={pitchFor(intent, 'Check every deal with RealTalk Plus')}
+				title={pitchFor(intent, 'Check every deal with RealTalk Plus', userPlace.place)}
+				{locateLabel}
+				onlocate={() => userPlace.request()}
 				note="Free keeps working. Plus checks every deal."
 				benefits={plusBenefits(limits)}
 				plans={planChart(prices)}
@@ -416,7 +426,9 @@
 				<Paywall
 					variant="sheet"
 					progress={{ used: gate.used, limit: gate.limit, noun: 'stories' }}
-					title={pitchFor(intent, 'Keep reading with RealTalk Plus')}
+					title={pitchFor(intent, 'Keep reading with RealTalk Plus', userPlace.place)}
+					{locateLabel}
+					onlocate={() => userPlace.request()}
 					note="One flat price, no per-door fees. Free keeps working."
 					benefits={plusBenefits(limits)}
 					plans={planChart(prices)}
@@ -495,7 +507,9 @@
 		{#snippet upsell()}
 			<Paywall
 				progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
-				title={pitchFor(intent, 'See every way this deal could work')}
+				title={pitchFor(intent, 'See every way this deal could work', userPlace.place)}
+				{locateLabel}
+				onlocate={() => userPlace.request()}
 				note="Your best way is above. Plus shows the other ways and checks every deal after this one."
 				benefits={plusBenefits(limits)}
 				plans={planChart(prices)}

@@ -20,7 +20,8 @@ export function readIntent() {
 	}
 }
 
-export function pitchFor(intent, fallback) {
+export function pitchFor(intent, fallback, place = null) {
+	if (!intent && place?.city) return `Find the rental in ${place.city} that pays you every month`;
 	if (!intent) return fallback;
 	const { goal, city, beds } = intent;
 	const home = Number(beds) > 0 ? `${beds}-bed` : 'home';

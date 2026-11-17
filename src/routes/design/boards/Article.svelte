@@ -60,6 +60,7 @@
 
 		<Paywall
 			variant="sheet"
+			contained
 			progress={{ used: 5, limit: 5, noun: 'stories' }}
 			title="Keep reading with RealTalk Plus"
 			note="One flat price, no per-door fees. Free keeps working."

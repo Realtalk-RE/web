@@ -8,6 +8,7 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import { useMeter } from '#lib/meter.js';
 	import { readIntent, pitchFor } from '#lib/intent.js';
+	import { userPlace } from '#lib/place.svelte.js';
 	import { loadMembershipPrices } from '#lib/membershipPrices.js';
 	import { usePlusOffer } from '#lib/plusOffer.svelte.js';
 	import * as forums from '#lib/forums/api.js';
@@ -25,6 +26,13 @@
 	let answers = $state([]);
 	let gate = $state(null);
 	const intent = $derived(gate ? readIntent() : null);
+	const locateLabel = $derived(
+		intent || userPlace.place || userPlace.status === 'denied'
+			? ''
+			: userPlace.status === 'asking'
+				? 'Finding your town…'
+				: 'Use my location for local picks'
+	);
 	let prices = $state(null);
 
 	$effect(() => {
@@ -115,7 +123,9 @@
 			{#snippet upsell()}
 				<Paywall
 					progress={{ used: gate.used, limit: gate.limit, noun: 'deal checks' }}
-					title={pitchFor(intent, 'See every line behind your number')}
+					title={pitchFor(intent, 'See every line behind your number', userPlace.place)}
+					{locateLabel}
+					onlocate={() => userPlace.request()}
 					note="Your number is above. Plus shows every cost behind it and checks every deal after this one."
 					benefits={offer.benefits}
 					plans={offer.plans}

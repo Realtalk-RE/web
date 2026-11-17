@@ -14,6 +14,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
+	import { userPlace } from '#lib/place.svelte.js';
 
 	const viewport = viewportVariant();
 
@@ -141,6 +142,10 @@
 		clearTimeout(areaTimer);
 		areaTimer = setTimeout(() => searchArea(bounds), 450);
 	}
+
+	$effect(() => {
+		if (!userPlace.place && userPlace.status === 'idle') userPlace.request();
+	});
 
 	$effect(() => {
 		listListings().then((loaded) => (listings = loaded));

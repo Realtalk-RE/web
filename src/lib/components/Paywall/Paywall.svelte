@@ -7,6 +7,7 @@
 
 	let {
 		variant = 'card',
+		contained = false,
 		reason = '',
 		progress = null,
 		title = 'Keep going with RealTalk Plus',
@@ -17,6 +18,8 @@
 		terms = '',
 		ctaLabel = 'See RealTalk Plus',
 		links = [],
+		locateLabel = '',
+		onlocate,
 		level = 2,
 		oncta,
 		oncheckout
@@ -24,9 +27,17 @@
 </script>
 
 {#if variant === 'sheet'}
-	<div class="rt-paywall__scrim" data-theme="light" aria-hidden="true"></div>
+	<div
+		class="rt-paywall__scrim"
+		class:rt-paywall__scrim--contained={contained}
+		data-theme="light"
+		aria-hidden="true"
+	></div>
 {/if}
-<section class="rt-paywall rt-paywall--{variant}" aria-label="Subscribe to keep reading">
+<section
+	class="rt-paywall rt-paywall--{variant}"
+	class:rt-paywall--contained={contained}
+	aria-label="Subscribe to keep reading">
 	<div class="rt-paywall__inner">
 		{#if progress}
 			<ReadsProgress {...progress} />
@@ -44,6 +55,9 @@
 					</li>
 				{/each}
 			</ul>
+		{/if}
+		{#if locateLabel && onlocate}
+			<Button variant="ghost" size="compact" onclick={onlocate}>{locateLabel}</Button>
 		{/if}
 		{#if plans.length}
 			<PriceChart {plans} {busy} onselect={oncheckout} />
@@ -93,27 +107,40 @@
 	}
 
 	.rt-paywall--sheet {
-		position: absolute;
+		position: fixed;
 		left: 0;
 		right: 0;
 		bottom: 0;
 		z-index: 30;
+		box-sizing: border-box;
+		width: 100%;
+		max-height: 100dvh;
+		overflow-y: auto;
 		border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
 		corner-shape: var(--rt-corner-shape);
 		box-shadow: var(--rt-shadow-lift);
 	}
 
-	.rt-paywall__scrim {
+	.rt-paywall--sheet.rt-paywall--contained {
 		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 29;
+		max-height: none;
+		overflow-y: visible;
+	}
+
+	.rt-paywall__scrim.rt-paywall__scrim--contained {
+		position: absolute;
+		inset: auto 0 0 0;
 		height: 52rem;
+	}
+
+	.rt-paywall__scrim {
+		position: fixed;
+		inset: 0;
+		z-index: 29;
 		background: linear-gradient(
 			to bottom,
-			transparent,
-			color-mix(in srgb, var(--rt-ink) 22%, transparent)
+			color-mix(in srgb, var(--rt-ink) 8%, transparent),
+			color-mix(in srgb, var(--rt-ink) 40%, transparent)
 		);
 		pointer-events: none;
 	}

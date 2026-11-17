@@ -202,6 +202,7 @@
 		{#if reads >= 4}
 			<Paywall
 				variant="sheet"
+				contained
 				reason="You’ve read your 4 free articles this month"
 				links={paywallLinks}
 			/>
