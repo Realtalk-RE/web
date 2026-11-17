@@ -172,6 +172,24 @@ export async function listFeed({ category = 'all', limit = 30 } = {}) {
 	return (data.posts ?? []).map(toPost);
 }
 
+const TOP_POST_POOL = 40;
+
+export function topPosts(posts, count = 4) {
+	const score = (p) => p.likes + p.bulls + p.bears + p.comments * 2;
+	return posts
+		.filter((p) => !p.parentId && !p.articleId && p.body)
+		.sort((a, b) => score(b) - score(a))
+		.slice(0, count);
+}
+
+export async function listTopPosts(count = 4) {
+	try {
+		return topPosts(await listFeed({ limit: TOP_POST_POOL }), count);
+	} catch {
+		return [];
+	}
+}
+
 export async function listReplies(postId) {
 	const data = await request('GET', `/posts/${encodeURIComponent(postId)}/replies`);
 	return (data.replies ?? []).map(toPost);

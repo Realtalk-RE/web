@@ -5,11 +5,13 @@
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import LatestList from '#lib/components/LatestList/LatestList.svelte';
 	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
+	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import { listArticles } from '#lib/articles.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { listVideos } from '#lib/videos/data.js';
+	import { listTopPosts, relativeTime } from '#lib/forums/api.js';
 	import { topics } from '#lib/topics.js';
 
 	const newcomer = [
@@ -39,6 +41,13 @@
 	let error = $state('');
 	let trend = $state(null);
 	let videos = $state([]);
+	let forumPosts = $state([]);
+	const POST_PREVIEW_CHARS = 140;
+	const preview = (body) =>
+		body.length > POST_PREVIEW_CHARS ? `${body.slice(0, POST_PREVIEW_CHARS).trimEnd()}…` : body;
+	const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+	const postMeta = (p) =>
+		`${count(p.likes + p.bulls + p.bears, 'reaction')} · ${count(p.comments, 'reply').replace('replys', 'replies')}`;
 
 	$effect(() => {
 		listArticles()
@@ -47,6 +56,7 @@
 			.finally(() => (loaded = true));
 		getMarketTrend().then((t) => (trend = t));
 		listVideos().then((v) => (videos = v));
+		listTopPosts().then((p) => (forumPosts = p));
 	});
 
 	const lead = $derived(articles[0]);
@@ -193,6 +203,23 @@
 					></iframe>
 				</div>
 			{/if}
+			{#if forumPosts.length}
+				<div class="home__rail">
+					<SectionHead title="Top in forums" href="/forums" />
+					{#each forumPosts as post (post.id)}
+						<a class="home__post" href="/forums">
+							<ActivityRow
+								avatarSrc={post.avatarSrc}
+								handle={post.handle}
+								time={relativeTime(post.createdAt)}
+								cityLabel={post.cityLabel}
+								text={preview(post.body)}
+								meta={postMeta(post)}
+							/>
+						</a>
+					{/each}
+				</div>
+			{/if}
 			{#if latest.length}
 				<div class="home__rail"><LatestList items={latest} /></div>
 			{/if}
@@ -336,6 +363,11 @@
 	}
 	.home__rail + .home__rail {
 		border-top: 1px solid var(--rt-line);
+	}
+	.home__post {
+		display: block;
+		color: inherit;
+		text-decoration: none;
 	}
 	.home__video {
 		display: block;
