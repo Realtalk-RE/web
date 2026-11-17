@@ -424,9 +424,14 @@
 		border-top: 1px solid var(--rt-line);
 	}
 	.home__post {
+		--home-row-bleed: 2rem;
 		display: block;
+		margin-inline: calc(-1 * var(--home-row-bleed));
 		color: inherit;
 		text-decoration: none;
+	}
+	.home__post :global(.rt-activity) {
+		padding-inline: var(--home-row-bleed);
 	}
 	.home__video {
 		display: block;
@@ -496,6 +501,9 @@
 		}
 		.home__rail {
 			padding: 1.5rem 0;
+		}
+		.home__post {
+			--home-row-bleed: 1.25rem;
 		}
 		.home__newcomer-inline {
 			padding: 1.5rem 0;
