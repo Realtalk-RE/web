@@ -36,6 +36,8 @@
 		isolation: isolate;
 		display: flex;
 		align-items: flex-end;
+		width: 100vw;
+		margin-inline: calc(50% - 50vw);
 		min-height: min(34rem, 70vh);
 		overflow: hidden;
 		background: var(--rt-wash);

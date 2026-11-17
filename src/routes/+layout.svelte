@@ -142,6 +142,7 @@
 		min-height: 100dvh;
 		width: 100%;
 		max-width: 100%;
+		overflow-x: clip;
 	}
 	.app-shell__main {
 		flex: 1;

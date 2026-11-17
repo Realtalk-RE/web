@@ -91,6 +91,7 @@
 	</header>
 {:else}
 	<header class="rt-masthead rt-masthead--desktop">
+		<div class="rt-masthead__bar">
 		<div class="rt-masthead__row rt-masthead__top">
 			{@render lockup('desktop')}
 			<form
@@ -122,6 +123,7 @@
 				{onsaved}
 				{onalerts}
 			/>
+		</div>
 		</div>
 
 		{#if live}
@@ -216,9 +218,23 @@
 		align-items: center;
 	}
 
+	.rt-masthead__bar {
+		background: var(--rt-blue);
+		color: var(--rt-on-cta);
+	}
+
 	.rt-masthead__top {
 		height: 4.5rem;
 		gap: 1.5rem;
+	}
+
+	.rt-masthead__bar .rt-masthead__lockup {
+		color: var(--rt-on-cta);
+	}
+
+	.rt-masthead__bar :global(.rt-logo--lockup.rt-logo--ink),
+	.rt-masthead__bar :global(.rt-logo__word) {
+		color: var(--rt-on-cta);
 	}
 
 	/* The lockup is the Logo's own (mark on the word's baseline); this is just the link. */
@@ -481,6 +497,14 @@
 	@media (max-width: 767px) {
 		.rt-masthead__row {
 			padding: 0 1rem;
+		}
+
+		.rt-masthead__top {
+			height: 3.5rem;
+		}
+
+		.rt-masthead__search input {
+			height: 2.5rem;
 		}
 
 		.rt-masthead__search kbd,
