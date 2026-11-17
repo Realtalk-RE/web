@@ -1,178 +1,340 @@
 <script>
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import Button from '#lib/components/Button/Button.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import Input from '#lib/components/Input/Input.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
-	import { page } from '$app/state';
-	import { readIntent } from '#lib/intent.js';
-	import { keyFigures, figuresSource } from '#lib/market/figures.js';
-	import PageSheet from '#lib/PageSheet.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
-	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
-	import ListingVote from '#lib/listings/ListingVote.svelte';
-	import Tag from '#lib/components/Tag/Tag.svelte';
-	import Button from '#lib/components/Button/Button.svelte';
-	import { goto } from '$app/navigation';
+	import MarketHero from '#lib/components/MarketHero/MarketHero.svelte';
+	import TimelineDay from '#lib/components/TimelineDay/TimelineDay.svelte';
+	import TimelineEvent from '#lib/components/TimelineEvent/TimelineEvent.svelte';
+	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
+	import MapPin from '#lib/components/ImmersiveMap/MapPin.svelte';
+	import { zoomToFit } from '#lib/components/ImmersiveMap/overlays.js';
+	import { keyFigures, figuresSource } from '#lib/market/figures.js';
 	import { getMarketTrend } from '#lib/market/data.js';
-	import { markets, homesIn, getProfile } from '#lib/market/markets.js';
+	import { getProfile } from '#lib/market/markets.js';
+	import {
+		FILTERS,
+		applyFilter,
+		filterCounts,
+		groupByDay,
+		localTimeLabel,
+		marketActivity
+	} from '#lib/market/activity.js';
+	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
+
+	const MAP_SPAN_METERS = 24000;
+	const MAP_WIDTH_PX = 320;
+	const CLOCK_TICK_MS = 15000;
 
 	let { data } = $props();
 	const market = $derived(data.market);
 
-	let trend = $state(null);
-	let loaded = $state(false);
 	let profile = $state(null);
-	let homes = $state([]);
-	let goal = $state('');
+	let trend = $state(null);
+	let trendLoaded = $state(false);
+	let events = $state([]);
+	let activityLoaded = $state(false);
+	let query = $state('');
+	let searching = $state(false);
+	let now = $state(new Date());
 
-	const nextSteps = {
-		cashflow: { href: '/analyze/cash-flow', label: 'Check a home’s cash flow' },
-		appreciation: { href: '/analyze/cash-flow', label: 'See what a home costs to hold' },
-		fixrefi: { href: '/analyze/brrrr', label: 'Run a fixer’s numbers' }
-	};
-	const nextStep = $derived(nextSteps[goal]);
+	const filter = $derived(
+		FILTERS.some((f) => f.id === page.url.searchParams.get('show'))
+			? page.url.searchParams.get('show')
+			: 'all'
+	);
+	const subscribed = $derived(isSubscribed(market.code));
+	const visible = $derived(applyFilter(events, filter, query));
+	const counts = $derived(filterCounts(events));
+	const days = $derived(groupByDay(visible, market.timeZone, now));
+	const pins = $derived(events.filter((e) => e.pin).map((e) => e.pin));
 	const figures = $derived(keyFigures(profile));
 	const source = $derived(figuresSource([profile]));
+	const camera = $derived({
+		...market.center,
+		zoom: zoomToFit(market.center.lat, MAP_SPAN_METERS, MAP_WIDTH_PX),
+		bearing: 0,
+		pitch: 0
+	});
 
 	$effect(() => {
-		goal = page.url.searchParams.get('goal') || readIntent()?.goal || '';
+		const timer = setInterval(() => (now = new Date()), CLOCK_TICK_MS);
+		return () => clearInterval(timer);
 	});
 
 	$effect(() => {
 		const code = market.code;
-		trend = null;
-		loaded = false;
 		profile = null;
-		homes = [];
+		trend = null;
+		trendLoaded = false;
+		events = [];
+		activityLoaded = false;
+		query = '';
+		searching = false;
+		getProfile(code).then((p) => code === market.code && (profile = p));
 		getMarketTrend(code).then((t) => {
 			if (code !== market.code) return;
 			trend = t;
-			loaded = true;
+			trendLoaded = true;
 		});
-		getProfile(code).then((p) => code === market.code && (profile = p));
-		homesIn(code).then((h) => code === market.code && (homes = h));
+		marketActivity(market).then((found) => {
+			if (code !== market.code) return;
+			events = found;
+			activityLoaded = true;
+		});
 	});
+
+	function chooseFilter(id) {
+		const url = new URL(page.url);
+		if (id === 'all') url.searchParams.delete('show');
+		else url.searchParams.set('show', id);
+		goto(url, { replaceState: true, keepFocus: true, noScroll: true });
+	}
 </script>
 
 <svelte:head><title>{market.name} · Markets · RealTalk</title></svelte:head>
 
-<PageSheet title={market.name} intro="What renting out a home here looks like right now.">
+<MarketHero
+	name={market.name}
+	localTime={localTimeLabel(market.timeZone, now)}
+	description={profile?.plain ?? `Homes for sale, deal polls and rent figures in ${market.place}.`}
+>
+	{#snippet backdrop()}<img class="market__cover" src={market.cover} alt="" />{/snippet}
+	{#snippet mark()}<img src={market.icon} alt="" width="36" height="36" />{/snippet}
+	{#snippet action()}
+		<Button
+			variant={subscribed ? 'outline' : 'primary'}
+			onclick={() => toggleSubscription(market.code)}
+		>
+			{subscribed ? 'Subscribed' : 'Subscribe'}
+		</Button>
+	{/snippet}
+</MarketHero>
+
+<div class="market">
 	<nav class="market__switch" aria-label="Markets">
-		{#each markets as m (m.code)}
-			<Tag
-				kind="city"
-				size={m.code === market.code ? undefined : 'plain'}
-				label={m.code}
-				href="/markets/{m.code}"
-			/>
+		{#each FILTERS as f (f.id)}
+			<Button
+				variant={filter === f.id ? 'secondary' : 'outline'}
+				size="small"
+				onclick={() => chooseFilter(f.id)}
+			>
+				{f.label}{#if activityLoaded}<span class="market__count">{counts[f.id]}</span>{/if}
+			</Button>
 		{/each}
 	</nav>
 
-	{#if figures.length}
-		<section class="market__figures" aria-label="Key figures">
-			<StatStrip size="body" stats={figures} />
-			{#if source.sources.length}
-				<p class="market__meta">
-					Source ·
-					{#each source.sources as s, i (s.name)}
-						{#if i > 0}{', '}{/if}{#if s.href}<a href={s.href} target="_blank" rel="noopener">{s.name}</a>{:else}{s.name}{/if}
-					{/each}
-					{#if source.asOf}· {source.asOf}{/if}
-				</p>
-			{/if}
-		</section>
-	{/if}
+	<div class="market__columns">
+		<section class="market__events" aria-label="Events">
+			<header class="market__events-head">
+				<h2 class="market__title">Events</h2>
+				<div class="market__tools">
+					<Button variant="tertiary" size="small" href="/properties/single-family">
+						<Icon name="plus" size={16} />Submit home
+					</Button>
+					<Button
+						variant="tertiary"
+						size="small"
+						shape="circle"
+						aria-label="Search this market"
+						onclick={() => (searching = !searching)}
+					>
+						<Icon name="search" size={16} />
+					</Button>
+				</div>
+			</header>
 
-	<div class="market__top">
-		<section class="market__trend" aria-label="Rent trend">
-			{#if trend}
-				<TrendChart
-					title={trend.title}
-					value={trend.value}
-					change={trend.change}
-					up={trend.up}
-					points={trend.points}
-					min={trend.min}
-					max={trend.max}
-					yTicks={trend.yTicks}
-					xTicks={trend.xTicks}
-					label={trend.label}
-					tips={trend.tips}
-				/>
+			{#if searching}
+				<Input kind="search" placeholder="Search {market.name}" bind:value={query} />
+			{/if}
+
+			{#if !activityLoaded}
+				<Skeleton kind="block" height="12rem" label="Loading {market.name} activity" />
+			{:else if !days.length}
 				<p class="market__meta">
-					Source · <a href={trend.sourceHref} target="_blank" rel="noopener">{trend.source}</a>
+					{query ? 'Nothing matches that search.' : `No activity in ${market.place} right now.`}
 				</p>
-			{:else if loaded}
-				<p class="market__meta">Rent data for {market.name} isn’t available right now.</p>
 			{:else}
-				<Skeleton kind="block" height="12rem" label="Loading rent data" />
+				<div class="market__timeline">
+					{#each days as day (day.key)}
+						<TimelineDay label={day.label} sub={day.sub}>
+							{#each day.events as event (event.id)}
+								<TimelineEvent
+									time={event.time}
+									title={event.title}
+									host={event.host}
+									hostIcon={event.hostIcon}
+									place={event.place}
+									image={event.image}
+									imageAlt={event.imageAlt}
+									status={event.status}
+									people={event.people}
+									href={event.href || undefined}
+								/>
+							{/each}
+						</TimelineDay>
+					{/each}
+				</div>
 			{/if}
 		</section>
 
-		<section class="market__plain">
-			{#if profile?.plain}
-				<h2 class="market__head">In plain English</h2>
-				<p class="market__body">{profile.plain}</p>
-			{/if}
-			<div class="market__actions">
-				<Button variant="primary" onclick={() => goto(`/map?market=${market.code}`)}>
-					See homes on the map
-				</Button>
-				{#if nextStep}
-					<Button variant="secondary" href={nextStep.href}>{nextStep.label}</Button>
-				{/if}
-				<Button variant="link" href="/managers">Manager reviews</Button>
-				<Button variant="link" href="/prices">What landlords pay</Button>
+		<aside class="market__side" aria-label="About {market.name}">
+			<span class="market__avatar"><img src={market.icon} alt="" width="32" height="32" /></span>
+			<h2 class="market__title">{market.name}</h2>
+			<p class="market__blurb">
+				New homes for sale and deal polls in {market.place}, plus its rent and price figures.
+			</p>
+			<Button
+				variant={subscribed ? 'outline' : 'primary'}
+				onclick={() => toggleSubscription(market.code)}
+			>
+				{subscribed ? 'Subscribed' : 'Subscribe'}
+			</Button>
+
+			<div class="market__map" role="region" aria-label="{market.name} map">
+				<ImmersiveMap {camera} markers={pins} globe={false} label="{market.name} homes for sale">
+					{#snippet marker(m)}<MapPin label={m.label} direction={m.cut ? 'down' : undefined} />{/snippet}
+				</ImmersiveMap>
 			</div>
-		</section>
+
+			{#if figures.length}
+				<StatStrip size="body" stats={figures} />
+				{#if source.sources.length}
+					<p class="market__meta">
+						Source ·
+						{#each source.sources as s, i (s.name)}
+							{#if i > 0}{', '}{/if}{#if s.href}<a href={s.href} target="_blank" rel="noopener">{s.name}</a>{:else}{s.name}{/if}
+						{/each}
+						{#if source.asOf}· {source.asOf}{/if}
+					</p>
+				{/if}
+			{/if}
+			<Button variant="outline" href="/map?market={market.code}">See homes on the map</Button>
+		</aside>
 	</div>
 
-	{#if homes.length}
-		<h2 class="market__head">Homes for sale here</h2>
-		<div class="market__homes">
-			{#each homes as home (home.id)}
-				<PropertyCard {...home} cityLabel={market.code} cityHref="/markets/{market.code}">
-					{#snippet vote()}<ListingVote market={market.code} listing={home} />{/snippet}
-				</PropertyCard>
-			{/each}
-		</div>
-	{/if}
-</PageSheet>
+	<section class="market__trend" aria-label="Rent trend">
+		{#if trend}
+			<TrendChart
+				title={trend.title}
+				value={trend.value}
+				change={trend.change}
+				up={trend.up}
+				points={trend.points}
+				min={trend.min}
+				max={trend.max}
+				yTicks={trend.yTicks}
+				xTicks={trend.xTicks}
+				label={trend.label}
+				tips={trend.tips}
+			/>
+			<p class="market__meta">
+				Source · <a href={trend.sourceHref} target="_blank" rel="noopener">{trend.source}</a>
+			</p>
+		{:else if trendLoaded}
+			<p class="market__meta">Rent data for {market.name} isn’t available right now.</p>
+		{:else}
+			<Skeleton kind="block" height="12rem" label="Loading rent data" />
+		{/if}
+	</section>
+</div>
 
 <style>
+	.market__cover {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.market {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		box-sizing: border-box;
+		max-width: 64rem;
+		margin: 0 auto;
+		padding: 1rem 1.25rem 4rem;
+		font-family: var(--rt-font-family);
+		color: var(--rt-ink);
+	}
 	.market__switch {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
 		gap: 0.5rem;
 	}
-	.market__top {
+	.market__count {
+		margin-left: 0.5rem;
+		color: var(--rt-ink-2);
+	}
+	.market__columns {
 		display: grid;
-		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-		gap: 2rem;
+		grid-template-columns: minmax(0, 1fr) 20rem;
+		gap: 3rem;
 		align-items: start;
 	}
-	@media (max-width: 60rem) {
-		.market__top {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-	.market__figures,
-	.market__trend,
-	.market__plain {
+	.market__events,
+	.market__side,
+	.market__trend {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: 1rem;
+		min-width: 0;
 	}
-	.market__head {
+	.market__side {
+		position: sticky;
+		top: 5rem;
+		align-items: stretch;
+	}
+	.market__events-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	.market__tools {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.market__title {
 		margin: 0;
 		font-size: var(--rt-title-size);
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
 	}
-	.market__body {
+	.market__timeline {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+	}
+	.market__avatar {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		align-self: flex-start;
+		width: 3.5rem;
+		height: 3.5rem;
+		border-radius: 50%;
+		background: var(--rt-paper);
+		box-shadow: var(--rt-shadow-raise);
+	}
+	.market__blurb {
 		margin: 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
+		color: var(--rt-ink-2);
+	}
+	.market__map {
+		position: relative;
+		aspect-ratio: 1;
+		overflow: hidden;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
 	}
 	.market__meta {
 		margin: 0;
@@ -183,15 +345,13 @@
 	.market__meta a {
 		color: var(--rt-blue-text);
 	}
-	.market__actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	.market__homes {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-		gap: 2rem;
-		align-items: start;
+	@media (max-width: 60rem) {
+		.market__columns {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2rem;
+		}
+		.market__side {
+			position: static;
+		}
 	}
 </style>

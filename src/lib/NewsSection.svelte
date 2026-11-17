@@ -5,6 +5,7 @@
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import LatestList from '#lib/components/LatestList/LatestList.svelte';
 	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
+	import MarketTile from '#lib/components/MarketTile/MarketTile.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
@@ -95,7 +96,8 @@
 			].filter(Boolean);
 			return {
 				href: `/markets/${m.code}`,
-				icon: 'pin',
+				icon: m.icon,
+				cover: m.cover,
 				name: m.name,
 				note: figures.join(' · ') || 'Rent trend and homes for sale'
 			};
@@ -303,7 +305,7 @@
 							<div class="home__cell">
 								<SectionHead title="Market highlights" href="/markets" />
 								<div class="home__market-tiles">
-									{#each marketTiles as tile (tile.href)}<CalculatorTile {...tile} />{/each}
+									{#each marketTiles as tile (tile.href)}<MarketTile {...tile} />{/each}
 								</div>
 							</div>
 						</section>

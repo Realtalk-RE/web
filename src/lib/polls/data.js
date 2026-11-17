@@ -44,6 +44,7 @@ export function toPoll(p) {
 		handle: p.handle,
 		verified: p.verified,
 		time: relativeTime(p.created_at),
+		createdAt: p.created_at,
 		cityLabel: p.market,
 		prompt: p.prompt,
 		property: {

@@ -7,11 +7,51 @@ import { cached } from '#lib/cache.js';
 import { listListings } from '#lib/listings/data.js';
 
 export const markets = [
-	{ code: 'PHX', name: 'Phoenix', place: 'Phoenix, AZ' },
-	{ code: 'AUS', name: 'Austin', place: 'Austin, TX' },
-	{ code: 'DFW', name: 'Dallas–Fort Worth', place: 'Dallas–Fort Worth, TX' },
-	{ code: 'IND', name: 'Indianapolis', place: 'Indianapolis, IN' },
-	{ code: 'LAS', name: 'Las Vegas', place: 'Las Vegas, NV' }
+	{
+		code: 'PHX',
+		cover: '/design/markets/PHX.svg',
+		icon: '/design/markets/PHX-icon.svg',
+		name: 'Phoenix',
+		place: 'Phoenix, AZ',
+		timeZone: 'America/Phoenix',
+		center: { lat: 33.4484, lon: -112.074 }
+	},
+	{
+		code: 'AUS',
+		cover: '/design/markets/AUS.svg',
+		icon: '/design/markets/AUS-icon.svg',
+		name: 'Austin',
+		place: 'Austin, TX',
+		timeZone: 'America/Chicago',
+		center: { lat: 30.2672, lon: -97.7431 }
+	},
+	{
+		code: 'DFW',
+		cover: '/design/markets/DFW.svg',
+		icon: '/design/markets/DFW-icon.svg',
+		name: 'Dallas–Fort Worth',
+		place: 'Dallas–Fort Worth, TX',
+		timeZone: 'America/Chicago',
+		center: { lat: 32.7767, lon: -96.797 }
+	},
+	{
+		code: 'IND',
+		cover: '/design/markets/IND.svg',
+		icon: '/design/markets/IND-icon.svg',
+		name: 'Indianapolis',
+		place: 'Indianapolis, IN',
+		timeZone: 'America/Indiana/Indianapolis',
+		center: { lat: 39.7684, lon: -86.1581 }
+	},
+	{
+		code: 'LAS',
+		cover: '/design/markets/LAS.svg',
+		icon: '/design/markets/LAS-icon.svg',
+		name: 'Las Vegas',
+		place: 'Las Vegas, NV',
+		timeZone: 'America/Los_Angeles',
+		center: { lat: 36.1699, lon: -115.1398 }
+	}
 ];
 
 export function marketFor(code) {
