@@ -84,6 +84,15 @@
 	const byline = (a) => ({ author: a.author || a.outlet, time: a.time });
 </script>
 
+{#snippet newcomerRail()}
+	<section class="home__newcomer-rail" aria-label="New to real estate investing?">
+		<SectionHead title="New to real estate investing?" level={3} />
+		<div class="home__newcomer">
+			{#each newcomer as tile (tile.href)}<CalculatorTile {...tile} />{/each}
+		</div>
+	</section>
+{/snippet}
+
 <main class="home">
 	<div class="home__sheet">
 		<header class="home__head">
@@ -207,6 +216,8 @@
 				</div>
 			</section>
 
+			<div class="home__newcomer-inline">{@render newcomerRail()}</div>
+
 			{#if strip.length}
 				<section class="home__strip" aria-label="More top stories">
 					{#each strip as story, i (story.id)}
@@ -262,14 +273,7 @@
 			{#if latest.length}
 				<div class="home__rail"><LatestList items={latest} /></div>
 			{/if}
-			<div class="home__rail">
-				<section class="home__newcomer-rail" aria-label="New to rentals?">
-					<SectionHead title="New to rentals?" level={3} />
-					<div class="home__newcomer">
-						{#each newcomer as tile (tile.href)}<CalculatorTile {...tile} />{/each}
-					</div>
-				</section>
-			</div>
+			<div class="home__rail home__newcomer-side">{@render newcomerRail()}</div>
 		</aside>
 	</div>
 </main>
@@ -436,6 +440,9 @@
 		flex-direction: column;
 		gap: 0.75rem;
 	}
+	.home__newcomer-inline {
+		display: none;
+	}
 	.home__newcomer {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
@@ -445,6 +452,13 @@
 	@media (max-width: 1023px) {
 		.home__sheet {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.home__newcomer-inline {
+			display: block;
+			padding: 2rem;
+		}
+		.home__newcomer-side {
+			display: none;
 		}
 		.home__aside {
 			border-left: 0;
@@ -481,6 +495,9 @@
 			padding: 0;
 		}
 		.home__rail {
+			padding: 1.5rem 0;
+		}
+		.home__newcomer-inline {
 			padding: 1.5rem 0;
 		}
 	}
