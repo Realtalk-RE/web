@@ -17,8 +17,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Logo from '#lib/components/Logo/Logo.svelte';
-	import { listArticles } from '#lib/articles.js';
-	import { searchEntry, searchSite } from '#lib/siteSearch.js';
+	import SiteSearch from '#lib/SiteSearch.svelte';
 
 	const ctx = useClerkContext();
 
@@ -94,88 +93,7 @@
 	const tabRoutes = ['/', '/podcasts', '/analyze', '/map'];
 	const phoneTiles = tiles.filter((tile) => !tabRoutes.includes(tile.href));
 
-	const sectionIcons = {
-		news: 'today',
-		map: 'map',
-		analyze: 'analyze',
-		forums: 'reply',
-		podcasts: 'podcasts'
-	};
-
-	const pageEntries = [
-		...tiles.map((tile) => searchEntry({ ...tile, kind: 'Page' })),
-		...sections
-			.filter((s) => s.href)
-			.map((s) =>
-				searchEntry({ name: s.label, icon: sectionIcons[s.id], href: s.href, kind: 'Page' })
-			),
-		...newsMenu.markets.map((m) =>
-			searchEntry({
-				name: m.name,
-				note: m.code ?? 'Every market we cover',
-				icon: 'pin',
-				href: m.href,
-				kind: 'Market',
-				keywords: ['market', 'city']
-			})
-		),
-		...newsMenu.properties.map((p) =>
-			searchEntry({
-				name: p.label,
-				icon: 'home',
-				href: p.href,
-				kind: 'Property type',
-				keywords: ['property']
-			})
-		),
-		...newsMenu.calculators.map((c) =>
-			searchEntry({
-				...c,
-				icon: 'calculator',
-				kind: 'Calculator',
-				keywords: ['calculator', 'analyze']
-			})
-		)
-	];
-	const suggestedEntries = pageEntries.filter((entry) => entry.kind === 'Page');
-
-	let searchQuery = $state('');
-	let articleEntries = $state([]);
-	let articlesRequested = false;
-
-	function loadArticlesForSearch() {
-		if (articlesRequested) return;
-		articlesRequested = true;
-		listArticles()
-			.then((articles) => {
-				articleEntries = articles.map((a) =>
-					searchEntry({
-						name: a.headline,
-						note: [a.topicLabel, a.outlet].filter(Boolean).join(' · '),
-						icon: 'book',
-						href: a.href,
-						kind: 'Article',
-						keywords: [a.dek, a.author]
-					})
-				);
-			})
-			.catch(() => {
-				articlesRequested = false;
-			});
-	}
-
-	$effect(() => {
-		if (searchQuery.trim()) loadArticlesForSearch();
-	});
-
-	const searchResults = $derived(
-		searchSite(searchQuery, [...pageEntries, ...articleEntries], suggestedEntries)
-	);
-
-	function openResult(result) {
-		searchQuery = '';
-		goto(result.href);
-	}
+	let searchOpen = $state(false);
 
 	let menuOpen = $state(false);
 	let dropOpen = $state(false);
@@ -204,16 +122,6 @@
 		return () => window.removeEventListener('scroll', trackScroll);
 	});
 
-	let bar = $state('default');
-	$effect(() => {
-		const requested = page.url.searchParams.get('bar');
-		try {
-			if (requested) sessionStorage.setItem('rt-bar', requested);
-			bar = requested ?? sessionStorage.getItem('rt-bar') ?? 'default';
-		} catch {
-			bar = requested ?? 'default';
-		}
-	});
 	afterNavigate(() => {
 		menuOpen = false;
 		dropOpen = false;
@@ -281,7 +189,6 @@
 <div class="site-header site-header--desktop" class:site-header--hidden={hidden} bind:this={header}>
 	<Masthead
 		variant="desktop"
-		{bar}
 		{sections}
 		{active}
 		{account}
@@ -289,9 +196,7 @@
 		avatar={ctx.user?.imageUrl ?? ''}
 		{live}
 		{menuOpen}
-		bind:query={searchQuery}
-		results={searchResults}
-		onselect={openResult}
+		onsearchopen={() => (searchOpen = true)}
 		onmenu={() => (menuOpen = !menuOpen)}
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto('/auth')}
@@ -307,9 +212,7 @@
 		{live}
 		menuOpen={dropOpen}
 		onmenu={() => (dropOpen = !dropOpen)}
-		bind:query={searchQuery}
-		results={searchResults}
-		onselect={openResult}
+		onsearchopen={() => (searchOpen = true)}
 	/>
 </div>
 
@@ -346,6 +249,8 @@
 		/>
 	</div>
 {/if}
+
+<SiteSearch bind:open={searchOpen} />
 
 <style>
 	.site-header {

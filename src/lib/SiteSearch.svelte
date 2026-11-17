@@ -1,0 +1,282 @@
+<script>
+	import { goto, afterNavigate } from '$app/navigation';
+	import SearchOverlay from '#lib/components/SearchOverlay/SearchOverlay.svelte';
+	import { cities } from '#lib/components/Tag/cities.js';
+	import { listArticles } from '#lib/articles.js';
+	import { listListings } from '#lib/listings/data.js';
+	import { markets, listProfiles } from '#lib/market/markets.js';
+	import { listFeed } from '#lib/forums/api.js';
+	import { topics } from '#lib/topics.js';
+	import { viewportVariant } from '#lib/viewport.svelte.js';
+
+	let { open = $bindable(false) } = $props();
+
+	const RECENTS_KEY = 'rt-recent-searches';
+	const FOLLOWED_KEY = 'rt-followed-markets';
+	const MAX_RECENTS = 3;
+	const MAX_PER_KIND = 4;
+	const POPULAR_COUNT = 4;
+	const MARKET_CARD_COUNT = 4;
+	const FEED_LIMIT = 40;
+	const TOPIC_TONES = [
+		cities.PHX.ink,
+		cities.DFW.ink,
+		cities.AUS.ink,
+		cities.LAS.ink,
+		cities.IND.ink
+	];
+
+	const viewport = viewportVariant(768);
+
+	let query = $state('');
+	let scope = $state('all');
+	let recents = $state([]);
+	let followed = $state([]);
+	let articles = $state([]);
+	let listings = $state([]);
+	let posts = $state([]);
+	let profiles = $state({});
+	let loaded = false;
+
+	const dollars = (value) => `$${Math.round(value).toLocaleString('en-US')}`;
+	const percent = (value) => `${Math.abs(value).toFixed(1)}%`;
+	const normalize = (text) =>
+		String(text ?? '')
+			.toLowerCase()
+			.normalize('NFKD')
+			.replace(/[^a-z0-9]+/g, ' ')
+			.trim();
+
+	const terms = $derived(normalize(query).split(' ').filter(Boolean));
+
+	function ranked(items) {
+		const phrase = terms.join(' ');
+		return items
+			.filter((item) => terms.every((term) => item.haystack.includes(term)))
+			.sort(
+				(a, b) => Number(b.haystack.startsWith(phrase)) - Number(a.haystack.startsWith(phrase))
+			)
+			.slice(0, MAX_PER_KIND);
+	}
+
+	const propertyItems = $derived(
+		listings.map((l) => ({
+			id: `property:${l.id}`,
+			kind: 'Property',
+			title: l.title || l.address,
+			meta: [dollars(l.price), l.specs].filter(Boolean).join(' · '),
+			href: `/map?home=${encodeURIComponent(l.id)}`,
+			haystack: normalize(`${l.title} ${l.address} ${l.specs} ${l.propertyType}`)
+		}))
+	);
+
+	const articleItems = $derived(
+		articles.map((a) => ({
+			id: `article:${a.id}`,
+			kind: 'Article',
+			title: a.headline,
+			meta: [a.author || a.outlet, a.time].filter(Boolean).join(' · '),
+			href: a.href,
+			haystack: normalize(`${a.headline} ${a.dek} ${a.topicLabel}`)
+		}))
+	);
+
+	const forumItems = $derived(
+		posts.map((p) => ({
+			id: `forum:${p.id}`,
+			kind: 'Forum post',
+			title: p.body.length > 80 ? `${p.body.slice(0, 77)}…` : p.body,
+			meta: `${p.handle} · ${p.comments} replies`,
+			href: `/forums#post-${p.id}`,
+			haystack: normalize(`${p.body} ${p.handle}`)
+		}))
+	);
+
+	const marketItems = $derived(
+		markets.map((m) => {
+			const profile = profiles[m.code];
+			const growth = profile?.rent_growth_1y;
+			const meta =
+				profile?.median_rent && typeof growth === 'number'
+					? `Rent ${dollars(profile.median_rent)} · ${growth >= 0 ? 'up' : 'down'} ${percent(growth)}`
+					: `${m.code} market`;
+			return {
+				id: `market:${m.code}`,
+				kind: 'Market',
+				title: m.name,
+				meta,
+				href: `/markets/${m.code}`,
+				haystack: normalize(`${m.name} ${m.code} market city`)
+			};
+		})
+	);
+
+	const peopleItems = $derived.by(() => {
+		const counts = new Map();
+		for (const p of posts) {
+			const entry = counts.get(p.handle) ?? { count: 0, avatar: p.avatarSrc };
+			counts.set(p.handle, { count: entry.count + 1, avatar: entry.avatar || p.avatarSrc });
+		}
+		return [...counts.entries()].map(([handle, { count, avatar }]) => ({
+			id: `person:${handle}`,
+			kind: 'Person',
+			title: handle,
+			meta: `${count} ${count === 1 ? 'post' : 'posts'} in the forums`,
+			img: avatar || '',
+			href: `/profile/${encodeURIComponent(handle)}`,
+			haystack: normalize(handle)
+		}));
+	});
+
+	const results = $derived(
+		terms.length
+			? [
+					...ranked(propertyItems),
+					...ranked(articleItems),
+					...ranked(forumItems),
+					...ranked(marketItems),
+					...ranked(peopleItems)
+				]
+			: []
+	);
+
+	const marketCards = $derived(
+		markets
+			.filter(
+				(m) =>
+					profiles[m.code]?.median_rent && typeof profiles[m.code]?.rent_growth_1y === 'number'
+			)
+			.slice(0, MARKET_CARD_COUNT)
+			.map((m) => {
+				const profile = profiles[m.code];
+				return {
+					code: m.code,
+					name: m.name,
+					metric: 'Rent',
+					value: dollars(profile.median_rent),
+					change: percent(profile.rent_growth_1y),
+					up: profile.rent_growth_1y >= 0,
+					color: cities[m.code]?.ink,
+					following: followed.includes(m.code),
+					href: `/markets/${m.code}`
+				};
+			})
+	);
+
+	const topicChips = topics.map((t, i) => ({
+		label: t.label,
+		href: t.href,
+		tone: TOPIC_TONES[i % TOPIC_TONES.length]
+	}));
+
+	const popular = $derived(
+		articles.slice(0, POPULAR_COUNT).map((a) => ({
+			title: a.headline,
+			meta: [a.author || a.outlet, a.time].filter(Boolean).join(' · '),
+			href: a.href
+		}))
+	);
+
+	function readList(key) {
+		try {
+			const saved = JSON.parse(localStorage.getItem(key) ?? '[]');
+			return Array.isArray(saved) ? saved.filter((v) => typeof v === 'string') : [];
+		} catch {
+			return [];
+		}
+	}
+
+	function writeList(key, list) {
+		try {
+			localStorage.setItem(key, JSON.stringify(list));
+		} catch {
+			return;
+		}
+	}
+
+	function remember(text) {
+		const trimmed = text.trim();
+		if (!trimmed) return;
+		recents = [trimmed, ...recents.filter((r) => r.toLowerCase() !== trimmed.toLowerCase())].slice(
+			0,
+			MAX_RECENTS
+		);
+		writeList(RECENTS_KEY, recents);
+	}
+
+	function toggleFollow(code) {
+		followed = followed.includes(code) ? followed.filter((c) => c !== code) : [...followed, code];
+		writeList(FOLLOWED_KEY, followed);
+	}
+
+	function select(item) {
+		remember(query);
+		open = false;
+		goto(item.href);
+	}
+
+	function load() {
+		if (loaded) return;
+		loaded = true;
+		listArticles().then(
+			(list) => (articles = list),
+			() => {}
+		);
+		listListings().then(
+			(list) => (listings = list),
+			() => {}
+		);
+		listProfiles().then(
+			(map) => (profiles = map),
+			() => {}
+		);
+		listFeed({ category: 'all', limit: FEED_LIMIT }).then(
+			(list) => (posts = list),
+			() => {}
+		);
+	}
+
+	$effect(() => {
+		if (!open) {
+			query = '';
+			scope = 'all';
+			return;
+		}
+		recents = readList(RECENTS_KEY);
+		followed = readList(FOLLOWED_KEY);
+		load();
+	});
+
+	$effect(() => {
+		const onKey = (event) => {
+			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+				event.preventDefault();
+				open = !open;
+			} else if (event.key === 'Escape' && open) {
+				open = false;
+			}
+		};
+		window.addEventListener('keydown', onKey);
+		return () => window.removeEventListener('keydown', onKey);
+	});
+
+	afterNavigate(() => {
+		open = false;
+	});
+</script>
+
+<SearchOverlay
+	{open}
+	bind:query
+	bind:scope
+	variant={viewport.variant}
+	{recents}
+	markets={marketCards}
+	topics={topicChips}
+	{popular}
+	popularTitle="Latest stories"
+	{results}
+	onselect={select}
+	onclose={() => (open = false)}
+	onfollow={toggleFollow}
+/>
