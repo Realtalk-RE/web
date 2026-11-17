@@ -53,7 +53,7 @@
 		<span class="rt-video-card__thumb">
 			<img src={image} alt="" />
 			<span class="rt-video__play" data-theme="light"
-				><Icon name="play" size={variant === 'tile' ? 18 : 22} /></span
+				><Icon name="play" size={variant === 'tile' ? 14 : 22} /></span
 			>
 			{#if duration}<span class="rt-video__duration">{duration}</span>{/if}
 			{#if progress > 0}
@@ -63,7 +63,7 @@
 			{/if}
 		</span>
 		<span class="rt-video-card__about">
-			{#if channelAvatarSrc}<Avatar src={channelAvatarSrc} alt="" size={40} />{/if}
+			{#if channelAvatarSrc}<Avatar src={channelAvatarSrc} seed={channel} alt="" size={40} />{/if}
 			<span class="rt-video-card__words">
 				<b>{title}</b>
 				<span class="rt-video__meta">{line}</span>
@@ -146,11 +146,10 @@
 		width: 4rem;
 		height: 4rem;
 		border-radius: 50%;
-		background: color-mix(in srgb, var(--rt-on-cta) 82%, transparent);
-		backdrop-filter: blur(10px);
-		-webkit-backdrop-filter: blur(10px);
-		box-shadow: var(--rt-shadow-raise);
-		color: var(--rt-ink);
+		background: rgba(11, 18, 32, 0.62);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		color: var(--rt-on-cta);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -208,6 +207,11 @@
 	.rt-video-card--tile .rt-video-card__thumb {
 		border-radius: var(--rt-radius-squircle-24);
 	}
+	@media (max-width: 1023px) {
+		.rt-video-card--tile .rt-video-card__thumb {
+			border-radius: 0.75rem;
+		}
+	}
 	.rt-video-card--tile .rt-video-card__about {
 		padding: 0.75rem 0 0;
 	}
@@ -217,15 +221,14 @@
 		left: 0.875rem;
 		top: auto;
 		bottom: 0.875rem;
-		width: 2.75rem;
-		height: 2.75rem;
+		width: 2rem;
+		height: 2rem;
 		transform: none;
-		box-shadow: none;
 	}
 	.rt-video-card--tile .rt-video__duration {
 		right: auto;
-		left: 4.125rem;
-		bottom: 1.4375rem;
+		left: 3.375rem;
+		bottom: 1.0625rem;
 	}
 	.rt-video-card__words,
 	.rt-video-row__words {

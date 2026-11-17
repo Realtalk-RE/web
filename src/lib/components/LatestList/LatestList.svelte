@@ -41,7 +41,7 @@
 		{#each items as item, i (item.id)}
 			<a class="rt-latest__row" href={item.href ?? '#'} onclick={onitem}>
 				<span class="rt-latest__time" class:rt-latest__time--new={i === 0}>{item.time}</span>
-				<span class="rt-latest__headline">{item.headline}</span>
+				<span class="rt-latest__headline"><span class="rt-highlight">{item.headline}</span></span>
 			</a>
 		{/each}
 	</div>
@@ -71,11 +71,6 @@
 		border-top: 1px solid var(--rt-line);
 		color: var(--rt-ink);
 		text-decoration: none;
-	}
-
-	.rt-latest__row:hover .rt-latest__headline {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
 	}
 
 	.rt-latest__row:focus-visible {

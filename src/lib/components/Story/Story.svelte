@@ -218,12 +218,6 @@
 		letter-spacing: var(--rt-title-tracking);
 	}
 
-	.rt-story:hover .rt-story__headline {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-	}
-
 	.rt-story__dek {
 		color: var(--rt-ink-2);
 	}

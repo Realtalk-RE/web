@@ -47,7 +47,7 @@
 		{#if staff}
 			<span class="rt-story-card__mark" aria-hidden="true"><Logo kind="mark" size={20} /></span>
 		{:else}
-			<Avatar src={avatarSrc} alt="" size={36} />
+			<Avatar src={avatarSrc} seed={author} alt="" size={36} />
 		{/if}
 		<span class="rt-story-card__who">
 			<b>{author}</b>
@@ -162,12 +162,6 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-	}
-
-	.rt-story-card__headline:hover {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
 	}
 
 	.rt-story-card__headline:focus-visible {
