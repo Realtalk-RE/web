@@ -36,10 +36,10 @@
 
 	@media (max-width: 767px) {
 		.rt-card {
-			border-radius: var(--rt-radius-squircle-24);
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
 		}
 		.rt-card__content {
-			padding: min(var(--rt-card-padding), 1rem);
+			padding: var(--rt-card-padding);
 		}
 	}
 

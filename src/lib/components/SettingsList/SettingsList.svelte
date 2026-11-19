@@ -116,7 +116,13 @@
 		</div>
 		<div class="rt-settings__cards">
 			{#each section.rows as row (row.id)}
-				<div class="rt-settings__card-row">
+				<svelte:element
+					this={row.kind === 'toggle' ? 'div' : 'button'}
+					class="rt-settings__card-row"
+					class:rt-settings__card-row--action={row.kind !== 'toggle'}
+					type={row.kind === 'toggle' ? undefined : 'button'}
+					onclick={row.kind === 'toggle' ? undefined : row.onclick}
+				>
 					{#if row.kind === 'toggle'}
 						<span class="rt-settings__text rt-settings__text--card">
 							{#if row.chip}<span class="rt-settings__mobile-chip">{row.chip}</span>{/if}
@@ -143,7 +149,7 @@
 							<span class="rt-settings__chevron"><Icon name="chevron-right" size={18} /></span>
 						{/if}
 					{/if}
-				</div>
+				</svelte:element>
 			{/each}
 		</div>
 		{#if section.note}<p class="rt-settings__note rt-settings__note--mobile">{section.note}</p>{/if}
@@ -408,8 +414,16 @@
 		cursor: pointer;
 	}
 	.rt-settings__card-row {
+		width: 100%;
 		padding: 1rem 1.25rem 1rem 1.5rem;
 		cursor: default;
+	}
+	.rt-settings__card-row--action {
+		cursor: pointer;
+	}
+	.rt-settings__card-row--action:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 	.rt-settings__card-row :global(.rt-toggle) {
 		flex: 1;

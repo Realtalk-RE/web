@@ -69,7 +69,6 @@
 		outline-offset: calc(var(--rt-focus-offset) * -1);
 	}
 
-	/* Full — the app's bar (N6): stretches, frosted Paper, taller tabs, Ink glyphs. */
 	.rt-tab-bar--full {
 		display: flex;
 		gap: 0;
@@ -85,6 +84,7 @@
 		flex: 1;
 		width: auto;
 		height: 3.75rem;
+		border-radius: 0;
 		color: var(--rt-ink);
 	}
 

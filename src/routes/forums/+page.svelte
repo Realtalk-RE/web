@@ -34,6 +34,18 @@
 	const framed = $derived(tablet.variant === 'desktop');
 	const maxFeeds = $derived(wide.variant === 'desktop' ? 3 : 2);
 
+	let columnsTop = $state(0);
+	let columns = $state();
+	function measureColumns() {
+		if (columns) columnsTop = columns.getBoundingClientRect().top + window.scrollY;
+	}
+	$effect(() => {
+		if (!multi) return;
+		measureColumns();
+		window.addEventListener('resize', measureColumns);
+		return () => window.removeEventListener('resize', measureColumns);
+	});
+
 	const labelFor = (id) =>
 		id === 'all' ? 'All forums' : (forumCategories.find((c) => c.id === id)?.label ?? id);
 
@@ -536,10 +548,16 @@
 	class:forums--multi={multi}
 	style:--forums-count={visibleFeeds.length}
 >
-	<div class="forums__columns" class:forums__columns--addable={canAddFeed}>
+	<div
+		class="forums__columns"
+		class:forums__columns--addable={canAddFeed}
+		style:--forums-top="{columnsTop}px"
+		bind:this={columns}
+	>
 		{#each visibleFeeds as feed, index (feed.key)}
 			<FeedColumn
 				{framed}
+				scrollable={multi}
 				title={multi ? labelFor(feed.category) : ''}
 				onclose={multi && visibleFeeds.length > 1 ? () => closeFeed(feed) : undefined}
 			>
@@ -649,6 +667,8 @@
 	}
 	.forums--multi .forums__columns {
 		display: grid;
+		height: calc(100dvh - var(--forums-top, 0px));
+		min-height: 24rem;
 		grid-template-columns: repeat(var(--forums-count), minmax(0, 1fr));
 	}
 	.forums--multi .forums__columns--addable {

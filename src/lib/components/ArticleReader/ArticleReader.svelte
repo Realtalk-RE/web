@@ -48,12 +48,10 @@
 		note = '',
 		verified = false,
 		saved = false,
-		playing = false,
 		onback,
 		onsave,
 		onshare,
 		onmore,
-		onlisten,
 		ondownload,
 		children
 	} = $props();
@@ -254,7 +252,7 @@
 			<Avatar src={avatarSrc} seed={author} alt="" size={thread ? 32 : 40} />
 		{:else}
 			<span class="rt-reader__mark" aria-hidden="true"
-				><Logo kind="mark" size={thread ? 30 : 37} /></span
+				><Logo kind="tile" size={thread ? 32 : 40} /></span
 			>
 		{/if}
 		<span class="rt-reader__who">{@render authorName()}<span>{meta}</span></span>
@@ -629,13 +627,6 @@
 				><Icon name="arrow-left" size={22} /></button
 			>
 			<span class="rt-reader__bar-title" aria-hidden={!pastHeadline}>{pastHeadline ? headline : ''}</span>
-			<button
-				type="button"
-				class="rt-reader__play"
-				aria-label={playing ? 'Pause' : 'Listen'}
-				aria-pressed={playing}
-				onclick={onlisten}><Icon name={playing ? 'pause' : 'play'} size={18} /></button
-			>
 			{#if !pastHeadline}
 				<button type="button" class="rt-reader__icon rt-reader__icon--bare" aria-label="Share" onclick={onshare}
 					><Icon name="share" size={20} /></button
@@ -663,7 +654,7 @@
 				{#if avatarSrc}
 					<Avatar src={avatarSrc} seed={author} alt="" size={44} />
 				{:else}
-					<span class="rt-reader__mark" aria-hidden="true"><Logo kind="mark" size={40} /></span>
+					<span class="rt-reader__mark" aria-hidden="true"><Logo kind="tile" size={44} /></span>
 				{/if}
 				<span class="rt-reader__who"
 					><span class="rt-reader__name">{@render authorName()}{#if verified}<Badge kind="verified-owner" />{/if}</span><span>{meta}</span></span
@@ -1017,26 +1008,6 @@
 		font-weight: 600;
 	}
 
-	.rt-reader__play {
-		flex: none;
-		width: 2.75rem;
-		height: 2.75rem;
-		padding: 0;
-		border: 0;
-		border-radius: 50%;
-		background: var(--rt-ink);
-		color: var(--rt-screen);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		cursor: pointer;
-	}
-
-	.rt-reader__play:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
-	}
-
 	.rt-reader__icon--on {
 		color: var(--rt-blue-text);
 	}
@@ -1115,7 +1086,9 @@
 
 	.rt-reader__edit {
 		min-height: 1.5em;
-		border-radius: var(--rt-radius-squircle-24);
+		border-radius: 2px;
+		padding-inline: var(--rt-container-inset, 0rem);
+		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
@@ -1133,10 +1106,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		padding: 0.5rem;
+		padding: 0.5rem var(--rt-container-inset, 0.5rem);
+		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
 		border: 1px dashed var(--rt-line);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
+		border-inline-width: 0;
+		border-radius: 2px;
 	}
 
 	.rt-reader__editblock:hover,
@@ -1271,8 +1245,7 @@
 		aspect-ratio: 16 / 9;
 		overflow: hidden;
 		border: 1px dashed var(--rt-line);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
+		border-radius: 2px;
 		background: var(--rt-wash);
 		color: var(--rt-ink-2);
 		font-size: var(--rt-meta-size);

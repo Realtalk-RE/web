@@ -451,7 +451,14 @@
 		grid-template-columns: 2.75rem 1fr 2.75rem;
 		align-items: center;
 		padding: 0.5rem 0.75rem;
-		box-shadow: inset 0 -1px 0 var(--rt-line);
+		background: var(--rt-blue);
+		color: var(--rt-on-cta);
+	}
+
+	.rt-masthead__mbar .rt-masthead__lockup,
+	.rt-masthead__mbar :global(.rt-logo--lockup.rt-logo--ink),
+	.rt-masthead__mbar :global(.rt-logo__word) {
+		color: var(--rt-on-cta);
 	}
 
 	.rt-masthead__icon {
@@ -460,7 +467,7 @@
 		padding: 0;
 		border: 0;
 		background: none;
-		color: var(--rt-ink-2);
+		color: var(--rt-on-cta);
 		display: flex;
 		align-items: center;
 		justify-content: center;

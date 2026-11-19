@@ -124,17 +124,10 @@
 		.rt-video-card__thumb img {
 			transition: transform 450ms cubic-bezier(0.25, 1, 0.5, 1);
 		}
-		.rt-video__play {
-			transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
-		}
 		.rt-video-card:hover .rt-video-card__thumb img,
 		.rt-video-card:focus-visible .rt-video-card__thumb img {
 			transform: scale(1.04);
 			transition-duration: 250ms;
-		}
-		.rt-video-card:hover .rt-video__play,
-		.rt-video-card:focus-visible .rt-video__play {
-			transform: translate(-50%, -50%) scale(1.08);
 		}
 	}
 

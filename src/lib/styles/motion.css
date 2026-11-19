@@ -246,35 +246,6 @@
 		translate: 0 -2px;
 	}
 
-	/* Icon buttons pop. */
-	:root:root
-		:is(
-			.rt-reader__icon,
-			.rt-masthead__icon,
-			.rt-masthead-account__icon,
-			.rt-masthead-account__avatar,
-			.rt-map-controls__round,
-			.rt-pricing__icon-button,
-			.rt-pricing__close,
-			.rt-post-card__like,
-			.rt-listing-detail__back,
-			.rt-listing-detail__favorite,
-			.rt-map-popup__close,
-			.rt-filter-sheet__close,
-			.rt-breaking-banner__dismiss,
-			.rt-input__clear,
-			.rt-pager__btn,
-			.rt-stepper__button,
-			.rt-calendar__nav,
-			.rt-settings__back,
-			.rt-thread-composer__remove,
-			.rt-video-player__big-play,
-			.rt-search-map__filter,
-			.rt-map-pin
-		):hover:not(:disabled) {
-		scale: 1.08;
-	}
-
 	/* Rows nudge their icon toward where they lead. */
 	:root:root :is(.rt-settings__item, .rt-settings__nav-item, .rt-news-menu__link):hover svg:last-child {
 		translate: 2px 0;

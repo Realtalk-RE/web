@@ -67,4 +67,10 @@
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
 	}
+
+	@media (max-width: 767px) {
+		.rt-rail-card {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+		}
+	}
 </style>

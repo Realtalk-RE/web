@@ -54,7 +54,6 @@
 	};
 
 	let saved = $state(false);
-	let playing = $state(false);
 
 	/** Starts a phone screen scrolled past the headline, like the canvas's "Article, scrolled". */
 	function scrolledPast(node) {
@@ -85,9 +84,7 @@
 					variant="phone"
 					{...article}
 					{saved}
-					{playing}
 					onsave={() => (saved = !saved)}
-					onlisten={() => (playing = !playing)}
 				/>
 			</div>
 		</section>
@@ -98,9 +95,7 @@
 					variant="phone"
 					{...article}
 					{saved}
-					{playing}
 					onsave={() => (saved = !saved)}
-					onlisten={() => (playing = !playing)}
 				/>
 			</div>
 		</section>

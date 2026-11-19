@@ -268,6 +268,7 @@
 	}
 
 	const confirmer = createConfirm();
+	const firstProperty = $derived(formOpen && !properties.length && !loading && !loadError);
 </script>
 
 <svelte:head><title>My doors · RealTalk</title></svelte:head>
@@ -289,8 +290,12 @@
 			{/snippet}
 		</EmptyState>
 	{:else}
-		<div class="portfolio__layout" class:portfolio__layout--form={formOpen}>
-			<div class="portfolio__column">
+		<div
+			class="portfolio__layout"
+			class:portfolio__layout--form={formOpen && !firstProperty}
+			class:portfolio__layout--solo={firstProperty}
+		>
+			<div class="portfolio__column" hidden={firstProperty}>
 				{#if loading && !properties.length}
 					<Skeleton kind="block" height="10rem" label="Loading your portfolio" />
 				{:else if loadError}
@@ -404,81 +409,87 @@
 			</div>
 
 			{#if formOpen}
-				<Card>
-					<form class="portfolio__form" onsubmit={save}>
-						<h2 class="portfolio__head">{editingId ? 'Edit property' : 'Add a property'}</h2>
-						<Input label="Name" placeholder="Mesa ranch" bind:value={draft.name} />
-						<Input label="Address" placeholder="Optional" bind:value={draft.address} />
-						<Input label="Purchased on" placeholder="2024-03-12" bind:value={draft.purchased_on} />
-						<div class="portfolio__pair">
-							<Input label="City" placeholder="Mesa" bind:value={draft.city} />
-							<Select label="Market" options={marketLabels} bind:value={marketLabel} />
-						</div>
-						<div class="portfolio__pair">
-							<Select label="Type" options={typeLabels} bind:value={typeLabel} />
-							<Input label="Units" inputmode="numeric" bind:value={draft.units} />
-						</div>
-
-						<h3 class="portfolio__sub">Every month</h3>
-						<div class="portfolio__pair">
+				<div class="portfolio__form-card">
+					<Card>
+						<form class="portfolio__form" onsubmit={save}>
+							<h2 class="portfolio__head">{editingId ? 'Edit property' : 'Add a property'}</h2>
+							<Input label="Name" placeholder="Mesa ranch" bind:value={draft.name} />
+							<Input label="Address" placeholder="Optional" bind:value={draft.address} />
 							<Input
-								label="Rent"
+								label="Purchased on"
+								placeholder="2024-03-12"
+								bind:value={draft.purchased_on}
+							/>
+							<div class="portfolio__pair">
+								<Input label="City" placeholder="Mesa" bind:value={draft.city} />
+								<Select label="Market" options={marketLabels} bind:value={marketLabel} />
+							</div>
+							<div class="portfolio__pair">
+								<Select label="Type" options={typeLabels} bind:value={typeLabel} />
+								<Input label="Units" inputmode="numeric" bind:value={draft.units} />
+							</div>
+
+							<h3 class="portfolio__sub">Every month</h3>
+							<div class="portfolio__pair">
+								<Input
+									label="Rent"
+									inputmode="decimal"
+									placeholder="$0"
+									bind:value={draft.monthly_rent}
+								/>
+								<Input
+									label="Mortgage"
+									inputmode="decimal"
+									placeholder="$0"
+									bind:value={draft.monthly_mortgage}
+								/>
+							</div>
+							<Input
+								label="Taxes, insurance, HOA, repairs, management"
 								inputmode="decimal"
 								placeholder="$0"
-								bind:value={draft.monthly_rent}
+								bind:value={draft.monthly_expenses}
 							/>
+
+							<h3 class="portfolio__sub">What it’s worth</h3>
+							<div class="portfolio__pair">
+								<Input
+									label="Purchase price"
+									inputmode="decimal"
+									placeholder="$0"
+									bind:value={draft.purchase_price}
+								/>
+								<Input
+									label="Value today"
+									inputmode="decimal"
+									placeholder="$0"
+									bind:value={draft.current_value}
+								/>
+							</div>
 							<Input
-								label="Mortgage"
+								label="Loan balance"
 								inputmode="decimal"
 								placeholder="$0"
-								bind:value={draft.monthly_mortgage}
+								bind:value={draft.loan_balance}
 							/>
-						</div>
-						<Input
-							label="Taxes, insurance, HOA, repairs, management"
-							inputmode="decimal"
-							placeholder="$0"
-							bind:value={draft.monthly_expenses}
-						/>
 
-						<h3 class="portfolio__sub">What it’s worth</h3>
-						<div class="portfolio__pair">
-							<Input
-								label="Purchase price"
-								inputmode="decimal"
-								placeholder="$0"
-								bind:value={draft.purchase_price}
-							/>
-							<Input
-								label="Value today"
-								inputmode="decimal"
-								placeholder="$0"
-								bind:value={draft.current_value}
-							/>
-						</div>
-						<Input
-							label="Loan balance"
-							inputmode="decimal"
-							placeholder="$0"
-							bind:value={draft.loan_balance}
-						/>
+							<p class="portfolio__preview" class:portfolio__preview--up={previewCashFlow > 0}>
+								Clears <b>{signed(previewCashFlow)}</b> a month
+							</p>
+							{#if formError}<p class="portfolio__error" role="alert">{formError}</p>{/if}
 
-						<p class="portfolio__preview" class:portfolio__preview--up={previewCashFlow > 0}>
-							Clears <b>{signed(previewCashFlow)}</b> a month
-						</p>
-						{#if formError}<p class="portfolio__error" role="alert">{formError}</p>{/if}
-
-						<div class="portfolio__actions">
-							<Button variant="primary" type="submit" disabled={saving}>
-								{editingId ? 'Save changes' : 'Add property'}
-							</Button>
-							<Button variant="tertiary" onclick={closeForm} disabled={saving}>Cancel</Button>
-							{#if editingId}
-								<Button variant="link" onclick={remove} disabled={saving}>Remove</Button>
-							{/if}
-						</div>
-					</form>
-				</Card>
+							<div class="portfolio__actions">
+								<Button variant="primary" type="submit" disabled={saving}>
+									{editingId ? 'Save changes' : 'Add property'}
+								</Button>
+								<Button variant="tertiary" onclick={closeForm} disabled={saving}>Cancel</Button>
+								{#if editingId}
+									<Button variant="link" onclick={remove} disabled={saving}>Remove</Button>
+								{/if}
+							</div>
+						</form>
+					</Card>
+				</div>
 			{/if}
 		</div>
 	{/if}
@@ -501,6 +512,25 @@
 		.portfolio__layout--form {
 			grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
 		}
+	}
+	.portfolio__layout--solo {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.portfolio__column[hidden] {
+		display: none;
+	}
+	.portfolio__form-card {
+		min-width: 0;
+		width: 100%;
+		max-width: 44rem;
+	}
+	.portfolio__layout--form .portfolio__form-card {
+		max-width: none;
+		position: sticky;
+		top: 1rem;
+	}
+	.portfolio__column :global(.rt-portfolio) {
+		border-top: 0;
 	}
 	.portfolio__column {
 		display: flex;

@@ -74,4 +74,18 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
+
+	@media (max-width: 767px) {
+		.rt-calc-tile {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+			padding: 1.25rem;
+			gap: 0.875rem;
+		}
+		.rt-calc-tile__frame {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+		}
+		.rt-calc-tile__icon {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem - 3px);
+		}
+	}
 </style>

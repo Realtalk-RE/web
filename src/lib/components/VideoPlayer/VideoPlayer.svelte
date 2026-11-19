@@ -259,12 +259,10 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		padding: 4rem 1.5rem 1rem;
-		background: linear-gradient(
-			to top,
-			color-mix(in srgb, var(--rt-ink) 78%, transparent),
-			transparent
-		);
+		padding: 1rem 1.5rem;
+		background: color-mix(in srgb, var(--rt-ink) 30%, transparent);
+		backdrop-filter: blur(20px);
+		-webkit-backdrop-filter: blur(20px);
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;

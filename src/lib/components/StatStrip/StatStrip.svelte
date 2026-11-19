@@ -69,4 +69,10 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
+
+	@media (max-width: 767px) {
+		.rt-stat-strip {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+		}
+	}
 </style>

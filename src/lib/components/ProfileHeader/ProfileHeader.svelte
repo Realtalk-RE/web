@@ -2,11 +2,13 @@
 	import Avatar from '../Avatar/Avatar.svelte';
 	import AvatarGroup from '../Avatar/AvatarGroup.svelte';
 	import Icon from '../Icon/Icon.svelte';
+	import Logo from '../Logo/Logo.svelte';
 
 	let {
 		coverSrc = '',
 		coverAlt = '',
 		avatarSrc = '',
+		staff = false,
 		name = '',
 		handle = '',
 		bio = '',
@@ -63,6 +65,8 @@
 					<Avatar src={avatarSrc} seed={handle || name} alt={name} size={112} />
 					<span class="rt-profile-header__photo-badge"><Icon name="photo" size={16} /></span>
 				</button>
+			{:else if staff}
+				<span class="rt-profile-header__avatar"><Logo kind="tile" size={112} label={name} /></span>
 			{:else}
 				<span class="rt-profile-header__avatar"><Avatar src={avatarSrc} seed={handle || name} alt={name} size={112} /></span>
 			{/if}

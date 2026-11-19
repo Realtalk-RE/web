@@ -2,12 +2,13 @@
 	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
 
-	let { title = '', framed = false, closeLabel = '', onclose, filter, tabs, pinned, children } = $props();
+	let { title = '', framed = false, scrollable = false, closeLabel = '', onclose, filter, tabs, pinned, children } = $props();
 </script>
 
 <section
 	class="rt-feed-column"
 	class:rt-feed-column--framed={framed}
+	class:rt-feed-column--scrollable={scrollable}
 	aria-label={title ? `${title} feed` : 'Feed'}
 >
 	{#if title || tabs || pinned}
@@ -53,6 +54,12 @@
 	}
 	.rt-feed-column--framed {
 		border-inline: 1px solid var(--rt-line);
+	}
+	.rt-feed-column--scrollable {
+		height: 100%;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-gutter: stable;
 	}
 	.rt-feed-column--framed + .rt-feed-column--framed {
 		margin-inline-start: -1px;

@@ -63,6 +63,11 @@
 		}
 	];
 
+	const legalLinks = [
+		{ label: 'Privacy', href: '/privacy' },
+		{ label: 'Terms', href: '/terms' }
+	];
+
 	const tabs = [
 		{ id: 'home', icon: 'today', label: 'Today' },
 		{ id: 'podcasts', icon: 'podcasts', label: 'Podcasts' },
@@ -128,7 +133,7 @@
 				{@render children()}
 			</div>
 			{#if showFooter}
-				<div class="app-shell__footer"><Footer columns={footerColumns} /></div>
+				<div class="app-shell__footer"><Footer columns={footerColumns} legal={legalLinks} /></div>
 			{/if}
 		</div>
 		{#if sidebar}<LiveDock layout="sidebar" />{/if}
@@ -189,6 +194,7 @@
 		min-width: 0;
 	}
 	.app-shell__content {
+		view-transition-name: rt-page;
 		flex: 1;
 		width: 100%;
 		max-width: 100rem;

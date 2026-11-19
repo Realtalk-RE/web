@@ -85,4 +85,13 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
+
+	@media (max-width: 767px) {
+		.rt-market-tile {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+		}
+		.rt-market-tile__mark {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+		}
+	}
 </style>

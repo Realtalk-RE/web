@@ -79,6 +79,10 @@
 	async function selectTab(id) {
 		if (id === tab) return;
 		tab = id;
+		if (id === 'doors') {
+			posts = [];
+			return;
+		}
 		tabLoading = true;
 		try {
 			const result = await forum.getPublicProfile(profile.handle, { tab: id });
@@ -94,7 +98,8 @@
 	const emptyLabels = {
 		posts: 'You haven’t posted yet.',
 		replies: 'You haven’t replied to anyone yet.',
-		articles: 'You haven’t weighed in on any articles yet.'
+		articles: 'You haven’t weighed in on any articles yet.',
+		doors: 'Your doors are private until you choose to share them.'
 	};
 
 	function flash(message) {
@@ -384,7 +389,11 @@
 							{:else}
 								<div class="me-profile__empty">
 									<p class="me-profile__soft">{emptyLabels[tab]}</p>
-									{#if tab === 'posts'}
+									{#if tab === 'doors'}
+										<Button variant="outline" size="compact" onclick={() => goto('/portfolio')}>
+											Open My doors
+										</Button>
+									{:else if tab === 'posts'}
 										<Button variant="outline" size="compact" onclick={() => goto('/forums')}>
 											Write your first post
 										</Button>

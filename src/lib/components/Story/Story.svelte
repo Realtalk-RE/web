@@ -101,7 +101,7 @@
 
 <style>
 	.rt-story {
-		--rt-story-phone-radius: calc(var(--rt-radius-squircle-24) - 0.5rem);
+		--rt-story-phone-radius: calc(var(--rt-radius-squircle-24) - 1rem);
 		display: flex;
 		flex-direction: column;
 		color: var(--rt-ink);

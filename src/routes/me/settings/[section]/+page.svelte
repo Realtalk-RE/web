@@ -64,15 +64,41 @@
 	const live = (plan) => ['active', 'trialing', 'past_due'].includes(plan?.status);
 
 	let saving = $state(false);
-	const articleEmails = $derived(ctx.user?.unsafeMetadata?.articleEmails !== false);
+	let notifyError = $state('');
+	let articleEmails = $state(false);
+
+	$effect(() => {
+		if (!ctx.auth.userId) return;
+		(async () => {
+			try {
+				const token = await getToken();
+				const res = await fetch('/api/v1/me/notification-preferences', {
+					headers: { Authorization: `Bearer ${token}` }
+				});
+				if (!res.ok) throw new Error();
+				articleEmails = (await res.json()).article_emails === true;
+			} catch {
+				notifyError = 'We couldn’t load your notification settings. Try again soon.';
+			}
+		})();
+	});
 
 	async function setArticleEmails(on) {
 		if (!ctx.user || saving) return;
 		saving = true;
+		notifyError = '';
+		articleEmails = on;
 		try {
-			await ctx.user.update({
-				unsafeMetadata: { ...ctx.user.unsafeMetadata, articleEmails: on }
+			const token = await getToken();
+			const res = await fetch('/api/v1/me/notification-preferences', {
+				method: 'PUT',
+				headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+				body: JSON.stringify({ article_emails: on })
 			});
+			if (!res.ok) throw new Error();
+		} catch {
+			articleEmails = !on;
+			notifyError = 'We couldn’t save that. Try again.';
 		} finally {
 			saving = false;
 		}
@@ -203,6 +229,7 @@
 		notify: {
 			label: 'Notifications',
 			icon: 'bell',
+			note: notifyError,
 			rows: [
 				{
 					id: 'article-emails',

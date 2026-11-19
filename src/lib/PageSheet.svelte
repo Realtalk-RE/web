@@ -65,19 +65,19 @@
 	/* Mobile — N6: one column, no frame. */
 	@media (max-width: 767px) {
 		.page {
-			padding: 0 1rem 1.5rem;
+			padding: 0 1.5rem 2rem;
 		}
 		.page__sheet {
 			border: 0;
 			background: none;
 		}
 		.page__head {
-			padding: 1rem 0 0.75rem;
+			padding: 1.5rem 0 1rem;
 		}
 		.page__body {
-			--rt-container-inset: 1rem;
-			gap: 1rem;
-			padding: 1rem 0;
+			--rt-container-inset: 1.5rem;
+			gap: 1.75rem;
+			padding: 1.5rem 0;
 		}
 	}
 </style>

@@ -336,4 +336,14 @@
 		color: var(--rt-blue-text);
 		text-decoration: none;
 	}
+
+	@media (max-width: 767px) {
+		.rt-property-card {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+		}
+		.rt-property-card__photo,
+		.rt-property-card__map {
+			border-radius: calc(calc(var(--rt-radius-squircle-24) - 1rem) - 0.25rem);
+		}
+	}
 </style>

@@ -109,7 +109,10 @@
 	const SCROLL_REVEAL_ZONE = 80;
 	const SCROLL_TOLERANCE = 4;
 
-	const compactShown = $derived(dropOpen || (scrollPosition > mastheadHeight && !hidden));
+	const scrolled = $derived(scrollPosition > mastheadHeight);
+	const compactShown = $derived(scrolled && (dropOpen || !hidden));
+
+	const toggleDrop = () => (dropOpen = !dropOpen);
 
 	function trackScroll() {
 		const y = window.scrollY;
@@ -124,6 +127,25 @@
 	$effect(() => {
 		window.addEventListener('scroll', trackScroll, { passive: true });
 		return () => window.removeEventListener('scroll', trackScroll);
+	});
+
+	$effect(() => {
+		if (!menuOpen && !dropOpen) return;
+		const root = document.documentElement;
+		const { body } = document;
+		const before = {
+			root: root.style.overflow,
+			body: body.style.overflow,
+			gutter: root.style.scrollbarGutter
+		};
+		root.style.scrollbarGutter = 'stable';
+		root.style.overflow = 'hidden';
+		body.style.overflow = 'hidden';
+		return () => {
+			root.style.overflow = before.root;
+			body.style.overflow = before.body;
+			root.style.scrollbarGutter = before.gutter;
+		};
 	});
 
 	afterNavigate(() => {
@@ -227,7 +249,7 @@
 		variant="mobile"
 		{live}
 		menuOpen={dropOpen}
-		onmenu={() => (dropOpen = !dropOpen)}
+		onmenu={toggleDrop}
 		onsearchopen={() => (searchOpen = true)}
 	/>
 </div>
@@ -243,7 +265,7 @@
 		shape="circle"
 		aria-label={dropOpen ? 'Close menu' : 'Menu'}
 		aria-expanded={dropOpen}
-		onclick={() => (dropOpen = !dropOpen)}
+		onclick={toggleDrop}
 	>
 		<Icon name={dropOpen ? 'x' : 'menu'} size={22} />
 	</Button>
@@ -254,15 +276,19 @@
 </div>
 
 {#if dropOpen}
-	<div class="site-header__scrim" aria-hidden="true" onclick={() => (dropOpen = false)}></div>
-	<div class="site-header__drop">
-		<NewsMenu
-			tiles={phoneTiles}
-			properties={menuColumns.properties}
-			markets={menuColumns.markets}
-			flat
-			onaction={() => goto('/analyze')}
-		/>
+	{#if scrolled}
+		<div class="site-header__scrim" aria-hidden="true" onclick={() => (dropOpen = false)}></div>
+	{/if}
+	<div class="site-header__drop" class:site-header__drop--floating={scrolled}>
+		<div class="site-header__drop-inner">
+			<NewsMenu
+				tiles={phoneTiles}
+				properties={menuColumns.properties}
+				markets={menuColumns.markets}
+				flat
+				onaction={() => goto('/analyze')}
+			/>
+		</div>
 	</div>
 {/if}
 
@@ -294,12 +320,9 @@
 		display: none;
 	}
 
+	.site-header__drop,
 	.site-header__scrim {
-		position: fixed;
-		inset: 0;
-		z-index: 40;
-		background: var(--rt-ink);
-		opacity: 0.4;
+		display: none;
 	}
 
 	@media (max-width: 767px) {
@@ -328,8 +351,8 @@
 			height: 3.5rem;
 			box-sizing: border-box;
 			padding: 0 0.75rem;
-			background: var(--rt-paper);
-			box-shadow: inset 0 -1px 0 var(--rt-line);
+			background: var(--rt-blue);
+			color: var(--rt-on-cta);
 			transform: translateY(-100%);
 			transition: transform 220ms ease-out;
 			pointer-events: none;
@@ -343,32 +366,57 @@
 		.site-header__compact-brand {
 			display: flex;
 			justify-content: center;
-			color: var(--rt-ink);
+			color: var(--rt-on-cta);
 			text-decoration: none;
 		}
 
+		.site-header__compact :global(.rt-button),
+		.site-header__compact :global(.rt-logo--lockup.rt-logo--ink),
+		.site-header__compact :global(.rt-logo__word) {
+			color: var(--rt-on-cta);
+		}
+
 		.site-header__drop {
+			display: grid;
+			grid-template-rows: 1fr;
+			background: var(--rt-paper);
+			box-shadow: inset 0 -1px 0 var(--rt-line);
+			animation: site-header-expand 220ms ease-out;
+		}
+
+		.site-header__drop-inner {
+			min-height: 0;
+			overflow: hidden;
+			padding-bottom: 1.5rem;
+		}
+
+		.site-header__scrim {
+			display: block;
+			position: fixed;
+			inset: 0;
+			z-index: 40;
+			background: var(--rt-ink);
+			opacity: 0.4;
+		}
+
+		.site-header__drop--floating {
 			position: fixed;
 			top: 3.5rem;
 			left: 0;
 			right: 0;
 			z-index: 41;
-			box-sizing: border-box;
 			max-height: calc(100dvh - 3.5rem);
 			overflow-y: auto;
 			overscroll-behavior: contain;
-			padding: 0 0 calc(1.5rem + env(safe-area-inset-bottom, 0px));
-			background: var(--rt-paper);
 			border-radius: 0 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24);
 			corner-shape: var(--rt-corner-shape);
 			box-shadow: var(--rt-shadow-lift);
-			animation: site-header-down 220ms ease-out;
 		}
 	}
 
-	@keyframes site-header-down {
+	@keyframes site-header-expand {
 		from {
-			transform: translateY(-100%);
+			grid-template-rows: 0fr;
 		}
 	}
 

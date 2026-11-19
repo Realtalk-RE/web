@@ -398,7 +398,8 @@ export const joinedLabel = (iso) =>
 export const PROFILE_TABS = [
 	{ id: 'posts', label: 'Posts' },
 	{ id: 'replies', label: 'Replies' },
-	{ id: 'articles', label: 'Articles' }
+	{ id: 'articles', label: 'Articles' },
+	{ id: 'doors', label: 'Doors' }
 ];
 
 export async function getPublicProfile(handle, { limit = 30, tab = 'posts' } = {}) {

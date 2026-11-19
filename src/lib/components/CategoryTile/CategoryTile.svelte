@@ -52,4 +52,11 @@
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
 	}
+
+	@media (max-width: 767px) {
+		.rt-category-tile {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+			padding: 1.25rem;
+		}
+	}
 </style>

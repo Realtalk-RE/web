@@ -7,7 +7,7 @@
 	import Story from '#lib/components/Story/Story.svelte';
 	import ProfileRail from '#lib/ProfileRail.svelte';
 	import { listArticles } from '#lib/articles.js';
-	import { STAFF_NAME, STAFF_HANDLE, STAFF_BIO } from '#lib/staff.js';
+	import { STAFF_NAME, STAFF_HANDLE, STAFF_BIO, STAFF_BANNER } from '#lib/staff.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	const wide = viewportVariant(1024);
@@ -41,6 +41,8 @@
 	<div class="staff__layout">
 		<div class="staff__page">
 			<ProfileHeader
+				staff
+				coverSrc={STAFF_BANNER}
 				name={STAFF_NAME}
 				handle="@{STAFF_HANDLE}"
 				bio={STAFF_BIO}

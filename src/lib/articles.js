@@ -85,6 +85,29 @@ function toArticle(a) {
 	};
 }
 
+const PICTURE_TIMEOUT_MS = 8000;
+
+function pictureLoads(url) {
+	return new Promise((resolve) => {
+		const picture = new Image();
+		const timer = setTimeout(() => resolve(false), PICTURE_TIMEOUT_MS);
+		const finish = (loaded) => {
+			clearTimeout(timer);
+			resolve(loaded);
+		};
+		picture.onload = () => finish(true);
+		picture.onerror = () => finish(false);
+		picture.src = url;
+	});
+}
+
+export async function withLoadedPictures(articles) {
+	const loaded = await Promise.all(
+		articles.map((article) => (article.image ? pictureLoads(article.image) : false))
+	);
+	return articles.filter((_, index) => loaded[index]);
+}
+
 export async function listArticles() {
 	const body = await cached('articles:list', async () => {
 		const res = await fetch('/api/v1/articles');

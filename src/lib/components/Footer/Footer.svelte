@@ -1,10 +1,7 @@
 <script>
-	import Logo from '../Logo/Logo.svelte';
-
 	let {
 		columns = [],
 		tagline = 'Real deals. Real people. Real talk.',
-		image = '/design/footer/neighborhood.svg',
 		year = new Date().getFullYear(),
 		legal = []
 	} = $props();
@@ -13,7 +10,6 @@
 <footer class="rt-footer">
 	<div class="rt-footer__body">
 		<div class="rt-footer__brand">
-			<Logo kind="lockup" tone="ink" size={24} />
 			<p class="rt-footer__tagline">{tagline}</p>
 		</div>
 
@@ -31,16 +27,13 @@
 		</nav>
 	</div>
 
-	<div class="rt-footer__banner">
-		<img class="rt-footer__image" src={image} alt="" loading="lazy" />
-		<div class="rt-footer__legal">
-			<span>© {year} realtalk. All rights reserved.</span>
-			<span class="rt-footer__legal-links">
-				{#each legal as item (item.href)}
-					<a class="rt-footer__legal-link" href={item.href}>{item.label}</a>
-				{/each}
-			</span>
-		</div>
+	<div class="rt-footer__legal">
+		<span>© {year} realtalk. All rights reserved.</span>
+		<span class="rt-footer__legal-links">
+			{#each legal as item (item.href)}
+				<a class="rt-footer__legal-link" href={item.href}>{item.label}</a>
+			{/each}
+		</span>
 	</div>
 </footer>
 
@@ -120,49 +113,15 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 
-	.rt-footer__banner {
-		position: relative;
-		overflow: hidden;
-		height: clamp(11rem, 26vw, 20rem);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-wash);
-	}
-	.rt-footer__image {
-		position: absolute;
-		inset: 0;
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.rt-footer__banner::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			to top,
-			color-mix(in srgb, var(--rt-ink) 80%, transparent),
-			transparent 75%
-		);
-		pointer-events: none;
-	}
-
 	.rt-footer__legal {
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 1;
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: 0.5rem 1.5rem;
-		padding: 1.25rem;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		letter-spacing: var(--rt-meta-tracking);
-		color: var(--rt-on-cta);
+		color: var(--rt-ink-2);
 	}
 	.rt-footer__legal-links {
 		display: flex;
@@ -193,9 +152,6 @@
 			flex: 1;
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			max-width: 44rem;
-		}
-		.rt-footer__legal {
-			padding: 1.5rem 2rem;
 		}
 	}
 </style>

@@ -60,6 +60,10 @@
 	async function selectTab(id) {
 		if (id === tab) return;
 		tab = id;
+		if (id === 'doors') {
+			posts = [];
+			return;
+		}
 		tabLoading = true;
 		try {
 			const result = await api.getPublicProfile(handle, { tab: id });
@@ -75,7 +79,8 @@
 	const emptyLabels = {
 		posts: (h) => `@${h} hasn't posted yet.`,
 		replies: (h) => `@${h} hasn't replied to anyone yet.`,
-		articles: (h) => `@${h} hasn't weighed in on any articles yet.`
+		articles: (h) => `@${h} hasn't weighed in on any articles yet.`,
+		doors: (h) => `@${h} hasn't shared their doors.`
 	};
 
 	function flash(message) {

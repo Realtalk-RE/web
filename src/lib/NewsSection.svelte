@@ -1,6 +1,8 @@
 <script>
+	import { untrack } from 'svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
-	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
+	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import LatestList from '#lib/components/LatestList/LatestList.svelte';
@@ -11,7 +13,7 @@
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import VideoRail from '#lib/components/VideoRail/VideoRail.svelte';
-	import { listArticles } from '#lib/articles.js';
+	import { listArticles, withLoadedPictures } from '#lib/articles.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { listVideos } from '#lib/videos/data.js';
 	import { listTopPosts, relativeTime } from '#lib/forums/api.js';
@@ -39,9 +41,17 @@
 	let { title = 'Today', topic = undefined } = $props();
 
 	let allArticles = $state([]);
-	const articles = $derived(
+	let shown = $state([]);
+	let cursor = $state(0);
+	let loadingMore = $state(false);
+	let feedFetched = $state(false);
+	let batch = 0;
+	const topicArticles = $derived(
 		topic ? allArticles.filter((a) => a.topicLabel === topic.label) : allArticles
 	);
+	const pool = $derived(topicArticles.filter((a) => a.image));
+	const articles = $derived(shown);
+	const hasMore = $derived(cursor < pool.length);
 	let loaded = $state(false);
 	let error = $state('');
 	let trend = $state(null);
@@ -49,12 +59,14 @@
 	let forumPosts = $state([]);
 	let forumLoaded = $state(false);
 	let profiles = $state({});
+	const ARTICLES_PER_PAGE = 9;
 	const FORUM_FEED_POSTS = 16;
 	const HERO_FORUM_POSTS = 6;
 	const BAND_FORUM_POSTS = 6;
 	const MIN_BAND_FORUM_POSTS = 3;
 	const BAND_VIDEOS = 3;
 	const STORIES_PER_BAND = 3;
+	const PENDING_STORY_SLOTS = 3;
 	const POST_PREVIEW_CHARS = 140;
 	const preview = (body) =>
 		body.length > POST_PREVIEW_CHARS ? `${body.slice(0, POST_PREVIEW_CHARS).trimEnd()}…` : body;
@@ -62,11 +74,44 @@
 	const postMeta = (p) =>
 		`${count(p.likes + p.bulls + p.bears, 'reaction')} · ${count(p.comments, 'reply').replace('replys', 'replies')}`;
 
-	$effect(() => {
+	function loadArticles() {
+		loaded = false;
+		feedFetched = false;
+		error = '';
 		listArticles()
 			.then((list) => (allArticles = list))
 			.catch((err) => (error = err instanceof Error ? err.message : 'Could not load articles.'))
-			.finally(() => (loaded = true));
+			.finally(() => (feedFetched = true));
+	}
+
+	async function loadPage(list, run) {
+		loadingMore = true;
+		const page = list.slice(cursor, cursor + ARTICLES_PER_PAGE);
+		const ready = await withLoadedPictures(page);
+		if (run !== batch) return;
+		shown = [...shown, ...ready];
+		cursor += page.length;
+		loadingMore = false;
+		loaded = true;
+	}
+
+	$effect(() => {
+		if (!feedFetched) return;
+		const list = pool;
+		untrack(() => {
+			batch += 1;
+			shown = [];
+			cursor = 0;
+			loadPage(list, batch);
+		});
+	});
+
+	function showMore() {
+		loadPage(pool, batch);
+	}
+
+	$effect(() => {
+		loadArticles();
 		getMarketTrend().then((t) => (trend = t));
 		listVideos().then((v) => (videos = v));
 		listProfiles().then((found) => (profiles = found));
@@ -79,7 +124,7 @@
 	const remaining = $derived(articles.slice(1));
 
 	const latest = $derived(
-		articles
+		topicArticles
 			.slice(0, 6)
 			.map((a) => ({ id: a.id, time: a.time, headline: a.headline, href: a.href }))
 	);
@@ -105,18 +150,32 @@
 		})
 	);
 
+	const pendingNote = $derived(
+		error
+			? 'Stories aren’t loading right now. Give it another try.'
+			: 'We publish once a story checks out. Check back soon.'
+	);
+	const pendingLabel = $derived(error ? 'Couldn’t load stories' : 'Stories are on the way');
+
 	const bands = $derived.by(() => {
 		const queue = [...remaining];
 		const out = [];
+		let pendingMediaShown = false;
 		const stories = (count) => {
 			const items = queue.splice(0, count);
 			if (items.length) out.push({ kind: 'stories', items, imaged: items.every((s) => s.image) });
+			else if (loaded && !articles.length && !out.some((b) => b.kind === 'pending-stories'))
+				out.push({ kind: 'pending-stories' });
 		};
 		const media = (flip, videoStart, postStart) => {
 			const clips = videos.slice(videoStart, videoStart + BAND_VIDEOS).filter((v) => v.image);
 			const posts = forumPosts.slice(postStart, postStart + BAND_FORUM_POSTS);
 			if (clips.length && posts.length >= MIN_BAND_FORUM_POSTS)
 				out.push({ kind: 'media', flip, clips, posts });
+			else if (loaded && forumLoaded && !pendingMediaShown) {
+				pendingMediaShown = true;
+				out.push({ kind: 'pending-media', flip });
+			}
 		};
 		stories(3);
 		media(false, 1, HERO_FORUM_POSTS);
@@ -209,20 +268,22 @@
 										{/if}
 									{/snippet}
 								</Story>
+							{:else if loaded}
+								<NewsPlaceholder
+									kind="lead"
+									label={error
+										? pendingLabel
+										: `No ${topic ? `${topic.label.toLowerCase()} ` : ''}stories yet`}
+									note={pendingNote}
+								>
+									{#snippet action()}
+										{#if error}
+											<Button variant="outline" size="compact" onclick={loadArticles}>Try again</Button>
+										{/if}
+									{/snippet}
+								</NewsPlaceholder>
 							{:else}
-								<div class="home__empty-note">
-									{#if error}
-										<p class="home__status home__status--error">{error}</p>
-									{:else if loaded}
-										<EmptyState
-											icon="today"
-											title="No {topic ? `${topic.label.toLowerCase()} ` : ''}stories yet"
-											note="We publish once a story checks out. Check back soon."
-										/>
-									{:else}
-										<Skeleton kind="text" count={2} label="Loading stories" />
-									{/if}
-								</div>
+								<NewsPlaceholder kind="lead" />
 							{/if}
 						</div>
 					</div>
@@ -236,6 +297,8 @@
 								allowfullscreen
 								loading="lazy"
 							></iframe>
+						{:else}
+							<NewsPlaceholder kind="video" />
 						{/if}
 						<section class="home__forums" aria-label="Top in forums">
 							<SectionHead title="Top in forums" href="/forums" />
@@ -244,9 +307,10 @@
 									{@render forumPost(post)}
 								{/each}
 							{:else if forumLoaded}
-								<EmptyState
+								<NewsPlaceholder
+									kind="posts"
 									icon="chat"
-									title="No posts yet"
+									label="No posts yet"
 									note="Start the conversation in the forums."
 								/>
 							{:else}
@@ -287,6 +351,25 @@
 								</div>
 							{/each}
 						</div>
+					{:else if band.kind === 'pending-stories'}
+						<div class="home__band" style:--home-cols={PENDING_STORY_SLOTS}>
+							{#each Array.from({ length: PENDING_STORY_SLOTS }, (_, n) => n) as slot (slot)}
+								<div class="home__cell"><NewsPlaceholder kind="standard" /></div>
+							{/each}
+						</div>
+					{:else if band.kind === 'pending-media'}
+						<div class="home__band home__band--media" class:home__band--flip={band.flip}>
+							<div class="home__cell home__cell--clips"><NewsPlaceholder kind="video" /></div>
+							<section class="home__cell home__cell--forums" aria-label="More from forums">
+								<SectionHead title="Latest in forums" href="/forums" />
+								<NewsPlaceholder
+									kind="posts"
+									icon="chat"
+									label="No posts yet"
+									note="Start the conversation in the forums."
+								/>
+							</section>
+						</div>
 					{:else if band.kind === 'media'}
 						<div class="home__band home__band--media" class:home__band--flip={band.flip}>
 							<div class="home__cell home__cell--clips">
@@ -314,6 +397,13 @@
 				{/each}
 			</section>
 		{/if}
+		{#if hasMore}
+			<div class="home__more">
+				<Button variant="outline" onclick={showMore} disabled={loadingMore}>
+					{loadingMore ? 'Loading stories' : 'Show more stories'}
+				</Button>
+			</div>
+		{/if}
 	</div>
 </main>
 
@@ -337,6 +427,12 @@
 		grid-template-columns: minmax(0, 1fr) 25rem;
 	}
 	.home__stories {
+		border-top: 1px solid var(--rt-line);
+	}
+	.home__more {
+		display: flex;
+		justify-content: center;
+		padding: 2rem;
 		border-top: 1px solid var(--rt-line);
 	}
 	.home__band {
@@ -403,6 +499,7 @@
 	}
 
 	.home__hero {
+		flex: 1 1 auto;
 		display: grid;
 		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 		gap: 2rem;
@@ -457,20 +554,6 @@
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 	}
-	.home__empty-note :global(.rt-empty-state),
-	.home__empty-note .home__status {
-		margin: 0;
-	}
-	.home__status {
-		margin: 1.5rem 0 0;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
-	}
-	.home__status--error {
-		color: var(--rt-error);
-	}
-
 	.home__aside {
 		display: flex;
 		flex-direction: column;
@@ -616,8 +699,8 @@
 
 	@media (max-width: 767px) {
 		.home {
-			--home-phone-radius: calc(var(--rt-radius-squircle-24) - 0.5rem);
-			padding: 0 1.25rem 2rem;
+			--home-phone-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+			padding: 0 1.5rem 2.5rem;
 		}
 		.home__lead-image,
 		.home__middle .home__video {
@@ -628,24 +711,35 @@
 			background: none;
 		}
 		.home__cell {
-			padding: 1.25rem 0;
+			padding: 2rem 0;
 		}
 		.home__head {
-			padding: 1rem 0 0;
+			padding: 1.5rem 0 0;
 		}
 		.home__hero {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 1rem;
-			padding: 1.25rem 0;
+			gap: 1.5rem;
+			padding: 2rem 0;
+		}
+		.home__stack {
+			gap: 1.75rem;
+		}
+		.home__middle {
+			gap: 2rem;
+			padding-top: 2rem;
 		}
 		.home__rail {
-			padding: 1.5rem 0;
+			padding: 2rem 0;
 		}
 		.home__post {
-			--home-row-bleed: 1.25rem;
+			--home-row-bleed: 1.5rem;
 		}
 		.home__newcomer-inline {
-			padding: 1.5rem 0;
+			padding: 2rem 0;
+		}
+		.home__newcomer,
+		.home__market-tiles {
+			gap: 0.75rem;
 		}
 	}
 	@supports (animation-timeline: view()) {
