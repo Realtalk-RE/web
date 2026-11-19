@@ -1,10 +1,8 @@
 <script>
 	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
-	import SegmentedControl from '../SegmentedControl/SegmentedControl.svelte';
 	import ReceiptPrinter from '../ReceiptPrinter/ReceiptPrinter.svelte';
 	import CalculatorStep from './CalculatorStep.svelte';
-	import CalculatorFields from './CalculatorFields.svelte';
 	import CalculatorReceipt from './CalculatorReceipt.svelte';
 	import CalculatorShare from './CalculatorShare.svelte';
 	import CalculatorNextSteps from './CalculatorNextSteps.svelte';
@@ -38,17 +36,9 @@
 		upsell
 	} = $props();
 
-	const MODES = [
-		{ id: 'one', label: 'One at a time' },
-		{ id: 'all', label: 'All at once' }
-	];
-
 	const result = $derived(cashFlow(values));
 	const summary = $derived(calculator.run(values));
 	const receipt = $derived(calculator.receipt(values));
-	const unanswered = $derived(
-		calculator.steps.some((s) => !s.canSkip && !values[s.key])
-	);
 	const pending = $derived(
 		stepping
 			? calculator.steps
@@ -106,16 +96,6 @@
 		printStage = 'processing';
 	}
 
-	function pickMode(id) {
-		if (id === 'one' && !stepping) edit();
-		else if (id === 'all' && stepping) {
-			stepping = false;
-			helping = false;
-			done = '';
-			printStage = 'idle';
-		}
-	}
-
 	async function post(text) {
 		if (!onpost) return false;
 		shareBusy = true;
@@ -159,32 +139,12 @@
 				<b>{title}</b>
 				{#if source}<span>{source}</span>{/if}
 			</span>
-			<div class="rt-calculator__modes">
-				<SegmentedControl
-					size="compact"
-					label="How to enter numbers"
-					options={MODES}
-					active={stepping ? 'one' : 'all'}
-					onchange={pickMode}
-				/>
-			</div>
 		</div>
 
 		{#if stepping}
 			<section class="rt-calculator__stepping" aria-label="One question at a time">
 				<CalculatorStep steps={calculator.steps} bind:step bind:values onrun={run} />
 			</section>
-		{:else}
-			<CalculatorFields steps={calculator.steps} fields={calculator.fields} bind:values />
-			<Button
-				variant="primary"
-				size="large"
-				shape="squircle"
-				disabled={unanswered || printStage === 'processing' || printStage === 'printing'}
-				onclick={run}
-			>
-				{runs > 0 && printStage !== 'idle' ? 'Print again' : 'Print my receipt'}
-			</Button>
 		{/if}
 
 		{#if helping && !stepping}
@@ -224,6 +184,9 @@
 
 		{#if !stepping && !locked && !helping && calculator.nextSteps}
 			<Button variant="secondary" onclick={() => (helping = true)}>Help me with next steps</Button>
+		{/if}
+		{#if !stepping && printStage !== 'processing' && printStage !== 'printing'}
+			<Button variant="outline" onclick={edit}>Change my numbers</Button>
 		{/if}
 	</aside>
 	{/if}
@@ -346,11 +309,6 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
-	.rt-calculator__modes {
-		flex: none;
-		width: 17rem;
-	}
-
 	.rt-calculator__stepping {
 		padding: 2rem;
 		border-radius: var(--rt-radius-squircle-40);
@@ -404,9 +362,6 @@
 	@media (max-width: 40rem) {
 		.rt-calculator__subject {
 			flex-wrap: wrap;
-		}
-		.rt-calculator__modes {
-			width: 100%;
 		}
 		.rt-calculator__stepping {
 			padding: 1.25rem;

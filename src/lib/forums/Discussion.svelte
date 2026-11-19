@@ -1,0 +1,309 @@
+<script>
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { goto } from '$app/navigation';
+	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
+	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
+	import PostCard from '#lib/components/PostCard/PostCard.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import * as forum from '#lib/forums/api.js';
+	import { profileHref } from '#lib/forums/embeds.js';
+	import { useClerkContext } from 'svelte-clerk';
+
+	let { threadKey, href, list, publish, placeholder, emptyText, label = 'Discussion' } = $props();
+
+	const PAGE = 20;
+	const NOTICE_MS = 4000;
+	const ctx = useClerkContext();
+	const signedIn = $derived(!!ctx.auth?.userId);
+
+	let tab = $state('top');
+	let takes = $state([]);
+	let hasMore = $state(false);
+	let repliesStatus = $state('idle');
+	let repliesError = $state('');
+	let loadingMore = $state(false);
+	let draft = $state('');
+	let posting = $state(false);
+	let notice = $state('');
+	let openThread = $state('');
+	let threadReplies = $state({});
+	let threadDraft = $state('');
+
+	function flash(message) {
+		notice = message;
+		setTimeout(() => notice === message && (notice = ''), NOTICE_MS);
+	}
+
+	let loadKey = '';
+	async function loadReplies(threadId, sort) {
+		const key = `${threadId}|${sort}`;
+		loadKey = key;
+		repliesStatus = 'loading';
+		openThread = '';
+		try {
+			const result = await list({ sort, limit: PAGE });
+			if (loadKey !== key) return;
+			takes = result.replies;
+			hasMore = result.hasMore;
+			repliesStatus = 'ready';
+		} catch (err) {
+			if (loadKey !== key) return;
+			repliesError = err instanceof Error ? err.message : 'Could not load the discussion.';
+			repliesStatus = 'error';
+		}
+	}
+
+	$effect(() => {
+		if (!ctx.isLoaded) return;
+		void signedIn;
+		loadReplies(threadKey, tab);
+	});
+
+	async function showMore() {
+		const key = loadKey;
+		loadingMore = true;
+		try {
+			const result = await list({ sort: tab, limit: PAGE, offset: takes.length });
+			if (loadKey !== key) return;
+			const seen = new Set(takes.map((t) => t.id));
+			takes = [...takes, ...result.replies.filter((t) => !seen.has(t.id))];
+			hasMore = result.hasMore;
+		} catch (err) {
+			flash(err.message);
+		} finally {
+			loadingMore = false;
+		}
+	}
+
+	async function requireMember() {
+		if (!signedIn) {
+			goto('/auth');
+			return false;
+		}
+		try {
+			await forum.ensureProfile();
+			return true;
+		} catch (err) {
+			flash(err.message);
+			return false;
+		}
+	}
+
+	async function postTake() {
+		const body = draft.trim();
+		if (!body || posting || !(await requireMember())) return;
+		posting = true;
+		draft = '';
+		try {
+			const created = await publish(body);
+			takes = [created, ...takes];
+		} catch (err) {
+			draft = body;
+			flash(err.message);
+		} finally {
+			posting = false;
+		}
+	}
+
+	const replacePost = (fresh) => {
+		takes = takes.map((t) => (t.id === fresh.id ? fresh : t));
+		threadReplies = Object.fromEntries(
+			Object.entries(threadReplies).map(([id, list]) => [
+				id,
+				list.map((r) => (r.id === fresh.id ? fresh : r))
+			])
+		);
+	};
+
+	async function interact(post, optimistic, call) {
+		if (!signedIn) return goto('/auth');
+		replacePost(optimistic);
+		try {
+			const fresh = await call();
+			if (fresh) replacePost(fresh);
+		} catch (err) {
+			replacePost(post);
+			flash(err.message);
+		}
+	}
+
+	const toggleLike = (p) => {
+		const kind = p.myReaction === 'like' ? '' : 'like';
+		interact(p, forum.withReaction(p, kind), () => forum.setReaction(p.id, kind));
+	};
+	const toggleRepost = (p) =>
+		interact(p, forum.withRepost(p, !p.reposted), () => forum.setRepost(p.id, !p.reposted));
+
+	async function sharePost(p) {
+		const url = `${window.location.origin}${href}#post-${p.id}`;
+		try {
+			if (navigator.share) await navigator.share({ title: `${p.handle} on RealTalk`, url });
+			else {
+				await navigator.clipboard.writeText(url);
+				flash('Link copied.');
+			}
+		} catch {
+			return;
+		}
+		if (signedIn) interact(p, { ...p, shares: p.shares + 1 }, () => forum.share(p.id));
+	}
+
+	async function toggleThread(p) {
+		if (openThread === p.id) {
+			openThread = '';
+			return;
+		}
+		openThread = p.id;
+		threadDraft = '';
+		try {
+			threadReplies = { ...threadReplies, [p.id]: await forum.listReplies(p.id) };
+		} catch (err) {
+			flash(err.message);
+		}
+	}
+
+	async function sendReply(p) {
+		const body = threadDraft.trim();
+		if (!body || !(await requireMember())) return;
+		threadDraft = '';
+		try {
+			const created = await forum.reply(p.id, body);
+			threadReplies = { ...threadReplies, [p.id]: [...(threadReplies[p.id] ?? []), created] };
+			const parent = takes.find((t) => t.id === p.id);
+			if (parent) replacePost({ ...parent, comments: parent.comments + 1 });
+		} catch (err) {
+			threadDraft = body;
+			flash(err.message);
+		}
+	}
+
+	const cardProps = (p) => ({
+		avatarSrc: p.avatarSrc,
+		handle: p.handle,
+		handleHref: profileHref(p.handle),
+		time: forum.relativeTime(p.createdAt),
+		edited: p.edited,
+		sentiment: p.sentiment,
+		sentimentLabel: p.sentimentLabel,
+		body: p.body,
+		likes: p.likes,
+		comments: p.comments,
+		reposts: p.reposts,
+		shares: p.shares,
+		views: p.views,
+		onview: () => forum.recordView(p.id),
+		liked: p.myReaction === 'like',
+		reposted: p.reposted,
+		onlike: () => toggleLike(p),
+		onrepost: () => toggleRepost(p),
+		onshare: () => sharePost(p)
+	});
+</script>
+
+<section class="discussion" id="discussion" aria-label={label}>
+	<div class="discussion__tabs">
+		<TopicRail
+			variant="tabs"
+			{label}
+			topics={[
+				{ id: 'top', label: 'Top' },
+				{ id: 'latest', label: 'Latest' }
+			]}
+			active={tab}
+			onchange={(id) => (tab = id)}
+		/>
+	</div>
+	<PostComposer
+		avatarSrc={ctx.user?.imageUrl ?? ''}
+		{placeholder}
+		bind:value={draft}
+		onpost={postTake}
+	/>
+
+	{#if repliesStatus === 'loading' && !takes.length}
+		<div class="discussion__empty">
+			<Skeleton kind="post" count={3} label="Loading the discussion" />
+		</div>
+	{:else if repliesStatus === 'error'}
+		<div class="discussion__empty">
+			<p>{repliesError}</p>
+			<Button variant="outline" size="compact" onclick={() => loadReplies(threadKey, tab)}
+				>Try again</Button
+			>
+		</div>
+	{:else}
+		{#each takes as p, i (p.id)}
+			{@const open = openThread === p.id}
+			<div id="post-{p.id}">
+				<PostCard
+					{...cardProps(p)}
+					threadBottom={open}
+					divider={!open && (i < takes.length - 1 || hasMore)}
+					onreply={() => toggleThread(p)}
+				/>
+				{#if open}
+					{#each threadReplies[p.id] ?? [] as r (r.id)}
+						<PostCard
+							{...cardProps(r)}
+							threadTop
+							threadBottom
+							divider={false}
+							onreply={() => toggleThread(p)}
+						/>
+					{/each}
+					<PostComposer
+						avatarSrc={ctx.user?.imageUrl ?? ''}
+						placeholder="Reply to {p.handle}…"
+						bind:value={threadDraft}
+						onpost={() => sendReply(p)}
+					/>
+				{/if}
+			</div>
+		{:else}
+			<p class="discussion__empty">{emptyText}</p>
+		{/each}
+
+		{#if hasMore}
+			<div class="discussion__more">
+				<Button variant="tertiary" size="compact" disabled={loadingMore} onclick={showMore}
+					>Show more replies</Button
+				>
+			</div>
+		{/if}
+	{/if}
+	<p class="discussion__notice" role="status">{notice}</p>
+</section>
+
+<style>
+	.discussion__tabs {
+		border-bottom: 1px solid var(--rt-line);
+	}
+
+	.discussion__empty {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 2rem;
+		color: var(--rt-ink-2);
+	}
+	.discussion__empty p {
+		margin: 0;
+	}
+
+	.discussion__more {
+		display: flex;
+		justify-content: center;
+		padding: 1rem;
+	}
+
+	.discussion__notice {
+		margin: 0;
+		padding: 0 2rem 1.5rem;
+		color: var(--rt-ink-2);
+	}
+	.discussion__notice:empty {
+		display: none;
+	}
+</style>

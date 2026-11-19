@@ -13,7 +13,13 @@
 	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
 	import { relatedArticles } from '#lib/podcasts/youtube.js';
 	import { listArticles } from '#lib/articles.js';
-	import { listTopPosts, relativeTime } from '#lib/forums/api.js';
+	import Discussion from '#lib/forums/Discussion.svelte';
+	import {
+		listEpisodeReplies,
+		listTopPosts,
+		relativeTime,
+		replyToEpisode
+	} from '#lib/forums/api.js';
 
 	const POST_PREVIEW_CHARS = 140;
 	const MORE_EPISODES = 3;
@@ -59,7 +65,9 @@
 		<EmptyState
 			icon="podcasts"
 			title={failed ? 'Episodes didn’t load' : 'We can’t find that episode'}
-			note={failed ? 'YouTube didn’t answer. Try again in a minute.' : 'It may have been taken down.'}
+			note={failed
+				? 'YouTube didn’t answer. Try again in a minute.'
+				: 'It may have been taken down.'}
 		>
 			{#snippet action()}
 				<Button variant="outline" href="/podcasts">All episodes</Button>
@@ -72,7 +80,11 @@
 			{#if episode.videoId}
 				<VideoEmbed videoId={episode.videoId} title={episode.title} />
 			{:else}
-				<EmptyState icon="podcasts" title="This episode can’t play here" note="Watch it on YouTube.">
+				<EmptyState
+					icon="podcasts"
+					title="This episode can’t play here"
+					note="Watch it on YouTube."
+				>
 					{#snippet action()}
 						<Button variant="outline" href={episode.href} target="_blank" rel="noopener noreferrer">
 							Watch on YouTube
@@ -90,6 +102,18 @@
 			{/if}
 		</div>
 
+		<div class="episode__discussion">
+			<Discussion
+				threadKey={episode.id}
+				href="/podcasts/{episode.id}"
+				list={(options) => listEpisodeReplies(episode.id, options)}
+				publish={(body) => replyToEpisode(episode.id, body)}
+				placeholder="Add your comment on this episode"
+				emptyText="No comments yet. Be the first to share what you took from this episode."
+				label="Comments"
+			/>
+		</div>
+
 		<div class="episode__around">
 			<section class="episode__column" aria-label="Related reading">
 				<SectionHead title={related.matched ? 'Related reading' : 'Latest stories'} href="/" />
@@ -103,7 +127,11 @@
 						onclick={() => goto(article.href)}
 					/>
 				{:else}
-					<EmptyState icon="today" title="No stories yet" note="New stories land here as they publish." />
+					<EmptyState
+						icon="today"
+						title="No stories yet"
+						note="New stories land here as they publish."
+					/>
 				{/each}
 			</section>
 
@@ -127,7 +155,7 @@
 						note="Start the conversation about this episode."
 					/>
 				{/each}
-				<Button variant="secondary" href="/forums">Join the discussion</Button>
+				<Button variant="secondary" href="#discussion">Join the discussion</Button>
 			</section>
 		</div>
 
@@ -166,6 +194,10 @@
 	}
 	.episode__links {
 		display: flex;
+	}
+	.episode__discussion {
+		max-width: 56rem;
+		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
 	}
 	.episode__around {
 		display: grid;

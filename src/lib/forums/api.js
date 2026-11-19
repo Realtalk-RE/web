@@ -233,6 +233,12 @@ export async function listArticleReplies(slug, { sort = 'top', limit = 20, offse
 	return { replies: (data.replies ?? []).map(toPost), hasMore: !!data.has_more };
 }
 
+export async function listEpisodeReplies(episodeId, { sort = 'top', limit = 20, offset = 0 } = {}) {
+	const params = new URLSearchParams({ sort, limit: String(limit), offset: String(offset) });
+	const data = await request('GET', `/episodes/${encodeURIComponent(episodeId)}/replies?${params}`);
+	return { replies: (data.replies ?? []).map(toPost), hasMore: !!data.has_more };
+}
+
 export async function getProfile() {
 	try {
 		const data = await request('GET', '/me/profile');
@@ -306,6 +312,12 @@ export async function reply(id, body) {
 export async function replyToArticle(slug, body) {
 	return toPost(
 		(await request('POST', `/articles/${encodeURIComponent(slug)}/replies`, { body })).post
+	);
+}
+
+export async function replyToEpisode(episodeId, body) {
+	return toPost(
+		(await request('POST', `/episodes/${encodeURIComponent(episodeId)}/replies`, { body })).post
 	);
 }
 

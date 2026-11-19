@@ -20,6 +20,7 @@
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
 	import { markets } from '#lib/market/markets.js';
 	import { propertyTypes } from '#lib/properties/types.js';
+	import { hasErrors, validateDraft } from '#lib/portfolio/validate.js';
 	import {
 		addProperty,
 		editProperty,
@@ -72,6 +73,8 @@
 	let draft = $state(emptyDraft());
 	let saving = $state(false);
 	let formError = $state('');
+	let submitted = $state(false);
+	const fieldErrors = $derived(submitted ? validateDraft(draft) : {});
 
 	let marketLabel = $state(NO_MARKET);
 	let typeLabel = $state(typeLabels[0]);
@@ -218,6 +221,7 @@
 		marketLabel = markets.find((m) => m.code === draft.market)?.name ?? NO_MARKET;
 		typeLabel = propertyTypes.find((t) => t.id === draft.type)?.name ?? typeLabels[0];
 		formError = '';
+		submitted = false;
 		formOpen = true;
 	}
 
@@ -229,6 +233,11 @@
 
 	async function save(event) {
 		event.preventDefault();
+		submitted = true;
+		if (hasErrors(validateDraft(draft))) {
+			formError = 'Fix the highlighted fields and try again.';
+			return;
+		}
 		draft.market = markets.find((m) => m.name === marketLabel)?.code ?? '';
 		draft.type = propertyTypes.find((t) => t.name === typeLabel)?.id ?? 'single-family';
 		saving = true;
@@ -413,32 +422,55 @@
 					<Card>
 						<form class="portfolio__form" onsubmit={save}>
 							<h2 class="portfolio__head">{editingId ? 'Edit property' : 'Add a property'}</h2>
-							<Input label="Name" placeholder="Mesa ranch" bind:value={draft.name} />
-							<Input label="Address" placeholder="Optional" bind:value={draft.address} />
+							<Input
+								label="Name"
+								error={fieldErrors.name}
+								placeholder="Mesa ranch"
+								bind:value={draft.name}
+							/>
+							<Input
+								label="Address"
+								error={fieldErrors.address}
+								placeholder="Optional"
+								bind:value={draft.address}
+							/>
 							<Input
 								label="Purchased on"
+								error={fieldErrors.purchased_on}
 								placeholder="2024-03-12"
 								bind:value={draft.purchased_on}
 							/>
 							<div class="portfolio__pair">
-								<Input label="City" placeholder="Mesa" bind:value={draft.city} />
+								<Input
+									label="City"
+									error={fieldErrors.city}
+									placeholder="Mesa"
+									bind:value={draft.city}
+								/>
 								<Select label="Market" options={marketLabels} bind:value={marketLabel} />
 							</div>
 							<div class="portfolio__pair">
 								<Select label="Type" options={typeLabels} bind:value={typeLabel} />
-								<Input label="Units" inputmode="numeric" bind:value={draft.units} />
+								<Input
+									label="Units"
+									error={fieldErrors.units}
+									inputmode="numeric"
+									bind:value={draft.units}
+								/>
 							</div>
 
 							<h3 class="portfolio__sub">Every month</h3>
 							<div class="portfolio__pair">
 								<Input
 									label="Rent"
+									error={fieldErrors.monthly_rent}
 									inputmode="decimal"
 									placeholder="$0"
 									bind:value={draft.monthly_rent}
 								/>
 								<Input
 									label="Mortgage"
+									error={fieldErrors.monthly_mortgage}
 									inputmode="decimal"
 									placeholder="$0"
 									bind:value={draft.monthly_mortgage}
@@ -446,6 +478,7 @@
 							</div>
 							<Input
 								label="Taxes, insurance, HOA, repairs, management"
+								error={fieldErrors.monthly_expenses}
 								inputmode="decimal"
 								placeholder="$0"
 								bind:value={draft.monthly_expenses}
@@ -455,12 +488,14 @@
 							<div class="portfolio__pair">
 								<Input
 									label="Purchase price"
+									error={fieldErrors.purchase_price}
 									inputmode="decimal"
 									placeholder="$0"
 									bind:value={draft.purchase_price}
 								/>
 								<Input
 									label="Value today"
+									error={fieldErrors.current_value}
 									inputmode="decimal"
 									placeholder="$0"
 									bind:value={draft.current_value}
@@ -468,6 +503,7 @@
 							</div>
 							<Input
 								label="Loan balance"
+								error={fieldErrors.loan_balance}
 								inputmode="decimal"
 								placeholder="$0"
 								bind:value={draft.loan_balance}

@@ -144,9 +144,6 @@
 	</div>
 
 	<div class="rt-receipt-printer__output" class:rt-receipt-printer__output--idle={stage === 'idle'}>
-		{#if showing}
-			<span class="rt-receipt-printer__mouth" aria-hidden="true"></span>
-		{/if}
 		<div
 			class="rt-receipt-printer__paper"
 			class:rt-receipt-printer__paper--hidden={!showing}
@@ -182,11 +179,10 @@
 		padding: var(--rt-printer-inset) var(--rt-printer-inset) 2rem;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
-		background: color-mix(in oklab, var(--rt-ink) 88%, var(--rt-paper));
+		background: var(--rt-paper);
 		box-shadow:
 			var(--rt-shadow-lift),
-			inset 0 1px 0 color-mix(in oklab, var(--rt-paper) 14%, transparent),
-			inset 0 -1px 0 color-mix(in oklab, var(--rt-ink) 55%, transparent);
+			inset 0 0 0 1px var(--rt-line);
 	}
 
 	.rt-receipt-printer__header {
@@ -194,7 +190,7 @@
 		align-items: flex-start;
 		justify-content: space-between;
 		min-height: 2.75rem;
-		color: var(--rt-paper);
+		color: var(--rt-ink);
 	}
 
 	.rt-receipt-printer__screen {
@@ -206,9 +202,8 @@
 		padding: 1rem;
 		border-radius: calc(var(--rt-radius-squircle-24) - var(--rt-printer-inset));
 		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-ink);
-		color: color-mix(in oklab, var(--rt-paper) 62%, var(--rt-ink));
-		box-shadow: inset 0 0 1.5rem 0.25rem color-mix(in oklab, var(--rt-ink) 52%, transparent);
+		background: var(--rt-wash);
+		color: var(--rt-ink-2);
 	}
 
 	.rt-receipt-printer__light {
@@ -260,8 +255,8 @@
 		z-index: 2;
 		height: 0.5rem;
 		border-radius: var(--rt-radius-pill);
-		background: var(--rt-ink);
-		box-shadow: inset 0 1px 2px color-mix(in oklab, var(--rt-ink) 80%, transparent);
+		background: var(--rt-wash);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
 	}
 
 	.rt-receipt-printer__output {
@@ -283,16 +278,6 @@
 		background: currentColor;
 		opacity: 0.5;
 	}
-	.rt-receipt-printer__mouth {
-		position: absolute;
-		inset: -0.25rem 0 auto;
-		z-index: 2;
-		height: 0.5rem;
-		background: color-mix(in oklab, var(--rt-ink) 75%, transparent);
-		filter: blur(6px);
-		pointer-events: none;
-	}
-
 	.rt-receipt-printer__paper {
 		position: relative;
 		transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1);
