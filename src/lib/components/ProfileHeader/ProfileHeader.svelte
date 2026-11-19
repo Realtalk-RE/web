@@ -66,7 +66,7 @@
 					<span class="rt-profile-header__photo-badge"><Icon name="photo" size={16} /></span>
 				</button>
 			{:else if staff}
-				<span class="rt-profile-header__avatar"><Logo kind="tile" size={112} label={name} /></span>
+				<span class="rt-profile-header__avatar rt-profile-header__avatar--staff"><Logo kind="tile" size={112} label={name} /></span>
 			{:else}
 				<span class="rt-profile-header__avatar"><Avatar src={avatarSrc} seed={handle || name} alt={name} size={112} /></span>
 			{/if}
@@ -81,7 +81,12 @@
 		</div>
 
 		<div class="rt-profile-header__who">
-			<h1 class="rt-profile-header__name">{name}</h1>
+			<h1 class="rt-profile-header__name">
+				{name}
+				{#if staff}<span class="rt-profile-header__verified" role="img" aria-label="Verified"
+						><Icon name="verify" size={24} /></span
+					>{/if}
+			</h1>
 			{#if handle}<span class="rt-profile-header__soft">{handle}</span>{/if}
 		</div>
 
@@ -186,6 +191,13 @@
 		box-shadow: 0 0 0 4px var(--rt-paper);
 	}
 
+	.rt-profile-header__avatar--staff {
+		overflow: hidden;
+	}
+	.rt-profile-header__avatar--staff :global(.rt-logo--tile) {
+		border-radius: 50% !important;
+	}
+
 	.rt-profile-header__avatar--button {
 		position: relative;
 		padding: 0;
@@ -234,6 +246,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
+	}
+	.rt-profile-header__verified {
+		display: inline-flex;
+		margin-left: 0.375rem;
+		vertical-align: middle;
+		color: var(--rt-blue-text);
 	}
 	.rt-profile-header__name {
 		margin: 0;

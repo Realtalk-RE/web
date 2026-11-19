@@ -7,9 +7,11 @@
 		{#if cover}<img src={cover} alt="" loading="lazy" />{/if}
 	</span>
 	<span class="rt-market-tile__body">
-		<span class="rt-market-tile__mark">
-			{#if icon}<img src={icon} alt="" width="28" height="28" />{/if}
-		</span>
+		{#if icon}
+			<span class="rt-market-tile__mark">
+				<img src={icon} alt="" width="28" height="28" />
+			</span>
+		{/if}
 		<span class="rt-market-tile__words">
 			<b>{name}</b>
 			{#if note}<span>{note}</span>{/if}
@@ -56,7 +58,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		padding: 1.5rem 0.875rem 0.875rem;
+		padding: 0.875rem;
+	}
+	.rt-market-tile__mark ~ .rt-market-tile__words {
+		padding-top: 0.625rem;
 	}
 	.rt-market-tile__mark {
 		position: absolute;

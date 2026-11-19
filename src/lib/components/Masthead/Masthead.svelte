@@ -99,6 +99,7 @@
 			{@render lockup('desktop')}
 			<form
 				class="rt-masthead__search"
+				data-theme="light"
 				role="search"
 				onsubmit={(e) => {
 					e.preventDefault();
@@ -281,7 +282,7 @@
 		padding: 0 4rem 0 2.75rem;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
-		background: var(--rt-wash);
+		background: var(--rt-paper);
 		font: inherit;
 		color: var(--rt-ink);
 		text-overflow: ellipsis;

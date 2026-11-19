@@ -43,11 +43,29 @@ export async function listShows() {
 }
 
 /** @param {string} showId */
-export async function listEpisodes(showId) {
-	const body = await cached(`podcasts:episodes:${showId}`, async () => {
-		const res = await fetch(`/api/v1/podcasts/${encodeURIComponent(showId)}/episodes?limit=200`);
+export async function listEpisodes(showId, limit = 200) {
+	const body = await cached(`podcasts:episodes:${showId}:${limit}`, async () => {
+		const res = await fetch(
+			`/api/v1/podcasts/${encodeURIComponent(showId)}/episodes?limit=${limit}`
+		);
 		if (!res.ok) throw new Error('Could not load episodes.');
 		return res.json();
 	});
 	return (body?.episodes ?? []).map(toEpisode);
+}
+
+export async function latestEpisodeClip() {
+	try {
+		const [episode] = await listEpisodes(ALL_EPISODES, 1);
+		if (!episode?.image) return null;
+		return {
+			image: episode.image,
+			imageAlt: episode.title,
+			title: episode.title,
+			duration: episode.duration,
+			href: `/podcasts/${episode.id}`
+		};
+	} catch {
+		return null;
+	}
 }

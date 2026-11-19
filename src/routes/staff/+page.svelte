@@ -5,6 +5,9 @@
 	import ProfileHeader from '#lib/components/ProfileHeader/ProfileHeader.svelte';
 	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
+	import PostCard from '#lib/components/PostCard/PostCard.svelte';
+	import * as forums from '#lib/forums/api.js';
+	import { profileHref } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
 	import { listArticles } from '#lib/articles.js';
 	import { STAFF_NAME, STAFF_HANDLE, STAFF_BIO, STAFF_BANNER } from '#lib/staff.js';
@@ -14,6 +17,37 @@
 
 	let status = $state('loading');
 	let articles = $state([]);
+	let tab = $state('stories');
+	let posts = $state([]);
+	let tabLoading = $state(false);
+
+	const TABS = [
+		{ id: 'stories', label: 'Stories' },
+		{ id: 'posts', label: 'Posts' },
+		{ id: 'replies', label: 'Replies' },
+		{ id: 'articles', label: 'Articles' }
+	];
+	const EMPTY_LABELS = {
+		posts: 'No posts yet.',
+		replies: 'No replies yet.',
+		articles: 'No article comments yet.'
+	};
+
+	async function selectTab(id) {
+		if (id === tab) return;
+		tab = id;
+		posts = [];
+		if (id === 'stories') return;
+		tabLoading = true;
+		try {
+			const result = await forums.getPublicProfile(STAFF_HANDLE, { tab: id });
+			if (tab === id) posts = result?.posts ?? [];
+		} catch {
+			if (tab === id) posts = [];
+		} finally {
+			if (tab === id) tabLoading = false;
+		}
+	}
 
 	async function load() {
 		status = 'loading';
@@ -47,16 +81,40 @@
 				handle="@{STAFF_HANDLE}"
 				bio={STAFF_BIO}
 				meta={[
-					{ icon: 'verify', label: 'Staff account' },
 					...(status === 'ready' ? [{ icon: 'today', label: storiesLabel(articles.length) }] : [])
 				]}
 				actions={false}
 			/>
 			<div class="staff__tabs">
-				<ProfileTabs tabs={[{ id: 'stories', label: 'Stories' }]} active="stories" />
+				<ProfileTabs tabs={TABS} active={tab} onchange={selectTab} />
 			</div>
 
-			{#if status === 'loading'}
+			{#if tab !== 'stories'}
+				<div class="staff__stories">
+					{#if tabLoading}
+						<Skeleton kind="post" count={2} label="Loading {tab}" />
+					{:else}
+						{#each posts as p, i (p.id)}
+							<PostCard
+								avatarSrc={p.avatarSrc}
+								handle={p.handle}
+								handleHref={profileHref(p.handle)}
+								time={forums.relativeTime(p.createdAt)}
+								cityLabel={p.cityLabel}
+								body={p.body}
+								likes={p.likes}
+								comments={p.comments}
+								reposts={p.reposts}
+								shares={p.shares}
+								views={p.views}
+								divider={i < posts.length - 1}
+							/>
+						{:else}
+							<p class="staff__empty">{EMPTY_LABELS[tab]}</p>
+						{/each}
+					{/if}
+				</div>
+			{:else if status === 'loading'}
 				<Skeleton kind="post" count={3} label="Loading stories" />
 			{:else if status === 'error'}
 				<div class="staff__status">
@@ -105,7 +163,14 @@
 		margin-top: 1rem;
 	}
 	.staff__stories {
-		padding: 0 1.5rem;
+		padding: 1.5rem 2rem 0;
+	}
+	.staff__empty {
+		margin: 0;
+		padding: 2rem 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink-2);
 	}
 	.staff__status {
 		display: flex;

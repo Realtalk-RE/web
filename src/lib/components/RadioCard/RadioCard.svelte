@@ -44,6 +44,7 @@
 
 	.rt-radio-card__icon {
 		font-size: 1.25rem;
+		color: var(--rt-ink);
 	}
 
 	.rt-radio-card__text {

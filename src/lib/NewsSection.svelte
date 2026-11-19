@@ -16,6 +16,7 @@
 	import { listArticles, withLoadedPictures } from '#lib/articles.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { listVideos } from '#lib/videos/data.js';
+	import { latestEpisodeClip } from '#lib/podcasts/data.js';
 	import { listTopPosts, relativeTime } from '#lib/forums/api.js';
 	import { topics } from '#lib/topics.js';
 	import { markets, listProfiles } from '#lib/market/markets.js';
@@ -56,15 +57,17 @@
 	let error = $state('');
 	let trend = $state(null);
 	let videos = $state([]);
+	let podcastClip = $state(null);
 	let forumPosts = $state([]);
 	let forumLoaded = $state(false);
 	let profiles = $state({});
+	const VIDEO_RAIL = { title: 'Latest video', href: '/videos' };
+	const PODCAST_RAIL = { title: 'Latest podcast', href: '/podcasts' };
 	const ARTICLES_PER_PAGE = 9;
 	const FORUM_FEED_POSTS = 16;
 	const HERO_FORUM_POSTS = 6;
 	const BAND_FORUM_POSTS = 6;
 	const MIN_BAND_FORUM_POSTS = 3;
-	const BAND_VIDEOS = 3;
 	const STORIES_PER_BAND = 3;
 	const PENDING_STORY_SLOTS = 3;
 	const POST_PREVIEW_CHARS = 140;
@@ -114,6 +117,7 @@
 		loadArticles();
 		getMarketTrend().then((t) => (trend = t));
 		listVideos().then((v) => (videos = v));
+		latestEpisodeClip().then((clip) => (podcastClip = clip));
 		listProfiles().then((found) => (profiles = found));
 		listTopPosts(FORUM_FEED_POSTS)
 			.then((p) => (forumPosts = p))
@@ -142,7 +146,6 @@
 			].filter(Boolean);
 			return {
 				href: `/markets/${m.code}`,
-				icon: m.icon,
 				cover: photoSrc(m, 600),
 				name: m.name,
 				note: figures.join(' · ') || 'Rent trend and homes for sale'
@@ -167,22 +170,31 @@
 			else if (loaded && !articles.length && !out.some((b) => b.kind === 'pending-stories'))
 				out.push({ kind: 'pending-stories' });
 		};
-		const media = (flip, videoStart, postStart) => {
-			const clips = videos.slice(videoStart, videoStart + BAND_VIDEOS).filter((v) => v.image);
+		const media = (flip, clips, postStart, rail) => {
 			const posts = forumPosts.slice(postStart, postStart + BAND_FORUM_POSTS);
 			if (clips.length && posts.length >= MIN_BAND_FORUM_POSTS)
-				out.push({ kind: 'media', flip, clips, posts });
+				out.push({ kind: 'media', flip, clips, posts, rail });
 			else if (loaded && forumLoaded && !pendingMediaShown) {
 				pendingMediaShown = true;
 				out.push({ kind: 'pending-media', flip });
 			}
 		};
 		stories(3);
-		media(false, 1, HERO_FORUM_POSTS);
+		media(
+			false,
+			videos.slice(1, 2).filter((v) => v.image),
+			HERO_FORUM_POSTS,
+			VIDEO_RAIL
+		);
 		stories(2);
 		out.push({ kind: 'markets' });
 		stories(3);
-		media(true, 1 + BAND_VIDEOS, HERO_FORUM_POSTS + BAND_FORUM_POSTS);
+		media(
+			true,
+			podcastClip ? [podcastClip] : [],
+			HERO_FORUM_POSTS + BAND_FORUM_POSTS,
+			PODCAST_RAIL
+		);
 		while (queue.length) stories(STORIES_PER_BAND);
 		return out;
 	});
@@ -278,7 +290,9 @@
 								>
 									{#snippet action()}
 										{#if error}
-											<Button variant="outline" size="compact" onclick={loadArticles}>Try again</Button>
+											<Button variant="outline" size="compact" onclick={loadArticles}
+												>Try again</Button
+											>
 										{/if}
 									{/snippet}
 								</NewsPlaceholder>
@@ -373,7 +387,7 @@
 					{:else if band.kind === 'media'}
 						<div class="home__band home__band--media" class:home__band--flip={band.flip}>
 							<div class="home__cell home__cell--clips">
-								<VideoRail href="/videos" videos={band.clips} />
+								<VideoRail title={band.rail.title} href={band.rail.href} videos={band.clips} />
 							</div>
 							<section class="home__cell home__cell--forums" aria-label="More from forums">
 								<SectionHead title="Latest in forums" href="/forums" />
@@ -467,6 +481,7 @@
 		flex-direction: column;
 	}
 	.home__market-tiles {
+		margin-top: 1.25rem;
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: 0.5rem;
@@ -567,7 +582,7 @@
 		border-top: 1px solid var(--rt-line);
 	}
 	.home__post {
-		--home-row-bleed: 2rem;
+		--home-row-bleed: 0.75rem;
 		display: block;
 		margin-inline: calc(-1 * var(--home-row-bleed));
 		color: inherit;
@@ -575,6 +590,12 @@
 	}
 	.home__post :global(.rt-activity) {
 		padding-inline: var(--home-row-bleed);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		transition: background-color var(--rt-motion-slow) var(--rt-motion-ease);
+	}
+	.home__post :global(.rt-activity:hover) {
+		background-color: color-mix(in srgb, var(--rt-ink) 2.5%, var(--rt-paper));
 	}
 	.home__post:last-child :global(.rt-activity) {
 		border-bottom: 0;
@@ -620,7 +641,15 @@
 	}
 
 	@media (min-width: 1024px) {
+		.home__hero {
+			gap: 0;
+			padding: 0;
+		}
+		.home__stack {
+			padding: 2rem;
+		}
 		.home__middle {
+			padding: 2rem;
 			contain: size;
 		}
 		.home__forums {
