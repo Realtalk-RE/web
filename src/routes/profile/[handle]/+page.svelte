@@ -27,9 +27,13 @@
 	let profile = $state(null);
 	let posts = $state([]);
 	let notice = $state('');
+	let tab = $state('posts');
+	let tabLoading = $state(false);
+	let mine = $state(false);
 
 	async function load(h) {
 		status = 'loading';
+		tab = 'posts';
 		try {
 			const result = await api.getPublicProfile(h);
 			if (!result) {
@@ -38,6 +42,7 @@
 			}
 			profile = result.profile;
 			posts = result.posts;
+			mine = result.posts.some((p) => p.mine);
 			status = 'ready';
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Could not load this profile.';
@@ -52,7 +57,26 @@
 		load(h);
 	});
 
-	const mine = $derived(posts.some((p) => p.mine));
+	async function selectTab(id) {
+		if (id === tab) return;
+		tab = id;
+		tabLoading = true;
+		try {
+			const result = await api.getPublicProfile(handle, { tab: id });
+			if (tab === id) posts = result?.posts ?? [];
+		} catch (err) {
+			if (tab === id) posts = [];
+			flash(err instanceof Error ? err.message : 'Could not load this tab.');
+		} finally {
+			if (tab === id) tabLoading = false;
+		}
+	}
+
+	const emptyLabels = {
+		posts: (h) => `@${h} hasn't posted yet.`,
+		replies: (h) => `@${h} hasn't replied to anyone yet.`,
+		articles: (h) => `@${h} hasn't weighed in on any articles yet.`
+	};
 
 	function flash(message) {
 		notice = message;
@@ -210,21 +234,27 @@
 					actions={false}
 				/>
 				<div class="profile__tabs">
-					<ProfileTabs tabs={[{ id: 'posts', label: 'Posts' }]} active="posts" />
+					<ProfileTabs tabs={api.PROFILE_TABS} active={tab} onchange={selectTab} />
 				</div>
-				<FeedColumn title="">
-					{#each posts as p, i (p.id)}
-						{#if p.poll || p.embed}
-							<PostCard {...cardProps(p, i)}>
-								{#snippet embed()}{@render embedFor(p)}{/snippet}
-							</PostCard>
+				<div class="profile__feed">
+					<FeedColumn title="">
+						{#if tabLoading}
+							<Skeleton kind="post" count={2} label="Loading {tab}" />
 						{:else}
-							<PostCard {...cardProps(p, i)} />
+							{#each posts as p, i (p.id)}
+								{#if p.poll || p.embed}
+									<PostCard {...cardProps(p, i)}>
+										{#snippet embed()}{@render embedFor(p)}{/snippet}
+									</PostCard>
+								{:else}
+									<PostCard {...cardProps(p, i)} />
+								{/if}
+							{:else}
+								<p class="profile__empty">{emptyLabels[tab](profile.handle)}</p>
+							{/each}
 						{/if}
-					{:else}
-						<p class="profile__empty">@{profile.handle} hasn't posted yet.</p>
-					{/each}
-				</FeedColumn>
+					</FeedColumn>
+				</div>
 			</div>
 			{#if wide.variant === 'desktop'}
 				<div class="profile__rail"><ProfileRail exclude={profile.handle} /></div>
@@ -243,6 +273,9 @@
 	}
 	.profile__tabs {
 		margin-top: 1rem;
+	}
+	.profile__feed {
+		--rt-container-inset: 2rem;
 	}
 	.profile__status {
 		display: flex;
@@ -274,7 +307,7 @@
 	}
 	.profile__empty {
 		margin: 0;
-		padding: 2rem 1.5rem;
+		padding: 2rem;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
@@ -304,7 +337,9 @@
 			grid-template-columns: minmax(0, 1fr) 22rem;
 			gap: 2rem;
 			padding-right: 2rem;
-			align-items: start;
+		}
+		.profile__page {
+			border-right: 1px solid var(--rt-line);
 		}
 	}
 </style>

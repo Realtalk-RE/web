@@ -266,7 +266,7 @@
 		--rt-post-like-soft: #ff7eb6;
 		display: flex;
 		gap: 0.75rem;
-		padding: 0 1.5rem;
+		padding: 0 var(--rt-container-inset, 1.5rem);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -277,7 +277,7 @@
 	}
 	@media (max-width: 767px) {
 		.rt-post-card {
-			padding: 0 1rem;
+			padding: 0 var(--rt-container-inset, 1rem);
 			gap: 0.625rem;
 		}
 	}

@@ -395,13 +395,16 @@ export const HANDLE_PATTERN = /^[a-z0-9_]{2,30}$/;
 export const joinedLabel = (iso) =>
 	`Joined ${new Date(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`;
 
-/** GET /api/v1/profiles/{handle}: anyone's profile and newest posts, or null if no such handle. */
-export async function getPublicProfile(handle, { limit = 30 } = {}) {
+export const PROFILE_TABS = [
+	{ id: 'posts', label: 'Posts' },
+	{ id: 'replies', label: 'Replies' },
+	{ id: 'articles', label: 'Articles' }
+];
+
+export async function getPublicProfile(handle, { limit = 30, tab = 'posts' } = {}) {
 	try {
-		const data = await request(
-			'GET',
-			`/profiles/${encodeURIComponent(handle)}?limit=${encodeURIComponent(String(limit))}`
-		);
+		const params = new URLSearchParams({ limit: String(limit), tab });
+		const data = await request('GET', `/profiles/${encodeURIComponent(handle)}?${params}`);
 		return {
 			profile: {
 				handle: data.profile.handle,

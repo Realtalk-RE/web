@@ -36,6 +36,8 @@
 	let postCount = $state(0);
 	let posts = $state([]);
 	let notice = $state('');
+	let tab = $state('posts');
+	let tabLoading = $state(false);
 
 	let sheet = $state('');
 	let saving = $state(false);
@@ -73,6 +75,27 @@
 	$effect(() => {
 		if (ctx.isLoaded && ctx.auth.userId && !profile) load();
 	});
+
+	async function selectTab(id) {
+		if (id === tab) return;
+		tab = id;
+		tabLoading = true;
+		try {
+			const result = await forum.getPublicProfile(profile.handle, { tab: id });
+			if (tab === id) posts = result?.posts ?? [];
+		} catch (err) {
+			if (tab === id) posts = [];
+			flash(err instanceof Error ? err.message : 'We couldn’t load this tab.');
+		} finally {
+			if (tab === id) tabLoading = false;
+		}
+	}
+
+	const emptyLabels = {
+		posts: 'You haven’t posted yet.',
+		replies: 'You haven’t replied to anyone yet.',
+		articles: 'You haven’t weighed in on any articles yet.'
+	};
 
 	function flash(message) {
 		notice = message;
@@ -349,20 +372,28 @@
 					onphoto={openPhoto}
 				/>
 				<div class="me-profile__tabs">
-					<ProfileTabs tabs={[{ id: 'posts', label: 'Posts' }]} active="posts" />
+					<ProfileTabs tabs={forum.PROFILE_TABS} active={tab} onchange={selectTab} />
 				</div>
-				<FeedColumn title="">
-					{#each posts as p, i (p.id)}
-						<PostCard {...cardProps(p, i)} />
-					{:else}
-						<div class="me-profile__empty">
-							<p class="me-profile__soft">You haven’t posted yet.</p>
-							<Button variant="outline" size="compact" onclick={() => goto('/forums')}>
-								Write your first post
-							</Button>
-						</div>
-					{/each}
-				</FeedColumn>
+				<div class="me-profile__feed">
+					<FeedColumn title="">
+						{#if tabLoading}
+							<Skeleton kind="post" count={2} label="Loading {tab}" />
+						{:else}
+							{#each posts as p, i (p.id)}
+								<PostCard {...cardProps(p, i)} />
+							{:else}
+								<div class="me-profile__empty">
+									<p class="me-profile__soft">{emptyLabels[tab]}</p>
+									{#if tab === 'posts'}
+										<Button variant="outline" size="compact" onclick={() => goto('/forums')}>
+											Write your first post
+										</Button>
+									{/if}
+								</div>
+							{/each}
+						{/if}
+					</FeedColumn>
+				</div>
 			</div>
 			{#if wide.variant === 'desktop'}
 				<div class="me-profile__rail"><ProfileRail exclude={profile.handle} /></div>
@@ -490,6 +521,9 @@
 	.me-profile__tabs {
 		margin-top: 1rem;
 	}
+	.me-profile__feed {
+		--rt-container-inset: 2rem;
+	}
 	.me-profile__empty {
 		display: flex;
 		flex-direction: column;
@@ -556,7 +590,9 @@
 			grid-template-columns: minmax(0, 1fr) 22rem;
 			gap: 2rem;
 			padding-right: 2rem;
-			align-items: start;
+		}
+		.me-profile__page {
+			border-right: 1px solid var(--rt-line);
 		}
 	}
 </style>
