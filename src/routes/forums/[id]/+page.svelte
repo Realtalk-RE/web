@@ -1,0 +1,303 @@
+<script>
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
+	import { useClerkContext } from 'svelte-clerk';
+	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
+	import PostCard from '#lib/components/PostCard/PostCard.svelte';
+	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
+	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
+	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
+	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
+	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import Toast from '#lib/components/Toast/Toast.svelte';
+	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
+	import * as api from '#lib/forums/api.js';
+
+	const ctx = useClerkContext();
+	const signedIn = $derived(!!ctx.auth?.userId);
+
+	let post = $state(null);
+	let replies = $state([]);
+	let loading = $state(true);
+	let error = $state('');
+	let notFound = $state(false);
+	let draft = $state('');
+	let message = $state('');
+	let profile = $state(null);
+
+	const all = $derived(post ? [post, ...replies] : []);
+
+	async function load(id) {
+		loading = true;
+		error = '';
+		notFound = false;
+		post = null;
+		replies = [];
+		try {
+			post = await api.getPost(id);
+			replies = await api.listReplies(id);
+		} catch (err) {
+			if (err.status === 404) notFound = true;
+			else error = err.message;
+		} finally {
+			loading = false;
+		}
+	}
+
+	$effect(() => {
+		const id = page.params.id;
+		const known = signedIn;
+		void known;
+		load(id);
+	});
+
+	$effect(() => {
+		if (signedIn && !profile)
+			api
+				.ensureProfile()
+				.then((p) => (profile = p))
+				.catch(() => {});
+	});
+
+	function replace(next) {
+		if (post?.id === next.id) post = next;
+		replies = replies.map((r) => (r.id === next.id ? next : r));
+	}
+
+	function requireSignIn() {
+		if (signedIn) return true;
+		goto(resolve('/auth'));
+		return false;
+	}
+
+	async function interact(target, optimistic, call) {
+		if (!requireSignIn()) return;
+		replace(optimistic);
+		try {
+			await call();
+		} catch (err) {
+			replace(target);
+			message = err.message;
+		}
+	}
+
+	const toggleLike = (p) => {
+		const kind = p.myReaction === 'like' ? '' : 'like';
+		interact(p, api.withReaction(p, kind), () => api.setReaction(p.id, kind));
+	};
+	const toggleRepost = (p) =>
+		interact(p, api.withRepost(p, !p.reposted), () => api.setRepost(p.id, !p.reposted));
+
+	async function sharePost(p) {
+		const url = `${window.location.origin}/forums/${p.id}`;
+		try {
+			if (navigator.share) await navigator.share({ title: `${p.handle} on RealTalk`, url });
+			else {
+				await navigator.clipboard.writeText(url);
+				message = 'Link copied.';
+			}
+		} catch {
+			return;
+		}
+		if (signedIn) interact(p, { ...p, shares: p.shares + 1 }, () => api.share(p.id));
+	}
+
+	async function castVote(p, optionId) {
+		if (!requireSignIn()) return;
+		replace(api.withVote(p, optionId));
+		try {
+			await api.vote(p.poll.id, optionId);
+		} catch (err) {
+			replace(p);
+			message = err.message;
+		}
+	}
+
+	async function takeBackVote(p) {
+		replace(api.withVote(p, ''));
+		try {
+			await api.unvote(p.poll.id);
+		} catch (err) {
+			replace(p);
+			message = err.message;
+		}
+	}
+
+	async function sendReply() {
+		const body = draft.trim();
+		if (!body || !requireSignIn()) return;
+		draft = '';
+		try {
+			const created = await api.reply(post.id, body);
+			replies = [...replies, created];
+			post = { ...post, comments: post.comments + 1 };
+		} catch (err) {
+			draft = body;
+			message = err.message;
+		}
+	}
+
+	const cardProps = (p) => ({
+		avatarSrc: p.avatarSrc,
+		handle: p.handle,
+		handleHref: profileHref(p.handle),
+		time: api.relativeTime(p.createdAt),
+		edited: p.edited,
+		cityLabel: p.cityLabel,
+		sentiment: p.sentiment,
+		sentimentLabel: p.sentimentLabel,
+		body: p.body,
+		likes: p.likes,
+		comments: p.comments,
+		reposts: p.reposts,
+		shares: p.shares,
+		views: p.views,
+		onview: () => api.recordView(p.id),
+		liked: p.myReaction === 'like',
+		reposted: p.reposted,
+		mine: p.mine,
+		onlike: () => toggleLike(p),
+		onreply: () => document.getElementById('reply')?.scrollIntoView({ block: 'center' }),
+		onrepost: () => toggleRepost(p),
+		onshare: () => sharePost(p)
+	});
+</script>
+
+<svelte:head>
+	<title>{post ? `${post.handle} on RealTalk` : 'Thread'} · RealTalk</title>
+</svelte:head>
+
+{#snippet embedFor(p)}
+	<div class="thread__embed">
+		{#if p.poll}
+			<PostPoll
+				options={p.poll.options}
+				myVote={p.poll.myVote}
+				closed={p.poll.closed}
+				endsLabel={api.endsLabel(p.poll.endsAt)}
+				onvote={(id) => castVote(p, id)}
+				onunvote={() => takeBackVote(p)}
+			/>
+		{/if}
+		{#if p.embed?.kind === 'property'}
+			<PropertyCard {...p.embed.property} cityLabel={p.cityLabel} />
+		{:else if p.embed?.kind === 'calculation'}
+			<ReceiptPrinter animate={false} label="Shared calculation">
+				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
+			</ReceiptPrinter>
+		{/if}
+	</div>
+{/snippet}
+
+<main class="thread">
+	<FeedColumn title={post?.parentId ? 'Reply' : 'Thread'} framed>
+		<a class="thread__back" href={resolve('/forums')}>All forums</a>
+		{#if loading}
+			<div class="thread__skeleton"><Skeleton kind="post" count={3} label="Loading thread" /></div>
+		{:else if notFound}
+			<EmptyState
+				icon="chat"
+				title="This post isn’t here"
+				note="It may have been deleted by its author."
+			>
+				{#snippet action()}
+					<Button variant="outline" onclick={() => goto(resolve('/forums'))}>Back to forums</Button>
+				{/snippet}
+			</EmptyState>
+		{:else if error}
+			<div class="thread__empty">
+				<p>{error}</p>
+				<Button variant="outline" size="compact" onclick={() => load(page.params.id)}>
+					Try again
+				</Button>
+			</div>
+		{:else if post}
+			{#if post.parentId}
+				<a class="thread__parent" href={resolve(`/forums/${post.parentId}`)}>View the full thread</a
+				>
+			{/if}
+			{#if post.poll || post.embed}
+				<PostCard {...cardProps(post)} threadBottom={!!replies.length} divider={!replies.length}>
+					{#snippet embed()}{@render embedFor(post)}{/snippet}
+				</PostCard>
+			{:else}
+				<PostCard {...cardProps(post)} threadBottom={!!replies.length} divider={!replies.length} />
+			{/if}
+			{#each replies as r, i (r.id)}
+				<div id="post-{r.id}">
+					{#if r.poll || r.embed}
+						<PostCard
+							{...cardProps(r)}
+							threadTop
+							threadBottom={i < replies.length - 1}
+							divider={false}
+						>
+							{#snippet embed()}{@render embedFor(r)}{/snippet}
+						</PostCard>
+					{:else}
+						<PostCard
+							{...cardProps(r)}
+							threadTop
+							threadBottom={i < replies.length - 1}
+							divider={false}
+						/>
+					{/if}
+				</div>
+			{/each}
+			<div id="reply" class="thread__reply">
+				<PostComposer
+					avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
+					avatarSeed={profile?.handle ?? ''}
+					placeholder="Reply to {post.handle}…"
+					bind:value={draft}
+					onpost={sendReply}
+				/>
+			</div>
+		{/if}
+	</FeedColumn>
+</main>
+
+{#if message}
+	<Toast {message} onclose={() => (message = '')} />
+{/if}
+
+<style>
+	.thread {
+		display: flex;
+		justify-content: center;
+		padding: 1.5rem 0 4rem;
+		background: var(--rt-screen);
+		font-family: var(--rt-font-family);
+	}
+	.thread :global(.rt-feed) {
+		width: min(100%, 40rem);
+	}
+	.thread__back,
+	.thread__parent {
+		display: inline-block;
+		padding: 0.75rem 1.5rem 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-blue-text);
+		text-decoration: none;
+	}
+	.thread__skeleton,
+	.thread__empty {
+		padding: 1.5rem;
+		color: var(--rt-ink-2);
+	}
+	.thread__embed {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		max-width: 25rem;
+	}
+	.thread__reply {
+		padding: 1rem 1.5rem 0;
+		border-top: 1px solid var(--rt-line);
+	}
+</style>

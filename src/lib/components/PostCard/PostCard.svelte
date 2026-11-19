@@ -171,9 +171,11 @@
 							</button>
 							{#if menuOpen}
 								<span class="rt-post-card__menu" role="menu">
-									<button type="button" role="menuitem" onclick={() => pick(onedit)}>
-										<Icon name="sheet" size={18} />Edit
-									</button>
+									{#if onedit}
+										<button type="button" role="menuitem" onclick={() => pick(onedit)}>
+											<Icon name="sheet" size={18} />Edit
+										</button>
+									{/if}
 									<button type="button" role="menuitem" onclick={() => pick(ondelete)}>
 										<Icon name="trash" size={18} />Delete
 									</button>

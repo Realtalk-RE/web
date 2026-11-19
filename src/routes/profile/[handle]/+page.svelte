@@ -12,6 +12,7 @@
 	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
 	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import * as api from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
@@ -110,7 +111,7 @@
 		interact(p, api.withRepost(p, !p.reposted), () => api.setRepost(p.id, !p.reposted));
 
 	async function sharePost(p) {
-		const url = `${window.location.origin}/forums#post-${p.id}`;
+		const url = `${window.location.origin}/forums/${p.id}`;
 		try {
 			if (navigator.share) await navigator.share({ title: `${p.handle} on RealTalk`, url });
 			else {
@@ -145,6 +146,29 @@
 		}
 	}
 
+	let deleteTarget = $state(null);
+	let deleteOpen = $state(false);
+	let deleteError = $state('');
+
+	function askDelete(p) {
+		deleteTarget = p;
+		deleteError = '';
+		deleteOpen = true;
+	}
+
+	async function confirmDelete() {
+		const p = deleteTarget;
+		deleteError = '';
+		try {
+			await api.deletePost(p.id);
+		} catch (err) {
+			deleteError = err instanceof Error ? err.message : 'Could not delete this.';
+			return false;
+		}
+		posts = posts.filter((x) => x.id !== p.id);
+		if (profile && !p.parentId) profile = { ...profile, posts: Math.max(0, profile.posts - 1) };
+	}
+
 	const cardProps = (p, i) => ({
 		avatarSrc: p.avatarSrc,
 		handle: p.handle,
@@ -163,11 +187,13 @@
 		onview: () => api.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
+		mine: p.mine,
 		divider: i < posts.length - 1,
 		onlike: () => toggleLike(p),
-		onreply: () => goto(`/forums#post-${p.id}`),
+		onreply: () => goto(`/forums/${p.id}`),
 		onrepost: () => toggleRepost(p),
-		onshare: () => sharePost(p)
+		onshare: () => sharePost(p),
+		ondelete: () => askDelete(p)
 	});
 
 	const postsLabel = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'post' : 'posts'}`;
@@ -269,6 +295,16 @@
 
 	{#if notice}<p class="profile__notice" role="status">{notice}</p>{/if}
 </main>
+
+<ConfirmDialog
+	bind:open={deleteOpen}
+	title={deleteTarget?.parentId ? 'Delete this reply?' : 'Delete this post?'}
+	message="Replies to it go too. This can’t be undone."
+	confirmLabel="Delete"
+	pendingLabel="Deleting…"
+	error={deleteError}
+	onconfirm={confirmDelete}
+/>
 
 <style>
 	.profile {

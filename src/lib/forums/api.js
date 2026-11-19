@@ -218,6 +218,11 @@ export async function listTopPosts(count = 4) {
 	}
 }
 
+export async function getPost(id) {
+	const data = await request('GET', `/posts/${encodeURIComponent(id)}`);
+	return toPost(data.post);
+}
+
 export async function listReplies(postId) {
 	const data = await request('GET', `/posts/${encodeURIComponent(postId)}/replies`);
 	return (data.replies ?? []).map(toPost);

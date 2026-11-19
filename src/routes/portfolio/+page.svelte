@@ -97,7 +97,7 @@
 			title: p.name,
 			sub: [p.city, p.units > 1 ? `${p.units} doors` : '1 door'].filter(Boolean).join(' · '),
 			image: imageFor(p.type),
-			href: `/portfolio?edit=${p.id}`,
+			href: `/doors/${p.id}`,
 			metrics: metricsOf(p)
 		}))
 	);

@@ -201,7 +201,7 @@
 		interact(p, api.withRepost(p, !p.reposted), () => api.setRepost(p.id, !p.reposted));
 
 	async function sharePost(p) {
-		const url = `${window.location.origin}/forums#post-${p.id}`;
+		const url = `${window.location.origin}/forums/${p.id}`;
 		try {
 			if (navigator.share) await navigator.share({ title: `${p.handle} on RealTalk`, url });
 			else {
@@ -514,6 +514,7 @@
 					{#each replies[p.id] ?? [] as r (r.id)}
 						<PostCard {...cardProps(feed, r)} threadTop threadBottom divider={false} />
 					{/each}
+					<a class="forums__open" href={resolve(`/forums/${p.id}`)}>Open full thread</a>
 					<div class="forums__reply">
 						<PostComposer
 							avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
@@ -712,5 +713,13 @@
 	}
 	.forums__skeleton {
 		padding: 1.5rem;
+	}
+	.forums__open {
+		display: inline-block;
+		padding: 0.5rem 1.5rem;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-blue-text);
+		text-decoration: none;
 	}
 </style>
