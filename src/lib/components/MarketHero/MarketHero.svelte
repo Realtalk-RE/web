@@ -58,15 +58,10 @@
 	.rt-market-hero__blur-step {
 		position: absolute;
 		inset: 0;
-		-webkit-mask-image: linear-gradient(to right, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
-		mask-image: linear-gradient(to right, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
-	}
-	.rt-market-hero__blur-step::before {
-		content: '';
-		position: absolute;
-		inset: 0;
 		backdrop-filter: blur(var(--rt-blur-radius));
 		-webkit-backdrop-filter: blur(var(--rt-blur-radius));
+		-webkit-mask-image: linear-gradient(to right, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
+		mask-image: linear-gradient(to right, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
 	}
 	.rt-market-hero__blur-step--1 {
 		--rt-blur-radius: 2px;
@@ -93,7 +88,7 @@
 		--rt-blur-solid: 15%;
 		--rt-blur-end: 35%;
 	}
-	.rt-market-hero__blur-step--5::before {
+	.rt-market-hero__blur-step--5 {
 		background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
 	}
 	@media (max-width: 767px) {
