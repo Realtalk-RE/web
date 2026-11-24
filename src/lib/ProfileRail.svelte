@@ -2,7 +2,7 @@
 	import RailCard from '#lib/components/RailCard/RailCard.svelte';
 	import FollowRow from '#lib/components/FollowRow/FollowRow.svelte';
 	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
-	import { calculators } from '#lib/components/Calculator/calculators.js';
+	import { calculators } from '#lib/calculators/index.js';
 	import * as forum from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
 

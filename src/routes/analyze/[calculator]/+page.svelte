@@ -1,7 +1,7 @@
 <script>
 	import Calculator from '#lib/components/Calculator/Calculator.svelte';
 	import Paywall from '#lib/components/Paywall/Paywall.svelte';
-	import { findCalculator } from '#lib/components/Calculator/calculators.js';
+	import { findCalculator } from '#lib/calculators/index.js';
 	import { goto } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { page } from '$app/state';

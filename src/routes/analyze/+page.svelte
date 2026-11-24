@@ -6,7 +6,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
-	import { calculators } from '#lib/components/Calculator/calculators.js';
+	import { calculators } from '#lib/calculators/index.js';
 	import { parseDeal } from '#lib/components/Calculator/dealParse.js';
 
 	const EXAMPLE = '3 bed in Phoenix, asking 320k, 20% down at 6.5%, rents for 2,400';

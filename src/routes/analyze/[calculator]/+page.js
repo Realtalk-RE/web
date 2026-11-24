@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { findCalculator } from '#lib/components/Calculator/calculators.js';
+import { findCalculator } from '#lib/calculators/index.js';
 
 export function load({ params }) {
 	const calculator = findCalculator(params.calculator);
