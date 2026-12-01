@@ -1,13 +1,13 @@
 <script>
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 
-	let { title, intro = '', action, toolbar, children } = $props();
+	let { title, intro = '', action, toolbar, compact = false, children } = $props();
 </script>
 
 <main class="page">
-	<div class="page__sheet">
+	<div class="page__sheet" class:page__sheet--compact={compact}>
 		<header class="page__head">
-			<SectionHead {title} level={1} size="display" {action} />
+			<SectionHead {title} level={1} size={compact ? 'title' : 'display'} {action} />
 			{#if intro}<p class="page__intro">{intro}</p>{/if}
 			{#if toolbar}<div class="page__toolbar">{@render toolbar()}</div>{/if}
 		</header>
@@ -48,6 +48,19 @@
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
 	}
+	.page__sheet--compact .page__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 0.75rem;
+		padding: 1rem 2rem 0.75rem;
+	}
+	.page__sheet--compact .page__head :global(.rt-section-head) {
+		padding-bottom: 0;
+	}
+	.page__sheet--compact .page__body {
+		padding-top: 1.25rem;
+	}
 	.page__toolbar {
 		display: flex;
 		justify-content: flex-start;
@@ -73,6 +86,9 @@
 		}
 		.page__head {
 			padding: 1.5rem 0 1rem;
+		}
+		.page__sheet--compact .page__head {
+			padding: 1rem 0 0.5rem;
 		}
 		.page__body {
 			--rt-container-inset: 1.5rem;

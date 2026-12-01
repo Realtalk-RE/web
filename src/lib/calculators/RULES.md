@@ -1,0 +1,704 @@
+# Analyze page rules
+
+How the Analyze page (`/analyze`) should behave. The code in this folder and in
+`src/routes/analyze/` follows these rules today. Where it can't yet (no data
+server or profile storage on the local build), the rule says what the real
+version must do when this is connected to the main site.
+
+## Always suggest a value
+
+Every box that asks the user for their own information shows a suggested
+value (the placeholder), such as `1,600` for square feet or `7` for a rate.
+"Optional", "$0" or an empty box doesn't count. The suggestion is a typical
+number, not the user's real one, and it never fills in by itself. The same
+goes for copy that sends users to find a number elsewhere (a city fee, a
+quote): it also gives a typical figure to start from.
+
+## Answering and results
+
+- Every question shows its help text: under the question in "One at a time", and for the box you're in under its group in "All at once".
+- Skip buttons say what skipping does when "estimate it" doesn't fit (the ZIP code says "Skip, use national pay").
+- Coming from the property form with every needed number filled in runs the calculator right away.
+- After a run the page scrolls to the receipt, and the boxes stay open under it: changing a number updates the receipt as you type.
+- Results that feed another calculator get a button that carries the number over (Rehab → BRRRR and Flip).
+- Money shows with commas. On phones each box gets its own row so labels aren't cut off, and "Press Enter for next" is hidden.
+
+## Membership: Pro and Elite
+
+There should be two paid memberships, **Pro** and **Elite**. Elite includes
+everything in Pro.
+
+| Tier         | What it unlocks on Analyze                                         |
+| ------------ | ------------------------------------------------------------------ |
+| Signed out   | Every calculator, as often as you like, with the full receipt      |
+| Free account | Saving: your properties, past results, side by side, update emails |
+| Pro          | Everything free, plus whatever Pro adds elsewhere on the site      |
+| Elite        | Everything in Pro, plus **Make it work** (section 13)              |
+
+**Running is free; keeping is the reason to sign up.** There's no monthly limit on
+calculator runs any more (the page no longer calls the meter for calculators;
+articles still use it). Saving needs a free account: signed out, the Saved tab
+invites you to create one (and says how many results this browser already has),
+and the property form's Save button reads **Sign up free to save**. Both go to
+`/auth`. `canSave()` in `savedProperties.js` decides; on the local dev site
+everyone counts as signed in (add `?locked=1` to see the signed-out page).
+Saved properties and past results still live in the browser; Jason needs to
+move them to the account so they follow you to any device.
+
+Today the site has only one paid plan, **RealTalk Plus**. Until the two tiers
+exist, treat Plus as Pro. Jason needs to:
+
+- add Pro and Elite plans (or rename Plus to Pro and add Elite) to the plans
+  screen and checkout
+- send the member’s tier (`free`, `pro` or `elite`) to the page
+- pass it into `isPlusMember()` (Pro features) and `isEliteMember()` (Elite
+  features). An Elite member must pass both checks.
+- make the locked Elite buttons open the plans screen on the Elite plan
+
+## 1. Page order
+
+1. **Tabs** across the top: **Deals**, **Plan**, **Taxes**, **Look up**, **Saved**
+   (`analyzeTabs` in `index.js`). The tab is kept in the address as `?tab=plan`,
+   `?tab=taxes`, `?tab=lookup` or `?tab=saved` (Deals has none), so a link or a refresh lands on it.
+2. **A search box** under the tabs searches every calculator on every tab. While
+   it has words in it, the tab's content is swapped for the matches and no tab is
+   lit.
+3. **Deals** starts with **About the property**, then the goal cards (section 5).
+   **Plan** and **Taxes** list their groups' calculators under headings, no cards.
+   **Look up** finds numbers by ZIP code and lists store prices (below).
+   **Saved** lists saved properties (section 4).
+4. The property typed on Deals stays while the visitor moves between tabs, so
+   calculators on Plan and Taxes still open with its numbers.
+
+## 2. About the property: the fields
+
+A blue panel headed “Got a property? Let’s analyze.” shows every field at once, so
+the user sees the whole form and the calculators under it without paging
+through questions. Anyone with a free account picks a saved property from the “Your
+properties” dropdown at the top of the panel (section 4).
+
+The fields are grouped in the order a person thinks about a deal, each group a
+numbered row with its name on the left (stacked on narrow screens):
+
+1. **The property:** address, then **Purchase price**, outlined in blue and bold so
+   it isn’t missed after the address.
+2. **The rent:** one Rent box. Under it sits a help card, “Not sure what it rents
+   for?”, with an **Estimate my rent** button. Units and the ADU are **not** asked
+   here: they belong inside the calculators where they apply (section 9).
+3. **The loan:** down payment, interest rate, loan term.
+4. **Expenses:** property tax and insurance (blank = we estimate).
+
+**Save this property** sits under the groups.
+
+| Field                                | Saved as                                 | Required | If blank                             |
+| ------------------------------------ | ---------------------------------------- | -------- | ------------------------------------ |
+| Property address + **Estimate rent** | `address`, `rentSource`                  | To save  | —                                    |
+| Price                                | `price` (dollars)                        | No       | Calculators ask for it               |
+| Rent                                 | `rent` (dollars a month)                 | No       | Calculators ask for it               |
+| Down                                 | `down` (percent)                         | No       | Starts at 25%                        |
+| Rate                                 | `rate` (percent)                         | No       | Calculators ask for it               |
+| Loan term                            | `term` (years: 10, 15, 20, 30, 40 or 50) | No       | Starts at 30 years                   |
+| Tax                                  | `tax` (dollars a month)                  | No       | Saved blank; calculators estimate it |
+| Insurance                            | `ins` (dollars a month)                  | No       | Saved blank; calculators estimate it |
+
+The calculator links update as the user types. **Save it** stores the property
+(it needs an address) and turns into “Saved” until a field changes. **Clear**
+empties the form.
+
+**Try a sample deal.** While the form is empty, a **Try a sample deal** button
+sits where **Clear** goes (on its own line on phones). It fills the form with
+`SAMPLE_DEAL` (`savedProperties.js`): Sample house, Cleveland, OH 44102, $180,000,
+$1,600 rent, 25% down, 7%, 30 years, $250 tax and $120 insurance a month, 3
+bedrooms. These are the same numbers the boxes suggest, so the two never
+disagree; change both together. The address has no street number so it can't be
+mistaken for a real house, and its ZIP lets HUD rent and contractor pay look it
+up. While the sample is in the form, the Save button is replaced by “This is a
+sample deal. Open any calculator below to see it run, change any number, or
+Clear to start your own.” Typing a real address brings Save back.
+
+## 3. Rent estimate (the “Estimate rent” button)
+
+- Look up the address with the listings lookup (`lookupProperty` in
+  `src/lib/listings/data.js`, which calls `GET /api/v1/listings/lookup`).
+- Fill in `rent` from its rent estimate and mark `rentSource: "estimate"`.
+  Fill in `price` from it only if the user hasn’t typed a price.
+- Keep the home’s details too (`details`: bedrooms, bathrooms, square feet,
+  property type, photo) for later (shown on the property's page once that exists).
+- Tell the user where the number came from (“We estimated $X a month from
+  similar rentals nearby. Change it if you know better.”). They can always change it.
+- If the lookup fails or takes longer than 8 seconds, don’t block them: say
+  “We couldn’t look it up right now. Enter your best guess and change it later.”
+  and let them type the rent.
+
+## 4. Saving the property
+
+**Rules for the real version (when connected to the main site):**
+
+- A saved property belongs to the signed-in user and shows on their profile.
+- It’s saved **under its address**. Saving the same address again updates that
+  property instead of adding a second copy. Addresses match ignoring case,
+  punctuation and extra spaces (`addressKey` in `savedProperties.js`).
+- Saved properties are **deals being analyzed**, not homes the user owns. Keep
+  them separate from “My doors” (`/api/v1/portfolio`).
+- Store exactly the fields in `PROPERTY_FIELDS` (`savedProperties.js`), plus
+  when it was saved (`savedAt`).
+- Someone who isn’t signed in can still fill in the property and run every
+  calculator. Ask them to sign in when they press **Save it**.
+
+### “Your properties” dropdown (free account)
+
+- **Signed in** (any free account) shows a dropdown at the top of the blue
+  panel, labeled “Your properties (N)”, listing every property they’ve saved,
+  newest first. Each option shows the address and price (“1234 E Elm St, Mesa,
+  AZ 85203 · $400,000”). Picking one fills every field and updates every
+  calculator link. **Clear** resets the form and the dropdown. With nothing
+  saved yet, it says “Properties you save show up here, ready to run again.”
+- **Signed out** shows a **Create a free account** button with the line “It’s
+  free to save properties and pull them up again on any device.” The form's
+  Save button reads **Sign up free to save**. Both go to `/auth`.
+- **Hooking up accounts:** `canSave(signedIn)` in `savedProperties.js` takes
+  whether Clerk has a signed-in user. Preview the signed-in view on the live
+  site with `?account=1`; locally everyone counts as signed in unless the URL
+  has `?locked=1`.
+
+**What the local build does for now:** saves to this browser only
+(`localStorage`, key `rt_analyze_properties`), with the same fields and the
+same one-per-address rule. Replace the three functions in
+`savedProperties.js` (`listSaved`, `saveProperty`, `removeSaved`) with calls to
+the server; the page doesn’t need to change.
+
+## 5. Calculator groups
+
+Each group in `calculatorGroups` (`index.js`) names its tab with `tab`.
+
+**Deals tab:** three goal cards in one row (two across on phones). Clicking a
+card opens its calculators in a panel across the full width, right under that
+card's row; one card is open at a time, and clicking it again closes it.
+
+1. **Rentals**: cash flow (long term), mid-term, short-term, Section 8, small
+   multifamily, compare all three.
+2. **Fixer-uppers**: rehab, BRRRR, flip.
+3. **Make a deal**: max offer, cap rate, DSCR, refinance, sell or keep, commercial.
+
+**Plan tab:**
+
+4. **Your home**: when can I buy, afford, rent vs. buy, house hack, true cost
+   of a home.
+5. **Build a portfolio**: your freedom number, the Sneaky Rental, BRRRR at scale.
+
+**Taxes tab:**
+
+6. **Taxes and wealth**: income taxes, Better Than Cash Flow.
+
+Keep the Deals tab at three or six cards so the grid has no half-empty row.
+
+When a property is entered, calculators about a house open with its numbers
+filled in. A group's `prefill` list limits that to the calculators named (so
+Afford, Rent vs. buy, Taxes and the portfolio pages never prefill). A
+calculator not in any group lands in an extra "More calculators" card on Deals.
+
+**Saved tab** (`SavedTab.svelte`). Free account; signed out, it shows a
+**Create a free account** card that says how many results this browser already
+has.
+
+- **Your properties:** each saved property with the date it was saved and a
+  **Run it** button, which fills the property form and switches to Deals. With
+  two or more, each also has a **Compare** button; up to three can be picked
+  (a fourth drops the oldest pick). With nothing saved it says to save a
+  property on the Deals tab.
+- **Side by side** (two or three picked): price, rent, then each property run
+  through Cash flow, Cap rate and DSCR loan with its own saved numbers, blanks
+  estimated the way the calculators do. The best cash flow is green when it's
+  positive.
+- **Past results:** every calculator run, newest first, kept in this browser
+  (`pastResults.js`, the last 50). Each shows the calculator, its answer (green
+  when the calculator calls it good), up to two numbers that say which house it
+  was (price or value, rent, square feet) and the date, with **Open** and a
+  remove ×. Running the same calculator with the same numbers again moves it to
+  the top instead of adding a copy. **Clear all** empties the list.
+- **Open** reopens the calculator with `from=result`, which reruns it straight
+  away as it was. Choice answers (like Rehab's "Full gut") and a picker's list
+  (like Rehab's sections) now load from the address too, not only numbers.
+  Turned-on extras (Sub to, Add an ADU, Add a bedroom) aren't kept.
+- Every run is recorded (there's no monthly limit on calculators).
+
+Jason: saved properties and past results both live in the browser today; they
+should move to the member's account so they follow them to other devices.
+
+**Look up tab** (`LookItUp.svelte`):
+
+- **Look up a ZIP code:** one ZIP box (it starts with the ZIP from the
+  property on Deals, if there is one). Five digits looks up both cards at once:
+  - **HUD fair market rent**: studio to 4 bedrooms a month, with HUD's year and
+    area, and a **Run a Section 8 deal here** button that opens Section 8 with
+    the ZIP filled in.
+  - **Contractor pay**: the same % of national the Rehab estimator uses (BLS,
+    with its year and area), and a **Price a rehab here** button that opens
+    Rehab with the ZIP and that % filled in.
+  - A ZIP with no data says so in each card.
+- **Materials prices:** every product in `PRICES` (`rehabMaterials.js`) with
+  its price, the store and the date checked, sorted by name, with a filter box.
+
+**Plan goal tools** (`goals.js`). Every box can be skipped; a blank box uses
+its suggested number and the result's note lists what was assumed.
+
+- **Your freedom number** is about equity, not cash flow: monthly spending,
+  what paid-off rentals earn (cap rate, 6%), equity today, what your properties
+  are worth, appreciation a year (4%) and saved each month. Equity it takes =
+  spending × 12 ÷ that %; it's the headline. Then month by month: values rise
+  by the appreciation, and each month's savings add to equity and buy four
+  times as much property (25% down). The note says how long and around which
+  month; over 50 years says so instead. Loan paydown and rent along the way
+  aren't counted. Scale with BRRRR's Try next passes its cash in as equity
+  today.
+- **When can I buy?**: price, down payment %, cash to keep after closing, saved
+  today and saved each month. Cash it takes = down payment + 3% closing +
+  cushion; months = what's still to save ÷ monthly savings, rounded up, with the
+  month it lands. No savings interest. It prefills price and down from the
+  property on Deals.
+
+Rental types:
+
+- **Long-term rental** is the traditional rental: unfurnished, on a 12-month
+  lease. It’s the **Cash flow** calculator, shown as “Cash Flow (long term)” on this
+  page (`tiles` in `calculatorGroups`).
+- **Mid-term rental**: furnished stays of 1 to 6 months (traveling nurses,
+  insurance placements, corporate stays). Management about 15% of rent.
+- **Short-term rental**: booked by the night. Income is nightly rate × 30.4
+  nights × occupancy (65% if skipped). Management about 20% of bookings.
+- Long-term management is about 8% of rent. Self-managing removes the fee and
+  shows hours a month instead: about 2 long-term, 8 mid-term, 20 short-term.
+- Closing costs are 3% of the price. Furnishing counts toward the cash it takes
+  to get started.
+- **Compare all three** runs the same house as long, mid and short-term side by
+  side and names the one that cash flows most.
+
+A new calculator that isn’t in a group shows under **More calculators** until
+it’s given one.
+
+## 6. Carrying the property into each calculator
+
+- Once there’s a property, every calculator link carries its numbers
+  (`prefillHref` in `index.js`) plus `from=property`.
+- A calculator only takes the answers that mean the same thing to it:
+  - **House hack** doesn’t take `rent` (it asks for the other units’ rent) or
+    `down` (it defaults to 3.5% FHA).
+  - **Compare all three** uses `rent` as its long-term rent.
+  - **Mid-term** and **Short-term** take the loan (`price`, `down`, `rate`,
+    `term`) but not `rent`, since furnished rent and nightly rates differ from
+    a yearly lease.
+  - **BRRRR** and **Flip** take only `price`.
+  - **Section 8** takes the loan, `tax` and `ins`, and uses `rent` as
+    its market rent to compare against. It takes the ZIP from the end of the
+    address and the bedrooms from the rent estimate, then fills in HUD’s rent
+    (see section 12).
+  - **Rent vs. buy** doesn’t take `down` (a home to live in usually has less
+    than 25% down). **Refinance** doesn’t take `rate` (its rate is the new
+    loan’s). **Max offer** takes everything but `price`, since price is what
+    it works out.
+- With `from=property`, the calculator opens on the first required question
+  the property didn’t answer. If it answered them all, it opens on the last
+  question so the user can press **Run my numbers**.
+- The user can change any number inside a calculator. That doesn’t change the
+  saved property.
+
+## 7. New calculators: what each one assumes
+
+All live in `planning.js`. Anything a user skips is estimated and labeled
+“We assumed …” on the result.
+
+- **Small multifamily** (2 to 4 units): one total rent for the building.
+  Owner-paid utilities default to $75 a unit; tax to 1% of price a year.
+  Shows cash flow for the building and per door, cap rate and cash-on-cash.
+- **Max offer**: works backwards from rent and the cash flow you want (break
+  even if skipped) to the highest price. Repairs and vacancy are 15% of rent.
+- **Rent vs. buy**: total cost of each over the years you stay (7 if skipped).
+  Buying counts down payment, 3% closing, mortgage, tax, insurance and 1% a
+  year upkeep, minus equity after 6% selling costs. Renting counts rent rising
+  3.5% a year, minus 6% a year growth on the cash you didn’t put down. Homes
+  appreciate 3.5% a year.
+- **What can I afford?**: lenders’ usual limits, housing up to 28% of gross
+  income and all debts up to 43%, whichever is lower. Tax and insurance are
+  estimated at 1.5% of price a year.
+- **Refinance or cash-out**: the payment today against the new loan. Closing
+  costs are 2%. Cash out is capped at the lender’s limit (75% of value if
+  skipped). Shows how long the closing costs take to pay back.
+- **Sell or keep**: cash after 6% selling costs, the loan, 25% depreciation
+  recapture and capital gains (15% if skipped). Depreciation is estimated
+  straight-line on 80% of what was paid. Shows what a 1031 exchange keeps
+  working and what keeping it earns on the equity. Not tax advice.
+- **Rehab estimator**: built from the parts of the house the user picks (see "Rehab estimator: pick the parts of the house"), plus a 10% contingency. Rough national labor; always get local bids.
+- **Section 8** (`section8.js`, id `section-8-cash-flow`): voucher rent is HUD’s fair market
+  rent × the payment standard (100% if skipped), minus the utility allowance
+  when the tenant pays utilities (12% of fair market rent if skipped). When the
+  owner pays utilities, the full standard is paid and the allowance counts as
+  the owner’s utility bill. Repairs and vacancy are 10% of rent, since voucher
+  tenants tend to stay longer, versus 15% at market. If market rent is entered,
+  it shows how much better or worse Section 8 is than a regular tenant. Down
+  25% and rate 6.75% if skipped. Sub to works on it; Add an ADU doesn’t.
+  There is no separate “add a bedroom” calculator any more: it’s the **Add a
+  bedroom** button inside this one (section 9).
+
+## 8. Build a Portfolio
+
+A page, not a calculator (`/analyze/build-a-portfolio`). It lists ways to grow
+a portfolio (`portfolio.js`). For now it has one: **The Sneaky Rental**, buying
+a home to live in each year and keeping the last one as a rental. It’s marked
+“Being designed”. What it should calculate (how the doors and cash flow add up
+year by year from house hacking) is still to be designed. Until then it links
+to the House hack calculator for the first house.
+
+## 9. Sub to and Add an ADU
+
+These are buttons on existing calculators, not calculators of their own
+(`options.js`).
+
+**Sub to** shows under the down payment and interest rate questions on: Cash
+Flow (long term), Mid-term, Short-term, Compare all three, House hack, Small
+multifamily, Better Than Cash Flow and DSCR.
+
+- Clicking it changes the down payment question to “What down payment did you
+  agree on with the seller?” (in dollars), and the rate question to the
+  seller’s current loan rate.
+- The loan is the price minus that down payment, at the seller’s rate. The
+  down payment is turned into a percent of the price behind the scenes.
+- The result notes it’s a subject-to deal, and the summary reminds them the
+  loan stays in the seller’s name and to have an attorney review it.
+- Clicking **Use a regular loan** switches back.
+
+**Small multifamily asks each unit’s rent.** After “How many units?”, it asks
+Unit 1 rent, Unit 2 rent and so on, one question each, and adds them up. Rent from
+the property form is split evenly across the units to start.
+
+**Add a bedroom** shows under the rent question on Cash Flow, Cap Rate, DSCR,
+House Hack, Better Than Cash Flow, Mid-term, Short-term, Rental Strategy and
+Section 8. It asks how much more rent one more bedroom brings and what it costs
+to add, adds the rent the same way the ADU does (not on Short-term’s nightly
+rate), and the receipt gets an “extra bedroom” section and the **return on the
+bedroom**. It isn’t on Small multifamily.
+
+On **Section 8** it works differently: it shows under HUD’s rent question, and
+clicking it adds one to the bedroom count and changes the rent to HUD’s rent for
+the bigger size (a rent the user typed goes up by HUD’s difference instead). It
+then only asks what the bedroom costs. Remove the bedroom puts both back. Cash in
+and cash on cash include the bedroom’s cost.
+
+**Add an ADU** shows under the rent question on: Cash Flow (long term),
+Mid-term, Short-term, Compare all three, House hack, Small multifamily,
+Better Than Cash Flow, Cap rate and DSCR.
+
+- It adds two questions: what the ADU will rent for each month, and what it
+  costs to build.
+- The ADU’s rent is added to the rent everywhere it means the same thing.
+  On Cap rate, the cost to build is added to the price too.
+- On Short-term and Section 8, the ADU’s rent isn’t mixed in (nightly rates
+  and HUD rents work differently). It’s shown separately on the receipt as
+  “not in the total”.
+- Every receipt with an ADU adds a section for it (rent and cost to build) and
+  the **return on the ADU**: a year’s ADU rent, less 15% for repairs and
+  vacancy, divided by the cost to build.
+- Clicking **Remove the ADU** takes it back out.
+
+## Known issue for Jason
+
+**DSCR loan** crashes whenever it runs, on `main` too: in
+`systems/design` → `Calculator/calculators.js`, the DSCR `figures` function
+calls `mortgagePayment` (that file only exports it as an alias of
+`monthlyPayment`) and `defaults` (which doesn't exist; `estimates` from
+`cashFlow.js` is the right object). Until it's fixed in `systems/design`,
+`fixes.js` here swaps in a working `figures` for DSCR. Once the design-system
+copy is fixed, delete `fixes.js` and its `withFixes` call in `index.js`.
+
+## 10. Scale with BRRRR and Commercial property (`scale.js`)
+
+**Scale with BRRRR** (Build a Portfolio) is not one deal. From starting cash,
+the number of doors wanted and the years to get there, plus a typical price and
+rehab, it shows what every deal must hit so the cash keeps recycling:
+
+- All in = price + rehab + 3% buy closing.
+- Cash you can leave in each deal: if starting cash covers one all-in cost,
+  (cash − all in) ÷ (doors − 1), so there's always enough for the next buy;
+  otherwise cash ÷ doors, assuming a hard-money or private lender funds the
+  buy and rehab.
+- Refinance loan = (all in − cash left in) ÷ 0.98 (2% refinance closing).
+- Appraisal each house needs = loan ÷ loan-to-value (75% if skipped). This is
+  the headline, with "buy and rehab for at most X% of the appraisal".
+- Rent each door needs = (30-year mortgage + cash flow goal, $200 if skipped)
+  ÷ 0.5 (the 50% rule for all other expenses).
+- Defaults: 5 years, 7.5% refinance rate.
+
+The single-deal **BRRRR** calculator stays in Fix it up.
+
+**Commercial property** (its own group under Analyze this property): gross
+monthly rent, vacancy (7% if skipped), operating expenses (35% of collected
+rent if skipped), 25% down, 7% rate, 25-year amortization, 3% closing.
+Headline is yearly cash flow; it also shows NOI, cap rate, DSCR (lenders want
+1.25), cash-on-cash and debt yield, and the largest loan a 1.25 DSCR allows
+when the deal falls short. No Sub to or ADU buttons.
+
+## 11. Loan officer and property manager prompts
+
+Defined in `helpLinks.js`, drawn by `HelpPrompt.svelte` under the calculator.
+
+- **“Want to speak with a loan officer?”** links to The One Brokerage
+  (https://www.theonebrokerage.com, NMLS #2142653). It shows on every
+  calculator while the user is on a loan question (`LOAN_KEYS`: down payment,
+  Sub to down payment, interest rate, loan term, loan-to-value, amortization),
+  and in “The loan” row of the property panel.
+- **“Want to speak with a PM?”** links to Coast to Coast Getaways
+  (https://coasttocoastgetaways.com), which manages furnished rentals. It shows
+  the whole time on the Mid-term rental and Short-term rental calculators
+  (`PM_CALCULATORS`).
+- Both open in a new tab. To change a link or its wording, edit `helpLinks.js`.
+
+## 12. HUD fair market rent (Section 8)
+
+The Section 8 calculator asks for the ZIP code and bedrooms, then fill in
+HUD’s Small Area Fair Market Rent on their own. The user can change it, and a
+number they type is never overwritten. Under the question it says “From HUD’s
+2027 Small Area Fair Market Rents” and the HUD area name, or that HUD has no
+rent for that ZIP.
+
+- It fills fair market rent for the bedroom count. **Add a bedroom** switches it
+  to the rent for one more bedroom.
+- HUD only publishes studio to 4 bedrooms. For 5 or more we add 15% of the
+  4-bedroom rent per extra bedroom, which is HUD’s own rule.
+- When a ZIP sits in two HUD areas, we use the lower rent.
+- The utility allowance and payment standard aren’t in HUD’s file (each
+  housing authority sets its own), so those stay estimates.
+
+**Where it lives:** `src/lib/server/hud/safmr.json` (all 38,601 ZIP codes,
+about 1.5 MB, server only, never sent to the browser), served one ZIP at a time
+from `/analyze/hud-rent?zip=44102`. The calculator side is `hudRent.js`.
+
+**Updating it each year (for Jason):** HUD posts new rents each fall, for the
+year starting October 1. Download “Small Area FMRs” from the Data tab at
+https://www.huduser.gov/portal/datasets/fmr/smallarea/index.html, then run:
+
+```
+python3 scripts/hud/safmr.py ~/Downloads/<file>.xlsx src/lib/server/hud/safmr.json 2028
+```
+
+It needs only Python, no other installs. HUD’s site blocks automated
+downloads, so the download has to be done by hand.
+
+## 13. Make it work (Elite)
+
+A **Make it work** button sits right under the receipt on Cash Flow (long
+term), Mid-term, Short-term, Section 8 cash flow, Small multifamily and
+Commercial (`makeItWork.js`, `MakeItWork.svelte`). Clicking it opens the panel
+in place with the cursor in the goal box.
+
+- **Cash flow** or **Equity** (tabs). The visitor types the return they want a
+  year (suggested 8% for cash flow, 12% for equity). Equity also asks for
+  appreciation a year (suggested 4%).
+  - Cash flow return = a year of cash flow ÷ cash in.
+  - Equity return = a year of appreciation on what the house is worth, plus
+    the loan paid down in year one, ÷ cash in.
+  - Cash in = down payment + 3% closing + any buydown points − any seller
+    credit. The panel shows today's return and cash in before you ask.
+- It answers with one change at a time, each with **Try it**:
+  - **Offer price**: the highest offer that hits the goal. The house is still
+    worth the price entered, so on Equity it also says how much equity you get
+    on day one.
+  - **Interest rate, bought down**: 1/8% steps, one point (1% of the loan) per
+    0.25% off, up to 4 points. The points are added to cash in, since they're
+    paid at closing. It says what the points cost and whether a seller credit
+    (up to 2% of the price) could pay for them. If 4 points isn't enough it
+    says so.
+  - **Rent** (cash flow only): the rent needed, with ideas for the extra
+    income (a bedroom or ADU, laundry, storage, parking, pet fees).
+  - **Down payment** (equity only): less down, no lower than 15%, with what
+    cash flow becomes.
+  - **A mix** (cash flow only): a lower offer plus a 2% seller credit spent on
+    points.
+- **Back to my numbers** undoes Try it. Enter in the goal box runs it (the
+  design-system Input would otherwise jump to the next box).
+- Prices round down to $1,000, rates to 1/8%, rent up to $10 (nightly rate to
+  $1), down payment down to 1%.
+
+**Elite membership doesn’t exist yet** (see “Membership: Pro and Elite” at the top). Until
+Jason adds an Elite plan and sends the member’s tier to the page,
+`isEliteMember()` is true only with `?elite=1` in the address (a preview).
+Everyone else sees the buttons with a lock; tapping one opens the membership
+screen.
+
+## Working locally: paid screens are off
+
+On the local dev site (`pnpm dev`) the calculators skip the free-check limit and act as if you are Pro and Elite, so the plan screen does not get in the way (`devAccess.js`). Add `?locked=1` to a calculator link to see what a free member sees. The live site is not affected.
+
+## Answering: One at a time or All at once
+
+Every calculator page has two tabs, centered right above the question card (above
+“1 of 7”): **One at a time** (the
+question-by-question card, the default) and **All at once** (`AllFields.svelte`).
+All at once shows every question in one panel, grouped and numbered the same way
+as the receipt (the calculator’s `fields`), like the property form on /analyze.
+Choices (loan term, units, who pays utilities) are dropdowns; questions we can
+estimate say “optional”. **Run my numbers** stays off until every required box is
+filled, and the note beside it lists what’s still needed. Sub to, Add an ADU, Add
+a bedroom, the HUD note and the loan officer prompt all show under the panel.
+Switching tabs keeps the answers. The browser remembers the last tab picked.
+
+For Jason: the design-system Calculator has no way to start a run from outside,
+so All at once clicks its hidden Run button, and the tabs are placed into the
+card’s spot from the page. A `run()` the page can call and a slot above the
+question card would be cleaner.
+
+## Try next (after the result)
+
+Every calculator's result has a **Try next** panel with three tools that pick
+up where it stops (`TRY_NEXT` in `tryNext.js`). It sits right under the
+result, above Make this deal better. Each button opens the next tool with the
+numbers already typed into any box it also asks for, so Cash flow → DSCR opens
+already run.
+
+- Boxes with the same name carry over. Rent also carries between Cash flow's
+  rent, Compare all three's long-term rent and Section 8's market rent, and
+  Refinance's value takes BRRRR's value after rehab.
+- A box that shares a name but not a meaning is never carried: House hack's
+  rent (only the other units) and down payment, Rent vs. buy's and Home cost's
+  down payment, and the refinance rate in Refinance and Scale with BRRRR. These
+  are the same exceptions as the property form (`ALIASES` in `index.js`).
+- Rehab's panel is headed **Use this rehab budget** and passes the estimate's
+  total into BRRRR, Flip and Better Than Cash Flow.
+- A new calculator needs an entry in `TRY_NEXT`, or it gets no panel.
+
+## Run this deal (podcast episodes)
+
+Every episode page has a button under its summary. An episode with a deal in
+`EPISODE_DEALS` (`episodeDeals.js`, keyed by the episode id in `/podcasts/<id>`)
+shows **Run this deal**: it opens that calculator with the show's numbers, already
+run, and a note under the receipt: “From <show>: <title>. These are the numbers
+from the show…” with a link back to the episode. Every other episode shows **Run
+your own numbers** (to /analyze). The link is `/analyze/<calculator>?<numbers>&from=episode&ep=<id>`;
+`from=episode` runs it right away like a past result. Preview:
+`/analyze/cash-flow?price=180000&down=25&rate=7&rent=1650&tax=250&ins=110&from=episode&ep=sample-deal-deep-dive`.
+Each new Deal Deep Dive needs one entry, until episodes carry their deal from
+the CMS.
+
+## Review my deal (forums)
+
+Under every result, **Review my deal** opens a note box and posts the receipt to
+the forum that fits the calculator (`reviewDeal.js`: Multifamily for small
+multifamily and commercial, Short-term for short and mid-term, Fixers for
+rehab, BRRRR and flip, Single-family for the rest). The Share sheet's Post
+button does the same for every calculator now, not just Cash flow. Signed out,
+posting goes to `/auth`.
+
+The post's `calculation` embed is now `{ calculator, ...every number typed }`,
+and forum receipts (`calcReceipt` in `forums/embeds.js`) rebuild from that
+calculator, with **Run it yourself** opening it with the same numbers. Older
+posts with no `calculator` still show as Cash flow. **For Jason:** the server
+must keep `calculation` as free-form JSON (the calculator id and any number
+keys), not only price, down, rate, rent, tax and ins.
+
+## What members paid (Look up)
+
+Look up's ZIP search has a third card, **What members paid**, from the same
+member reports as “What did you pay?” (`/prices`): each service's median and
+range, with **Add what you paid**. A price shows once three members in the ZIP
+report it. **For Jason:** add the numbers the calculators ask for as services
+members can report (rent by bedrooms, insurance a year, property tax a year,
+rehab bids by part of the house), so a calculator can suggest the local median
+in its boxes.
+
+## Update emails (Saved)
+
+The Saved tab ends with **Email me**, two switches (`alerts.js`): when my saved
+deals change (HUD rents, local contractor pay or rates move a saved deal's cash
+flow by $50 a month or more), and my freedom number once a month (how much
+closer, from the last Your freedom number and When can I buy? results). They're
+kept in the browser for now. **For Jason:** store them on the account and send
+the emails from the server; nothing is emailed from the page.
+
+## Partner share links
+
+An agent or lender sends a client any calculator link with `?partner=<id>`
+(`partners.js`). The result shows **Shared with you by <name>** with their logo,
+role, note and a button to reach them. The partner is kept for the rest of the
+visit (sessionStorage), so the next calculators credit them too; landing on
+/analyze with it records it as well. Today's only partner is
+`one-brokerage`. **For Jason:** partners should come from the server (a partner
+role, logo and contact on the account), with referred visits and sign-ups
+logged for the partner, and a “Copy my link” on calculator pages for partners.
+
+## Make this deal better (after the result)
+
+Once someone runs their numbers, a **Make this deal better** panel shows under the
+receipt with every option that calculator has: **Sub to** (“Take over the
+seller’s loan at their lower rate.”), **Add an ADU** and **Add a bedroom**, each
+with a one-line reason. Clicking one turns it on and jumps straight to its new
+question (or its boxes in All at once), scrolled into view. Run again and the
+button reads Remove / Use a regular loan, with “In your numbers now.” Removing
+one reprints the receipt without it. Elite’s Make it work sits under this panel.
+
+## Rehab estimator: pick the parts of the house
+
+- Above the questions, **What's in the rehab?** is a row of buttons, one per part of the house (`REHAB_SECTIONS` in `planning.js`). The user turns on every part they're redoing and only those questions show (`stepsFor`). ZIP, local labor and contingency are always asked. Answers to hidden questions are ignored in the math. The picks are saved as `sections` (comma list).
+- Before anything is picked it starts on Whole interior, Kitchen, Bathrooms, Flooring and Interior paint, the old whole-house rehab. Turning everything off gives $0.
+- **Whole interior** and **Bedrooms** / **Living areas** turn each other off, since the whole interior already covers those rooms.
+- The buttons are the same picker Income taxes uses ("What do you have?"). Any calculator can have one by adding `picker` (`key`, `title`, `note`, `types`, `selected`, optional `toggle`); the page draws it in both One at a time and All at once.
+
+| Part                | Asks                                                                  | How it's priced                                                   |
+| ------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Whole interior      | house size, how deep                                                  | Walls, trim, doors and lights per sq ft of the house              |
+| Kitchen             | how deep, how many (blank = 1)                                        | Home Depot kitchen list                                           |
+| Bathrooms           | how deep, how many (blank = 1)                                        | Home Depot bath list                                              |
+| Bedrooms            | how deep, how many (blank = 1), size (blank = 150 sq ft)              | Walls, trim, doors and lights on the bedrooms' floor area         |
+| Living areas        | how deep, size (blank = 300 sq ft)                                    | Same, on the living areas                                         |
+| Basement            | how deep, square feet                                                 | Same (full gut adds framing, insulation, wiring and PEX)          |
+| **Flooring**        | type (vinyl plank, thick vinyl plank, tile, carpet), square feet      | Home Depot flooring, plus 10% for cuts and waste; carpet adds pad |
+| Interior paint      | square feet of floor being painted                                    | Home Depot interior paint for walls and ceilings                  |
+| Roof                | house size                                                            | Home Depot roof list                                              |
+| Heating and cooling | nothing extra                                                         | Home Depot heat pump                                              |
+| Exterior paint      | house size                                                            | Home Depot exterior paint and caulk                               |
+| Backyard            | feet of fence, patio sq ft, new grass sq ft, desert landscaping sq ft | Home Depot fence, paver, sod and rock lists                       |
+
+- **Floors and paint are their own parts.** Whole interior, Bedrooms, Living areas and Basement don't include them, so nothing is counted twice. Kitchen and bath lists still include their own tile. Flooring and paint area left blank use the house size, or else the floor area of the rooms picked.
+- **House size and basement size can be left blank.** A blank house uses 1,600 sq ft and a blank basement 800 sq ft (the boxes' suggestions); the result's note says so, and the materials lines built on that size are marked Estimated.
+- Labor, rough national installed cost (the labor share is adjusted for local pay): rooms $4 / $16 / $40 a sq ft for cosmetic / moderate / full gut (55% labor); vinyl plank $5 a sq ft (50%), thick vinyl $6 (45%), tile $12 (70%), carpet $4 (50%); interior paint $3 per sq ft of floor (80%). Kitchens and baths are unchanged. Rooms + vinyl + paint add up to the old whole-house rates ($12 / $25 / $50).
+- Carpet and pad were priced Nov 26, 2026: TrafficMaster Hartsfield 16 oz texture $1.26 a sq ft, FUTURE FOAM Contractor 3/8 in. pad $0.32 a sq ft.
+- Backyard and exterior paint materials were priced at the same Home Depot on Nov 26, 2026 (`PRICES` in `rehabMaterials.js`). Fence per foot: 5-1/2 in. cedar pickets side by side, a 4x4 post every 8 ft in two bags of fast-setting concrete, three 2x4 rails per section. Patio per sq ft: 2 x 2 ft concrete pavers on 4 in. of paver base and 1 in. of sand. Grass per sq ft: sod on 1 in. of topsoil. Desert landscaping per sq ft: bagged landscape rock 2 in. deep over weed barrier fabric (10% overlap), a staple every 8 sq ft. Bagged rock costs more than bulk delivery from a rock yard, so this runs high for big yards. Exterior paint per sq ft of living space: wall area 0.9 x the floor (one story), two coats at 350 sq ft a gallon, one tube of caulk per 200 sq ft. **Home Depot doesn't sell sod in Arizona**; the sod price is its listed pallet price (fescue), so treat grass as a national figure. Labor is a rough national installed cost, with its labor share adjusted for local pay: fence $35 a foot (60% labor), patio $20 a sq ft (60%), sod $1.50 a sq ft (50%), desert landscaping $3 a sq ft (50%), exterior paint $3 per sq ft of living space (80%).
+- Permits and dumpsters are added when the level is Full gut and any room is picked. Cost per square foot shows when Whole interior is picked. With more than one kitchen, bathroom or bedroom, the receipt shows the cost per room, including contingency.
+
+## Rehab estimator: local labor
+
+- The ZIP code looks up contractor pay near the house in the Bureau of Labor Statistics May 2025 wage data (`src/lib/server/bls/labor.json`, built by `scripts/bls/labor.py` from `oesm25ma.zip` and `oesm25st.zip` on bls.gov/oes/tables.htm).
+- ZIP → metro (or rural county → state) comes from the HUD file's area codes (`codes` in `safmr.json`, built by `scripts/hud/safmr.py`). Rural ZIPs use the state's nonmetro areas.
+- "Local labor cost" = a mix of rehab trades (carpenters, painters, drywall, floor, tile, plumbers, electricians, roofers, HVAC, laborers), each compared to the national average. It fills in by itself and the user can change it.
+- Labor per job = the old national cost × a labor share (paint/floors/fixtures 55%, kitchens 35%, baths 45%, roof 60%, HVAC 40%) × local labor %. The shares are our assumptions.
+- Materials come from a shopping list priced at Home Depot (Scottsdale, AZ store) on Nov 25, 2026 (backyard and exterior paint on Nov 26), in `rehabMaterials.js`. Each level (cosmetic, moderate, full gut) has its own list per square foot, per kitchen and per bath, plus roof per square and an HVAC system. 10% is added for small stuff (screws, grout, caulk). Sale prices were skipped; regular prices are used.
+- Full gut also buys framing studs (1 per 20 sq ft), R-13 insulation for exterior walls (0.65 sq ft of wall per sq ft of floor), and 1/2 in. PEX pipe and fittings for a repipe (100 ft per 400 sq ft), all at the same store and date.
+- Full gut adds two set amounts that Home Depot doesn't sell: permits $2,000 and two dumpster hauls $1,100. They are rough national figures, shown as estimates, and not adjusted for local labor. The contingency applies to them.
+- Re-price the list a few times a year: change the prices and the date at the top of `rehabMaterials.js`.
+- Refresh once a year when BLS publishes new May data.
+
+## Income taxes
+
+- `/analyze/taxes` (`taxes.js`) estimates a year of federal income tax, Social Security and Medicare, self-employment tax, the 3.8% investment tax and an optional flat state rate.
+- 2026 brackets, standard deductions and capital gains breakpoints are from IRS Rev. Proc. 2025-32; Social Security wage base $184,500; child credit $2,200 ($1,700 refundable). Update `TAX` and `TAX_YEAR` each fall when the IRS publishes the next year.
+- Long-term gains stack on top of ordinary income. Rental losses follow the $25,000 allowance that phases out between $100,000 and $150,000 of income, unless the user is a real estate professional. The 20% business deduction phases out above $201,750 ($403,500 married) as if the business has no employees.
+- "What do you have?" (job, self-employment, rentals, investments, a home or charity, kids) decides which questions show (`stepsFor` in `taxes.js`). Hidden answers are ignored in the math. With nothing picked yet, it assumes a job.
+- Married couples enter each spouse's pay, and each gets their own $184,500 Social Security cap. Self-employment income counts against the first spouse's cap.
+- Rentals are one amount plus Made money / Lost money. "Use my properties" estimates the paper result of saved properties: rent minus tax, insurance, 15% for repairs and vacancy, a year of interest, and depreciation on 80% of the price over 27.5 years.
+- Itemizing is built from mortgage interest, state and property taxes (2026 cap $40,400, cut by 30% of income over $505,000, never below $10,000) and charity (only the part above 0.5% of income counts). If the standard deduction is bigger, non-itemizers still deduct up to $1,000 of charity ($2,000 married).
+- "Federal tax already paid" compares withholding and estimated payments with federal tax on the return (income tax, self-employment tax, extra Medicare and the 3.8% tax) to show a refund or amount owed.
+- After a run, the page shows take-home pay (a year and a month) and two bars: where income goes, and taxable income slice by slice.
+- State tax uses each state's 2026 brackets, standard deduction, personal exemptions and credits from the Tax Foundation's 2026 table (`stateTax2026.js`), starting from federal AGI. Head of household uses the single schedule. Washington taxes long-term gains only (7% over $278,000, 9% over $1 million). City and county taxes, state itemizing and state-specific rules (Utah's phase-out credit, states that start from federal taxable income) aren't modeled, so treat state as a close estimate.
+- Not included yet: AMT, earned income credit, the ACA cliff and Medicare premium tiers.
+- "Next $1,000" rates re-run the whole calculation with $1,000 more, so loss and credit phase-outs show up.
+
+## Partner and podcast buttons
+
+Under each calculator (`helpLinks.js`, shown by `HelpPrompt`):
+
+- **The One Brokerage** loan officer: while answering a loan question (down
+  payment, rate, term, LTV, amortization).
+- **Coast to Coast Getaways** property manager: mid-term and short-term rentals.
+- **Join Better Guests** (better-guests.com): short-term rentals.
+- **Connect me with a CPA**: income taxes.
+- **Subscribe to the podcast**: every calculator, naming the show that covers
+  its topic (`SHOW_FOR`): Short Term Talk, Mortgage Monday, Real CRE, Finance
+  Friday, Real Talk Realtor, or The David Greene Show. All link to The David
+  Greene Show on Apple Podcasts until a show has its own feed.

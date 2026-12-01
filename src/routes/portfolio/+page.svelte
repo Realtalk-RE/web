@@ -431,7 +431,7 @@
 							<Input
 								label="Address"
 								error={fieldErrors.address}
-								placeholder="Optional"
+								placeholder="1420 W Main St, Mesa, AZ (optional)"
 								bind:value={draft.address}
 							/>
 							<Input
@@ -455,6 +455,7 @@
 									label="Units"
 									error={fieldErrors.units}
 									inputmode="numeric"
+									placeholder="1"
 									bind:value={draft.units}
 								/>
 							</div>
@@ -465,14 +466,14 @@
 									label="Rent"
 									error={fieldErrors.monthly_rent}
 									inputmode="decimal"
-									placeholder="$0"
+									placeholder="$1,850"
 									bind:value={draft.monthly_rent}
 								/>
 								<Input
 									label="Mortgage"
 									error={fieldErrors.monthly_mortgage}
 									inputmode="decimal"
-									placeholder="$0"
+									placeholder="$1,350"
 									bind:value={draft.monthly_mortgage}
 								/>
 							</div>
@@ -480,7 +481,7 @@
 								label="Taxes, insurance, HOA, repairs, management"
 								error={fieldErrors.monthly_expenses}
 								inputmode="decimal"
-								placeholder="$0"
+								placeholder="$450"
 								bind:value={draft.monthly_expenses}
 							/>
 
@@ -490,14 +491,14 @@
 									label="Purchase price"
 									error={fieldErrors.purchase_price}
 									inputmode="decimal"
-									placeholder="$0"
+									placeholder="$325,000"
 									bind:value={draft.purchase_price}
 								/>
 								<Input
 									label="Value today"
 									error={fieldErrors.current_value}
 									inputmode="decimal"
-									placeholder="$0"
+									placeholder="$360,000"
 									bind:value={draft.current_value}
 								/>
 							</div>
@@ -505,7 +506,7 @@
 								label="Loan balance"
 								error={fieldErrors.loan_balance}
 								inputmode="decimal"
-								placeholder="$0"
+								placeholder="$255,000"
 								bind:value={draft.loan_balance}
 							/>
 

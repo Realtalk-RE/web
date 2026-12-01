@@ -1,6 +1,8 @@
-import { findCalculator } from '#lib/components/Calculator/calculators.js';
+import { findCalculator } from '#lib/calculators/index.js';
+import { calculationHref } from '#lib/calculators/reviewDeal.js';
 import { money } from '#lib/components/Calculator/cashFlow.js';
 
+// Older posts carry only Cash flow's numbers; newer ones name their calculator.
 const RECEIPT_CALCULATOR = 'cash-flow';
 
 const receiptDate = (when) => {
@@ -11,16 +13,19 @@ const receiptDate = (when) => {
 };
 
 export function calcReceipt(calculation, createdAt) {
-	const calculator = findCalculator(RECEIPT_CALCULATOR);
-	const price = Number(calculation.price);
+	const { calculator: id, ...typed } = calculation ?? {};
+	const calculator = findCalculator(id) ?? findCalculator(RECEIPT_CALCULATOR);
+	// Blank boxes are sent as missing; the calculators expect them as ''.
+	const values = { ...Object.fromEntries(calculator.steps.map((s) => [s.key, ''])), ...typed };
+	const price = Number(values.price);
 	return {
-		receipt: calculator.receipt(calculation),
-		summary: calculator.run(calculation),
+		receipt: calculator.receipt(values),
+		summary: calculator.run(values),
 		title: `${calculator.name} receipt`,
 		place: price ? money(price) : '',
 		date: receiptDate(createdAt),
-		sourcesLabel: 'Run your own',
-		sourcesHref: `/analyze/${RECEIPT_CALCULATOR}`
+		sourcesLabel: 'Run it yourself',
+		sourcesHref: calculationHref({ calculator: calculator.id, ...values })
 	};
 }
 
