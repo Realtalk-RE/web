@@ -7,6 +7,7 @@
 		sendCode as requestCode,
 		verifyCode as submitCode
 	} from '#lib/auth';
+	import { afterSignInPath } from '#lib/onboarding/flow.js';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Logo from '#lib/components/Logo/Logo.svelte';
@@ -51,7 +52,8 @@
 		try {
 			const attempt = await submitCode(ctx.clerk, { pendingResource, identifierType, code });
 			if (attempt.status === 'complete') {
-				await finalize(ctx.clerk, attempt.createdSessionId);
+				const next = pendingResource === 'signUp' ? '/start' : afterSignInPath(localStorage);
+				await finalize(ctx.clerk, attempt.createdSessionId, next);
 			} else {
 				error = `Additional steps required (${attempt.status}).`;
 			}

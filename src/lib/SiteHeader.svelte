@@ -47,7 +47,7 @@
 			{ icon: 'calculator', name: 'Calculators', note: 'Run any deal', href: '/analyze' },
 			{ icon: 'reply', name: 'Forums', note: 'Ask people doing it', href: '/forums' },
 			{ icon: 'podcasts', name: 'Podcasts', note: 'Deals, out loud', href: '/podcasts' },
-			{ icon: 'home', name: 'Get started', note: 'Never bought a rental?', href: '/start' },
+			{ icon: 'home', name: 'Get started', note: 'First rental or tenth', href: '/start' },
 			{
 				icon: 'scale',
 				name: 'Compare markets',

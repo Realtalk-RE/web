@@ -1,11 +1,13 @@
+import { afterSignInPath } from './onboarding/flow.js';
+
 const strategyFor = (identifierType) => (identifierType === 'email' ? 'email_code' : 'phone_code');
 
 export const errorMessage = (err) => err?.errors?.[0]?.message ?? 'Something went wrong';
 
 const isNewUser = (err) => err?.errors?.some((e) => e.code === 'form_identifier_not_found');
 
-export async function finalize(clerk, createdSessionId) {
-	await clerk.setActive({ session: createdSessionId, redirectUrl: '/me' });
+export async function finalize(clerk, createdSessionId, redirectUrl) {
+	await clerk.setActive({ session: createdSessionId, redirectUrl });
 }
 
 export async function sendCode(clerk, { identifier, identifierType }) {
@@ -53,6 +55,6 @@ export function continueWith(clerk, oauthStrategy) {
 	return clerk.client.signIn.authenticateWithRedirect({
 		strategy: oauthStrategy,
 		redirectUrl: `${window.location.origin}/auth/sso-callback`,
-		redirectUrlComplete: '/me'
+		redirectUrlComplete: afterSignInPath(window.localStorage)
 	});
 }
