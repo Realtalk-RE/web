@@ -39,7 +39,11 @@ function tenure(months) {
 		: plural(Math.round(months / 12), 'year', 'years');
 }
 
-/** One /api/v1/managers item → ManagerReview's props. */
+const reviewDate = (iso) =>
+	iso
+		? `reviewed ${new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+		: '';
+
 export function toManager(m) {
 	const reviewed = m.reviews > 0;
 	return {
@@ -65,7 +69,13 @@ export function toManager(m) {
 					avatarSrc: m.featured.avatar_url,
 					handle: m.featured.handle,
 					verified: false,
-					context: `${plural(m.featured.doors, 'door', 'doors')} with them · ${tenure(m.featured.months)}`,
+					context: [
+						`${plural(m.featured.doors, 'door', 'doors')} with them`,
+						tenure(m.featured.months),
+						reviewDate(m.featured.updated_at)
+					]
+						.filter(Boolean)
+						.join(' · '),
 					text: m.featured.body
 				}
 			: null

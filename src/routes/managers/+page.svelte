@@ -1,10 +1,4 @@
 <script>
-	/**
-	 * Property manager reviews — canvas artboard 12. Members rate the managers in their market
-	 * on the four things that burn landlords: paying on time, surprise fees, answering, and
-	 * tenant quality (/api/v1/managers). One ManagerReview card per company, most-reviewed
-	 * first — no ranking we invent.
-	 */
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -15,6 +9,7 @@
 	let managers = $state([]);
 	let market = $state('PHX');
 	let loadedFor = $state('');
+	let loadedOn = $state('');
 
 	$effect(() => {
 		const current = market;
@@ -22,10 +17,16 @@
 			if (current !== market) return;
 			managers = found;
 			loadedFor = current;
+			loadedOn = new Date().toLocaleDateString('en-US', {
+				month: 'short',
+				day: 'numeric',
+				year: 'numeric'
+			});
 		});
 	});
 
 	const shown = $derived(managers.filter((m) => m.market === market));
+	const hasScores = $derived(shown.some((m) => m.ratings.length));
 </script>
 
 <svelte:head><title>Property manager reviews · RealTalk</title></svelte:head>
@@ -51,7 +52,7 @@
 				<EmptyState
 					icon="star"
 					title="No reviews in this market yet"
-					note="Use a manager here? Your review helps the next owner pick the right one."
+					note="You can’t add a review on the web yet."
 				/>
 			{:else}
 				<Skeleton kind="card" height="8rem" count={2} label="Loading reviews" />
@@ -59,14 +60,20 @@
 		{/each}
 	</div>
 
-	<p class="managers__source">
-		Reviews from RealTalk members who use these companies · scores average every review
-	</p>
+	{#if hasScores}
+		<p class="managers__source">
+			Source: RealTalk member reviews · scores average every review as of {loadedOn}
+		</p>
+	{/if}
 </PageSheet>
 
 <style>
 	.managers__filter {
 		max-width: 24rem;
+	}
+	.managers__list > :global(.rt-empty-state),
+	.managers__list > :global(.rt-empty) {
+		grid-column: 1 / -1;
 	}
 	.managers__list {
 		display: grid;
@@ -74,7 +81,6 @@
 		gap: 1.5rem;
 		align-items: start;
 	}
-	.managers__empty,
 	.managers__source {
 		margin: 0;
 		font-size: var(--rt-meta-size);

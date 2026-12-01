@@ -13,7 +13,7 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MONEY_FIELDS = [
 	{ key: 'monthly_rent', label: 'Rent', max: LIMITS.monthly },
 	{ key: 'monthly_mortgage', label: 'Mortgage', max: LIMITS.monthly },
-	{ key: 'monthly_expenses', label: 'Monthly costs', max: LIMITS.monthly },
+	{ key: 'monthly_expenses', label: 'Other costs', max: LIMITS.monthly },
 	{ key: 'purchase_price', label: 'Purchase price', max: LIMITS.dollars },
 	{ key: 'current_value', label: 'Value today', max: LIMITS.dollars },
 	{ key: 'loan_balance', label: 'Loan balance', max: LIMITS.dollars }
@@ -40,10 +40,10 @@ function moneyError(value, { label, max }) {
 function unitsError(value) {
 	const text = String(value ?? '').trim();
 	if (!text) return '';
-	if (!/^\d+$/.test(text)) return 'Units must be a whole number.';
+	if (!/^\d+$/.test(text)) return 'Doors must be a whole number.';
 	const units = Number(text);
-	if (units < 1) return 'Units must be at least 1.';
-	if (units > LIMITS.units) return `Units can’t be more than ${formatLimit(LIMITS.units)}.`;
+	if (units < 1) return 'Doors must be at least 1.';
+	if (units > LIMITS.units) return `Doors can’t be more than ${formatLimit(LIMITS.units)}.`;
 	return '';
 }
 

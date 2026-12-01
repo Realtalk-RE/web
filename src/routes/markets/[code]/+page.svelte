@@ -298,4 +298,9 @@
 			position: static;
 		}
 	}
+	@media (max-width: 767px) {
+		.market {
+			padding-inline: 1rem;
+		}
+	}
 </style>

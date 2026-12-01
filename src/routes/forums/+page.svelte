@@ -485,10 +485,15 @@
 			<Skeleton kind="post" count={4} label="Loading posts" />
 		</div>
 	{:else if feed.error}
-		<div class="forums__empty">
-			<p>{feed.error}</p>
-			<Button variant="outline" size="compact" onclick={() => loadFeed(feed)}>Try again</Button>
-		</div>
+		<EmptyState
+			icon="refresh"
+			title="Posts didn’t load"
+			note="Nothing was lost. Try again in a moment."
+		>
+			{#snippet action()}
+				<Button onclick={() => loadFeed(feed)}>Try again</Button>
+			{/snippet}
+		</EmptyState>
 	{:else}
 		{@const sorted = api.sortPosts(feed.posts, feed.sort)}
 		{#each sorted as p, i (p.id)}
@@ -696,21 +701,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	.forums__empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.75rem;
-		margin: 0;
-		padding: 3rem 1.5rem;
-		text-align: center;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
-	}
-	.forums__empty p {
-		margin: 0;
-	}
 	.forums__skeleton {
 		padding: 1.5rem;
 	}

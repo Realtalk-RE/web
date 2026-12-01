@@ -1,25 +1,14 @@
 <script>
-	/**
-	 * The site's header: the design system's Masthead, wired to this app — routes, Clerk sign-in
-	 * state, and the live room. Desktop gets the full masthead with every section and the Menu
-	 * dropdown (NewsMenu, canvas N2 — as drawn on the Analyze boards N4a/N4b); mobile gets the
-	 * N6 bar (the bottom TabBar in the layout carries navigation there).
-	 *
-	 * Live is not a section. The live pill shows only while the channel is live on YouTube and
-	 * opens the stream in a new tab; on desktop it sits between the search row and the sections. No tickers or market picker yet — there's no
-	 * market-data API to source them from (rule 03: every number has a source).
-	 */
 	import { useClerkContext } from 'svelte-clerk';
 	import { page } from '$app/state';
 	import { goto, afterNavigate } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
+	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
+	import { clampScroll, nextScrollHide } from '#lib/scrollHide.js';
 	import { getProfile } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import NewsMenu from '#lib/components/NewsMenu/NewsMenu.svelte';
-	import Button from '#lib/components/Button/Button.svelte';
-	import Icon from '#lib/components/Icon/Icon.svelte';
-	import Logo from '#lib/components/Logo/Logo.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
 
 	const ctx = useClerkContext();
@@ -30,13 +19,13 @@
 		{ id: 'map', label: 'Map', href: '/map' },
 		{ id: 'analyze', label: 'Analyze', href: '/analyze' },
 		{ id: 'doors', label: 'My doors', href: '/portfolio' },
-		{ id: 'forums', label: 'Forums', href: '/forums' },
-		{ id: 'podcasts', label: 'Podcasts', href: '/podcasts' }
+		{ id: 'forums', label: 'Forums', href: '/forums' }
 	];
 
 	const active = $derived.by(() => {
 		const path = page.url.pathname;
-		if (path === '/' || path.startsWith('/news') || path.startsWith('/topics/')) return 'news';
+		if (path === '/' || /^\/(news|topics|podcasts)(\/|$)/.test(path)) return 'news';
+		if (path.startsWith('/doors')) return 'doors';
 		return sections.find((s) => s.href && s.href !== '/' && path.startsWith(s.href))?.id ?? '';
 	});
 
@@ -46,7 +35,6 @@
 			{ icon: 'map', name: 'Map', note: 'Every home, every layer', href: '/map' },
 			{ icon: 'calculator', name: 'Calculators', note: 'Run any deal', href: '/analyze' },
 			{ icon: 'reply', name: 'Forums', note: 'Ask people doing it', href: '/forums' },
-			{ icon: 'podcasts', name: 'Podcasts', note: 'Deals, out loud', href: '/podcasts' },
 			{ icon: 'home', name: 'Get started', note: 'First rental or tenth', href: '/start' },
 			{
 				icon: 'scale',
@@ -62,7 +50,7 @@
 			},
 			{ icon: 'poll', name: 'Would you buy this?', note: 'Vote on real deals', href: '/polls' },
 			{ icon: 'verify', name: 'How we check', note: 'Badges earned by proof', href: '/trust' },
-			{ icon: 'star', name: 'Manager reviews', note: 'From verified owners', href: '/managers' },
+			{ icon: 'star', name: 'Manager reviews', note: 'Reviews from members', href: '/managers' },
 			{ icon: 'receipt', name: 'What did you pay?', note: 'Real prices by zip', href: '/prices' }
 		],
 		properties: [
@@ -92,36 +80,42 @@
 		]
 	};
 
-	// Desktop drops the tile row — the sections row right above it already lists those places.
 	const { tiles, ...menuColumns } = newsMenu;
-	const tabRoutes = ['/', '/podcasts', '/analyze', '/portfolio', '/map'];
+	const sectionRoutes = sections.map((section) => section.href);
+	const desktopTiles = tiles.filter((tile) => !sectionRoutes.includes(tile.href));
+	const tabRoutes = ['/', '/analyze', '/portfolio', '/map'];
 	const phoneTiles = tiles.filter((tile) => !tabRoutes.includes(tile.href));
 
 	let searchOpen = $state(false);
+	let searchQuery = $state('');
 
 	let menuOpen = $state(false);
 	let dropOpen = $state(false);
 
 	let hidden = $state(false);
-	let lastScrollY = 0;
+	let scrollAnchor = 0;
 	let scrollPosition = $state(0);
 	let mastheadHeight = $state(0);
-	const SCROLL_REVEAL_ZONE = 80;
-	const SCROLL_TOLERANCE = 4;
 
-	const scrolled = $derived(scrollPosition > mastheadHeight);
-	const compactShown = $derived(scrolled && (dropOpen || !hidden));
+	const dropTop = $derived(Math.max(0, mastheadHeight - scrollPosition));
 
 	const toggleDrop = () => (dropOpen = !dropOpen);
 
+	function openPhoneSearch() {
+		dropOpen = false;
+		searchOpen = true;
+	}
+
 	function trackScroll() {
-		const y = window.scrollY;
-		const delta = y - lastScrollY;
-		lastScrollY = y;
+		const maxY = document.documentElement.scrollHeight - window.innerHeight;
+		const y = clampScroll(window.scrollY, maxY);
 		scrollPosition = y;
-		if (menuOpen || dropOpen || y < SCROLL_REVEAL_ZONE) hidden = false;
-		else if (delta > SCROLL_TOLERANCE) hidden = true;
-		else if (delta < -SCROLL_TOLERANCE) hidden = false;
+		if (menuOpen || dropOpen) {
+			scrollAnchor = y;
+			hidden = false;
+			return;
+		}
+		({ anchor: scrollAnchor, hidden } = nextScrollHide({ anchor: scrollAnchor, hidden }, y));
 	}
 
 	$effect(() => {
@@ -132,18 +126,14 @@
 	$effect(() => {
 		if (!menuOpen && !dropOpen) return;
 		const root = document.documentElement;
-		const { body } = document;
 		const before = {
-			root: root.style.overflow,
-			body: body.style.overflow,
+			overflow: root.style.overflow,
 			gutter: root.style.scrollbarGutter
 		};
 		root.style.scrollbarGutter = 'stable';
 		root.style.overflow = 'hidden';
-		body.style.overflow = 'hidden';
 		return () => {
-			root.style.overflow = before.root;
-			body.style.overflow = before.body;
+			root.style.overflow = before.overflow;
 			root.style.scrollbarGutter = before.gutter;
 		};
 	});
@@ -153,9 +143,25 @@
 		dropOpen = false;
 	});
 
-	// Signed in: Subscribe + avatar. Membership status isn't exposed to the client yet, so a
-	// subscriber still sees Subscribe (it leads to /membership, which shows their plan).
 	const account = $derived(ctx.auth?.userId ? 'metered' : 'signedOut');
+	const userId = $derived(ctx.auth?.userId);
+	let membership = $state(null);
+
+	$effect(() => {
+		const id = userId;
+		if (!ctx.isLoaded || !id) return;
+		loadPlan().then(
+			(plan) => (membership = { userId: id, subscribed: hasOpenPlan(plan) }),
+			() => {}
+		);
+	});
+
+	const subscribeState = $derived.by(() => {
+		if (!ctx.isLoaded) return 'unknown';
+		if (!userId) return 'offered';
+		if (membership?.userId !== userId) return 'unknown';
+		return membership.subscribed ? 'member' : 'offered';
+	});
 
 	$effect(() => {
 		if (ctx.auth?.userId && !me.handle) getProfile().catch(() => {});
@@ -219,9 +225,13 @@
 	}}
 />
 
-<!-- Both variants render; CSS picks one by width, so the server-rendered page never flashes
-     the wrong bar before hydration. -->
-<div class="site-header site-header--desktop" class:site-header--hidden={hidden} bind:this={header}>
+<div
+	class="site-header site-header--desktop"
+	class:site-header--hidden={hidden}
+	class:site-header--member={subscribeState === 'member'}
+	class:site-header--plan-unknown={subscribeState === 'unknown'}
+	bind:this={header}
+>
 	<Masthead
 		variant="desktop"
 		{sections}
@@ -241,45 +251,35 @@
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
 	>
-		{#snippet menu()}<NewsMenu {...menuColumns} onaction={() => goto('/analyze')} />{/snippet}
+		{#snippet menu()}<NewsMenu
+				tiles={desktopTiles}
+				{...menuColumns}
+				onaction={() => goto('/analyze')}
+			/>{/snippet}
 	</Masthead>
 </div>
-<div class="site-header site-header--mobile" bind:clientHeight={mastheadHeight}>
-	<Masthead
-		variant="mobile"
-		{live}
-		menuOpen={dropOpen}
-		onmenu={toggleDrop}
-		onsearchopen={() => (searchOpen = true)}
-	/>
-</div>
-
 <div
-	class="site-header__compact"
-	class:site-header__compact--shown={compactShown}
-	inert={!compactShown}
+	class="site-header site-header--mobile"
+	class:site-header--searching={searchOpen}
+	style:min-height={searchOpen ? `${mastheadHeight}px` : undefined}
+	bind:clientHeight={mastheadHeight}
 >
-	<Button
-		variant="ghost"
-		size="compact"
-		shape="circle"
-		aria-label={dropOpen ? 'Close menu' : 'Menu'}
-		aria-expanded={dropOpen}
-		onclick={toggleDrop}
-	>
-		<Icon name={dropOpen ? 'x' : 'menu'} size={22} />
-	</Button>
-	<a href="/" class="site-header__compact-brand" aria-label="realtalk home">
-		<Logo kind="lockup" tone="ink" size={20} />
-	</a>
-	<span aria-hidden="true"></span>
+	<div class="site-header__bar">
+		<Masthead
+			variant="mobile"
+			{live}
+			menuOpen={dropOpen}
+			searching={searchOpen}
+			bind:query={searchQuery}
+			onmenu={toggleDrop}
+			onsearchopen={openPhoneSearch}
+			onsearchclose={() => (searchOpen = false)}
+		/>
+	</div>
 </div>
 
 {#if dropOpen}
-	{#if scrolled}
-		<div class="site-header__scrim" aria-hidden="true" onclick={() => (dropOpen = false)}></div>
-	{/if}
-	<div class="site-header__drop" class:site-header__drop--floating={scrolled}>
+	<div class="site-header__drop" style:--site-header-drop-top="{dropTop}px">
 		<div class="site-header__drop-inner">
 			<NewsMenu
 				tiles={phoneTiles}
@@ -292,7 +292,7 @@
 	</div>
 {/if}
 
-<SiteSearch bind:open={searchOpen} />
+<SiteSearch bind:open={searchOpen} bind:query={searchQuery} />
 
 <style>
 	.site-header {
@@ -306,6 +306,24 @@
 		transform: translateY(-100%);
 	}
 
+	.site-header--plan-unknown :global(.rt-masthead-account .rt-button--primary) {
+		visibility: hidden;
+	}
+
+	.site-header--member :global(.rt-masthead-account .rt-button--primary) {
+		display: none;
+	}
+
+	.site-header :global(.rt-masthead__menu .rt-news-menu) {
+		max-height: calc(100dvh - 9rem);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.site-header :global(.rt-masthead__menu--under-live .rt-news-menu) {
+		max-height: calc(100dvh - 12.75rem);
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.site-header {
 			transition: none;
@@ -316,12 +334,7 @@
 		display: none;
 	}
 
-	.site-header__compact {
-		display: none;
-	}
-
-	.site-header__drop,
-	.site-header__scrim {
+	.site-header__drop {
 		display: none;
 	}
 
@@ -339,46 +352,27 @@
 			position: relative;
 		}
 
-		.site-header__compact {
+		.site-header--searching {
+			z-index: 61;
+		}
+
+		.site-header--searching .site-header__bar {
 			position: fixed;
 			top: 0;
 			left: 0;
 			right: 0;
-			z-index: 42;
-			display: grid;
-			grid-template-columns: 2.75rem 1fr 2.75rem;
-			align-items: center;
-			height: 3.5rem;
-			box-sizing: border-box;
-			padding: 0 0.75rem;
-			background: var(--rt-blue);
-			color: var(--rt-on-cta);
-			transform: translateY(-100%);
-			transition: transform 220ms ease-out;
-			pointer-events: none;
 		}
 
-		.site-header__compact--shown {
-			transform: none;
-			pointer-events: auto;
-		}
-
-		.site-header__compact-brand {
-			display: flex;
-			justify-content: center;
-			color: var(--rt-on-cta);
-			text-decoration: none;
-		}
-
-		.site-header__compact :global(.rt-button),
-		.site-header__compact :global(.rt-logo--lockup.rt-logo--ink),
-		.site-header__compact :global(.rt-logo__word) {
-			color: var(--rt-on-cta);
+		:global(.rt-search--mobile) {
+			--rt-search-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 		}
 
 		.site-header__drop {
+			position: relative;
+			z-index: 41;
 			display: grid;
 			grid-template-rows: 1fr;
+			max-height: calc(100dvh - var(--site-header-drop-top));
 			background: var(--rt-paper);
 			box-shadow: inset 0 -1px 0 var(--rt-line);
 			animation: site-header-expand 220ms ease-out;
@@ -386,31 +380,9 @@
 
 		.site-header__drop-inner {
 			min-height: 0;
-			overflow: hidden;
-			padding-bottom: 1.5rem;
-		}
-
-		.site-header__scrim {
-			display: block;
-			position: fixed;
-			inset: 0;
-			z-index: 40;
-			background: var(--rt-ink);
-			opacity: 0.4;
-		}
-
-		.site-header__drop--floating {
-			position: fixed;
-			top: 3.5rem;
-			left: 0;
-			right: 0;
-			z-index: 41;
-			max-height: calc(100dvh - 3.5rem);
 			overflow-y: auto;
 			overscroll-behavior: contain;
-			border-radius: 0 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24);
-			corner-shape: var(--rt-corner-shape);
-			box-shadow: var(--rt-shadow-lift);
+			padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 		}
 	}
 
@@ -421,7 +393,6 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.site-header__compact,
 		.site-header__drop {
 			transition: none;
 			animation: none;

@@ -63,6 +63,7 @@
 {:else if !episode}
 	<PageSheet title="Podcasts">
 		<EmptyState
+			fill
 			icon="podcasts"
 			title={failed ? 'Episodes didn’t load' : 'We can’t find that episode'}
 			note={failed
@@ -109,7 +110,8 @@
 				list={(options) => listEpisodeReplies(episode.id, options)}
 				publish={(body) => replyToEpisode(episode.id, body)}
 				placeholder="Add your comment on this episode"
-				emptyText="No comments yet. Be the first to share what you took from this episode."
+				emptyTitle="Yours could be the first comment"
+				emptyText="Share what you took from this episode."
 				label="Comments"
 			/>
 		</div>

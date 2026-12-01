@@ -9,7 +9,7 @@
 	import { topics } from '#lib/topics.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
-	let { open = $bindable(false) } = $props();
+	let { open = $bindable(false), query = $bindable('') } = $props();
 
 	const RECENTS_KEY = 'rt-recent-searches';
 	const FOLLOWED_KEY = 'rt-followed-markets';
@@ -28,7 +28,6 @@
 
 	const viewport = viewportVariant(768);
 
-	let query = $state('');
 	let scope = $state('all');
 	let recents = $state([]);
 	let followed = $state([]);
@@ -75,6 +74,7 @@
 			title: a.headline,
 			meta: [a.author || a.outlet, a.time].filter(Boolean).join(' · '),
 			href: a.href,
+			img: a.image,
 			haystack: normalize(`${a.headline} ${a.dek} ${a.topicLabel}`)
 		}))
 	);
@@ -170,7 +170,8 @@
 		articles.slice(0, POPULAR_COUNT).map((a) => ({
 			title: a.headline,
 			meta: [a.author || a.outlet, a.time].filter(Boolean).join(' · '),
-			href: a.href
+			href: a.href,
+			img: a.image
 		}))
 	);
 

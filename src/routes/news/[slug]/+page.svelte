@@ -35,6 +35,7 @@
 	import { authorHref } from '#lib/staff.js';
 	import { useMeter, limits } from '#lib/meter.js';
 	import { startPlusCheckout } from '#lib/checkout.js';
+	import { CANCEL_TERMS } from '#lib/plusOffer.svelte.js';
 	import ReadsProgress from '#lib/components/ReadsProgress/ReadsProgress.svelte';
 	import { readIntent, pitchFor } from '#lib/intent.js';
 	import { userPlace } from '#lib/place.svelte.js';
@@ -69,7 +70,6 @@
 
 	const ctx = useClerkContext();
 
-	const CANCEL_TERMS = 'Cancel in one click. We remind you 3 days before you’re charged.';
 	let checkoutBusy = $state('');
 	let checkoutError = $state('');
 	let meterStatus = $state(null);

@@ -1,17 +1,5 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk TrendChart — the lead story's chart in canvas N1 ("Phoenix median rent"). The
-	 * metric in 600, its value and change (rule 02: Up green with a rising arrow, down Ink), then
-	 * a smooth 3px line over three dashed Line rules, the scale at the right in Meta Ink 2, and a
-	 * 2px Ink baseline with the period under it. It fills its parent's width; 220px tall.
-	 *
-	 * points: values left to right, scaled between `min` and `max` (defaults: their extremes).
-	 * yTicks: three labels, top to bottom · xTicks: labels spread along the baseline.
-	 * tips: one label per point ("Sep 2026 · $1,720"). With tips, hovering or dragging across
-	 * the plot shows a Line guide, a dot on the line and a Paper pill with that point's label;
-	 * the chart also takes focus, and the arrow keys step through the points.
-	 */
 	let {
 		title = '',
 		value = '',
@@ -23,13 +11,13 @@
 		yTicks = [],
 		xTicks = [],
 		label = '',
-		tips = []
+		tips = [],
+		bleed = false
 	} = $props();
 
 	const W = 400;
 	const H = 196;
 
-	/** Each point in the viewBox (W × H). */
 	const coords = $derived.by(() => {
 		if (points.length < 2) return [];
 		const lo = min ?? Math.min(...points);
@@ -40,7 +28,6 @@
 		]);
 	});
 
-	/** Catmull-Rom through the points, as cubic Béziers — the canvas's smooth line. */
 	const path = $derived.by(() => {
 		const p = coords;
 		if (p.length < 2) return '';
@@ -57,13 +44,17 @@
 		return d;
 	});
 
-	// The tooltip: which point is picked (-1 = none).
 	const interactive = $derived(tips.length === points.length && points.length > 1);
 	let active = $state(-1);
 	const at = $derived(active >= 0 ? coords[active] : null);
-	// Near either end the pill hangs inward instead of centering, so it never leaves the plot.
 	const edge = $derived(
-		active < 0 ? '' : active / (points.length - 1) < 0.15 ? 'start' : active / (points.length - 1) > 0.85 ? 'end' : ''
+		active < 0
+			? ''
+			: active / (points.length - 1) < 0.15
+				? 'start'
+				: active / (points.length - 1) > 0.85
+					? 'end'
+					: ''
 	);
 
 	function pick(event) {
@@ -84,7 +75,7 @@
 	}
 </script>
 
-<div class="rt-trend-chart">
+<div class="rt-trend-chart" class:rt-trend-chart--bleed={bleed}>
 	<div class="rt-trend-chart__head">
 		<b>{title}</b>
 		<span class="rt-trend-chart__value">
@@ -260,7 +251,6 @@
 		}
 	}
 
-	/* Tooltip — same box as the line, so points sit at their percentages. */
 	.rt-trend-chart__hit {
 		position: absolute;
 		left: 0;
@@ -333,5 +323,51 @@
 		justify-content: space-between;
 		padding-top: 0.25rem;
 		border-top: 2px solid var(--rt-ink);
+	}
+	.rt-trend-chart--bleed {
+		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
+	}
+	.rt-trend-chart--bleed .rt-trend-chart__head {
+		padding-inline: var(--rt-container-inset, 0rem);
+	}
+	.rt-trend-chart--bleed .rt-trend-chart__plot {
+		margin-top: 0.5rem;
+	}
+	.rt-trend-chart--bleed .rt-trend-chart__line,
+	.rt-trend-chart--bleed .rt-trend-chart__hit {
+		width: 100%;
+	}
+	.rt-trend-chart--bleed .rt-trend-chart__hit {
+		border-radius: 0;
+		outline-offset: -2px;
+	}
+	.rt-trend-chart--bleed .rt-trend-chart__rules,
+	.rt-trend-chart--bleed .rt-trend-chart__x {
+		right: 0;
+	}
+	.rt-trend-chart--bleed .rt-trend-chart__x {
+		padding-inline: var(--rt-container-inset, 0.5rem);
+	}
+	.rt-trend-chart--bleed .rt-trend-chart__y {
+		right: auto;
+		left: var(--rt-container-inset, 0.5rem);
+		top: -1.125rem;
+		bottom: 1.5rem;
+		z-index: 1;
+		pointer-events: none;
+		text-shadow:
+			0 0 4px var(--rt-paper),
+			0 0 4px var(--rt-paper);
+	}
+	.rt-trend-chart--bleed .rt-trend-chart__y span {
+		padding-inline: 0.25rem;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+	}
+	.rt-trend-chart--bleed .rt-trend-chart__tip--start {
+		transform: translate(0.25rem, calc(-100% - 0.75rem));
+	}
+	.rt-trend-chart--bleed .rt-trend-chart__tip--end {
+		transform: translate(calc(-100% - 0.25rem), calc(-100% - 0.75rem));
 	}
 </style>

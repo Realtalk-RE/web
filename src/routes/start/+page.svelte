@@ -581,4 +581,9 @@
 		flex-wrap: wrap;
 		gap: 0.25rem 1.5rem;
 	}
+	@media (max-width: 767px) {
+		.start {
+			padding-inline: 1rem;
+		}
+	}
 </style>

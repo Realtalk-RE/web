@@ -62,6 +62,7 @@
 		</div>
 	{:else}
 		<EmptyState
+			fill
 			icon="home"
 			title="No {type.name.toLowerCase()} listed right now"
 			note={type.matches

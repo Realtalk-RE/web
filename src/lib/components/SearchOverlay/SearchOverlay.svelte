@@ -56,7 +56,7 @@
 	});
 
 	$effect(() => {
-		if (!open) return;
+		if (!open || !desktop) return;
 		const frame = requestAnimationFrame(() => field?.focus({ preventScroll: true }));
 		return () => cancelAnimationFrame(frame);
 	});
@@ -163,19 +163,12 @@
 	<Button
 		variant="tertiary"
 		shape="circle"
-		size={desktop ? 'small' : 'default'}
+		size="small"
 		aria-label="Close search"
 		onclick={onclose}
 	>
-		<Icon name="x" size={desktop ? 18 : 20} stroke={2.5} />
+		<Icon name="x" size={18} stroke={2.5} />
 	</Button>
-{/snippet}
-
-{#snippet searchBar()}
-	<div class="rt-search__bar">
-		{@render searchField()}
-		{#if !desktop}{@render closeButton()}{/if}
-	</div>
 {/snippet}
 
 {#snippet scopeChips(role)}
@@ -292,14 +285,20 @@
 				transition:veil|global
 			></button>
 		{/if}
-		<div class="rt-search__dialog" role="dialog" aria-modal="true" aria-label="Search" transition:rise>
+		<div
+			class="rt-search__dialog"
+			role={desktop ? 'dialog' : 'region'}
+			aria-modal={desktop ? 'true' : undefined}
+			aria-label="Search"
+			transition:rise
+		>
 			{#if desktop}
 				<div class="rt-search__head">
 					<h1 class="rt-search__title">Search</h1>
 					{@render closeButton()}
 				</div>
+				<div class="rt-search__bar">{@render searchField()}</div>
 			{/if}
-			{@render searchBar()}
 			<div class="rt-search__scroll">
 			{#if desktop && (recents.length || hasQuery)}
 				<div class="rt-search__top">
@@ -448,7 +447,8 @@
 	}
 
 	.rt-search--mobile {
-		--rt-search-bar-block: 7.25rem;
+		--rt-search-bar-block: 3.75rem;
+		inset: var(--rt-search-top, 3.75rem) 0 var(--rt-search-bottom, 0px);
 		background: var(--rt-screen);
 	}
 
@@ -459,7 +459,7 @@
 	}
 
 	.rt-search--mobile .rt-search__scroll {
-		padding-bottom: 7.5rem;
+		padding-bottom: 1.5rem;
 	}
 
 	.rt-search__head {
@@ -479,10 +479,6 @@
 		gap: 0.625rem;
 		padding: 1rem 2rem;
 		background: inherit;
-	}
-
-	.rt-search--mobile .rt-search__bar {
-		padding: 3.5rem 1.25rem 0.75rem;
 	}
 
 	.rt-search__bar .rt-search__field {
@@ -874,16 +870,11 @@
 
 
 
-	.rt-search--mobile .rt-search__field input {
-		height: 3rem;
-		font-size: var(--rt-body-size);
-	}
-
-
 	.rt-search--mobile .rt-search__scopes {
 		flex-wrap: nowrap;
 		overflow-x: auto;
-		padding: 0.25rem 1.25rem 0.75rem;
+		flex: none;
+		padding: 0.75rem 1.25rem;
 		border-bottom: 1px solid var(--rt-line);
 		scrollbar-width: none;
 	}
@@ -895,15 +886,23 @@
 	.rt-search__phone-hits {
 		display: flex;
 		flex-direction: column;
-		padding: 0.25rem 1.25rem;
 	}
 
 	.rt-search__phone-hits .rt-search__hit {
 		gap: 0.75rem;
-		padding: 0.75rem 0;
+		padding: 0.75rem 1.25rem;
 		border-bottom: 1px solid var(--rt-line);
 		border-radius: 0;
 		background: none;
+	}
+
+	.rt-search__phone-hits .rt-search__hit:active,
+	.rt-search--mobile .rt-search__story:active {
+		background: var(--rt-wash);
+	}
+
+	.rt-search__phone-hits .rt-search__none {
+		padding-inline: 1.25rem;
 	}
 
 	.rt-search__phone-hits .rt-search__thumb {
@@ -916,9 +915,17 @@
 		gap: 0.875rem;
 	}
 
+	.rt-search--mobile .rt-search__section:first-child {
+		border-top: 0;
+	}
+
+	.rt-search--mobile .rt-search__section--stories {
+		padding-bottom: 0;
+	}
+
 	.rt-search--mobile .rt-search__section h2,
 	.rt-search--mobile .rt-search__topics,
-	.rt-search--mobile .rt-search__stories {
+	.rt-search--mobile .rt-search__story {
 		padding-inline: 1.25rem;
 	}
 

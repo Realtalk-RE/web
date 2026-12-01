@@ -534,7 +534,7 @@
 		inset: 0;
 		background: var(--rt-ink);
 		opacity: 0.4;
-		z-index: 9;
+		z-index: 50;
 	}
 	.map__filter-overlay {
 		position: fixed;
@@ -542,7 +542,7 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		z-index: 10;
+		z-index: 51;
 	}
 
 	@media (min-width: 768px) {
@@ -550,7 +550,11 @@
 		.map--full .map__filter-overlay {
 			position: absolute;
 		}
+		.map--full .map__scrim {
+			z-index: 9;
+		}
 		.map--full .map__filter-overlay {
+			z-index: 10;
 			align-items: center;
 			padding: 2rem;
 		}

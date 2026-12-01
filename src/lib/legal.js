@@ -5,7 +5,7 @@ export const privacySections = [
 		heading: 'What we collect',
 		paragraphs: ['We collect only what we need to run RealTalk.'],
 		items: [
-			'Account details: your name, email address and profile photo, from you or from Google or Apple if you sign in with them.',
+			'Account details: your name, email address and profile photo, from you or from Google or Facebook if you sign in with them.',
 			'What you add: posts, comments, votes, polls, properties and prices you share, and your settings.',
 			'Payment details: handled by our payment processor. We never see or store your full card number.',
 			'Usage and device data: pages viewed, device type and approximate location, used to keep the service working and improve it.'

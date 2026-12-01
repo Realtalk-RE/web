@@ -110,17 +110,22 @@
 								divider={i < posts.length - 1}
 							/>
 						{:else}
-							<p class="staff__empty">{EMPTY_LABELS[tab]}</p>
+							<EmptyState icon="chat" title={EMPTY_LABELS[tab]} />
 						{/each}
 					{/if}
 				</div>
 			{:else if status === 'loading'}
 				<Skeleton kind="post" count={3} label="Loading stories" />
 			{:else if status === 'error'}
-				<div class="staff__status">
-					<p>Could not load stories.</p>
-					<div><Button variant="outline" onclick={load}>Try again</Button></div>
-				</div>
+				<EmptyState
+					icon="refresh"
+					title="Stories didn’t load"
+					note="Nothing was lost. Try again in a moment."
+				>
+					{#snippet action()}
+						<Button onclick={load}>Try again</Button>
+					{/snippet}
+				</EmptyState>
 			{:else}
 				<div class="staff__stories">
 					{#each articles as story, i (story.id)}
@@ -159,44 +164,27 @@
 		margin: 0 auto;
 		padding: 0 0 4rem;
 	}
-	.staff__tabs {
-		margin-top: 1rem;
-	}
 	.staff__stories {
-		padding: 1.5rem 2rem 0;
-	}
-	.staff__empty {
-		margin: 0;
-		padding: 2rem 0;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
-	}
-	.staff__status {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-		padding: 3rem 1.25rem;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
-	}
-	.staff__status p {
-		margin: 0;
+		padding: 1.5rem 1.5rem 0;
 	}
 	.staff__layout {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: minmax(0, 37.5rem);
+		justify-content: center;
 	}
 	.staff__rail {
 		padding-top: 1rem;
 	}
+	@media (min-width: 768px) {
+		.staff__page {
+			border-inline: 1px solid var(--rt-line);
+		}
+	}
 	@media (min-width: 1024px) {
 		.staff__layout {
-			grid-template-columns: minmax(0, 1fr) 22rem;
+			grid-template-columns: minmax(0, 37.5rem) 22rem;
 			gap: 2rem;
-			padding-right: 2rem;
-			align-items: start;
+			padding: 0 1rem;
 		}
 	}
 </style>

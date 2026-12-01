@@ -1,4 +1,5 @@
 <script>
+	import { flushSync } from 'svelte';
 	import Logo from '../Logo/Logo.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import LiveRoom from '../LiveRoom/LiveRoom.svelte';
@@ -20,10 +21,14 @@
 		live = null,
 		tickers = [],
 		paged = false,
+		searching = false,
+		query = $bindable(''),
+		searchPlaceholder = 'Search markets, deals, articles, people',
 		menu,
 		onsection,
 		onmenu,
 		onsearchopen,
+		onsearchclose,
 		onsignin,
 		onsubscribe,
 		onmarket,
@@ -36,6 +41,12 @@
 	} = $props();
 
 	let strip = $state();
+	let phoneField = $state();
+	let phoneSearchButton = $state();
+
+	$effect(() => {
+		if (searching) phoneField?.focus({ preventScroll: true });
+	});
 
 	function page(direction) {
 		strip?.scrollBy({ left: direction * strip.clientWidth * 0.8, behavior: 'smooth' });
@@ -44,6 +55,20 @@
 	function openSearch(event) {
 		event?.currentTarget?.blur?.();
 		onsearchopen?.();
+	}
+
+	function openPhoneSearch() {
+		flushSync(() => onsearchopen?.());
+	}
+
+	function closePhoneSearch() {
+		flushSync(() => onsearchclose?.());
+		phoneSearchButton?.focus({ preventScroll: true });
+	}
+
+	function clearPhoneSearch() {
+		query = '';
+		phoneField?.focus({ preventScroll: true });
 	}
 </script>
 
@@ -61,27 +86,71 @@
 
 {#if variant === 'mobile'}
 	<header class="rt-masthead rt-masthead--mobile">
-		<div class="rt-masthead__mbar">
-			<button
-				type="button"
-				class="rt-masthead__icon"
-				aria-label="Menu"
-				aria-expanded={menuOpen}
-				onclick={() => onmenu?.()}
-			>
-				<Icon name="menu" size={22} />
-			</button>
-			{@render lockup('mobile')}
-			<button
-				type="button"
-				class="rt-masthead__icon"
-				aria-label="Search"
-				onclick={openSearch}
-			>
-				<Icon name="search" size={22} />
-			</button>
+		<div class="rt-masthead__mbar" class:rt-masthead__mbar--searching={searching}>
+			{#if searching}
+				<button
+					type="button"
+					class="rt-masthead__icon"
+					aria-label="Close search"
+					onclick={closePhoneSearch}
+				>
+					<Icon name="chevron-left" size={22} />
+				</button>
+				<form
+					class="rt-masthead__msearch"
+					data-theme="light"
+					role="search"
+					onsubmit={(e) => {
+						e.preventDefault();
+						phoneField?.blur();
+					}}
+				>
+					<span class="rt-masthead__search-icon"><Icon name="search" size={18} /></span>
+					<input
+						bind:this={phoneField}
+						bind:value={query}
+						type="text"
+						aria-label="Search"
+						aria-controls="rt-search-hits"
+						enterkeyhint="search"
+						autocomplete="off"
+						spellcheck="false"
+						placeholder={searchPlaceholder}
+					/>
+					{#if query}
+						<button
+							type="button"
+							class="rt-masthead__clear"
+							aria-label="Clear search"
+							onclick={clearPhoneSearch}
+						>
+							<span><Icon name="x" size={14} stroke={3} /></span>
+						</button>
+					{/if}
+				</form>
+			{:else}
+				<button
+					type="button"
+					class="rt-masthead__icon"
+					aria-label="Menu"
+					aria-expanded={menuOpen}
+					onclick={() => onmenu?.()}
+				>
+					<Icon name="menu" size={22} />
+				</button>
+				{@render lockup('mobile')}
+				<button
+					bind:this={phoneSearchButton}
+					type="button"
+					class="rt-masthead__icon"
+					aria-label="Search"
+					onclick={openPhoneSearch}
+				>
+					<Icon name="search" size={22} />
+				</button>
+			{/if}
 		</div>
-		{#if live || tickers.length}
+		{#if !searching && (live || tickers.length)}
 			<div class="rt-masthead__mstrip">
 				{#if live}<div class="rt-masthead__mrow"><LiveRoom {...live} full /></div>{/if}
 				{#if tickers.length}
@@ -480,6 +549,89 @@
 		outline-offset: calc(var(--rt-focus-offset) * -1);
 	}
 
+	.rt-masthead__mbar--searching {
+		grid-template-columns: 2.75rem minmax(0, 1fr);
+		column-gap: 0.25rem;
+		padding-inline: 0.5rem 0.75rem;
+	}
+
+	.rt-masthead__msearch {
+		position: relative;
+		min-width: 0;
+		color: var(--rt-ink);
+		animation: rt-masthead-search-in 240ms ease-out;
+	}
+
+	.rt-masthead__msearch input {
+		display: block;
+		width: 100%;
+		height: 2.75rem;
+		box-sizing: border-box;
+		padding: 0 2.75rem;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		font: inherit;
+		font-size: max(1rem, var(--rt-body-size));
+		color: var(--rt-ink);
+		text-overflow: ellipsis;
+		appearance: none;
+	}
+
+	.rt-masthead__msearch input::placeholder {
+		color: var(--rt-ink-2);
+	}
+
+	.rt-masthead__msearch input:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
+	.rt-masthead__clear {
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: 2.75rem;
+		height: 2.75rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: none;
+		cursor: pointer;
+	}
+
+	.rt-masthead__clear span {
+		width: 1.5rem;
+		height: 1.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-ink-2);
+		color: var(--rt-paper);
+	}
+
+	.rt-masthead__clear:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
+	}
+
+	@keyframes rt-masthead-search-in {
+		from {
+			opacity: 0;
+			transform: translateX(1.5rem);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rt-masthead__msearch {
+			animation: none;
+		}
+	}
+
 	.rt-masthead__mstrip {
 		display: flex;
 		flex-direction: column;
@@ -506,6 +658,16 @@
 		overflow: hidden;
 		clip: rect(0 0 0 0);
 		white-space: nowrap;
+	}
+
+	@media (min-width: 768px) and (max-width: 1199px) {
+		.rt-masthead__top {
+			gap: 0.75rem;
+		}
+
+		.rt-masthead__search {
+			margin: 0;
+		}
 	}
 
 	@media (max-width: 767px) {

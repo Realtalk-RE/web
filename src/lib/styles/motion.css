@@ -94,9 +94,7 @@
 		.rt-podcast-episode,
 		.rt-property-card,
 		.rt-radio-card,
-		.rt-recap,
 		.rt-search-listing:not(.rt-search-listing--row),
-		.rt-spaces-room-card,
 		.rt-video-card,
 		.rt-news-menu__tile,
 		.rt-map-comparison__panel,
@@ -144,10 +142,7 @@
 		.rt-settings__nav-item,
 		.rt-story-row,
 		.rt-video-row,
-		.rt-news-menu__link,
-		.rt-now-playing__room,
-		.rt-calendar__day,
-		.rt-spaces-room__listeners
+		.rt-news-menu__link
 	):hover:not(:disabled, [aria-current], [aria-selected='true'], [aria-pressed='true'], [class*='--selected'], [class*='--active'], [class*='--in-range'], [class*='--start'], [class*='--end']) {
 	background-color: var(--rt-motion-tint);
 }
@@ -265,9 +260,7 @@
 			.rt-podcast-show,
 			.rt-property-card,
 			.rt-radio-card,
-			.rt-recap,
 			.rt-search-listing,
-			.rt-spaces-room-card,
 			.rt-video-card,
 			.rt-news-menu__tile,
 			.rt-map-comparison__panel,

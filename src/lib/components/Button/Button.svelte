@@ -62,6 +62,7 @@
 
 <style>
 	.rt-button {
+		white-space: nowrap;
 		/* Springs generated from stiffness/damping/mass; durations are their settle times. */
 		--rt-button-spring: cubic-bezier(0.22, 1, 0.36, 1);
 		--rt-button-spring-time: 600ms;
@@ -170,7 +171,6 @@
 		.rt-button:active:not(:disabled) {
 			transform: translateY(1px);
 		}
-
 	}
 
 	/* Sizes — compact rows (composer) and the masthead use shorter buttons, same pill. */

@@ -200,6 +200,7 @@
 			<div class="thread__skeleton"><Skeleton kind="post" count={3} label="Loading thread" /></div>
 		{:else if notFound}
 			<EmptyState
+				fill
 				icon="chat"
 				title="This post isn’t here"
 				note="It may have been deleted by its author."
@@ -209,12 +210,16 @@
 				{/snippet}
 			</EmptyState>
 		{:else if error}
-			<div class="thread__empty">
-				<p>{error}</p>
-				<Button variant="outline" size="compact" onclick={() => load(page.params.id)}>
-					Try again
-				</Button>
-			</div>
+			<EmptyState
+				fill
+				icon="refresh"
+				title="This thread didn’t load"
+				note="Nothing was lost. Try again in a moment."
+			>
+				{#snippet action()}
+					<Button onclick={() => load(page.params.id)}>Try again</Button>
+				{/snippet}
+			</EmptyState>
 		{:else if post}
 			{#if post.parentId}
 				<a class="thread__parent" href={resolve(`/forums/${post.parentId}`)}>View the full thread</a
@@ -285,10 +290,8 @@
 		color: var(--rt-blue-text);
 		text-decoration: none;
 	}
-	.thread__skeleton,
-	.thread__empty {
+	.thread__skeleton {
 		padding: 1.5rem;
-		color: var(--rt-ink-2);
 	}
 	.thread__embed {
 		display: flex;

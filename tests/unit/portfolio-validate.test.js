@@ -61,19 +61,23 @@ test('monthly amounts over ten million are rejected', () => {
 	assert.match(errorsFor({ monthly_rent: '10000001' }).monthly_rent, /more than \$10,000,000/);
 });
 
+test('monthly costs use the table’s name for them', () => {
+	assert.match(errorsFor({ monthly_expenses: 'x' }).monthly_expenses, /^Other costs must be/);
+});
+
 test('price over one billion is rejected', () => {
 	assert.match(errorsFor({ purchase_price: '1000000001' }).purchase_price, /1,000,000,000/);
 });
 
-test('units must be a whole number', () => {
-	assert.equal(errorsFor({ units: '1.5' }).units, 'Units must be a whole number.');
+test('doors must be a whole number', () => {
+	assert.equal(errorsFor({ units: '1.5' }).units, 'Doors must be a whole number.');
 });
 
-test('units below one are rejected', () => {
-	assert.equal(errorsFor({ units: '0' }).units, 'Units must be at least 1.');
+test('fewer than one door is rejected', () => {
+	assert.equal(errorsFor({ units: '0' }).units, 'Doors must be at least 1.');
 });
 
-test('units above 1,000 are rejected', () => {
+test('more than 1,000 doors are rejected', () => {
 	assert.match(errorsFor({ units: '1001' }).units, /1,000/);
 });
 

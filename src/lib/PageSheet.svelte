@@ -1,10 +1,10 @@
 <script>
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 
-	let { title, intro = '', action, toolbar, children } = $props();
+	let { title, intro = '', action, toolbar, ruled = true, children } = $props();
 </script>
 
-<main class="page">
+<main class="page" class:page--unruled={!ruled}>
 	<div class="page__sheet">
 		<header class="page__head">
 			<SectionHead {title} level={1} size="display" {action} />
@@ -39,6 +39,13 @@
 		padding: 2rem 2rem 1rem;
 		border-bottom: 1px solid var(--rt-line);
 	}
+	.page--unruled .page__head {
+		border-bottom: 0;
+		padding-bottom: 0.5rem;
+	}
+	.page--unruled .page__body {
+		padding-top: 0;
+	}
 	.page__head :global(.rt-section-head) {
 		padding-bottom: 0.5rem;
 	}
@@ -65,19 +72,19 @@
 	/* Mobile — N6: one column, no frame. */
 	@media (max-width: 767px) {
 		.page {
-			padding: 0 1.5rem 2rem;
+			padding: 0 1rem 1rem;
 		}
 		.page__sheet {
 			border: 0;
 			background: none;
 		}
 		.page__head {
-			padding: 1.5rem 0 1rem;
+			padding: 1rem 0;
 		}
 		.page__body {
-			--rt-container-inset: 1.5rem;
-			gap: 1.75rem;
-			padding: 1.5rem 0;
+			--rt-container-inset: 1rem;
+			gap: 1rem;
+			padding: 1rem 0;
 		}
 	}
 </style>

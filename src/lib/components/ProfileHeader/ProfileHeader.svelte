@@ -62,15 +62,29 @@
 					aria-label="Change your photo"
 					onclick={onphoto}
 				>
-					<Avatar src={avatarSrc} seed={handle || name} alt={name} size={112} />
+					<Avatar src={avatarSrc} seed={handle || name} alt={name} size={134} />
 					<span class="rt-profile-header__photo-badge"><Icon name="photo" size={16} /></span>
 				</button>
 			{:else if staff}
-				<span class="rt-profile-header__avatar rt-profile-header__avatar--staff"><Logo kind="tile" size={112} label={name} /></span>
+				<span class="rt-profile-header__avatar rt-profile-header__avatar--staff"><Logo kind="tile" size={134} label={name} /></span>
 			{:else}
-				<span class="rt-profile-header__avatar"><Avatar src={avatarSrc} seed={handle || name} alt={name} size={112} /></span>
+				<span class="rt-profile-header__avatar"><Avatar src={avatarSrc} seed={handle || name} alt={name} size={134} /></span>
 			{/if}
-			{#if actions}<div class="rt-profile-header__tools">
+			{#if onedit}
+				<div class="rt-profile-header__tools">
+					<button type="button" aria-label="Share profile" onclick={onshare}>
+						<Icon name="share" size={18} />
+					</button>
+					{#if onsettings}
+						<button type="button" aria-label="Settings" onclick={onsettings}>
+							<Icon name="sliders" size={18} />
+						</button>
+					{/if}
+					<button type="button" class="rt-profile-header__edit" onclick={onedit}>
+						Edit profile
+					</button>
+				</div>
+			{:else if actions}<div class="rt-profile-header__tools">
 					<button type="button" aria-label="More" onclick={onmore}
 						><Icon name="more" size={18} /></button
 					>
@@ -118,16 +132,7 @@
 				</span>
 			</div>{/if}
 
-		{#if onedit}<div class="rt-profile-header__actions" style:--rt-actions={onsettings ? 3 : 2}>
-				<button type="button" class="rt-profile-header__follow" onclick={onedit}>Edit profile</button>
-				<button type="button" class="rt-profile-header__message" onclick={onshare}>Share profile</button>
-				{#if onsettings}
-					<button type="button" class="rt-profile-header__message" onclick={onsettings}>
-						Settings
-					</button>
-				{/if}
-			</div>
-		{:else if actions}<div class="rt-profile-header__actions">
+		{#if actions && !onedit}<div class="rt-profile-header__actions">
 				<button
 					type="button"
 					class="rt-profile-header__follow"
@@ -153,7 +158,7 @@
 	.rt-profile-header__cover {
 		display: block;
 		width: 100%;
-		height: 12.5rem;
+		aspect-ratio: 3 / 1;
 		object-fit: cover;
 		background: var(--rt-wash);
 	}
@@ -175,20 +180,34 @@
 	.rt-profile-header__body {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 0 2rem;
+		gap: 0.75rem;
+		padding: 0 1.5rem;
 	}
 
 	.rt-profile-header__top {
 		display: flex;
-		align-items: flex-end;
+		align-items: flex-start;
 		justify-content: space-between;
-		margin-top: -3.5rem;
+		gap: 0.75rem;
 	}
 	.rt-profile-header__avatar {
+		--rt-profile-avatar: 8.375rem;
+		position: relative;
+		z-index: 1;
 		display: flex;
+		margin-top: calc(var(--rt-profile-avatar) / -2);
 		border-radius: 50%;
 		box-shadow: 0 0 0 4px var(--rt-paper);
+	}
+
+	.rt-profile-header__avatar :global(.rt-avatar),
+	.rt-profile-header__avatar :global(.rt-logo--tile) {
+		width: var(--rt-profile-avatar) !important;
+		height: var(--rt-profile-avatar) !important;
+	}
+	.rt-profile-header__avatar :global(.rt-avatar__generated svg) {
+		width: 50%;
+		height: 50%;
 	}
 
 	.rt-profile-header__avatar--staff {
@@ -199,7 +218,6 @@
 	}
 
 	.rt-profile-header__avatar--button {
-		position: relative;
 		padding: 0;
 		border: 0;
 		background: none;
@@ -223,6 +241,7 @@
 	.rt-profile-header__tools {
 		display: flex;
 		gap: 0.5rem;
+		padding-top: 0.75rem;
 	}
 	.rt-profile-header__tools button,
 	.rt-profile-header__message {
@@ -241,6 +260,14 @@
 		align-items: center;
 		justify-content: center;
 	}
+	.rt-profile-header__tools .rt-profile-header__edit {
+		width: auto;
+		padding: 0 1.25rem;
+		border-radius: var(--rt-radius-pill);
+		font: inherit;
+		font-weight: 600;
+		white-space: nowrap;
+	}
 
 	.rt-profile-header__who {
 		display: flex;
@@ -255,10 +282,10 @@
 	}
 	.rt-profile-header__name {
 		margin: 0;
-		font-size: var(--rt-display-size);
-		line-height: var(--rt-display-line);
-		font-weight: var(--rt-display-weight);
-		letter-spacing: var(--rt-display-tracking);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-title-weight);
+		letter-spacing: var(--rt-title-tracking);
 	}
 	.rt-profile-header__soft {
 		color: var(--rt-ink-2);
@@ -291,9 +318,9 @@
 
 	.rt-profile-header__actions {
 		display: grid;
-		grid-template-columns: repeat(var(--rt-actions, 2), minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0.5rem;
-		max-width: calc(var(--rt-actions, 2) * 19.25rem);
+		max-width: 38.5rem;
 		padding-top: 0.25rem;
 	}
 	.rt-profile-header__follow,
@@ -316,5 +343,13 @@
 	.rt-profile-header button:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
+	}
+	@media (max-width: 767px) {
+		.rt-profile-header__body {
+			padding: 0 1rem;
+		}
+		.rt-profile-header__avatar {
+			--rt-profile-avatar: 5rem;
+		}
 	}
 </style>

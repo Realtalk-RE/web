@@ -53,19 +53,3 @@ export async function listEpisodes(showId, limit = 200) {
 	});
 	return (body?.episodes ?? []).map(toEpisode);
 }
-
-export async function latestEpisodeClip() {
-	try {
-		const [episode] = await listEpisodes(ALL_EPISODES, 1);
-		if (!episode?.image) return null;
-		return {
-			image: episode.image,
-			imageAlt: episode.title,
-			title: episode.title,
-			duration: episode.duration,
-			href: `/podcasts/${episode.id}`
-		};
-	} catch {
-		return null;
-	}
-}

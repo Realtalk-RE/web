@@ -2,7 +2,7 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
-	import Card from '#lib/components/Card/Card.svelte';
+	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Avatar from '#lib/components/Avatar/Avatar.svelte';
@@ -30,7 +30,6 @@
 	const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 	let status = $state('loading');
-	let loadError = $state('');
 	let profile = $state(null);
 	let joinedAt = $state('');
 	let postCount = $state(0);
@@ -66,8 +65,7 @@
 			postCount = mine?.profile.posts ?? 0;
 			posts = mine?.posts ?? [];
 			status = 'ready';
-		} catch (err) {
-			loadError = err instanceof Error ? err.message : 'We couldn’t load your profile.';
+		} catch {
 			status = 'error';
 		}
 	}
@@ -95,11 +93,35 @@
 		}
 	}
 
-	const emptyLabels = {
-		posts: 'You haven’t posted yet.',
-		replies: 'You haven’t replied to anyone yet.',
-		articles: 'You haven’t weighed in on any articles yet.',
-		doors: 'Your doors are private until you choose to share them.'
+	const emptyTabs = {
+		posts: {
+			icon: 'chat',
+			title: 'Your posts land here',
+			note: 'Share a deal, a number or a question.',
+			action: 'Write your first post',
+			href: '/forums'
+		},
+		replies: {
+			icon: 'reply',
+			title: 'Your replies land here',
+			note: 'Got a number that disagrees? Say so with a source.',
+			action: 'Find a post',
+			href: '/forums'
+		},
+		articles: {
+			icon: 'today',
+			title: 'Your takes on stories land here',
+			note: 'Say what a story means for you.',
+			action: 'Read the news',
+			href: '/'
+		},
+		doors: {
+			icon: 'home',
+			title: 'Your doors stay private',
+			note: 'Only you see them until you choose to share.',
+			action: 'Open My doors',
+			href: '/portfolio'
+		}
 	};
 
 	function flash(message) {
@@ -347,18 +369,26 @@
 
 <main class="me-profile">
 	{#if !ctx.isLoaded || (ctx.auth.userId && status === 'loading')}
-		<Skeleton kind="post" count={3} label="Loading your profile" />
+		<div class="me-profile__pending">
+			<Skeleton kind="post" count={3} label="Loading your profile" />
+		</div>
 	{:else if !ctx.auth.userId}
-		<Card>
-			<h1 class="me-profile__title">You’re signed out</h1>
-			<p class="me-profile__soft">Sign in to see your profile.</p>
-			<Button variant="primary" onclick={() => goto('/auth')}>Sign in</Button>
-		</Card>
+		<EmptyState fill icon="account" title="Your profile lives here" note="Sign in to see it.">
+			{#snippet action()}
+				<Button onclick={() => goto('/auth')}>Sign in</Button>
+			{/snippet}
+		</EmptyState>
 	{:else if status === 'error'}
-		<Card>
-			<p class="me-profile__soft">{loadError}</p>
-			<Button variant="outline" onclick={load}>Try again</Button>
-		</Card>
+		<EmptyState
+			fill
+			icon="refresh"
+			title="Your profile didn’t load"
+			note="Nothing was lost. Try again in a moment."
+		>
+			{#snippet action()}
+				<Button onclick={load}>Try again</Button>
+			{/snippet}
+		</EmptyState>
 	{:else if profile}
 		<div class="me-profile__layout">
 			<div class="me-profile__page">
@@ -387,18 +417,12 @@
 							{#each posts as p, i (p.id)}
 								<PostCard {...cardProps(p, i)} />
 							{:else}
-								<div class="me-profile__empty">
-									<p class="me-profile__soft">{emptyLabels[tab]}</p>
-									{#if tab === 'doors'}
-										<Button variant="outline" size="compact" onclick={() => goto('/portfolio')}>
-											Open My doors
-										</Button>
-									{:else if tab === 'posts'}
-										<Button variant="outline" size="compact" onclick={() => goto('/forums')}>
-											Write your first post
-										</Button>
-									{/if}
-								</div>
+								{@const empty = emptyTabs[tab]}
+								<EmptyState icon={empty.icon} title={empty.title} note={empty.note}>
+									{#snippet action()}
+										<Button onclick={() => goto(empty.href)}>{empty.action}</Button>
+									{/snippet}
+								</EmptyState>
 							{/each}
 						{/if}
 					</FeedColumn>
@@ -511,15 +535,8 @@
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);
 	}
-	.me-profile__title {
-		margin: 0 0 0.5rem;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
-	}
 	.me-profile__soft {
-		margin: 0 0 1rem;
+		margin: 0;
 		color: var(--rt-ink-2);
 	}
 	.me-profile__meta {
@@ -527,17 +544,8 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}
-	.me-profile__tabs {
-		margin-top: 1rem;
-	}
 	.me-profile__feed {
 		--rt-container-inset: 2rem;
-	}
-	.me-profile__empty {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		padding: 2rem;
 	}
 	.me-profile__count {
 		align-self: flex-end;
@@ -589,19 +597,32 @@
 	}
 	.me-profile__layout {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: minmax(0, 37.5rem);
+		justify-content: center;
 	}
 	.me-profile__rail {
 		padding-top: 1rem;
 	}
+	@media (min-width: 768px) {
+		.me-profile__page {
+			border-inline: 1px solid var(--rt-line);
+		}
+	}
 	@media (min-width: 1024px) {
 		.me-profile__layout {
-			grid-template-columns: minmax(0, 1fr) 22rem;
+			grid-template-columns: minmax(0, 37.5rem) 22rem;
 			gap: 2rem;
-			padding-right: 2rem;
+			padding: 0 1rem;
 		}
-		.me-profile__page {
-			border-right: 1px solid var(--rt-line);
+	}
+	.me-profile__pending {
+		max-width: 48rem;
+		margin: 0 auto;
+		padding: 2rem;
+	}
+	@media (max-width: 767px) {
+		.me-profile__pending {
+			padding: 1rem;
 		}
 	}
 </style>

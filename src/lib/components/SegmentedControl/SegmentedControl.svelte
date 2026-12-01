@@ -36,18 +36,19 @@
 <style>
 	.rt-segmented {
 		display: flex;
+		max-width: 100%;
+		overflow-x: auto;
+		scrollbar-width: none;
 		padding: 0.25rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 	}
 
 	.rt-segmented__option {
-		flex: 1;
-		min-width: 0;
+		flex: 1 0 0;
+		min-width: max-content;
 		height: 2.75rem;
-		padding: 0 0.25rem;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		padding: 0 0.75rem;
 		border: none;
 		border-radius: var(--rt-radius-pill);
 		background: transparent;
@@ -93,6 +94,6 @@
 
 	.rt-segmented__option:focus-visible {
 		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
 	}
 </style>

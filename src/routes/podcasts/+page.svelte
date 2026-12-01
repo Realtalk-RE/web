@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
+	import NewsTabs from '#lib/NewsTabs.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -19,9 +20,7 @@
 
 	const activeId = $derived(page.url.searchParams.get('show') ?? ALL_EPISODES);
 	const activeShow = $derived(shows.find((s) => s.id === activeId));
-	const headTitle = $derived(
-		activeId === ALL_EPISODES || !activeShow ? 'Podcasts' : activeShow.name
-	);
+	const headTitle = $derived(activeId === ALL_EPISODES || !activeShow ? 'News' : activeShow.name);
 	const options = $derived(shows.map((s) => ({ id: s.id, label: s.name })));
 	const metaFor = (episode) =>
 		activeId === ALL_EPISODES ? episode.date : `${activeShow?.name ?? ''} · ${episode.date}`;
@@ -70,6 +69,7 @@
 
 <PageSheet title={headTitle} intro={activeShow?.note ?? ''}>
 	{#snippet toolbar()}
+		<NewsTabs active="podcasts" />
 		{#if options.length}
 			<div class="podcasts__shows" bind:this={showsStrip}>
 				<SegmentedControl
@@ -93,6 +93,7 @@
 		</div>
 	{:else if failed}
 		<EmptyState
+			fill
 			icon="podcasts"
 			title="Episodes didn't load"
 			note="YouTube didn't answer. Try again in a minute."
@@ -127,6 +128,7 @@
 		{/if}
 	{:else}
 		<EmptyState
+			fill
 			icon="podcasts"
 			title="No episodes yet"
 			note="New episodes show up here as soon as they're on YouTube."
@@ -136,6 +138,7 @@
 
 <style>
 	.podcasts__shows {
+		margin-top: 0.75rem;
 		display: flex;
 		max-width: 100%;
 		overflow-x: auto;
@@ -161,7 +164,7 @@
 	}
 	@media (max-width: 767px) {
 		.podcasts__frame {
-			margin: -1.25rem 0 0;
+			margin: -1rem 0 0;
 		}
 		.podcasts__frame:last-child {
 			margin-bottom: 0;

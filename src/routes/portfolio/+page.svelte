@@ -1,6 +1,7 @@
 <script>
+	import { tick, untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
@@ -16,6 +17,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import PortfolioCity from '#lib/components/PortfolioCity/PortfolioCity.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
 	import { markets } from '#lib/market/markets.js';
@@ -30,26 +32,43 @@
 		toDraft,
 		toWholeDollars
 	} from '#lib/portfolio/api.js';
+	import { VALUE_FIELD, editStep, returnPath } from '#lib/portfolio/edit.js';
 	import {
 		COLUMN_SETS,
+		DEFAULT_PHONE_METRIC,
+		PORTFOLIO_GROUPS,
+		PHONE_METRICS,
 		RANGES,
-		chartOf,
-		portfolioSeries,
-		sliceRange,
 		VIEWS,
 		allocationOf,
 		cellOf,
 		cellsFor,
+		chartCoverage,
+		chartOf,
+		cityOf,
+		citySummary,
+		coverageNote,
+		exclusionNotes,
+		figureGroups,
+		headlineOf,
 		metricsOf,
 		money,
 		nextSort,
+		phoneListOf,
 		resolveSort,
 		signed,
-		signedPercent,
 		snapshotFigures,
 		sortHoldings,
-		totalsOf
+		sortNote,
+		totalsOf,
+		unvaluedNote
 	} from '#lib/portfolio/holdings.js';
+
+	const ADD_BUTTON_ID = 'portfolio-add';
+	const VALUE_INPUT_ID = 'portfolio-current-value';
+	const FORM_TITLE_ID = 'portfolio-form-title';
+	const CARD_PADDING = 'clamp(1.25rem, 5vw, 2rem)';
+	const MISSING_PROPERTY = 'That property isn’t in your doors.';
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth.userId);
@@ -64,9 +83,10 @@
 			: '/design/homes/mesa-ranch.svg';
 
 	let properties = $state([]);
-	let summary = $state(null);
 	let loading = $state(true);
+	let loaded = $state(false);
 	let loadError = $state('');
+	let notice = $state('');
 
 	let formOpen = $state(false);
 	let editingId = $state('');
@@ -75,6 +95,13 @@
 	let formError = $state('');
 	let submitted = $state(false);
 	const fieldErrors = $derived(submitted ? validateDraft(draft) : {});
+
+	let formCard = $state();
+	let formTitle = $state();
+	let column = $state();
+	let opener = null;
+	let handledEdit = '';
+	let previousPath = '';
 
 	let marketLabel = $state(NO_MARKET);
 	let typeLabel = $state(typeLabels[0]);
@@ -85,17 +112,13 @@
 	const sortable = $derived(COLUMN_SETS[view]);
 	const sort = $derived(resolveSort(sortable, sortState));
 	const totals = $derived(totalsOf(properties));
-	const sortLabel = $derived(
-		sort.key === 'title' ? 'house' : sortable.find((c) => c.key === sort.key).label
-	);
-	const sortNote = $derived(
-		`Sorted by ${sortLabel}, ${sort.dir === 'asc' ? 'low to high' : 'high to low'}`
-	);
 	const holdings = $derived(
 		properties.map((p) => ({
 			id: p.id,
 			title: p.name,
-			sub: [p.city, p.units > 1 ? `${p.units} doors` : '1 door'].filter(Boolean).join(' · '),
+			sub: [p.city, p.units > 1 ? `${p.units} doors` : '1 door', p.value > 0 ? '' : 'No value']
+				.filter(Boolean)
+				.join(' · '),
 			image: imageFor(p.type),
 			href: `/doors/${p.id}`,
 			metrics: metricsOf(p)
@@ -114,17 +137,24 @@
 	const tableTotals = $derived({
 		cells: { ...cellsFor(sortable, totals), trend: { points: totals.trend } }
 	});
-	let range = $state('1Y');
-	const chart = $derived(
-		chartOf(
-			sliceRange(
-				portfolioSeries(properties),
-				RANGES.find((r) => r.id === range),
-				Date.now()
-			)
+	const tableNotes = $derived(
+		exclusionNotes(
+			totals,
+			sortable.map((c) => c.key)
 		)
 	);
-	const figures = $derived(snapshotFigures(totals));
+	let range = $state('1Y');
+	const charted = $derived(
+		chartCoverage(
+			properties,
+			RANGES.find((r) => r.id === range),
+			Date.now()
+		)
+	);
+	const chart = $derived(chartOf(charted.series));
+	const chartNote = $derived(coverageNote(charted));
+	const cards = $derived(figureGroups(snapshotFigures(totals), PORTFOLIO_GROUPS));
+	const missingValue = $derived(unvaluedNote(properties));
 	const allocation = $derived(allocationOf(properties, (p) => p.city));
 	const sourceDate = $derived(
 		properties.length
@@ -134,12 +164,7 @@
 				)
 			: ''
 	);
-	const headline = $derived(
-		totals.gain === null
-			? `${signed(totals.cashFlow)} a month`
-			: `${signed(totals.gain)} (${signedPercent(totals.gainPct)}) since you bought`
-	);
-	const headlineUp = $derived(totals.gain === null ? totals.cashFlow > 0 : totals.gain > 0);
+	const headline = $derived(headlineOf(totals));
 
 	const previewCashFlow = $derived(
 		toWholeDollars(draft.monthly_rent) -
@@ -147,57 +172,29 @@
 			toWholeDollars(draft.monthly_expenses)
 	);
 
-	const stats = $derived(
-		summary
-			? [
-					{ label: 'Doors', value: String(summary.doors) },
-					{
-						label: 'Cash flow / mo',
-						value: signed(summary.monthly_cash_flow),
-						tone: summary.monthly_cash_flow > 0 ? 'up' : undefined
-					},
-					{ label: 'Equity', value: money(summary.equity) },
-					{ label: 'Rent / mo', value: money(summary.monthly_rent) }
-				]
-			: []
-	);
+	const stats = $derived([
+		{ label: 'Doors', value: String(properties.reduce((total, p) => total + p.units, 0)) },
+		{
+			label: 'Cash flow / mo',
+			value: signed(totals.cashFlow),
+			tone: totals.cashFlow > 0 ? 'up' : undefined
+		},
+		{ label: 'Rent / mo', value: money(totals.rent) }
+	]);
 
-	let phoneMetric = $state('yr');
-	const PHONE_METRICS = [
-		{ id: 'yr', label: '1Y' },
-		{ id: 'cashFlow', label: 'Cash flow' },
-		{ id: 'equity', label: 'Equity' }
-	];
-	const phoneDetail = (m) =>
-		phoneMetric === 'yr'
-			? cellOf('pct', m.yrPct)
-			: phoneMetric === 'cashFlow'
-				? { ...cellOf('signed', m.cashFlow), text: `${signed(m.cashFlow)}/mo` }
-				: cellOf('money', m.equity);
-	const rows = $derived(
-		holdings.map((h) => {
-			const detail = phoneDetail(h.metrics);
-			return {
-				id: h.id,
-				image: h.image,
-				title: h.title,
-				city: h.sub,
-				value: money(h.metrics.value),
-				detail: detail.text,
-				tone: detail.tone,
-				points: h.metrics.trend ?? undefined,
-				href: h.href
-			};
-		})
-	);
+	const cityHomes = $derived(cityOf(properties));
+	const cityTotals = $derived(citySummary(properties, totals));
+
+	let phoneMetric = $state(DEFAULT_PHONE_METRIC);
+	const phoneList = $derived(phoneListOf(holdings, phoneMetric));
 
 	async function load() {
 		loading = true;
 		loadError = '';
 		try {
 			const body = await listPortfolio();
-			properties = body?.properties ?? [];
-			summary = body?.summary ?? null;
+			properties = body.properties;
+			loaded = true;
 		} catch (err) {
 			loadError = err.message;
 		} finally {
@@ -209,13 +206,41 @@
 		if (authKnown && signedIn) load();
 	});
 
-	$effect(() => {
-		const id = page.url.searchParams.get('edit');
-		const found = id ? properties.find((p) => p.id === id) : null;
-		if (found) openForm(found);
+	afterNavigate(({ from }) => {
+		previousPath = from?.url.pathname ?? '';
 	});
 
-	function openForm(property = null) {
+	$effect(() => {
+		const link = {
+			requested: page.url.searchParams.get('edit') ?? '',
+			loaded,
+			properties
+		};
+		untrack(() => followEditLink(link));
+	});
+
+	function followEditLink(link) {
+		const step = editStep({ ...link, handled: handledEdit });
+		if (step === 'wait') return;
+		const previous = handledEdit;
+		handledEdit = link.requested;
+		if (step === 'close') {
+			if (editingId === previous) hideForm();
+		} else if (step === 'open') {
+			openForm(
+				link.properties.find((p) => p.id === link.requested),
+				{ focusValue: page.url.searchParams.get('field') === VALUE_FIELD }
+			);
+		} else {
+			hideForm();
+			notice = MISSING_PROPERTY;
+			goto('/portfolio', { replace: true, reset: false });
+		}
+	}
+
+	function openForm(property = null, { focusValue = false } = {}) {
+		opener = document.activeElement;
+		notice = '';
 		editingId = property?.id ?? '';
 		draft = property ? toDraft(property) : emptyDraft();
 		marketLabel = markets.find((m) => m.code === draft.market)?.name ?? NO_MARKET;
@@ -223,16 +248,60 @@
 		formError = '';
 		submitted = false;
 		formOpen = true;
+		revealForm(focusValue);
 	}
 
-	function closeForm() {
+	async function revealForm(focusValue) {
+		await tick();
+		const target = focusValue ? document.getElementById(VALUE_INPUT_ID) : formTitle;
+		if (focusValue) target?.scrollIntoView({ block: 'center' });
+		else formCard?.scrollIntoView({ block: 'start' });
+		target?.focus({ preventScroll: true });
+	}
+
+	function hideForm() {
 		formOpen = false;
 		editingId = '';
-		if (page.url.searchParams.has('edit')) goto('/portfolio', { replace: true, reset: false });
+	}
+
+	async function restoreFocus() {
+		await tick();
+		const canFocus = (element) =>
+			element instanceof HTMLElement &&
+			element !== document.body &&
+			element.getClientRects().length > 0;
+		const fallbacks = [document.getElementById(ADD_BUTTON_ID), column?.querySelector('a, button')];
+		[opener, ...fallbacks].find(canFocus)?.focus();
+	}
+
+	function leaveFor(path) {
+		if (previousPath === path) history.back();
+		else goto(path, { replace: true });
+	}
+
+	async function closeForm({ deleted = false } = {}) {
+		const origin = deleted ? '' : returnPath(page.url.searchParams);
+		hideForm();
+		if (origin) {
+			leaveFor(origin);
+			return false;
+		}
+		if (page.url.searchParams.has('edit')) {
+			await goto('/portfolio', { replace: true, reset: false });
+		}
+		await restoreFocus();
+		return true;
+	}
+
+	async function finishChange(options) {
+		if (!(await closeForm(options))) return;
+		await load();
+		await restoreFocus();
 	}
 
 	async function save(event) {
 		event.preventDefault();
+		if (saving) return;
 		submitted = true;
 		if (hasErrors(validateDraft(draft))) {
 			formError = 'Fix the highlighted fields and try again.';
@@ -245,183 +314,137 @@
 		try {
 			if (editingId) await editProperty(editingId, draft);
 			else await addProperty(draft);
-			closeForm();
-			await load();
 		} catch (err) {
 			formError = err.message;
+			return;
 		} finally {
 			saving = false;
 		}
+		await finishChange();
 	}
 
 	async function remove() {
+		const target = properties.find((p) => p.id === editingId);
 		if (
-			!editingId ||
+			!target ||
+			saving ||
 			!(await confirmer.ask({
-				title: `Remove ${draft.name || 'this property'}?`,
-				message: 'It comes off your portfolio and your totals.',
-				confirmLabel: 'Remove'
+				title: `Delete ${target.name}?`,
+				message: 'This can’t be undone.',
+				confirmLabel: 'Delete'
 			}))
 		)
 			return;
 		saving = true;
+		formError = '';
 		try {
-			await removeProperty(editingId);
-			closeForm();
-			await load();
+			await removeProperty(target.id);
 		} catch (err) {
 			formError = err.message;
+			return;
 		} finally {
 			saving = false;
 		}
+		await finishChange({ deleted: true });
 	}
 
 	const confirmer = createConfirm();
 	const firstProperty = $derived(formOpen && !properties.length && !loading && !loadError);
+	const canAdd = $derived(authKnown && signedIn && properties.length > 0 && !loadError);
+	const pending = $derived(!authKnown || (signedIn && loading && !properties.length));
 </script>
 
 <svelte:head><title>My doors · RealTalk</title></svelte:head>
 
-<PageSheet
-	title="My doors"
-	intro="Every home you own, what it rents for and what it clears each month."
->
+{#snippet skeleton()}
+	<div class="portfolio__skeleton" role="status" aria-label="Loading your doors">
+		<div class="portfolio__skeleton" aria-hidden="true">
+			<PortfolioCity loading />
+			<div class="portfolio__skeleton-stats">
+				{#each [0, 1, 2] as cell (cell)}
+					<div class="portfolio__skeleton-stat">
+						<Skeleton kind="title" width="60%" />
+						<Skeleton kind="line" width="80%" />
+					</div>
+				{/each}
+			</div>
+			<div class="portfolio__skeleton-words">
+				<Skeleton kind="line" width="7rem" />
+				<Skeleton kind="block" width="12rem" height="var(--rt-display-line)" />
+				<Skeleton kind="line" width="14rem" />
+			</div>
+			<div class="portfolio__card">
+				<Skeleton kind="title" width="8rem" />
+				<div class="portfolio__skeleton-chart">
+					<Skeleton kind="block" height="13.75rem" />
+				</div>
+				<Skeleton kind="block" height="2rem" />
+			</div>
+			<div class="portfolio__cards">
+				{#each PORTFOLIO_GROUPS as card (card.title)}
+					<Card padding={CARD_PADDING} plainOnPhone>
+						<div class="portfolio__card">
+							<Skeleton kind="title" width="6rem" />
+							<Skeleton kind="text" />
+						</div>
+					</Card>
+				{/each}
+			</div>
+			<div class="portfolio__skeleton-words">
+				<Skeleton kind="title" width="8rem" />
+				{#each [0, 1, 2] as row (row)}
+					<div class="portfolio__skeleton-row">
+						<Skeleton kind="block" width="4rem" height="4rem" />
+						<div>
+							<Skeleton kind="line" width="55%" />
+							<Skeleton kind="line" width="35%" />
+						</div>
+						<Skeleton kind="line" width="4rem" />
+					</div>
+				{/each}
+			</div>
+		</div>
+	</div>
+{/snippet}
+
+<PageSheet title="My doors" ruled={false}>
+	{#snippet action()}
+		{#if canAdd || pending}
+			<Button
+				id={ADD_BUTTON_ID}
+				variant="outline"
+				size="compact"
+				disabled={formOpen || pending}
+				onclick={() => openForm()}
+			>
+				Add property
+			</Button>
+		{/if}
+	{/snippet}
+
 	{#if !authKnown}
-		<Skeleton kind="block" height="12rem" label="Loading your portfolio" />
+		{@render skeleton()}
 	{:else if !signedIn}
-		<EmptyState
-			icon="briefcase"
-			title="Sign in to build your portfolio"
-			note="Add the homes you own with their rent, mortgage and costs. Only you can see them."
-		>
+		<EmptyState fill icon="briefcase" title="Sign in to add your properties">
 			{#snippet action()}
 				<Button variant="primary" onclick={() => goto('/auth')}>Sign in</Button>
 			{/snippet}
 		</EmptyState>
 	{:else}
-		<div
-			class="portfolio__layout"
-			class:portfolio__layout--form={formOpen && !firstProperty}
-			class:portfolio__layout--solo={firstProperty}
-		>
-			<div class="portfolio__column" hidden={firstProperty}>
-				{#if loading && !properties.length}
-					<Skeleton kind="block" height="10rem" label="Loading your portfolio" />
-				{:else if loadError}
-					<EmptyState icon="info" title="Your portfolio didn’t load" note={loadError}>
-						{#snippet action()}
-							<Button variant="outline" onclick={load}>Try again</Button>
-						{/snippet}
-					</EmptyState>
-				{:else}
-					{#if properties.length && summary}
-						<section class="portfolio__summary" aria-label="Summary">
-							<span class="portfolio__eyebrow">Estimated value</span>
-							<span class="portfolio__equity">{money(totals.value)}</span>
-							<span class="portfolio__trend" class:portfolio__trend--up={headlineUp}
-								>{headline}</span
-							>
-						</section>
-						{#if chart}
-							<Card padding="2rem">
-								<div class="portfolio__card">
-									<TrendChart
-										title="My doors"
-										value={money(chart.last)}
-										change={chart.change}
-										up={chart.up}
-										points={chart.points}
-										tips={chart.tips}
-										yTicks={chart.yTicks}
-										xTicks={chart.xTicks}
-										label="Portfolio value, {range}"
-									/>
-									<SegmentedControl
-										label="Period"
-										size="small"
-										options={RANGES}
-										active={range}
-										onchange={(id) => (range = id)}
-									/>
-								</div>
-							</Card>
-						{/if}
-						<StatStrip stats={stats.filter((s) => s.label !== 'Equity')} />
-						<section class="portfolio__holdings" aria-label="Holdings">
-							<div class="portfolio__holdings-head">
-								<div class="portfolio__holdings-title">
-									<h2 class="portfolio__head">Holdings</h2>
-									<span class="portfolio__eyebrow" aria-live="polite">{sortNote}</span>
-								</div>
-								<div class="portfolio__views">
-									<SegmentedControl
-										label="Columns"
-										options={VIEWS}
-										active={view}
-										onchange={(id) => (view = id)}
-									/>
-								</div>
-							</div>
-							<div class="portfolio__table">
-								<HoldingsTable
-									{columns}
-									rows={tableRows}
-									totals={tableTotals}
-									{sort}
-									onsort={(key) => (sortState = nextSort(sort, key))}
-								/>
-							</div>
-							<div class="portfolio__list">
-								<SegmentedControl
-									label="Show"
-									size="small"
-									options={PHONE_METRICS}
-									active={phoneMetric}
-									onchange={(id) => (phoneMetric = id)}
-								/>
-								<PortfolioList
-									size={64}
-									properties={rows}
-									addLabel="Add another property"
-									onadd={() => openForm()}
-								/>
-							</div>
-							{#if sourceDate}
-								<span class="portfolio__eyebrow">Your entries · {sourceDate}</span>
-							{/if}
-						</section>
-						<div class="portfolio__pair-cards">
-							<Card padding="2rem">
-								<div class="portfolio__card">
-									<h2 class="portfolio__head">Snapshot</h2>
-									<FigureList {figures} />
-								</div>
-							</Card>
-							{#if allocation.length}
-								<Card padding="2rem">
-									<div class="portfolio__card">
-										<h2 class="portfolio__head">Where your money sits</h2>
-										<AllocationBar parts={allocation} />
-									</div>
-								</Card>
-							{/if}
-						</div>
-					{:else}
-						<PortfolioList
-							size={64}
-							properties={rows}
-							addLabel="Add your first property"
-							onadd={() => openForm()}
-						/>
-					{/if}
-				{/if}
-			</div>
-
+		{#if notice}<p class="portfolio__notice" role="status">{notice}</p>{/if}
+		<div class="portfolio__layout" class:portfolio__layout--form={formOpen && !firstProperty}>
 			{#if formOpen}
-				<div class="portfolio__form-card">
-					<Card>
-						<form class="portfolio__form" onsubmit={save}>
-							<h2 class="portfolio__head">{editingId ? 'Edit property' : 'Add a property'}</h2>
+				<div class="portfolio__form-card" bind:this={formCard}>
+					<Card plainOnPhone>
+						<form class="portfolio__form" aria-labelledby={FORM_TITLE_ID} onsubmit={save}>
+							<h2
+								class="portfolio__head portfolio__form-title"
+								id={FORM_TITLE_ID}
+								tabindex="-1"
+								bind:this={formTitle}
+							>
+								{editingId ? 'Edit property' : 'Add a property'}
+							</h2>
 							<Input
 								label="Name"
 								error={fieldErrors.name}
@@ -452,7 +475,7 @@
 							<div class="portfolio__pair">
 								<Select label="Type" options={typeLabels} bind:value={typeLabel} />
 								<Input
-									label="Units"
+									label="Doors"
 									error={fieldErrors.units}
 									inputmode="numeric"
 									bind:value={draft.units}
@@ -477,7 +500,7 @@
 								/>
 							</div>
 							<Input
-								label="Taxes, insurance, HOA, repairs, management"
+								label="Other costs"
 								error={fieldErrors.monthly_expenses}
 								inputmode="decimal"
 								placeholder="$0"
@@ -494,6 +517,7 @@
 									bind:value={draft.purchase_price}
 								/>
 								<Input
+									id={VALUE_INPUT_ID}
 									label="Value today"
 									error={fieldErrors.current_value}
 									inputmode="decimal"
@@ -510,7 +534,7 @@
 							/>
 
 							<p class="portfolio__preview" class:portfolio__preview--up={previewCashFlow > 0}>
-								Clears <b>{signed(previewCashFlow)}</b> a month
+								Cash flow <b>{signed(previewCashFlow)}</b> / mo
 							</p>
 							{#if formError}<p class="portfolio__error" role="alert">{formError}</p>{/if}
 
@@ -518,39 +542,215 @@
 								<Button variant="primary" type="submit" disabled={saving}>
 									{editingId ? 'Save changes' : 'Add property'}
 								</Button>
-								<Button variant="tertiary" onclick={closeForm} disabled={saving}>Cancel</Button>
+								<Button variant="tertiary" onclick={() => closeForm()} disabled={saving}>
+									Cancel
+								</Button>
 								{#if editingId}
-									<Button variant="link" onclick={remove} disabled={saving}>Remove</Button>
+									<Button variant="link" onclick={remove} disabled={saving}>Delete</Button>
 								{/if}
 							</div>
 						</form>
 					</Card>
 				</div>
 			{/if}
+
+			<div class="portfolio__column" bind:this={column} hidden={firstProperty}>
+				{#if loading && !properties.length}
+					{@render skeleton()}
+				{:else if loadError}
+					<EmptyState icon="info" title="Your doors didn’t load" note={loadError}>
+						{#snippet action()}
+							<Button variant="outline" onclick={load}>Try again</Button>
+						{/snippet}
+					</EmptyState>
+				{:else if properties.length}
+					<PortfolioCity
+						properties={cityHomes}
+						summary={cityTotals}
+						source={sourceDate ? `Your entries · ${sourceDate}` : ''}
+						canAdd={!formOpen}
+						onadd={() => openForm()}
+						onopen={(id) => goto(`/doors/${id}`)}
+					/>
+					<div class="portfolio__stats">
+						<StatStrip {stats} />
+					</div>
+					<section class="portfolio__summary" aria-label="Summary">
+						<span class="portfolio__eyebrow">Estimated value</span>
+						<span class="portfolio__equity">{cellOf('money', totals.value).text}</span>
+						<span class="portfolio__trend" class:portfolio__trend--up={headline.up}>
+							{headline.text}
+						</span>
+						{#if missingValue}
+							<div class="portfolio__missing">
+								<span class="portfolio__eyebrow">{missingValue.text}</span>
+								<Button
+									variant="outline"
+									size="compact"
+									disabled={formOpen}
+									aria-label="Add value for {missingValue.name}"
+									onclick={() =>
+										openForm(
+											properties.find((p) => p.id === missingValue.id),
+											{ focusValue: true }
+										)}
+								>
+									Add value
+								</Button>
+							</div>
+						{/if}
+					</section>
+					{#if chart}
+						<div class="portfolio__card portfolio__chart">
+							<TrendChart
+								bleed
+								title="My doors"
+								value={money(chart.last)}
+								change={chart.change}
+								up={chart.up}
+								points={chart.points}
+								min={chart.min}
+								max={chart.max}
+								tips={chart.tips}
+								yTicks={chart.yTicks}
+								xTicks={chart.xTicks}
+								label="Value of my doors, {range}"
+							/>
+							<SegmentedControl
+								label="Period"
+								size="small"
+								options={RANGES}
+								active={range}
+								onchange={(id) => (range = id)}
+							/>
+							{#if chartNote}
+								<span class="portfolio__eyebrow" aria-live="polite">{chartNote}</span>
+							{/if}
+						</div>
+					{/if}
+					<div class="portfolio__cards">
+						{#each cards as card (card.title)}
+							<Card padding={CARD_PADDING} plainOnPhone>
+								<div class="portfolio__card">
+									<h2 class="portfolio__head">{card.title}</h2>
+									<FigureList figures={card.figures} />
+									{#each exclusionNotes(totals, card.notes) as note (note)}
+										<span class="portfolio__eyebrow">{note}</span>
+									{/each}
+								</div>
+							</Card>
+						{/each}
+						<div class="portfolio__wide">
+							{#if allocation.length}
+								<Card padding={CARD_PADDING} plainOnPhone>
+									<div class="portfolio__card">
+										<h2 class="portfolio__head">Value by city</h2>
+										<AllocationBar parts={allocation} />
+									</div>
+								</Card>
+							{/if}
+						</div>
+					</div>
+					<section class="portfolio__holdings" aria-label="Properties">
+						<div class="portfolio__holdings-head">
+							<div class="portfolio__holdings-title">
+								<h2 class="portfolio__head">Properties</h2>
+								<span class="portfolio__eyebrow portfolio__wide" aria-live="polite">
+									{sortNote(view, sort)}
+								</span>
+								<span class="portfolio__eyebrow portfolio__narrow" aria-live="polite">
+									{phoneList.note}
+								</span>
+							</div>
+							<div class="portfolio__views portfolio__wide">
+								<SegmentedControl
+									label="Columns"
+									options={VIEWS}
+									active={view}
+									onchange={(id) => (view = id)}
+								/>
+							</div>
+						</div>
+						<div class="portfolio__table portfolio__wide">
+							<HoldingsTable
+								caption="Properties"
+								nameLabel="Property"
+								{columns}
+								rows={tableRows}
+								totals={tableTotals}
+								{sort}
+								onsort={(key) => (sortState = nextSort(sort, key))}
+							/>
+							{#each tableNotes as note (note)}
+								<span class="portfolio__eyebrow">{note}</span>
+							{/each}
+						</div>
+						<div class="portfolio__list portfolio__narrow">
+							<SegmentedControl
+								label="Show and sort by"
+								size="small"
+								options={PHONE_METRICS}
+								active={phoneMetric}
+								onchange={(id) => (phoneMetric = id)}
+							/>
+							<PortfolioList size={64} properties={phoneList.rows} addLabel="" />
+						</div>
+					</section>
+				{:else}
+					<PortfolioCity
+						summary={{ title: 'No properties yet' }}
+						canAdd={!formOpen}
+						onadd={() => openForm()}
+					/>
+					<PortfolioList
+						size={64}
+						properties={[]}
+						addLabel="Add your first property"
+						onadd={() => openForm()}
+					/>
+				{/if}
+			</div>
 		</div>
 	{/if}
 </PageSheet>
 
-<ConfirmDialog
-	bind:open={confirmer.open}
-	{...confirmer.options}
-	onconfirm={confirmer.confirm}
-	oncancel={confirmer.cancel}
-/>
+<div class="portfolio__confirm">
+	<ConfirmDialog
+		bind:open={confirmer.open}
+		{...confirmer.options}
+		onconfirm={confirmer.confirm}
+		oncancel={confirmer.cancel}
+	/>
+</div>
 
 <style>
+	@media (max-width: 767px) {
+		.portfolio__column,
+		.portfolio__holdings,
+		.portfolio__skeleton,
+		.portfolio__form {
+			gap: 1rem;
+		}
+		.portfolio__stats :global(.rt-stat-strip),
+		.portfolio__skeleton-stats {
+			border: 0;
+			padding-block: 0;
+		}
+		.portfolio__list :global(.rt-portfolio__row) {
+			padding-block: 1rem;
+		}
+	}
 	.portfolio__layout {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 2rem;
 		align-items: start;
 	}
-	@media (min-width: 64rem) {
-		.portfolio__layout--form {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
-		}
-	}
-	.portfolio__layout--solo {
-		grid-template-columns: minmax(0, 1fr);
+	.portfolio__column {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		min-width: 0;
 	}
 	.portfolio__column[hidden] {
 		display: none;
@@ -559,24 +759,111 @@
 		min-width: 0;
 		width: 100%;
 		max-width: 44rem;
+		scroll-margin-top: 9rem;
 	}
-	.portfolio__layout--form .portfolio__form-card {
-		max-width: none;
-		position: sticky;
-		top: 1rem;
+	@media (max-width: 767px) {
+		.portfolio__form-card {
+			scroll-margin-top: 4.5rem;
+		}
+	}
+	@media (min-width: 64rem) {
+		.portfolio__layout--form {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+		}
+		.portfolio__layout--form .portfolio__column {
+			grid-area: 1 / 1;
+		}
+		.portfolio__layout--form .portfolio__form-card {
+			grid-area: 1 / 2;
+			max-width: none;
+		}
 	}
 	.portfolio__column :global(.rt-portfolio) {
 		border-top: 0;
 	}
-	.portfolio__column {
+	.portfolio__column :global(.rt-portfolio__words),
+	.portfolio__column :global(.rt-holdings__words),
+	.portfolio__column :global(.rt-allocation__label) {
+		overflow-wrap: anywhere;
+	}
+	.portfolio__column :global(.rt-allocation__legend li) {
+		flex-wrap: wrap;
+	}
+	.portfolio__column :global(.rt-allocation__legend .rt-allocation__label) {
+		flex-basis: 4rem;
+		min-width: 4rem;
+	}
+	.portfolio__column :global(.rt-allocation__legend .rt-allocation__share) {
+		margin-left: auto;
+	}
+	.portfolio__column :global(.rt-holdings__figure) {
+		white-space: nowrap;
+	}
+	.portfolio__chart :global(.rt-trend-chart__value) {
+		flex-wrap: wrap;
+	}
+	.portfolio__skeleton,
+	.portfolio__skeleton-words {
 		display: flex;
 		flex-direction: column;
+		min-width: 0;
+	}
+	.portfolio__skeleton {
 		gap: 1.5rem;
+	}
+	.portfolio__skeleton-words {
+		gap: 0.5rem;
+	}
+	.portfolio__skeleton-stats {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.5rem 1rem;
+		padding: 1rem 0;
+		border: 1px solid var(--rt-line);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+	}
+	@media (max-width: 767px) {
+		.portfolio__skeleton-stats {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+		}
+	}
+	.portfolio__skeleton-stat {
+		display: grid;
+		justify-items: center;
+		gap: 0.25rem;
+	}
+	.portfolio__skeleton-row {
+		display: grid;
+		grid-template-columns: 4rem minmax(0, 1fr) 4rem;
+		align-items: center;
+		gap: 1rem;
+		min-height: 7rem;
+		box-sizing: border-box;
+		padding-block: 0.75rem;
+	}
+	.portfolio__skeleton-chart {
+		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
+	}
+	.portfolio__skeleton-chart :global(.rt-skeleton__shape) {
+		border-radius: 0;
+	}
+	.portfolio__notice {
+		margin: 0;
+		color: var(--rt-ink-2);
 	}
 	.portfolio__summary {
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
+		overflow-wrap: anywhere;
+	}
+	.portfolio__missing {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+		margin-top: 0.75rem;
 	}
 	.portfolio__eyebrow {
 		font-size: var(--rt-meta-size);
@@ -615,28 +902,72 @@
 	.portfolio__views {
 		width: min(26rem, 100%);
 	}
+	.portfolio__table,
 	.portfolio__list {
-		display: block;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
 	}
-	.portfolio__table {
-		display: none;
-	}
-	@media (min-width: 48rem) {
-		.portfolio__table {
-			display: block;
-		}
-		.portfolio__list {
+	@media (max-width: 47.999rem) {
+		.portfolio__wide {
 			display: none;
 		}
 	}
-	.portfolio__pair-cards {
+	@media (min-width: 48rem) {
+		.portfolio__narrow {
+			display: none;
+		}
+	}
+	@media (max-width: 30rem) {
+		.portfolio__list :global(.rt-portfolio__row) {
+			gap: 0.75rem;
+		}
+		.portfolio__list :global(.rt-portfolio__spark),
+		.portfolio__list :global(.rt-portfolio__arrow) {
+			display: none;
+		}
+		.portfolio__stats :global(.rt-stat-strip .rt-stat-strip__stat) {
+			padding-inline: 0.5rem;
+		}
+		.portfolio__stats :global(.rt-stat-strip.rt-stat-strip--title dd) {
+			font-size: var(--rt-body-size);
+			line-height: var(--rt-body-line);
+		}
+		.portfolio__chart :global(.rt-segmented .rt-segmented__option) {
+			flex: 1;
+			padding-inline: 0.25rem;
+		}
+	}
+	@media (max-width: 22.5rem) {
+		.portfolio__stats :global(.rt-stat-strip.rt-stat-strip--title dd) {
+			font-size: var(--rt-body-size);
+			line-height: var(--rt-body-line);
+		}
+		.portfolio__list :global(.rt-portfolio__row) {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			row-gap: 0.25rem;
+		}
+		.portfolio__list :global(.rt-portfolio__thumb) {
+			grid-row: span 2;
+			align-self: start;
+		}
+		.portfolio__list :global(.rt-portfolio__row .rt-portfolio__figures) {
+			align-items: flex-start;
+		}
+	}
+	.portfolio__stats {
+		overflow-wrap: anywhere;
+	}
+	.portfolio__cards {
 		display: grid;
-		gap: 2rem;
-		align-items: stretch;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+		align-items: start;
 	}
 	@media (min-width: 48rem) {
-		.portfolio__pair-cards {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+		.portfolio__cards {
+			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 		}
 	}
 	.portfolio__card {
@@ -656,6 +987,10 @@
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
 	}
+	.portfolio__form-title:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
 	.portfolio__sub {
 		margin: 0.75rem 0 0;
 		font-size: var(--rt-meta-size);
@@ -667,6 +1002,11 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0.75rem;
+	}
+	@media (max-width: 30rem) {
+		.portfolio__pair {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 	.portfolio__preview {
 		margin: 0.5rem 0 0;
@@ -687,5 +1027,8 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.75rem;
+	}
+	.portfolio__confirm :global(.rt-confirm__title) {
+		overflow-wrap: anywhere;
 	}
 </style>

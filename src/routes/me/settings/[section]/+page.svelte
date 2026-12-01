@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
+	import { hasOpenPlan, hasPlusAccess, loadPlan } from '#lib/membership/billing.js';
 	import { getToken, useClerkContext } from 'svelte-clerk';
 	import Card from '#lib/components/Card/Card.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -15,32 +16,29 @@
 	const viewport = viewportVariant();
 	const selectedId = $derived(page.params.section);
 
-	let billing = $state({ loading: true, plan: null, error: '' });
+	let billing = $state({ status: 'loading', plan: null });
+	let portalError = $state('');
 	let opening = $state(false);
 
+	async function loadBilling() {
+		billing = { status: 'loading', plan: null };
+		try {
+			billing = { status: 'loaded', plan: await loadPlan() };
+		} catch {
+			billing = { status: 'failed', plan: null };
+		}
+	}
+
+	const billedUserId = $derived(ctx.auth.userId);
+
 	$effect(() => {
-		if (!ctx.auth.userId) return;
-		(async () => {
-			try {
-				const token = await getToken();
-				const res = await fetch('/api/v1/me/billing', {
-					headers: { Authorization: `Bearer ${token}` }
-				});
-				if (!res.ok) throw new Error();
-				billing = { loading: false, plan: (await res.json()).plan, error: '' };
-			} catch {
-				billing = {
-					loading: false,
-					plan: null,
-					error: 'We couldn’t load your plan. Try again soon.'
-				};
-			}
-		})();
+		if (billedUserId) loadBilling();
 	});
 
 	async function openPortal() {
 		if (opening) return;
 		opening = true;
+		portalError = '';
 		try {
 			const token = await getToken();
 			const res = await fetch('/api/v1/billing-portal-sessions', {
@@ -50,18 +48,117 @@
 			if (!res.ok) throw new Error();
 			window.location.assign((await res.json()).url);
 		} catch {
-			billing = { ...billing, error: 'We couldn’t open billing. Try again soon.' };
+			portalError = 'We couldn’t open billing. Try again.';
 			opening = false;
 		}
 	}
 
 	const date = (iso) =>
-		iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+		iso
+			? new Date(iso).toLocaleDateString('en-US', {
+					month: 'short',
+					day: 'numeric',
+					year: 'numeric'
+				})
+			: '';
 	const price = (plan) =>
 		plan?.unit_amount == null
 			? ''
 			: `$${(plan.unit_amount / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}/${plan.interval === 'year' ? 'yr' : 'mo'}`;
-	const live = (plan) => ['active', 'trialing', 'past_due'].includes(plan?.status);
+
+	const PLAN_SUMMARY = 'One flat price. No per-door fees, no add-ons.';
+
+	const STATUS_CHIPS = {
+		active: 'Current plan',
+		trialing: 'Current plan',
+		past_due: 'Payment due',
+		unpaid: 'Payment due',
+		paused: 'Paused',
+		incomplete: 'Payment not finished'
+	};
+
+	const isEnding = (plan) => Boolean(plan.cancel_at_period_end || plan.cancel_at);
+	const endDate = (plan) => date(plan.cancel_at || plan.current_period_end);
+
+	function periodLine(plan) {
+		if (!hasPlusAccess(plan)) return 'Your subscription needs attention.';
+		if (isEnding(plan)) {
+			return endDate(plan) ? `Ends ${endDate(plan)}` : 'Ends when the paid period ends';
+		}
+		return plan.current_period_end ? `Renews ${date(plan.current_period_end)}` : PLAN_SUMMARY;
+	}
+
+	function accessLine(plan) {
+		if (!hasPlusAccess(plan)) return '';
+		const end = date(plan.current_period_end);
+		return end ? `You keep access until ${end}.` : 'You keep access until the period ends.';
+	}
+
+	function planRows(plan) {
+		const rows = [
+			{
+				id: 'plan',
+				kind: 'link',
+				icon: 'star',
+				label: 'RealTalk Plus',
+				value: hasPlusAccess(plan) ? price(plan) : 'Update billing',
+				sub: periodLine(plan),
+				chip: STATUS_CHIPS[plan.status] ?? '',
+				onclick: openPortal
+			},
+			{
+				id: 'payment',
+				kind: 'link',
+				icon: 'billing',
+				label: 'Payment method',
+				onclick: openPortal
+			},
+			{ id: 'receipts', kind: 'link', icon: 'receipt', label: 'Receipts', onclick: openPortal }
+		];
+		if (isEnding(plan)) return rows;
+		return [
+			...rows,
+			{
+				id: 'cancel',
+				kind: 'link',
+				icon: 'x',
+				label: 'Cancel plan',
+				danger: true,
+				sub: accessLine(plan),
+				onclick: openPortal
+			}
+		];
+	}
+
+	function billingRows({ status, plan }) {
+		if (status === 'loading') {
+			return [{ id: 'plan', kind: 'link', icon: 'star', label: 'RealTalk Plus', value: '' }];
+		}
+		if (status === 'failed') {
+			return [
+				{
+					id: 'retry',
+					kind: 'link',
+					icon: 'billing',
+					label: 'Try again',
+					sub: 'We couldn’t load your plan.',
+					onclick: loadBilling
+				}
+			];
+		}
+		if (hasOpenPlan(plan)) return planRows(plan);
+		return [
+			{
+				id: 'plan',
+				kind: 'link',
+				icon: 'star',
+				label: 'RealTalk Plus',
+				value: 'Join',
+				sub: PLAN_SUMMARY,
+				onclick: () => openPlans()
+			}
+		];
+	}
 
 	let saving = $state(false);
 	let notifyError = $state('');
@@ -171,60 +268,8 @@
 		billing: {
 			label: 'Plan and billing',
 			icon: 'billing',
-			note: billing.error || 'We never renew for more than you agreed to.',
-			rows: billing.loading
-				? [{ id: 'plan', kind: 'link', icon: 'star', label: 'RealTalk Plus', value: '' }]
-				: live(billing.plan)
-					? [
-							{
-								id: 'plan',
-								kind: 'link',
-								icon: 'star',
-								label: 'RealTalk Plus',
-								value: price(billing.plan),
-								sub: billing.plan.current_period_end
-									? `Renews ${date(billing.plan.current_period_end)}`
-									: 'One flat price. No per-door fees, no add-ons.',
-								chip: billing.plan.status === 'past_due' ? 'Payment due' : 'Current plan',
-								onclick: openPortal
-							},
-							{
-								id: 'payment',
-								kind: 'link',
-								icon: 'billing',
-								label: 'Payment method',
-								onclick: openPortal
-							},
-							{
-								id: 'receipts',
-								kind: 'link',
-								icon: 'receipt',
-								label: 'Receipts',
-								onclick: openPortal
-							},
-							{
-								id: 'cancel',
-								kind: 'link',
-								icon: 'x',
-								label: 'Cancel plan',
-								danger: true,
-								sub: billing.plan.current_period_end
-									? `One click. You keep access until ${date(billing.plan.current_period_end)}.`
-									: 'One click. You keep access until the period ends.',
-								onclick: openPortal
-							}
-						]
-					: [
-							{
-								id: 'plan',
-								kind: 'link',
-								icon: 'star',
-								label: 'RealTalk Plus',
-								value: 'Join',
-								sub: 'One flat price. No per-door fees, no add-ons.',
-								onclick: () => openPlans()
-							}
-						]
+			note: portalError || 'We never renew for more than you agreed to.',
+			rows: billingRows(billing)
 		},
 		notify: {
 			label: 'Notifications',
@@ -319,5 +364,10 @@
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
+	}
+	@media (min-width: 768px) {
+		.settings {
+			padding-inline: 4rem;
+		}
 	}
 </style>

@@ -35,7 +35,7 @@
 
 	const billingOptions = [
 		{ id: 'monthly', label: 'Monthly' },
-		{ id: 'yearly', label: 'Yearly · 2 months free' }
+		{ id: 'yearly', label: 'Yearly' }
 	];
 
 	let frame = $state(null);
@@ -101,109 +101,117 @@
 {/snippet}
 
 {#snippet dialog()}
-{#if variant === 'desktop'}
-	<div
-		class="rt-pricing rt-pricing--desktop"
-		role="dialog"
-		aria-label="Pick your plan"
-		aria-modal={overlay || undefined}
-		tabindex="-1"
-	>
-		<button type="button" class="rt-pricing__close" onclick={onclose} aria-label="Close">
-			<Icon name="x" size={20} />
-		</button>
-		<div class="rt-pricing__head">
-			<h2 class="rt-pricing__title">Pick your plan{#if price}<span class="rt-pricing__title-price">{price}</span>{/if}</h2>
-			<span class="rt-pricing__soft">One flat price. No per-door fees, no add-ons.</span>
-		</div>
-		<div class="rt-pricing__billing">
-			<SegmentedControl
-				label="Billing"
-				size="compact"
-				options={billingOptions}
-				active={billing}
-				onchange={(id) => (billing = id)}
-			/>
-		</div>
-		<div class="rt-pricing__table" role="table" aria-label="Free and Plus">
-			<span role="columnheader"></span>
-			<span class="rt-pricing__col-head" role="columnheader"><b>Free</b><span>$0</span></span>
-			<span class="rt-pricing__col-head rt-pricing__plus rt-pricing__plus--top" role="columnheader">
-				<b>Plus</b><span>{price}</span>
-			</span>
-			{#each rows as row, i (row.label)}
-				<span class="rt-pricing__cell" role="rowheader">{row.label}</span>
-				<span class="rt-pricing__cell rt-pricing__free" role="cell">{@render cell(row.free)}</span>
-				<span
-					class="rt-pricing__cell rt-pricing__plus"
-					class:rt-pricing__plus--bottom={i === rows.length - 1}
-					role="cell"
-				>
-					{@render cell(row.plus)}
-				</span>
-			{/each}
-		</div>
-		<div class="rt-pricing__foot">
-			<span class="rt-pricing__note">{note}</span>
-			<span class="rt-pricing__actions">
-				<Button variant="primary" onclick={onstart} disabled={busy}>{startLabel}</Button>
-			</span>
-		</div>
-		{#if error}<span class="rt-pricing__error" role="alert">{error}</span>{/if}
-	</div>
-{:else}
-	<div
-		class="rt-pricing rt-pricing--mobile"
-		role="dialog"
-		aria-label="RealTalk Plus"
-		aria-modal={overlay || undefined}
-		tabindex="-1"
-	>
-		<div class="rt-pricing__bar">
-			<button type="button" class="rt-pricing__icon-button" onclick={onclose} aria-label="Close">
-				<Icon name="x" size={22} />
+	{#if variant === 'desktop'}
+		<div
+			class="rt-pricing rt-pricing--desktop"
+			role="dialog"
+			aria-label="Pick your plan"
+			aria-modal={overlay || undefined}
+			tabindex="-1"
+		>
+			<button type="button" class="rt-pricing__close" onclick={onclose} aria-label="Close">
+				<Icon name="x" size={20} />
 			</button>
-			<button type="button" class="rt-pricing__restore" onclick={onrestore}>Restore</button>
-		</div>
-		<div class="rt-pricing__scroll">
-			<div class="rt-pricing__hero">
-				<span class="rt-pricing__glow"><Logo kind="tile" size={64} /></span>
-				<h2 class="rt-pricing__title">RealTalk Plus{#if price}<span class="rt-pricing__title-price">{price}</span>{/if}</h2>
-				<span class="rt-pricing__soft">One flat price. Every tool your doors need.</span>
+			<div class="rt-pricing__head">
+				<h2 class="rt-pricing__title">
+					Pick your plan{#if price}<span class="rt-pricing__title-price">{price}</span>{/if}
+				</h2>
+				<span class="rt-pricing__soft">One flat price. No per-door fees, no add-ons.</span>
 			</div>
-			<SegmentedControl
-				label="Billing"
-				tone="outlined"
-				options={billingOptions}
-				active={billing}
-				onchange={(id) => (billing = id)}
-			/>
-			<ul class="rt-pricing__features">
-				{#each features as feature (feature.title)}
-					<li>
-						<span class="rt-pricing__tile-frame">
-							<span class="rt-pricing__tile"><Icon name={feature.icon} stroke={1.75} /></span>
-						</span>
-						<span class="rt-pricing__feature-words">
-							<b>{feature.title}</b>
-							<span>{feature.subtitle}</span>
-						</span>
-						{#if feature.soon}<span class="rt-pricing__soon">Soon</span>{/if}
-					</li>
+			<div class="rt-pricing__billing">
+				<SegmentedControl
+					label="Billing"
+					size="compact"
+					options={billingOptions}
+					active={billing}
+					onchange={(id) => (billing = id)}
+				/>
+			</div>
+			<div class="rt-pricing__table" role="table" aria-label="Free and Plus">
+				<span role="columnheader"></span>
+				<span class="rt-pricing__col-head" role="columnheader"><b>Free</b><span>$0</span></span>
+				<span
+					class="rt-pricing__col-head rt-pricing__plus rt-pricing__plus--top"
+					role="columnheader"
+				>
+					<b>Plus</b><span>{price}</span>
+				</span>
+				{#each rows as row, i (row.label)}
+					<span class="rt-pricing__cell" role="rowheader">{row.label}</span>
+					<span class="rt-pricing__cell rt-pricing__free" role="cell">{@render cell(row.free)}</span
+					>
+					<span
+						class="rt-pricing__cell rt-pricing__plus"
+						class:rt-pricing__plus--bottom={i === rows.length - 1}
+						role="cell"
+					>
+						{@render cell(row.plus)}
+					</span>
 				{/each}
-			</ul>
+			</div>
+			<div class="rt-pricing__foot">
+				<span class="rt-pricing__note">{note}</span>
+				<span class="rt-pricing__actions">
+					<Button variant="primary" onclick={onstart} disabled={busy}>{startLabel}</Button>
+				</span>
+			</div>
+			{#if error}<span class="rt-pricing__error" role="alert">{error}</span>{/if}
 		</div>
-		<div class="rt-pricing__sticky">
-			<button type="button" class="rt-pricing__cta" onclick={onstart} disabled={busy}>
-				{startLabel}
-			</button>
-			{#if error}
-				<span class="rt-pricing__error rt-pricing__note--center" role="alert">{error}</span>
-			{/if}
-			<span class="rt-pricing__note rt-pricing__note--center">{cancelNote}</span>
+	{:else}
+		<div
+			class="rt-pricing rt-pricing--mobile"
+			role="dialog"
+			aria-label="RealTalk Plus"
+			aria-modal={overlay || undefined}
+			tabindex="-1"
+		>
+			<div class="rt-pricing__bar">
+				<button type="button" class="rt-pricing__icon-button" onclick={onclose} aria-label="Close">
+					<Icon name="x" size={22} />
+				</button>
+				<button type="button" class="rt-pricing__restore" onclick={onrestore}>Restore</button>
+			</div>
+			<div class="rt-pricing__scroll">
+				<div class="rt-pricing__hero">
+					<span class="rt-pricing__glow"><Logo kind="tile" size={64} /></span>
+					<h2 class="rt-pricing__title">
+						RealTalk Plus{#if price}<span class="rt-pricing__title-price">{price}</span>{/if}
+					</h2>
+					<span class="rt-pricing__soft">One flat price. Every tool your doors need.</span>
+				</div>
+				<SegmentedControl
+					label="Billing"
+					tone="outlined"
+					options={billingOptions}
+					active={billing}
+					onchange={(id) => (billing = id)}
+				/>
+				<ul class="rt-pricing__features">
+					{#each features as feature (feature.title)}
+						<li>
+							<span class="rt-pricing__tile-frame">
+								<span class="rt-pricing__tile"><Icon name={feature.icon} stroke={1.75} /></span>
+							</span>
+							<span class="rt-pricing__feature-words">
+								<b>{feature.title}</b>
+								<span>{feature.subtitle}</span>
+							</span>
+							{#if feature.soon}<span class="rt-pricing__soon">Soon</span>{/if}
+						</li>
+					{/each}
+				</ul>
+			</div>
+			<div class="rt-pricing__sticky">
+				<button type="button" class="rt-pricing__cta" onclick={onstart} disabled={busy}>
+					{startLabel}
+				</button>
+				{#if error}
+					<span class="rt-pricing__error rt-pricing__note--center" role="alert">{error}</span>
+				{/if}
+				<span class="rt-pricing__note rt-pricing__note--center">{cancelNote}</span>
+			</div>
 		</div>
-	</div>
-{/if}
+	{/if}
 {/snippet}
 
 {#if !overlay}

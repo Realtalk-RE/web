@@ -11,24 +11,19 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Logo from '#lib/components/Logo/Logo.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
-	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
-
-	let appleNoticeOpen = $state(false);
 
 	const ctx = useClerkContext();
 
-	let identifierType = $state('email');
-	let identifier = $state('');
+	let email = $state('');
 	let code = $state('');
 	let error = $state('');
 	let step = $state('form');
 	let pendingResource = $state('signIn');
 	let busy = $state(false);
 
-	const identifierReady = $derived(identifier.trim().length > 0);
+	const emailReady = $derived(email.trim().length > 0);
 	const codeReady = $derived(code.trim().length > 0);
 
 	async function sendCode(event) {
@@ -36,7 +31,7 @@
 		error = '';
 		busy = true;
 		try {
-			pendingResource = await requestCode(ctx.clerk, { identifier, identifierType });
+			pendingResource = await requestCode(ctx.clerk, email.trim());
 			step = 'code';
 		} catch (err) {
 			error = errorMessage(err);
@@ -50,7 +45,7 @@
 		error = '';
 		busy = true;
 		try {
-			const attempt = await submitCode(ctx.clerk, { pendingResource, identifierType, code });
+			const attempt = await submitCode(ctx.clerk, { pendingResource, code });
 			if (attempt.status === 'complete') {
 				const next = pendingResource === 'signUp' ? '/start' : afterSignInPath(localStorage);
 				await finalize(ctx.clerk, attempt.createdSessionId, next);
@@ -93,17 +88,6 @@
 				</div>
 
 				<div class="auth__oauth">
-					<div class="auth__apple">
-						<Button
-							variant="outline"
-							size="large"
-							shape="squircle"
-							onclick={() => (appleNoticeOpen = true)}
-						>
-							<ProviderMark provider="apple" />
-							Continue with Apple
-						</Button>
-					</div>
 					<Button
 						variant="outline"
 						size="large"
@@ -113,27 +97,28 @@
 						<ProviderMark provider="google" />
 						Continue with Google
 					</Button>
+					<Button
+						variant="outline"
+						size="large"
+						shape="squircle"
+						onclick={() => continueWith('oauth_facebook')}
+					>
+						<ProviderMark provider="facebook" />
+						Continue with Facebook
+					</Button>
 				</div>
 
 				<p class="auth__divider" aria-hidden="true"><span>or</span></p>
 
 				<form class="auth__form" onsubmit={sendCode}>
-					<SegmentedControl
-						options={[
-							{ id: 'email', label: 'Email' },
-							{ id: 'phone', label: 'Phone' }
-						]}
-						active={identifierType}
-						onchange={(id) => (identifierType = id)}
-					/>
 					<Input
-						label={identifierType === 'email' ? 'Email' : 'Phone number'}
-						placeholder={identifierType === 'email' ? 'you@example.com' : '+1 555 555 5555'}
-						inputmode={identifierType === 'email' ? 'email' : 'tel'}
-						bind:value={identifier}
+						label="Email"
+						placeholder="you@example.com"
+						inputmode="email"
+						bind:value={email}
 						{error}
 					/>
-					<Button variant="primary" size="large" type="submit" disabled={!identifierReady || busy}>
+					<Button variant="primary" size="large" type="submit" disabled={!emailReady || busy}>
 						Continue
 					</Button>
 				</form>
@@ -141,7 +126,7 @@
 				<span class="auth__badge"><Icon name="chevron-right" size={28} /></span>
 				<div class="auth__intro">
 					<h1 class="auth__title">Check your email</h1>
-					<p class="auth__lede">We sent a code to <b>{identifier}</b>.</p>
+					<p class="auth__lede">We sent a code to <b>{email}</b>.</p>
 				</div>
 
 				<form class="auth__form" onsubmit={verifyCode}>
@@ -155,17 +140,6 @@
 		</div>
 	</main>
 </div>
-
-<ConfirmDialog
-	bind:open={appleNoticeOpen}
-	tone="default"
-	icon="info"
-	title="Apple sign-in is temporarily unavailable"
-	message="We're working on it. Please continue with Google or use your email or phone number instead."
-	confirmLabel="Continue with Google"
-	cancelLabel="Close"
-	onconfirm={() => continueWith('oauth_google')}
-/>
 
 <style>
 	.auth {
@@ -250,10 +224,6 @@
 		flex-direction: column;
 		gap: 0.75rem;
 	}
-	.auth__apple :global(.rt-button) {
-		background: var(--rt-ink);
-		color: var(--rt-paper);
-	}
 	.auth__oauth :global(.rt-button) {
 		display: inline-flex;
 		align-items: center;
@@ -284,5 +254,11 @@
 	}
 	.auth__form :global(.rt-button) {
 		width: 100%;
+	}
+	@media (max-width: 767px) {
+		.auth__top,
+		.auth__main {
+			padding-inline: 1rem;
+		}
 	}
 </style>

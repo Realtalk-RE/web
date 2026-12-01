@@ -5,6 +5,7 @@
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { loadMembershipPrices, formatPrice } from '#lib/membershipPrices.js';
 	import { limits } from '#lib/meter.js';
+	import { CANCEL_TERMS } from '#lib/plusOffer.svelte.js';
 	import { PUBLIC_STRIPE_PRICE_ID_MONTHLY, PUBLIC_STRIPE_PRICE_ID_YEARLY } from '$app/env/public';
 
 	let { overlay = false, open = true, onclose } = $props();
@@ -96,6 +97,7 @@
 	price={priceLabel}
 	{rows}
 	{features}
+	cancelNote={CANCEL_TERMS}
 	busy={starting}
 	{error}
 	onstart={startCheckout}

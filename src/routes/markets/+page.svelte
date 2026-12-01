@@ -233,4 +233,9 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
+	@media (max-width: 767px) {
+		.discover {
+			padding-inline: 1rem;
+		}
+	}
 </style>
