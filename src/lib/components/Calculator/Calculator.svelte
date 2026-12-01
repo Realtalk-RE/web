@@ -1,6 +1,9 @@
 <script>
+	import { tick, untrack } from 'svelte';
 	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
+	import SegmentedControl from '../SegmentedControl/SegmentedControl.svelte';
+	import CalculatorFields from './CalculatorFields.svelte';
 	import ReceiptPrinter from '../ReceiptPrinter/ReceiptPrinter.svelte';
 	import CalculatorStep from './CalculatorStep.svelte';
 	import CalculatorReceipt from './CalculatorReceipt.svelte';
@@ -36,16 +39,28 @@
 		upsell
 	} = $props();
 
-	const result = $derived(cashFlow(values));
-	const summary = $derived(calculator.run(values));
-	const receipt = $derived(calculator.receipt(values));
-	const pending = $derived(
-		stepping
-			? calculator.steps
-					.filter((s, i) => i >= step && !values[s.key])
-					.map((s) => s.key)
-			: []
+	let printed = $state(untrack(() => (stepping ? null : { ...values })));
+	const stale = $derived(
+		!stepping &&
+			(!printed ||
+				calculator.steps.some((s) => String(values[s.key] ?? '') !== String(printed[s.key] ?? '')))
 	);
+	const missing = $derived(calculator.steps.filter((s) => !s.canSkip && !values[s.key]));
+	const shown = $derived(!stepping && printed ? printed : values);
+	const result = $derived(cashFlow(shown));
+	const summary = $derived(calculator.run(shown));
+	const receipt = $derived(calculator.receipt(shown));
+	const pending = $derived.by(() => {
+		if (!stepping) return printed ? [] : calculator.steps.map((s) => s.key);
+		const lastIndex = calculator.steps.length - 1;
+		return calculator.steps
+			.filter((s, i) => i > step || (i === step && (i === lastIndex || !values[s.key])))
+			.map((s) => s.key);
+	});
+	const MODES = [
+		{ id: 'all', label: 'All at once' },
+		{ id: 'one', label: 'One at a time' }
+	];
 	const today = new Date().toLocaleDateString('en-US', {
 		month: 'short',
 		day: 'numeric',
@@ -55,15 +70,16 @@
 		`${summary.format === 'money' && summary.up && summary.value > 0 ? '+' : ''}${formatValue(summary.value, summary.format)}${summary.per ?? ''}`
 	);
 	const plain = $derived(
-		calculator.plain?.(values, title) ??
+		calculator.plain?.(shown, title) ??
 			`${title || 'This deal'}: ${summary.label.toLowerCase()} comes to ${formatValue(summary.value, summary.format)}${summary.per ? ' a month' : ''}. ${summary.note}.`
 	);
 
 	let sharing = $state(false);
+	let rail = $state();
 	let shareBusy = $state(false);
 	let shareError = $state('');
 	let done = $state('');
-	let printStage = $state('idle');
+	let printStage = $state(untrack(() => (stepping ? 'waiting' : 'complete')));
 	let gateDialog = $state();
 	let gateDismissed = $state(false);
 	const gateOpen = $derived(locked && !!upsell && !gateDismissed);
@@ -78,22 +94,40 @@
 		else if (!gateOpen && gateDialog.open) gateDialog.close();
 	});
 
-	function edit() {
+	function showAll() {
+		if (!stepping) return;
+		stepping = false;
+		printed = null;
+		printStage = 'waiting';
+	}
+
+	function showSteps() {
+		if (stepping) return;
 		stepping = true;
 		step = 0;
+		printed = null;
 		helping = false;
 		answers = [];
 		done = '';
-		printStage = 'idle';
+		printStage = 'waiting';
 	}
 
 	async function run() {
 		if (onrun && (await onrun()) === false) return;
+		printed = { ...values };
 		stepping = false;
 		runs += 1;
 		posted = false;
 		done = '';
 		printStage = 'processing';
+		await tick();
+		revealRail();
+	}
+
+	function revealRail() {
+		if (!window.matchMedia('(max-width: 64rem)').matches) return;
+		const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		rail?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
 	}
 
 	async function post(text) {
@@ -139,23 +173,46 @@
 				<b>{title}</b>
 				{#if source}<span>{source}</span>{/if}
 			</span>
+			<div class="rt-calculator__modes">
+				<SegmentedControl
+					label="How to enter numbers"
+					size="compact"
+					options={MODES}
+					active={stepping ? 'one' : 'all'}
+					onchange={(id) => (id === 'one' ? showSteps() : showAll())}
+				/>
+			</div>
 		</div>
 
 		{#if stepping}
 			<section class="rt-calculator__stepping" aria-label="One question at a time">
 				<CalculatorStep steps={calculator.steps} bind:step bind:values onrun={run} />
 			</section>
+		{:else}
+			<CalculatorFields steps={calculator.steps} fields={calculator.fields} bind:values />
 		{/if}
 
-		{#if helping && !stepping}
-			<CalculatorNextSteps {values} bind:answers {oncopy} {onsend} />
+		{#if helping && !stepping && printed}
+			<CalculatorNextSteps values={printed} bind:answers {oncopy} {onsend} />
 		{/if}
 	</div>
 
-	{#if !stepping}
-	<aside class="rt-calculator__rail" aria-label="Receipt">
+	<aside class="rt-calculator__rail" bind:this={rail} aria-label="Receipt">
+		{#if stale}
+			<Button variant="primary" size="large" disabled={missing.length > 0} onclick={run}>
+				{printed ? 'Reprint receipt' : 'Print receipt'}
+			</Button>
+		{/if}
 		{#key runs}
-			<ReceiptPrinter bind:stage={printStage}>
+			<ReceiptPrinter
+				bind:stage={printStage}
+				labels={{
+					waiting: pending.length
+						? `Waiting on ${pending.length} ${pending.length === 1 ? 'answer' : 'answers'}`
+						: 'Ready to print',
+					complete: stale ? 'Numbers changed' : 'Receipt ready'
+				}}
+			>
 				<CalculatorReceipt
 					{receipt}
 					{summary}
@@ -163,6 +220,7 @@
 					{locked}
 					{sourcesLabel}
 					{sourcesHref}
+					heading={name}
 					title="{name} receipt"
 					place={title}
 					date={today}
@@ -170,7 +228,7 @@
 				/>
 			</ReceiptPrinter>
 		{/key}
-		{#if !stepping && !locked && printStage === 'complete'}
+		{#if !stepping && !stale && !locked && printStage === 'complete'}
 			<Button variant="primary" size="large" aria-haspopup="dialog" onclick={() => (sharing = true)}>
 				<Icon name="upload" size={20} />Share
 			</Button>
@@ -182,14 +240,10 @@
 			</p>
 		{/if}
 
-		{#if !stepping && !locked && !helping && calculator.nextSteps}
+		{#if !stepping && !stale && !locked && !helping && calculator.nextSteps}
 			<Button variant="secondary" onclick={() => (helping = true)}>Help me with next steps</Button>
 		{/if}
-		{#if !stepping && printStage !== 'processing' && printStage !== 'printing'}
-			<Button variant="outline" onclick={edit}>Change my numbers</Button>
-		{/if}
 	</aside>
-	{/if}
 </div>
 
 {#if locked && upsell}
@@ -221,11 +275,11 @@
 
 <style>
 	.rt-calculator {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 2rem;
-		max-width: 40rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 26.25rem;
+		align-items: start;
+		gap: 3rem;
+		max-width: 76rem;
 		margin: 0 auto;
 		padding-top: 1.75rem;
 		font-family: var(--rt-font-family);
@@ -235,7 +289,6 @@
 	}
 
 	.rt-calculator__work {
-		width: 100%;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
@@ -245,9 +298,7 @@
 	.rt-calculator__intro {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
 		gap: 0.375rem;
-		text-align: center;
 	}
 	.rt-calculator__intro h1 {
 		margin: 0;
@@ -279,6 +330,7 @@
 
 	.rt-calculator__subject {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.875rem;
 		padding: 0.75rem;
@@ -295,11 +347,11 @@
 		corner-shape: var(--rt-corner-shape);
 	}
 	.rt-calculator__about {
-		flex: 1;
+		flex: 1 1 14rem;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		padding-left: 0.25rem;
+		padding-left: 0.5rem;
 	}
 	.rt-calculator__about b {
 		font-weight: 600;
@@ -309,6 +361,9 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
+	.rt-calculator__modes {
+		flex: 0 1 16.5rem;
+	}
 	.rt-calculator__stepping {
 		padding: 2rem;
 		border-radius: var(--rt-radius-squircle-40);
@@ -317,11 +372,11 @@
 	}
 
 	.rt-calculator__rail {
+		scroll-margin-top: 1rem;
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		width: 100%;
-		max-width: 26.25rem;
+		min-width: 0;
 	}
 
 	.rt-calculator__gate {
@@ -359,9 +414,27 @@
 		color: var(--rt-up);
 	}
 
+	@media (min-width: 64.0625rem) and (min-height: 60rem) {
+		.rt-calculator__rail {
+			position: sticky;
+			top: 1.5rem;
+		}
+	}
+
+	@media (max-width: 64rem) {
+		.rt-calculator {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2rem;
+			max-width: 40rem;
+		}
+	}
+
 	@media (max-width: 40rem) {
-		.rt-calculator__subject {
-			flex-wrap: wrap;
+		.rt-calculator__modes {
+			flex-basis: 100%;
+		}
+		.rt-calculator__about span {
+			display: none;
 		}
 		.rt-calculator__stepping {
 			padding: 1.25rem;

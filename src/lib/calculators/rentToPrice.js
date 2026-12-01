@@ -49,7 +49,7 @@ export const rentToPriceCalculator = {
 				f.ratio >= TARGET
 					? 'Rent-to-price — passes the 1% rule'
 					: 'Rent-to-price — under the 1% rule',
-			value: f.ratio,
+			value: Math.floor(f.ratio * 10 + 1e-9) / 10,
 			format: 'percent',
 			per: '',
 			up: f.ratio >= TARGET,

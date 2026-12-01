@@ -11,6 +11,7 @@
 		date = '',
 		run = '',
 		pending = [],
+		heading = 'Total',
 		locked = false,
 		sourcesLabel = 'Sources',
 		sourcesHref = '#',
@@ -99,7 +100,7 @@
 		<div class="rt-receipt__total">
 			<div class="rt-receipt__total-row">
 				<span class="rt-receipt__total-words">
-					<b>{summary.label}</b>
+					<b>{left ? heading : summary.label}</b>
 					{#if totalNote}<span class="rt-receipt__meta">{totalNote}</span>{/if}
 				</span>
 				<b

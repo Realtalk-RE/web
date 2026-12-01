@@ -5,6 +5,7 @@ export const DEFAULT_TERM = 30;
 export const termStep = {
 	key: 'term',
 	label: 'Loan term',
+	short: 'Term',
 	hint: 'Longer terms lower the payment and cost more interest.',
 	question: 'How long is the loan?',
 	prefix: '',
@@ -15,10 +16,10 @@ export const termStep = {
 };
 
 export const cashFlowSteps = [
-	termStep,
 	{
 		key: 'price',
 		label: 'Purchase price',
+		short: 'Price',
 		hint: 'The listed price. A counter offer changes everything below.',
 		question: 'What’s the price?',
 		prefix: '$',
@@ -28,6 +29,7 @@ export const cashFlowSteps = [
 	{
 		key: 'down',
 		label: 'Down payment',
+		short: 'Down',
 		hint: 'Most lenders want 20 to 25% on a rental.',
 		question: 'How much are you putting down?',
 		prefix: '',
@@ -37,12 +39,14 @@ export const cashFlowSteps = [
 	{
 		key: 'rate',
 		label: 'Interest rate',
+		short: 'Rate',
 		hint: 'Your quote, or today’s 30-year average for investors.',
 		question: 'What’s your interest rate?',
 		prefix: '',
 		suffix: '%',
 		placeholder: '6.75'
 	},
+	termStep,
 	{
 		key: 'rent',
 		label: 'Rent',
@@ -55,6 +59,7 @@ export const cashFlowSteps = [
 	{
 		key: 'tax',
 		label: 'Property tax',
+		short: 'Tax',
 		hint: 'Leave blank and we estimate it.',
 		question: 'Property tax each month?',
 		prefix: '$',
@@ -148,13 +153,13 @@ export const nextStepQuestions = [
 		input: true,
 		placeholder: '$ per month',
 		answers: ['I don’t know'],
-		estimate: 'We used $120/mo, the median of 42 member quotes in Mesa.'
+		estimate: 'We used a $120/mo placeholder. A real quote replaces it.'
 	},
 	{
 		key: 'hold',
 		question: 'How long could you hold it if it stays negative?',
 		answers: ['Under 1 year', '1–3 years', '3+ years', 'Not sure'],
-		estimate: 'Most members with one door hold 5+ years, so we planned for 5.'
+		estimate: 'We planned for 5 years.'
 	},
 	{
 		key: 'gap',
@@ -170,7 +175,10 @@ export function isUnsure(answer) {
 	return /know|Not sure/.test(answer);
 }
 
-export function nextStepPlan(values, answers, counterOffer = 395000) {
+const COUNTER_SHARE = 0.95;
+
+export function nextStepPlan(values, answers) {
+	const counterOffer = Math.round(((Number(values.price) || 0) * COUNTER_SHARE) / 1000) * 1000;
 	const result = cashFlow(values);
 	const gap = answers[3]?.answer ?? '';
 	const room = gap.includes('$') ? Number(gap.replace(/[^0-9]/g, '')) : 200;
@@ -185,7 +193,7 @@ export function nextStepPlan(values, answers, counterOffer = 395000) {
 		verdict,
 		steps: [
 			answers[1]?.estimated
-				? 'Get a real insurance quote. $120 is our biggest guess in these numbers.'
+				? 'Get a real insurance quote. $120 is a placeholder in these numbers.'
 				: 'Your insurance quote is in. Lock it before you close.',
 			`Counter at ${money(counterOffer)}. That moves cash flow to about ${money(countered.cashFlow)} a month.`,
 			'Ask the seller for 12 months of utility bills and the last two water heater invoices.'
