@@ -1,6 +1,8 @@
 <script>
+	import { tick } from 'svelte';
 	import Button from '../Button/Button.svelte';
-	import { layoutCity, lotCentre, lotPad } from './city.js';
+	import { burst } from '../Confetti/Confetti.svelte';
+	import { buildingOf, layoutCity, lotCentre, lotPad } from './city.js';
 
 	let {
 		properties = [],
@@ -10,9 +12,14 @@
 		canAdd = true,
 		openLabel = 'Open',
 		addLabel = 'Add property',
+		plan = null,
+		celebrate = 0,
+		dock,
 		onadd,
 		onopen
 	} = $props();
+
+	let stage = $state();
 
 	let selectedId = $state('');
 	let hoveredId = $state('');
@@ -26,6 +33,17 @@
 	const padTop = pad[2].points;
 	const [plusX, plusY] = lotCentre(3);
 	const PLUS_ARM = 12;
+	const planning = $derived(Boolean(plan) && Boolean(dock) && !loading);
+	const planned = $derived(plan ? buildingOf(plan) : null);
+	const planKey = $derived(plan ? `${plan.type}:${plan.units}` : '');
+
+	let celebrated = celebrate;
+	$effect(() => {
+		const count = celebrate;
+		if (count === celebrated) return;
+		celebrated = count;
+		tick().then(() => stage && burst(stage));
+	});
 
 	function toggle(id) {
 		selectedId = selectedId === id ? '' : id;
@@ -53,9 +71,15 @@
 	{/each}
 {/snippet}
 
-<div class="rt-city" class:rt-city--loading={loading} aria-busy={loading}>
+<div
+	class="rt-city"
+	class:rt-city--loading={loading}
+	class:rt-city--planning={planning}
+	aria-busy={loading}
+>
 	<svg
 		class="rt-city__stage"
+		bind:this={stage}
 		viewBox={city.viewBox.join(' ')}
 		role="group"
 		aria-label={loading ? 'Loading your doors' : 'Your properties as a city'}
@@ -112,6 +136,7 @@
 				{:else if lot.kind === 'add'}
 					<g
 						class="rt-city__lot rt-city__lot--add"
+						class:is-planning={planning}
 						role="button"
 						tabindex="0"
 						aria-label={addLabel}
@@ -120,12 +145,20 @@
 					>
 						{@render faces(pad)}
 						<polygon class="rt-city__ring" points={padTop} />
-						<g class="rt-city__plus">
-							<path
-								d="M{plusX - PLUS_ARM} {plusY}h{PLUS_ARM * 2}M{plusX} {plusY - PLUS_ARM}v{PLUS_ARM *
-									2}"
-							/>
-						</g>
+						{#if planning && planned}
+							{#key planKey}
+								<g class="rt-city__build rt-city__build--plan" style:--order="0">
+									{@render faces(planned.parts)}
+								</g>
+							{/key}
+						{:else}
+							<g class="rt-city__plus">
+								<path
+									d="M{plusX - PLUS_ARM} {plusY}h{PLUS_ARM * 2}M{plusX} {plusY - PLUS_ARM}v{PLUS_ARM *
+										2}"
+								/>
+							</g>
+						{/if}
 					</g>
 				{:else}
 					<g class="rt-city__lot" aria-hidden="true">
@@ -137,6 +170,9 @@
 		{/each}
 	</svg>
 
+	{#if planning}
+		<div class="rt-city__dock">{@render dock()}</div>
+	{:else}
 	<div class="rt-city__readout" aria-live="polite">
 		{#if loading}
 			<span class="rt-city__words">
@@ -167,6 +203,7 @@
 			</span>
 		{/if}
 	</div>
+	{/if}
 </div>
 
 <style>
@@ -208,6 +245,24 @@
 			--city-glass: var(--rt-gold-2);
 			--city-glassoff: var(--rt-screen);
 			--city-stroke: color-mix(in srgb, var(--rt-screen) 55%, transparent);
+		}
+	}
+
+	.rt-city__dock {
+		padding: 1rem var(--rt-container-inset, 1.25rem);
+		box-sizing: border-box;
+		min-width: 0;
+	}
+	@media (min-width: 64rem) {
+		.rt-city--planning {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+			align-items: start;
+		}
+		.rt-city--planning .rt-city__stage {
+			max-height: none;
+			position: sticky;
+			top: 9rem;
 		}
 	}
 
@@ -304,6 +359,12 @@
 	.rt-city__lot--add .rt-city__ring {
 		stroke: var(--rt-blue);
 		stroke-dasharray: 5 4;
+	}
+	.rt-city__lot--add.is-planning .rt-city__ring {
+		stroke-width: 3;
+	}
+	.rt-city__build--plan {
+		opacity: 0.92;
 	}
 	.rt-city__plus {
 		stroke: var(--rt-blue);

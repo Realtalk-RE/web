@@ -190,6 +190,18 @@
 		{ label: 'Rent / mo', value: money(totals.rent) }
 	]);
 
+	const planning = $derived(formOpen && !editingId);
+	const plannedBuilding = $derived(
+		planning
+			? {
+					type: propertyTypes.find((t) => t.name === typeLabel)?.id ?? 'single-family',
+					units: Math.max(1, toWholeDollars(draft.units)),
+					rented: toWholeDollars(draft.monthly_rent) > 0
+				}
+			: null
+	);
+	let celebrate = $state(0);
+
 	const cityHomes = $derived(cityOf(properties));
 	const cityTotals = $derived(citySummary(properties, totals));
 
@@ -269,6 +281,7 @@
 		await tick();
 		const target = focusValue ? document.getElementById(VALUE_INPUT_ID) : formTitle;
 		if (focusValue) target?.scrollIntoView({ block: 'center' });
+		else if (planning) column?.scrollIntoView({ block: 'nearest' });
 		else formCard?.scrollIntoView({ block: 'start' });
 		target?.focus({ preventScroll: true });
 	}
@@ -337,7 +350,9 @@
 		} finally {
 			saving = false;
 		}
+		const added = !editingId;
 		await finishChange();
+		if (added) celebrate += 1;
 	}
 
 	async function remove() {
@@ -367,7 +382,6 @@
 	}
 
 	const confirmer = createConfirm();
-	const firstProperty = $derived(formOpen && !properties.length && !loading && !loadError);
 	const canAdd = $derived(authKnown && properties.length > 0 && !loadError);
 	const pending = $derived(!authKnown || (loading && !properties.length));
 
@@ -430,6 +444,106 @@
 	</div>
 {/snippet}
 
+{#snippet propertyForm()}
+	<form class="portfolio__form" aria-labelledby={FORM_TITLE_ID} onsubmit={save}>
+		<h2
+			class="portfolio__head portfolio__form-title"
+			id={FORM_TITLE_ID}
+			tabindex="-1"
+			bind:this={formTitle}
+		>
+			{editingId ? 'Edit property' : 'Add a property'}
+		</h2>
+		<Input label="Name" error={fieldErrors.name} placeholder="Mesa ranch" bind:value={draft.name} />
+		<Input
+			label="Address"
+			error={fieldErrors.address}
+			placeholder="Optional"
+			bind:value={draft.address}
+		/>
+		<Input
+			label="Purchased on"
+			error={fieldErrors.purchased_on}
+			placeholder="2024-03-12"
+			bind:value={draft.purchased_on}
+		/>
+		<div class="portfolio__pair">
+			<Input label="City" error={fieldErrors.city} placeholder="Mesa" bind:value={draft.city} />
+			<Select label="Market" options={marketLabels} bind:value={marketLabel} />
+		</div>
+		<div class="portfolio__pair">
+			<Select label="Type" options={typeLabels} bind:value={typeLabel} />
+			<Input label="Doors" error={fieldErrors.units} inputmode="numeric" bind:value={draft.units} />
+		</div>
+
+		<h3 class="portfolio__sub">Every month</h3>
+		<div class="portfolio__pair">
+			<Input
+				label="Rent"
+				error={fieldErrors.monthly_rent}
+				inputmode="decimal"
+				placeholder="$0"
+				bind:value={draft.monthly_rent}
+			/>
+			<Input
+				label="Mortgage"
+				error={fieldErrors.monthly_mortgage}
+				inputmode="decimal"
+				placeholder="$0"
+				bind:value={draft.monthly_mortgage}
+			/>
+		</div>
+		<Input
+			label="Other costs"
+			error={fieldErrors.monthly_expenses}
+			inputmode="decimal"
+			placeholder="$0"
+			bind:value={draft.monthly_expenses}
+		/>
+
+		<h3 class="portfolio__sub">What it’s worth</h3>
+		<div class="portfolio__pair">
+			<Input
+				label="Purchase price"
+				error={fieldErrors.purchase_price}
+				inputmode="decimal"
+				placeholder="$0"
+				bind:value={draft.purchase_price}
+			/>
+			<Input
+				id={VALUE_INPUT_ID}
+				label="Value today"
+				error={fieldErrors.current_value}
+				inputmode="decimal"
+				placeholder="$0"
+				bind:value={draft.current_value}
+			/>
+		</div>
+		<Input
+			label="Loan balance"
+			error={fieldErrors.loan_balance}
+			inputmode="decimal"
+			placeholder="$0"
+			bind:value={draft.loan_balance}
+		/>
+
+		<p class="portfolio__preview" class:portfolio__preview--up={previewCashFlow > 0}>
+			Cash flow <b>{signed(previewCashFlow)}</b> / mo
+		</p>
+		{#if formError}<p class="portfolio__error" role="alert">{formError}</p>{/if}
+
+		<div class="portfolio__actions">
+			<Button variant="primary" type="submit" disabled={saving}>
+				{editingId ? 'Save changes' : 'Add property'}
+			</Button>
+			<Button variant="tertiary" onclick={() => closeForm()} disabled={saving}>Cancel</Button>
+			{#if editingId}
+				<Button variant="link" onclick={remove} disabled={saving}>Delete</Button>
+			{/if}
+		</div>
+	</form>
+{/snippet}
+
 <PageSheet title="My doors" ruled={false}>
 	{#snippet action()}
 		{#if canAdd || pending}
@@ -459,129 +573,16 @@
 			</div>
 		{/if}
 		{#if notice}<p class="portfolio__notice" role="status">{notice}</p>{/if}
-		<div class="portfolio__layout" class:portfolio__layout--form={formOpen && !firstProperty}>
-			{#if formOpen}
+		<div class="portfolio__layout">
+			{#if formOpen && !planning}
 				<div class="portfolio__form-card" bind:this={formCard}>
 					<Card plainOnPhone>
-						<form class="portfolio__form" aria-labelledby={FORM_TITLE_ID} onsubmit={save}>
-							<h2
-								class="portfolio__head portfolio__form-title"
-								id={FORM_TITLE_ID}
-								tabindex="-1"
-								bind:this={formTitle}
-							>
-								{editingId ? 'Edit property' : 'Add a property'}
-							</h2>
-							<Input
-								label="Name"
-								error={fieldErrors.name}
-								placeholder="Mesa ranch"
-								bind:value={draft.name}
-							/>
-							<Input
-								label="Address"
-								error={fieldErrors.address}
-								placeholder="Optional"
-								bind:value={draft.address}
-							/>
-							<Input
-								label="Purchased on"
-								error={fieldErrors.purchased_on}
-								placeholder="2024-03-12"
-								bind:value={draft.purchased_on}
-							/>
-							<div class="portfolio__pair">
-								<Input
-									label="City"
-									error={fieldErrors.city}
-									placeholder="Mesa"
-									bind:value={draft.city}
-								/>
-								<Select label="Market" options={marketLabels} bind:value={marketLabel} />
-							</div>
-							<div class="portfolio__pair">
-								<Select label="Type" options={typeLabels} bind:value={typeLabel} />
-								<Input
-									label="Doors"
-									error={fieldErrors.units}
-									inputmode="numeric"
-									bind:value={draft.units}
-								/>
-							</div>
-
-							<h3 class="portfolio__sub">Every month</h3>
-							<div class="portfolio__pair">
-								<Input
-									label="Rent"
-									error={fieldErrors.monthly_rent}
-									inputmode="decimal"
-									placeholder="$0"
-									bind:value={draft.monthly_rent}
-								/>
-								<Input
-									label="Mortgage"
-									error={fieldErrors.monthly_mortgage}
-									inputmode="decimal"
-									placeholder="$0"
-									bind:value={draft.monthly_mortgage}
-								/>
-							</div>
-							<Input
-								label="Other costs"
-								error={fieldErrors.monthly_expenses}
-								inputmode="decimal"
-								placeholder="$0"
-								bind:value={draft.monthly_expenses}
-							/>
-
-							<h3 class="portfolio__sub">What it’s worth</h3>
-							<div class="portfolio__pair">
-								<Input
-									label="Purchase price"
-									error={fieldErrors.purchase_price}
-									inputmode="decimal"
-									placeholder="$0"
-									bind:value={draft.purchase_price}
-								/>
-								<Input
-									id={VALUE_INPUT_ID}
-									label="Value today"
-									error={fieldErrors.current_value}
-									inputmode="decimal"
-									placeholder="$0"
-									bind:value={draft.current_value}
-								/>
-							</div>
-							<Input
-								label="Loan balance"
-								error={fieldErrors.loan_balance}
-								inputmode="decimal"
-								placeholder="$0"
-								bind:value={draft.loan_balance}
-							/>
-
-							<p class="portfolio__preview" class:portfolio__preview--up={previewCashFlow > 0}>
-								Cash flow <b>{signed(previewCashFlow)}</b> / mo
-							</p>
-							{#if formError}<p class="portfolio__error" role="alert">{formError}</p>{/if}
-
-							<div class="portfolio__actions">
-								<Button variant="primary" type="submit" disabled={saving}>
-									{editingId ? 'Save changes' : 'Add property'}
-								</Button>
-								<Button variant="tertiary" onclick={() => closeForm()} disabled={saving}>
-									Cancel
-								</Button>
-								{#if editingId}
-									<Button variant="link" onclick={remove} disabled={saving}>Delete</Button>
-								{/if}
-							</div>
-						</form>
+						{@render propertyForm()}
 					</Card>
 				</div>
 			{/if}
 
-			<div class="portfolio__column" bind:this={column} hidden={firstProperty}>
+			<div class="portfolio__column" bind:this={column}>
 				{#if loading && !properties.length}
 					{@render skeleton()}
 				{:else if loadError}
@@ -595,10 +596,16 @@
 						properties={cityHomes}
 						summary={cityTotals}
 						source={sourceDate ? `Your entries · ${sourceDate}` : ''}
-						canAdd={!formOpen}
-						onadd={() => openForm()}
+						canAdd={!formOpen || planning}
+						plan={plannedBuilding}
+						{celebrate}
+						onadd={() => (planning ? revealForm(false) : openForm())}
 						onopen={(id) => goto(`/doors/${id}`)}
-					/>
+					>
+						{#snippet dock()}
+							{@render propertyForm()}
+						{/snippet}
+					</PortfolioCity>
 					<div class="portfolio__stats">
 						<StatStrip {stats} />
 					</div>
@@ -726,16 +733,24 @@
 				{:else}
 					<PortfolioCity
 						summary={{ title: 'No properties yet' }}
-						canAdd={!formOpen}
-						onadd={() => openForm()}
-					/>
-					<PortfolioList
-						size={64}
-						properties={[]}
-						addLabel="Add your first property"
-						onadd={() => openForm()}
-					/>
-					{#if !signedIn}
+						canAdd={!formOpen || planning}
+						plan={plannedBuilding}
+						{celebrate}
+						onadd={() => (planning ? revealForm(false) : openForm())}
+					>
+						{#snippet dock()}
+							{@render propertyForm()}
+						{/snippet}
+					</PortfolioCity>
+					{#if !planning}
+						<PortfolioList
+							size={64}
+							properties={[]}
+							addLabel="Add your first property"
+							onadd={() => openForm()}
+						/>
+					{/if}
+					{#if !signedIn && !planning}
 						<div class="portfolio__sample">
 							<Button variant="outline" onclick={trySample}>Try a sample portfolio</Button>
 						</div>
@@ -823,18 +838,6 @@
 	@media (max-width: 767px) {
 		.portfolio__form-card {
 			scroll-margin-top: 4.5rem;
-		}
-	}
-	@media (min-width: 64rem) {
-		.portfolio__layout--form {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
-		}
-		.portfolio__layout--form .portfolio__column {
-			grid-area: 1 / 1;
-		}
-		.portfolio__layout--form .portfolio__form-card {
-			grid-area: 1 / 2;
-			max-width: none;
 		}
 	}
 	.portfolio__column :global(.rt-portfolio) {
