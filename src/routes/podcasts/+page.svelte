@@ -66,10 +66,12 @@
 
 <svelte:head><title>{headTitle} · RealTalk</title></svelte:head>
 
-<PageSheet title={headTitle} intro={activeShow?.note ?? ''}>
+<PageSheet title={activeId === ALL_EPISODES || !activeShow ? '' : activeShow.name} intro={activeShow?.note ?? ''}>
 	{#snippet toolbar()}
 		<div class="podcasts__tabs"><NewsTabs active="podcasts" /></div>
 	{/snippet}
+
+	{#if activeId === ALL_EPISODES || !activeShow}<h1 class="podcasts__sr-title">{headTitle}</h1>{/if}
 
 	{#if options.length}
 		<div class="podcasts__shows" bind:this={showsStrip} role="group" aria-label="Shows">
@@ -138,6 +140,16 @@
 </PageSheet>
 
 <style>
+	.podcasts__sr-title {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
 	.podcasts__tabs {
 		flex: 1 1 auto;
 		margin: 0 -2rem -1rem;

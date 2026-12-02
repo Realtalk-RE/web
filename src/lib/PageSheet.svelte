@@ -7,7 +7,7 @@
 <main class="page" class:page--unruled={!ruled}>
 	<div class="page__sheet">
 		<header class="page__head">
-			<SectionHead {title} level={1} size="display" {action} />
+			{#if title}<SectionHead {title} level={1} size="display" {action} />{/if}
 			{#if intro}<p class="page__intro">{intro}</p>{/if}
 			{#if toolbar}<div class="page__toolbar">{@render toolbar()}</div>{/if}
 		</header>
