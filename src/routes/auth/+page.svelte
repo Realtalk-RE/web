@@ -1,73 +1,17 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
-	import {
-		continueWith as startOAuth,
-		errorMessage,
-		finalize,
-		sendCode as requestCode,
-		verifyCode as submitCode
-	} from '#lib/auth';
-	import { afterSignInPath } from '#lib/onboarding/flow.js';
+	import { createAuthFlow } from '#lib/authFlow.svelte.js';
+	import AuthProviders from '#lib/AuthProviders.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Logo from '#lib/components/Logo/Logo.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
-	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
 
 	const ctx = useClerkContext();
+	const flow = createAuthFlow({ clerk: () => ctx.clerk });
 
-	let email = $state('');
-	let code = $state('');
-	let error = $state('');
-	let step = $state('form');
-	let pendingResource = $state('signIn');
-	let busy = $state(false);
-
-	const emailReady = $derived(email.trim().length > 0);
-	const codeReady = $derived(code.trim().length > 0);
-
-	async function sendCode(event) {
-		event.preventDefault();
-		error = '';
-		busy = true;
-		try {
-			pendingResource = await requestCode(ctx.clerk, email.trim());
-			step = 'code';
-		} catch (err) {
-			error = errorMessage(err);
-		} finally {
-			busy = false;
-		}
-	}
-
-	async function verifyCode(event) {
-		event.preventDefault();
-		error = '';
-		busy = true;
-		try {
-			const attempt = await submitCode(ctx.clerk, { pendingResource, code });
-			if (attempt.status === 'complete') {
-				const next = pendingResource === 'signUp' ? '/start' : afterSignInPath(localStorage);
-				await finalize(ctx.clerk, attempt.createdSessionId, next);
-			} else {
-				error = `Additional steps required (${attempt.status}).`;
-			}
-		} catch (err) {
-			error = errorMessage(err);
-		} finally {
-			busy = false;
-		}
-	}
-
-	function startOver() {
-		step = 'form';
-		code = '';
-		error = '';
-	}
-
-	function continueWith(oauthStrategy) {
-		startOAuth(ctx.clerk, oauthStrategy);
-	}
+	const emailReady = $derived(flow.email.trim().length > 0);
+	const codeReady = $derived(flow.code.trim().length > 0);
 </script>
 
 <svelte:head><title>Sign in · RealTalk</title></svelte:head>
@@ -81,44 +25,23 @@
 
 	<main class="auth__main">
 		<div class="auth__panel">
-			{#if step === 'form'}
+			{#if flow.step === 'form'}
 				<div class="auth__intro">
 					<h1 class="auth__title">Welcome back</h1>
 					<p class="auth__lede">Your deals and doors are where you left them.</p>
 				</div>
 
-				<div class="auth__oauth">
-					<Button
-						variant="outline"
-						size="large"
-						shape="squircle"
-						onclick={() => continueWith('oauth_google')}
-					>
-						<ProviderMark provider="google" />
-						Continue with Google
-					</Button>
-					<Button
-						variant="outline"
-						size="large"
-						shape="squircle"
-						onclick={() => continueWith('oauth_facebook')}
-					>
-						<ProviderMark provider="facebook" />
-						Continue with Facebook
-					</Button>
-				</div>
+				<AuthProviders onprovider={flow.continueWith} />
 
-				<p class="auth__divider" aria-hidden="true"><span>or</span></p>
-
-				<form class="auth__form" onsubmit={sendCode}>
+				<form class="auth__form" onsubmit={flow.sendCode}>
 					<Input
 						label="Email"
 						placeholder="you@example.com"
 						inputmode="email"
-						bind:value={email}
-						{error}
+						bind:value={flow.email}
+						error={flow.error}
 					/>
-					<Button variant="primary" size="large" type="submit" disabled={!emailReady || busy}>
+					<Button variant="primary" size="large" type="submit" disabled={!emailReady || flow.busy}>
 						Continue
 					</Button>
 				</form>
@@ -126,15 +49,20 @@
 				<span class="auth__badge"><Icon name="chevron-right" size={28} /></span>
 				<div class="auth__intro">
 					<h1 class="auth__title">Check your email</h1>
-					<p class="auth__lede">We sent a code to <b>{email}</b>.</p>
+					<p class="auth__lede">We sent a code to <b>{flow.email}</b>.</p>
 				</div>
 
-				<form class="auth__form" onsubmit={verifyCode}>
-					<Input label="6-digit code" inputmode="numeric" bind:value={code} {error} />
-					<Button variant="primary" size="large" type="submit" disabled={!codeReady || busy}>
+				<form class="auth__form" onsubmit={flow.verifyCode}>
+					<Input
+						label="6-digit code"
+						inputmode="numeric"
+						bind:value={flow.code}
+						error={flow.error}
+					/>
+					<Button variant="primary" size="large" type="submit" disabled={!codeReady || flow.busy}>
 						Sign in
 					</Button>
-					<Button variant="link" type="button" onclick={startOver}>Start over</Button>
+					<Button variant="link" type="button" onclick={flow.startOver}>Start over</Button>
 				</form>
 			{/if}
 		</div>
@@ -218,34 +146,6 @@
 	.auth__lede b {
 		font-weight: 600;
 		color: var(--rt-ink);
-	}
-	.auth__oauth {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-	}
-	.auth__oauth :global(.rt-button) {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.625rem;
-		width: 100%;
-	}
-	.auth__divider {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		margin: 0.5rem 0;
-		color: var(--rt-ink-2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-	}
-	.auth__divider::before,
-	.auth__divider::after {
-		content: '';
-		flex: 1;
-		height: 1px;
-		background: var(--rt-line);
 	}
 	.auth__form {
 		display: flex;

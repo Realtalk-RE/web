@@ -1,4 +1,5 @@
 <script>
+	import { onMount } from 'svelte';
 	import { useClerkContext } from 'svelte-clerk';
 	import { page } from '$app/state';
 	import { goto, afterNavigate } from '$app/navigation';
@@ -10,6 +11,7 @@
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import NewsMenu from '#lib/components/NewsMenu/NewsMenu.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
+	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	const ctx = useClerkContext();
 
@@ -86,31 +88,30 @@
 	const tabRoutes = ['/', '/analyze', '/portfolio', '/map'];
 	const phoneTiles = tiles.filter((tile) => !tabRoutes.includes(tile.href));
 
+	const viewport = viewportVariant();
+	let mounted = $state(false);
+	onMount(() => (mounted = true));
+	const variant = $derived(mounted ? viewport.variant : 'mobile');
+	const phone = $derived(variant === 'mobile');
+
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
 
 	let menuOpen = $state(false);
-	let dropOpen = $state(false);
 
 	let hidden = $state(false);
 	let scrollAnchor = 0;
-	let scrollPosition = $state(0);
 	let mastheadHeight = $state(0);
 
-	const dropTop = $derived(Math.max(0, mastheadHeight - scrollPosition));
-
-	const toggleDrop = () => (dropOpen = !dropOpen);
-
-	function openPhoneSearch() {
-		dropOpen = false;
+	function openSearch() {
+		menuOpen = false;
 		searchOpen = true;
 	}
 
 	function trackScroll() {
 		const maxY = document.documentElement.scrollHeight - window.innerHeight;
 		const y = clampScroll(window.scrollY, maxY);
-		scrollPosition = y;
-		if (menuOpen || dropOpen) {
+		if (menuOpen || searchOpen) {
 			scrollAnchor = y;
 			hidden = false;
 			return;
@@ -124,7 +125,7 @@
 	});
 
 	$effect(() => {
-		if (!menuOpen && !dropOpen) return;
+		if (!menuOpen) return;
 		const root = document.documentElement;
 		const before = {
 			overflow: root.style.overflow,
@@ -138,9 +139,13 @@
 		};
 	});
 
+	$effect(() => {
+		variant;
+		menuOpen = false;
+	});
+
 	afterNavigate(() => {
 		menuOpen = false;
-		dropOpen = false;
 	});
 
 	const account = $derived(ctx.auth?.userId ? 'metered' : 'signedOut');
@@ -216,24 +221,22 @@
 
 <svelte:window
 	onclick={(e) => {
-		if (menuOpen && header && !header.contains(e.target)) menuOpen = false;
-	}}
-	onkeydown={(e) => {
-		if (e.key === 'Escape') {
-			dropOpen = false;
-		}
+		if (!phone && menuOpen && header && !header.contains(e.target)) menuOpen = false;
 	}}
 />
 
 <div
-	class="site-header site-header--desktop"
+	class="site-header"
+	class:site-header--ready={mounted}
 	class:site-header--hidden={hidden}
+	class:site-header--searching={searchOpen}
 	class:site-header--member={subscribeState === 'member'}
 	class:site-header--plan-unknown={subscribeState === 'unknown'}
 	bind:this={header}
+	bind:clientHeight={mastheadHeight}
 >
 	<Masthead
-		variant="desktop"
+		{variant}
 		{sections}
 		{active}
 		{account}
@@ -242,7 +245,10 @@
 		avatarSeed={me.handle || (ctx.auth?.userId ?? '')}
 		{live}
 		{menuOpen}
-		onsearchopen={() => (searchOpen = true)}
+		searching={searchOpen}
+		bind:query={searchQuery}
+		onsearchopen={openSearch}
+		onsearchclose={() => (searchOpen = false)}
 		onmenu={() => (menuOpen = !menuOpen)}
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto('/auth')}
@@ -258,28 +264,9 @@
 			/>{/snippet}
 	</Masthead>
 </div>
-<div
-	class="site-header site-header--mobile"
-	class:site-header--searching={searchOpen}
-	style:min-height={searchOpen ? `${mastheadHeight}px` : undefined}
-	bind:clientHeight={mastheadHeight}
->
-	<div class="site-header__bar">
-		<Masthead
-			variant="mobile"
-			{live}
-			menuOpen={dropOpen}
-			searching={searchOpen}
-			bind:query={searchQuery}
-			onmenu={toggleDrop}
-			onsearchopen={openPhoneSearch}
-			onsearchclose={() => (searchOpen = false)}
-		/>
-	</div>
-</div>
 
-{#if dropOpen}
-	<div class="site-header__drop" style:--site-header-drop-top="{dropTop}px">
+{#if menuOpen && phone}
+	<div class="site-header__drop" style:--site-header-drop-top="{mastheadHeight}px">
 		<div class="site-header__drop-inner">
 			<NewsMenu
 				tiles={phoneTiles}
@@ -300,6 +287,11 @@
 		top: 0;
 		z-index: 30;
 		transition: transform 220ms ease-out;
+	}
+
+	.site-header:not(.site-header--ready) {
+		visibility: hidden;
+		min-height: 3.75rem;
 	}
 
 	.site-header--hidden {
@@ -324,66 +316,25 @@
 		max-height: calc(100dvh - 12.75rem);
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.site-header {
-			transition: none;
-		}
-	}
-
-	.site-header--mobile {
-		display: none;
-	}
-
 	.site-header__drop {
-		display: none;
+		position: fixed;
+		top: var(--site-header-drop-top);
+		left: 0;
+		right: 0;
+		z-index: 41;
+		display: grid;
+		grid-template-rows: 1fr;
+		max-height: calc(100dvh - var(--site-header-drop-top));
+		background: var(--rt-paper);
+		box-shadow: inset 0 -1px 0 var(--rt-line);
+		animation: site-header-expand 220ms ease-out;
 	}
 
-	@media (max-width: 767px) {
-		.site-header--desktop {
-			display: none;
-		}
-		.site-header--mobile {
-			display: block;
-		}
-	}
-
-	@media (max-width: 767px) {
-		.site-header--mobile {
-			position: relative;
-		}
-
-		.site-header--searching {
-			z-index: 61;
-		}
-
-		.site-header--searching .site-header__bar {
-			position: fixed;
-			top: 0;
-			left: 0;
-			right: 0;
-		}
-
-		:global(.rt-search--mobile) {
-			--rt-search-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-		}
-
-		.site-header__drop {
-			position: relative;
-			z-index: 41;
-			display: grid;
-			grid-template-rows: 1fr;
-			max-height: calc(100dvh - var(--site-header-drop-top));
-			background: var(--rt-paper);
-			box-shadow: inset 0 -1px 0 var(--rt-line);
-			animation: site-header-expand 220ms ease-out;
-		}
-
-		.site-header__drop-inner {
-			min-height: 0;
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-		}
+	.site-header__drop-inner {
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 	}
 
 	@keyframes site-header-expand {
@@ -392,9 +343,28 @@
 		}
 	}
 
+	@media (min-width: 768px) {
+		.site-header:not(.site-header--ready) {
+			min-height: 7.75rem;
+		}
+	}
+
+	@media (max-width: 767px) {
+		.site-header--searching {
+			z-index: 61;
+		}
+
+		:global(.rt-search--mobile) {
+			--rt-search-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.site-header__drop {
+		.site-header {
 			transition: none;
+		}
+
+		.site-header__drop {
 			animation: none;
 		}
 	}

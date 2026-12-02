@@ -22,6 +22,7 @@
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { inferHomeMarket } from '#lib/intent.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
+	import { openAuth } from '#lib/authSheet.svelte.js';
 	import { resizeBanner, MAX_BANNER_SOURCE_BYTES } from '#lib/forums/banner.js';
 
 	const ctx = useClerkContext();
@@ -72,6 +73,10 @@
 
 	$effect(() => {
 		if (ctx.isLoaded && ctx.auth.userId && !profile) load();
+	});
+
+	$effect(() => {
+		if (ctx.isLoaded && !ctx.auth.userId) openAuth('/me/profile');
 	});
 
 	async function selectTab(id) {
@@ -375,7 +380,7 @@
 	{:else if !ctx.auth.userId}
 		<EmptyState fill icon="account" title="Your profile lives here" note="Sign in to see it.">
 			{#snippet action()}
-				<Button onclick={() => goto('/auth')}>Sign in</Button>
+				<Button onclick={() => openAuth('/me/profile')}>Sign in</Button>
 			{/snippet}
 		</EmptyState>
 	{:else if status === 'error'}

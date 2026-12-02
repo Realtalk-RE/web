@@ -2,14 +2,16 @@
 	import '#lib/styles/tokens.css';
 	import '#lib/styles/motion.css';
 	import { ClerkProvider } from 'svelte-clerk';
-	import TabBar from '#lib/components/TabBar/TabBar.svelte';
 	import Footer from '#lib/components/Footer/Footer.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
+	import AppTabBar from '#lib/AppTabBar.svelte';
+	import AuthSheet from '#lib/AuthSheet.svelte';
+	import { closeAuth } from '#lib/authSheet.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
 	import { page } from '$app/state';
-	import { goto, onNavigate } from '$app/navigation';
+	import { onNavigate } from '$app/navigation';
 
 	let { children } = $props();
 
@@ -17,6 +19,7 @@
 
 	onNavigate((navigation) => {
 		closePlans();
+		closeAuth();
 		if (!document.startViewTransition) return;
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
@@ -72,33 +75,6 @@
 		{ label: 'Privacy', href: '/privacy' },
 		{ label: 'Terms', href: '/terms' }
 	];
-
-	const tabs = [
-		{ id: 'home', icon: 'today', label: 'Today' },
-		{ id: 'analyze', icon: 'analyze', label: 'Analyze' },
-		{ id: 'doors', icon: 'briefcase', label: 'My doors' },
-		{ id: 'map', icon: 'pin', label: 'Map' },
-		{ id: 'profile', icon: 'account', label: 'You' }
-	];
-	const routeFor = {
-		home: '/',
-		analyze: '/analyze',
-		doors: '/portfolio',
-		map: '/map',
-		profile: '/me/profile'
-	};
-
-	let activeTab = $derived(
-		page.url.pathname.startsWith('/analyze')
-			? 'analyze'
-			: /^\/(portfolio|doors)(\/|$)/.test(page.url.pathname)
-				? 'doors'
-				: page.url.pathname.startsWith('/map')
-					? 'map'
-					: page.url.pathname.startsWith('/me')
-						? 'profile'
-						: 'home'
-	);
 </script>
 
 <svelte:head>
@@ -131,11 +107,12 @@
 		</div>
 		{#if showTabBar}
 			<div class="app-shell__nav">
-				<TabBar size="full" {tabs} active={activeTab} onchange={(id) => goto(routeFor[id])} />
+				<AppTabBar />
 			</div>
 		{/if}
 	</div>
 	<MembershipPlans overlay open={plans.open} onclose={closePlans} />
+	<AuthSheet />
 </ClerkProvider>
 
 <style>

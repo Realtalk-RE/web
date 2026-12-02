@@ -45,10 +45,14 @@ export function verifyCode(clerk, { pendingResource, code }) {
 	return clerk.client.signUp.attemptEmailAddressVerification({ code });
 }
 
-export function continueWith(clerk, oauthStrategy) {
+export function continueWith(
+	clerk,
+	oauthStrategy,
+	redirectUrlComplete = afterSignInPath(window.localStorage)
+) {
 	return clerk.client.signIn.authenticateWithRedirect({
 		strategy: oauthStrategy,
 		redirectUrl: `${window.location.origin}/auth/sso-callback`,
-		redirectUrlComplete: afterSignInPath(window.localStorage)
+		redirectUrlComplete
 	});
 }
