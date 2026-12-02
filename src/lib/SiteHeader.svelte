@@ -1,5 +1,4 @@
 <script>
-	import { onMount } from 'svelte';
 	import { useClerkContext } from 'svelte-clerk';
 	import { page } from '$app/state';
 	import { goto, afterNavigate } from '$app/navigation';
@@ -11,7 +10,6 @@
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import NewsMenu from '#lib/components/NewsMenu/NewsMenu.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
-	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	const ctx = useClerkContext();
 
@@ -83,16 +81,8 @@
 	};
 
 	const { tiles, ...menuColumns } = newsMenu;
-	const sectionRoutes = sections.map((section) => section.href);
-	const desktopTiles = tiles.filter((tile) => !sectionRoutes.includes(tile.href));
 	const tabRoutes = ['/', '/analyze', '/portfolio', '/map'];
-	const phoneTiles = tiles.filter((tile) => !tabRoutes.includes(tile.href));
-
-	const viewport = viewportVariant();
-	let mounted = $state(false);
-	onMount(() => (mounted = true));
-	const variant = $derived(mounted ? viewport.variant : 'mobile');
-	const phone = $derived(variant === 'mobile');
+	const menuTiles = tiles.filter((tile) => !tabRoutes.includes(tile.href));
 
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
@@ -101,7 +91,6 @@
 
 	let hidden = $state(false);
 	let scrollAnchor = 0;
-	let mastheadHeight = $state(0);
 
 	function openSearch() {
 		menuOpen = false;
@@ -137,11 +126,6 @@
 			root.style.overflow = before.overflow;
 			root.style.scrollbarGutter = before.gutter;
 		};
-	});
-
-	$effect(() => {
-		variant;
-		menuOpen = false;
 	});
 
 	afterNavigate(() => {
@@ -221,22 +205,19 @@
 
 <svelte:window
 	onclick={(e) => {
-		if (!phone && menuOpen && header && !header.contains(e.target)) menuOpen = false;
+		if (menuOpen && header && !header.contains(e.target)) menuOpen = false;
 	}}
 />
 
 <div
 	class="site-header"
-	class:site-header--ready={mounted}
 	class:site-header--hidden={hidden}
 	class:site-header--searching={searchOpen}
 	class:site-header--member={subscribeState === 'member'}
 	class:site-header--plan-unknown={subscribeState === 'unknown'}
 	bind:this={header}
-	bind:clientHeight={mastheadHeight}
 >
 	<Masthead
-		{variant}
 		{sections}
 		{active}
 		{account}
@@ -258,26 +239,12 @@
 		onsignout={signOut}
 	>
 		{#snippet menu()}<NewsMenu
-				tiles={desktopTiles}
+				tiles={menuTiles}
 				{...menuColumns}
 				onaction={() => goto('/analyze')}
 			/>{/snippet}
 	</Masthead>
 </div>
-
-{#if menuOpen && phone}
-	<div class="site-header__drop" style:--site-header-drop-top="{mastheadHeight}px">
-		<div class="site-header__drop-inner">
-			<NewsMenu
-				tiles={phoneTiles}
-				properties={menuColumns.properties}
-				markets={menuColumns.markets}
-				flat
-				onaction={() => goto('/analyze')}
-			/>
-		</div>
-	</div>
-{/if}
 
 <SiteSearch bind:open={searchOpen} bind:query={searchQuery} />
 
@@ -287,11 +254,6 @@
 		top: 0;
 		z-index: 30;
 		transition: transform 220ms ease-out;
-	}
-
-	.site-header:not(.site-header--ready) {
-		visibility: hidden;
-		min-height: 3.75rem;
 	}
 
 	.site-header--hidden {
@@ -316,42 +278,23 @@
 		max-height: calc(100dvh - 12.75rem);
 	}
 
-	.site-header__drop {
-		position: fixed;
-		top: var(--site-header-drop-top);
-		left: 0;
-		right: 0;
-		z-index: 41;
-		display: grid;
-		grid-template-rows: 1fr;
-		max-height: calc(100dvh - var(--site-header-drop-top));
-		background: var(--rt-paper);
-		box-shadow: inset 0 -1px 0 var(--rt-line);
-		animation: site-header-expand 220ms ease-out;
-	}
-
-	.site-header__drop-inner {
-		min-height: 0;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-	}
-
-	@keyframes site-header-expand {
-		from {
-			grid-template-rows: 0fr;
-		}
-	}
-
 	@media (min-width: 768px) {
-		.site-header:not(.site-header--ready) {
-			min-height: 7.75rem;
+		.site-header :global(.rt-news-menu__tiles li:has(a[href='/forums'])) {
+			display: none;
 		}
 	}
 
 	@media (max-width: 767px) {
 		.site-header--searching {
 			z-index: 61;
+		}
+
+		.site-header :global(.rt-masthead__menu .rt-news-menu) {
+			max-height: none;
+			overflow: visible;
+			background: none;
+			border-radius: 0;
+			box-shadow: none;
 		}
 
 		:global(.rt-search--mobile) {
@@ -362,10 +305,6 @@
 	@media (prefers-reduced-motion: reduce) {
 		.site-header {
 			transition: none;
-		}
-
-		.site-header__drop {
-			animation: none;
 		}
 	}
 </style>
