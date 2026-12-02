@@ -173,7 +173,7 @@
 						imageAlt={item.story.imageAlt}
 					/>
 				{:else}
-					<PropertyCard {...item.card} cityLabel={market.code} cityHref="/markets/{market.code}">
+					<PropertyCard size="compact" {...item.card} cityLabel={market.code} cityHref="/markets/{market.code}">
 						{#snippet vote()}<ListingVote market={market.code} listing={item.listing} />{/snippet}
 					</PropertyCard>
 				{/if}

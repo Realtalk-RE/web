@@ -57,7 +57,7 @@
 	{:else if homes.length}
 		<div class="property__homes">
 			{#each homes as home (home.id)}
-				<PropertyCard {...home} />
+				<PropertyCard size="compact" {...home} />
 			{/each}
 		</div>
 	{:else}
@@ -98,7 +98,7 @@
 	}
 	.property__homes {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
 		gap: 1.25rem;
 	}
 </style>

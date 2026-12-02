@@ -1,6 +1,6 @@
 <script>
 	import { goto } from '$app/navigation';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
+	import FeedTabs from '#lib/components/FeedTabs/FeedTabs.svelte';
 
 	let { active } = $props();
 
@@ -14,17 +14,4 @@
 	}
 </script>
 
-<div class="news-tabs">
-	<SegmentedControl label="News" options={tabs} {active} onchange={open} />
-</div>
-
-<style>
-	.news-tabs {
-		width: min(20rem, 100%);
-	}
-	@media (max-width: 767px) {
-		.news-tabs {
-			width: 100%;
-		}
-	}
-</style>
+<FeedTabs label="News" {tabs} {active} onchange={open} />

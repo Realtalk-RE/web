@@ -4,7 +4,6 @@
 	import PageSheet from '#lib/PageSheet.svelte';
 	import NewsTabs from '#lib/NewsTabs.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
@@ -69,19 +68,21 @@
 
 <PageSheet title={headTitle} intro={activeShow?.note ?? ''}>
 	{#snippet toolbar()}
-		<NewsTabs active="podcasts" />
-		{#if options.length}
-			<div class="podcasts__shows" bind:this={showsStrip}>
-				<SegmentedControl
-					size="small"
-					label="Shows"
-					{options}
-					active={activeId}
-					onchange={pickShow}
-				/>
-			</div>
-		{/if}
+		<div class="podcasts__tabs"><NewsTabs active="podcasts" /></div>
 	{/snippet}
+
+	{#if options.length}
+		<div class="podcasts__shows" bind:this={showsStrip} role="group" aria-label="Shows">
+			{#each [{ id: ALL_EPISODES, label: 'All' }, ...options.filter((o) => o.id !== ALL_EPISODES)] as option (option.id)}
+				<Button
+					variant={option.id === activeId ? 'secondary' : 'outline'}
+					size="small"
+					aria-pressed={option.id === activeId}
+					onclick={() => pickShow(option.id)}>{option.label}</Button
+				>
+			{/each}
+		</div>
+	{/if}
 
 	{#if loading}
 		<div class="podcasts__frame">
@@ -137,9 +138,13 @@
 </PageSheet>
 
 <style>
+	.podcasts__tabs {
+		flex: 1 1 auto;
+		margin: 0 -2rem -1rem;
+	}
 	.podcasts__shows {
-		margin-top: 0.75rem;
 		display: flex;
+		gap: 0.5rem;
 		max-width: 100%;
 		overflow-x: auto;
 		scrollbar-width: none;
@@ -163,6 +168,9 @@
 		border-bottom: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {
+		.podcasts__tabs {
+			margin: 0 0 -1rem;
+		}
 		.podcasts__frame {
 			margin: -1rem 0 0;
 		}

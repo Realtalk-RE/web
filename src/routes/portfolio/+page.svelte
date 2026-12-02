@@ -32,6 +32,14 @@
 		toDraft,
 		toWholeDollars
 	} from '#lib/portfolio/api.js';
+	import {
+		addGuest,
+		addSampleGuest,
+		editGuest,
+		listGuest,
+		moveGuestToAccount,
+		removeGuest
+	} from '#lib/portfolio/guest.js';
 	import { VALUE_FIELD, editStep, returnPath } from '#lib/portfolio/edit.js';
 	import {
 		COLUMN_SETS,
@@ -192,7 +200,13 @@
 		loading = true;
 		loadError = '';
 		try {
-			const body = await listPortfolio();
+			let body;
+			if (signedIn) {
+				await moveGuestToAccount(addProperty).catch(() => null);
+				body = await listPortfolio();
+			} else {
+				body = listGuest();
+			}
 			properties = body.properties;
 			loaded = true;
 		} catch (err) {
@@ -203,7 +217,7 @@
 	}
 
 	$effect(() => {
-		if (authKnown && signedIn) load();
+		if (authKnown) load();
 	});
 
 	afterNavigate(({ from }) => {
@@ -312,7 +326,10 @@
 		saving = true;
 		formError = '';
 		try {
-			if (editingId) await editProperty(editingId, draft);
+			if (!signedIn) {
+				if (editingId) editGuest(editingId, draft);
+				else addGuest(draft);
+			} else if (editingId) await editProperty(editingId, draft);
 			else await addProperty(draft);
 		} catch (err) {
 			formError = err.message;
@@ -338,7 +355,8 @@
 		saving = true;
 		formError = '';
 		try {
-			await removeProperty(target.id);
+			if (signedIn) await removeProperty(target.id);
+			else removeGuest(target.id);
 		} catch (err) {
 			formError = err.message;
 			return;
@@ -350,8 +368,13 @@
 
 	const confirmer = createConfirm();
 	const firstProperty = $derived(formOpen && !properties.length && !loading && !loadError);
-	const canAdd = $derived(authKnown && signedIn && properties.length > 0 && !loadError);
-	const pending = $derived(!authKnown || (signedIn && loading && !properties.length));
+	const canAdd = $derived(authKnown && properties.length > 0 && !loadError);
+	const pending = $derived(!authKnown || (loading && !properties.length));
+
+	function trySample() {
+		addSampleGuest();
+		load();
+	}
 </script>
 
 <svelte:head><title>My doors · RealTalk</title></svelte:head>
@@ -424,13 +447,17 @@
 
 	{#if !authKnown}
 		{@render skeleton()}
-	{:else if !signedIn}
-		<EmptyState fill icon="briefcase" title="Sign in to add your properties">
-			{#snippet action()}
-				<Button variant="primary" onclick={() => goto('/auth')}>Sign in</Button>
-			{/snippet}
-		</EmptyState>
 	{:else}
+		{#if !signedIn}
+			<div class="portfolio__guest" role="status">
+				<p class="portfolio__guest-text">
+					<b>This town is a simulation.</b> It lives in this browser only. Create an account to save it.
+				</p>
+				<Button variant="primary" size="compact" onclick={() => goto('/auth')}>
+					Save my doors
+				</Button>
+			</div>
+		{/if}
 		{#if notice}<p class="portfolio__notice" role="status">{notice}</p>{/if}
 		<div class="portfolio__layout" class:portfolio__layout--form={formOpen && !firstProperty}>
 			{#if formOpen}
@@ -708,6 +735,11 @@
 						addLabel="Add your first property"
 						onadd={() => openForm()}
 					/>
+					{#if !signedIn}
+						<div class="portfolio__sample">
+							<Button variant="outline" onclick={trySample}>Try a sample portfolio</Button>
+						</div>
+					{/if}
 				{/if}
 			</div>
 		</div>
@@ -724,6 +756,33 @@
 </div>
 
 <style>
+	.portfolio__guest {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1rem;
+		margin-bottom: 1.5rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--rt-line);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+	}
+	.portfolio__guest-text {
+		margin: 0;
+		min-width: 0;
+		color: var(--rt-ink-2);
+	}
+	.portfolio__guest-text b {
+		color: var(--rt-ink);
+		font-weight: 600;
+	}
+	.portfolio__sample {
+		display: flex;
+		justify-content: center;
+		padding-top: 1rem;
+	}
 	@media (max-width: 767px) {
 		.portfolio__column,
 		.portfolio__holdings,

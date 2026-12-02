@@ -14,6 +14,7 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { listPortfolio } from '#lib/portfolio/api.js';
+	import { listGuest } from '#lib/portfolio/guest.js';
 	import { VALUE_FIELD, editPath } from '#lib/portfolio/edit.js';
 	import { propertyTypes } from '#lib/properties/types.js';
 	import {
@@ -47,7 +48,7 @@
 		loading = true;
 		loadError = '';
 		try {
-			const body = await listPortfolio('property');
+			const body = signedIn ? await listPortfolio('property') : listGuest();
 			if (request !== latestRequest) return;
 			property = body.properties.find((p) => p.id === id) ?? null;
 		} catch (err) {
@@ -59,12 +60,12 @@
 	}
 
 	$effect(() => {
-		if (!authKnown || !signedIn) return;
+		if (!authKnown) return;
 		const id = page.params.id;
 		untrack(() => load(id));
 	});
 
-	const shown = $derived(signedIn && !loading && !loadError ? property : null);
+	const shown = $derived(authKnown && !loading && !loadError ? property : null);
 	const metrics = $derived(shown ? metricsOf(shown) : null);
 	const typeName = $derived(propertyTypes.find((t) => t.id === shown?.type)?.name ?? '');
 	const intro = $derived(
@@ -132,7 +133,7 @@
 			</div>
 		{/snippet}
 
-		{#if !authKnown || (signedIn && loading)}
+		{#if !authKnown || loading}
 			<div class="door" role="status" aria-label="Loading this property">
 				<div class="door" aria-hidden="true">
 					<Skeleton kind="line" width="14rem" />
@@ -153,12 +154,6 @@
 					</div>
 				</div>
 			</div>
-		{:else if !signedIn}
-			<EmptyState fill icon="briefcase" title="Sign in to see this property">
-				{#snippet action()}
-					<Button variant="primary" onclick={() => goto(resolve('/auth'))}>Sign in</Button>
-				{/snippet}
-			</EmptyState>
 		{:else if loadError}
 			<EmptyState fill icon="info" title="This property didn’t load" note={loadError}>
 				{#snippet action()}

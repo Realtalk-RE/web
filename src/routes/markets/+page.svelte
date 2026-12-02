@@ -109,7 +109,7 @@
 					/>
 				{/each}
 				{#each homes as home (home.listing.id)}
-					<PropertyCard {...home.card} cityLabel={market.code} cityHref="/markets/{market.code}" />
+					<PropertyCard size="compact" {...home.card} cityLabel={market.code} cityHref="/markets/{market.code}" />
 				{/each}
 			</div>
 		{/if}

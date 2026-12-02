@@ -5,6 +5,7 @@
 	import TabBar from '#lib/components/TabBar/TabBar.svelte';
 	import Footer from '#lib/components/Footer/Footer.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
+	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
 	import { page } from '$app/state';
@@ -117,6 +118,7 @@
 </svelte:head>
 
 <ClerkProvider>
+	<GuestDoorsSync />
 	<div class="app-shell">
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}

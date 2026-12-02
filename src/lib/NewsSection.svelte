@@ -405,9 +405,6 @@
 <style>
 	.home__tabs {
 		grid-column: 1 / -1;
-		display: flex;
-		justify-content: flex-start;
-		padding: 1rem 2rem 0;
 	}
 	.home {
 		margin: 0 auto;
@@ -696,9 +693,6 @@
 		.home__lead-image,
 		.home__middle .home__video {
 			border-radius: var(--home-phone-radius);
-		}
-		.home__tabs {
-			padding: 1rem 0 0;
 		}
 		.home__frame {
 			border: 0;
