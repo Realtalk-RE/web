@@ -72,14 +72,14 @@
 		top: 1rem;
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 	}
 	.profile-rail__people {
-		padding-bottom: 0.5rem;
+		padding-bottom: var(--rt-space-2);
 	}
 	.profile-rail__calculators {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 </style>

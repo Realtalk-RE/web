@@ -378,10 +378,10 @@
 		box-sizing: border-box;
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 0.375rem 2rem;
+		padding: var(--rt-space-2) var(--rt-space-6);
 	}
 	.site-header--mobile .site-header__brief-pad {
-		padding: 0.375rem 0.75rem;
+		padding: var(--rt-space-2) var(--rt-space-4);
 	}
 	.site-header--mobile .site-header__brief :global(.rt-audio-pill--compact) {
 		--rt-audio-pill-circle: 2.25rem;

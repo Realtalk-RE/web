@@ -142,23 +142,23 @@
 	.tools {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 		min-width: 0;
 	}
 	.tools__block {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 		min-width: 0;
 	}
 	.tools__block + .tools__block {
-		padding-top: 1.5rem;
+		padding-top: var(--rt-space-5);
 		border-top: 1px solid var(--rt-line);
 	}
 	.tools__deal {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.tools__copy {
 		margin: 0;

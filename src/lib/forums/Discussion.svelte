@@ -291,18 +291,18 @@
 	}
 
 	.discussion__empty {
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 
 	.discussion__more {
 		display: flex;
 		justify-content: center;
-		padding: 1rem;
+		padding: var(--rt-space-4);
 	}
 
 	.discussion__notice {
 		margin: 0;
-		padding: 0 2rem 1.5rem;
+		padding: 0 var(--rt-space-6) var(--rt-space-5);
 		color: var(--rt-ink-2);
 	}
 	.discussion__notice:empty {

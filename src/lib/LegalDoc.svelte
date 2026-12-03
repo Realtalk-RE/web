@@ -35,7 +35,7 @@
 	.legal__section {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 	.legal__head {
 		margin: 0;
@@ -51,6 +51,6 @@
 		line-height: var(--rt-body-line);
 	}
 	.legal__list {
-		padding-left: 1.25rem;
+		padding-left: var(--rt-space-5);
 	}
 </style>

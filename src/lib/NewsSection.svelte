@@ -440,7 +440,7 @@
 	.home__more {
 		display: flex;
 		justify-content: center;
-		padding: 2rem;
+		padding: var(--rt-space-6);
 		border-top: 1px solid var(--rt-line);
 	}
 	.home__band {
@@ -452,28 +452,28 @@
 	}
 	.home__cell {
 		min-width: 0;
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 	.home__cell + .home__cell {
 		border-left: 1px solid var(--rt-line);
 	}
 	.home__market-tiles {
-		margin-top: 1.25rem;
+		margin-top: var(--rt-space-5);
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 	.home__clips {
 		display: grid;
 		grid-template-columns: repeat(var(--home-clip-cols), minmax(0, 1fr));
-		gap: 1rem;
-		margin-top: 1rem;
+		gap: var(--rt-space-4);
+		margin-top: var(--rt-space-4);
 	}
 	.home__posts {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-		column-gap: 2rem;
-		margin-top: 0.5rem;
+		column-gap: var(--rt-space-6);
+		margin-top: var(--rt-space-2);
 	}
 	.home__sr-title {
 		position: absolute;
@@ -487,11 +487,11 @@
 	}
 	.home__head {
 		grid-column: 1 / -1;
-		padding: 2rem 2rem 0;
+		padding: var(--rt-space-6) var(--rt-space-6) 0;
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.home__head :global(.rt-section-head) {
-		padding-bottom: 0.5rem;
+		padding-bottom: var(--rt-space-2);
 	}
 	.home__main {
 		display: flex;
@@ -506,14 +506,14 @@
 		flex: 1 1 auto;
 		display: grid;
 		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		align-items: stretch;
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 	.home__stack {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 		min-width: 0;
 	}
 	.home__chart,
@@ -521,15 +521,15 @@
 		min-width: 0;
 	}
 	.home__chart + .home__lead {
-		padding-top: 1.5rem;
+		padding-top: var(--rt-space-5);
 		border-top: 1px solid var(--rt-line);
 	}
 	.home__middle {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 		min-width: 0;
-		padding-left: 2rem;
+		padding-left: var(--rt-space-6);
 		border-left: 1px solid var(--rt-line);
 	}
 	.home__middle .home__video {
@@ -559,7 +559,7 @@
 		border-left: 1px solid var(--rt-line);
 	}
 	.home__rail {
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 	.home__rail + .home__rail {
 		border-top: 1px solid var(--rt-line);
@@ -567,13 +567,13 @@
 	.home__rail--fill {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.home__also {
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
-		padding-top: 1.5rem;
+		padding-top: var(--rt-space-5);
 		border-top: 1px solid var(--rt-line);
 	}
 	.home__post {
@@ -605,7 +605,7 @@
 	.home__newcomer-rail {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.home__newcomer-inline {
 		display: none;
@@ -613,7 +613,7 @@
 	.home__newcomer {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 
 	@media (min-width: 1024px) and (max-width: 1279px) {
@@ -641,10 +641,10 @@
 			padding: 0;
 		}
 		.home__stack {
-			padding: 2rem;
+			padding: var(--rt-space-6);
 		}
 		.home__middle {
-			padding: 2rem;
+			padding: var(--rt-space-6);
 		}
 		.home__forums {
 			flex: 1 1 0;
@@ -679,7 +679,7 @@
 		}
 		.home__newcomer-inline {
 			display: block;
-			padding: 2rem;
+			padding: var(--rt-space-6);
 		}
 		.home__newcomer-side {
 			display: none;
@@ -705,7 +705,7 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.home__middle {
-			padding: 2rem 0 0;
+			padding: var(--rt-space-6) 0 0;
 			border-left: 0;
 			border-top: 1px solid var(--rt-line);
 		}
@@ -726,25 +726,25 @@
 			background: none;
 		}
 		.home__cell {
-			padding: 1rem 0;
+			padding: var(--rt-space-4) 0;
 		}
 		.home__head {
-			padding: 1rem 0 0;
+			padding: var(--rt-space-4) 0 0;
 		}
 		.home__hero {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 1.5rem;
-			padding: 1rem 0;
+			gap: var(--rt-space-5);
+			padding: var(--rt-space-4) 0;
 		}
 		.home__stack {
-			gap: 1rem;
+			gap: var(--rt-space-4);
 		}
 		.home__middle {
-			gap: 1rem;
-			padding-top: 1rem;
+			gap: var(--rt-space-4);
+			padding-top: var(--rt-space-4);
 		}
 		.home__rail {
-			padding: 1rem 0;
+			padding: var(--rt-space-4) 0;
 		}
 		.home__post {
 			--home-row-bleed: var(--rt-gutter);
@@ -753,11 +753,11 @@
 			border-radius: 0;
 		}
 		.home__newcomer-inline {
-			padding: 1rem 0;
+			padding: var(--rt-space-4) 0;
 		}
 		.home__newcomer,
 		.home__market-tiles {
-			gap: 0.75rem;
+			gap: var(--rt-space-4);
 		}
 	}
 	.home__hero.home__hero--single {

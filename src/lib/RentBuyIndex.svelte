@@ -113,14 +113,14 @@
 	.index {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		min-width: 0;
 	}
 	.index__poll {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem 1rem;
+		gap: var(--rt-space-4) var(--rt-space-4);
 	}
 	.index__question {
 		margin: 0;
@@ -129,7 +129,7 @@
 	}
 	.index__answers {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 	.index__result {
 		margin: 0;
