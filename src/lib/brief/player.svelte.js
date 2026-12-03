@@ -13,6 +13,7 @@ const HIDDEN_HOST_STYLE =
 const YT_ENDED = 0;
 const YT_PLAYING = 1;
 const YT_PAUSED = 2;
+const YT_BUFFERING = 3;
 const MOBILE_QUERY = '(max-width: 767px)';
 const GESTURE_EVENTS = ['pointerdown', 'touchend', 'keydown'];
 
@@ -26,6 +27,7 @@ export const brief = $state({
 	available: false,
 	started: false,
 	playing: false,
+	loading: false,
 	time: 0,
 	duration: 0
 });
@@ -35,6 +37,7 @@ let items = [];
 let index = 0;
 let liveItem = null;
 let loading = false;
+let failures = 0;
 let ready;
 let resolveReady;
 let stageNode = null;
@@ -139,20 +142,39 @@ function stopTicker() {
 
 function onStateChange({ data }) {
 	if (data === YT_PLAYING) {
+		failures = 0;
 		brief.playing = true;
+		brief.loading = false;
 		brief.started = true;
 		brief.duration = player.getDuration();
 		startTicker();
 		return;
 	}
+	if (data === YT_BUFFERING) {
+		brief.loading = true;
+		return;
+	}
 	if (data === YT_PAUSED || data === YT_ENDED) {
 		brief.playing = false;
+		brief.loading = false;
 		stopTicker();
 	}
 	if (data === YT_ENDED) {
 		brief.time = 0;
 		if (items.length > 1) next();
 	}
+}
+
+function onError() {
+	brief.playing = false;
+	brief.loading = false;
+	stopTicker();
+	failures += 1;
+	if (items.length > 1 && failures < items.length) {
+		next();
+		return;
+	}
+	brief.available = false;
 }
 
 function autoplayOnMobile() {
@@ -179,8 +201,13 @@ function select(position, { play }) {
 	index = (position + items.length) % items.length;
 	const item = items[index];
 	show(item);
-	if (play) player.loadVideoById(item.id);
-	else player.cueVideoById(item.id);
+	if (play) {
+		brief.loading = true;
+		player.loadVideoById(item.id);
+	} else {
+		brief.loading = false;
+		player.cueVideoById(item.id);
+	}
 }
 
 async function pickVideos() {
@@ -220,10 +247,7 @@ export async function load() {
 					autoplayOnMobile();
 				},
 				onStateChange,
-				onError: () => {
-					brief.available = false;
-					brief.playing = false;
-				}
+				onError
 			}
 		});
 	} catch {
@@ -270,12 +294,12 @@ export function dismiss() {
 }
 
 export function pause() {
-	if (brief.playing) player?.pauseVideo();
+	if (brief.playing || brief.loading) player?.pauseVideo();
 }
 
 export function toggle() {
 	if (!player || !brief.available) return;
-	if (brief.playing) player.pauseVideo();
+	if (brief.playing || brief.loading) player.pauseVideo();
 	else player.playVideo();
 }
 

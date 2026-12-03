@@ -11,6 +11,7 @@
 		title={brief.title}
 		description={brief.description}
 		playing={brief.playing}
+		loading={brief.loading}
 		live={brief.live}
 		time={brief.time}
 		duration={brief.duration}

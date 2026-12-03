@@ -5,6 +5,7 @@
 		title = '',
 		description = '',
 		playing = false,
+		loading = false,
 		live = false,
 		time = 0,
 		duration = 0,
@@ -38,6 +39,7 @@
 
 	const marqueeSeconds = $derived(Math.max(12, (title.length + description.length) * 0.22));
 	const compact = $derived(variant === 'compact');
+	const active = $derived(playing || loading);
 	const fraction = $derived(duration > 0 ? Math.min(time / duration, 1) : 0);
 	const remaining = $derived(Math.max(duration - time, 0));
 	const words = $derived(description.split(/\s+/).filter(Boolean));
@@ -69,13 +71,32 @@
 
 {#snippet glyph()}
 	<span class="rt-audio-pill__glyph">
-		<span class="rt-audio-pill__icon rt-audio-pill__icon--play" class:rt-audio-pill__icon--on={!playing}>
+		<span class="rt-audio-pill__icon rt-audio-pill__icon--play" class:rt-audio-pill__icon--on={!active}>
 			<Icon name="play" weight="fill" size={14} />
 		</span>
-		<span class="rt-audio-pill__icon rt-audio-pill__icon--pause" class:rt-audio-pill__icon--on={playing}>
+		<span class="rt-audio-pill__icon rt-audio-pill__icon--pause" class:rt-audio-pill__icon--on={active}>
 			<Icon name="pause" weight="fill" size={14} />
 		</span>
 	</span>
+{/snippet}
+
+{#snippet progress()}
+	{#if showSeek}
+		<div class="rt-audio-pill__progress" style:--progress={fraction}>
+			<span class="rt-audio-pill__track"><span class="rt-audio-pill__fill"></span></span>
+			<input
+				type="range"
+				class="rt-audio-pill__seek"
+				aria-label="Seek"
+				aria-valuetext="{clock(time)} of {clock(duration)}"
+				min="0"
+				max={SEEK_STEPS}
+				step="1"
+				value={Math.round(fraction * SEEK_STEPS)}
+				oninput={seek}
+			/>
+		</div>
+	{/if}
 {/snippet}
 
 {#snippet liveDot()}
@@ -86,6 +107,7 @@
 	<div
 		class="rt-audio-pill rt-audio-pill--compact"
 		class:rt-audio-pill--playing={playing}
+		class:rt-audio-pill--loading={loading}
 		style:--marquee="{marqueeSeconds}s"
 	>
 		<button
@@ -113,12 +135,12 @@
 		<button
 			type="button"
 			class="rt-audio-pill__action"
-			aria-label={playing ? `Pause: ${title}` : `Play: ${title}`}
-			aria-pressed={playing}
+			aria-label={active ? `Pause: ${title}` : `Play: ${title}`}
+			aria-pressed={active}
 			onclick={() => ontoggle?.()}
 		>
 			{@render glyph()}
-			<span class="rt-audio-pill__label">{playing ? 'Pause' : 'Play'}</span>
+			<span class="rt-audio-pill__label">{active ? 'Pause' : 'Play'}</span>
 		</button>
 		{#if hasNext}
 			<button type="button" class="rt-audio-pill__skip" aria-label="Next video" onclick={() => onnext?.()}>
@@ -131,15 +153,16 @@
 				<Icon name="x" size={16} />
 			</button>
 		{/if}
+		{@render progress()}
 	</div>
 {:else}
 	<div class="rt-audio-pill-wrap">
-		<div class="rt-audio-pill" class:rt-audio-pill--playing={playing}>
+		<div class="rt-audio-pill" class:rt-audio-pill--playing={playing} class:rt-audio-pill--loading={loading}>
 				<button
 				type="button"
 				class="rt-audio-pill__play"
-				aria-label={playing ? 'Pause' : 'Play'}
-				aria-pressed={playing}
+				aria-label={active ? 'Pause' : 'Play'}
+				aria-pressed={active}
 				onclick={() => ontoggle?.()}
 			>
 				{@render glyph()}
@@ -167,21 +190,7 @@
 					<span class="rt-audio-pill__next-bar"></span>
 				</button>
 			{/if}
-			{#if showSeek}
-				<div class="rt-audio-pill__progress" style:--progress={fraction}>
-					<span class="rt-audio-pill__track"><span class="rt-audio-pill__fill"></span></span>
-					<input
-						type="range"
-						class="rt-audio-pill__seek"
-						aria-label="Seek"
-						min="0"
-						max={SEEK_STEPS}
-						step="1"
-						value={Math.round(fraction * SEEK_STEPS)}
-						oninput={seek}
-					/>
-				</div>
-			{/if}
+			{@render progress()}
 		</div>
 		{#if open}
 			<section class="rt-audio-pill__sheet" aria-label="About this video">
@@ -230,9 +239,9 @@
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		margin: 0.25rem 0 0.375rem 0.375rem;
+		width: 1.75rem;
+		height: 1.75rem;
+		margin: 0.375rem 0 0.5rem 0.5rem;
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
@@ -295,7 +304,7 @@
 		top: 0.6875rem;
 		bottom: 0.6875rem;
 		right: 0.6875rem;
-		width: 0.1875rem;
+		width: 0.125rem;
 		border-radius: var(--rt-radius-pill);
 		background: currentColor;
 	}
@@ -404,6 +413,9 @@
 		align-items: center;
 		width: min(100%, 26rem);
 		height: 3rem;
+	}
+	.rt-audio-pill--compact .rt-audio-pill__progress {
+		height: 0.5rem;
 	}
 	.rt-audio-pill__marquee {
 		flex: 1;
@@ -646,6 +658,9 @@
 			transform: translateX(-100%);
 			animation: rt-audio-pill-shimmer 2.2s ease-in-out infinite;
 		}
+		.rt-audio-pill--loading .rt-audio-pill__fill {
+			animation: rt-audio-pill-loading 900ms ease-in-out infinite;
+		}
 		.rt-audio-pill--playing .rt-audio-pill__marquee-track {
 			animation: rt-audio-pill-marquee var(--marquee) linear infinite;
 		}
@@ -660,6 +675,11 @@
 		}
 	}
 
+	@keyframes rt-audio-pill-loading {
+		50% {
+			opacity: 0.5;
+		}
+	}
 	@keyframes rt-audio-pill-shimmer {
 		to {
 			transform: translateX(100%);
