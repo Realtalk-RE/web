@@ -9,6 +9,7 @@ export function toVideo(v) {
 		image: v.thumbnail,
 		imageAlt: v.title,
 		title: v.title,
+		description: v.description ?? '',
 		duration: v.duration,
 		href: v.url,
 		embed: embedUrl(v.url)

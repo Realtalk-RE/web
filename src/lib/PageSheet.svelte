@@ -41,6 +41,7 @@
 	}
 	.page__head--bare {
 		padding-top: 0;
+		border-bottom: 0;
 	}
 	.page__head--bare .page__toolbar {
 		margin-top: 0;

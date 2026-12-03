@@ -10,6 +10,8 @@
 	import MarketTile from '#lib/components/MarketTile/MarketTile.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import HomeTools from '#lib/HomeTools.svelte';
+	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import NewsTabs from '#lib/NewsTabs.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
@@ -69,6 +71,8 @@
 	const ARTICLES_PER_PAGE = 9;
 	const FORUM_FEED_POSTS = 16;
 	const HERO_FORUM_POSTS = 6;
+	const ALSO_STORIES = 4;
+	const RENT_ROWS = 8;
 	const PENDING_STORY_SLOTS = 3;
 	const FIRST_SCREEN_STORIES = 4;
 	const POST_PREVIEW_CHARS = 140;
@@ -140,7 +144,8 @@
 	});
 
 	const lead = $derived(articles[0]);
-	const remaining = $derived(articles.slice(1));
+	const alsoStories = $derived(articles.slice(1, 1 + ALSO_STORIES));
+	const remaining = $derived(articles.slice(1 + ALSO_STORIES));
 
 	const latest = $derived(
 		topicArticles
@@ -168,10 +173,14 @@
 		})
 	);
 
-	const heroVideo = $derived(videos.find((video) => video.embed));
-	const hasMiddle = $derived(
-		!videosLoaded || !forumLoaded || Boolean(heroVideo) || heroPosts.length > 0
+	const rentFigures = $derived(
+		markets
+			.filter((m) => typeof profiles[m.code]?.median_rent === 'number')
+			.slice(0, RENT_ROWS)
+			.map((m) => ({ label: m.name, value: money(profiles[m.code].median_rent) }))
 	);
+
+	const heroVideo = $derived(videos.find((video) => video.embed));
 
 	const bands = $derived(
 		buildBands({
@@ -220,7 +229,7 @@
 			{/if}
 
 			<div class="home__main">
-				<section class="home__hero" class:home__hero--single={!hasMiddle}>
+				<section class="home__hero">
 					<div class="home__stack">
 						{#if !trendLoaded}
 							<div class="home__chart"><NewsPlaceholder kind="chart" /></div>
@@ -282,33 +291,48 @@
 								<NewsPlaceholder kind="lead" />
 							{/if}
 						</div>
+						{#if alsoStories.length}
+							<section class="home__also" aria-label="More top stories">
+								<SectionHead title="More top stories" level={3} />
+								{#each alsoStories as story (story.id)}
+									<Story
+										variant="row"
+										href={story.href}
+										kicker={story.topicLabel}
+										headline={story.headline}
+										image={story.image}
+										imageAlt={story.imageAlt}
+										time={story.time}
+									/>
+								{/each}
+							</section>
+						{/if}
 					</div>
-					{#if hasMiddle}
-						<div class="home__middle">
-							{#if heroVideo}
-								<iframe
-									class="home__video"
-									src={heroVideo.embed}
-									title={heroVideo.title}
-									allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-									allowfullscreen
-									loading="lazy"
-								></iframe>
-							{:else if !videosLoaded}
-								<NewsPlaceholder kind="video" />
-							{/if}
-							{#if heroPosts.length || !forumLoaded}
-								<section class="home__forums" aria-label="Top in forums">
-									<SectionHead title="Top in forums" href="/forums" />
-									{#each heroPosts as post (post.id)}
-										{@render forumPost(post)}
-									{:else}
-										<NewsPlaceholder kind="posts" />
-									{/each}
-								</section>
-							{/if}
-						</div>
-					{/if}
+					<div class="home__middle">
+						{#if heroVideo}
+							<iframe
+								class="home__video"
+								src={heroVideo.embed}
+								title={heroVideo.title}
+								allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+								allowfullscreen
+								loading="lazy"
+							></iframe>
+						{:else if !videosLoaded}
+							<NewsPlaceholder kind="video" />
+						{/if}
+						{#if heroPosts.length || !forumLoaded}
+							<section class="home__forums" aria-label="Top in forums">
+								<SectionHead title="Top in forums" href="/forums" />
+								{#each heroPosts as post (post.id)}
+									{@render forumPost(post)}
+								{:else}
+									<NewsPlaceholder kind="posts" />
+								{/each}
+							</section>
+						{/if}
+						<HomeTools />
+					</div>
 				</section>
 
 				<div class="home__newcomer-inline">{@render newcomerRail()}</div>
@@ -320,6 +344,12 @@
 					<div class="home__rail"><LatestList items={latest} /></div>
 				{:else if !feedFetched}
 					<div class="home__rail"><NewsPlaceholder kind="list" /></div>
+				{/if}
+				{#if rentFigures.length}
+					<div class="home__rail home__rail--fill">
+						<SectionHead title="Median rent by market" level={3} href="/markets" />
+						<FigureList figures={rentFigures} />
+					</div>
 				{/if}
 			</aside>
 		</div>
@@ -560,6 +590,18 @@
 	.home__rail + .home__rail {
 		border-top: 1px solid var(--rt-line);
 	}
+	.home__rail--fill {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+	.home__also {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--rt-line);
+	}
 	.home__post {
 		--home-row-bleed: 0.75rem;
 		display: block;
@@ -629,7 +671,6 @@
 		}
 		.home__middle {
 			padding: 2rem;
-			contain: size;
 		}
 		.home__forums {
 			flex: 1 1 0;
@@ -644,6 +685,17 @@
 		}
 		.home__forums > .home__post {
 			width: calc(100% + 2 * var(--home-row-bleed));
+		}
+		.home__also {
+			flex: 1 1 0;
+			min-height: 0;
+			flex-wrap: wrap;
+			align-content: flex-start;
+			overflow: hidden;
+		}
+		.home__also > :global(*) {
+			flex: 0 0 auto;
+			width: 100%;
 		}
 	}
 
@@ -728,26 +780,6 @@
 		.home__newcomer,
 		.home__market-tiles {
 			gap: 0.75rem;
-		}
-	}
-	@supports (animation-timeline: view()) {
-		@media (prefers-reduced-motion: no-preference) {
-			.home__story {
-				animation: rise-into-view linear both;
-				animation-timeline: view();
-				animation-range: entry 0% entry 55%;
-			}
-		}
-	}
-
-	@keyframes rise-into-view {
-		from {
-			opacity: 0;
-			transform: translateY(1.5rem);
-		}
-		to {
-			opacity: 1;
-			transform: none;
 		}
 	}
 	.home__hero.home__hero--single {

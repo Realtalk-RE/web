@@ -188,9 +188,11 @@
 						imageAlt={item.story.imageAlt}
 					/>
 				{:else}
-					<PropertyCard size="compact" {...item.card} cityLabel={market.code} cityHref="/markets/{market.code}">
-						{#snippet vote()}<ListingVote market={market.code} listing={item.listing} />{/snippet}
-					</PropertyCard>
+					<div class="market__cell">
+						<PropertyCard size="compact" {...item.card} cityLabel={market.code} cityHref="/markets/{market.code}">
+							{#snippet vote()}<ListingVote market={market.code} listing={item.listing} />{/snippet}
+						</PropertyCard>
+					</div>
 				{/if}
 			{/each}
 		</section>
@@ -261,7 +263,27 @@
 		min-width: 0;
 	}
 	.market__feed {
-		gap: 2rem;
+		gap: 0;
+		overflow: hidden;
+		border: 1px solid var(--rt-line);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+	}
+	.market__feed > :global(*) {
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.market__feed > :global(*:last-child) {
+		border-bottom: 0;
+	}
+	.market__feed > :global(.rt-story-row:last-child) {
+		border-bottom: 0;
+	}
+	.market__chart,
+	.market__cell {
+		padding: 1.5rem;
+	}
+	.market__feed > .market__meta {
+		padding: 1.5rem;
 	}
 	.market__side {
 		position: sticky;

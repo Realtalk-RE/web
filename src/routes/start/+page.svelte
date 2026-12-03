@@ -489,7 +489,7 @@
 		max-width: 30rem;
 		min-height: 100dvh;
 		margin: 0 auto;
-		padding: 0.75rem 1.5rem 0;
+		padding: calc(1.25rem + env(safe-area-inset-top, 0px)) 1.5rem 0;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}

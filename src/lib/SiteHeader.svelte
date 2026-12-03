@@ -10,6 +10,8 @@
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import NewsMenu from '#lib/components/NewsMenu/NewsMenu.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
+	import BriefPill from '#lib/brief/BriefPill.svelte';
+	import { brief, setLive } from '#lib/brief/player.svelte.js';
 
 	const ctx = useClerkContext();
 
@@ -28,6 +30,9 @@
 		if (path.startsWith('/doors')) return 'doors';
 		return sections.find((s) => s.href && s.href !== '/' && path.startsWith(s.href))?.id ?? '';
 	});
+
+	const onNewsHome = $derived(page.url.pathname === '/');
+	const showBarPill = $derived(!onNewsHome && brief.available && !brief.dismissed);
 
 	const newsMenu = {
 		tiles: [
@@ -188,12 +193,14 @@
 						avatars: [],
 						count: status.viewers ? compact.format(status.viewers) : '',
 						title: status.title,
-						href: status.url,
-						external: true
+						href: '/live',
+						external: false
 					}
 				: null;
+			setLive(status);
 		} catch {
 			live = null;
+			setLive(null);
 		}
 	}
 	$effect(() => {
@@ -220,6 +227,8 @@
 		}
 	}}
 />
+
+{#snippet audioPill()}<BriefPill variant="compact" />{/snippet}
 
 <div
 	class="site-header site-header--desktop"
@@ -253,6 +262,7 @@
 				onaction={() => goto('/analyze')}
 			/>{/snippet}
 	</Masthead>
+	{#if onNewsHome}<div class="site-header__brief"><BriefPill /></div>{/if}
 </div>
 <div
 	class="site-header site-header--mobile"
@@ -266,6 +276,7 @@
 		<Masthead
 			variant="mobile"
 			{live}
+			audio={showBarPill ? audioPill : undefined}
 			menuOpen={dropOpen}
 			searching={searchOpen}
 			bind:query={searchQuery}
@@ -274,6 +285,9 @@
 			onsearchclose={() => (searchOpen = false)}
 		/>
 	</div>
+	{#if onNewsHome && !searchOpen}
+		<div class="site-header__brief"><BriefPill /></div>
+	{/if}
 </div>
 
 {#if dropOpen}
@@ -331,6 +345,20 @@
 
 	.site-header--mobile {
 		display: none;
+	}
+
+	.site-header__brief {
+		box-sizing: border-box;
+		max-width: 100rem;
+		margin: 0 auto;
+		padding: 0.5rem 2rem;
+		background: var(--rt-paper);
+	}
+	.site-header__brief:empty {
+		display: none;
+	}
+	.site-header--mobile .site-header__brief {
+		padding: 0.5rem 0.75rem;
 	}
 
 	.site-header__drop {

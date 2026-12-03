@@ -6,14 +6,33 @@
 	import Footer from '#lib/components/Footer/Footer.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
+	import { brief, load as loadBrief, autoplay as autoplayBrief } from '#lib/brief/player.svelte.js';
+	import BriefPill from '#lib/brief/BriefPill.svelte';
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
 	import { page } from '$app/state';
-	import { goto, onNavigate } from '$app/navigation';
+	import { beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
+	import AuthDialog from './auth/+page.svelte';
 
 	let { children } = $props();
 
 	let latestTransition;
+
+	const DESKTOP_QUERY = '(min-width: 768px)';
+
+	beforeNavigate((navigation) => {
+		const toAuth = navigation.to?.url.pathname === '/auth';
+		const fromAuth = navigation.from?.url.pathname === '/auth';
+		const opensDialog =
+			toAuth &&
+			!fromAuth &&
+			!page.state.auth &&
+			navigation.type !== 'popstate' &&
+			window.matchMedia(DESKTOP_QUERY).matches;
+		if (!opensDialog) return;
+		navigation.cancel();
+		pushState('', { auth: true });
+	});
 
 	onNavigate((navigation) => {
 		closePlans();
@@ -88,6 +107,16 @@
 		profile: '/me/profile'
 	};
 
+	const onNewsHome = $derived(page.url.pathname === '/');
+
+	$effect(() => {
+		loadBrief();
+	});
+
+	$effect(() => {
+		if (onNewsHome && brief.available) autoplayBrief();
+	});
+
 	let activeTab = $derived(
 		page.url.pathname.startsWith('/analyze')
 			? 'analyze'
@@ -119,6 +148,7 @@
 
 <ClerkProvider>
 	<GuestDoorsSync />
+	{#if page.state.auth}<AuthDialog />{/if}
 	<div class="app-shell">
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}
@@ -135,12 +165,16 @@
 			</div>
 		{/if}
 	</div>
+	{#if !onNewsHome && !chromeless}
+		<div class="app-shell__brief"><BriefPill variant="compact" /></div>
+	{/if}
 	<MembershipPlans overlay open={plans.open} onclose={closePlans} />
 </ClerkProvider>
 
 <style>
 	:global(html) {
 		overflow-y: scroll;
+		scrollbar-gutter: stable;
 	}
 	:global(html),
 	:global(body) {
@@ -182,6 +216,9 @@
 		max-width: 100%;
 		overflow-x: clip;
 	}
+	.app-shell:has(:global(.site-header__brief)) {
+		--app-brief-space: 4.5rem;
+	}
 	.app-shell__main {
 		flex: 1;
 		display: flex;
@@ -203,6 +240,18 @@
 	}
 	.app-shell__footer {
 		padding-bottom: var(--app-tab-bar-space);
+	}
+	.app-shell__brief {
+		display: none;
+	}
+	@media (min-width: 768px) {
+		.app-shell__brief {
+			display: block;
+			position: fixed;
+			left: 1.5rem;
+			bottom: 1.5rem;
+			z-index: 44;
+		}
 	}
 	@media (min-width: 768px) {
 		.app-shell__nav {
@@ -228,7 +277,7 @@
 		z-index: 8;
 	}
 	.app-shell__content :global(.rt-paywall--sheet:not(.rt-paywall--contained)) {
-		--app-chrome-top: 8rem;
+		--app-chrome-top: calc(8rem + var(--app-brief-space, 0px));
 		--app-chrome-bottom: 0px;
 		bottom: var(--app-chrome-bottom);
 		max-height: calc(100dvh - var(--app-chrome-top) - var(--app-chrome-bottom));
@@ -239,14 +288,14 @@
 	.app-shell:has(:global(.rt-masthead__live))
 		.app-shell__content
 		:global(.rt-paywall--sheet:not(.rt-paywall--contained)) {
-		--app-chrome-top: 11.75rem;
+		--app-chrome-top: calc(11.75rem + var(--app-brief-space, 0px));
 	}
 	@media (max-width: 767px) {
 		.app-shell__content :global(.rt-paywall--sheet:not(.rt-paywall--contained)),
 		.app-shell:has(:global(.rt-masthead__live))
 			.app-shell__content
 			:global(.rt-paywall--sheet:not(.rt-paywall--contained)) {
-			--app-chrome-top: 3.75rem;
+			--app-chrome-top: calc(3.75rem + var(--app-brief-space, 0px));
 			--app-chrome-bottom: var(--app-tab-bar-space);
 		}
 	}

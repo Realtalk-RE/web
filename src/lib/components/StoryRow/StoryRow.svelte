@@ -29,7 +29,7 @@
 	.rt-story-row {
 		display: flex;
 		gap: 1.25rem;
-		padding: 1.25rem 0;
+		padding: 1.25rem 1.5rem;
 		border-bottom: 1px solid var(--rt-line);
 		color: var(--rt-ink);
 		text-decoration: none;
@@ -37,9 +37,12 @@
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 	}
+	.rt-story-row:hover {
+		background: var(--rt-wash);
+	}
 	.rt-story-row:focus-visible {
 		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
 	}
 	.rt-story-row__words {
 		flex: 1;

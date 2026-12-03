@@ -25,6 +25,7 @@
 		query = $bindable(''),
 		searchPlaceholder = 'Search markets, deals, articles, people',
 		menu,
+		audio,
 		onsection,
 		onmenu,
 		onsearchopen,
@@ -153,8 +154,9 @@
 				</button>
 			{/if}
 		</div>
-		{#if !searching && (live || tickers.length)}
+		{#if !searching && (live || tickers.length || audio)}
 			<div class="rt-masthead__mstrip">
+				{#if audio}<div class="rt-masthead__maudio">{@render audio()}</div>{/if}
 				{#if live}<div class="rt-masthead__mrow"><LiveRoom {...live} full /></div>{/if}
 				{#if tickers.length}
 					<div class="rt-masthead__mrow rt-masthead__scroll">
@@ -550,14 +552,14 @@
 	.rt-masthead__burger {
 		position: relative;
 		flex-direction: column;
-		gap: 0.3125rem;
+		gap: 0.4141rem;
 		-webkit-tap-highlight-color: transparent;
 	}
 
 	.rt-masthead__burger-bar {
 		display: block;
 		width: 1.375rem;
-		height: 0.1875rem;
+		height: 0.0859rem;
 		border-radius: var(--rt-radius-pill);
 		background: currentColor;
 		transition:
@@ -693,6 +695,10 @@
 
 	.rt-masthead__mrow.rt-masthead__scroll {
 		overflow-x: auto;
+	}
+
+	.rt-masthead__maudio {
+		display: flex;
 	}
 
 	.rt-masthead__sr {

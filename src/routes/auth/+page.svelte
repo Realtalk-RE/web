@@ -284,9 +284,8 @@
 			inset: 0;
 			z-index: 60;
 			min-height: 0;
-			background: color-mix(in srgb, var(--rt-ink) 45%, transparent);
-			-webkit-backdrop-filter: blur(8px);
-			backdrop-filter: blur(8px);
+			background: none;
+			pointer-events: none;
 		}
 		.auth__main {
 			position: relative;
@@ -300,6 +299,7 @@
 			padding: 0;
 			background: none;
 			cursor: default;
+			pointer-events: auto;
 		}
 		.auth__panel {
 			position: relative;
@@ -312,6 +312,9 @@
 			border-radius: var(--rt-radius-squircle-40);
 			corner-shape: var(--rt-corner-shape);
 			box-shadow: var(--rt-shadow-lift);
+			pointer-events: auto;
+			transform-origin: center;
+			animation: auth-panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 		}
 		.auth__close {
 			position: absolute;
@@ -332,6 +335,21 @@
 		.auth__close:focus-visible {
 			outline: var(--rt-focus-ring);
 			outline-offset: var(--rt-focus-offset);
+		}
+	}
+	@keyframes auth-panel-in {
+		from {
+			opacity: 0;
+			transform: scale(0.94);
+		}
+		to {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+	@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+		.auth__panel {
+			animation: none;
 		}
 	}
 	@media (max-width: 767px) {
