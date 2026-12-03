@@ -32,6 +32,7 @@
 		idFromSlug
 	} from '#lib/articles.js';
 	import { topics } from '#lib/topics.js';
+	import { sponsorFor } from '#lib/sponsors.js';
 	import { authorHref } from '#lib/staff.js';
 	import { useMeter, limits } from '#lib/meter.js';
 	import { startPlusCheckout } from '#lib/checkout.js';
@@ -276,6 +277,9 @@
 	const RAIL_STORIES = 4;
 	const others = $derived(more.filter((a) => a.id !== article?.id));
 	const topic = $derived(topics.find((t) => t.label === article?.topicLabel));
+	const sponsor = $derived(
+		meterStatus && !meterStatus.member && !gate && !editing ? sponsorFor(topic?.id) : null
+	);
 	const sameTopic = $derived(
 		others.filter((a) => a.topicLabel === article?.topicLabel).slice(0, RAIL_STORIES)
 	);
@@ -370,6 +374,23 @@
 	<title>{article ? `${article.headline} — RealTalk` : 'RealTalk'}</title>
 	{#if article?.dek}<meta name="description" content={article.dek} />{/if}
 </svelte:head>
+
+{#snippet sponsorCard()}
+	{#if sponsor}
+		<aside aria-label="Sponsored">
+			<AdCard
+				tiles={sponsor.tiles}
+				image={sponsor.image}
+				imageAlt={sponsor.imageAlt}
+				sponsor={sponsor.sponsor}
+				title={sponsor.title}
+				body={sponsor.body}
+				actionLabel={sponsor.actionLabel}
+				onaction={() => window.open(sponsor.href, '_blank', 'noopener,noreferrer')}
+			/>
+		</aside>
+	{/if}
+{/snippet}
 
 {#snippet dealPrompt()}
 	<aside class="story__deal" aria-label="Check a deal">
@@ -552,6 +573,7 @@
 	{#if article && !gate && !editing}
 		<aside class="rail">
 			{#if !phone}{@render dealPrompt()}{/if}
+			{#if !phone}{@render sponsorCard()}{/if}
 			{#if railStories.length}
 				<RailCard
 					title={sameTopic.length ? `More in ${article.topicLabel}` : 'More stories'}
