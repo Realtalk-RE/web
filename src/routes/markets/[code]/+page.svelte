@@ -21,6 +21,7 @@
 
 	const MAP_SPAN_METERS = 24000;
 	const MAP_WIDTH_PX = 320;
+	let mapActive = $state(false);
 	const CLOCK_TICK_MS = 15000;
 
 	let { data } = $props();
@@ -88,6 +89,10 @@
 		goto(url, { replaceState: true, keepFocus: true, noScroll: true });
 	}
 </script>
+
+<svelte:window
+	onpointerdown={(e) => mapActive && !e.target.closest?.('.market__map') && (mapActive = false)}
+/>
 
 <svelte:head><title>{market.name} · Markets · RealTalk</title></svelte:head>
 
@@ -213,7 +218,15 @@
 			>
 				{subscribed ? 'Subscribed' : 'Subscribe'}
 			</Button>
-			<div class="market__map" role="region" aria-label="{market.name} map">
+			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+			<div
+				class="market__map"
+				class:market__map--active={mapActive}
+				role="region"
+				aria-label="{market.name} map"
+				onclick={() => (mapActive = true)}
+				onpointerleave={(e) => e.pointerType === 'mouse' && (mapActive = false)}
+			>
 				<ImmersiveMap {camera} markers={feed.pins} globe={false} label="{market.name} homes for sale">
 					{#snippet marker(m)}<MapPin label={m.label} direction={m.cut ? 'down' : undefined} />{/snippet}
 				</ImmersiveMap>
@@ -322,6 +335,12 @@
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);
+	}
+	.market__map > :global(*) {
+		pointer-events: none;
+	}
+	.market__map--active > :global(*) {
+		pointer-events: auto;
 	}
 	.market__meta {
 		margin: 0;

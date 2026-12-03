@@ -9,12 +9,12 @@
 		points = [],
 		min,
 		max,
-		yTicks = [],
 		xTicks = [],
 		label = '',
 		tips = [],
-		bleed = false,
-		tone = ''
+		tone = '',
+		versus = null,
+		legend = []
 	} = $props();
 
 	const uid = $props.id();
@@ -23,18 +23,17 @@
 	const W = 400;
 	const H = 196;
 
-	const coords = $derived.by(() => {
-		if (points.length < 2) return [];
-		const lo = min ?? Math.min(...points);
-		const hi = max ?? Math.max(...points);
-		return points.map((v, i) => [
-			(i / (points.length - 1)) * W,
+	function project(values) {
+		if (values.length < 2) return [];
+		const lo = min ?? Math.min(...values);
+		const hi = max ?? Math.max(...values);
+		return values.map((v, i) => [
+			(i / (values.length - 1)) * W,
 			H - ((v - lo) / (hi - lo || 1)) * H
 		]);
-	});
+	}
 
-	const path = $derived.by(() => {
-		const p = coords;
+	function smooth(p) {
 		if (p.length < 2) return '';
 		let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
 		for (let i = 0; i < p.length - 1; i++) {
@@ -47,9 +46,11 @@
 			d += ` C${[...c1, ...c2, ...p2].map((z) => z.toFixed(1)).join(' ')}`;
 		}
 		return d;
-	});
+	}
 
-	const area = $derived(path ? `${path} L${W} ${H} L0 ${H} Z` : '');
+	const path = $derived(smooth(project(points)));
+	const versusPath = $derived(versus ? smooth(project(versus.points)) : '');
+	const area = $derived(path && !versus ? `${path} L${W} ${H} L0 ${H} Z` : '');
 
 	const interactive = $derived(tips.length === points.length && points.length > 1);
 	const last = $derived(points.length - 1);
@@ -57,29 +58,32 @@
 	const cursor = new Spring({ x: 1, y: 0 }, { stiffness: 0.32, damping: 0.78 });
 	let shown = $state(false);
 	let stroke = $state();
+	let versusStroke = $state();
 	let hitWidth = $state(0);
 	let tipWidth = $state(0);
 	let index = $state(0);
 
 	const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	function heightAt(fraction) {
-		if (!stroke) return 0;
+	function heightAt(line, fraction) {
+		if (!line) return 0;
 		const target = fraction * W;
 		let low = 0;
-		let high = stroke.getTotalLength();
+		let high = line.getTotalLength();
 		for (let i = 0; i < 18; i++) {
 			const mid = (low + high) / 2;
-			if (stroke.getPointAtLength(mid).x < target) low = mid;
+			if (line.getPointAtLength(mid).x < target) low = mid;
 			else high = mid;
 		}
-		return stroke.getPointAtLength(high).y / H;
+		return line.getPointAtLength(high).y / H;
 	}
+
+	const versusY = $derived(versusStroke ? heightAt(versusStroke, cursor.current.x) : 0);
 
 	function moveTo(fraction) {
 		const x = Math.min(Math.max(fraction, 0), 1);
 		index = Math.round(x * last);
-		cursor.set({ x, y: heightAt(x) }, shown && !reduced() ? undefined : { instant: true });
+		cursor.set({ x, y: heightAt(stroke, x) }, shown && !reduced() ? undefined : { instant: true });
 		shown = true;
 	}
 
@@ -108,27 +112,29 @@
 
 <div
 	class="rt-trend-chart"
-	class:rt-trend-chart--bleed={bleed}
 	class:rt-trend-chart--up={up}
 	style:--rt-chart-tone={tone || undefined}
 >
 	<div class="rt-trend-chart__head">
 		<b>{title}</b>
-		<span class="rt-trend-chart__value">
-			{value}
-			<span class="rt-trend-chart__chg" class:rt-trend-chart__chg--up={up}>
-				<Icon name={up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{change}
+		{#if legend.length}
+			<span class="rt-trend-chart__legend">
+				{#each legend as item (item.label)}
+					<span class="rt-trend-chart__key" style:--rt-key-ink={item.tone}>{item.label}</span>
+				{/each}
 			</span>
-		</span>
+		{:else}
+			<span class="rt-trend-chart__value">
+				{value}
+				<span class="rt-trend-chart__chg" class:rt-trend-chart__chg--up={up}>
+					<Icon name={up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{change}
+				</span>
+			</span>
+		{/if}
 	</div>
 	<div class="rt-trend-chart__plot">
 		<div class="rt-trend-chart__rules" aria-hidden="true">
 			<span></span><span></span><span></span>
-		</div>
-		<div class="rt-trend-chart__y" aria-hidden="true">
-			{#each yTicks as tick, i (i)}
-				<span style:top="{(i / Math.max(yTicks.length - 1, 1)) * 100}%">{tick}</span>
-			{/each}
 		</div>
 		{#key points}
 			<svg
@@ -139,14 +145,24 @@
 				role="img"
 				aria-label={label}
 			>
-				<defs>
-					<linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-						<stop offset="0" stop-color="var(--rt-chart-ink)" stop-opacity="0.32" />
-						<stop offset="0.6" stop-color="var(--rt-chart-ink)" stop-opacity="0.1" />
-						<stop offset="1" stop-color="var(--rt-chart-ink)" stop-opacity="0" />
-					</linearGradient>
-				</defs>
-				<path class="rt-trend-chart__area" d={area} fill="url(#{gradientId})" />
+				{#if !versus}
+					<defs>
+						<linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" stop-color="var(--rt-chart-ink)" stop-opacity="0.32" />
+							<stop offset="0.6" stop-color="var(--rt-chart-ink)" stop-opacity="0.1" />
+							<stop offset="1" stop-color="var(--rt-chart-ink)" stop-opacity="0" />
+						</linearGradient>
+					</defs>
+					<path class="rt-trend-chart__area" d={area} fill="url(#{gradientId})" />
+				{:else}
+					<path
+						class="rt-trend-chart__stroke"
+						style:--rt-chart-ink={versus.tone}
+						d={versusPath}
+						vector-effect="non-scaling-stroke"
+						bind:this={versusStroke}
+					/>
+				{/if}
 				<path
 					class="rt-trend-chart__stroke"
 					d={path}
@@ -176,6 +192,14 @@
 				onblur={() => (shown = false)}
 			>
 				<span class="rt-trend-chart__guide" style:left="{cursor.current.x * 100}%"></span>
+				{#if versus}
+					<span
+						class="rt-trend-chart__dot"
+						style:--rt-chart-ink={versus.tone}
+						style:left="{cursor.current.x * 100}%"
+						style:top="{versusY * 100}%"
+					></span>
+				{/if}
 				<span
 					class="rt-trend-chart__dot"
 					style:left="{cursor.current.x * 100}%"
@@ -203,9 +227,11 @@
 
 <style>
 	.rt-trend-chart {
+		--rt-chart-ink: var(--rt-chart-tone, var(--rt-error));
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
 		color: var(--rt-ink);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -214,10 +240,15 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	.rt-trend-chart--up {
+		--rt-chart-ink: var(--rt-chart-tone, var(--rt-up));
+	}
+
 	.rt-trend-chart__head {
 		display: flex;
 		flex-direction: column;
 		gap: 0.125rem;
+		padding-inline: var(--rt-container-inset, 0rem);
 	}
 
 	.rt-trend-chart__head b {
@@ -241,6 +272,28 @@
 		color: var(--rt-up);
 	}
 
+	.rt-trend-chart__legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		font-weight: 600;
+	}
+
+	.rt-trend-chart__key {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		color: var(--rt-key-ink);
+	}
+
+	.rt-trend-chart__key::before {
+		content: '';
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--rt-key-ink);
+	}
+
 	.rt-trend-chart__plot {
 		position: relative;
 		height: 13.75rem;
@@ -248,7 +301,7 @@
 
 	.rt-trend-chart__rules {
 		position: absolute;
-		inset: 0 3.5rem 1.5rem 0;
+		inset: 0 0 1.5rem 0;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
@@ -258,43 +311,17 @@
 		border-top: 1px dashed var(--rt-line);
 	}
 
-	.rt-trend-chart__y {
-		position: absolute;
-		right: 0;
-		top: 0;
-		height: 12.25rem;
-		width: 3.25rem;
-	}
-
-	.rt-trend-chart__y span {
-		position: absolute;
-		right: 0;
-		white-space: nowrap;
-		transform: translateY(-100%);
-	}
-
-	.rt-trend-chart__y,
-	.rt-trend-chart__x {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-
-	.rt-trend-chart__line {
+	.rt-trend-chart__line,
+	.rt-trend-chart__hit {
 		position: absolute;
 		left: 0;
 		top: 0;
-		width: calc(100% - 3.5rem);
+		width: 100%;
 		height: 12.25rem;
+	}
+
+	.rt-trend-chart__line {
 		overflow: visible;
-	}
-
-	.rt-trend-chart {
-		--rt-chart-ink: var(--rt-chart-tone, var(--rt-error));
-	}
-
-	.rt-trend-chart--up {
-		--rt-chart-ink: var(--rt-chart-tone, var(--rt-up));
 	}
 
 	.rt-trend-chart__stroke {
@@ -325,19 +352,13 @@
 	}
 
 	.rt-trend-chart__hit {
-		position: absolute;
-		left: 0;
-		top: 0;
-		width: calc(100% - 3.5rem);
-		height: 12.25rem;
 		cursor: crosshair;
 		touch-action: pan-y;
-		border-radius: var(--rt-radius-squircle-24);
 	}
 
 	.rt-trend-chart__hit:focus-visible {
 		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
+		outline-offset: -2px;
 	}
 
 	.rt-trend-chart__guide,
@@ -389,124 +410,14 @@
 	}
 
 	.rt-trend-chart__x {
+		position: absolute;
+		left: var(--rt-container-inset, 0rem);
+		right: var(--rt-container-inset, 0rem);
+		bottom: 0;
+		height: 1.5rem;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
-	}
-
-	.rt-trend-chart__line {
-		position: absolute;
-		left: 0;
-		top: 0;
-		width: calc(100% - 3.5rem);
-		height: 12.25rem;
-		overflow: visible;
-	}
-
-	.rt-trend-chart {
-		--rt-chart-ink: var(--rt-chart-tone, var(--rt-error));
-	}
-
-	.rt-trend-chart--up {
-		--rt-chart-ink: var(--rt-chart-tone, var(--rt-up));
-	}
-
-	.rt-trend-chart__stroke {
-		fill: none;
-		stroke: var(--rt-chart-ink);
-		stroke-width: 3;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-
-	.rt-trend-chart__area {
-		stroke: none;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.rt-trend-chart__line {
-			animation: rt-trend-chart-draw 1100ms cubic-bezier(0.65, 0, 0.35, 1) 150ms both;
-		}
-	}
-
-	@keyframes rt-trend-chart-draw {
-		from {
-			clip-path: inset(-10% 100% -10% 0);
-		}
-		to {
-			clip-path: inset(-10% -2% -10% 0);
-		}
-	}
-
-	.rt-trend-chart__hit {
-		position: absolute;
-		left: 0;
-		top: 0;
-		width: calc(100% - 3.5rem);
-		height: 12.25rem;
-		cursor: crosshair;
-		touch-action: pan-y;
-		border-radius: var(--rt-radius-squircle-24);
-	}
-
-	.rt-trend-chart__hit:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
-	}
-
-	.rt-trend-chart__guide {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		border-left: 1px solid var(--rt-line);
-		pointer-events: none;
-	}
-
-	.rt-trend-chart__dot {
-		position: absolute;
-		width: 0.75rem;
-		height: 0.75rem;
-		margin: -0.375rem 0 0 -0.375rem;
-		border-radius: 50%;
-		background: var(--rt-chart-ink);
-		box-shadow: 0 0 0 2px var(--rt-paper);
-		pointer-events: none;
-	}
-
-
-
-	.rt-trend-chart__tip {
-		position: absolute;
-		padding: 0.25rem 0.625rem;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-raise);
-		color: var(--rt-ink);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		letter-spacing: var(--rt-meta-tracking);
-		font-weight: 600;
-		white-space: nowrap;
-		pointer-events: none;
-		transform: translate(-50%, calc(-100% - 0.75rem));
-	}
-
-	.rt-trend-chart__tip--start {
-		transform: translate(-0.75rem, calc(-100% - 0.75rem));
-	}
-
-	.rt-trend-chart__tip--end {
-		transform: translate(calc(-100% + 0.75rem), calc(-100% - 0.75rem));
-	}
-
-	.rt-trend-chart__x {
-		position: absolute;
-		left: 0;
-		right: 3.5rem;
-		bottom: 0;
-		height: 1.5rem;
-		box-sizing: border-box;
-		border-top: 2px solid var(--rt-ink);
 	}
 
 	.rt-trend-chart__x span {
@@ -522,39 +433,5 @@
 
 	.rt-trend-chart__x .rt-trend-chart__x-last {
 		transform: translateX(-100%);
-	}
-	.rt-trend-chart--bleed {
-		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
-	}
-	.rt-trend-chart--bleed .rt-trend-chart__head {
-		padding-inline: var(--rt-container-inset, 0rem);
-	}
-	.rt-trend-chart--bleed .rt-trend-chart__plot {
-		margin-top: 0.5rem;
-	}
-	.rt-trend-chart--bleed .rt-trend-chart__line,
-	.rt-trend-chart--bleed .rt-trend-chart__hit {
-		width: 100%;
-	}
-	.rt-trend-chart--bleed .rt-trend-chart__hit {
-		border-radius: 0;
-		outline-offset: -2px;
-	}
-	.rt-trend-chart--bleed .rt-trend-chart__rules,
-	.rt-trend-chart--bleed .rt-trend-chart__x {
-		right: 0;
-	}
-	.rt-trend-chart--bleed .rt-trend-chart__y {
-		right: auto;
-		left: 0.5rem;
-		z-index: 1;
-		pointer-events: none;
-	}
-	.rt-trend-chart--bleed .rt-trend-chart__y span {
-		right: auto;
-		left: 0;
-		padding-inline: 0.25rem;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-paper);
 	}
 </style>

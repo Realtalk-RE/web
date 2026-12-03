@@ -78,7 +78,12 @@
 		points={chart.points}
 		min={chart.min}
 		max={chart.max}
-		yTicks={chart.yTicks}
+		tone="var(--rt-blue)"
+		versus={{ points: chart.rentPoints, tone: 'var(--rt-error)' }}
+		legend={[
+			{ label: `Buy ${chart.buyPct}%`, tone: 'var(--rt-blue)' },
+			{ label: `Rent ${chart.rentPct}%`, tone: 'var(--rt-error)' }
+		]}
 		xTicks={chart.xTicks}
 		label={chart.label}
 		tips={chart.tips}

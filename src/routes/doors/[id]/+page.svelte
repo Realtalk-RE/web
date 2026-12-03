@@ -305,6 +305,15 @@
 	.door__stats {
 		overflow-wrap: anywhere;
 	}
+	@media (min-width: 48rem) {
+		.door__stats {
+			width: fit-content;
+			max-width: 100%;
+		}
+		.door__stats :global(.rt-stat-strip) {
+			grid-template-columns: repeat(var(--rt-stat-count), auto);
+		}
+	}
 	@media (max-width: 30rem) {
 		.door__stats :global(.rt-stat-strip) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));

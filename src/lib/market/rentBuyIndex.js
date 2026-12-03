@@ -88,8 +88,10 @@ export function toIndexChart({ code, name, votes, server = null, now = new Date(
 			monthLabel(months[Math.floor((points.length - 1) / 2)], { month: 'short' }),
 			monthLabel(months[points.length - 1], { month: 'short' })
 		],
+		rentPoints: points.map((v) => 100 - v),
 		tips: months.map(
-			(d, i) => `${monthLabel(d, { month: 'short', year: 'numeric' })} · ${points[i]}`
+			(d, i) =>
+				`${monthLabel(d, { month: 'short', year: 'numeric' })} · Buy ${points[i]}% · Rent ${100 - points[i]}%`
 		),
 		label: `${name} buy-or-rent index, ${index} out of 100. Above 50 leans buy, below 50 leans rent.`,
 		index,
