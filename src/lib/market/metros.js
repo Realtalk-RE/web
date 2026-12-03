@@ -6,6 +6,12 @@ const AZ = 'America/Phoenix';
 const AK = 'America/Anchorage';
 const HI = 'Pacific/Honolulu';
 const INDIANA = 'America/Indiana/Indianapolis';
+const TORONTO = 'America/Toronto';
+const VANCOUVER = 'America/Vancouver';
+const EDMONTON = 'America/Edmonton';
+const WINNIPEG = 'America/Winnipeg';
+const REGINA = 'America/Regina';
+const HALIFAX = 'America/Halifax';
 
 const rows = [
 	['BHM', 'Birmingham', 'AL', 33.5186, -86.8104, CT],
@@ -122,7 +128,32 @@ const rows = [
 	['CRW', 'Charleston', 'WV', 38.3498, -81.6326, ET],
 	['MKE', 'Milwaukee', 'WI', 43.0389, -87.9065, CT],
 	['MSN', 'Madison', 'WI', 43.0731, -89.4012, CT],
-	['CYS', 'Cheyenne', 'WY', 41.14, -104.8202, MT]
+	['CYS', 'Cheyenne', 'WY', 41.14, -104.8202, MT],
+	['YYZ', 'Toronto', 'ON', 43.6532, -79.3832, TORONTO],
+	['YOW', 'Ottawa', 'ON', 45.4215, -75.6972, TORONTO],
+	['YHM', 'Hamilton', 'ON', 43.2557, -79.8711, TORONTO],
+	['YKF', 'Kitchener', 'ON', 43.4516, -80.4925, TORONTO],
+	['YXU', 'London', 'ON', 42.9849, -81.2453, TORONTO],
+	['YQG', 'Windsor', 'ON', 42.3149, -83.0364, TORONTO],
+	['YSB', 'Sudbury', 'ON', 46.4917, -80.993, TORONTO],
+	['YUL', 'Montreal', 'QC', 45.5017, -73.5673, TORONTO],
+	['YQB', 'Quebec City', 'QC', 46.8139, -71.208, TORONTO],
+	['YVR', 'Vancouver', 'BC', 49.2827, -123.1207, VANCOUVER],
+	['YYJ', 'Victoria', 'BC', 48.4284, -123.3656, VANCOUVER],
+	['YLW', 'Kelowna', 'BC', 49.888, -119.496, VANCOUVER],
+	['YYC', 'Calgary', 'AB', 51.0447, -114.0719, EDMONTON],
+	['YEG', 'Edmonton', 'AB', 53.5461, -113.4938, EDMONTON],
+	['YWG', 'Winnipeg', 'MB', 49.8951, -97.1384, WINNIPEG],
+	['YXE', 'Saskatoon', 'SK', 52.1332, -106.67, REGINA],
+	['YQR', 'Regina', 'SK', 50.4452, -104.6189, REGINA],
+	['YHZ', 'Halifax', 'NS', 44.6488, -63.5752, HALIFAX],
+	['YQM', 'Moncton', 'NB', 46.0878, -64.7782, 'America/Moncton'],
+	['YFC', 'Fredericton', 'NB', 45.9636, -66.6431, HALIFAX],
+	['YYG', 'Charlottetown', 'PE', 46.2382, -63.1311, HALIFAX],
+	['YYT', 'St. John\'s', 'NL', 47.5615, -52.7126, 'America/St_Johns'],
+	['YXY', 'Whitehorse', 'YT', 60.7212, -135.0568, 'America/Whitehorse'],
+	['YZF', 'Yellowknife', 'NT', 62.454, -114.3718, 'America/Yellowknife'],
+	['YFB', 'Iqaluit', 'NU', 63.7467, -68.517, 'America/Iqaluit']
 ];
 
 export const metros = rows.map(([code, name, state, lat, lon, timeZone]) => ({

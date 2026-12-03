@@ -93,6 +93,94 @@
 	let bearing = $state(0);
 	let pitched = $state(false);
 
+	const SHEET_SNAPS = ['collapsed', 'peek', 'full'];
+	const SHEET_TOP_GAP = 80;
+	const SHEET_TAP_SLOP = 6;
+	const SHEET_FLICK_SPEED = 0.5;
+	const SHEET_COLLAPSED_PAD = 16;
+	const SHEET_BOTTOM_PAD = 20;
+
+	let snap = $state('peek');
+	let dragHeight = $state(null);
+	let heights = $state({ collapsed: 0, peek: 0, full: 0 });
+	let stageHeight = $state(0);
+	let sheetEl = $state();
+	let headEl = $state();
+	let carouselEl = $state();
+	let drag = null;
+
+	let sheetHeight = $derived(dragHeight ?? (heights[snap] || undefined));
+	let full = $derived(snap === 'full');
+
+	function measureSheet() {
+		if (!sheetEl || !headEl || !carouselEl) return;
+		heights.collapsed = headEl.offsetTop + headEl.offsetHeight + SHEET_COLLAPSED_PAD;
+		if (snap === 'peek' && dragHeight === null) {
+			heights.peek = headEl.offsetTop + headEl.offsetHeight + carouselEl.offsetHeight + SHEET_BOTTOM_PAD;
+		}
+		heights.full = Math.max(heights.collapsed, stageHeight - SHEET_TOP_GAP);
+	}
+
+	$effect(() => {
+		stageHeight;
+		listings.length;
+		measureSheet();
+	});
+
+	function nearestSnap(height) {
+		return SHEET_SNAPS.reduce((best, name) =>
+			Math.abs(heights[name] - height) < Math.abs(heights[best] - height) ? name : best
+		);
+	}
+
+	function toggleSheet() {
+		snap = snap === 'peek' ? 'collapsed' : 'peek';
+	}
+
+	function startDrag(event) {
+		if (event.button > 0) return;
+		drag = {
+			y: event.clientY,
+			height: sheetEl.offsetHeight,
+			from: snap,
+			lastY: event.clientY,
+			lastT: event.timeStamp,
+			velocity: 0,
+			moved: false
+		};
+		event.currentTarget.setPointerCapture(event.pointerId);
+	}
+
+	function moveDrag(event) {
+		if (!drag) return;
+		const dy = event.clientY - drag.y;
+		if (Math.abs(dy) > SHEET_TAP_SLOP) drag.moved = true;
+		if (!drag.moved) return;
+		const dt = event.timeStamp - drag.lastT;
+		if (dt > 0) drag.velocity = (event.clientY - drag.lastY) / dt;
+		drag.lastY = event.clientY;
+		drag.lastT = event.timeStamp;
+		dragHeight = Math.min(heights.full, Math.max(heights.collapsed, drag.height - dy));
+	}
+
+	function endDrag() {
+		if (!drag) return;
+		const { moved, velocity, from } = drag;
+		drag = null;
+		if (!moved) {
+			toggleSheet();
+			return;
+		}
+		if (Math.abs(velocity) > SHEET_FLICK_SPEED) {
+			const step = velocity < 0 ? 1 : -1;
+			const index = Math.min(SHEET_SNAPS.length - 1, Math.max(0, SHEET_SNAPS.indexOf(from) + step));
+			snap = SHEET_SNAPS[index];
+		} else {
+			snap = nearestSnap(dragHeight);
+		}
+		dragHeight = null;
+	}
+
 	// x/y pins (0–100) spread across an area this many meters wide around `center`.
 	const areaMeters = 9000;
 	const startCamera = $derived({ ...center, zoom: zoomToFit(center.lat, areaMeters, variant === 'desktop' ? 760 : 380), bearing: 0, pitch: 0 });
@@ -126,7 +214,7 @@
 	]);
 </script>
 
-<div class="rt-search-map rt-search-map--{variant}">
+<div class="rt-search-map rt-search-map--{variant}" bind:clientHeight={stageHeight}>
 	<div class="rt-search-map__canvas">
 		<ImmersiveMap
 			bind:this={map}
@@ -150,6 +238,8 @@
 						variant="metro"
 						label={m.metro.name}
 						labeled={metrosLabeled}
+						glyph={m.metro.landmark}
+						tone={m.metro.tone}
 						ariaLabel={`Open ${m.metro.place ?? m.metro.name} market`}
 						onclick={() => onmetroclick?.(m.metro)}
 					/>
@@ -316,15 +406,45 @@
 		{/if}
 	{:else}
 		{@render legend()}
-		<div class="rt-search-map__sheet">
-			<div class="rt-search-map__handle"></div>
-			<p class="rt-search-map__count">{homesCount.toLocaleString()} homes in this area</p>
-			<div class="rt-search-map__carousel">
+		<div
+			class="rt-search-map__sheet"
+			class:rt-search-map__sheet--dragging={dragHeight !== null}
+			style:height={sheetHeight !== undefined ? `${sheetHeight}px` : undefined}
+			bind:this={sheetEl}
+		>
+			<div
+				class="rt-search-map__head"
+				bind:this={headEl}
+				onpointerdown={startDrag}
+				onpointermove={moveDrag}
+				onpointerup={endDrag}
+				onpointercancel={endDrag}
+			>
+				<button
+					type="button"
+					class="rt-search-map__handle"
+					aria-expanded={snap !== 'collapsed'}
+					aria-label={snap === 'collapsed' ? 'Show homes' : 'Hide homes'}
+					onclick={(event) => event.detail === 0 && toggleSheet()}
+				></button>
+				<p class="rt-search-map__count">{homesCount.toLocaleString()} homes in this area</p>
+			</div>
+			<div class="rt-search-map__carousel" class:rt-search-map__carousel--list={full} bind:this={carouselEl}>
 				{#each listings as listing, i (i)}
-					<SearchMapListingCard {...listing} onclick={() => onlistingclick?.(i)} />
+					<SearchMapListingCard
+						{...listing}
+						layout={full ? 'row' : 'card'}
+						onclick={() => onlistingclick?.(i)}
+					/>
 				{/each}
 			</div>
 		</div>
+		{#if full}
+			<button type="button" class="rt-search-map__map-button" onclick={() => (snap = 'peek')}>
+				<Icon name="map" size={20} />
+				Map
+			</button>
+		{/if}
 	{/if}
 </div>
 
@@ -407,18 +527,73 @@
 		right: 0;
 		bottom: var(--rt-search-map-sheet-bottom, 0px);
 		z-index: 3;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
 		padding: 0.75rem 1.25rem 1.25rem;
 		border-radius: var(--rt-search-map-sheet-radius, var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0);
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-raise);
+		transition: height 0.28s ease;
+	}
+	.rt-search-map__sheet--dragging {
+		transition: none;
+	}
+
+	.rt-search-map__head {
+		flex-shrink: 0;
+		touch-action: none;
+		cursor: grab;
+		user-select: none;
 	}
 
 	.rt-search-map__handle {
+		display: block;
 		width: 2.5rem;
 		height: 0.25rem;
+		padding: 0;
+		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-line);
 		margin: 0 auto 0.75rem;
+		cursor: inherit;
+	}
+	.rt-search-map__handle:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
+	.rt-search-map__map-button {
+		position: absolute;
+		z-index: 4;
+		left: 50%;
+		bottom: calc(var(--rt-search-map-sheet-bottom, 0px) + 1.25rem);
+		transform: translateX(-50%);
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		height: 3rem;
+		padding: 0 1.25rem;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-ink);
+		color: var(--rt-paper);
+		box-shadow: var(--rt-shadow-lift);
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.rt-search-map__map-button:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rt-search-map__sheet {
+			transition: none;
+		}
 	}
 
 	.rt-search-map__count {
@@ -429,8 +604,19 @@
 
 	.rt-search-map__carousel {
 		display: flex;
+		flex-shrink: 0;
 		gap: 0.75rem;
 		overflow-x: auto;
+	}
+	.rt-search-map__carousel--list {
+		flex: 1;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-height: 0;
+		overflow-x: hidden;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-bottom: 4.5rem;
 	}
 
 	/* Layers picker — a small card beside the control stack. */
