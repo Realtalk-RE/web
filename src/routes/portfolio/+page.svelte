@@ -96,6 +96,8 @@
 		{ id: 'mine', label: 'My portfolio' }
 	];
 
+	const NEW_PORTFOLIO = [{ id: 'new', label: 'Create new portfolio' }];
+
 	let mode = $state('');
 	const demo = $derived(mode === 'demo');
 	const pageTitle = $derived(MODES.find((m) => m.id === mode)?.label ?? 'Portfolio');
@@ -436,7 +438,7 @@
 			</div>
 			<div class="portfolio__card">
 				<Skeleton kind="title" width="8rem" />
-				<div class="portfolio__skeleton-chart">
+				<div class="portfolio__skeleton-chart rt-bleed rt-bleed--flush">
 					<Skeleton kind="block" height="13.75rem" />
 				</div>
 				<Skeleton kind="block" height="2rem" />
@@ -570,12 +572,18 @@
 
 <PageSheet title={pageTitle} ruled={false}>
 	{#snippet heading()}
-		<SortMenu heading label="Portfolio" options={MODES} value={mode} onchange={changeMode} />
+		<SortMenu
+			heading
+			label="Portfolio"
+			options={MODES}
+			actions={demo ? NEW_PORTFOLIO : []}
+			value={mode}
+			onchange={changeMode}
+			onaction={startMine}
+		/>
 	{/snippet}
 	{#snippet action()}
-		{#if demo}
-			<Button variant="outline" size="compact" onclick={startMine}>Start my portfolio</Button>
-		{:else if canAdd || pending}
+		{#if !demo && (canAdd || pending)}
 			<Button
 				id={ADD_BUTTON_ID}
 				variant="outline"
@@ -611,6 +619,14 @@
 						{/snippet}
 					</EmptyState>
 				{:else if properties.length}
+					{#if chart}
+						<div class="portfolio__summary">
+							<h2 class="portfolio__value">{money(chart.last)}</h2>
+							<p class="portfolio__change" class:portfolio__change--up={chart.up}>
+								{chart.change}
+							</p>
+						</div>
+					{/if}
 					<div class="portfolio__overview">
 						<div class="portfolio__trend-column">
 							{#if chart}
@@ -645,7 +661,7 @@
 								<StatStrip {stats} />
 							</div>
 							<section class="portfolio__holdings" aria-label="Properties">
-								<Card padding="0" flat>
+								<Card padding="0" plainOnPhone flat>
 									<div class="portfolio__holdings-body">
 										<div class="portfolio__holdings-head">
 											<div class="portfolio__holdings-title">
@@ -688,7 +704,7 @@
 												active={phoneMetric}
 												onchange={(id) => (phoneMetric = id)}
 											/>
-											<PortfolioList size={64} properties={phoneList.rows} addLabel="" />
+											<PortfolioList size={48} properties={phoneList.rows} addLabel="" />
 										</div>
 									</div>
 								</Card>
@@ -723,7 +739,7 @@
 										</div>
 									</Card>
 								{/each}
-								<div class="portfolio__wide">
+								<div class="portfolio__allocation">
 									{#if allocation.length}
 										<Card padding={CARD_PADDING} plainOnPhone flat>
 											<div class="portfolio__card">
@@ -782,14 +798,14 @@
 	.portfolio__sample {
 		display: flex;
 		justify-content: center;
-		padding-top: 1rem;
+		padding-top: var(--rt-space-4);
 	}
 	@media (max-width: 767px) {
 		.portfolio__column,
 		.portfolio__holdings,
 		.portfolio__skeleton,
 		.portfolio__form {
-			gap: 1rem;
+			gap: var(--rt-space-4);
 		}
 		.portfolio__stats :global(.rt-stat-strip),
 		.portfolio__skeleton-stats {
@@ -797,19 +813,19 @@
 			padding-block: 0;
 		}
 		.portfolio__list :global(.rt-portfolio__row) {
-			padding-block: 1rem;
+			padding-block: var(--rt-space-4);
 		}
 	}
 	.portfolio__layout {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		align-items: start;
 	}
 	.portfolio__column {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 		min-width: 0;
 	}
 	.portfolio__column[hidden] {
@@ -847,8 +863,31 @@
 	.portfolio__column :global(.rt-holdings__figure) {
 		white-space: nowrap;
 	}
-	.portfolio__chart :global(.rt-trend-chart__value) {
-		flex-wrap: wrap;
+	.portfolio__chart :global(.rt-trend-chart__head) {
+		display: none;
+	}
+	.portfolio__summary {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-1);
+	}
+	.portfolio__value {
+		margin: 0;
+		font-size: var(--rt-display-size);
+		line-height: var(--rt-display-line);
+		font-weight: var(--rt-display-weight);
+		letter-spacing: var(--rt-display-tracking);
+		font-variant-numeric: tabular-nums;
+	}
+	.portfolio__change {
+		margin: 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: 600;
+		color: var(--rt-ink);
+	}
+	.portfolio__change--up {
+		color: var(--rt-up);
 	}
 	.portfolio__skeleton,
 	.portfolio__skeleton-words {
@@ -857,41 +896,33 @@
 		min-width: 0;
 	}
 	.portfolio__skeleton {
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 	}
 	.portfolio__skeleton-words {
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 	.portfolio__skeleton-stats {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.5rem 1rem;
-		padding: 1rem 0;
+		gap: var(--rt-space-2) var(--rt-space-4);
+		padding: var(--rt-space-4) 0;
 		border: 1px solid var(--rt-line);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 	}
-	@media (max-width: 767px) {
-		.portfolio__skeleton-stats {
-			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
-		}
-	}
 	.portfolio__skeleton-stat {
 		display: grid;
 		justify-items: center;
-		gap: 0.25rem;
+		gap: var(--rt-space-1);
 	}
 	.portfolio__skeleton-row {
 		display: grid;
 		grid-template-columns: 4rem minmax(0, 1fr) 4rem;
 		align-items: center;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		min-height: 7rem;
 		box-sizing: border-box;
-		padding-block: 0.75rem;
-	}
-	.portfolio__skeleton-chart {
-		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
+		padding-block: var(--rt-space-3);
 	}
 	.portfolio__skeleton-chart :global(.rt-skeleton__shape) {
 		border-radius: 0;
@@ -908,25 +939,32 @@
 	.portfolio__holdings {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 	}
 	.portfolio__list,
-	.portfolio__table > :global(.portfolio__eyebrow) {
-		padding-inline: 1rem;
+	.portfolio__table > :global(.portfolio__eyebrow),
+	.portfolio__holdings-head {
+		padding: 0 var(--rt-space-4);
+	}
+	@media (max-width: 767px) {
+		.portfolio__list,
+		.portfolio__table > :global(.portfolio__eyebrow),
+		.portfolio__holdings-head {
+			padding: 0;
+		}
 	}
 	.portfolio__holdings-body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding-block: 0.75rem;
+		gap: var(--rt-space-3);
+		padding-block: var(--rt-space-3);
 	}
 	.portfolio__holdings-head {
-		padding-inline: 1rem;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 	}
 	.portfolio__holdings-title {
 		display: flex;
@@ -939,28 +977,33 @@
 	.portfolio__list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
-	@media (max-width: 47.999rem) {
+	@media (max-width: 79.999rem) {
 		.portfolio__wide {
 			display: none;
 		}
 	}
-	@media (min-width: 48rem) {
+	@media (max-width: 47.999rem) {
+		.portfolio__allocation {
+			display: none;
+		}
+	}
+	@media (min-width: 80rem) {
 		.portfolio__narrow {
 			display: none;
 		}
 	}
 	@media (max-width: 30rem) {
 		.portfolio__list :global(.rt-portfolio__row) {
-			gap: 0.75rem;
+			gap: var(--rt-space-3);
 		}
 		.portfolio__list :global(.rt-portfolio__spark),
 		.portfolio__list :global(.rt-portfolio__arrow) {
 			display: none;
 		}
 		.portfolio__stats :global(.rt-stat-strip .rt-stat-strip__stat) {
-			padding-inline: 0.5rem;
+			padding-inline: var(--rt-space-2);
 		}
 		.portfolio__stats :global(.rt-stat-strip.rt-stat-strip--title dd) {
 			font-size: var(--rt-body-size);
@@ -968,7 +1011,7 @@
 		}
 		.portfolio__chart :global(.rt-segmented .rt-segmented__option) {
 			flex: 1;
-			padding-inline: 0.25rem;
+			padding-inline: var(--rt-space-1);
 		}
 	}
 	@media (max-width: 22.5rem) {
@@ -979,7 +1022,7 @@
 		.portfolio__list :global(.rt-portfolio__row) {
 			display: grid;
 			grid-template-columns: auto minmax(0, 1fr);
-			row-gap: 0.25rem;
+			row-gap: var(--rt-space-1);
 		}
 		.portfolio__list :global(.rt-portfolio__thumb) {
 			grid-row: span 2;
@@ -995,19 +1038,19 @@
 	.portfolio__trend-column {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 		min-width: 0;
 	}
 	.portfolio__overview {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		align-items: start;
 	}
 	.portfolio__town {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 		min-width: 0;
 	}
 	.portfolio__town .portfolio__cards {
@@ -1016,16 +1059,13 @@
 	@media (min-width: 64rem) {
 		.portfolio__overview {
 			grid-template-columns: minmax(0, 1fr) 20rem;
-			column-gap: 2rem;
+			column-gap: var(--rt-space-6);
 		}
 		.portfolio__chart {
 			min-width: 0;
 		}
 		.portfolio__chart :global(.rt-trend-chart--bleed) {
 			margin-inline: 0;
-		}
-		.portfolio__chart :global(.rt-trend-chart--bleed .rt-trend-chart__head) {
-			padding-inline: 0;
 		}
 	}
 	@media (min-width: 48rem) {
@@ -1036,7 +1076,7 @@
 	.portfolio__cards {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		align-items: start;
 	}
 	@media (min-width: 48rem) {
@@ -1047,12 +1087,12 @@
 	.portfolio__card {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-3);
 	}
 	.portfolio__form {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-3);
 	}
 	.portfolio__head {
 		margin: 0;
@@ -1066,7 +1106,7 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 	.portfolio__sub {
-		margin: 0.75rem 0 0;
+		margin: var(--rt-space-3) 0 0;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
@@ -1075,7 +1115,7 @@
 	.portfolio__pair {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
+		gap: var(--rt-space-3);
 	}
 	@media (max-width: 30rem) {
 		.portfolio__pair {
@@ -1083,7 +1123,7 @@
 		}
 	}
 	.portfolio__preview {
-		margin: 0.5rem 0 0;
+		margin: var(--rt-space-2) 0 0;
 		color: var(--rt-ink-2);
 	}
 	.portfolio__preview b {
@@ -1100,7 +1140,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--rt-space-3);
 	}
 	.portfolio__confirm :global(.rt-confirm__title) {
 		overflow-wrap: anywhere;

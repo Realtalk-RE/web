@@ -33,7 +33,18 @@
 	});
 
 	const onNewsHome = $derived(page.url.pathname === '/');
-	const showBriefRow = $derived(brief.available && !brief.dismissed && !searchOpen);
+	const hasBrief = $derived(brief.available && !brief.dismissed);
+	const showBriefRow = $derived(hasBrief && !searchOpen);
+	let briefRowMounted = $state(false);
+
+	$effect(() => {
+		if (hasBrief) {
+			briefRowMounted = true;
+			return;
+		}
+		const timer = setTimeout(() => (briefRowMounted = false), 340);
+		return () => clearTimeout(timer);
+	});
 
 	const newsMenu = {
 		tiles: [
@@ -283,8 +294,12 @@
 			onsearchclose={() => (searchOpen = false)}
 		/>
 	</div>
-	{#if showBriefRow}
-		<div class="site-header__brief"><BriefPill variant="compact" /></div>
+	{#if briefRowMounted || hasBrief}
+		<div class="site-header__brief" class:site-header__brief--open={showBriefRow} inert={!showBriefRow}>
+			<div class="site-header__brief-clip">
+				<div class="site-header__brief-pad"><BriefPill variant="compact" /></div>
+			</div>
+		</div>
 	{/if}
 </div>
 
@@ -346,16 +361,30 @@
 	}
 
 	.site-header__brief {
+		display: grid;
+		grid-template-rows: 0fr;
+		background: var(--rt-paper);
+		transition: grid-template-rows 320ms var(--rt-motion-ease-out);
+	}
+	.site-header__brief--open {
+		grid-template-rows: 1fr;
+		animation: site-header-expand 320ms var(--rt-motion-ease-out);
+	}
+	.site-header__brief-clip {
+		min-height: 0;
+		overflow: hidden;
+	}
+	.site-header__brief-pad {
 		box-sizing: border-box;
 		max-width: 100rem;
 		margin: 0 auto;
 		padding: 0.375rem 2rem;
-		background: var(--rt-paper);
 	}
-	.site-header--mobile .site-header__brief {
+	.site-header--mobile .site-header__brief-pad {
 		padding: 0.375rem 0.75rem;
 	}
 	.site-header--mobile .site-header__brief :global(.rt-audio-pill--compact) {
+		--rt-audio-pill-circle: 2.25rem;
 		width: 100%;
 		height: 2.25rem;
 	}
@@ -435,6 +464,11 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.site-header__drop {
+			transition: none;
+			animation: none;
+		}
+		.site-header__brief,
+		.site-header__brief--open {
 			transition: none;
 			animation: none;
 		}

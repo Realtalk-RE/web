@@ -1,5 +1,5 @@
 <script>
-	let { tabs = [], active = '', onchange, label = 'Feed' } = $props();
+	let { tabs = [], active = '', onchange, onwarm, label = 'Feed' } = $props();
 </script>
 
 <nav class="rt-feed-tabs" aria-label={label}>
@@ -8,9 +8,14 @@
 			type="button"
 			class="rt-feed-tabs__tab"
 			aria-current={tab.id === active ? 'page' : undefined}
+			onpointerenter={() => onwarm?.(tab.id)}
+			onpointerdown={() => onwarm?.(tab.id)}
 			onclick={() => onchange?.(tab.id)}
 		>
-			<span class="rt-feed-tabs__label">{tab.label}</span>
+			<span class="rt-feed-tabs__label">
+				{tab.label}
+				{#if tab.id === active}<span class="rt-feed-tabs__indicator"></span>{/if}
+			</span>
 		</button>
 	{/each}
 </nav>
@@ -54,8 +59,7 @@
 		position: relative;
 		display: inline-block;
 	}
-	.rt-feed-tabs__tab[aria-current='page'] .rt-feed-tabs__label::after {
-		content: '';
+	.rt-feed-tabs__indicator {
 		position: absolute;
 		left: 0;
 		right: 0;

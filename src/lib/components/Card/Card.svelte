@@ -34,12 +34,14 @@
 
 	@media (max-width: 767px) {
 		.rt-card {
-			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+			border-radius: var(--rt-radius-squircle-24);
 		}
 		.rt-card__content {
-			padding: min(var(--rt-card-padding), 1rem);
+			padding: min(var(--rt-card-padding), var(--rt-space-4));
 		}
 		.rt-card--plain {
+			overflow: visible;
+			border: 0;
 			border-radius: 0;
 			background: none;
 			box-shadow: none;

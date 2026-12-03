@@ -59,7 +59,10 @@
 	}
 
 	.rt-topic-rail--chips {
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
+		margin-inline: calc(-1 * var(--rt-bleed, 0rem));
+		padding-inline: var(--rt-bleed, 0rem);
+		scroll-padding-inline: var(--rt-bleed, 0rem);
 		overflow-x: auto;
 		scrollbar-width: none;
 	}

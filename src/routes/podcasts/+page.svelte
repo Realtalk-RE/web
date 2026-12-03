@@ -10,6 +10,7 @@
 	import { ALL_EPISODES, listShows, listEpisodes } from '#lib/podcasts/data.js';
 
 	const PAGE_SIZE = 24;
+	const FIRST_SKELETONS = 12;
 
 	let shows = $state([]);
 	let episodes = $state([]);
@@ -68,7 +69,7 @@
 
 <PageSheet title={activeId === ALL_EPISODES || !activeShow ? '' : activeShow.name} intro={activeId === ALL_EPISODES ? '' : (activeShow?.note ?? '')}>
 	{#snippet toolbar()}
-		<div class="podcasts__tabs"><NewsTabs active="podcasts" /></div>
+		<div class="podcasts__tabs rt-bleed rt-bleed--flush"><NewsTabs active="podcasts" /></div>
 	{/snippet}
 
 	{#if activeId === ALL_EPISODES || !activeShow}<h1 class="podcasts__sr-title">{headTitle}</h1>{/if}
@@ -89,7 +90,7 @@
 	{#if loading}
 		<div class="podcasts__frame">
 			<div class="podcasts__grid" aria-busy="true">
-				{#each { length: 8 }, index (index)}
+				{#each { length: Math.min(episodes.length, PAGE_SIZE) || FIRST_SKELETONS }, index (index)}
 					<div class="podcasts__cell"><Skeleton kind="card" label="Loading episodes" /></div>
 				{/each}
 			</div>
@@ -152,7 +153,7 @@
 	}
 	.podcasts__tabs {
 		flex: 1 1 auto;
-		margin: 0 -2rem -1rem;
+		margin-bottom: -1rem;
 	}
 	.podcasts__shows {
 		display: flex;
@@ -180,9 +181,6 @@
 		border-bottom: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {
-		.podcasts__tabs {
-			margin: 0 0 -1rem;
-		}
 		.podcasts__frame {
 			margin: -1rem 0 0;
 		}

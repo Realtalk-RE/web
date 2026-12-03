@@ -43,9 +43,6 @@
 	.rt-stat-strip__stat + .rt-stat-strip__stat {
 		border-left: 1px solid var(--rt-line);
 	}
-	.rt-stat-strip--title .rt-stat-strip__stat {
-		text-align: center;
-	}
 	.rt-stat-strip--body .rt-stat-strip__stat {
 		flex-direction: column-reverse;
 		justify-content: flex-end;
@@ -70,9 +67,4 @@
 		color: var(--rt-ink-2);
 	}
 
-	@media (max-width: 767px) {
-		.rt-stat-strip {
-			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
-		}
-	}
 </style>

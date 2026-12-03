@@ -139,9 +139,9 @@
 
 	table {
 		width: 100%;
-		min-width: 60rem;
+		min-width: 44rem;
 		border-collapse: collapse;
-		text-align: right;
+		text-align: start;
 	}
 
 	caption {
@@ -160,16 +160,17 @@
 		padding-bottom: 0.5rem;
 	}
 	thead th {
-		padding: 0 1rem;
+		padding: 0 var(--rt-space-3);
 		height: 2rem;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		font-weight: 400;
 		color: var(--rt-ink-2);
+		white-space: nowrap;
+		text-align: start;
 	}
 	thead th:first-child {
 		border-radius: var(--rt-radius-squircle-24) 0 0 var(--rt-radius-squircle-24);
-		text-align: left;
 	}
 	thead th:last-child {
 		border-radius: 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0;
@@ -188,10 +189,11 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		font-weight: 600;
+		white-space: nowrap;
 		cursor: pointer;
 	}
 	.rt-holdings__sort--end {
-		justify-content: flex-end;
+		justify-content: flex-start;
 	}
 	.rt-holdings__sort--active {
 		color: var(--rt-ink);
@@ -224,15 +226,18 @@
 	}
 
 	td {
-		padding: 0.5rem 1rem;
+		padding: var(--rt-space-2) var(--rt-space-3);
+	}
+	.rt-holdings__name {
+		min-width: 9rem;
 	}
 	tbody th {
-		padding: 0.5rem 1rem;
+		padding: var(--rt-space-2) var(--rt-space-3);
 		font-weight: 400;
 		text-align: left;
 	}
 	tfoot th {
-		padding: 0.625rem 1rem;
+		padding: var(--rt-space-3);
 		font-weight: 600;
 		text-align: left;
 	}
@@ -268,11 +273,10 @@
 	}
 	.rt-holdings__words {
 		display: flex;
-		flex-direction: row;
-		align-items: baseline;
-		gap: 0.5rem;
+		flex-direction: column;
 	}
 	.rt-holdings__words b {
+		white-space: nowrap;
 		font-weight: 600;
 	}
 	.rt-holdings__words span {
@@ -283,7 +287,7 @@
 
 	.rt-holdings__spark {
 		display: block;
-		margin-left: auto;
+		width: 5rem;
 		height: 1.5rem;
 	}
 	.rt-holdings__spark path {

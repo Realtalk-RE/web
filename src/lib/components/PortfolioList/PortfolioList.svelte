@@ -88,8 +88,8 @@
 	.rt-portfolio__row {
 		display: flex;
 		align-items: center;
-		gap: 1.25rem;
-		padding: 1.25rem var(--rt-container-inset, 0rem);
+		gap: var(--rt-space-3);
+		padding: var(--rt-space-4) var(--rt-container-inset, 0rem);
 		border-bottom: 1px solid var(--rt-line);
 		color: inherit;
 		text-decoration: none;
@@ -104,11 +104,6 @@
 
 	.rt-portfolio__thumb {
 		flex: none;
-		padding: 0.25rem;
-		background: var(--rt-paper);
-		border-radius: calc(var(--rt-radius-squircle-24) + 0.25rem);
-		corner-shape: var(--rt-corner-shape);
-		box-shadow: var(--rt-shadow-raise);
 	}
 	.rt-portfolio__thumb img {
 		display: block;
@@ -133,18 +128,18 @@
 	.rt-portfolio__words {
 		display: flex;
 		flex: 1;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.5rem;
+		flex-direction: column;
 		min-width: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		letter-spacing: var(--rt-title-tracking);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		letter-spacing: var(--rt-body-tracking);
 	}
 	.rt-portfolio__words b {
-		font-weight: var(--rt-title-weight);
+		font-weight: 600;
 	}
 	.rt-portfolio__words span {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 	.rt-portfolio__value {

@@ -82,7 +82,7 @@ export function placePreview(anchor) {
 	const fitsAbove = anchor.top >= PREVIEW_HEIGHT + PREVIEW_GAP + VIEWPORT_MARGIN;
 	const top = fitsAbove ? anchor.top - PREVIEW_HEIGHT - PREVIEW_GAP : anchor.bottom + PREVIEW_GAP;
 	host.removeAttribute('aria-hidden');
-	host.style.cssText = `position:fixed;left:${left}px;top:${top}px;width:${PREVIEW_WIDTH}px;height:${PREVIEW_HEIGHT}px;z-index:45;overflow:hidden;border-radius:1rem;background:#000;box-shadow:0 0.5rem 2rem rgba(0,0,0,0.3)`;
+	host.style.cssText = `position:fixed;left:${left}px;top:${top}px;width:${PREVIEW_WIDTH}px;height:${PREVIEW_HEIGHT}px;z-index:44;overflow:hidden;border-radius:1rem;background:#000;box-shadow:0 0.5rem 2rem rgba(0,0,0,0.3)`;
 }
 
 const STAGE_HOST_STYLE = (rect) =>

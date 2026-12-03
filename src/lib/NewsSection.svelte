@@ -223,7 +223,7 @@
 				</header>
 			{:else}
 				<h1 class="home__sr-title">{title}</h1>
-				<div class="home__tabs"><NewsTabs active="stories" /></div>
+				<div class="home__tabs rt-bleed rt-bleed--flush"><NewsTabs active="stories" /></div>
 			{/if}
 
 			<div class="home__main">
@@ -418,7 +418,7 @@
 	}
 	.home {
 		margin: 0 auto;
-		padding: 0 2rem 3rem;
+		padding: 0 var(--rt-gutter) var(--rt-space-7);
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
@@ -713,8 +713,9 @@
 
 	@media (max-width: 767px) {
 		.home {
-			--home-phone-radius: calc(var(--rt-radius-squircle-24) - 1rem);
-			padding: 0 1rem 1rem;
+			--home-phone-radius: var(--rt-radius-squircle-24);
+			--rt-bleed: var(--rt-gutter);
+			padding: 0 var(--rt-gutter) var(--rt-space-4);
 		}
 		.home__lead-image,
 		.home__middle .home__video {
@@ -746,7 +747,10 @@
 			padding: 1rem 0;
 		}
 		.home__post {
-			--home-row-bleed: 1rem;
+			--home-row-bleed: var(--rt-gutter);
+		}
+		.home__post :global(.rt-activity) {
+			border-radius: 0;
 		}
 		.home__newcomer-inline {
 			padding: 1rem 0;

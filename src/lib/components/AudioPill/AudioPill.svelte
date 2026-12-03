@@ -413,6 +413,7 @@
 		align-items: center;
 		width: min(100%, 26rem);
 		height: 3rem;
+		padding-bottom: var(--rt-space-2);
 	}
 	.rt-audio-pill--compact .rt-audio-pill__progress {
 		height: 0.5rem;
@@ -639,7 +640,14 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-audio-pill {
-			animation: rt-audio-pill-in 520ms var(--rt-motion-ease) both;
+			animation:
+				rt-audio-pill-pop 280ms var(--rt-motion-ease) backwards,
+				rt-audio-pill-emerge 520ms var(--rt-motion-ease) 120ms backwards;
+			transform-origin: left center;
+		}
+		.rt-audio-pill > :global(:not(:first-child)),
+		.rt-audio-pill__compact-main > :global(:not(:first-child)) {
+			animation: rt-audio-pill-reveal 260ms var(--rt-motion-ease-out) 320ms backwards;
 		}
 		.rt-audio-pill-wrap:has(.rt-audio-pill__main:active) .rt-audio-pill {
 			scale: 0.99;
@@ -708,10 +716,23 @@
 			transform: scaleY(1);
 		}
 	}
-	@keyframes rt-audio-pill-in {
+	@keyframes rt-audio-pill-pop {
 		from {
 			opacity: 0;
-			transform: translateY(-0.5rem) scale(0.96);
+			scale: 0.4;
+		}
+	}
+	@keyframes rt-audio-pill-emerge {
+		from {
+			clip-path: inset(0 calc(100% - var(--rt-audio-pill-circle, 2.625rem)) 0 0 round 999px);
+		}
+		to {
+			clip-path: inset(-2rem -2rem -2rem -2rem round 999px);
+		}
+	}
+	@keyframes rt-audio-pill-reveal {
+		from {
+			opacity: 0;
 		}
 	}
 	@keyframes rt-audio-pill-blink {

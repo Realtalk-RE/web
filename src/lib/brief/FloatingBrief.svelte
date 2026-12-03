@@ -15,6 +15,8 @@
 	let dragPoint = $state(null);
 	let box = $state({ left: EDGE, top: EDGE, width: FLOAT_WIDTH });
 	let moved = false;
+	let settling = $state(false);
+	let settleTimer;
 
 	const dragging = $derived(dragPoint !== null);
 	const slotted = $derived(dock === 'top-right' && Boolean(anchors.slot));
@@ -34,7 +36,7 @@
 
 	function dockBox(name) {
 		const width = Math.min(FLOAT_WIDTH, window.innerWidth - EDGE * 2);
-		const height = el?.offsetHeight ?? 48;
+		const height = el?.offsetHeight || 48;
 		const bottom = window.innerHeight - EDGE - height;
 		if (name === 'bottom-center') return { left: (window.innerWidth - width) / 2, top: bottom, width };
 		if (name === 'bottom-right') return { left: window.innerWidth - EDGE - width, top: bottom, width };
@@ -108,6 +110,9 @@
 			const centerY = dragPoint.top + rect.height / 2;
 			dock = nearestDock(centerX, centerY);
 			localStorage.setItem(STORAGE_KEY, dock);
+			settling = true;
+			clearTimeout(settleTimer);
+			settleTimer = setTimeout(() => (settling = false), 360);
 			dragPoint = null;
 		};
 		window.addEventListener('pointermove', move);
@@ -126,6 +131,7 @@
 <div
 	class="floating-brief"
 	class:floating-brief--dragging={dragging}
+	class:floating-brief--settling={settling}
 	bind:this={el}
 	style:left="{box.left}px"
 	style:top="{box.top}px"
@@ -150,10 +156,12 @@
 			touch-action: none;
 			cursor: grab;
 			user-select: none;
+		}
+		.floating-brief--settling {
 			transition:
-				left 280ms var(--rt-motion-ease),
-				top 280ms var(--rt-motion-ease),
-				width 280ms var(--rt-motion-ease);
+				left 320ms var(--rt-motion-ease-out),
+				top 320ms var(--rt-motion-ease-out),
+				width 320ms var(--rt-motion-ease-out);
 		}
 		.floating-brief--dragging {
 			cursor: grabbing;

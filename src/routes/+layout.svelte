@@ -240,6 +240,15 @@
 	:global(html[data-page-transition]) .app-shell__content {
 		view-transition-name: rt-page;
 	}
+	:global(html[data-page-transition]) .app-shell__nav {
+		view-transition-name: rt-tabbar;
+	}
+	:global(html[data-page-transition]) :global(.site-header--mobile) {
+		view-transition-name: rt-header-mobile;
+	}
+	:global(html[data-page-transition]) :global(.site-header--desktop) {
+		view-transition-name: rt-header-desktop;
+	}
 	.app-shell__content--tabbed {
 		padding-bottom: var(--app-tab-bar-space);
 	}

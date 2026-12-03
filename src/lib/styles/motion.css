@@ -316,6 +316,49 @@
 	::view-transition-group(rt-page) {
 		animation-duration: 320ms;
 	}
+	::view-transition-group(rt-feed-tabs),
+	::view-transition-group(rt-feed-indicator) {
+		animation-duration: 360ms;
+		animation-timing-function: var(--rt-motion-ease-out);
+	}
+	::view-transition-old(rt-feed-tabs),
+	::view-transition-new(rt-feed-tabs) {
+		animation: none;
+	}
+	::view-transition-old(rt-tabbar),
+	::view-transition-old(rt-header-mobile),
+	::view-transition-old(rt-header-desktop) {
+		display: none;
+	}
+	::view-transition-new(rt-tabbar),
+	::view-transition-new(rt-header-mobile),
+	::view-transition-new(rt-header-desktop) {
+		animation: none;
+	}
+	::view-transition-group(rt-tabbar),
+	::view-transition-group(rt-header-mobile),
+	::view-transition-group(rt-header-desktop) {
+		animation: none;
+		z-index: 2;
+	}
+	::view-transition-old(rt-feed-indicator),
+	::view-transition-new(rt-feed-indicator) {
+		animation: none;
+		height: 100%;
+		width: 100%;
+	}
+}
+
+html[data-page-transition] .rt-feed-tabs {
+	view-transition-name: rt-feed-tabs;
+}
+html[data-page-transition] .rt-feed-tabs__indicator {
+	view-transition-name: rt-feed-indicator;
+}
+
+:root:root .rt-feed-tabs__tab:active:not(:disabled) .rt-feed-tabs__label {
+	scale: 0.94;
+	transition: scale var(--rt-motion-press) ease-out;
 }
 
 @keyframes rt-motion-enter {
