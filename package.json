@@ -44,6 +44,7 @@
 		"@coet/map": "link:./vendor/coet-map/web",
 		"maplibre-gl": "6.15.0",
 		"pg": "^8.23.1",
+		"qrcode": "1.5.4",
 		"svelte-clerk": "^1.3.0"
 	}
 }

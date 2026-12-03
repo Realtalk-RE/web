@@ -58,6 +58,8 @@
 		VERDICT_OPTIONS
 	} from '#lib/calculators/reviewDeal.js';
 	import ReviewDeal from '../ReviewDeal.svelte';
+	import DealCardButton from '../DealCardButton.svelte';
+	import TodaysRate from '../TodaysRate.svelte';
 	import { currentPartner } from '#lib/calculators/partners.js';
 	import { tryNextFor } from '#lib/calculators/tryNext.js';
 	import { recordResult } from '#lib/calculators/pastResults.js';
@@ -646,6 +648,11 @@
 			{/snippet}
 		</Calculator>
 	{/key}
+	{#if !gate}
+		{#key calculator.id}
+			<TodaysRate {calculator} bind:values />
+		{/key}
+	{/if}
 	{#if all && stepping && !gate}
 		<div class="calculator__all">
 			<AllFields {calculator} bind:values onrun={runAll} />
@@ -688,6 +695,7 @@
 	{/if}
 	{#if !stepping && !gate}
 		<ReviewDeal forum={forumName(calculator.id)} onpost={postReceipt} />
+		<DealCardButton {calculator} {values} />
 	{/if}
 	{#if !stepping && !gate}
 		<div class="calculator__all">

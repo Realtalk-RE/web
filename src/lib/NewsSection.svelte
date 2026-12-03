@@ -1,4 +1,5 @@
 <script>
+	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { untrack } from 'svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
@@ -335,9 +336,11 @@
 				</section>
 
 				<div class="home__newcomer-inline">{@render newcomerRail()}</div>
+				<div class="home__newcomer-inline"><RatesBand /></div>
 			</div>
 
 			<aside class="home__aside">
+				<RatesBand />
 				<div class="home__rail home__newcomer-side">{@render newcomerRail()}</div>
 				{#if latest.length}
 					<div class="home__rail"><LatestList items={latest} /></div>
