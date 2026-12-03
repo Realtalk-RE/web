@@ -131,12 +131,15 @@
 			{:else}
 				<button
 					type="button"
-					class="rt-masthead__icon"
-					aria-label="Menu"
+					class="rt-masthead__icon rt-masthead__burger"
+					class:rt-masthead__burger--open={menuOpen}
+					aria-label={menuOpen ? 'Close menu' : 'Menu'}
 					aria-expanded={menuOpen}
 					onclick={() => onmenu?.()}
 				>
-					<Icon name="menu" size={22} />
+					<span class="rt-masthead__burger-bar"></span>
+					<span class="rt-masthead__burger-bar"></span>
+					<span class="rt-masthead__burger-bar"></span>
 				</button>
 				{@render lockup('mobile')}
 				<button
@@ -542,6 +545,47 @@
 		align-items: center;
 		justify-content: center;
 		cursor: pointer;
+	}
+
+	.rt-masthead__burger {
+		position: relative;
+		flex-direction: column;
+		gap: 0.3125rem;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.rt-masthead__burger-bar {
+		display: block;
+		width: 1.375rem;
+		height: 0.1875rem;
+		border-radius: var(--rt-radius-pill);
+		background: currentColor;
+		transition:
+			transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
+			opacity 160ms ease-out;
+	}
+
+	.rt-masthead__burger--open .rt-masthead__burger-bar:nth-child(1) {
+		transform: translateY(0.5rem) rotate(45deg);
+	}
+
+	.rt-masthead__burger--open .rt-masthead__burger-bar:nth-child(2) {
+		opacity: 0;
+		transform: scaleX(0.2);
+	}
+
+	.rt-masthead__burger--open .rt-masthead__burger-bar:nth-child(3) {
+		transform: translateY(-0.5rem) rotate(-45deg);
+	}
+
+	.rt-masthead__burger:active .rt-masthead__burger-bar {
+		transition-duration: 120ms;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rt-masthead__burger-bar {
+			transition: none;
+		}
 	}
 
 	.rt-masthead__icon:focus-visible {

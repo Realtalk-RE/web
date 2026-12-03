@@ -146,6 +146,8 @@ html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 	overflow-x: clip;
+	touch-action: pan-y pinch-zoom;
+	overscroll-behavior-x: none;
 }
 
 @media (max-width: 767px) {

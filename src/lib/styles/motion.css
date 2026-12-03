@@ -382,6 +382,19 @@
 	box-decoration-break: clone;
 }
 
+:root:not([data-theme='dark']) .rt-highlight,
+[data-theme='light'] .rt-highlight {
+	--rt-marker: color-mix(in srgb, var(--rt-blue) 25.2%, transparent);
+	--rt-marker-deep: color-mix(in srgb, var(--rt-blue) 31.9%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) .rt-highlight {
+		--rt-marker: color-mix(in srgb, var(--rt-blue) 30%, transparent);
+		--rt-marker-deep: color-mix(in srgb, var(--rt-blue) 38%, transparent);
+	}
+}
+
 .rt-highlight--start {
 	--rt-chip-start: 0.7em;
 	--rt-chip-end: 0em;
@@ -397,7 +410,7 @@
 	--rt-chip-end: 0.7em;
 }
 
-:is(a, article, .rt-story, .rt-story-card, .rt-article-card, .rt-latest__row):is(:hover, :focus-visible)
+:is(a, article, .rt-story, .rt-story-card, .rt-article-card, .rt-latest__row):is(:active, :focus, :focus-within)
 	.rt-highlight,
 h1:hover > .rt-highlight {
 	background-size:

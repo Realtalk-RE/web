@@ -94,10 +94,7 @@
 
 	let hidden = $state(false);
 	let scrollAnchor = 0;
-	let scrollPosition = $state(0);
 	let mastheadHeight = $state(0);
-
-	const dropTop = $derived(Math.max(0, mastheadHeight - scrollPosition));
 
 	const toggleDrop = () => (dropOpen = !dropOpen);
 
@@ -109,7 +106,6 @@
 	function trackScroll() {
 		const maxY = document.documentElement.scrollHeight - window.innerHeight;
 		const y = clampScroll(window.scrollY, maxY);
-		scrollPosition = y;
 		if (menuOpen || dropOpen) {
 			scrollAnchor = y;
 			hidden = false;
@@ -261,6 +257,8 @@
 <div
 	class="site-header site-header--mobile"
 	class:site-header--searching={searchOpen}
+	class:site-header--hidden={hidden && !searchOpen}
+	class:site-header--menu-open={dropOpen}
 	style:min-height={searchOpen ? `${mastheadHeight}px` : undefined}
 	bind:clientHeight={mastheadHeight}
 >
@@ -279,7 +277,7 @@
 </div>
 
 {#if dropOpen}
-	<div class="site-header__drop" style:--site-header-drop-top="{dropTop}px">
+	<div class="site-header__drop" style:--site-header-drop-top="{mastheadHeight}px">
 		<div class="site-header__drop-inner">
 			<NewsMenu
 				tiles={phoneTiles}
@@ -350,7 +348,14 @@
 
 	@media (max-width: 767px) {
 		.site-header--mobile {
-			position: relative;
+			position: sticky;
+			top: 0;
+			z-index: 30;
+		}
+
+		.site-header--mobile.site-header--menu-open {
+			z-index: 50;
+			transform: none;
 		}
 
 		.site-header--searching {
@@ -369,8 +374,11 @@
 		}
 
 		.site-header__drop {
-			position: relative;
-			z-index: 41;
+			position: fixed;
+			top: var(--site-header-drop-top);
+			left: 0;
+			right: 0;
+			z-index: 45;
 			display: grid;
 			grid-template-rows: 1fr;
 			max-height: calc(100dvh - var(--site-header-drop-top));

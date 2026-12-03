@@ -6,7 +6,7 @@
 
 <main class="page" class:page--unruled={!ruled}>
 	<div class="page__sheet">
-		<header class="page__head">
+		<header class="page__head" class:page__head--bare={!title && !intro}>
 			{#if title}<SectionHead {title} level={1} size="display" {action} />{/if}
 			{#if intro}<p class="page__intro">{intro}</p>{/if}
 			{#if toolbar}<div class="page__toolbar">{@render toolbar()}</div>{/if}
@@ -38,6 +38,12 @@
 	.page__head {
 		padding: 2rem 2rem 1rem;
 		border-bottom: 1px solid var(--rt-line);
+	}
+	.page__head--bare {
+		padding-top: 0;
+	}
+	.page__head--bare .page__toolbar {
+		margin-top: 0;
 	}
 	.page--unruled .page__head {
 		border-bottom: 0;
