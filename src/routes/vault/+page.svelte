@@ -34,12 +34,18 @@
 	title="My Vault"
 	intro="Deals you're working on, from first numbers to closing, and the doors you own."
 >
-	{#snippet toolbar()}
+	<div class="vault__tabs">
 		<SegmentedControl options={TABS} active={tab} onchange={show} label="Vault" />
-	{/snippet}
+	</div>
 	{#if tab === 'doors'}
 		<Doors prefill={doorDraft} onprefilled={() => (doorDraft = null)} />
 	{:else}
 		<Deals onaddtodoors={addToDoors} />
 	{/if}
 </PageSheet>
+
+<style>
+	.vault__tabs {
+		max-width: 20rem;
+	}
+</style>

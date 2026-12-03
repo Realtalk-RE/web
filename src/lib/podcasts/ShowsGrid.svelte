@@ -61,14 +61,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1.5rem;
-		padding: 1.5rem 2rem 0;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
-	}
-	@media (max-width: 767px) {
-		.network {
-			padding: 1.25rem 1rem 0;
-		}
 	}
 	.network__grid {
 		list-style: none;

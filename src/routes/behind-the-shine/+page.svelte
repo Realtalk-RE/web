@@ -98,15 +98,9 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1.5rem;
-		padding: 1.5rem 2rem 2rem;
 		max-width: 40rem;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
-	}
-	@media (max-width: 767px) {
-		.shine {
-			padding: 1.25rem 1rem 2rem;
-		}
 	}
 	.shine__soon {
 		margin: 0;

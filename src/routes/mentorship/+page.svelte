@@ -51,12 +51,6 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
 		gap: 1rem;
-		padding: 1.5rem 2rem 0;
-	}
-	@media (max-width: 767px) {
-		.programs {
-			padding: 1.25rem 1rem 0;
-		}
 	}
 	.program {
 		display: flex;
@@ -104,17 +98,11 @@
 	}
 	.programs__fine {
 		margin: 0;
-		padding: 1rem 2rem 2rem;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 	.programs__fine a {
 		color: var(--rt-blue-text);
-	}
-	@media (max-width: 767px) {
-		.programs__fine {
-			padding: 1rem 1rem 2rem;
-		}
 	}
 </style>

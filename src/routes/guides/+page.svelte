@@ -44,15 +44,10 @@
 	.guides {
 		list-style: none;
 		margin: 0;
-		padding: 1.5rem 2rem 2rem;
+		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
 		gap: 1rem;
-	}
-	@media (max-width: 767px) {
-		.guides {
-			padding: 1.25rem 1rem 2rem;
-		}
 	}
 	.guide {
 		display: flex;

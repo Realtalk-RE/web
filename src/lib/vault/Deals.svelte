@@ -1,4 +1,5 @@
 <script>
+	import { onMount } from 'svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import Select from '#lib/components/Select/Select.svelte';
@@ -29,9 +30,7 @@
 		if (pursuing) pursuing = deals.find((d) => d.id === pursuing.id) ?? null;
 	}
 
-	$effect(() => {
-		refresh();
-	});
+	onMount(refresh);
 
 	const labelFor = (id) => STAGES.find((s) => s.id === id)?.label ?? '';
 	const groups = $derived(
@@ -163,14 +162,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1.5rem;
-		padding: 1.5rem 2rem 2rem;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
-	}
-	@media (max-width: 767px) {
-		.deals {
-			padding: 1.25rem 1rem 2rem;
-		}
 	}
 	.deals__pipeline {
 		list-style: none;
