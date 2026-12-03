@@ -667,6 +667,7 @@
 
 		.rt-masthead__search {
 			margin: 0;
+			max-width: none;
 		}
 	}
 

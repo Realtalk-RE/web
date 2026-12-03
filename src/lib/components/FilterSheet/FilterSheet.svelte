@@ -116,6 +116,7 @@
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		overscroll-behavior-x: none;
 	}
 
 	.rt-filter-sheet__section {

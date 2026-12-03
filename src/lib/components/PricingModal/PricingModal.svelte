@@ -526,6 +526,7 @@
 		z-index: 70;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		overscroll-behavior-x: none;
 	}
 	.rt-pricing-overlay__scrim {
 		position: fixed;

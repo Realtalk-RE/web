@@ -318,6 +318,7 @@
 		max-height: calc(100dvh - 9rem);
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		overscroll-behavior-x: none;
 	}
 
 	.site-header :global(.rt-masthead__menu--under-live .rt-news-menu) {
@@ -382,6 +383,7 @@
 			min-height: 0;
 			overflow-y: auto;
 			overscroll-behavior: contain;
+			overscroll-behavior-x: none;
 			padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 		}
 	}

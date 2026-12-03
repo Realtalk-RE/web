@@ -436,6 +436,7 @@
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		overscroll-behavior-x: none;
 	}
 
 	.rt-search--desktop .rt-search__dialog {

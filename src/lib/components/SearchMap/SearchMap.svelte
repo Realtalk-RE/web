@@ -575,5 +575,6 @@
 		padding: 0.5rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		overscroll-behavior-x: none;
 	}
 </style>

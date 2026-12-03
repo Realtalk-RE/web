@@ -142,6 +142,10 @@
 	:global(html) {
 		overflow-y: scroll;
 	}
+	:global(html),
+	:global(body) {
+		overscroll-behavior-x: none;
+	}
 	:global(::-webkit-scrollbar) {
 		width: 10px;
 		height: 10px;
@@ -229,6 +233,7 @@
 		bottom: var(--app-chrome-bottom);
 		max-height: calc(100dvh - var(--app-chrome-top) - var(--app-chrome-bottom));
 		overscroll-behavior: contain;
+		overscroll-behavior-x: none;
 		z-index: 9;
 	}
 	.app-shell:has(:global(.rt-masthead__live))

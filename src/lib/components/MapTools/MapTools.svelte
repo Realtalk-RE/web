@@ -644,6 +644,7 @@
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		overscroll-behavior-x: none;
 		display: flex;
 		flex-direction: column;
 		padding: 0 1.25rem 1.25rem;

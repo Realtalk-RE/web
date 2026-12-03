@@ -66,7 +66,7 @@
 
 <svelte:head><title>{headTitle} · RealTalk</title></svelte:head>
 
-<PageSheet title={activeId === ALL_EPISODES || !activeShow ? '' : activeShow.name} intro={activeShow?.note ?? ''}>
+<PageSheet title={activeId === ALL_EPISODES || !activeShow ? '' : activeShow.name} intro={activeId === ALL_EPISODES ? '' : (activeShow?.note ?? '')}>
 	{#snippet toolbar()}
 		<div class="podcasts__tabs"><NewsTabs active="podcasts" /></div>
 	{/snippet}

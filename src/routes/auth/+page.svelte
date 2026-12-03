@@ -13,6 +13,7 @@
 	import Logo from '#lib/components/Logo/Logo.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
+	import { goto } from '$app/navigation';
 
 	const ctx = useClerkContext();
 
@@ -65,12 +66,22 @@
 		error = '';
 	}
 
+	function close() {
+		if (history.length > 1) history.back();
+		else goto('/');
+	}
+
+	function closeOnEscape(event) {
+		if (event.key === 'Escape') close();
+	}
+
 	function continueWith(oauthStrategy) {
 		startOAuth(ctx.clerk, oauthStrategy);
 	}
 </script>
 
 <svelte:head><title>Sign in · RealTalk</title></svelte:head>
+<svelte:window onkeydown={closeOnEscape} />
 
 <div class="auth">
 	<header class="auth__top">
@@ -80,7 +91,12 @@
 	</header>
 
 	<main class="auth__main">
-		<div class="auth__panel">
+		<button type="button" class="auth__scrim" aria-label="Close" tabindex="-1" onclick={close}
+		></button>
+		<div class="auth__panel" role="dialog" aria-label="Sign in" aria-modal="true">
+			<button type="button" class="auth__close" onclick={close} aria-label="Close">
+				<Icon name="x" size={20} />
+			</button>
 			{#if step === 'form'}
 				<div class="auth__intro">
 					<h1 class="auth__title">Welcome back</h1>
@@ -254,6 +270,69 @@
 	}
 	.auth__form :global(.rt-button) {
 		width: 100%;
+	}
+	.auth__scrim,
+	.auth__close {
+		display: none;
+	}
+	@media (min-width: 768px) {
+		.auth__top {
+			display: none;
+		}
+		.auth {
+			position: fixed;
+			inset: 0;
+			z-index: 60;
+			min-height: 0;
+			background: color-mix(in srgb, var(--rt-ink) 45%, transparent);
+			-webkit-backdrop-filter: blur(8px);
+			backdrop-filter: blur(8px);
+		}
+		.auth__main {
+			position: relative;
+			padding: 2rem;
+		}
+		.auth__scrim {
+			display: block;
+			position: absolute;
+			inset: 0;
+			border: 0;
+			padding: 0;
+			background: none;
+			cursor: default;
+		}
+		.auth__panel {
+			position: relative;
+			box-sizing: border-box;
+			max-width: 28rem;
+			max-height: 100%;
+			overflow-y: auto;
+			padding: 2.5rem 2rem 2rem;
+			background: var(--rt-paper);
+			border-radius: var(--rt-radius-squircle-40);
+			corner-shape: var(--rt-corner-shape);
+			box-shadow: var(--rt-shadow-lift);
+		}
+		.auth__close {
+			position: absolute;
+			top: 1rem;
+			right: 1rem;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: none;
+			color: var(--rt-ink);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+		}
+		.auth__close:focus-visible {
+			outline: var(--rt-focus-ring);
+			outline-offset: var(--rt-focus-offset);
+		}
 	}
 	@media (max-width: 767px) {
 		.auth__top,
