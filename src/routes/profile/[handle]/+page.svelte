@@ -6,6 +6,8 @@
 	import { page } from '$app/state';
 	import ProfileHeader from '#lib/components/ProfileHeader/ProfileHeader.svelte';
 	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
+	import ReportButton from '#lib/forums/ReportButton.svelte';
+	import { me } from '#lib/forums/me.svelte.js';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
@@ -265,6 +267,16 @@
 					]}
 					actions={false}
 				/>
+				{#if me.handle !== profile.handle}
+					<div class="profile__report">
+						<ReportButton
+							kind="profile"
+							id={profile.handle}
+							label="Report profile"
+							ondone={flash}
+						/>
+					</div>
+				{/if}
 				<div class="profile__tabs">
 					<ProfileTabs tabs={api.PROFILE_TABS} active={tab} onchange={selectTab} />
 				</div>
@@ -383,5 +395,9 @@
 		.profile__page {
 			border-right: 1px solid var(--rt-line);
 		}
+	}
+	.profile__report {
+		display: flex;
+		justify-content: flex-end;
 	}
 </style>

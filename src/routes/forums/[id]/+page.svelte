@@ -17,6 +17,7 @@
 	import Toast from '#lib/components/Toast/Toast.svelte';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import Verdict from '#lib/forums/Verdict.svelte';
+	import ReportButton from '#lib/forums/ReportButton.svelte';
 	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
 	import * as api from '#lib/forums/api.js';
 
@@ -184,6 +185,14 @@
 	<title>{post ? `${post.handle} on RealTalk` : 'Thread'} · RealTalk</title>
 </svelte:head>
 
+{#snippet reportFor(p)}
+	{#if !p.mine}
+		<div class="thread__report">
+			<ReportButton kind={p.parentId ? 'reply' : 'post'} id={p.id} ondone={(m) => (message = m)} />
+		</div>
+	{/if}
+{/snippet}
+
 {#snippet embedFor(p)}
 	{@const verdict = isVerdict(p.poll)}
 	<div class="thread__embed">
@@ -249,6 +258,7 @@
 			{:else}
 				<PostCard {...cardProps(post)} threadBottom={!!replies.length} divider={!replies.length} />
 			{/if}
+			{@render reportFor(post)}
 			{#each replies as r, i (r.id)}
 				<div id="post-{r.id}">
 					{#if r.poll || r.embed}
@@ -268,6 +278,7 @@
 							divider={false}
 						/>
 					{/if}
+					{@render reportFor(r)}
 				</div>
 			{/each}
 			<div id="reply" class="thread__reply">
@@ -317,6 +328,11 @@
 		flex-direction: column;
 		gap: 0.75rem;
 		max-width: 25rem;
+	}
+	.thread__report {
+		display: flex;
+		justify-content: flex-end;
+		padding: 0 1.5rem;
 	}
 	.thread__reply {
 		padding: 1rem 1.5rem 0;

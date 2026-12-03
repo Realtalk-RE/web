@@ -441,3 +441,55 @@ export async function getPublicProfile(handle, { limit = 30, tab = 'posts' } = {
 		throw err;
 	}
 }
+
+// ---- reports (server: docs/server-todo.md "Reports and moderation") ----------------------
+
+export const REPORT_REASONS = [
+	{
+		id: 'pitch',
+		icon: 'block',
+		title: 'Pitching or selling',
+		subtitle: 'Courses, coaching, outside offers, DMs'
+	},
+	{ id: 'spam', icon: 'hide', title: 'Spam or scam', subtitle: 'Links, repeats, fake deals' },
+	{
+		id: 'harassment',
+		icon: 'mute',
+		title: 'Harassment or hate',
+		subtitle: 'Attacks a person or group'
+	},
+	{
+		id: 'privacy',
+		icon: 'lock',
+		title: 'Private details',
+		subtitle: 'A street address, a tenant’s name'
+	},
+	{ id: 'other', icon: 'help', title: 'Something else', subtitle: 'Tell us in a note' }
+];
+
+/** POST /api/v1/reports: flag a post, reply or profile for the moderators. */
+export async function report({ kind, id, reason, note = '' }) {
+	await request('POST', '/reports', { target_kind: kind, target_id: id, reason, note });
+}
+
+// ---- notifications (server: docs/server-todo.md "Notifications") ---------------------------
+
+/** GET /api/v1/me/notifications: newest first. */
+export async function listNotifications({ limit = 50 } = {}) {
+	const data = await request('GET', `/me/notifications?limit=${limit}`);
+	return (data.notifications ?? []).map((n) => ({
+		id: n.id,
+		kind: n.kind,
+		actorHandle: n.actor_handle ?? '',
+		actorAvatar: n.actor_avatar_url ?? '',
+		text: n.text ?? '',
+		href: n.href ?? '',
+		read: !!n.read,
+		createdAt: n.created_at
+	}));
+}
+
+/** POST /api/v1/me/notifications/read: mark everything read. */
+export async function markNotificationsRead() {
+	await request('POST', '/me/notifications/read');
+}
