@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
+	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import NewsTabs from '#lib/NewsTabs.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -67,7 +68,7 @@
 
 <svelte:head><title>{headTitle} · RealTalk</title></svelte:head>
 
-<PageSheet title={activeId === ALL_EPISODES || !activeShow ? '' : activeShow.name} intro={activeId === ALL_EPISODES ? '' : (activeShow?.note ?? '')}>
+<PageSheet>
 	{#snippet toolbar()}
 		<div class="podcasts__tabs rt-bleed rt-bleed--flush"><NewsTabs active="podcasts" /></div>
 	{/snippet}
@@ -84,6 +85,13 @@
 					onclick={() => pickShow(option.id)}>{option.label}</Button
 				>
 			{/each}
+		</div>
+	{/if}
+
+	{#if activeId !== ALL_EPISODES && activeShow}
+		<div class="podcasts__show">
+			<SectionHead title={activeShow.name} level={1} size="display" />
+			{#if activeShow.note}<p class="podcasts__note">{activeShow.note}</p>{/if}
 		</div>
 	{/if}
 
@@ -154,6 +162,18 @@
 	.podcasts__tabs {
 		flex: 1 1 auto;
 		margin-bottom: -1rem;
+	}
+	.podcasts__show {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+		padding-bottom: var(--rt-space-5);
+	}
+	.podcasts__note {
+		margin: 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink-2);
 	}
 	.podcasts__shows {
 		display: flex;

@@ -373,7 +373,7 @@
 
 			{#if !hasQuery}
 				{#if markets.length}
-					<section class="rt-search__section">
+					<section class="rt-search__section rt-search__section--markets">
 						<h2>{marketsTitle}</h2>
 						<div class="rt-search__markets" bind:this={rail}>
 							{#each visibleMarkets as market (market.code)}{@render marketCard(market)}{/each}
@@ -718,6 +718,10 @@
 		gap: 1rem;
 		padding: 1.75rem 2rem;
 		border-top: 1px solid var(--rt-line);
+	}
+
+	.rt-search__section--markets {
+		padding-right: 0;
 	}
 
 	.rt-search__markets {
