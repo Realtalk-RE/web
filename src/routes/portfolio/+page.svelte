@@ -18,6 +18,7 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import PortfolioCity from '#lib/components/PortfolioCity/PortfolioCity.svelte';
+	import DoorsGame from '#lib/components/DoorsGame/DoorsGame.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
 	import { markets } from '#lib/market/markets.js';
@@ -760,6 +761,10 @@
 		</div>
 	{/if}
 </PageSheet>
+
+{#if authKnown && !loading}
+	<DoorsGame {markets} doors={properties} />
+{/if}
 
 <div class="portfolio__confirm">
 	<ConfirmDialog
