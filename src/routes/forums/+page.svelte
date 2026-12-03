@@ -5,7 +5,7 @@
 	import { resolve } from '$app/paths';
 	import CategoryTabs, { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
-	import SponsoredCard from '#lib/ads/SponsoredCard.svelte';
+	import SponsoredSlot from '#lib/ads/SponsoredSlot.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
@@ -532,7 +532,7 @@
 					</div>
 				{/if}
 			</div>
-			{#if i === 2}<SponsoredCard topic="forums" />{/if}
+			{#if i === 2}<SponsoredSlot topic="forums" />{/if}
 		{:else}
 			{@const forum = forumCategories.find((c) => c.id === feed.category)}
 			<EmptyState

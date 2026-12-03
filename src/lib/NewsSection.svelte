@@ -1,6 +1,6 @@
 <script>
 	import { untrack } from 'svelte';
-	import SponsoredCard from '#lib/ads/SponsoredCard.svelte';
+	import SponsoredSlot from '#lib/ads/SponsoredSlot.svelte';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
@@ -333,7 +333,7 @@
 				{#each bands as band, i (i)}
 					{#if i === 1}
 						<div class="home__band" style:--home-cols={1}>
-							<div class="home__cell"><SponsoredCard topic="news" /></div>
+							<div class="home__cell"><SponsoredSlot topic="news" /></div>
 						</div>
 					{/if}
 					{#if band.kind === 'stories'}
