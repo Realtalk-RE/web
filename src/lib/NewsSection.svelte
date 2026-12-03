@@ -3,7 +3,6 @@
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
-	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import LatestList from '#lib/components/LatestList/LatestList.svelte';
 	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
 	import { photoSrc } from '#lib/market/markets.js';
@@ -11,6 +10,7 @@
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import HomeTools from '#lib/HomeTools.svelte';
+	import RentBuyIndex from '#lib/RentBuyIndex.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import NewsTabs from '#lib/NewsTabs.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
@@ -63,7 +63,6 @@
 	let episodes = $state([]);
 	let forumPosts = $state([]);
 	let forumLoaded = $state(false);
-	let trendLoaded = $state(false);
 	let videosLoaded = $state(false);
 	let profiles = $state({});
 	const VIDEOS_IN_FEED = 10;
@@ -128,9 +127,7 @@
 
 	$effect(() => {
 		loadArticles();
-		getMarketTrend()
-			.then((t) => (trend = t))
-			.finally(() => (trendLoaded = true));
+		getMarketTrend().then((t) => (trend = t));
 		listVideos(VIDEOS_IN_FEED)
 			.then((v) => (videos = v))
 			.finally(() => (videosLoaded = true));
@@ -231,30 +228,7 @@
 			<div class="home__main">
 				<section class="home__hero">
 					<div class="home__stack">
-						{#if !trendLoaded}
-							<div class="home__chart"><NewsPlaceholder kind="chart" /></div>
-						{:else if trend}
-							<div class="home__chart">
-								<TrendChart
-									title={trend.title}
-									value={trend.value}
-									change={trend.change}
-									up={trend.up}
-									points={trend.points}
-									min={trend.min}
-									max={trend.max}
-									yTicks={trend.yTicks}
-									xTicks={trend.xTicks}
-									label={trend.label}
-									tips={trend.tips}
-								/>
-								<p class="home__source">
-									Source · <a href={trend.sourceHref} target="_blank" rel="noopener"
-										>{trend.source}</a
-									>
-								</p>
-							</div>
-						{/if}
+						<div class="home__chart"><RentBuyIndex /></div>
 						<div class="home__lead">
 							{#if lead}
 								<Story
@@ -561,20 +535,14 @@
 		flex-direction: column;
 		min-width: 0;
 	}
-	.home__source {
-		margin: 0.5rem 0 0;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-	.home__source a {
-		color: inherit;
-	}
 	.home__lead-image {
 		display: block;
 		width: 100%;
-		aspect-ratio: 16 / 9;
-		object-fit: cover;
+		max-width: 37.5rem;
+		height: auto;
+		max-height: 26rem;
+		object-fit: contain;
+		object-position: left top;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 	}

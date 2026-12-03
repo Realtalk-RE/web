@@ -31,7 +31,7 @@
 		upgradeCost
 	} from './engine.js';
 
-	let { markets = [], doors = [], storageKey = 'rt-doors-game', onwin } = $props();
+	let { markets = [], doors = [], storageKey = 'rt-doors-game', inline = false, onwin } = $props();
 
 	const STEP_MS = 170;
 	const DICE_FRAMES = 4;
@@ -348,7 +348,7 @@
 {/snippet}
 
 {#if ready && game && markets.length}
-	<aside class="rt-game" aria-label="Doors game">
+	<aside class="rt-game" class:rt-game--inline={inline} aria-label="Doors game">
 		{#if !expanded}
 			<button
 				bind:this={pill}
@@ -518,6 +518,22 @@
 			right: 0.75rem;
 			bottom: calc(5.75rem + env(safe-area-inset-bottom, 0rem));
 		}
+	}
+
+	.rt-game.rt-game--inline {
+		position: static;
+		z-index: auto;
+	}
+
+	.rt-game--inline .rt-game__pill,
+	.rt-game--inline .rt-game__panel {
+		width: 100%;
+		box-sizing: border-box;
+		box-shadow: inset 0 0 0 1px var(--rt-line);
+	}
+
+	.rt-game--inline .rt-game__panel {
+		transform-origin: top center;
 	}
 
 	.rt-game__pill {

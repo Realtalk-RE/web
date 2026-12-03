@@ -2,7 +2,9 @@
 	import { goto } from '$app/navigation';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
+	import DoorsGame from '#lib/components/DoorsGame/DoorsGame.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import { cities } from '#lib/components/Tag/cities.js';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
@@ -103,6 +105,7 @@
 				xTicks={trend.xTicks}
 				label={trend.label}
 				tips={trend.tips}
+				tone={cities[code]?.ink}
 			/>
 		{:else}
 			<NewsPlaceholder label="No rent chart yet" note="Try another city." />
@@ -132,6 +135,7 @@
 	<section class="tools__block" aria-label="Your portfolio">
 		<SectionHead title="Your portfolio" level={3} href="/portfolio" linkLabel="Open" />
 		<p class="tools__copy">Add your doors, track what they’re worth and see them on a chart.</p>
+		<DoorsGame inline {markets} doors={[]} />
 		<Button variant="secondary" href="/portfolio">Build your portfolio</Button>
 	</section>
 </div>

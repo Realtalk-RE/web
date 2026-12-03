@@ -12,8 +12,12 @@
 		xTicks = [],
 		label = '',
 		tips = [],
-		bleed = false
+		bleed = false,
+		tone = ''
 	} = $props();
+
+	const uid = $props.id();
+	const gradientId = `rt-trend-fill-${uid}`;
 
 	const W = 400;
 	const H = 196;
@@ -43,6 +47,8 @@
 		}
 		return d;
 	});
+
+	const area = $derived(path ? `${path} L${W} ${H} L0 ${H} Z` : '');
 
 	const interactive = $derived(tips.length === points.length && points.length > 1);
 	let active = $state(-1);
@@ -75,7 +81,12 @@
 	}
 </script>
 
-<div class="rt-trend-chart" class:rt-trend-chart--bleed={bleed}>
+<div
+	class="rt-trend-chart"
+	class:rt-trend-chart--bleed={bleed}
+	class:rt-trend-chart--up={up}
+	style:--rt-chart-tone={tone || undefined}
+>
 	<div class="rt-trend-chart__head">
 		<b>{title}</b>
 		<span class="rt-trend-chart__value">
@@ -100,7 +111,15 @@
 			role="img"
 			aria-label={label}
 		>
-			<path d={path} vector-effect="non-scaling-stroke" />
+			<defs>
+				<linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stop-color="var(--rt-chart-ink)" stop-opacity="0.32" />
+					<stop offset="0.6" stop-color="var(--rt-chart-ink)" stop-opacity="0.1" />
+					<stop offset="1" stop-color="var(--rt-chart-ink)" stop-opacity="0" />
+				</linearGradient>
+			</defs>
+			<path class="rt-trend-chart__area" d={area} fill="url(#{gradientId})" />
+			<path class="rt-trend-chart__stroke" d={path} vector-effect="non-scaling-stroke" />
 		</svg>
 		{#if interactive}
 			<div
@@ -224,16 +243,24 @@
 		overflow: visible;
 	}
 
-	.rt-trend-chart__line path {
+	.rt-trend-chart {
+		--rt-chart-ink: var(--rt-chart-tone, var(--rt-ink));
+	}
+
+	.rt-trend-chart--up {
+		--rt-chart-ink: var(--rt-chart-tone, var(--rt-up));
+	}
+
+	.rt-trend-chart__stroke {
 		fill: none;
-		stroke: var(--rt-ink);
+		stroke: var(--rt-chart-ink);
 		stroke-width: 3;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
 
-	.rt-trend-chart__line--up path {
-		stroke: var(--rt-up);
+	.rt-trend-chart__area {
+		stroke: none;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -281,14 +308,12 @@
 		height: 0.75rem;
 		margin: -0.375rem 0 0 -0.375rem;
 		border-radius: 50%;
-		background: var(--rt-ink);
+		background: var(--rt-chart-ink);
 		box-shadow: 0 0 0 2px var(--rt-paper);
 		pointer-events: none;
 	}
 
-	.rt-trend-chart__hit--up .rt-trend-chart__dot {
-		background: var(--rt-up);
-	}
+
 
 	.rt-trend-chart__tip {
 		position: absolute;

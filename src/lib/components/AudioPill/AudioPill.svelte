@@ -24,21 +24,17 @@
 	const DIM_WORD_OPACITY = 0.42;
 
 	let open = $state(false);
-	let titleBox = $state();
-	let titleLine = $state();
-	let titleOverflow = $state(0);
-
 	$effect(() => {
-		if (!titleBox || !titleLine) return;
-		const measure = () =>
-			(titleOverflow = Math.max(0, Math.ceil(titleLine.scrollWidth - titleBox.clientWidth)));
-		measure();
-		const observer = new ResizeObserver(measure);
-		observer.observe(titleBox);
-		observer.observe(titleLine);
-		return () => observer.disconnect();
+		if (!open) return;
+		const close = (event) => {
+			if (event.target instanceof Element && event.target.closest('.rt-audio-pill__sheet')) return;
+			open = false;
+		};
+		window.addEventListener('scroll', close, { passive: true, capture: true });
+		return () => window.removeEventListener('scroll', close, { capture: true });
 	});
 
+	const marqueeSeconds = $derived(Math.max(12, (title.length + description.length) * 0.22));
 	const compact = $derived(variant === 'compact');
 	const fraction = $derived(duration > 0 ? Math.min(time / duration, 1) : 0);
 	const remaining = $derived(Math.max(duration - time, 0));
@@ -72,19 +68,11 @@
 {#snippet glyph()}
 	<span class="rt-audio-pill__glyph">
 		<span class="rt-audio-pill__icon rt-audio-pill__icon--play" class:rt-audio-pill__icon--on={!playing}>
-			<Icon name="play" weight="fill" size={18} />
+			<Icon name="play" weight="fill" size={14} />
 		</span>
 		<span class="rt-audio-pill__icon rt-audio-pill__icon--pause" class:rt-audio-pill__icon--on={playing}>
-			<Icon name="pause" weight="fill" size={18} />
+			<Icon name="pause" weight="fill" size={14} />
 		</span>
-	</span>
-{/snippet}
-
-{#snippet sparks()}
-	<span class="rt-audio-pill__sparks" aria-hidden="true">
-		<span class="rt-audio-pill__spark"></span>
-		<span class="rt-audio-pill__spark"></span>
-		<span class="rt-audio-pill__spark"></span>
 	</span>
 {/snippet}
 
@@ -96,8 +84,7 @@
 	<div
 		class="rt-audio-pill rt-audio-pill--compact"
 		class:rt-audio-pill--playing={playing}
-		style:--overflow="{titleOverflow}px"
-		style:--marquee="{Math.max(8, (titleOverflow / 40) * 2 + 5)}s"
+		style:--marquee="{marqueeSeconds}s"
 	>
 		<button
 			type="button"
@@ -108,11 +95,17 @@
 		>
 			<span class="rt-audio-pill__wave-wrap">
 				{@render wave()}
-				{@render sparks()}
 			</span>
 			{#if live}{@render liveDot()}{/if}
-			<span class="rt-audio-pill__marquee" bind:this={titleBox}>
-				<span class="rt-audio-pill__marquee-line" bind:this={titleLine}>{title}</span>
+			<span class="rt-audio-pill__marquee">
+				<span class="rt-audio-pill__marquee-track">
+					{#each [0, 1] as copy (copy)}
+						<span class="rt-audio-pill__marquee-line" aria-hidden={copy === 1}>
+							<span class="rt-audio-pill__marquee-title">{title}</span>
+							{#if description}<span class="rt-audio-pill__marquee-text">{description}</span>{/if}
+						</span>
+					{/each}
+				</span>
 			</span>
 			<span class="rt-audio-pill__action">
 				{@render glyph()}
@@ -123,11 +116,6 @@
 			<button type="button" class="rt-audio-pill__close" aria-label="Close player" onclick={() => ondismiss()}>
 				<Icon name="x" size={16} />
 			</button>
-		{/if}
-		{#if showSeek}
-			<span class="rt-audio-pill__progress rt-audio-pill__progress--thin" style:--progress={fraction}>
-				<span class="rt-audio-pill__track"><span class="rt-audio-pill__fill"></span></span>
-			</span>
 		{/if}
 	</div>
 {:else}
@@ -151,8 +139,7 @@
 			>
 				<span class="rt-audio-pill__wave-wrap">
 					{@render wave()}
-					{@render sparks()}
-				</span>
+					</span>
 				<span class="rt-audio-pill__title">{title}</span>
 				{#if live}
 					{@render liveDot()}
@@ -162,7 +149,7 @@
 			</button>
 			{#if hasNext}
 				<button type="button" class="rt-audio-pill__next" aria-label="Next video" onclick={() => onnext?.()}>
-					<Icon name="play" weight="fill" size={16} />
+					<Icon name="play" weight="fill" size={14} />
 					<span class="rt-audio-pill__next-bar"></span>
 				</button>
 			{/if}
@@ -229,9 +216,9 @@
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		margin: 0.4375rem 0 0.5rem 0.5rem;
+		width: 2rem;
+		height: 2rem;
+		margin: 0.25rem 0 0.375rem 0.375rem;
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
@@ -250,8 +237,8 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		min-height: 3.5rem;
-		padding: 0 0.75rem 0.25rem 0.875rem;
+		min-height: 2.5rem;
+		padding: 0 0.75rem 0.125rem 0.75rem;
 		box-sizing: border-box;
 		border: 0;
 		background: none;
@@ -273,9 +260,9 @@
 		position: relative;
 		display: grid;
 		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		margin: 0 0.5rem 0.25rem 0;
+		width: 2rem;
+		height: 2rem;
+		margin: 0 0.375rem 0.125rem 0;
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
@@ -291,9 +278,9 @@
 	}
 	.rt-audio-pill__next-bar {
 		position: absolute;
-		top: 0.9375rem;
-		bottom: 0.9375rem;
-		right: 0.9375rem;
+		top: 0.6875rem;
+		bottom: 0.6875rem;
+		right: 0.6875rem;
 		width: 0.1875rem;
 		border-radius: var(--rt-radius-pill);
 		background: currentColor;
@@ -329,9 +316,8 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		letter-spacing: var(--rt-title-tracking);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 		font-weight: 500;
 	}
 	.rt-audio-pill__time {
@@ -365,7 +351,7 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		height: 1rem;
+		height: 0.75rem;
 	}
 	.rt-audio-pill__track {
 		position: absolute;
@@ -414,10 +400,20 @@
 		line-height: var(--rt-body-line);
 		font-weight: 500;
 		text-align: left;
-		mask-image: linear-gradient(90deg, #000 calc(100% - 1rem), transparent);
+		mask-image: linear-gradient(90deg, transparent, #000 0.75rem, #000 calc(100% - 1rem), transparent);
+	}
+	.rt-audio-pill__marquee-track {
+		display: inline-flex;
+		width: max-content;
 	}
 	.rt-audio-pill__marquee-line {
-		display: inline-block;
+		flex: none;
+		padding-right: 3rem;
+	}
+	.rt-audio-pill__marquee-text {
+		margin-left: 0.75rem;
+		font-weight: 400;
+		color: color-mix(in srgb, var(--rt-paper) 70%, var(--rt-ink));
 	}
 	.rt-audio-pill__action {
 		flex: none;
@@ -434,8 +430,8 @@
 		position: relative;
 		display: grid;
 		place-items: center;
-		width: 1.125rem;
-		height: 1.125rem;
+		width: 0.875rem;
+		height: 0.875rem;
 	}
 	.rt-audio-pill__icon {
 		position: absolute;
@@ -458,32 +454,7 @@
 		display: grid;
 		place-items: center;
 	}
-	.rt-audio-pill__sparks {
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: 0;
-		height: 0;
-		pointer-events: none;
-	}
-	.rt-audio-pill__spark {
-		position: absolute;
-		left: 50%;
-		top: 0;
-		width: 0.25rem;
-		height: 0.25rem;
-		border-radius: 50%;
-		background: var(--rt-blue);
-		opacity: 0;
-	}
-	.rt-audio-pill__progress--thin {
-		height: 0.1875rem;
-		pointer-events: none;
-	}
-	.rt-audio-pill__progress--thin .rt-audio-pill__track {
-		height: 0.1875rem;
-	}
-	.rt-audio-pill__compact-main {
+		.rt-audio-pill__compact-main {
 		flex: 1;
 		min-width: 0;
 		display: flex;
@@ -602,11 +573,6 @@
 		.rt-audio-pill__dot {
 			animation: rt-audio-pill-blink 1.4s ease-in-out infinite;
 		}
-		.rt-audio-pill--playing {
-			animation:
-				rt-audio-pill-in 520ms var(--rt-motion-ease) both,
-				rt-audio-pill-halo 2.4s ease-out 520ms infinite;
-		}
 		.rt-audio-pill--playing .rt-audio-pill__fill::after {
 			content: '';
 			position: absolute;
@@ -615,19 +581,8 @@
 			transform: translateX(-100%);
 			animation: rt-audio-pill-shimmer 2.2s ease-in-out infinite;
 		}
-		.rt-audio-pill--playing .rt-audio-pill__spark {
-			animation: rt-audio-pill-spark 2.1s ease-out infinite;
-		}
-		.rt-audio-pill--playing .rt-audio-pill__spark:nth-child(2) {
-			animation-delay: 0.7s;
-			margin-left: -0.5rem;
-		}
-		.rt-audio-pill--playing .rt-audio-pill__spark:nth-child(3) {
-			animation-delay: 1.4s;
-			margin-left: 0.4rem;
-		}
-		.rt-audio-pill--playing .rt-audio-pill__marquee-line {
-			animation: rt-audio-pill-marquee var(--marquee) ease-in-out infinite;
+		.rt-audio-pill--playing .rt-audio-pill__marquee-track {
+			animation: rt-audio-pill-marquee var(--marquee) linear infinite;
 		}
 		.rt-audio-pill--playing .rt-audio-pill__action {
 			animation: rt-audio-pill-nudge 2.4s var(--rt-motion-ease) infinite;
@@ -640,43 +595,14 @@
 		}
 	}
 
-	@keyframes rt-audio-pill-halo {
-		0% {
-			box-shadow: 0 0 0 0 color-mix(in srgb, var(--rt-blue) 55%, transparent);
-		}
-		100% {
-			box-shadow: 0 0 0 0.75rem color-mix(in srgb, var(--rt-blue) 0%, transparent);
-		}
-	}
 	@keyframes rt-audio-pill-shimmer {
 		to {
 			transform: translateX(100%);
 		}
 	}
-	@keyframes rt-audio-pill-spark {
-		0% {
-			opacity: 0;
-			transform: translate(0, 0.25rem) scale(0.6);
-		}
-		20% {
-			opacity: 0.9;
-		}
-		100% {
-			opacity: 0;
-			transform: translate(0.375rem, -1.25rem) scale(1);
-		}
-	}
 	@keyframes rt-audio-pill-marquee {
-		0%,
-		20% {
-			transform: translateX(0);
-		}
-		50%,
-		70% {
-			transform: translateX(calc(var(--overflow) * -1));
-		}
-		100% {
-			transform: translateX(0);
+		to {
+			transform: translateX(-50%);
 		}
 	}
 	@keyframes rt-audio-pill-nudge {

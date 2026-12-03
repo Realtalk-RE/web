@@ -351,7 +351,7 @@
 		box-sizing: border-box;
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 0.5rem 2rem;
+		padding: 0.375rem 2rem;
 		background: var(--rt-paper);
 	}
 	.site-header__brief:empty {

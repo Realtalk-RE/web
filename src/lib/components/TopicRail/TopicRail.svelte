@@ -9,6 +9,8 @@
 	 *    Blue bar, the rest Ink 2.
 	 * topics: [{ id, label, href? }] — nav uses href; chips and tabs call onchange(id).
 	 */
+	import { cities } from '../Tag/cities.js';
+
 	let { variant = 'chips', topics = [], active = '', label = '', onchange } = $props();
 </script>
 
@@ -35,6 +37,7 @@
 				role="tab"
 				aria-selected={topic.id === active}
 				class="rt-topic-rail__{variant === 'tabs' ? 'tab' : 'chip'}"
+				style:--rt-chip-tone={topic.tone ?? cities[topic.id]?.ink}
 				onclick={() => onchange?.(topic.id)}
 			>
 				{topic.label}
@@ -76,8 +79,18 @@
 			color 0.15s ease;
 	}
 
+	.rt-topic-rail__chip[style*='--rt-chip-tone'] {
+		background: color-mix(in srgb, var(--rt-chip-tone) 12%, var(--rt-paper));
+		color: var(--rt-chip-tone);
+	}
+
 	.rt-topic-rail__chip[aria-selected='true'] {
 		background: var(--rt-ink);
+		color: var(--rt-paper);
+	}
+
+	.rt-topic-rail__chip[aria-selected='true'][style*='--rt-chip-tone'] {
+		background: var(--rt-chip-tone);
 		color: var(--rt-paper);
 	}
 

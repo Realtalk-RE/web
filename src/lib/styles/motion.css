@@ -308,10 +308,10 @@
 		animation: none;
 	}
 	::view-transition-old(rt-page) {
-		animation: rt-motion-fade 140ms linear reverse both;
+		animation: rt-motion-fade 140ms ease-in reverse both;
 	}
 	::view-transition-new(rt-page) {
-		animation: rt-motion-fade 320ms linear both;
+		animation: rt-motion-enter 320ms var(--rt-motion-ease-out) both;
 	}
 	::view-transition-group(rt-page) {
 		animation-duration: 320ms;

@@ -114,7 +114,7 @@
 	});
 
 	$effect(() => {
-		if (onNewsHome && brief.available) autoplayBrief();
+		if (brief.available) autoplayBrief();
 	});
 
 	let activeTab = $derived(
@@ -217,7 +217,7 @@
 		overflow-x: clip;
 	}
 	.app-shell:has(:global(.site-header__brief)) {
-		--app-brief-space: 4.5rem;
+		--app-brief-space: 3.5rem;
 	}
 	.app-shell__main {
 		flex: 1;
