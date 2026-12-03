@@ -143,11 +143,11 @@
 
 <style>
 	.calculator {
-		padding: 0 2rem 4rem;
+		padding: 0 var(--rt-space-6) var(--rt-space-8);
 	}
 	@media (max-width: 40rem) {
 		.calculator {
-			padding: 0 1rem 3rem;
+			padding: 0 var(--rt-space-4) var(--rt-space-7);
 		}
 	}
 </style>

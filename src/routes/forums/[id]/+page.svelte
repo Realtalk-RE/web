@@ -269,7 +269,7 @@
 	.thread {
 		display: flex;
 		justify-content: center;
-		padding: 1.5rem 0 4rem;
+		padding: var(--rt-space-5) 0 var(--rt-space-8);
 		background: var(--rt-screen);
 		font-family: var(--rt-font-family);
 	}
@@ -279,23 +279,23 @@
 	.thread__back,
 	.thread__parent {
 		display: inline-block;
-		padding: 0.75rem 1.5rem 0;
+		padding: var(--rt-space-4) var(--rt-space-5) 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-blue-text);
 		text-decoration: none;
 	}
 	.thread__skeleton {
-		padding: 1.5rem;
+		padding: var(--rt-space-5);
 	}
 	.thread__embed {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 		max-width: 25rem;
 	}
 	.thread__reply {
-		padding: 1rem 1.5rem 0;
+		padding: var(--rt-space-4) var(--rt-space-5) 0;
 		border-top: 1px solid var(--rt-line);
 	}
 </style>

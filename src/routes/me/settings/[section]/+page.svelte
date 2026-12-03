@@ -342,17 +342,17 @@
 	.settings {
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 2rem 2rem 4rem;
+		padding: var(--rt-space-6) var(--rt-space-6) var(--rt-space-8);
 		box-sizing: border-box;
 	}
 	@media (max-width: 767px) {
 		.settings {
 			max-width: 28rem;
-			padding: 2rem 1rem;
+			padding: var(--rt-space-6) var(--rt-space-4);
 		}
 	}
 	.settings__title {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--rt-space-2);
 		font-size: var(--rt-title-size);
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
@@ -360,7 +360,7 @@
 		color: var(--rt-ink);
 	}
 	.settings__body {
-		margin: 0 0 1.25rem;
+		margin: 0 0 var(--rt-space-5);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);

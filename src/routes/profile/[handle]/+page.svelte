@@ -335,18 +335,18 @@
 	.profile {
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 0 0 4rem;
+		padding: 0 0 var(--rt-space-8);
 	}
 	.profile__feed {
 		--rt-container-inset: 2rem;
 	}
 	.profile__own {
-		padding: 1rem 1.5rem 0.5rem;
+		padding: var(--rt-space-4) var(--rt-space-5) var(--rt-space-2);
 	}
 	.profile__embed {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.profile__notice {
 		position: fixed;
@@ -354,7 +354,7 @@
 		bottom: 8rem;
 		transform: translateX(-50%);
 		margin: 0;
-		padding: 0.75rem 1.25rem;
+		padding: var(--rt-space-4) var(--rt-space-5);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);
 		color: var(--rt-paper);
@@ -367,7 +367,7 @@
 		justify-content: center;
 	}
 	.profile__rail {
-		padding-top: 1rem;
+		padding-top: var(--rt-space-4);
 	}
 	@media (min-width: 768px) {
 		.profile__page {
@@ -377,8 +377,8 @@
 	@media (min-width: 1024px) {
 		.profile__layout {
 			grid-template-columns: minmax(0, 37.5rem) 22rem;
-			gap: 2rem;
-			padding: 0 1rem;
+			gap: var(--rt-space-6);
+			padding: 0 var(--rt-space-4);
 		}
 	}
 </style>

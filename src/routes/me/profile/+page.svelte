@@ -563,7 +563,7 @@
 	.me-profile {
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 0 0 4rem;
+		padding: 0 0 var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -592,16 +592,16 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1rem;
-		padding: 0.5rem 0;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-2) 0;
 		text-align: center;
 	}
 	.me-profile__banner {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1rem;
-		padding: 0.5rem 0;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-2) 0;
 		text-align: center;
 	}
 	.me-profile__banner-preview {
@@ -621,7 +621,7 @@
 		justify-content: center;
 	}
 	.me-profile__rail {
-		padding-top: 1rem;
+		padding-top: var(--rt-space-4);
 	}
 	@media (min-width: 768px) {
 		.me-profile__page {
@@ -631,18 +631,18 @@
 	@media (min-width: 1024px) {
 		.me-profile__layout {
 			grid-template-columns: minmax(0, 37.5rem) 22rem;
-			gap: 2rem;
-			padding: 0 1rem;
+			gap: var(--rt-space-6);
+			padding: 0 var(--rt-space-4);
 		}
 	}
 	.me-profile__pending {
 		max-width: 48rem;
 		margin: 0 auto;
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 	@media (max-width: 767px) {
 		.me-profile__pending {
-			padding: 1rem;
+			padding: var(--rt-space-4);
 		}
 	}
 </style>

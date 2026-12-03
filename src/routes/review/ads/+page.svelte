@@ -117,7 +117,7 @@
 	.review__list {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		height: fit-content;
 		margin: 0;
 		padding: 0;
@@ -126,7 +126,7 @@
 	.review__item {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 		height: 100%;
 	}
 	.review__item :global(.rt-ad) {
@@ -141,10 +141,10 @@
 	}
 	.review__actions {
 		display: flex;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.review__error {
-		margin: 0 0 1rem;
+		margin: 0 0 var(--rt-space-4);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);

@@ -103,11 +103,11 @@
 	.polls {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		align-items: start;
 	}
 	.polls__notice {
-		margin: 0 0 1rem;
+		margin: 0 0 var(--rt-space-4);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);

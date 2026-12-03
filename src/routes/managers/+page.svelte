@@ -78,7 +78,7 @@
 	.managers__list {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 		align-items: start;
 	}
 	.managers__source {

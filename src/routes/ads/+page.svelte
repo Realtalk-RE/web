@@ -243,12 +243,12 @@
 	.ads__section {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 1.5rem 0;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-5) 0;
 		border-top: 1px solid var(--rt-line);
 	}
 	.ads__notice {
-		margin: 0 0 1rem;
+		margin: 0 0 var(--rt-space-4);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
@@ -268,18 +268,18 @@
 	}
 	.ads__actions {
 		display: flex;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.ads__compose {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		height: fit-content;
 	}
 	.ads__form {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		height: 100%;
 	}
 	.ads__preview {
@@ -299,14 +299,14 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.75rem 0;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-4) 0;
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.ads__row-words {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--rt-space-2);
 		min-width: 0;
 	}
 	.ads__row-title {

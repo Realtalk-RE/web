@@ -62,12 +62,12 @@
 	.live {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 		box-sizing: border-box;
 		max-width: 64rem;
 		min-height: 60dvh;
 		margin: 0 auto;
-		padding: 1.5rem 1rem 3rem;
+		padding: var(--rt-space-5) var(--rt-space-4) var(--rt-space-7);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
@@ -78,7 +78,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 	.live__title {
 		margin: 0;
@@ -95,7 +95,7 @@
 	}
 	@media (min-width: 768px) {
 		.live {
-			padding: 2rem 2rem 4rem;
+			padding: var(--rt-space-6) var(--rt-space-6) var(--rt-space-8);
 		}
 	}
 </style>

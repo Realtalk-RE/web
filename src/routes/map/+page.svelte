@@ -576,7 +576,7 @@
 		.map--full .map__filter-overlay {
 			z-index: 10;
 			align-items: center;
-			padding: 2rem;
+			padding: var(--rt-space-6);
 		}
 	}
 </style>

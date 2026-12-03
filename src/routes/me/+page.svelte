@@ -88,13 +88,13 @@
 <style>
 	.me {
 		margin: 0 auto;
-		padding: 3rem 1rem;
+		padding: var(--rt-space-7) var(--rt-space-4);
 	}
 
 	@media (max-width: 767px) {
 		.me {
 			max-width: 28rem;
-			padding: 2rem 1rem;
+			padding: var(--rt-space-6) var(--rt-space-4);
 		}
 	}
 	.me__status {
@@ -104,7 +104,7 @@
 		color: var(--rt-ink-2);
 	}
 	.me__title {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--rt-space-2);
 		font-size: var(--rt-title-size);
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
@@ -112,7 +112,7 @@
 		color: var(--rt-ink);
 	}
 	.me__body {
-		margin: 0 0 1.25rem;
+		margin: 0 0 var(--rt-space-5);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		letter-spacing: var(--rt-body-tracking);

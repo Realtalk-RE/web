@@ -176,7 +176,7 @@
 		align-items: center;
 		justify-content: center;
 		height: 5.5rem;
-		padding: 1.25rem 2rem;
+		padding: var(--rt-space-5) var(--rt-space-6);
 		width: 100%;
 		margin: 0;
 		box-sizing: border-box;
@@ -196,7 +196,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 2rem 1.25rem 3rem;
+		padding: var(--rt-space-6) var(--rt-space-5) var(--rt-space-7);
 		box-sizing: border-box;
 	}
 	.auth__panel {
@@ -204,7 +204,7 @@
 		max-width: 26rem;
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 	}
 	.auth__badge {
 		width: 4rem;
@@ -220,8 +220,8 @@
 	.auth__intro {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
-		margin-bottom: 0.75rem;
+		gap: var(--rt-space-2);
+		margin-bottom: var(--rt-space-4);
 	}
 	.auth__title {
 		margin: 0;
@@ -243,20 +243,20 @@
 	.auth__oauth {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.auth__oauth :global(.rt-button) {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.625rem;
+		gap: var(--rt-space-2);
 		width: 100%;
 	}
 	.auth__divider {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		margin: 0.5rem 0;
+		gap: var(--rt-space-4);
+		margin: var(--rt-space-2) 0;
 		color: var(--rt-ink-2);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
@@ -271,7 +271,7 @@
 	.auth__form {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 	}
 	.auth__form :global(.rt-button) {
 		width: 100%;
@@ -295,7 +295,7 @@
 		}
 		.auth__main {
 			position: relative;
-			padding: 2rem;
+			padding: var(--rt-space-6);
 		}
 		.auth__scrim {
 			display: block;
@@ -313,7 +313,7 @@
 			max-width: 28rem;
 			max-height: 100%;
 			overflow-y: auto;
-			padding: 2.5rem 2rem 2rem;
+			padding: 2.5rem var(--rt-space-6) var(--rt-space-6);
 			background: var(--rt-paper);
 			border-radius: var(--rt-radius-squircle-40);
 			corner-shape: var(--rt-corner-shape);

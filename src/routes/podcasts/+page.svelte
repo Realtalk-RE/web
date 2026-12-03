@@ -177,7 +177,7 @@
 	}
 	.podcasts__shows {
 		display: flex;
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 		max-width: 100%;
 		overflow-x: auto;
 		scrollbar-width: none;
@@ -196,7 +196,7 @@
 	}
 	.podcasts__cell {
 		min-width: 0;
-		padding: 1rem;
+		padding: var(--rt-space-4);
 		border-right: 1px solid var(--rt-line);
 		border-bottom: 1px solid var(--rt-line);
 	}
@@ -208,7 +208,7 @@
 			margin-bottom: 0;
 		}
 		.podcasts__cell {
-			padding: 0.75rem 0 1rem;
+			padding: var(--rt-space-4) 0 var(--rt-space-4);
 			border-right: 0;
 		}
 	}

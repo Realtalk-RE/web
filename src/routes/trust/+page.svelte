@@ -57,10 +57,10 @@
 	.trust__tiles {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-		gap: 1rem;
+		gap: var(--rt-space-4);
 	}
 	.trust__head {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--rt-space-2);
 		font-size: var(--rt-title-size);
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
@@ -68,7 +68,7 @@
 	}
 	.trust__rules ul {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--rt-space-5);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 	}

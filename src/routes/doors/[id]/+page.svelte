@@ -232,7 +232,7 @@
 	.door__cards {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		align-items: start;
 	}
 	@media (min-width: 48rem) {
@@ -249,8 +249,8 @@
 	.door__skeleton-stats {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 0.5rem 1rem;
-		padding: 1rem 0;
+		gap: var(--rt-space-2) var(--rt-space-4);
+		padding: var(--rt-space-4) 0;
 		border: 1px solid var(--rt-line);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -258,7 +258,7 @@
 	.door__skeleton-stat {
 		display: grid;
 		justify-items: center;
-		gap: 0.25rem;
+		gap: var(--rt-space-2);
 	}
 	@media (max-width: 767px) {
 		.door__skeleton-stats {
@@ -285,18 +285,18 @@
 	.door-page__actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 	.door {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 	}
 	.door__missing {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 1rem;
+		gap: var(--rt-space-2) var(--rt-space-4);
 	}
 	.door__missing-text {
 		margin: 0;
@@ -317,7 +317,7 @@
 	@media (max-width: 30rem) {
 		.door__stats :global(.rt-stat-strip) {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			row-gap: 1rem;
+			row-gap: var(--rt-space-4);
 		}
 		.door__stats :global(.rt-stat-strip .rt-stat-strip__stat:nth-child(odd)) {
 			border-left: 0;
@@ -339,7 +339,7 @@
 	.door__card {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 	}
 	.door__head {
 		margin: 0;
@@ -359,7 +359,7 @@
 	}
 	@media (max-width: 767px) {
 		.door {
-			gap: 1rem;
+			gap: var(--rt-space-4);
 		}
 		.door__stats :global(.rt-stat-strip),
 		.door__skeleton-stats {

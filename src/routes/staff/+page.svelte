@@ -162,10 +162,10 @@
 	.staff {
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 0 0 4rem;
+		padding: 0 0 var(--rt-space-8);
 	}
 	.staff__stories {
-		padding: 1.5rem 1.5rem 0;
+		padding: var(--rt-space-5) var(--rt-space-5) 0;
 	}
 	.staff__layout {
 		display: grid;
@@ -173,7 +173,7 @@
 		justify-content: center;
 	}
 	.staff__rail {
-		padding-top: 1rem;
+		padding-top: var(--rt-space-4);
 	}
 	@media (min-width: 768px) {
 		.staff__page {
@@ -183,8 +183,8 @@
 	@media (min-width: 1024px) {
 		.staff__layout {
 			grid-template-columns: minmax(0, 37.5rem) 22rem;
-			gap: 2rem;
-			padding: 0 1rem;
+			gap: var(--rt-space-6);
+			padding: 0 var(--rt-space-4);
 		}
 	}
 </style>

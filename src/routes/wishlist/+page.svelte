@@ -102,7 +102,7 @@
 	.wish {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -125,7 +125,7 @@
 	}
 	.wish__body {
 		flex: 1;
-		padding: 1.25rem 1.25rem 0.5rem;
+		padding: var(--rt-space-5) var(--rt-space-5) var(--rt-space-2);
 	}
 	.wish__price {
 		font-size: var(--rt-title-size);
@@ -134,25 +134,25 @@
 		color: var(--rt-ink);
 	}
 	.wish__title {
-		margin: 0.25rem 0 0;
+		margin: var(--rt-space-2) 0 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		font-weight: 600;
 		color: var(--rt-ink);
 	}
 	.wish__meta {
-		margin: 0.125rem 0 0;
+		margin: var(--rt-space-2) 0 0;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 	.wish__actions {
 		display: flex;
-		gap: 0.5rem;
-		padding: 0.75rem 1.25rem 1.25rem;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-4) var(--rt-space-5) var(--rt-space-5);
 	}
 	.wish__notice {
-		margin: 0 0 1rem;
+		margin: 0 0 var(--rt-space-4);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);

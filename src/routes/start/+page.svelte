@@ -496,14 +496,14 @@
 	.start__bar {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 		margin: 0 -0.75rem;
 	}
 	.start__progress {
 		flex: 1;
 	}
 	.start__count {
-		padding-right: 0.75rem;
+		padding-right: var(--rt-space-4);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
@@ -511,8 +511,8 @@
 	.start__head {
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
-		padding-top: 2rem;
+		gap: var(--rt-space-2);
+		padding-top: var(--rt-space-6);
 	}
 	.start__question {
 		margin: 0;
@@ -540,14 +540,14 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 2rem 0 1.5rem;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-6) 0 var(--rt-space-5);
 	}
 	.start__stack,
 	.start__links {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.start__beds {
 		width: 100%;
@@ -573,13 +573,13 @@
 		background: var(--rt-screen);
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 	.start__more {
 		display: flex;
 		justify-content: center;
 		flex-wrap: wrap;
-		gap: 0.25rem 1.5rem;
+		gap: var(--rt-space-2) var(--rt-space-5);
 	}
 	@media (max-width: 767px) {
 		.start {

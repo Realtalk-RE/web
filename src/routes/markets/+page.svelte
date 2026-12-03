@@ -51,16 +51,16 @@
 	.discover {
 		display: flex;
 		flex-direction: column;
-		gap: 3rem;
+		gap: var(--rt-space-7);
 		box-sizing: border-box;
 		max-width: 80rem;
 		margin: 0 auto;
-		padding: 3rem 1.25rem 5rem;
+		padding: var(--rt-space-7) var(--rt-space-5) 5rem;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
 	.discover__display {
-		margin: 0 0 0.75rem;
+		margin: 0 0 var(--rt-space-4);
 		font-size: var(--rt-display-size);
 		line-height: var(--rt-display-line);
 		font-weight: var(--rt-display-weight);
@@ -76,7 +76,7 @@
 	.discover__section {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 	}
 	.discover__country {
 		margin: 0;
@@ -88,7 +88,7 @@
 	.discover__grid {
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	@media (max-width: 70rem) {
 		.discover__grid {

@@ -82,18 +82,18 @@
 	.analyze__deal {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 	}
 	.analyze__actions {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 	}
 	.analyze__more {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 	}
 	.analyze__more :global(.rt-section-head) {
 		padding: 0;
@@ -101,14 +101,14 @@
 	.analyze__calculators {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	@media (max-width: 767px) {
 		.analyze__more {
-			gap: 1.25rem;
+			gap: var(--rt-space-5);
 		}
 		.analyze__calculators {
-			gap: 1rem;
+			gap: var(--rt-space-4);
 		}
 	}
 </style>

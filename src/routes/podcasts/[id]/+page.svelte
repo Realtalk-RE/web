@@ -190,7 +190,7 @@
 	.episode__stage {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		max-width: 56rem;
 	}
 	.episode__player {
@@ -216,7 +216,7 @@
 	.episode__around {
 		display: grid;
 		grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		align-items: start;
 	}
 	@media (max-width: 60rem) {
@@ -227,7 +227,7 @@
 	.episode__column {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		min-width: 0;
 	}
 	.episode__column :global(.rt-section-head),
@@ -244,11 +244,11 @@
 	.episode__more {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 	}
 	.episode__more-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 	}
 </style>
