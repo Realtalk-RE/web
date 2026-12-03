@@ -384,9 +384,16 @@
 		padding: var(--rt-space-2) var(--rt-space-4);
 	}
 	.site-header--mobile .site-header__brief :global(.rt-audio-pill--compact) {
-		--rt-audio-pill-circle: 2.25rem;
+		--rt-audio-pill-circle: 2.5rem;
 		width: 100%;
-		height: 2.25rem;
+		height: 2.5rem;
+		padding-bottom: var(--rt-space-1);
+	}
+	.site-header--mobile .site-header__brief :global(.rt-audio-pill__action),
+	.site-header--mobile .site-header__brief :global(.rt-audio-pill__skip),
+	.site-header--mobile .site-header__brief :global(.rt-audio-pill__close) {
+		width: 1.75rem;
+		height: 1.75rem;
 	}
 	.site-header__slot {
 		width: 100%;
