@@ -15,6 +15,8 @@
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
 	import { goto } from '$app/navigation';
 
+	let { sheet = false } = $props();
+
 	const ctx = useClerkContext();
 
 	let email = $state('');
@@ -83,7 +85,7 @@
 <svelte:head><title>Sign in · RealTalk</title></svelte:head>
 <svelte:window onkeydown={closeOnEscape} />
 
-<div class="auth">
+<div class="auth" class:auth--sheet={sheet}>
 	<header class="auth__top">
 		<a href="/" aria-label="RealTalk home" class="auth__brand">
 			<Logo kind="lockup" tone="blue" size={28} />
@@ -97,6 +99,9 @@
 			<button type="button" class="auth__close" onclick={close} aria-label="Close">
 				<Icon name="x" size={20} />
 			</button>
+			{#if sheet}
+				<div class="auth__logo"><Logo kind="lockup" tone="ink" size={28} /></div>
+			{/if}
 			{#if step === 'form'}
 				<div class="auth__intro">
 					<h1 class="auth__title">Welcome back</h1>
@@ -139,7 +144,7 @@
 					</Button>
 				</form>
 			{:else}
-				<span class="auth__badge"><Icon name="chevron-right" size={28} /></span>
+				<span class="auth__badge"><Icon name="mail" size={28} /></span>
 				<div class="auth__intro">
 					<h1 class="auth__title">Check your email</h1>
 					<p class="auth__lede">We sent a code to <b>{email}</b>.</p>
@@ -150,7 +155,7 @@
 					<Button variant="primary" size="large" type="submit" disabled={!codeReady || busy}>
 						Sign in
 					</Button>
-					<Button variant="link" type="button" onclick={startOver}>Start over</Button>
+					<Button variant="ghost" size="large" type="button" onclick={startOver}>Back</Button>
 				</form>
 			{/if}
 		</div>
@@ -272,7 +277,8 @@
 		width: 100%;
 	}
 	.auth__scrim,
-	.auth__close {
+	.auth__close,
+	.auth__logo {
 		display: none;
 	}
 	@media (min-width: 768px) {
@@ -356,6 +362,99 @@
 		.auth__top,
 		.auth__main {
 			padding-inline: 1rem;
+		}
+		.auth--sheet {
+			position: fixed;
+			inset: 0;
+			z-index: 60;
+			min-height: 0;
+			background: none;
+			pointer-events: none;
+		}
+		.auth--sheet .auth__top {
+			display: none;
+		}
+		.auth--sheet .auth__main {
+			position: relative;
+			align-items: flex-end;
+			padding: 0;
+		}
+		.auth--sheet .auth__scrim {
+			display: block;
+			position: absolute;
+			inset: 0;
+			border: 0;
+			padding: 0;
+			background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			cursor: default;
+			pointer-events: auto;
+			animation: auth-scrim-in 260ms ease-out both;
+		}
+		.auth--sheet .auth__panel {
+			position: relative;
+			box-sizing: border-box;
+			max-width: none;
+			max-height: calc(100dvh - 2.5rem);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			padding: 1.5rem 1.5rem calc(2rem + env(safe-area-inset-bottom));
+			background: var(--rt-paper);
+			border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
+			corner-shape: var(--rt-corner-shape);
+			box-shadow: var(--rt-shadow-lift);
+			pointer-events: auto;
+			animation: auth-sheet-up 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+		}
+		.auth--sheet .auth__logo {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-height: 2.75rem;
+			color: var(--rt-ink);
+		}
+		.auth--sheet .auth__close {
+			position: absolute;
+			top: 1.5rem;
+			right: 1rem;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: none;
+			color: var(--rt-ink);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+		}
+		.auth--sheet .auth__close:focus-visible {
+			outline: var(--rt-focus-ring);
+			outline-offset: var(--rt-focus-offset);
+		}
+	}
+	@keyframes auth-sheet-up {
+		from {
+			transform: translateY(100%);
+		}
+		to {
+			transform: translateY(0);
+		}
+	}
+	@keyframes auth-scrim-in {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+	@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+		.auth--sheet .auth__panel,
+		.auth--sheet .auth__scrim {
+			animation: none;
 		}
 	}
 </style>

@@ -1,6 +1,7 @@
 <script>
 	import { cities } from './cities.js';
 	import Icon from '../Icon/Icon.svelte';
+	import CityMark from './CityMark.svelte';
 
 	/**
 	 * RealTalk Tag — canvas artboards 02 "Tags" and 11 "City tags".
@@ -54,18 +55,7 @@
 		{#if icon}
 			<span class="rt-tag__icon">{@render icon()}</span>
 		{:else if market}
-			<svg
-				class="rt-tag__skyline"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="var(--rt-tag-city)"
-				stroke-width={size === 'pill' ? 1.75 : 2}
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				{#each market.paths as d}<path {d} />{/each}
-			</svg>
+			<span class="rt-tag__skyline"><CityMark code={label} strokeWidth={size === 'pill' ? 1.75 : 2} /></span>
 		{/if}
 		{label}{@render children?.()}
 	</svelte:element>
@@ -133,6 +123,7 @@
 		padding: 0 0.625rem 0 0.375rem;
 	}
 	.rt-tag__skyline {
+		display: inline-flex;
 		flex: none;
 		width: 1.125rem;
 		height: 1.125rem;

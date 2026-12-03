@@ -10,6 +10,7 @@
 	import FloatingBrief from '#lib/brief/FloatingBrief.svelte';
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
+	import { me } from '#lib/forums/me.svelte.js';
 	import { page } from '$app/state';
 	import { beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
 	import AuthDialog from './auth/+page.svelte';
@@ -18,8 +19,6 @@
 
 	let latestTransition;
 
-	const DESKTOP_QUERY = '(min-width: 768px)';
-
 	beforeNavigate((navigation) => {
 		const toAuth = navigation.to?.url.pathname === '/auth';
 		const fromAuth = navigation.from?.url.pathname === '/auth';
@@ -27,8 +26,7 @@
 			toAuth &&
 			!fromAuth &&
 			!page.state.auth &&
-			navigation.type !== 'popstate' &&
-			window.matchMedia(DESKTOP_QUERY).matches;
+			navigation.type !== 'popstate';
 		if (!opensDialog) return;
 		navigation.cancel();
 		pushState('', { auth: true });
@@ -92,13 +90,20 @@
 		{ label: 'Terms', href: '/terms' }
 	];
 
-	const tabs = [
+	const baseTabs = [
 		{ id: 'home', icon: 'today', label: 'Today' },
 		{ id: 'analyze', icon: 'analyze', label: 'Analyze' },
 		{ id: 'doors', icon: 'briefcase', label: 'My doors' },
 		{ id: 'map', icon: 'pin', label: 'Map' },
 		{ id: 'profile', icon: 'account', label: 'You' }
 	];
+	const tabs = $derived(
+		baseTabs.map((tab) =>
+			tab.id === 'profile' && me.handle
+				? { ...tab, avatar: { src: me.avatarUrl, seed: me.handle } }
+				: tab
+		)
+	);
 	const routeFor = {
 		home: '/',
 		analyze: '/analyze',
@@ -144,7 +149,7 @@
 
 <ClerkProvider>
 	<GuestDoorsSync />
-	{#if page.state.auth}<AuthDialog />{/if}
+	{#if page.state.auth}<AuthDialog sheet />{/if}
 	<div class="app-shell">
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}

@@ -29,6 +29,7 @@
 	const viewport = viewportVariant();
 	const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
+	let promptedSignIn = false;
 	let status = $state('loading');
 	let profile = $state(null);
 	let joinedAt = $state('');
@@ -72,6 +73,13 @@
 
 	$effect(() => {
 		if (ctx.isLoaded && ctx.auth.userId && !profile) load();
+	});
+
+	$effect(() => {
+		if (!ctx.isLoaded || ctx.auth.userId || promptedSignIn) return;
+		if (viewport.variant !== 'mobile') return;
+		promptedSignIn = true;
+		goto('/auth');
 	});
 
 	async function selectTab(id) {

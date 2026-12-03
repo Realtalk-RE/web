@@ -402,12 +402,28 @@ function dateTicks(series) {
 }
 
 const SHORTEN_TICKS_FROM = 100_000;
+const DOMAIN_MARGIN_SHARE = 0.06;
+const STEP_MULTIPLES = [1, 2, 2.5, 5, 10];
 const shortMoney = new Intl.NumberFormat('en-US', {
 	style: 'currency',
 	currency: 'USD',
 	notation: 'compact',
-	maximumFractionDigits: 1
+	maximumFractionDigits: 2
 });
+
+function niceDomain({ min: lo, max: hi }) {
+	const spread = hi - lo;
+	const margin = spread * DOMAIN_MARGIN_SHARE;
+	const start = Math.floor(Math.log10(spread / 4));
+	for (let power = start; power < start + 12; power++) {
+		for (const multiple of STEP_MULTIPLES) {
+			const step = multiple * 10 ** power;
+			const min = Math.floor((lo - margin) / step) * step;
+			if (min + 2 * step >= hi + margin) return { min, max: min + 2 * step };
+		}
+	}
+	return { min: lo, max: hi };
+}
 
 function valueTicks({ min, max }) {
 	const values = [max, (max + min) / 2, min];
@@ -420,7 +436,7 @@ export function chartOf(series) {
 	if (series.length < 2) return null;
 	const first = series[0].value;
 	const last = series.at(-1).value;
-	const { min, max } = chartDomain(series.map((p) => p.value));
+	const { min, max } = niceDomain(chartDomain(series.map((p) => p.value)));
 	return {
 		points: series.map((p) => p.value),
 		tips: series.map((p) => `${fullDate(p)} · ${money(p.value)}`),

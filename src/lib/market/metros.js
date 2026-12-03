@@ -1,3 +1,5 @@
+import { cityPhotos } from '#lib/market/photos.js';
+
 const ET = 'America/New_York';
 const CT = 'America/Chicago';
 const MT = 'America/Denver';
@@ -12,6 +14,22 @@ const EDMONTON = 'America/Edmonton';
 const WINNIPEG = 'America/Winnipeg';
 const REGINA = 'America/Regina';
 const HALIFAX = 'America/Halifax';
+
+const PROVINCES = new Set([
+	'ON',
+	'QC',
+	'BC',
+	'AB',
+	'MB',
+	'SK',
+	'NS',
+	'NB',
+	'PE',
+	'NL',
+	'YT',
+	'NT',
+	'NU'
+]);
 
 const rows = [
 	['BHM', 'Birmingham', 'AL', 33.5186, -86.8104, CT],
@@ -150,7 +168,7 @@ const rows = [
 	['YQM', 'Moncton', 'NB', 46.0878, -64.7782, 'America/Moncton'],
 	['YFC', 'Fredericton', 'NB', 45.9636, -66.6431, HALIFAX],
 	['YYG', 'Charlottetown', 'PE', 46.2382, -63.1311, HALIFAX],
-	['YYT', 'St. John\'s', 'NL', 47.5615, -52.7126, 'America/St_Johns'],
+	['YYT', "St. John's", 'NL', 47.5615, -52.7126, 'America/St_Johns'],
 	['YXY', 'Whitehorse', 'YT', 60.7212, -135.0568, 'America/Whitehorse'],
 	['YZF', 'Yellowknife', 'NT', 62.454, -114.3718, 'America/Yellowknife'],
 	['YFB', 'Iqaluit', 'NU', 63.7467, -68.517, 'America/Iqaluit']
@@ -160,10 +178,11 @@ export const metros = rows.map(([code, name, state, lat, lon, timeZone]) => ({
 	code,
 	name,
 	state,
+	country: PROVINCES.has(state) ? 'Canada' : 'United States',
 	place: `${name}, ${state}`,
 	timeZone,
 	center: { lat, lon },
 	mentions: [name],
-	photo: null,
+	photo: cityPhotos[code] ?? null,
 	icon: null
 }));

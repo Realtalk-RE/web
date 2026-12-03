@@ -87,6 +87,7 @@ export const markets = [
 ];
 
 export function photoSrc(market, width = 1600) {
+	if (market.photo.url) return market.photo.url;
 	return `https://images.unsplash.com/photo-${market.photo.id}?auto=format&fit=crop&q=70&w=${width}`;
 }
 

@@ -150,7 +150,7 @@ export const fromLookup = (property, found) => ({
 	units: String(found.units || 1)
 });
 
-export const afterSignInPath = (storage) => (readPending(storage) ? '/start' : '/me');
+export const afterSignInPath = (storage) => (readPending(storage) ? '/start' : '/me/profile');
 
 export async function savePendingProperty(storage, add) {
 	const property = readPending(storage);

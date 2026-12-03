@@ -1,8 +1,11 @@
 <script>
+	import Tag from '../Tag/Tag.svelte';
+	import { cities } from '../Tag/cities.js';
+
 	let { parts = [], label = '' } = $props();
 
-	const TONES = ['ink', 'blue', 'ink-2', 'line'];
-	const toneOf = (index) => TONES[index % TONES.length];
+	const FALLBACKS = ['var(--rt-ink)', 'var(--rt-blue)', 'var(--rt-ink-2)', 'var(--rt-line)'];
+	const inkOf = (part, index) => cities[part.label]?.ink ?? FALLBACKS[index % FALLBACKS.length];
 	const summary = $derived(label || parts.map((p) => `${p.label} ${p.share} percent`).join(', '));
 </script>
 
@@ -10,7 +13,8 @@
 	<div class="rt-allocation__bar" role="img" aria-label={summary}>
 		{#each parts as part, i (part.label)}
 			<span
-				class="rt-allocation__segment rt-allocation__segment--{toneOf(i)}"
+				class="rt-allocation__segment"
+				style:background={inkOf(part, i)}
 				style:width="{part.share}%"
 			></span>
 		{/each}
@@ -18,8 +22,9 @@
 	<ul class="rt-allocation__legend">
 		{#each parts as part, i (part.label)}
 			<li>
-				<span class="rt-allocation__dot rt-allocation__dot--{toneOf(i)}"></span>
-				<span class="rt-allocation__label">{part.label}</span>
+				<span class="rt-allocation__label">
+					<Tag kind="city" label={part.label} tone={inkOf(part, i)} />
+				</span>
 				{#if part.note}<span class="rt-allocation__note">{part.note}</span>{/if}
 				<b class="rt-allocation__share">{part.share}%</b>
 			</li>
@@ -31,7 +36,7 @@
 	.rt-allocation {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: 0.75rem;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -42,7 +47,7 @@
 
 	.rt-allocation__bar {
 		display: flex;
-		height: 0.75rem;
+		height: 0.5rem;
 		gap: 2px;
 	}
 	.rt-allocation__segment {
@@ -58,27 +63,10 @@
 		border-radius: var(--rt-radius-pill);
 	}
 
-	.rt-allocation__segment--ink,
-	.rt-allocation__dot--ink {
-		background: var(--rt-ink);
-	}
-	.rt-allocation__segment--blue,
-	.rt-allocation__dot--blue {
-		background: var(--rt-blue);
-	}
-	.rt-allocation__segment--ink-2,
-	.rt-allocation__dot--ink-2 {
-		background: var(--rt-ink-2);
-	}
-	.rt-allocation__segment--line,
-	.rt-allocation__dot--line {
-		background: var(--rt-line);
-	}
-
 	.rt-allocation__legend {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: 0.375rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -87,12 +75,6 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-	}
-	.rt-allocation__dot {
-		flex: none;
-		width: 0.75rem;
-		height: 0.75rem;
-		border-radius: 50%;
 	}
 	.rt-allocation__label {
 		flex: 1;

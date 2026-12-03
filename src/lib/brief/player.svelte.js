@@ -13,6 +13,8 @@ const HIDDEN_HOST_STYLE =
 const YT_ENDED = 0;
 const YT_PLAYING = 1;
 const YT_PAUSED = 2;
+const MOBILE_QUERY = '(max-width: 767px)';
+const GESTURE_EVENTS = ['pointerdown', 'touchend', 'keydown'];
 
 export const brief = $state({
 	title: '',
@@ -33,6 +35,10 @@ let items = [];
 let index = 0;
 let liveItem = null;
 let loading = false;
+let ready;
+let resolveReady;
+let stageNode = null;
+let stageFrame;
 let ticker;
 let host;
 
@@ -62,7 +68,7 @@ function createHost() {
 }
 
 export function placePreview(anchor) {
-	if (!host) return;
+	if (!host || stageNode) return;
 	if (!anchor || !brief.preview) {
 		host.style.cssText = HIDDEN_HOST_STYLE;
 		host.setAttribute('aria-hidden', 'true');
@@ -74,6 +80,44 @@ export function placePreview(anchor) {
 	const top = fitsAbove ? anchor.top - PREVIEW_HEIGHT - PREVIEW_GAP : anchor.bottom + PREVIEW_GAP;
 	host.removeAttribute('aria-hidden');
 	host.style.cssText = `position:fixed;left:${left}px;top:${top}px;width:${PREVIEW_WIDTH}px;height:${PREVIEW_HEIGHT}px;z-index:45;overflow:hidden;border-radius:1rem;background:#000;box-shadow:0 0.5rem 2rem rgba(0,0,0,0.3)`;
+}
+
+const STAGE_HOST_STYLE = (rect) =>
+	`position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;z-index:5;overflow:hidden;border-radius:var(--rt-radius-squircle-40, 2rem);background:#000`;
+
+function trackStage() {
+	if (!stageNode || !host) return;
+	host.removeAttribute('aria-hidden');
+	host.style.cssText = STAGE_HOST_STYLE(stageNode.getBoundingClientRect());
+	stageFrame = requestAnimationFrame(trackStage);
+}
+
+export async function playItem(item) {
+	if (typeof window === 'undefined' || !item?.id) return;
+	await load();
+	await ready;
+	if (!player) return;
+	brief.dismissed = false;
+	items = [item, ...items.filter((existing) => existing.id !== item.id)];
+	select(0, { play: true });
+}
+
+export function stage(node, item) {
+	stageNode = node;
+	brief.preview = false;
+	playItem(item);
+	trackStage();
+	return {
+		update(next) {
+			if (next?.id !== item?.id) playItem(next);
+			item = next;
+		},
+		destroy() {
+			cancelAnimationFrame(stageFrame);
+			if (stageNode === node) stageNode = null;
+			placePreview(null);
+		}
+	};
 }
 
 export function togglePreview() {
@@ -111,6 +155,17 @@ function onStateChange({ data }) {
 	}
 }
 
+function autoplayOnMobile() {
+	if (stageNode || !window.matchMedia(MOBILE_QUERY).matches || brief.dismissed) return;
+	const stop = () => GESTURE_EVENTS.forEach((type) => window.removeEventListener(type, start, true));
+	const start = () => {
+		stop();
+		if (!brief.started && !brief.dismissed) player.playVideo();
+	};
+	GESTURE_EVENTS.forEach((type) => window.addEventListener(type, start, { capture: true, once: true }));
+	player.playVideo();
+}
+
 function show(item) {
 	brief.title = item.title;
 	brief.description = item.description ?? '';
@@ -137,12 +192,17 @@ async function pickVideos() {
 }
 
 export async function load() {
-	if (player || loading || typeof window === 'undefined') return;
+	if (typeof window === 'undefined') return;
+	if (player || loading) return ready;
 	loading = true;
+	ready ??= new Promise((resolve) => (resolveReady = resolve));
 	try {
 		const [videos, YT] = await Promise.all([pickVideos(), loadYouTubeApi()]);
 		items = liveItem ? [liveItem, ...videos] : videos;
-		if (!items.length) return;
+		if (!items.length) {
+			resolveReady();
+			return;
+		}
 		show(items[0]);
 		player = new YT.Player(createHost(), {
 			videoId: items[0].id,
@@ -156,6 +216,8 @@ export async function load() {
 					frame.style.height = '100%';
 					brief.available = true;
 					brief.duration = player.getDuration();
+					resolveReady();
+					autoplayOnMobile();
 				},
 				onStateChange,
 				onError: () => {
@@ -166,6 +228,7 @@ export async function load() {
 		});
 	} catch {
 		brief.available = false;
+		resolveReady();
 	} finally {
 		loading = false;
 	}

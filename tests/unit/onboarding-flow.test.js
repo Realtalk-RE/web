@@ -97,7 +97,7 @@ test('only problems RealTalk can help with get a link', () => {
 
 test('sign-in returns to onboarding only when a property is waiting', () => {
 	const storage = memory();
-	assert.equal(afterSignInPath(storage), '/me');
+	assert.equal(afterSignInPath(storage), '/me/profile');
 	rememberForSave(storage, duplex());
 	assert.equal(afterSignInPath(storage), '/start');
 });
@@ -109,7 +109,7 @@ test('a waiting property is saved once', async () => {
 	const add = async (draft) => saved.push(draft);
 	await Promise.all([savePendingProperty(storage, add), savePendingProperty(storage, add)]);
 	assert.equal(saved.length, 1);
-	assert.equal(afterSignInPath(storage), '/me');
+	assert.equal(afterSignInPath(storage), '/me/profile');
 });
 
 test('a failed save keeps the property for another try', async () => {
@@ -126,7 +126,7 @@ test('a failed save keeps the property for another try', async () => {
 test('unreadable storage counts as nothing waiting', () => {
 	const storage = memory();
 	storage.setItem('rt-onboarding', '{broken');
-	assert.equal(afterSignInPath(storage), '/me');
+	assert.equal(afterSignInPath(storage), '/me/profile');
 });
 
 test('a looked-up two-unit building becomes a duplex and keeps typed numbers', () => {

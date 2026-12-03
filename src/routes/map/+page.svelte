@@ -264,15 +264,8 @@
 	// The tools only exist on desktop; a ?compare link opened on a phone shows the plain map.
 	let toolsShown = $derived(toolsOpen && isDesktop);
 
-	const layerIcons = {
-		'rent-growth': 'growth',
-		price: 'tag',
-		flood: 'layers',
-		crime: 'shield',
-		schools: 'book'
-	};
 	let layers = $derived(
-		infoViews.map((v) => ({ id: v.id, label: v.label, icon: layerIcons[v.id] ?? 'layers' }))
+		infoViews.map((v) => ({ id: v.id, label: v.label, icon: v.icon ?? 'layers' }))
 	);
 	const levels = [
 		{ id: 'city', label: 'City', icon: 'map', noun: 'city' },

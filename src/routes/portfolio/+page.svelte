@@ -19,7 +19,7 @@
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import PortfolioCity from '#lib/components/PortfolioCity/PortfolioCity.svelte';
 	import TownWidget from '#lib/components/TownWidget/TownWidget.svelte';
-	import DoorsGame from '#lib/components/DoorsGame/DoorsGame.svelte';
+	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
 	import { markets } from '#lib/market/markets.js';
@@ -36,11 +36,13 @@
 	} from '#lib/portfolio/api.js';
 	import {
 		addGuest,
-		addSampleGuest,
 		editGuest,
+		getPortfolioMode,
+		listDemo,
 		listGuest,
 		moveGuestToAccount,
-		removeGuest
+		removeGuest,
+		setPortfolioMode
 	} from '#lib/portfolio/guest.js';
 	import { VALUE_FIELD, editStep, returnPath } from '#lib/portfolio/edit.js';
 	import {
@@ -77,7 +79,7 @@
 	const ADD_BUTTON_ID = 'portfolio-add';
 	const VALUE_INPUT_ID = 'portfolio-current-value';
 	const FORM_TITLE_ID = 'portfolio-form-title';
-	const CARD_PADDING = 'clamp(1.25rem, 5vw, 2rem)';
+	const CARD_PADDING = 'clamp(0.75rem, 3vw, 1rem)';
 	const MISSING_PROPERTY = 'That property isn’t in your doors.';
 
 	const ctx = useClerkContext();
@@ -91,6 +93,15 @@
 		['multifamily', 'duplex'].includes(type)
 			? '/design/homes/indy-duplex.svg'
 			: '/design/homes/mesa-ranch.svg';
+
+	const MODES = [
+		{ id: 'demo', label: 'Demo portfolio' },
+		{ id: 'mine', label: 'My portfolio' }
+	];
+
+	let mode = $state('');
+	const demo = $derived(mode === 'demo');
+	const pageTitle = $derived(MODES.find((m) => m.id === mode)?.label ?? 'Portfolio');
 
 	let properties = $state([]);
 	let loading = $state(true);
@@ -165,7 +176,7 @@
 	const chartNote = $derived(coverageNote(charted));
 	const cards = $derived(figureGroups(snapshotFigures(totals), PORTFOLIO_GROUPS));
 	const missingValue = $derived(unvaluedNote(properties));
-	const allocation = $derived(allocationOf(properties, (p) => p.city));
+	const allocation = $derived(allocationOf(properties, (p) => p.market));
 	const sourceDate = $derived(
 		properties.length
 			? new Date(Math.max(...properties.map((p) => Date.parse(p.updated_at)))).toLocaleDateString(
@@ -216,7 +227,9 @@
 		loadError = '';
 		try {
 			let body;
-			if (signedIn) {
+			if (demo) {
+				body = listDemo();
+			} else if (signedIn) {
 				await moveGuestToAccount(addProperty).catch(() => null);
 				body = await listPortfolio();
 			} else {
@@ -232,7 +245,11 @@
 	}
 
 	$effect(() => {
-		if (authKnown) load();
+		if (authKnown && !mode) mode = getPortfolioMode(signedIn ? 'mine' : 'demo');
+	});
+
+	$effect(() => {
+		if (authKnown && mode) load();
 	});
 
 	afterNavigate(({ from }) => {
@@ -241,7 +258,7 @@
 
 	$effect(() => {
 		const link = {
-			requested: page.url.searchParams.get('edit') ?? '',
+			requested: demo ? '' : (page.url.searchParams.get('edit') ?? ''),
 			loaded,
 			properties
 		};
@@ -385,19 +402,28 @@
 	}
 
 	const confirmer = createConfirm();
-	const canAdd = $derived(authKnown && properties.length > 0 && !loadError);
-	const pending = $derived(!authKnown || (loading && !properties.length));
+	const canAdd = $derived(authKnown && !demo && properties.length > 0 && !loadError);
+	const pending = $derived(!authKnown || !mode || (loading && !properties.length));
 
-	function trySample() {
-		addSampleGuest();
-		load();
+	function changeMode(next) {
+		if (next === mode) return;
+		hideForm();
+		notice = '';
+		properties = [];
+		mode = next;
+		setPortfolioMode(next);
+	}
+
+	function startMine() {
+		changeMode('mine');
+		openForm();
 	}
 </script>
 
-<svelte:head><title>My doors · RealTalk</title></svelte:head>
+<svelte:head><title>{pageTitle} · RealTalk</title></svelte:head>
 
 {#snippet skeleton()}
-	<div class="portfolio__skeleton" role="status" aria-label="Loading your doors">
+	<div class="portfolio__skeleton" role="status" aria-label="Loading your portfolio">
 		<div class="portfolio__skeleton" aria-hidden="true">
 			<PortfolioCity loading />
 			<div class="portfolio__skeleton-stats">
@@ -422,7 +448,7 @@
 			</div>
 			<div class="portfolio__cards">
 				{#each PORTFOLIO_GROUPS as card (card.title)}
-					<Card padding={CARD_PADDING} plainOnPhone>
+					<Card padding={CARD_PADDING} plainOnPhone flat>
 						<div class="portfolio__card">
 							<Skeleton kind="title" width="6rem" />
 							<Skeleton kind="text" />
@@ -547,9 +573,14 @@
 	</form>
 {/snippet}
 
-<PageSheet title="My doors" ruled={false}>
+<PageSheet title={pageTitle} ruled={false}>
 	{#snippet action()}
-		{#if canAdd || pending}
+		{#if mode}
+			<SortMenu label="Portfolio" options={MODES} value={mode} onchange={changeMode} />
+		{/if}
+		{#if demo}
+			<Button variant="outline" size="compact" onclick={startMine}>Start my portfolio</Button>
+		{:else if canAdd || pending}
 			<Button
 				id={ADD_BUTTON_ID}
 				variant="outline"
@@ -562,19 +593,9 @@
 		{/if}
 	{/snippet}
 
-	{#if !authKnown}
+	{#if !authKnown || !mode}
 		{@render skeleton()}
 	{:else}
-		{#if !signedIn}
-			<div class="portfolio__guest" role="status">
-				<p class="portfolio__guest-text">
-					<b>This town is a simulation.</b> It lives in this browser only. Create an account to save it.
-				</p>
-				<Button variant="primary" size="compact" onclick={() => goto('/auth')}>
-					Save my doors
-				</Button>
-			</div>
-		{/if}
 		{#if notice}<p class="portfolio__notice" role="status">{notice}</p>{/if}
 		<div class="portfolio__layout">
 			{#if formOpen && !planning}
@@ -595,9 +616,6 @@
 						{/snippet}
 					</EmptyState>
 				{:else if properties.length}
-					<div class="portfolio__stats">
-						<StatStrip {stats} />
-					</div>
 					<section class="portfolio__summary" aria-label="Summary">
 						<span class="portfolio__eyebrow">Estimated value</span>
 						<span class="portfolio__equity">{cellOf('money', totals.value).text}</span>
@@ -624,34 +642,39 @@
 						{/if}
 					</section>
 					<div class="portfolio__overview">
-						{#if chart}
-							<div class="portfolio__card portfolio__chart">
-								<TrendChart
-									bleed
-									title="My doors"
-									value={money(chart.last)}
-									change={chart.change}
-									up={chart.up}
-									points={chart.points}
-									min={chart.min}
-									max={chart.max}
-									tips={chart.tips}
-									yTicks={chart.yTicks}
-									xTicks={chart.xTicks}
-									label="Value of my doors, {range}"
-								/>
-								<SegmentedControl
-									label="Period"
-									size="small"
-									options={RANGES}
-									active={range}
-									onchange={(id) => (range = id)}
-								/>
-								{#if chartNote}
-									<span class="portfolio__eyebrow" aria-live="polite">{chartNote}</span>
-								{/if}
+						<div class="portfolio__trend-column">
+							{#if chart}
+								<div class="portfolio__card portfolio__chart">
+									<TrendChart
+										bleed
+										title={pageTitle}
+										value={money(chart.last)}
+										change={chart.change}
+										up={chart.up}
+										points={chart.points}
+										min={chart.min}
+										max={chart.max}
+										tips={chart.tips}
+										yTicks={chart.yTicks}
+										xTicks={chart.xTicks}
+										label="Value of {pageTitle.toLowerCase()}, {range}"
+									/>
+									<SegmentedControl
+										label="Period"
+										size="small"
+										options={RANGES}
+										active={range}
+										onchange={(id) => (range = id)}
+									/>
+									{#if chartNote}
+										<span class="portfolio__eyebrow" aria-live="polite">{chartNote}</span>
+									{/if}
+								</div>
+							{/if}
+							<div class="portfolio__stats">
+								<StatStrip {stats} />
 							</div>
-						{/if}
+						</div>
 						<div class="portfolio__town">
 							<TownWidget
 								bind:expanded={townExpanded}
@@ -673,7 +696,7 @@
 					</div>
 					<div class="portfolio__cards">
 						{#each cards as card (card.title)}
-							<Card padding={CARD_PADDING} plainOnPhone>
+							<Card padding={CARD_PADDING} plainOnPhone flat>
 								<div class="portfolio__card">
 									<h2 class="portfolio__head">{card.title}</h2>
 									<FigureList figures={card.figures} />
@@ -685,7 +708,7 @@
 						{/each}
 						<div class="portfolio__wide">
 							{#if allocation.length}
-								<Card padding={CARD_PADDING} plainOnPhone>
+								<Card padding={CARD_PADDING} plainOnPhone flat>
 									<div class="portfolio__card">
 										<h2 class="portfolio__head">Value by city</h2>
 										<AllocationBar parts={allocation} />
@@ -695,49 +718,53 @@
 						</div>
 					</div>
 					<section class="portfolio__holdings" aria-label="Properties">
-						<div class="portfolio__holdings-head">
-							<div class="portfolio__holdings-title">
-								<h2 class="portfolio__head">Properties</h2>
-								<span class="portfolio__eyebrow portfolio__wide" aria-live="polite">
-									{sortNote(view, sort)}
-								</span>
-								<span class="portfolio__eyebrow portfolio__narrow" aria-live="polite">
-									{phoneList.note}
-								</span>
+						<Card padding="0" flat>
+							<div class="portfolio__holdings-body">
+								<div class="portfolio__holdings-head">
+									<div class="portfolio__holdings-title">
+										<h2 class="portfolio__head">Properties</h2>
+										<span class="portfolio__eyebrow portfolio__wide" aria-live="polite">
+											{sortNote(view, sort)}
+										</span>
+										<span class="portfolio__eyebrow portfolio__narrow" aria-live="polite">
+											{phoneList.note}
+										</span>
+									</div>
+									<div class="portfolio__views portfolio__wide">
+										<SegmentedControl
+											label="Columns"
+											options={VIEWS}
+											active={view}
+											onchange={(id) => (view = id)}
+										/>
+									</div>
+								</div>
+								<div class="portfolio__table portfolio__wide">
+									<HoldingsTable
+										caption="Properties"
+										nameLabel="Property"
+										{columns}
+										rows={tableRows}
+										totals={tableTotals}
+										{sort}
+										onsort={(key) => (sortState = nextSort(sort, key))}
+									/>
+									{#each tableNotes as note (note)}
+										<span class="portfolio__eyebrow">{note}</span>
+									{/each}
+								</div>
+								<div class="portfolio__list portfolio__narrow">
+									<SegmentedControl
+										label="Show and sort by"
+										size="small"
+										options={PHONE_METRICS}
+										active={phoneMetric}
+										onchange={(id) => (phoneMetric = id)}
+									/>
+									<PortfolioList size={64} properties={phoneList.rows} addLabel="" />
+								</div>
 							</div>
-							<div class="portfolio__views portfolio__wide">
-								<SegmentedControl
-									label="Columns"
-									options={VIEWS}
-									active={view}
-									onchange={(id) => (view = id)}
-								/>
-							</div>
-						</div>
-						<div class="portfolio__table portfolio__wide">
-							<HoldingsTable
-								caption="Properties"
-								nameLabel="Property"
-								{columns}
-								rows={tableRows}
-								totals={tableTotals}
-								{sort}
-								onsort={(key) => (sortState = nextSort(sort, key))}
-							/>
-							{#each tableNotes as note (note)}
-								<span class="portfolio__eyebrow">{note}</span>
-							{/each}
-						</div>
-						<div class="portfolio__list portfolio__narrow">
-							<SegmentedControl
-								label="Show and sort by"
-								size="small"
-								options={PHONE_METRICS}
-								active={phoneMetric}
-								onchange={(id) => (phoneMetric = id)}
-							/>
-							<PortfolioList size={64} properties={phoneList.rows} addLabel="" />
-						</div>
+						</Card>
 					</section>
 				{:else}
 					<PortfolioCity
@@ -759,9 +786,11 @@
 							onadd={() => openForm()}
 						/>
 					{/if}
-					{#if !signedIn && !planning}
+					{#if !planning}
 						<div class="portfolio__sample">
-							<Button variant="outline" onclick={trySample}>Try a sample portfolio</Button>
+							<Button variant="outline" onclick={() => changeMode('demo')}>
+								See the demo portfolio
+							</Button>
 						</div>
 					{/if}
 				{/if}
@@ -769,10 +798,6 @@
 		</div>
 	{/if}
 </PageSheet>
-
-{#if authKnown && !loading}
-	<DoorsGame {markets} doors={properties} />
-{/if}
 
 <div class="portfolio__confirm">
 	<ConfirmDialog
@@ -784,28 +809,6 @@
 </div>
 
 <style>
-	.portfolio__guest {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem 1rem;
-		margin-bottom: 1.5rem;
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-wash);
-	}
-	.portfolio__guest-text {
-		margin: 0;
-		min-width: 0;
-		color: var(--rt-ink-2);
-	}
-	.portfolio__guest-text b {
-		color: var(--rt-ink);
-		font-weight: 600;
-	}
 	.portfolio__sample {
 		display: flex;
 		justify-content: center;
@@ -963,7 +966,18 @@
 		flex-direction: column;
 		gap: 1.5rem;
 	}
+	.portfolio__list,
+	.portfolio__table > :global(.portfolio__eyebrow) {
+		padding-inline: 1rem;
+	}
+	.portfolio__holdings-body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding-block: 0.75rem;
+	}
 	.portfolio__holdings-head {
+		padding-inline: 1rem;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -1034,6 +1048,12 @@
 	.portfolio__stats {
 		overflow-wrap: anywhere;
 	}
+	.portfolio__trend-column {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		min-width: 0;
+	}
 	.portfolio__overview {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -1071,7 +1091,7 @@
 	.portfolio__card {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: 0.75rem;
 	}
 	.portfolio__form {
 		display: flex;
@@ -1080,10 +1100,10 @@
 	}
 	.portfolio__head {
 		margin: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: 600;
+		letter-spacing: var(--rt-body-tracking);
 	}
 	.portfolio__form-title:focus-visible {
 		outline: var(--rt-focus-ring);

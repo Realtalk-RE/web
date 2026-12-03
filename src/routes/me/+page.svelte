@@ -29,7 +29,7 @@
 
 	$effect(() => {
 		if (ctx.auth.userId && viewport.variant === 'desktop') {
-			goto('/me/settings/account', { replaceState: true });
+			goto('/me/profile', { replaceState: true });
 		}
 	});
 

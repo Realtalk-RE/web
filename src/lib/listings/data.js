@@ -193,18 +193,19 @@ export async function getListing(id, center) {
 // the colors live in the design system's ImmersiveMap/infoRamps.js. `ramp` (token pair) stays
 // for callers that only know two-color ramps.
 const LOOKS = {
-	'rent-growth': { look: 'buildings', rampName: 'growth' },
-	flood: { look: 'buildings', rampName: 'flood' },
-	crime: { look: 'buildings', rampName: 'heat' },
-	schools: { look: 'buildings', rampName: 'growth' },
-	price: { look: 'buildings', rampName: 'teal-red' }
+	'rent-growth': { look: 'buildings', rampName: 'blue', icon: 'growth' },
+	flood: { look: 'buildings', rampName: 'blue', icon: 'waves' },
+	crime: { look: 'buildings', rampName: 'blue', icon: 'shield-warning' },
+	schools: { look: 'buildings', rampName: 'blue', icon: 'graduation-cap' },
+	price: { look: 'buildings', rampName: 'blue', icon: 'currency-dollar' }
 };
+const BLUE_RAMP = ['#EEF3FB', '#2F7FE0'];
 const RAMPS = {
-	'rent-growth': ['var(--rt-wash)', 'var(--rt-up)'],
-	flood: ['var(--rt-wash)', 'var(--rt-blue)'],
-	crime: ['var(--rt-up)', 'var(--rt-error)'],
-	schools: ['var(--rt-error)', 'var(--rt-up)'],
-	price: ['var(--rt-map-ramp-start)', 'var(--rt-map-ramp-end)']
+	'rent-growth': BLUE_RAMP,
+	flood: BLUE_RAMP,
+	crime: BLUE_RAMP,
+	schools: BLUE_RAMP,
+	price: BLUE_RAMP
 };
 
 /** "+3.1%" / "−1.9%" for a percent layer; "$356k" / "$1.29M" for a dollar layer. */

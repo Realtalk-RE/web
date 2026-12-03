@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
-	import VideoEmbed from '#lib/components/VideoPlayer/VideoEmbed.svelte';
+	import { stage } from '#lib/brief/player.svelte.js';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import ArticleCard from '#lib/components/ArticleCard/ArticleCard.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
@@ -79,7 +79,12 @@
 	<PageSheet title={episode.title} intro={[episode.show, episode.date].filter(Boolean).join(' · ')}>
 		<div class="episode__stage">
 			{#if episode.videoId}
-				<VideoEmbed videoId={episode.videoId} title={episode.title} />
+				<div
+					class="episode__player"
+					role="region"
+					aria-label={episode.title}
+					use:stage={{ id: episode.videoId, title: episode.title, description: episode.summary ?? '' }}
+				></div>
 			{:else}
 				<EmptyState
 					icon="podcasts"
@@ -187,6 +192,13 @@
 		flex-direction: column;
 		gap: 1rem;
 		max-width: 56rem;
+	}
+	.episode__player {
+		aspect-ratio: 16 / 9;
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-ink);
+		box-shadow: var(--rt-shadow-lift);
 	}
 	.episode__summary {
 		margin: 0;

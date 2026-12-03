@@ -120,6 +120,12 @@
 			{@render glyph()}
 			<span class="rt-audio-pill__label">{playing ? 'Pause' : 'Play'}</span>
 		</button>
+		{#if hasNext}
+			<button type="button" class="rt-audio-pill__skip" aria-label="Next video" onclick={() => onnext?.()}>
+				<Icon name="play" weight="fill" size={14} />
+				<span class="rt-audio-pill__next-bar"></span>
+			</button>
+		{/if}
 		{#if ondismiss}
 			<button type="button" class="rt-audio-pill__close" aria-label="Close player" onclick={() => ondismiss()}>
 				<Icon name="x" size={16} />
@@ -487,6 +493,37 @@
 		font: inherit;
 		cursor: pointer;
 	}
+	.rt-audio-pill__skip {
+		flex: none;
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		margin-left: 0.25rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		color: inherit;
+		cursor: pointer;
+		transition:
+			background-color var(--rt-motion) var(--rt-motion-ease),
+			scale var(--rt-motion-press) var(--rt-motion-ease);
+	}
+	.rt-audio-pill__skip > :global(svg) {
+		margin-right: 0.125rem;
+	}
+	.rt-audio-pill__skip:hover {
+		background: color-mix(in srgb, var(--rt-paper) 16%, var(--rt-ink));
+	}
+	.rt-audio-pill__skip:active {
+		scale: 0.88;
+	}
+	.rt-audio-pill__skip:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
 	.rt-audio-pill__close {
 		flex: none;
 		display: grid;
@@ -522,6 +559,17 @@
 		font-weight: 600;
 		min-width: 2.125rem;
 		text-align: left;
+	}
+
+	@media (max-width: 767px) {
+		.rt-audio-pill__action {
+			justify-content: center;
+			width: 2rem;
+			padding: 0;
+		}
+		.rt-audio-pill__label {
+			display: none;
+		}
 	}
 
 	.rt-audio-pill__sheet {

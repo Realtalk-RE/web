@@ -4,37 +4,50 @@
 	import { allMarkets } from '#lib/market/markets.js';
 
 	const LANDMARK_SIZE = 28;
-	const cities = [...allMarkets].sort((a, b) => a.name.localeCompare(b.name));
+	const COUNTRIES = ['United States', 'Canada'];
+	const byName = (a, b) => a.name.localeCompare(b.name);
+	const groups = COUNTRIES.map((country) => ({
+		country,
+		cities: allMarkets.filter((m) => (m.country ?? 'United States') === country).sort(byName)
+	}));
 </script>
 
 <svelte:head><title>Discover markets · RealTalk</title></svelte:head>
 
-<main class="discover">
-	<header class="discover__intro">
-		<h1 class="discover__display">Discover Markets</h1>
-		<p class="discover__lede">
-			Each market is its own feed of stories, homes for sale and charts. Pick a city to see it.
-		</p>
-	</header>
+<div class="discover-page">
+	<main class="discover">
+		<header class="discover__intro">
+			<h1 class="discover__display">Discover Markets</h1>
+			<p class="discover__lede">
+				Each market is its own feed of stories, homes for sale and charts. Pick a city to see it.
+			</p>
+		</header>
 
-	<section class="discover__section" aria-label="All markets">
-		<div class="discover__grid">
-			{#each cities as city (city.code)}
-				<CategoryTile
-					label={city.name}
-					count={city.state ?? city.place.split(', ').pop()}
-					href="/markets/{city.code}"
-					tone={city.tone}
-					flat
-				>
-					{#snippet mark()}<Landmark name={city.landmark} size={LANDMARK_SIZE} />{/snippet}
-				</CategoryTile>
-			{/each}
-		</div>
-	</section>
-</main>
+		{#each groups as group (group.country)}
+			<section class="discover__section" aria-label={group.country}>
+				<h3 class="discover__country">{group.country}</h3>
+				<div class="discover__grid">
+					{#each group.cities as city (city.code)}
+						<CategoryTile
+							label={city.name}
+							count={city.state ?? city.place.split(', ').pop()}
+							href="/markets/{city.code}"
+							tone={city.tone}
+							flat
+						>
+							{#snippet mark()}<Landmark name={city.landmark} size={LANDMARK_SIZE} />{/snippet}
+						</CategoryTile>
+					{/each}
+				</div>
+			</section>
+		{/each}
+	</main>
+</div>
 
 <style>
+	.discover-page {
+		background: var(--rt-wash);
+	}
 	.discover {
 		display: flex;
 		flex-direction: column;
@@ -64,6 +77,13 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+	}
+	.discover__country {
+		margin: 0;
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-title-weight);
+		letter-spacing: var(--rt-title-tracking);
 	}
 	.discover__grid {
 		display: grid;

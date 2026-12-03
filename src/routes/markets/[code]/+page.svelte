@@ -93,7 +93,8 @@
 
 {#snippet photoCredit()}
 	Photo by <a href={market.photo.creditUrl} target="_blank" rel="noopener">{market.photo.credit}</a>
-	on <a href={market.photo.sourceUrl} target="_blank" rel="noopener">Unsplash</a>
+	on <a href={market.photo.sourceUrl} target="_blank" rel="noopener">{market.photo.source ?? 'Unsplash'}</a>{#if market.photo.license}
+		· {market.photo.license}{/if}
 {/snippet}
 
 <MarketHero

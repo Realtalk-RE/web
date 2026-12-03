@@ -2,6 +2,7 @@
 	import Button from '../Button/Button.svelte';
 	import Card from '../Card/Card.svelte';
 	import Icon from '../Icon/Icon.svelte';
+	import Tag from '../Tag/Tag.svelte';
 	import PortfolioCity from '../PortfolioCity/PortfolioCity.svelte';
 	import { sceneryOf } from '../PortfolioCity/scenery.js';
 
@@ -26,7 +27,6 @@
 	let dialog = $state();
 
 	const scene = $derived(sceneryOf(properties));
-	const nextUnlock = $derived(scene.unlocks.find((unlock) => !unlock.unlocked));
 
 	$effect(() => {
 		if (!dialog) return;
@@ -50,7 +50,7 @@
 	}
 </script>
 
-<Card padding="1rem">
+<Card padding="0.75rem" flat>
 	<section class="rt-town" aria-labelledby={titleId}>
 		<header class="rt-town__head">
 			<h2 class="rt-town__title" id={titleId}>{title}</h2>
@@ -71,16 +71,13 @@
 		/>
 		<ul class="rt-town__districts" aria-label="Districts">
 			{#each scene.districts as district (district.code)}
-				<li class="rt-town__district" style:--tint="var(--city-tint-{district.tint})">
-					<span class="rt-town__swatch" aria-hidden="true"></span>
-					{district.name}
-					<span class="rt-town__count">{district.count}</span>
+				<li>
+					<Tag kind="city" label={district.code} tone="var(--rt-ink-2)">
+						<span class="rt-town__count">{district.count}</span>
+					</Tag>
 				</li>
 			{/each}
 		</ul>
-		{#if nextUnlock}
-			<p class="rt-town__next"><b>Next in your town:</b> {nextUnlock.label}. {nextUnlock.hint}.</p>
-		{/if}
 	</section>
 </Card>
 
@@ -115,14 +112,6 @@
 				{onadd}
 				{onopen}
 			/>
-			<ul class="rt-town__unlocks" aria-label="What your town has unlocked">
-				{#each scene.unlocks as unlock (unlock.id)}
-					<li class="rt-town__unlock" class:is-locked={!unlock.unlocked}>
-						<b>{unlock.label}</b>
-						<span>{unlock.unlocked ? 'In your town' : unlock.hint}</span>
-					</li>
-				{/each}
-			</ul>
 		</div>
 	{/if}
 </dialog>
@@ -131,7 +120,7 @@
 	.rt-town {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: 0.5rem;
 		min-width: 0;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
@@ -150,10 +139,10 @@
 	}
 	.rt-town__title {
 		margin: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: 600;
+		letter-spacing: var(--rt-body-tracking);
 	}
 	.rt-town :global(.rt-city) {
 		margin-inline: 0;
@@ -166,45 +155,22 @@
 		padding: 0;
 		list-style: none;
 	}
-	.rt-town__district {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.25rem 0.75rem;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-wash);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-	}
-	.rt-town__swatch {
-		width: 0.75rem;
-		height: 0.75rem;
-		border-radius: 50%;
-		background: var(--tint);
-	}
 	.rt-town__count {
+		margin-left: 0.25rem;
 		color: var(--rt-ink-2);
-	}
-	.rt-town__next {
-		margin: 0;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-	.rt-town__next b {
-		color: var(--rt-ink);
 	}
 
 	.rt-town-dialog {
-		width: min(72rem, calc(100vw - 2rem));
+		width: 100vw;
 		max-width: none;
-		max-height: calc(100dvh - 2rem);
+		height: 100dvh;
+		max-height: none;
+		margin: 0;
 		padding: 0;
 		border: 0;
-		border-radius: var(--rt-radius-squircle-40);
+		border-radius: 0;
 		background: var(--rt-paper);
 		color: var(--rt-ink);
-		box-shadow: var(--rt-shadow-lift);
 		overflow: auto;
 	}
 	.rt-town-dialog::backdrop {
@@ -214,7 +180,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		padding: 1.25rem;
+		min-height: 100%;
+		padding: 1rem;
 		font-family: var(--rt-font-family);
 		--city-tint-0: var(--rt-blue);
 		--city-tint-1: var(--rt-up);
@@ -226,30 +193,5 @@
 	.rt-town-dialog :global(.rt-city) {
 		margin-inline: 0;
 	}
-	.rt-town__unlocks {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-		gap: 0.75rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.rt-town__unlock {
-		display: flex;
-		flex-direction: column;
-		padding: 0.75rem 1rem;
-		border-radius: var(--rt-radius-squircle-24);
-		background: var(--rt-wash);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-	.rt-town__unlock b {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink);
-	}
-	.rt-town__unlock.is-locked b {
-		color: var(--rt-ink-2);
-	}
+
 </style>

@@ -1,5 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
+	import Avatar from '../Avatar/Avatar.svelte';
 	let { tabs = [], active = '', onchange, label = 'Main', size = 'default' } = $props();
 </script>
 
@@ -13,7 +14,16 @@
 			aria-label={tab.label}
 			aria-current={current ? 'page' : undefined}
 		>
-			{#if size === 'full' && current}
+			{#if tab.avatar}
+				<span class="rt-tab-bar__avatar" class:rt-tab-bar__avatar--current={current}>
+					<Avatar
+						src={tab.avatar.src}
+						seed={tab.avatar.seed}
+						alt=""
+						size={size === 'full' ? 30 : 24}
+					/>
+				</span>
+			{:else if size === 'full' && current}
 				<span class="rt-tab-bar__glyph" aria-hidden="true">
 					<span class="rt-tab-bar__echo"><Icon name={tab.icon} size={28} weight="fill" /></span>
 					<Icon name={tab.icon} size={28} weight="fill" />
@@ -83,6 +93,15 @@
 		.rt-tab-bar--full {
 			background: var(--rt-paper);
 		}
+	}
+
+	.rt-tab-bar__avatar {
+		display: inline-flex;
+		border-radius: var(--rt-radius-pill);
+		box-shadow: 0 0 0 2px transparent;
+	}
+	.rt-tab-bar__avatar--current {
+		box-shadow: 0 0 0 2px var(--rt-ink);
 	}
 
 	.rt-tab-bar__glyph {

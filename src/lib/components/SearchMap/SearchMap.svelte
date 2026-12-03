@@ -44,10 +44,6 @@
 
 	/** A view's ramp stops: its named info-view ramp, else its [low, high] token pair. */
 	const stopsOf = (view) => infoRamp(view?.rampName) ?? view?.ramp ?? null;
-	const swatchOf = (view) => {
-		const stops = stopsOf(view);
-		return stops?.length ? `linear-gradient(135deg, ${stops.join(', ')})` : 'var(--rt-wash)';
-	};
 	let infoStops = $derived(stopsOf(info));
 	let look = $derived(info?.look === 'buildings' ? 'buildings' : 'haze');
 
@@ -298,7 +294,7 @@
 						class:rt-search-map__layer--on={activeInfoView === view.id}
 						onclick={() => chooseInfoView(view.id)}
 					>
-						<span class="rt-search-map__swatch" style:background={swatchOf(view)}></span>
+						<Icon name={view.icon ?? 'map'} size={20} />
 						{view.label}
 					</button>
 				{/each}
@@ -664,13 +660,6 @@
 	.rt-search-map__layer:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: calc(var(--rt-focus-offset) * -1);
-	}
-	.rt-search-map__swatch {
-		width: 1.25rem;
-		height: 1.25rem;
-		flex-shrink: 0;
-		border-radius: var(--rt-radius-pill);
-		box-shadow: inset 0 0 0 1px var(--rt-line);
 	}
 
 	.rt-search-map__legend {

@@ -18,7 +18,8 @@ export const INFO_RAMPS = {
 	// Uncertain data (e.g. crime): a light → red pair for the soft blurred ground field.
 	'haze-red': ['#FDE0DC', '#D7302B'],
 	growth: ['#D73027', '#FC8D59', '#FEE08B', '#91CF60', '#1A9850'],
-	flood: ['#D4E4F5', '#8FBCE8', '#3B82D6', '#0B3C8C']
+	flood: ['#D4E4F5', '#8FBCE8', '#3B82D6', '#0B3C8C'],
+	blue: ['#EEF3FB', '#C2D8F5', '#7FB0EE', '#2F7FE0', '#0B3D91']
 };
 
 /** Glowing dots for stations shown with an info view. */

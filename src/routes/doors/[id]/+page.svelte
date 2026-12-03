@@ -14,7 +14,7 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { listPortfolio } from '#lib/portfolio/api.js';
-	import { listGuest } from '#lib/portfolio/guest.js';
+	import { isDemoId, listDemo, listGuest } from '#lib/portfolio/guest.js';
 	import { VALUE_FIELD, editPath } from '#lib/portfolio/edit.js';
 	import { propertyTypes } from '#lib/properties/types.js';
 	import {
@@ -48,7 +48,11 @@
 		loading = true;
 		loadError = '';
 		try {
-			const body = signedIn ? await listPortfolio('property') : listGuest();
+			const body = isDemoId(id)
+				? listDemo()
+				: signedIn
+					? await listPortfolio('property')
+					: listGuest();
 			if (request !== latestRequest) return;
 			property = body.properties.find((p) => p.id === id) ?? null;
 		} catch (err) {
@@ -127,7 +131,7 @@
 				>
 					All
 				</Button>
-				{#if shown}
+				{#if shown && !isDemoId(shown.id)}
 					<Button variant="primary" size="compact" onclick={() => edit()}>Edit</Button>
 				{/if}
 			</div>

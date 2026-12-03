@@ -160,7 +160,12 @@
 		width: 100%;
 		aspect-ratio: 3 / 1;
 		object-fit: cover;
-		background: var(--rt-wash);
+		background: linear-gradient(
+			135deg,
+			color-mix(in srgb, var(--rt-blue) 65%, white),
+			var(--rt-blue) 55%,
+			color-mix(in srgb, var(--rt-blue) 72%, black)
+		);
 	}
 
 	.rt-profile-header__cover-button {

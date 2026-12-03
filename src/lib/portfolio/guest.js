@@ -1,8 +1,12 @@
 import { toWholeDollars } from './api.js';
 
 const STORAGE_KEY = 'rt-guest-doors';
-const HISTORY_MONTHS = 12;
-const MONTHLY_GROWTH = 0.004;
+const MODE_KEY = 'rt-portfolio-mode';
+const HISTORY_WEEKS = 52;
+const WEEK_DAYS = 7;
+const YEARLY_GROWTH = 0.085;
+const WEEKLY_SWING = 0.014;
+const DEMO_PREFIX = 'demo-';
 const NUMBER_FIELDS = [
 	'units',
 	'purchase_price',
@@ -81,19 +85,47 @@ function toInput(draft) {
 	return input;
 }
 
-function monthsAgo(count, now) {
-	const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - count, 1));
-	return date.toISOString().slice(0, 10);
+function seedOf(text) {
+	let seed = 2166136261;
+	for (const char of text) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
+	return seed >>> 0;
 }
 
-function historyOf(value, now) {
+function randomFrom(seed) {
+	let state = seed;
+	return () => {
+		state = (state + 0x6d2b79f5) | 0;
+		let t = Math.imul(state ^ (state >>> 15), 1 | state);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+}
+
+function swingsOf(random) {
+	const walk = [0];
+	for (let week = 1; week <= HISTORY_WEEKS; week++) {
+		const shock = (random() + random() + random() - 1.5) * 2;
+		const jolt = random() < 0.12 ? (random() - 0.5) * 3 : 0;
+		walk.push(walk[week - 1] + (shock + jolt) * WEEKLY_SWING);
+	}
+	const end = walk[HISTORY_WEEKS];
+	return walk.map((step, week) => step - (week / HISTORY_WEEKS) * end);
+}
+
+function historyOf(value, now, seed) {
 	if (value <= 0) return [];
-	const months = Array.from({ length: HISTORY_MONTHS }, (_, i) => HISTORY_MONTHS - i);
-	const past = months.map((count) => ({
-		date: monthsAgo(count, now),
-		value: Math.round(value / (1 + MONTHLY_GROWTH) ** count)
-	}));
-	return [...past, { date: now.toISOString().slice(0, 10), value }];
+	const random = randomFrom(seedOf(seed));
+	const growth = Math.log(1 + YEARLY_GROWTH * (0.6 + random() * 0.9));
+	const swings = swingsOf(random);
+	const day = 86_400_000;
+	return swings.map((swing, week) => {
+		const weeksBack = HISTORY_WEEKS - week;
+		const date = new Date(now.getTime() - weeksBack * WEEK_DAYS * day);
+		return {
+			date: date.toISOString().slice(0, 10),
+			value: Math.round(value * Math.exp(-growth * (weeksBack / HISTORY_WEEKS) + swing))
+		};
+	});
 }
 
 function viewOf(input, now = new Date()) {
@@ -106,12 +138,43 @@ function viewOf(input, now = new Date()) {
 		updated_at: input.updated_at ?? now.toISOString(),
 		value_as_of: now.toISOString().slice(0, 10),
 		value_source: 'simulated',
-		history: historyOf(value, now)
+		history: historyOf(value, now, input.name ?? input.id)
 	};
 }
 
 export function listGuest() {
 	return { properties: readInputs().map((input) => viewOf(input)) };
+}
+
+export function getPortfolioMode(fallback = 'demo') {
+	try {
+		const stored = localStorage.getItem(MODE_KEY);
+		return stored === 'mine' || stored === 'demo' ? stored : fallback;
+	} catch {
+		return fallback;
+	}
+}
+
+export function setPortfolioMode(mode) {
+	try {
+		localStorage.setItem(MODE_KEY, mode);
+	} catch {
+		return;
+	}
+}
+
+export const isDemoId = (id) => String(id).startsWith(DEMO_PREFIX);
+
+export function listDemo() {
+	const now = new Date();
+	const properties = SAMPLE_DRAFTS.map((draft) =>
+		viewOf({
+			...toInput(draft),
+			id: `${DEMO_PREFIX}${draft.name.toLowerCase().replace(/\s+/g, '-')}`,
+			updated_at: now.toISOString()
+		})
+	);
+	return { properties };
 }
 
 export function guestCount() {
@@ -133,10 +196,6 @@ export function editGuest(id, draft) {
 
 export function removeGuest(id) {
 	writeInputs(readInputs().filter((input) => input.id !== id));
-}
-
-export function addSampleGuest() {
-	for (const draft of SAMPLE_DRAFTS) addGuest(draft);
 }
 
 let moving = null;
