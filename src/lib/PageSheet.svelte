@@ -1,13 +1,13 @@
 <script>
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 
-	let { title, intro = '', action, toolbar, ruled = true, children } = $props();
+	let { title, intro = '', action, heading, toolbar, ruled = true, children } = $props();
 </script>
 
 <main class="page" class:page--unruled={!ruled}>
 	<div class="page__sheet">
 		<header class="page__head" class:page__head--bare={!title && !intro}>
-			{#if title}<SectionHead {title} level={1} size="display" {action} />{/if}
+			{#if title}<SectionHead {title} level={1} size="display" {action} {heading} />{/if}
 			{#if intro}<p class="page__intro">{intro}</p>{/if}
 			{#if toolbar}<div class="page__toolbar">{@render toolbar()}</div>{/if}
 		</header>

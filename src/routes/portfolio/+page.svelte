@@ -53,7 +53,6 @@
 		RANGES,
 		VIEWS,
 		allocationOf,
-		cellOf,
 		cellsFor,
 		chartCoverage,
 		chartOf,
@@ -62,7 +61,6 @@
 		coverageNote,
 		exclusionNotes,
 		figureGroups,
-		headlineOf,
 		metricsOf,
 		money,
 		nextSort,
@@ -72,8 +70,7 @@
 		snapshotFigures,
 		sortHoldings,
 		sortNote,
-		totalsOf,
-		unvaluedNote
+		totalsOf
 	} from '#lib/portfolio/holdings.js';
 
 	const ADD_BUTTON_ID = 'portfolio-add';
@@ -175,7 +172,6 @@
 	const chart = $derived(chartOf(charted.series));
 	const chartNote = $derived(coverageNote(charted));
 	const cards = $derived(figureGroups(snapshotFigures(totals), PORTFOLIO_GROUPS));
-	const missingValue = $derived(unvaluedNote(properties));
 	const allocation = $derived(allocationOf(properties, (p) => p.market));
 	const sourceDate = $derived(
 		properties.length
@@ -185,7 +181,6 @@
 				)
 			: ''
 	);
-	const headline = $derived(headlineOf(totals));
 
 	const previewCashFlow = $derived(
 		toWholeDollars(draft.monthly_rent) -
@@ -574,10 +569,10 @@
 {/snippet}
 
 <PageSheet title={pageTitle} ruled={false}>
+	{#snippet heading()}
+		<SortMenu heading label="Portfolio" options={MODES} value={mode} onchange={changeMode} />
+	{/snippet}
 	{#snippet action()}
-		{#if mode}
-			<SortMenu label="Portfolio" options={MODES} value={mode} onchange={changeMode} />
-		{/if}
 		{#if demo}
 			<Button variant="outline" size="compact" onclick={startMine}>Start my portfolio</Button>
 		{:else if canAdd || pending}
@@ -616,31 +611,6 @@
 						{/snippet}
 					</EmptyState>
 				{:else if properties.length}
-					<section class="portfolio__summary" aria-label="Summary">
-						<span class="portfolio__eyebrow">Estimated value</span>
-						<span class="portfolio__equity">{cellOf('money', totals.value).text}</span>
-						<span class="portfolio__trend" class:portfolio__trend--up={headline.up}>
-							{headline.text}
-						</span>
-						{#if missingValue}
-							<div class="portfolio__missing">
-								<span class="portfolio__eyebrow">{missingValue.text}</span>
-								<Button
-									variant="outline"
-									size="compact"
-									disabled={formOpen}
-									aria-label="Add value for {missingValue.name}"
-									onclick={() =>
-										openForm(
-											properties.find((p) => p.id === missingValue.id),
-											{ focusValue: true }
-										)}
-								>
-									Add value
-								</Button>
-							</div>
-						{/if}
-					</section>
 					<div class="portfolio__overview">
 						<div class="portfolio__trend-column">
 							{#if chart}
@@ -674,6 +644,55 @@
 							<div class="portfolio__stats">
 								<StatStrip {stats} />
 							</div>
+							<section class="portfolio__holdings" aria-label="Properties">
+								<Card padding="0" flat>
+									<div class="portfolio__holdings-body">
+										<div class="portfolio__holdings-head">
+											<div class="portfolio__holdings-title">
+												<h2 class="portfolio__head">Properties</h2>
+												<span class="portfolio__eyebrow portfolio__wide" aria-live="polite">
+													{sortNote(view, sort)}
+												</span>
+												<span class="portfolio__eyebrow portfolio__narrow" aria-live="polite">
+													{phoneList.note}
+												</span>
+											</div>
+											<div class="portfolio__views portfolio__wide">
+												<SegmentedControl
+													label="Columns"
+													options={VIEWS}
+													active={view}
+													onchange={(id) => (view = id)}
+												/>
+											</div>
+										</div>
+										<div class="portfolio__table portfolio__wide">
+											<HoldingsTable
+												caption="Properties"
+												nameLabel="Property"
+												{columns}
+												rows={tableRows}
+												totals={tableTotals}
+												{sort}
+												onsort={(key) => (sortState = nextSort(sort, key))}
+											/>
+											{#each tableNotes as note (note)}
+												<span class="portfolio__eyebrow">{note}</span>
+											{/each}
+										</div>
+										<div class="portfolio__list portfolio__narrow">
+											<SegmentedControl
+												label="Show and sort by"
+												size="small"
+												options={PHONE_METRICS}
+												active={phoneMetric}
+												onchange={(id) => (phoneMetric = id)}
+											/>
+											<PortfolioList size={64} properties={phoneList.rows} addLabel="" />
+										</div>
+									</div>
+								</Card>
+							</section>
 						</div>
 						<div class="portfolio__town">
 							<TownWidget
@@ -692,80 +711,31 @@
 									{@render propertyForm()}
 								{/snippet}
 							</TownWidget>
-						</div>
-					</div>
-					<div class="portfolio__cards">
-						{#each cards as card (card.title)}
-							<Card padding={CARD_PADDING} plainOnPhone flat>
-								<div class="portfolio__card">
-									<h2 class="portfolio__head">{card.title}</h2>
-									<FigureList figures={card.figures} />
-									{#each exclusionNotes(totals, card.notes) as note (note)}
-										<span class="portfolio__eyebrow">{note}</span>
-									{/each}
-								</div>
-							</Card>
-						{/each}
-						<div class="portfolio__wide">
-							{#if allocation.length}
-								<Card padding={CARD_PADDING} plainOnPhone flat>
-									<div class="portfolio__card">
-										<h2 class="portfolio__head">Value by city</h2>
-										<AllocationBar parts={allocation} />
-									</div>
-								</Card>
-							{/if}
-						</div>
-					</div>
-					<section class="portfolio__holdings" aria-label="Properties">
-						<Card padding="0" flat>
-							<div class="portfolio__holdings-body">
-								<div class="portfolio__holdings-head">
-									<div class="portfolio__holdings-title">
-										<h2 class="portfolio__head">Properties</h2>
-										<span class="portfolio__eyebrow portfolio__wide" aria-live="polite">
-											{sortNote(view, sort)}
-										</span>
-										<span class="portfolio__eyebrow portfolio__narrow" aria-live="polite">
-											{phoneList.note}
-										</span>
-									</div>
-									<div class="portfolio__views portfolio__wide">
-										<SegmentedControl
-											label="Columns"
-											options={VIEWS}
-											active={view}
-											onchange={(id) => (view = id)}
-										/>
-									</div>
-								</div>
-								<div class="portfolio__table portfolio__wide">
-									<HoldingsTable
-										caption="Properties"
-										nameLabel="Property"
-										{columns}
-										rows={tableRows}
-										totals={tableTotals}
-										{sort}
-										onsort={(key) => (sortState = nextSort(sort, key))}
-									/>
-									{#each tableNotes as note (note)}
-										<span class="portfolio__eyebrow">{note}</span>
-									{/each}
-								</div>
-								<div class="portfolio__list portfolio__narrow">
-									<SegmentedControl
-										label="Show and sort by"
-										size="small"
-										options={PHONE_METRICS}
-										active={phoneMetric}
-										onchange={(id) => (phoneMetric = id)}
-									/>
-									<PortfolioList size={64} properties={phoneList.rows} addLabel="" />
+							<div class="portfolio__cards">
+								{#each cards as card (card.title)}
+									<Card padding={CARD_PADDING} plainOnPhone flat>
+										<div class="portfolio__card">
+											<h2 class="portfolio__head">{card.title}</h2>
+											<FigureList figures={card.figures} />
+											{#each exclusionNotes(totals, card.notes) as note (note)}
+												<span class="portfolio__eyebrow">{note}</span>
+											{/each}
+										</div>
+									</Card>
+								{/each}
+								<div class="portfolio__wide">
+									{#if allocation.length}
+										<Card padding={CARD_PADDING} plainOnPhone flat>
+											<div class="portfolio__card">
+												<h2 class="portfolio__head">Value by city</h2>
+												<AllocationBar parts={allocation} />
+											</div>
+										</Card>
+									{/if}
 								</div>
 							</div>
-						</Card>
-					</section>
+						</div>
+					</div>
 				{:else}
 					<PortfolioCity
 						summary={{ title: 'No properties yet' }}
@@ -930,36 +900,10 @@
 		margin: 0;
 		color: var(--rt-ink-2);
 	}
-	.portfolio__summary {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		overflow-wrap: anywhere;
-	}
-	.portfolio__missing {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem 1rem;
-		margin-top: 0.75rem;
-	}
 	.portfolio__eyebrow {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
-	}
-	.portfolio__equity {
-		font-size: var(--rt-display-size);
-		line-height: var(--rt-display-line);
-		font-weight: var(--rt-display-weight);
-		letter-spacing: var(--rt-display-tracking);
-	}
-	.portfolio__trend {
-		font-weight: 600;
-		color: var(--rt-ink);
-	}
-	.portfolio__trend--up {
-		color: var(--rt-up);
 	}
 	.portfolio__holdings {
 		display: flex;
@@ -1061,11 +1005,18 @@
 		align-items: start;
 	}
 	.portfolio__town {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
 		min-width: 0;
+	}
+	.portfolio__town .portfolio__cards {
+		grid-template-columns: minmax(0, 1fr);
 	}
 	@media (min-width: 64rem) {
 		.portfolio__overview {
-			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			grid-template-columns: minmax(0, 1fr) 20rem;
+			column-gap: 2rem;
 		}
 		.portfolio__chart {
 			min-width: 0;
@@ -1077,6 +1028,11 @@
 			padding-inline: 0;
 		}
 	}
+	@media (min-width: 48rem) {
+		.portfolio__chart :global(.rt-segmented) {
+			width: fit-content;
+		}
+	}
 	.portfolio__cards {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -1084,7 +1040,7 @@
 		align-items: start;
 	}
 	@media (min-width: 48rem) {
-		.portfolio__cards {
+		.portfolio__cards:not(.portfolio__town .portfolio__cards) {
 			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 		}
 	}

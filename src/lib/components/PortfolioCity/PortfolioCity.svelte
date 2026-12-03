@@ -480,6 +480,7 @@
 	.rt-city--compact .rt-city__stage {
 		aspect-ratio: 4 / 3;
 		max-height: none;
+		background: none;
 	}
 	.rt-city--compact .rt-city__readout {
 		min-height: 0;

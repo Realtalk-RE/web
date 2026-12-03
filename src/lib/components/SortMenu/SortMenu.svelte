@@ -1,7 +1,7 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 
-	let { options = [], value = '', onchange, label = 'Sort' } = $props();
+	let { options = [], value = '', onchange, label = 'Sort', heading = false } = $props();
 
 	let open = $state(false);
 	let root = $state();
@@ -39,11 +39,12 @@
 	}
 </script>
 
-<div class="rt-sort-menu" bind:this={root} {onfocusout}>
+{#snippet trigger()}
 	<button
 		bind:this={button}
 		type="button"
 		class="rt-sort-menu__trigger"
+		class:rt-sort-menu__trigger--heading={heading}
 		class:rt-sort-menu__trigger--open={open}
 		aria-haspopup="listbox"
 		aria-expanded={open}
@@ -51,9 +52,17 @@
 		{onkeydown}
 		onclick={() => (open = !open)}
 	>
-		<span>{current}</span>
-		<span class="rt-sort-menu__chevron"><Icon name="chevron-down" size={16} /></span>
+		<span>{current || label}</span>
+		<span class="rt-sort-menu__chevron"><Icon name="chevron-down" size={heading ? 24 : 16} /></span>
 	</button>
+{/snippet}
+
+<div class="rt-sort-menu" bind:this={root} {onfocusout}>
+	{#if heading}
+		<h1 class="rt-sort-menu__heading">{@render trigger()}</h1>
+	{:else}
+		{@render trigger()}
+	{/if}
 	{#if open}
 		<ul class="rt-sort-menu__list" role="listbox" aria-label={label} {onkeydown}>
 			{#each options as option (option.id)}
@@ -104,6 +113,23 @@
 	.rt-sort-menu__trigger:focus-visible {
 		outline: 2px solid var(--rt-blue);
 		outline-offset: 2px;
+	}
+
+	.rt-sort-menu__heading {
+		margin: 0;
+		font: inherit;
+	}
+	.rt-sort-menu__trigger--heading {
+		height: auto;
+		padding: 0;
+		gap: 0.5rem;
+		background: none;
+		border-radius: 0;
+		color: var(--rt-ink);
+		font-size: var(--rt-display-size);
+		line-height: var(--rt-display-line);
+		font-weight: var(--rt-display-weight);
+		letter-spacing: var(--rt-display-tracking);
 	}
 
 	.rt-sort-menu__chevron {
