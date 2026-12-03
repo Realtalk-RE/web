@@ -15,6 +15,8 @@
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import Toast from '#lib/components/Toast/Toast.svelte';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
+	import Verdict from '#lib/forums/Verdict.svelte';
+	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
 	import * as api from '#lib/forums/api.js';
 
 	const ctx = useClerkContext();
@@ -127,6 +129,16 @@
 		}
 	}
 
+	let countering = $state(false);
+
+	function startCounter() {
+		if (!signedIn) return;
+		countering = true;
+		const input = document.querySelector('#reply input');
+		input?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		input?.focus({ preventScroll: true });
+	}
+
 	async function sendReply() {
 		const body = draft.trim();
 		if (!body || !requireSignIn()) return;
@@ -172,8 +184,9 @@
 </svelte:head>
 
 {#snippet embedFor(p)}
+	{@const verdict = isVerdict(p.poll)}
 	<div class="thread__embed">
-		{#if p.poll}
+		{#if p.poll && !verdict}
 			<PostPoll
 				options={p.poll.options}
 				myVote={p.poll.myVote}
@@ -189,6 +202,14 @@
 			<ReceiptPrinter animate={false} label="Shared calculation">
 				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
 			</ReceiptPrinter>
+		{/if}
+		{#if verdict}
+			<Verdict
+				poll={p.poll}
+				onvote={(id) => castVote(p, id)}
+				onunvote={() => takeBackVote(p)}
+				oncounter={startCounter}
+			/>
 		{/if}
 	</div>
 {/snippet}
@@ -252,7 +273,7 @@
 				<PostComposer
 					avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
 					avatarSeed={profile?.handle ?? ''}
-					placeholder="Reply to {post.handle}…"
+					placeholder={countering ? COUNTER_PROMPT : `Reply to ${post.handle}…`}
 					bind:value={draft}
 					onpost={sendReply}
 				/>

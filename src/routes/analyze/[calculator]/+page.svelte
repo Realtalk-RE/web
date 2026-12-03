@@ -51,7 +51,9 @@
 		calculationFor,
 		forumFor,
 		forumName,
-		REVIEW_PROMPT
+		REVIEW_PROMPT,
+		VERDICT_HOURS,
+		VERDICT_OPTIONS
 	} from '#lib/calculators/reviewDeal.js';
 	import ReviewDeal from '../ReviewDeal.svelte';
 	import { currentPartner } from '#lib/calculators/partners.js';
@@ -506,15 +508,23 @@
 			return false;
 		}
 		await forums.ensureProfile();
-		const calculation = calculationFor(calculator, values);
-		await forums.createPost(
-			forums.toCreateRequest({
-				category: forumFor(calculator.id),
-				body: note.trim() || `Review my deal: ran it through ${calculator.name}. ${REVIEW_PROMPT}`,
-				sentiment: '',
-				embed: { kind: 'calculation', calculation }
-			})
-		);
+		const draft = {
+			category: forumFor(calculator.id),
+			body: note.trim() || `Review my deal: ran it through ${calculator.name}. ${REVIEW_PROMPT}`,
+			sentiment: '',
+			embed: { kind: 'calculation', calculation: calculationFor(calculator, values) }
+		};
+		try {
+			await forums.createPost(
+				forums.toCreateRequest({
+					...draft,
+					poll: { options: VERDICT_OPTIONS, hours: VERDICT_HOURS }
+				})
+			);
+		} catch (err) {
+			if (err.status !== 400 && err.status !== 422) throw err;
+			await forums.createPost(forums.toCreateRequest(draft));
+		}
 		return true;
 	}
 

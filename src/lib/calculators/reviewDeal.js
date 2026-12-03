@@ -40,3 +40,17 @@ export function calculationHref(calculation) {
 }
 
 export const REVIEW_PROMPT = 'What would you change? Be honest.';
+
+export const VERDICT_QUESTION = 'Would you buy it?';
+export const VERDICT_OPTIONS = ['Buy', 'Pass', 'Counter'];
+export const VERDICT_HOURS = 168;
+export const COUNTER_PROMPT = 'What would you pay, and why?';
+
+/** A deal post's poll is its verdict vote when its answers are exactly Buy, Pass and Counter. */
+export const isVerdict = (poll) =>
+	!!poll &&
+	poll.options.length === VERDICT_OPTIONS.length &&
+	poll.options.every((o, i) => o.label === VERDICT_OPTIONS[i]);
+
+/** The id of a verdict poll's Counter answer. */
+export const counterId = (poll) => poll?.options.find((o) => o.label === 'Counter')?.id ?? '';
