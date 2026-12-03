@@ -445,6 +445,7 @@ export function cityOf(properties) {
 			id: p.id,
 			title: p.name,
 			type: p.type,
+			market: p.market,
 			units: p.units,
 			rented: rent > 0,
 			sub: [p.city, plural(p.units, 'door', 'doors')].filter(Boolean).join(' · '),

@@ -18,6 +18,7 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import PortfolioCity from '#lib/components/PortfolioCity/PortfolioCity.svelte';
+	import TownWidget from '#lib/components/TownWidget/TownWidget.svelte';
 	import DoorsGame from '#lib/components/DoorsGame/DoorsGame.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
@@ -202,6 +203,7 @@
 			: null
 	);
 	let celebrate = $state(0);
+	let townExpanded = $state(false);
 
 	const cityHomes = $derived(cityOf(properties));
 	const cityTotals = $derived(citySummary(properties, totals));
@@ -593,20 +595,6 @@
 						{/snippet}
 					</EmptyState>
 				{:else if properties.length}
-					<PortfolioCity
-						properties={cityHomes}
-						summary={cityTotals}
-						source={sourceDate ? `Your entries · ${sourceDate}` : ''}
-						canAdd={!formOpen || planning}
-						plan={plannedBuilding}
-						{celebrate}
-						onadd={() => (planning ? revealForm(false) : openForm())}
-						onopen={(id) => goto(`/doors/${id}`)}
-					>
-						{#snippet dock()}
-							{@render propertyForm()}
-						{/snippet}
-					</PortfolioCity>
 					<div class="portfolio__stats">
 						<StatStrip {stats} />
 					</div>
@@ -635,34 +623,54 @@
 							</div>
 						{/if}
 					</section>
-					{#if chart}
-						<div class="portfolio__card portfolio__chart">
-							<TrendChart
-								bleed
-								title="My doors"
-								value={money(chart.last)}
-								change={chart.change}
-								up={chart.up}
-								points={chart.points}
-								min={chart.min}
-								max={chart.max}
-								tips={chart.tips}
-								yTicks={chart.yTicks}
-								xTicks={chart.xTicks}
-								label="Value of my doors, {range}"
-							/>
-							<SegmentedControl
-								label="Period"
-								size="small"
-								options={RANGES}
-								active={range}
-								onchange={(id) => (range = id)}
-							/>
-							{#if chartNote}
-								<span class="portfolio__eyebrow" aria-live="polite">{chartNote}</span>
-							{/if}
+					<div class="portfolio__overview">
+						{#if chart}
+							<div class="portfolio__card portfolio__chart">
+								<TrendChart
+									bleed
+									title="My doors"
+									value={money(chart.last)}
+									change={chart.change}
+									up={chart.up}
+									points={chart.points}
+									min={chart.min}
+									max={chart.max}
+									tips={chart.tips}
+									yTicks={chart.yTicks}
+									xTicks={chart.xTicks}
+									label="Value of my doors, {range}"
+								/>
+								<SegmentedControl
+									label="Period"
+									size="small"
+									options={RANGES}
+									active={range}
+									onchange={(id) => (range = id)}
+								/>
+								{#if chartNote}
+									<span class="portfolio__eyebrow" aria-live="polite">{chartNote}</span>
+								{/if}
+							</div>
+						{/if}
+						<div class="portfolio__town">
+							<TownWidget
+								bind:expanded={townExpanded}
+								properties={cityHomes}
+								summary={cityTotals}
+								source={sourceDate ? `Your entries · ${sourceDate}` : ''}
+								canAdd={!formOpen || planning}
+								plan={plannedBuilding}
+								{celebrate}
+								onadd={() => (planning ? revealForm(false) : openForm())}
+								onopen={(id) => goto(`/doors/${id}`)}
+								onclose={() => planning && closeForm()}
+							>
+								{#snippet dock()}
+									{@render propertyForm()}
+								{/snippet}
+							</TownWidget>
 						</div>
-					{/if}
+					</div>
 					<div class="portfolio__cards">
 						{#each cards as card (card.title)}
 							<Card padding={CARD_PADDING} plainOnPhone>
@@ -1025,6 +1033,29 @@
 	}
 	.portfolio__stats {
 		overflow-wrap: anywhere;
+	}
+	.portfolio__overview {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+		align-items: start;
+	}
+	.portfolio__town {
+		min-width: 0;
+	}
+	@media (min-width: 64rem) {
+		.portfolio__overview {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		}
+		.portfolio__chart {
+			min-width: 0;
+		}
+		.portfolio__chart :global(.rt-trend-chart--bleed) {
+			margin-inline: 0;
+		}
+		.portfolio__chart :global(.rt-trend-chart--bleed .rt-trend-chart__head) {
+			padding-inline: 0;
+		}
 	}
 	.portfolio__cards {
 		display: grid;

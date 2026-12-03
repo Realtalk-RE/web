@@ -13,6 +13,8 @@
 		openLabel = 'Open',
 		addLabel = 'Add property',
 		plan = null,
+		scene = null,
+		compact = false,
 		celebrate = 0,
 		dock,
 		onadd,
@@ -25,7 +27,10 @@
 	let hoveredId = $state('');
 
 	const city = $derived(
-		layoutCity(loading ? [] : properties, { addLot: !loading && canAdd && Boolean(onadd) })
+		layoutCity(loading ? [] : properties, {
+			addLot: !loading && canAdd && Boolean(onadd),
+			scene: loading ? null : scene
+		})
 	);
 	const shownId = $derived(hoveredId || selectedId);
 	const shown = $derived(loading ? null : (properties.find((p) => p.id === shownId) ?? null));
@@ -75,6 +80,7 @@
 	class="rt-city"
 	class:rt-city--loading={loading}
 	class:rt-city--planning={planning}
+	class:rt-city--compact={compact}
 	aria-busy={loading}
 >
 	<svg
@@ -88,7 +94,24 @@
 		{#each city.lanes as [from, to], i (i)}
 			<line class="rt-city__lane" x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} />
 		{/each}
-		{#if !loading}
+		{#if city.train}
+			<g aria-hidden="true">{@render faces(city.train.track)}</g>
+		{/if}
+		{#if !loading && city.traffic}
+			{#each city.traffic as vehicle (vehicle.key)}
+				<g
+					class="rt-city__car rt-city__traffic"
+					style:--tint="var(--city-tint-{vehicle.tint})"
+					style:--from="{vehicle.from[0]}px, {vehicle.from[1]}px"
+					style:--to="{vehicle.to[0]}px, {vehicle.to[1]}px"
+					style:--seconds="{vehicle.seconds}s"
+					style:--delay="{vehicle.delay}s"
+					aria-hidden="true"
+				>
+					{@render faces(vehicle.parts)}
+				</g>
+			{/each}
+		{:else if !loading}
 			<g
 				class="rt-city__car"
 				style:--from="{city.drive.from[0]}px, {city.drive.from[1]}px"
@@ -98,12 +121,27 @@
 				{@render faces(city.car)}
 			</g>
 		{/if}
+		{#if !loading && city.train}
+			<g
+				class="rt-city__car rt-city__train"
+				style:--tint="var(--city-tint-{city.train.tint})"
+				style:--from="{city.train.from[0]}px, {city.train.from[1]}px"
+				style:--to="{city.train.to[0]}px, {city.train.to[1]}px"
+				aria-hidden="true"
+			>
+				{@render faces(city.train.parts)}
+			</g>
+		{/if}
 
 		{#each city.lots as lot, index (lot.key)}
-			<g transform="translate({lot.offset[0]} {lot.offset[1]})">
+			<g
+				transform="translate({lot.offset[0]} {lot.offset[1]})"
+				style:--tint={lot.tint === null ? null : `var(--city-tint-${lot.tint})`}
+			>
 				{#if lot.kind === 'property'}
 					<g
 						class="rt-city__lot rt-city__lot--property"
+						class:is-tinted={lot.tint !== null}
 						class:is-selected={shownId === lot.property.id}
 						role="button"
 						tabindex="0"
@@ -164,10 +202,26 @@
 					<g class="rt-city__lot" aria-hidden="true">
 						{@render faces(pad)}
 						{#if !loading}{@render faces(lot.parts)}{/if}
+						{#if !loading && lot.yachts}
+							{#each lot.yachts as boat (boat.key)}
+								<g class="rt-city__yacht" style:--order={boat.order}>{@render faces(boat.parts)}</g>
+							{/each}
+						{/if}
 					</g>
 				{/if}
 			</g>
 		{/each}
+		{#if !loading && city.plane}
+			<g
+				class="rt-city__car rt-city__plane"
+				style:--tint="var(--city-tint-{city.plane.tint})"
+				style:--from="{city.plane.from[0]}px, {city.plane.from[1]}px"
+				style:--to="{city.plane.to[0]}px, {city.plane.to[1]}px"
+				aria-hidden="true"
+			>
+				{@render faces(city.plane.parts)}
+			</g>
+		{/if}
 	</svg>
 
 	{#if planning}
@@ -217,6 +271,12 @@
 		--city-glass: color-mix(in srgb, var(--rt-blue) 45%, var(--rt-paper));
 		--city-glassoff: color-mix(in srgb, var(--rt-ink-2) 45%, var(--rt-paper));
 		--city-stroke: color-mix(in srgb, var(--rt-ink) 16%, transparent);
+		--city-tint-0: var(--rt-blue);
+		--city-tint-1: var(--rt-up);
+		--city-tint-2: var(--rt-gold-2);
+		--city-tint-3: var(--rt-error);
+		--city-tint-4: var(--rt-blue-text);
+		--city-tint-5: var(--rt-ink-2);
 		display: flex;
 		flex-direction: column;
 		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
@@ -301,7 +361,26 @@
 	}
 	.is-roof,
 	.is-car {
-		--city-face: var(--rt-blue);
+		--city-face: var(--tint, var(--rt-blue));
+	}
+	.is-tinted .is-wall,
+	.is-tinted .is-pad {
+		--city-face: color-mix(in srgb, var(--tint) 16%, var(--city-pad));
+	}
+	.is-tinted .rt-city__build .is-wall {
+		--city-face: color-mix(in srgb, var(--tint) 14%, var(--city-wall));
+	}
+	.is-rail {
+		--city-face: color-mix(in srgb, var(--rt-ink-2) 40%, var(--city-road));
+	}
+	.is-cactus {
+		--city-face: color-mix(in srgb, var(--rt-up) 60%, var(--city-wall));
+	}
+	.is-dock {
+		--city-face: color-mix(in srgb, var(--rt-ink-2) 30%, var(--city-wall));
+	}
+	.is-sail {
+		--city-face: var(--city-wall);
 	}
 	.is-roofoff {
 		--city-face: var(--city-roofoff);
@@ -394,6 +473,18 @@
 		transform: translate(var(--from));
 		pointer-events: none;
 	}
+	.rt-city__plane {
+		opacity: 0.96;
+	}
+
+	.rt-city--compact .rt-city__stage {
+		aspect-ratio: 4 / 3;
+		max-height: none;
+	}
+	.rt-city--compact .rt-city__readout {
+		min-height: 0;
+		padding-block: 0.5rem;
+	}
 
 	.rt-city__readout {
 		display: flex;
@@ -458,7 +549,18 @@
 			animation: rt-city-bob 2.4s ease-in-out infinite;
 		}
 		.rt-city__car {
-			animation: rt-city-drive 9s linear infinite;
+			animation: rt-city-drive var(--seconds, 9s) linear var(--delay, 0s) infinite;
+		}
+		.rt-city__train {
+			--seconds: 16s;
+		}
+		.rt-city__plane {
+			--seconds: 14s;
+			--delay: -4s;
+		}
+		.rt-city__yacht {
+			animation: rt-city-drift 3.2s ease-in-out infinite;
+			animation-delay: calc(var(--order) * -0.9s);
 		}
 		.rt-city--loading .rt-city__lot,
 		.rt-city--loading .rt-city__bar {
@@ -468,6 +570,11 @@
 	@keyframes rt-city-rise {
 		from {
 			transform: translateY(-18px);
+		}
+	}
+	@keyframes rt-city-drift {
+		50% {
+			transform: translateY(-1.5px);
 		}
 	}
 	@keyframes rt-city-bob {
