@@ -2,6 +2,8 @@ const strategyFor = (identifierType) => (identifierType === 'email' ? 'email_cod
 
 export const errorMessage = (err) => err?.errors?.[0]?.message ?? 'Something went wrong';
 
+export const termsAcceptance = () => ({ termsAcceptedAt: new Date().toISOString() });
+
 const isNewUser = (err) => err?.errors?.some((e) => e.code === 'form_identifier_not_found');
 
 export async function finalize(clerk, createdSessionId) {
@@ -30,7 +32,7 @@ export async function sendCode(clerk, { identifier, identifierType }) {
 		if (!isNewUser(err)) throw err;
 
 		const signUp = clerk.client.signUp;
-		await signUp.create({ [createField]: identifier });
+		await signUp.create({ [createField]: identifier, unsafeMetadata: termsAcceptance() });
 		await (identifierType === 'email'
 			? signUp.prepareEmailAddressVerification({ strategy: 'email_code' })
 			: signUp.preparePhoneNumberVerification());
@@ -53,6 +55,7 @@ export function continueWith(clerk, oauthStrategy) {
 	return clerk.client.signIn.authenticateWithRedirect({
 		strategy: oauthStrategy,
 		redirectUrl: `${window.location.origin}/auth/sso-callback`,
-		redirectUrlComplete: '/me'
+		redirectUrlComplete: '/me',
+		unsafeMetadata: termsAcceptance()
 	});
 }

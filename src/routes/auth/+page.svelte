@@ -14,6 +14,7 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
+	import Checkbox from '#lib/components/Toggle/Checkbox.svelte';
 
 	let appleNoticeOpen = $state(false);
 
@@ -26,8 +27,9 @@
 	let step = $state('form');
 	let pendingResource = $state('signIn');
 	let busy = $state(false);
+	let agreed = $state(false);
 
-	const identifierReady = $derived(identifier.trim().length > 0);
+	const identifierReady = $derived(identifier.trim().length > 0 && agreed);
 	const codeReady = $derived(code.trim().length > 0);
 
 	async function sendCode(event) {
@@ -69,6 +71,7 @@
 	}
 
 	function continueWith(oauthStrategy) {
+		if (!agreed) return;
 		startOAuth(ctx.clerk, oauthStrategy);
 	}
 </script>
@@ -90,12 +93,24 @@
 					<p class="auth__lede">Your deals and doors are where you left them.</p>
 				</div>
 
+				<div class="auth__terms">
+					<Checkbox
+						label="I'm 18 or older and agree to the Terms and Privacy Policy"
+						bind:checked={agreed}
+					/>
+					<p class="auth__terms-links">
+						Read the <a href="/terms">Terms</a>, <a href="/privacy">Privacy Policy</a> and
+						<a href="/promise">Our promise</a>.
+					</p>
+				</div>
+
 				<div class="auth__oauth">
 					<div class="auth__apple">
 						<Button
 							variant="outline"
 							size="large"
 							shape="squircle"
+							disabled={!agreed}
 							onclick={() => (appleNoticeOpen = true)}
 						>
 							<ProviderMark provider="apple" />
@@ -106,6 +121,7 @@
 						variant="outline"
 						size="large"
 						shape="squircle"
+						disabled={!agreed}
 						onclick={() => continueWith('oauth_google')}
 					>
 						<ProviderMark provider="google" />
@@ -242,6 +258,20 @@
 	.auth__lede b {
 		font-weight: 600;
 		color: var(--rt-ink);
+	}
+	.auth__terms {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+	.auth__terms-links {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.auth__terms-links a {
+		color: var(--rt-blue-text);
 	}
 	.auth__oauth {
 		display: flex;

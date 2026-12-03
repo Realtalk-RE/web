@@ -4,6 +4,7 @@
 	import { ClerkProvider } from 'svelte-clerk';
 	import TabBar from '#lib/components/TabBar/TabBar.svelte';
 	import Footer from '#lib/components/Footer/Footer.svelte';
+	import SiteDisclosure from '#lib/SiteDisclosure.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import LiveDock from '#lib/LiveDock.svelte';
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
@@ -65,7 +66,9 @@
 
 	const legalLinks = [
 		{ label: 'Privacy', href: '/privacy' },
-		{ label: 'Terms', href: '/terms' }
+		{ label: 'Terms', href: '/terms' },
+		{ label: 'Our promise', href: '/promise' },
+		{ label: 'Our companies', href: '/companies' }
 	];
 
 	const tabs = [
@@ -126,14 +129,14 @@
 	<div class="app-shell" class:app-shell--sidebar={sidebar}>
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}
-			<div
-				class="app-shell__content"
-				class:app-shell__content--tabbed={!chromeless && !showFooter}
-			>
+			<div class="app-shell__content" class:app-shell__content--tabbed={!chromeless && !showFooter}>
 				{@render children()}
 			</div>
 			{#if showFooter}
-				<div class="app-shell__footer"><Footer columns={footerColumns} legal={legalLinks} /></div>
+				<div class="app-shell__footer">
+					<Footer columns={footerColumns} legal={legalLinks} />
+					<SiteDisclosure />
+				</div>
 			{/if}
 		</div>
 		{#if sidebar}<LiveDock layout="sidebar" />{/if}

@@ -19,6 +19,7 @@
 	} from '#lib/calculators/savedProperties.js';
 	import { useClerkContext } from 'svelte-clerk';
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
+	import { LENDING_NOTICE } from '#lib/companies.js';
 	import { onMount } from 'svelte';
 
 	let { property = $bindable(null), saved = [], onsave } = $props();
@@ -249,6 +250,7 @@
 				<p class="intake__hint">
 					Want to speak with a loan officer?
 					<a href={loanOfficer.href} target="_blank" rel="noopener">The One Brokerage</a>
+					<small>{LENDING_NOTICE}</small>
 				</p>
 			</div>
 		</fieldset>
@@ -451,6 +453,10 @@
 	.intake__hint a {
 		font-weight: var(--rt-title-weight);
 		color: var(--rt-blue-text);
+	}
+	.intake__hint small {
+		display: block;
+		font-size: inherit;
 	}
 	.intake__hint--found {
 		color: var(--rt-blue-text);

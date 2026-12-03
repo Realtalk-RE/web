@@ -1,3 +1,5 @@
+import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
+
 export const LOAN_KEYS = ['down', 'subDown', 'rate', 'term', 'ltv', 'amort'];
 
 export const PM_CALCULATORS = new Set(['mid-term', 'short-term']);
@@ -7,7 +9,7 @@ export const loanOfficer = {
 	logo: '/partners/one-brokerage.png',
 	logoAlt: 'The One Brokerage',
 	question: 'Want to speak with a loan officer?',
-	note: 'Great rates, tons of products, trusted people. NMLS #2142653',
+	note: `Great rates, tons of products, trusted people. ${COMPANY_NOTE} ${LENDING_NOTICE}`,
 	label: 'Talk to The One Brokerage',
 	href: 'https://www.theonebrokerage.com'
 };
@@ -15,7 +17,7 @@ export const loanOfficer = {
 export const propertyManager = {
 	icon: 'key',
 	question: 'Want to speak with a PM?',
-	note: 'Coast to Coast Getaways manages furnished short and mid-term rentals.',
+	note: `Coast to Coast Getaways manages furnished short and mid-term rentals. ${COMPANY_NOTE}`,
 	label: 'Talk to Coast to Coast',
 	href: 'https://coasttocoastgetaways.com'
 };

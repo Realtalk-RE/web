@@ -6,12 +6,14 @@
 // For Jason: partners should come from the server (a partner role on the account, its own id,
 // logo and contact), with each referred visit and sign-up logged for the partner's report.
 // Until then they're listed here.
+import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
+
 export const PARTNERS = {
 	'one-brokerage': {
 		name: 'The One Brokerage',
 		role: 'Lender',
 		logo: '/partners/one-brokerage.png',
-		note: 'Great rates, tons of products, trusted people. NMLS #2142653',
+		note: `Great rates, tons of products, trusted people. ${COMPANY_NOTE} ${LENDING_NOTICE}`,
 		label: 'Talk to The One Brokerage',
 		href: 'https://www.theonebrokerage.com'
 	}
