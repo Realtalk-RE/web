@@ -1,5 +1,6 @@
 import { dev } from '$app/env';
 import { API_ORIGIN } from '$app/env/private';
+import { redirectFor } from '#lib/redirects.js';
 
 const DEV_API_ORIGIN = 'http://localhost:8080';
 const API_PREFIX = '/api/';
@@ -49,5 +50,7 @@ async function proxyToApi({ request, url }) {
 
 export async function handle({ event, resolve }) {
 	if (event.url.pathname.startsWith(API_PREFIX)) return proxyToApi(event);
+	const moved = redirectFor(event.url.pathname);
+	if (moved) return new Response(null, { status: 301, headers: { location: moved } });
 	return resolve(event);
 }

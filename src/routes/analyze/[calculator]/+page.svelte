@@ -1,4 +1,5 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	import Calculator from '#lib/components/Calculator/Calculator.svelte';
 	import { signInHref } from '#lib/auth';
 	import Paywall from '#lib/components/Paywall/Paywall.svelte';
@@ -598,9 +599,10 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{calculator.name} calculator · RealTalk</title>
-</svelte:head>
+<Seo
+	title="{calculator.name} calculator"
+	description={`Run the numbers with the free ${calculator.name} calculator. Every number shows its source.`}
+/>
 
 <div class="calculator" class:calculator--all={all && stepping}>
 	{#key calculator.id}

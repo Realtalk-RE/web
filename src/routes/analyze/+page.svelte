@@ -1,4 +1,5 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -97,9 +98,10 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Analyze · RealTalk</title>
-</svelte:head>
+<Seo
+	title="Analyze a deal"
+	description="Free real estate calculators: cash flow, BRRRR, house hacking, flips, Section 8, DSCR and more. Every number shows its source."
+/>
 
 <PageSheet
 	compact

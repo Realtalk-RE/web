@@ -1,9 +1,13 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	import { goto } from '$app/navigation';
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
 </script>
 
-<svelte:head><title>RealTalk Plus · RealTalk</title></svelte:head>
+<Seo
+	title="RealTalk Plus"
+	description="Save deals, see every line behind your numbers and get more from the RealTalk community."
+/>
 
 <main class="membership">
 	<MembershipPlans onclose={() => goto('/')} />

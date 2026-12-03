@@ -1,4 +1,5 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -15,7 +16,13 @@
 	import { keyFigures, figuresSource } from '#lib/market/figures.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { getProfile, photoSrc } from '#lib/market/markets.js';
-	import { FEED_FILTERS, inFilter, interleave, localTimeLabel, marketFeed } from '#lib/market/feed.js';
+	import {
+		FEED_FILTERS,
+		inFilter,
+		interleave,
+		localTimeLabel,
+		marketFeed
+	} from '#lib/market/feed.js';
 	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
 
 	const MAP_SPAN_METERS = 24000;
@@ -88,14 +95,22 @@
 	}
 </script>
 
-<svelte:head><title>{market.name} · Markets · RealTalk</title></svelte:head>
+<Seo
+	title="{market.name} real estate market"
+	description="Prices, rents and what it takes to cash flow in {market.name}."
+/>
 
 <MarketHero
 	name={market.name}
 	localTime={localTimeLabel(market.timeZone, now)}
 	description={profile?.plain ?? `Stories, homes for sale and charts for ${market.place}.`}
 >
-	{#snippet backdrop()}<img class="market__cover" src={photoSrc(market)} alt="" fetchpriority="high" />{/snippet}
+	{#snippet backdrop()}<img
+			class="market__cover"
+			src={photoSrc(market)}
+			alt=""
+			fetchpriority="high"
+		/>{/snippet}
 	{#snippet mark()}<img src={market.icon} alt="" width="36" height="36" />{/snippet}
 	{#snippet action()}
 		<Button
@@ -106,7 +121,9 @@
 		</Button>
 	{/snippet}
 	{#snippet credit()}
-		Photo by <a href={market.photo.creditUrl} target="_blank" rel="noopener">{market.photo.credit}</a>
+		Photo by <a href={market.photo.creditUrl} target="_blank" rel="noopener"
+			>{market.photo.credit}</a
+		>
 		on <a href={market.photo.sourceUrl} target="_blank" rel="noopener">Unsplash</a>
 	{/snippet}
 </MarketHero>
@@ -147,7 +164,9 @@
 								tips={item.trend.tips}
 							/>
 							<p class="market__meta">
-								Source · <a href={item.trend.sourceHref} target="_blank" rel="noopener">{item.trend.source}</a>
+								Source · <a href={item.trend.sourceHref} target="_blank" rel="noopener"
+									>{item.trend.source}</a
+								>
 							</p>
 						{:else}
 							<StatStrip size="body" stats={item.figures} />
@@ -155,7 +174,11 @@
 								<p class="market__meta">
 									Source ·
 									{#each item.source.sources as s, i (s.name)}
-										{#if i > 0}{', '}{/if}{#if s.href}<a href={s.href} target="_blank" rel="noopener">{s.name}</a>{:else}{s.name}{/if}
+										{#if i > 0}{', '}{/if}{#if s.href}<a
+												href={s.href}
+												target="_blank"
+												rel="noopener">{s.name}</a
+											>{:else}{s.name}{/if}
 									{/each}
 									{#if item.source.asOf}· {item.source.asOf}{/if}
 								</p>
@@ -194,8 +217,16 @@
 				{subscribed ? 'Subscribed' : 'Subscribe'}
 			</Button>
 			<div class="market__map" role="region" aria-label="{market.name} map">
-				<ImmersiveMap {camera} markers={feed.pins} globe={false} label="{market.name} homes for sale">
-					{#snippet marker(m)}<MapPin label={m.label} direction={m.cut ? 'down' : undefined} />{/snippet}
+				<ImmersiveMap
+					{camera}
+					markers={feed.pins}
+					globe={false}
+					label="{market.name} homes for sale"
+				>
+					{#snippet marker(m)}<MapPin
+							label={m.label}
+							direction={m.cut ? 'down' : undefined}
+						/>{/snippet}
 				</ImmersiveMap>
 			</div>
 			<Button variant="outline" href="/map?market={market.code}">See homes on the map</Button>

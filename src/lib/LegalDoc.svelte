@@ -1,10 +1,11 @@
 <script>
 	import PageSheet from '#lib/PageSheet.svelte';
+	import Seo from '#lib/Seo.svelte';
 
 	let { title, intro = '', updated, sections } = $props();
 </script>
 
-<svelte:head><title>{title} · RealTalk</title></svelte:head>
+<Seo {title} description={intro} />
 
 <PageSheet {title} {intro}>
 	<p class="legal__updated">Last updated {updated}</p>

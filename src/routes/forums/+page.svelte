@@ -1,4 +1,5 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	import { tick, untrack } from 'svelte';
 	import { signInHref } from '#lib/auth';
 	import { useClerkContext } from 'svelte-clerk';
@@ -470,7 +471,10 @@
 	});
 </script>
 
-<svelte:head><title>Forums · RealTalk</title></svelte:head>
+<Seo
+	title="Forums"
+	description="Post your deal, get feedback from investors who own rentals, and vote on whether you would buy it."
+/>
 
 {#snippet embedFor(p, feed)}
 	{@const verdict = isVerdict(p.poll)}

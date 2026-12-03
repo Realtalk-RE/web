@@ -1,4 +1,5 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -64,7 +65,10 @@
 	}
 </script>
 
-<svelte:head><title>Discover markets · RealTalk</title></svelte:head>
+<Seo
+	title="Discover markets"
+	description="Compare real estate markets by price, rent and cash flow."
+/>
 
 <main class="discover">
 	<header class="discover__intro">
@@ -146,7 +150,9 @@
 			<p class="discover__meta">
 				Source ·
 				{#each source.sources as s, i (s.name)}
-					{#if i > 0}{', '}{/if}{#if s.href}<a href={s.href} target="_blank" rel="noopener">{s.name}</a>{:else}{s.name}{/if}
+					{#if i > 0}{', '}{/if}{#if s.href}<a href={s.href} target="_blank" rel="noopener"
+							>{s.name}</a
+						>{:else}{s.name}{/if}
 				{/each}
 				{#if source.asOf}· {source.asOf}{/if}
 				· Photos from Unsplash

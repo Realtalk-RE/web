@@ -1,4 +1,5 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -66,7 +67,10 @@
 	}
 </script>
 
-<svelte:head><title>{headTitle} · RealTalk</title></svelte:head>
+<Seo
+	title={headTitle}
+	description="The Real Talk Real Estate podcast network: The David Greene Show, Mortgage Monday, Seeing Greene and more."
+/>
 
 <PageSheet title={headTitle} intro={activeShow?.note ?? ''}>
 	{#snippet toolbar()}

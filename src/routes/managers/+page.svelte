@@ -1,4 +1,5 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	/**
 	 * Property manager reviews — canvas artboard 12. Members rate the managers in their market
 	 * on the four things that burn landlords: paying on time, surprise fees, answering, and
@@ -28,7 +29,10 @@
 	const shown = $derived(managers.filter((m) => m.market === market));
 </script>
 
-<svelte:head><title>Property manager reviews · RealTalk</title></svelte:head>
+<Seo
+	title="Property manager reviews"
+	description="Reviews of property managers from verified owners."
+/>
 
 <PageSheet
 	title="Manager reviews"
