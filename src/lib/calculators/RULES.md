@@ -33,7 +33,7 @@ everything in Pro.
 | Signed out   | Every calculator, as often as you like, with the full receipt      |
 | Free account | Saving: your properties, past results, side by side, update emails |
 | Pro          | Everything free, plus whatever Pro adds elsewhere on the site      |
-| Elite        | Everything in Pro, plus **Make it work** (section 13)              |
+| Elite        | Everything in Pro, plus **Make it work** (section 13; 3 free tries for everyone) |
 
 **Running is free; keeping is the reason to sign up.** There's no monthly limit on
 calculator runs any more (the page no longer calls the meter for calculators;
@@ -484,10 +484,26 @@ downloads, so the download has to be done by hand.
 
 ## 13. Make it work (Elite)
 
-A **Make it work** button sits right under the receipt on Cash Flow (long
+A **Make it work** card sits right under the receipt on Cash Flow (long
 term), Mid-term, Short-term, Section 8 cash flow, Small multifamily and
-Commercial (`makeItWork.js`, `MakeItWork.svelte`). Clicking it opens the panel
-in place with the cursor in the goal box.
+Commercial, and Flip profit (`makeItWork.js`, `MakeItWork.svelte`). It's built to be seen: a
+blue-outlined, raised card that leads with what the deal earns now ("Counting
+closing costs, this deal earns 6.0% on your cash. Want more?") and a primary
+**Make it work!** button. That figure counts 3% closing, so it runs a little
+under the receipt's Cash-on-cash, which counts only the down payment.
+
+**Three free tries, then Elite.** Everyone gets 3 tries (`FREE_TRIES`); the
+card shows "3 free tries left", "2 free tries left", and so on. A try is used
+when the panel opens; changing the goal or switching Cash flow / Equity inside
+it is free. After the third, the button shows a lock and **Elite**, and
+clicking it shows the Elite paywall in place ("You’ve used your 3 free tries",
+**See Elite**, **Not now**). Elite members never use tries. Tries are counted
+in this browser (`rt_make_it_work_tries`); Jason should count them on the
+account so a new browser or private window doesn't reset them.
+
+**It always suggests something.** Opening the panel answers straight away at
+the suggested return (8% cash flow, 12% equity), with the cursor in the goal
+box to change it. Switching tabs answers again at that tab's suggestion.
 
 - **Cash flow** or **Equity** (tabs). The visitor types the return they want a
   year (suggested 8% for cash flow, 12% for equity). Equity also asks for
@@ -512,6 +528,22 @@ in place with the cursor in the goal box.
     cash flow becomes.
   - **A mix** (cash flow only): a lower offer plus a 2% seller credit spent on
     points.
+- **Already there?** It says so, and on Cash flow shows **The most you could
+  offer** and still hit the goal, as room to negotiate. (Not on Equity:
+  paying over value costs equity on day one.)
+- **No one change gets there?** It puts them together: a lower offer with a
+  full 4-point buydown (plus 15% down on Equity), as one **Try it**. If even
+  that can't reach the goal, it shows **The closest we can get** (15% under,
+  full buydown, 15% down on Equity, 10% more rent on Cash flow), what that
+  earns, and suggests it as the goal.
+- **Flips** (no loan in that calculator) aim for **Profit** (suggested
+  $30,000) or **Return on cost** (suggested 15%, the receipt's figure). The card
+  reads "This flip makes $10,000, 2.3% on what it costs. Want more?" The
+  changes are: **Offer price**, **Rehab budget** (flagged when it's a cut of
+  more than 40%), **Sale price** (only if finished comps back it up) and
+  **Months held**. Every answer adds the 70% rule: 70% of the sale price
+  minus rehab, and how far over or under it you are. If no one change works,
+  a lower offer with a 15% leaner rehab, or the closest it gets.
 - **Back to my numbers** undoes Try it. Enter in the goal box runs it (the
   design-system Input would otherwise jump to the next box).
 - Prices round down to $1,000, rates to 1/8%, rent up to $10 (nightly rate to
@@ -520,8 +552,7 @@ in place with the cursor in the goal box.
 **Elite membership doesn’t exist yet** (see “Membership: Pro and Elite” at the top). Until
 Jason adds an Elite plan and sends the member’s tier to the page,
 `isEliteMember()` is true only with `?elite=1` in the address (a preview).
-Everyone else sees the buttons with a lock; tapping one opens the membership
-screen.
+Everyone else gets the 3 free tries above, then the Elite paywall.
 
 ## Working locally: paid screens are off
 

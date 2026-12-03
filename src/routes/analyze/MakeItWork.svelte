@@ -1,34 +1,64 @@
 <script>
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
+	import Tag from '#lib/components/Tag/Tag.svelte';
+	import Paywall from '#lib/components/Paywall/Paywall.svelte';
 	import { cleanNumber } from '#lib/components/Calculator/cashFlow.js';
-	import { formatValue } from '#lib/components/Calculator/calculators.js';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
-	import { GOALS, SUGGESTED_GROWTH, makeItWork, returns } from '#lib/calculators/makeItWork.js';
+	import {
+		FREE_TRIES,
+		SUGGESTED_GROWTH,
+		explain,
+		goalsFor,
+		headline,
+		makeItWork,
+		standing,
+		want,
+		triesUsed,
+		useTry
+	} from '#lib/calculators/makeItWork.js';
 
 	/** "Make it work" under a rental's result: pick the return you want, see what has to change. */
 	let { calculator, values = $bindable(), elite = false } = $props();
 
 	let open = $state(false);
-	let kind = $state('cash');
+	const goals = $derived(goalsFor(calculator));
+	let kind = $state('');
+	const goalNow = $derived(goals.find((g) => g.id === kind) ?? goals[0]);
+	const flip = $derived(calculator.id === 'flip');
+	const leverWords = $derived(
+		flip ? 'offer price, rehab budget and sale price' : 'offer price, rate buydown and rent'
+	);
 	let goal = $state('');
 	let growth = $state('');
 	let answer = $state(null);
 	let original = $state(null);
 	let tried = $state('');
 	let panel = $state();
+	let used = $state(0);
+	let walled = $state(false);
 
-	const money = (v) => formatValue(v, 'money');
-	const pct = (v) => `${Number.isFinite(v) ? v.toFixed(1) : '0'}%`;
+	onMount(() => (used = triesUsed()));
+
 	const growthNow = $derived(Number(cleanNumber(growth)) || SUGGESTED_GROWTH);
-	const now = $derived(returns(calculator, original ?? values, { growth: growthNow }));
+	const now = $derived(standing(calculator, original ?? values, { growth: growthNow }));
+	const left = $derived(Math.max(0, FREE_TRIES - used));
+	const tryWord = (n) => `${n} free ${n === 1 ? 'try' : 'tries'}`;
 
 	async function start() {
-		if (!elite) return openPlans();
+		if (!elite && left === 0) {
+			walled = true;
+			await tick();
+			panel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			return;
+		}
+		if (!elite) used = useTry();
 		open = true;
+		// Suggestions show right away, at the suggested return; they can change the goal after.
+		solve();
 		await tick();
 		panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 		panel?.querySelector('input')?.focus({ preventScroll: true });
@@ -36,17 +66,26 @@
 
 	function pickKind(id) {
 		kind = id;
-		answer = null;
+		goal = '';
+		solve();
 	}
 
 	function solve() {
-		const target = Number(cleanNumber(goal)) || GOALS[kind].suggest;
-		answer = makeItWork(calculator, original ?? values, { kind, target, growth: growthNow });
+		const target = Number(cleanNumber(goal)) || goalNow.suggest;
+		answer = makeItWork(calculator, original ?? values, {
+			kind: goalNow.id,
+			target,
+			growth: growthNow
+		});
 	}
 
 	function tryIt(lever) {
 		if (!original) original = { ...values };
-		values = { ...original, [lever.key]: String(lever.value) };
+		const set = lever.set ?? { [lever.key]: lever.value };
+		values = {
+			...original,
+			...Object.fromEntries(Object.entries(set).map(([k, v]) => [k, String(v)]))
+		};
 		tried = `${lever.key}:${lever.value}`;
 	}
 
@@ -57,37 +96,76 @@
 	}
 </script>
 
-{#if !open}
-	<div class="miw__start">
-		<Button variant="primary" onclick={start}>
-			<Icon name={elite ? 'sliders' : 'lock'} size={18} /> Make it work
-		</Button>
-		<p>Tell us the return you want and we’ll show what to change in your offer.</p>
+{#if walled}
+	<div class="miw__wall" bind:this={panel}>
+		<Paywall
+			reason="You’ve used your {tryWord(FREE_TRIES)}"
+			title="Keep making deals work with Elite"
+			note="Name the return you want on any rental and see the offer price, rate buydown and rent that get you there."
+			benefits={[
+				'Make it work on every rental calculator',
+				'Try each change on your numbers in one click',
+				'Everything in Pro'
+			]}
+			ctaLabel="See Elite"
+			oncta={() => openPlans()}
+			level={3}
+		/>
+		<Button variant="ghost" size="compact" onclick={() => (walled = false)}>Not now</Button>
 	</div>
+{:else if !open}
+	<section class="miw miw--start" aria-labelledby="miw-start-title">
+		<div class="miw__head">
+			<span class="miw__badge"><Icon name="sliders" size={20} stroke={1.75} /></span>
+			<div class="miw__words">
+				<h2 id="miw-start-title">
+					{headline(calculator, now)}
+				</h2>
+				<p>We’ll show the {leverWords} that get you to your number.</p>
+			</div>
+		</div>
+		<div class="miw__go">
+			{#if elite}
+				<Button variant="primary" onclick={start}>Make it work!</Button>
+			{:else if left > 0}
+				<Button variant="primary" onclick={start}>Make it work!</Button>
+				<Tag kind="accent" label="{tryWord(left)} left" />
+			{:else}
+				<Button variant="primary" onclick={start}
+					><Icon name="lock" size={18} /> Make it work!</Button
+				>
+				<Tag kind="plain" label="Elite" />
+			{/if}
+		</div>
+	</section>
 {:else}
 	<section class="miw" aria-labelledby="miw-title" bind:this={panel}>
 		<div class="miw__head">
 			<span class="miw__badge"><Icon name="sliders" size={20} stroke={1.75} /></span>
 			<div class="miw__words">
-				<h2 id="miw-title">Make it work <span class="miw__tier">Elite</span></h2>
-				<p>Pick the return you want. We’ll work out the price, rate and rent that get you there.</p>
+				<h2 id="miw-title">
+					Make it work!
+					{#if elite}
+						<span class="miw__tier">Elite</span>
+					{:else}
+						<Tag kind="accent" label={left ? `${tryWord(left)} left` : 'Last free try'} />
+					{/if}
+				</h2>
+				<p>
+					Pick the {flip ? 'profit' : 'return'} you want. We’ll work out the {leverWords} that get you
+					there.
+				</p>
 			</div>
 		</div>
 
 		<SegmentedControl
 			label="Return on"
-			options={Object.entries(GOALS).map(([id, g]) => ({ id, label: g.label }))}
-			active={kind}
+			options={goals.map((g) => ({ id: g.id, label: g.label }))}
+			active={goalNow.id}
 			onchange={pickKind}
 		/>
 		<p class="miw__note">
-			{#if kind === 'cash'}
-				Cash flow return is a year of cash flow ÷ the cash you put in (down payment, 3% closing and
-				any points). Right now: <b>{pct(now.cash)}</b> on {money(now.cashIn)}.
-			{:else}
-				Equity return is a year of appreciation plus the loan you pay down ÷ the cash you put in.
-				Right now: <b>{pct(now.equity)}</b>, about {money(now.equityGain)} on {money(now.cashIn)}.
-			{/if}
+			{explain(calculator, goalNow.id, now)}
 		</p>
 
 		<form
@@ -105,12 +183,14 @@
 			}}
 		>
 			<Input
-				label="Return you want (%)"
-				placeholder={String(GOALS[kind].suggest)}
+				label={goalNow.unit === '$' ? 'Profit you want ($)' : 'Return you want (%)'}
+				placeholder={goalNow.unit === '$'
+					? goalNow.suggest.toLocaleString('en-US')
+					: String(goalNow.suggest)}
 				bind:value={goal}
 				inputmode="decimal"
 			/>
-			{#if kind === 'equity'}
+			{#if goalNow.id === 'equity'}
 				<Input
 					label="Appreciation a year (%)"
 					placeholder={String(SUGGESTED_GROWTH)}
@@ -125,10 +205,11 @@
 			<div class="miw__answer" aria-live="polite">
 				{#if answer.done}
 					<h3>You’re already there</h3>
+				{:else if answer.levers[0]?.key === 'together'}
+					<h3>{want(answer.kind, answer.target)}:</h3>
 				{:else}
 					<h3>
-						To earn {answer.target}% {kind === 'cash' ? 'cash on cash' : 'a year in equity'}, change
-						any one of these:
+						{want(answer.kind, answer.target)}, change any one of these:
 					</h3>
 				{/if}
 				{#if answer.levers.length}
@@ -286,22 +367,28 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
-	.miw__start {
+	.miw--start {
+		box-shadow:
+			inset 0 0 0 2px var(--rt-blue),
+			var(--rt-shadow-lift);
+	}
+	.miw--start h2 {
+		display: block;
+		color: var(--rt-ink);
+	}
+	.miw__go {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.miw__wall {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		gap: 0.5rem;
+		max-width: 40rem;
 		margin: 1.5rem auto 0;
-		text-align: center;
-	}
-	.miw__start p {
-		margin: 0;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-	.miw__note b {
-		color: var(--rt-ink);
 	}
 	.miw__change {
 		display: flex;

@@ -19,6 +19,29 @@ export function isEliteMember(status) {
 	}
 }
 
+// Everyone gets a few tries before it's an Elite feature. Counted in this browser for now; Jason
+// should count them on the account so a new browser doesn't reset them.
+export const FREE_TRIES = 3;
+const TRIES_STORE = 'rt_make_it_work_tries';
+
+export function triesUsed() {
+	try {
+		return Math.max(0, Number(localStorage.getItem(TRIES_STORE)) || 0);
+	} catch {
+		return 0;
+	}
+}
+
+export function useTry() {
+	const used = triesUsed() + 1;
+	try {
+		localStorage.setItem(TRIES_STORE, String(used));
+	} catch {
+		return used;
+	}
+	return used;
+}
+
 export const GOALS = {
 	cash: { label: 'Cash flow', suggest: 8 },
 	equity: { label: 'Equity', suggest: 12 }
@@ -42,7 +65,59 @@ const SOLVABLE = {
 	commercial: { rent: 'rent', yearly: true, term: 'amort' }
 };
 
-export const canMakeItWork = (c) => !!c && c.id in SOLVABLE;
+export const canMakeItWork = (c) => !!c && (c.id in SOLVABLE || c.id === 'flip');
+const isFlip = (c) => c?.id === 'flip';
+
+const pct = (v) => `${Number.isFinite(v) ? v.toFixed(1) : '0'}%`;
+
+// What a flip aims for: dollars of profit, or profit ÷ everything it cost (the receipt's
+// "Return on cost").
+export const FLIP_GOALS = {
+	profit: { label: 'Profit', suggest: 30000, unit: '$' },
+	roc: { label: 'Return on cost', suggest: 15, unit: '%' }
+};
+
+/** The goal tabs for this calculator: [{ id, label, suggest, unit }]. */
+export const goalsFor = (calculator) =>
+	Object.entries(isFlip(calculator) ? FLIP_GOALS : GOALS).map(([id, g]) => ({
+		id,
+		unit: '%',
+		...g
+	}));
+
+/** Where the deal stands now, by every goal this calculator offers. */
+export function standing(calculator, values, opts = {}) {
+	return isFlip(calculator) ? flipReturns(calculator, values) : returns(calculator, values, opts);
+}
+
+/** The line on the closed card: what it makes now, and the nudge. */
+export function headline(calculator, now) {
+	if (isFlip(calculator))
+		return Number.isFinite(now.profit)
+			? `This flip makes ${money(now.profit)}, ${pct(now.roc)} on what it costs. Want more?`
+			: 'Not the profit you want?';
+	return Number.isFinite(now.cash)
+		? `Counting closing costs, this deal earns ${pct(now.cash)} on your cash. Want more?`
+		: 'Not the return you want?';
+}
+
+/** "Right now" under the goal tabs. */
+export function explain(calculator, kind, now) {
+	if (kind === 'profit')
+		return `Profit is the sale price minus the purchase, rehab, closing to buy and sell and holding costs. Right now: ${money(now.profit)}.`;
+	if (kind === 'roc')
+		return `Return on cost is profit ÷ everything the flip costs (${money(now.spent)} here). Right now: ${pct(now.roc)}.`;
+	if (kind === 'cash')
+		return `Cash flow return is a year of cash flow ÷ the cash you put in (down payment, 3% closing and any points). Right now: ${pct(now.cash)} on ${money(now.cashIn)}.`;
+	return `Equity return is a year of appreciation plus the loan you pay down ÷ the cash you put in. Right now: ${pct(now.equity)}, about ${money(now.equityGain)} on ${money(now.cashIn)}.`;
+}
+
+/** "To earn 8% cash on cash", "To make $30,000 profit". */
+export function want(kind, target) {
+	if (kind === 'profit') return `To make ${money(target)} profit`;
+	if (kind === 'roc') return `To earn ${target}% on cost`;
+	return `To earn ${target}% ${kind === 'cash' ? 'cash on cash' : 'a year in equity'}`;
+}
 
 const has = (calculator, key) => !!key && calculator.steps.some((s) => s.key === key);
 
@@ -123,6 +198,7 @@ function edge(test, lo, hi, wantHigh) {
  * kind 'equity' is first-year appreciation plus loan paydown ÷ cash in.
  */
 export function makeItWork(calculator, values, { kind = 'cash', target, growth } = {}) {
+	if (isFlip(calculator)) return makeFlipWork(calculator, values, { kind, target });
 	const cfg = SOLVABLE[calculator.id] ?? {};
 	// Blank boxes run on the calculator's suggestions, the same numbers its receipt used.
 	const base = Object.fromEntries(calculator.steps.map((s) => [s.key, values[s.key] ?? '']));
@@ -151,6 +227,25 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 		result.tips.push(
 			`This deal already earns ${now[kind].toFixed(1)}% ${kind === 'cash' ? 'cash on cash' : 'in equity'} on the ${money(now.cashIn)} you’d put in.`
 		);
+		// Still worth knowing: how far the price can go before it stops working.
+		// Cash flow only: on equity, paying over what it's worth costs you equity on day one.
+		if (kind === 'cash' && has(calculator, 'price') && now.price > 0) {
+			const p = edge((x) => meets(at('price', x)), now.price, now.price * 2, true);
+			const most = p == null ? null : Math.floor(p / 1000) * 1000;
+			if (most != null && most > now.price) {
+				result.levers.push({
+					key: 'price',
+					label: 'The most you could offer',
+					from: money(now.price),
+					to: money(most),
+					value: most
+				});
+				result.tips.push(
+					`You could pay up to ${money(most)} and still earn ${target}%. Open lower and keep the difference as room to negotiate.`
+				);
+			}
+		}
+		result.tips.push(`Want more? Raise the return you want and we’ll show what it takes.`);
 		return result;
 	}
 
@@ -281,9 +376,254 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 			);
 	}
 
-	if (!result.levers.length)
-		result.tips.push(
-			'No single change gets this deal there. Try a lower price and a better rate together, or pass on it.'
+	// No single change gets there: put the changes together so there's always something to try.
+	if (!result.levers.length) result.levers.push(...together(calculator, base, cfg, now, result));
+	return result;
+}
+
+/** A lower offer with a full buydown (and, for cash flow, more rent) as one change. */
+function together(calculator, base, cfg, now, result) {
+	const { kind, target, growth } = result;
+	const worth = now.price;
+	const canRate = has(calculator, 'rate') && now.rate > 1;
+	const rate = canRate
+		? Math.max(0, Math.round((now.rate - MOST_POINTS * RATE_PER_POINT) * 8) / 8)
+		: now.rate;
+	const points = canRate ? MOST_POINTS : 0;
+	const lessDown = kind === 'equity' && has(calculator, 'down') && now.down > LOWEST_DOWN;
+	const set = { ...(canRate ? { rate } : {}), ...(lessDown ? { down: LOWEST_DOWN } : {}) };
+	const score = (v) => returns(calculator, v, { value: worth, growth, points })[kind];
+	const pointsCost = (price) =>
+		price * (1 - Number(set.down ?? now.down) / 100) * MOST_POINTS * 0.01;
+	const withRate = (v) => ({ ...base, ...set, ...v });
+
+	if (has(calculator, 'price') && now.price > 0) {
+		const p = edge(
+			(x) => score(withRate({ price: String(x) })) >= target,
+			now.price * LOWEST_PRICE,
+			now.price,
+			true
 		);
+		if (p != null) {
+			const offer = Math.floor(p / 1000) * 1000;
+			result.tips.push(
+				`No one change gets there, but together they do: offer ${money(offer)}${canRate ? `, buy your rate down to ${rate}%` : ''}${lessDown ? `, put ${LOWEST_DOWN}% down` : ''}.`
+			);
+			return [
+				{
+					key: 'together',
+					label: 'These changes together',
+					from: money(now.price),
+					to: money(offer),
+					value: offer,
+					set: { ...set, price: offer },
+					note: [
+						canRate &&
+							`rate ${rate}%, ${MOST_POINTS} points, about ${money(pointsCost(offer))} at closing`,
+						lessDown && `${LOWEST_DOWN}% down`
+					]
+						.filter(Boolean)
+						.join(' · ')
+				}
+			];
+		}
+	}
+
+	// Even that falls short: show the closest a realistic deal gets, and that as the goal.
+	const offer = has(calculator, 'price') ? Math.floor((now.price * 0.85) / 1000) * 1000 : null;
+	const v = withRate(offer ? { price: String(offer) } : {});
+	const rentKey = kind === 'cash' && has(calculator, cfg.rent) ? cfg.rent : null;
+	const rentTo = rentKey
+		? Math.ceil((numberFor(calculator, base, rentKey) * 1.1) / (cfg.rentStep ?? 10)) *
+			(cfg.rentStep ?? 10)
+		: null;
+	if (rentKey) v[rentKey] = String(rentTo);
+	const best = score(v);
+	const parts = [
+		offer && `offer ${money(offer)} (15% under)`,
+		canRate && `buy the rate down to ${rate}%`,
+		lessDown && `put ${LOWEST_DOWN}% down`,
+		rentKey && `get ${cfg.rentLabel ?? 'rent'} to ${money(rentTo)}`
+	].filter(Boolean);
+	result.tips.push(
+		`${target}% is out of reach for this deal. If you ${parts.join(', ')}, it earns about ${Number.isFinite(best) ? best.toFixed(1) : '0'}%. Try that as your goal, or pass on this one.`
+	);
+	const changes = { ...set };
+	if (offer) changes.price = offer;
+	if (rentKey) changes[rentKey] = rentTo;
+	return Object.keys(changes).length
+		? [
+				{
+					key: 'together',
+					label: 'The closest we can get',
+					to: `${Number.isFinite(best) ? best.toFixed(1) : '0'}%`,
+					value: best,
+					set: changes,
+					note: parts.join(', ')
+				}
+			]
+		: [];
+}
+
+// ---- Flips -------------------------------------------------------------------------------
+// A flip is bought for cash here (the calculator has no loan), so the goal is profit or return
+// on cost, and the levers are what you pay, what you spend, what it sells for and how long.
+
+const FLIP_RULE = 0.7; // the 70% rule: pay no more than 70% of the sale price, minus rehab
+
+export function flipReturns(calculator, values) {
+	const f = calculator.figures(values);
+	const spent = f.price + f.rehab + f.closing + f.holding;
+	return { ...f, spent, roc: spent ? (f.profit / spent) * 100 : 0 };
+}
+
+function makeFlipWork(calculator, values, { kind = 'profit', target }) {
+	const base = { ...values };
+	for (const s of calculator.steps)
+		if ((base[s.key] ?? '') === '' && s.key !== 'months')
+			base[s.key] = String(numberFor(calculator, base, s.key));
+	const now = flipReturns(calculator, base);
+	const score = (v) => flipReturns(calculator, v)[kind];
+	const meets = (v) => score(v) >= target;
+	const at = (key, x) => ({ ...base, [key]: String(x) });
+	const shown = (v) => (kind === 'profit' ? money(v) : pct(v));
+	const result = { kind, target, now: now[kind], levers: [], tips: [] };
+	const rule = Math.floor((now.arv * FLIP_RULE - now.rehab) / 1000) * 1000;
+	const ruleTip =
+		rule > 0
+			? `The 70% rule says pay no more than ${money(rule)} (70% of the ${money(now.arv)} sale price, minus rehab). You’re ${now.price <= rule ? 'under it' : `${money(now.price - rule)} over it`}.`
+			: '';
+
+	if (now[kind] >= target) {
+		result.done = true;
+		result.tips.push(`This flip already makes ${shown(now[kind])}.`);
+		const p = edge((x) => meets(at('price', x)), now.price, now.arv, true);
+		const most = p == null ? null : Math.floor(p / 1000) * 1000;
+		if (most != null && most > now.price) {
+			result.levers.push({
+				key: 'price',
+				label: 'The most you could offer',
+				from: money(now.price),
+				to: money(most),
+				value: most
+			});
+			result.tips.push(
+				`You could pay up to ${money(most)} and still hit your goal. Open lower and keep the difference as room to negotiate, or as a cushion if the rehab runs over.`
+			);
+		}
+		if (ruleTip) result.tips.push(ruleTip);
+		return result;
+	}
+
+	// 1. A lower offer.
+	const p = edge((x) => meets(at('price', x)), 0, now.price, true);
+	if (p != null && p > 0) {
+		const offer = Math.floor(p / 1000) * 1000;
+		result.levers.push({
+			key: 'price',
+			label: 'Offer price',
+			from: money(now.price),
+			to: money(offer),
+			value: offer
+		});
+		result.tips.push(
+			`Offer ${money(offer)} or less, ${money(now.price - offer)} under the price you entered.`
+		);
+	}
+
+	// 2. A tighter rehab.
+	if (now.rehab > 0) {
+		const r = edge((x) => meets(at('rehab', x)), 0, now.rehab, true);
+		if (r != null) {
+			const budget = Math.floor(r / 1000) * 1000;
+			result.levers.push({
+				key: 'rehab',
+				label: 'Rehab budget',
+				from: money(now.rehab),
+				to: money(budget),
+				value: budget,
+				note: budget < now.rehab * 0.6 ? 'A cut that deep usually means a smaller job' : ''
+			});
+			result.tips.push(
+				`Bring the rehab to ${money(budget)}: get two more bids, keep the layout, and spend on kitchens, baths, paint and floors before anything else.`
+			);
+		}
+	}
+
+	// 3. A higher sale price, only if the comps hold it up.
+	const a = edge((x) => meets(at('arv', x)), now.arv, now.arv * 2, false);
+	if (a != null && a > now.arv) {
+		const sale = Math.ceil(a / 1000) * 1000;
+		result.levers.push({
+			key: 'arv',
+			label: 'Sale price',
+			from: money(now.arv),
+			to: money(sale),
+			value: sale,
+			note: 'Only if finished homes nearby sold for that'
+		});
+		result.tips.push(
+			`It would need to sell for ${money(sale)}. Check that against homes nearby that sold finished in the last six months; if they don’t back it up, don’t count on it.`
+		);
+	}
+
+	// 4. A faster flip.
+	if (now.months > 1) {
+		const m = edge((x) => meets(at('months', x)), 1, now.months, true);
+		const months = m == null ? null : Math.floor(m);
+		if (months != null && months >= 1 && months < now.months) {
+			result.levers.push({
+				key: 'months',
+				label: 'Months held',
+				from: `${now.months}`,
+				to: `${months}`,
+				value: months
+			});
+			result.tips.push(
+				`Finish and sell in ${months} month${months === 1 ? '' : 's'}: line up contractors and permits before you close.`
+			);
+		}
+	}
+
+	// Nothing alone: a lower offer with a 15% leaner rehab, or the closest it gets.
+	if (!result.levers.length) {
+		const leaner = Math.floor((now.rehab * 0.85) / 1000) * 1000;
+		const q = edge(
+			(x) => meets({ ...base, rehab: String(leaner), price: String(x) }),
+			0,
+			now.price,
+			true
+		);
+		if (q != null && q > 0) {
+			const offer = Math.floor(q / 1000) * 1000;
+			result.levers.push({
+				key: 'together',
+				label: 'These changes together',
+				from: money(now.price),
+				to: money(offer),
+				value: offer,
+				set: { price: offer, rehab: leaner },
+				note: `rehab ${money(leaner)}`
+			});
+			result.tips.push(
+				`No one change gets there, but together they do: offer ${money(offer)} and keep the rehab to ${money(leaner)}.`
+			);
+		} else {
+			const offer = Math.floor((now.price * 0.85) / 1000) * 1000;
+			const best = score({ ...base, price: String(offer), rehab: String(leaner) });
+			result.levers.push({
+				key: 'together',
+				label: 'The closest we can get',
+				to: shown(best),
+				value: best,
+				set: { price: offer, rehab: leaner },
+				note: `offer ${money(offer)}, rehab ${money(leaner)}`
+			});
+			result.tips.push(
+				`That goal is out of reach for this flip. Offering ${money(offer)} with a ${money(leaner)} rehab makes about ${shown(best)}. Try that as your goal, or pass on this one.`
+			);
+		}
+	}
+	if (ruleTip) result.tips.push(ruleTip);
 	return result;
 }
