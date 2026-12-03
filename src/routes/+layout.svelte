@@ -6,8 +6,8 @@
 	import Footer from '#lib/components/Footer/Footer.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
-	import { brief, load as loadBrief, autoplay as autoplayBrief } from '#lib/brief/player.svelte.js';
-	import BriefPill from '#lib/brief/BriefPill.svelte';
+	import { load as loadBrief } from '#lib/brief/player.svelte.js';
+	import FloatingBrief from '#lib/brief/FloatingBrief.svelte';
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
 	import { page } from '$app/state';
@@ -113,10 +113,6 @@
 		loadBrief();
 	});
 
-	$effect(() => {
-		if (brief.available) autoplayBrief();
-	});
-
 	let activeTab = $derived(
 		page.url.pathname.startsWith('/analyze')
 			? 'analyze'
@@ -165,8 +161,8 @@
 			</div>
 		{/if}
 	</div>
-	{#if !onNewsHome && !chromeless}
-		<div class="app-shell__brief"><BriefPill variant="compact" /></div>
+	{#if !chromeless}
+		<FloatingBrief />
 	{/if}
 	<MembershipPlans overlay open={plans.open} onclose={closePlans} />
 </ClerkProvider>
@@ -216,8 +212,10 @@
 		max-width: 100%;
 		overflow-x: clip;
 	}
-	.app-shell:has(:global(.site-header__brief)) {
-		--app-brief-space: 3.5rem;
+	@media (max-width: 767px) {
+		.app-shell:has(:global(.site-header__brief)) {
+			--app-brief-space: 3rem;
+		}
 	}
 	.app-shell__main {
 		flex: 1;
@@ -240,18 +238,6 @@
 	}
 	.app-shell__footer {
 		padding-bottom: var(--app-tab-bar-space);
-	}
-	.app-shell__brief {
-		display: none;
-	}
-	@media (min-width: 768px) {
-		.app-shell__brief {
-			display: block;
-			position: fixed;
-			left: 1.5rem;
-			bottom: 1.5rem;
-			z-index: 44;
-		}
 	}
 	@media (min-width: 768px) {
 		.app-shell__nav {

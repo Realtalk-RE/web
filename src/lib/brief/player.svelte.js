@@ -2,11 +2,14 @@ import { listVideos } from '#lib/videos/data.js';
 import { videoIdFromLink } from '#lib/podcasts/youtube.js';
 
 const API_SRC = 'https://www.youtube.com/iframe_api';
-const UNLOCK_EVENTS = ['pointerdown', 'keydown'];
-const GESTURE_CLICK_GRACE_MS = 400;
-const AUTOPLAY_CHECK_MS = 1500;
 const TICK_MS = 250;
 const VIDEOS_TO_SCAN = 10;
+const PREVIEW_WIDTH = 320;
+const PREVIEW_HEIGHT = 180;
+const PREVIEW_GAP = 12;
+const VIEWPORT_MARGIN = 8;
+const HIDDEN_HOST_STYLE =
+	'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
 const YT_ENDED = 0;
 const YT_PLAYING = 1;
 const YT_PAUSED = 2;
@@ -16,6 +19,7 @@ export const brief = $state({
 	description: '',
 	live: false,
 	dismissed: false,
+	preview: false,
 	hasNext: false,
 	available: false,
 	started: false,
@@ -29,9 +33,8 @@ let items = [];
 let index = 0;
 let liveItem = null;
 let loading = false;
-let waitingForGesture = false;
-let gesturePlayedAt = 0;
 let ticker;
+let host;
 
 function loadYouTubeApi() {
 	if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -49,14 +52,32 @@ function loadYouTubeApi() {
 }
 
 function createHost() {
-	const host = document.createElement('div');
+	host = document.createElement('div');
+	host.style.cssText = HIDDEN_HOST_STYLE;
 	host.setAttribute('aria-hidden', 'true');
-	host.style.cssText =
-		'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
 	const mount = document.createElement('div');
 	host.append(mount);
 	document.body.append(host);
 	return mount;
+}
+
+export function placePreview(anchor) {
+	if (!host) return;
+	if (!anchor || !brief.preview) {
+		host.style.cssText = HIDDEN_HOST_STYLE;
+		host.setAttribute('aria-hidden', 'true');
+		return;
+	}
+	const maxLeft = window.innerWidth - PREVIEW_WIDTH - VIEWPORT_MARGIN;
+	const left = Math.max(VIEWPORT_MARGIN, Math.min(anchor.left, maxLeft));
+	const fitsAbove = anchor.top >= PREVIEW_HEIGHT + PREVIEW_GAP + VIEWPORT_MARGIN;
+	const top = fitsAbove ? anchor.top - PREVIEW_HEIGHT - PREVIEW_GAP : anchor.bottom + PREVIEW_GAP;
+	host.removeAttribute('aria-hidden');
+	host.style.cssText = `position:fixed;left:${left}px;top:${top}px;width:${PREVIEW_WIDTH}px;height:${PREVIEW_HEIGHT}px;z-index:45;overflow:hidden;border-radius:1rem;background:#000;box-shadow:0 0.5rem 2rem rgba(0,0,0,0.3)`;
+}
+
+export function togglePreview() {
+	brief.preview = !brief.preview;
 }
 
 function startTicker() {
@@ -77,7 +98,6 @@ function onStateChange({ data }) {
 		brief.playing = true;
 		brief.started = true;
 		brief.duration = player.getDuration();
-		stopWaitingForGesture();
 		startTicker();
 		return;
 	}
@@ -108,24 +128,6 @@ function select(position, { play }) {
 	else player.cueVideoById(item.id);
 }
 
-function stopWaitingForGesture() {
-	if (!waitingForGesture) return;
-	waitingForGesture = false;
-	for (const type of UNLOCK_EVENTS) window.removeEventListener(type, playAfterGesture, true);
-}
-
-function playAfterGesture() {
-	stopWaitingForGesture();
-	gesturePlayedAt = Date.now();
-	player?.playVideo();
-}
-
-function waitForGesture() {
-	if (waitingForGesture) return;
-	waitingForGesture = true;
-	for (const type of UNLOCK_EVENTS) window.addEventListener(type, playAfterGesture, true);
-}
-
 async function pickVideos() {
 	const videos = await listVideos(VIDEOS_TO_SCAN);
 	return videos
@@ -149,6 +151,9 @@ export async function load() {
 			playerVars: { controls: 0, playsinline: 1, rel: 0, disablekb: 1, fs: 0 },
 			events: {
 				onReady: () => {
+					const frame = player.getIframe();
+					frame.style.width = '100%';
+					frame.style.height = '100%';
 					brief.available = true;
 					brief.duration = player.getDuration();
 				},
@@ -164,14 +169,6 @@ export async function load() {
 	} finally {
 		loading = false;
 	}
-}
-
-export function autoplay() {
-	if (!player || !brief.available || brief.started || waitingForGesture) return;
-	player.playVideo();
-	setTimeout(() => {
-		if (!brief.playing && !brief.started) waitForGesture();
-	}, AUTOPLAY_CHECK_MS);
 }
 
 export function next() {
@@ -204,6 +201,8 @@ export function setLive(status) {
 
 export function dismiss() {
 	pause();
+	brief.preview = false;
+	placePreview(null);
 	brief.dismissed = true;
 }
 
@@ -213,8 +212,6 @@ export function pause() {
 
 export function toggle() {
 	if (!player || !brief.available) return;
-	if (Date.now() - gesturePlayedAt < GESTURE_CLICK_GRACE_MS) return;
-	stopWaitingForGesture();
 	if (brief.playing) player.pauseVideo();
 	else player.playVideo();
 }

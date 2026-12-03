@@ -11,6 +11,7 @@
 	import NewsMenu from '#lib/components/NewsMenu/NewsMenu.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
 	import BriefPill from '#lib/brief/BriefPill.svelte';
+	import { registerSlot } from '#lib/brief/dock.svelte.js';
 	import { brief, setLive } from '#lib/brief/player.svelte.js';
 
 	const ctx = useClerkContext();
@@ -32,7 +33,7 @@
 	});
 
 	const onNewsHome = $derived(page.url.pathname === '/');
-	const showBarPill = $derived(!onNewsHome && brief.available && !brief.dismissed);
+	const showBriefRow = $derived(brief.available && !brief.dismissed && !searchOpen);
 
 	const newsMenu = {
 		tiles: [
@@ -228,8 +229,6 @@
 	}}
 />
 
-{#snippet audioPill()}<BriefPill variant="compact" />{/snippet}
-
 <div
 	class="site-header site-header--desktop"
 	class:site-header--hidden={hidden}
@@ -261,8 +260,8 @@
 				{...menuColumns}
 				onaction={() => goto('/analyze')}
 			/>{/snippet}
+		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>
-	{#if onNewsHome}<div class="site-header__brief"><BriefPill /></div>{/if}
 </div>
 <div
 	class="site-header site-header--mobile"
@@ -276,7 +275,6 @@
 		<Masthead
 			variant="mobile"
 			{live}
-			audio={showBarPill ? audioPill : undefined}
 			menuOpen={dropOpen}
 			searching={searchOpen}
 			bind:query={searchQuery}
@@ -285,8 +283,8 @@
 			onsearchclose={() => (searchOpen = false)}
 		/>
 	</div>
-	{#if onNewsHome && !searchOpen}
-		<div class="site-header__brief"><BriefPill /></div>
+	{#if showBriefRow}
+		<div class="site-header__brief"><BriefPill variant="compact" /></div>
 	{/if}
 </div>
 
@@ -354,11 +352,16 @@
 		padding: 0.375rem 2rem;
 		background: var(--rt-paper);
 	}
-	.site-header__brief:empty {
-		display: none;
-	}
 	.site-header--mobile .site-header__brief {
-		padding: 0.5rem 0.75rem;
+		padding: 0.375rem 0.75rem;
+	}
+	.site-header--mobile .site-header__brief :global(.rt-audio-pill--compact) {
+		width: 100%;
+		height: 2.25rem;
+	}
+	.site-header__slot {
+		width: 100%;
+		height: 2.5rem;
 	}
 
 	.site-header__drop {

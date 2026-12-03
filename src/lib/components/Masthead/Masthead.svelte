@@ -26,6 +26,7 @@
 		searchPlaceholder = 'Search markets, deals, articles, people',
 		menu,
 		audio,
+		sectionsEnd,
 		onsection,
 		onmenu,
 		onsearchopen,
@@ -239,6 +240,7 @@
 					<Icon name="pin" size={16} />{market}<Icon name="chevron-down" size={16} />
 				</button>
 			{/if}
+			{#if sectionsEnd}<div class="rt-masthead__sections-end">{@render sectionsEnd()}</div>{/if}
 		</nav>
 
 		{#if tickers.length}
@@ -458,6 +460,17 @@
 		.rt-masthead__section::before {
 			transition: none;
 		}
+	}
+
+	.rt-masthead__sections-end {
+		flex: none;
+		display: flex;
+		align-items: center;
+		width: min(26rem, 40%);
+		margin-left: auto;
+	}
+	.rt-masthead__sections-end :global(.rt-audio-pill-wrap) {
+		width: 100%;
 	}
 
 	.rt-masthead__market {

@@ -12,6 +12,8 @@
 		hasNext = false,
 		ontoggle,
 		onnext,
+		onopen,
+		previewOpen = false,
 		onseek,
 		ondismiss
 	} = $props();
@@ -89,9 +91,9 @@
 		<button
 			type="button"
 			class="rt-audio-pill__compact-main"
-			aria-label={playing ? `Pause: ${title}` : `Play: ${title}`}
-			aria-pressed={playing}
-			onclick={() => ontoggle?.()}
+			aria-label="{previewOpen ? 'Hide' : 'Show'} video: {title}"
+			aria-expanded={previewOpen}
+			onclick={() => (onopen ?? ontoggle)?.()}
 		>
 			<span class="rt-audio-pill__wave-wrap">
 				{@render wave()}
@@ -107,10 +109,16 @@
 					{/each}
 				</span>
 			</span>
-			<span class="rt-audio-pill__action">
-				{@render glyph()}
-				<span class="rt-audio-pill__label">{playing ? 'Pause' : 'Play'}</span>
-			</span>
+		</button>
+		<button
+			type="button"
+			class="rt-audio-pill__action"
+			aria-label={playing ? `Pause: ${title}` : `Play: ${title}`}
+			aria-pressed={playing}
+			onclick={() => ontoggle?.()}
+		>
+			{@render glyph()}
+			<span class="rt-audio-pill__label">{playing ? 'Pause' : 'Play'}</span>
 		</button>
 		{#if ondismiss}
 			<button type="button" class="rt-audio-pill__close" aria-label="Close player" onclick={() => ondismiss()}>
@@ -133,9 +141,9 @@
 			<button
 				type="button"
 				class="rt-audio-pill__main"
-				aria-expanded={open}
-				aria-label="{open ? 'Hide' : 'Show'} details: {title}"
-				onclick={() => (open = !open)}
+				aria-expanded={onopen ? previewOpen : open}
+				aria-label="{(onopen ? previewOpen : open) ? 'Hide' : 'Show'} {onopen ? 'video' : 'details'}: {title}"
+				onclick={() => (onopen ? onopen() : (open = !open))}
 			>
 				<span class="rt-audio-pill__wave-wrap">
 					{@render wave()}
@@ -422,9 +430,19 @@
 		gap: 0.375rem;
 		height: 2rem;
 		padding: 0 0.75rem 0 0.5rem;
+		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-paper);
 		color: var(--rt-ink);
+		font: inherit;
+		cursor: pointer;
+	}
+	.rt-audio-pill__action:active {
+		scale: 0.95;
+	}
+	.rt-audio-pill__action:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 	.rt-audio-pill__glyph {
 		position: relative;
@@ -461,17 +479,16 @@
 		align-items: center;
 		gap: 0.625rem;
 		height: 100%;
-		padding: 0 0.25rem 0 0.875rem;
+		padding: 0 0.5rem 0 0.875rem;
 		border: 0;
+		text-align: left;
 		background: none;
 		color: inherit;
 		font: inherit;
 		cursor: pointer;
 	}
-	.rt-audio-pill__compact-main:active {
-		scale: 0.95;
-	}
 	.rt-audio-pill__close {
+		flex: none;
 		display: grid;
 		place-items: center;
 		width: 2rem;

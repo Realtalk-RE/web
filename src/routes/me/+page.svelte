@@ -51,7 +51,10 @@
 		},
 		{
 			label: 'Activity',
-			items: [{ id: 'notify', icon: 'bell', label: 'Notifications', onclick: open('notify') }]
+			items: [
+				{ id: 'wishlist', icon: 'heart', label: 'Wishlist', onclick: () => goto('/wishlist') },
+				{ id: 'notify', icon: 'bell', label: 'Notifications', onclick: open('notify') }
+			]
 		},
 		{ items: [{ id: 'signout', icon: 'sign-out', label: 'Sign out', onclick: signOut }] }
 	];

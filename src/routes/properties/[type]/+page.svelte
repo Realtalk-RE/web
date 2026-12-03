@@ -1,5 +1,6 @@
 <script>
 	import PageSheet from '#lib/PageSheet.svelte';
+	import SponsoredCard from '#lib/ads/SponsoredCard.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -56,8 +57,9 @@
 		</div>
 	{:else if homes.length}
 		<div class="property__homes">
-			{#each homes as home (home.id)}
+			{#each homes as home, index (home.id)}
 				<PropertyCard size="compact" {...home} />
+				{#if index === 2}<SponsoredCard topic="listings" />{/if}
 			{/each}
 		</div>
 	{:else}

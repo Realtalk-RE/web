@@ -9,14 +9,23 @@
 		listListings,
 		loadViewportInfoViews
 	} from '#lib/listings/data.js';
-	import { markets, allMarkets, compareMarkets, compareSource, listProfiles } from '#lib/market/markets.js';
+	import {
+		markets,
+		allMarkets,
+		compareMarkets,
+		compareSource,
+		listProfiles
+	} from '#lib/market/markets.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import { userPlace } from '#lib/place.svelte.js';
+	import { useClerkContext } from 'svelte-clerk';
+	import { wishlist } from '#lib/wishlist/wishlist.svelte.js';
 
 	const viewport = viewportVariant();
+	const ctx = useClerkContext();
 
 	const priceMin = 250000;
 	const priceMax = 650000;
@@ -212,6 +221,21 @@
 	let selectedListing = $derived(selectedIndex === null ? null : listings[selectedIndex]);
 	let isDesktop = $derived(viewport.variant === 'desktop');
 
+	$effect(() => {
+		if (!ctx.isLoaded) return;
+		if (ctx.auth?.userId) wishlist.load();
+		else wishlist.reset();
+	});
+
+	async function setSaved(listing, saved) {
+		if (!ctx.auth?.userId) {
+			goto('/auth');
+			return;
+		}
+		await wishlist.set(home, listing, saved);
+		notice = wishlist.error;
+	}
+
 	/** "Run my numbers": the cash-flow calculator with this home's price and rent filled in. */
 	async function runNumbers(listing) {
 		// A third-party home's rent estimate is fetched on demand (see getListing).
@@ -380,6 +404,7 @@
 {#snippet listingDetail(listing, detailVariant)}
 	<ListingDetail
 		variant={detailVariant}
+		bind:isFavorite={() => wishlist.has(listing.id), (saved) => setSaved(listing, saved)}
 		title={listing.title}
 		specs={listing.specs}
 		stats={listing.stats}
