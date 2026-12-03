@@ -1,11 +1,13 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
+	import { page } from '$app/state';
 	import {
 		continueWith as startOAuth,
 		errorMessage,
 		finalize,
 		sendCode as requestCode,
-		verifyCode as submitCode
+		verifyCode as submitCode,
+		welcomeHref
 	} from '#lib/auth';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
@@ -28,6 +30,7 @@
 	let pendingResource = $state('signIn');
 	let busy = $state(false);
 	let agreed = $state(false);
+	const next = $derived(page.url.searchParams.get('next') ?? '');
 
 	const identifierReady = $derived(identifier.trim().length > 0 && agreed);
 	const codeReady = $derived(code.trim().length > 0);
@@ -53,7 +56,11 @@
 		try {
 			const attempt = await submitCode(ctx.clerk, { pendingResource, identifierType, code });
 			if (attempt.status === 'complete') {
-				await finalize(ctx.clerk, attempt.createdSessionId);
+				await finalize(
+					ctx.clerk,
+					attempt.createdSessionId,
+					pendingResource === 'signUp' ? welcomeHref(next) : next
+				);
 			} else {
 				error = `Additional steps required (${attempt.status}).`;
 			}
@@ -72,7 +79,7 @@
 
 	function continueWith(oauthStrategy) {
 		if (!agreed) return;
-		startOAuth(ctx.clerk, oauthStrategy);
+		startOAuth(ctx.clerk, oauthStrategy, next);
 	}
 </script>
 

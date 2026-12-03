@@ -6,13 +6,13 @@
 	 * votes and reasons come from /api/v1/deal-polls (#lib/polls); voting needs a session.
 	 */
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import DealPoll from '#lib/components/DealPoll/DealPoll.svelte';
 	import { listPolls, vote, saveReason } from '#lib/polls/data.js';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
@@ -43,7 +43,7 @@
 	async function setPick(poll, answer) {
 		if (answer === poll.pick) return;
 		if (!signedIn) {
-			goto(resolve('/auth'));
+			goto(signInHref());
 			return;
 		}
 		const before = poll;

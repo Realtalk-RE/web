@@ -1,5 +1,6 @@
 <script>
 	import { page } from '$app/state';
+	import { signInHref } from '#lib/auth';
 	import { goto } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import ArticleDiscussion from '../ArticleDiscussion.svelte';
@@ -120,7 +121,9 @@
 					busy={offer.busy}
 					terms={offer.terms}
 					ctaLabel="See RealTalk Plus"
-					links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
+					links={gate.signedIn
+						? []
+						: [{ label: 'Sign in', href: signInHref(`${page.url.pathname}${page.url.search}`) }]}
 					oncta={() => openPlans()}
 					oncheckout={offer.checkout}
 				/>

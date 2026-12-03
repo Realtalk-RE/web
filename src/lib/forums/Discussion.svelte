@@ -1,5 +1,6 @@
 <script>
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import { goto } from '$app/navigation';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
@@ -77,7 +78,7 @@
 
 	async function requireMember() {
 		if (!signedIn) {
-			goto('/auth');
+			goto(signInHref());
 			return false;
 		}
 		try {
@@ -116,7 +117,7 @@
 	};
 
 	async function interact(post, optimistic, call) {
-		if (!signedIn) return goto('/auth');
+		if (!signedIn) return goto(signInHref());
 		replacePost(optimistic);
 		try {
 			const fresh = await call();

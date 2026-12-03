@@ -69,7 +69,7 @@ export const isSample = (property) => property?.address === SAMPLE_DEAL.address;
 
 export const PLUS_PREVIEW_PARAM = 'plus';
 export const ACCOUNT_PREVIEW_PARAM = 'account';
-export const SIGN_UP_HREF = '/auth';
+export const SIGN_UP_HREF = '/auth?next=%2Fanalyze';
 
 /**
  * Running calculators is free for everyone. Saving (properties, past results, side by side)

@@ -1,5 +1,6 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
+	import { signInHref } from '#lib/auth';
 	import { goto } from '$app/navigation';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
@@ -352,7 +353,7 @@
 		<Card>
 			<h1 class="me-profile__title">You’re signed out</h1>
 			<p class="me-profile__soft">Sign in to see your profile.</p>
-			<Button variant="primary" onclick={() => goto('/auth')}>Sign in</Button>
+			<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 		</Card>
 	{:else if status === 'error'}
 		<Card>

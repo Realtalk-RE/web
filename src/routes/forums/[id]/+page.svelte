@@ -1,5 +1,6 @@
 <script>
 	import { page } from '$app/state';
+	import { signInHref } from '#lib/auth';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
@@ -72,7 +73,7 @@
 
 	function requireSignIn() {
 		if (signedIn) return true;
-		goto(resolve('/auth'));
+		goto(signInHref());
 		return false;
 	}
 

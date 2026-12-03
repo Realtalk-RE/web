@@ -1,5 +1,6 @@
 <script>
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -92,7 +93,7 @@
 	const replacePost = (fresh) => (posts = posts.map((p) => (p.id === fresh.id ? fresh : p)));
 
 	async function interact(post, optimistic, call) {
-		if (!signedIn) return goto('/auth');
+		if (!signedIn) return goto(signInHref());
 		replacePost(optimistic);
 		try {
 			const fresh = await call();
@@ -125,7 +126,7 @@
 	}
 
 	async function castVote(p, optionId) {
-		if (!signedIn) return goto('/auth');
+		if (!signedIn) return goto(signInHref());
 		replacePost(api.withVote(p, optionId));
 		try {
 			await api.vote(p.poll.id, optionId);
@@ -136,7 +137,7 @@
 	}
 
 	async function takeBackVote(p) {
-		if (!signedIn) return goto('/auth');
+		if (!signedIn) return goto(signInHref());
 		replacePost(api.withVote(p, ''));
 		try {
 			await api.unvote(p.poll.id);

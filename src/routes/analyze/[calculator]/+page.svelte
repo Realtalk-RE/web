@@ -1,5 +1,6 @@
 <script>
 	import Calculator from '#lib/components/Calculator/Calculator.svelte';
+	import { signInHref } from '#lib/auth';
 	import Paywall from '#lib/components/Paywall/Paywall.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { findCalculator } from '#lib/calculators/index.js';
@@ -504,7 +505,7 @@
 
 	async function postReceipt(note) {
 		if (!ctx.auth.userId) {
-			goto('/auth');
+			goto(signInHref());
 			return false;
 		}
 		await forums.ensureProfile();
@@ -634,7 +635,9 @@
 					busy={offer.busy}
 					terms={offer.terms}
 					ctaLabel="See RealTalk Plus"
-					links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
+					links={gate.signedIn
+						? []
+						: [{ label: 'Sign in', href: signInHref(`${page.url.pathname}${page.url.search}`) }]}
 					oncta={() => openPlans()}
 					oncheckout={offer.checkout}
 				/>

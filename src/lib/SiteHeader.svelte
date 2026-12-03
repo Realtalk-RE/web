@@ -10,6 +10,7 @@
 	 * market-data API to source them from (rule 03: every number has a source).
 	 */
 	import { useClerkContext } from 'svelte-clerk';
+	import { signInHref } from '#lib/auth';
 	import { page } from '$app/state';
 	import { goto, afterNavigate } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -235,7 +236,7 @@
 		onsearchopen={() => (searchOpen = true)}
 		onmenu={() => (menuOpen = !menuOpen)}
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
-		onsignin={() => goto('/auth')}
+		onsignin={() => goto(signInHref())}
 		onsubscribe={() => openPlans()}
 		onprofile={() => goto('/me/profile')}
 		onsettings={() => goto('/me/settings/account')}

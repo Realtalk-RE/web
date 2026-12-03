@@ -1,5 +1,6 @@
 <script>
 	import { page } from '$app/state';
+	import { signInHref } from '#lib/auth';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -295,7 +296,7 @@
 			note="Add the homes you own with their rent, mortgage and costs. Only you can see them."
 		>
 			{#snippet action()}
-				<Button variant="primary" onclick={() => goto('/auth')}>Sign in</Button>
+				<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 			{/snippet}
 		</EmptyState>
 	{:else}

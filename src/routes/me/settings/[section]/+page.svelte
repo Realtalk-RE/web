@@ -1,5 +1,6 @@
 <script>
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -300,7 +301,7 @@
 		<Card>
 			<h1 class="settings__title">You’re signed out</h1>
 			<p class="settings__body">Sign in to change your settings.</p>
-			<Button variant="primary" onclick={() => goto('/auth')}>Sign in</Button>
+			<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 		</Card>
 	{:else}
 		{#if viewport.variant === 'desktop'}

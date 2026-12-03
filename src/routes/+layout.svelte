@@ -31,7 +31,7 @@
 		});
 	});
 
-	const chromeless = $derived(/^\/(design|auth|share|start)(\/|$)/.test(page.url.pathname));
+	const chromeless = $derived(/^\/(design|auth|share|start|welcome)(\/|$)/.test(page.url.pathname));
 	const showFooter = $derived(!chromeless && !/^\/map(\/|$)/.test(page.url.pathname));
 
 	const footerColumns = [

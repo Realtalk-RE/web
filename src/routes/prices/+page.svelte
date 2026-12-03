@@ -1,5 +1,6 @@
 <script>
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import PriceReport from '#lib/components/PriceReport/PriceReport.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -68,7 +69,8 @@
 						<div class="prices__actions">
 							<Button variant="ghost" size="compact" onclick={() => (adding = false)}>Cancel</Button
 							>
-							<Button variant="primary" size="compact" onclick={() => goto('/auth')}>Sign in</Button
+							<Button variant="primary" size="compact" onclick={() => goto(signInHref())}
+								>Sign in</Button
 							>
 						</div>
 					</div>

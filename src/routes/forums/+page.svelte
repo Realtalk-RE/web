@@ -1,5 +1,6 @@
 <script>
 	import { tick, untrack } from 'svelte';
+	import { signInHref } from '#lib/auth';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -179,7 +180,7 @@
 
 	function requireSignIn() {
 		if (signedIn) return true;
-		goto(resolve('/auth'));
+		goto(signInHref());
 		return false;
 	}
 
@@ -391,7 +392,7 @@
 			} else {
 				if (!signedIn) {
 					stashPendingPost(draft.body);
-					goto(resolve('/auth'));
+					goto(signInHref());
 					return;
 				}
 				if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');

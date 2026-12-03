@@ -1,5 +1,6 @@
 <script>
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
 	import { untrack } from 'svelte';
@@ -385,7 +386,9 @@
 				busy={checkoutBusy}
 				terms={checkoutError || CANCEL_TERMS}
 				ctaLabel="See RealTalk Plus"
-				links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
+				links={dealGate.signedIn
+					? []
+					: [{ label: 'Sign in', href: signInHref(`${page.url.pathname}${page.url.search}`) }]}
 				oncta={() => openPlans()}
 				oncheckout={checkout}
 			/>
@@ -530,7 +533,9 @@
 					busy={checkoutBusy}
 					terms={checkoutError || CANCEL_TERMS}
 					ctaLabel="See RealTalk Plus"
-					links={gate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
+					links={gate.signedIn
+						? []
+						: [{ label: 'Sign in', href: signInHref(`${page.url.pathname}${page.url.search}`) }]}
 					oncta={() => openPlans()}
 					oncheckout={checkout}
 				/>
@@ -608,7 +613,9 @@
 				busy={checkoutBusy}
 				terms={checkoutError || CANCEL_TERMS}
 				ctaLabel="See RealTalk Plus"
-				links={dealGate.signedIn ? [] : [{ label: 'Sign in', href: '/auth' }]}
+				links={dealGate.signedIn
+					? []
+					: [{ label: 'Sign in', href: signInHref(`${page.url.pathname}${page.url.search}`) }]}
 				oncta={() => openPlans()}
 				oncheckout={checkout}
 			/>

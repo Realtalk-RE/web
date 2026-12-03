@@ -6,8 +6,31 @@ export const termsAcceptance = () => ({ termsAcceptedAt: new Date().toISOString(
 
 const isNewUser = (err) => err?.errors?.some((e) => e.code === 'form_identifier_not_found');
 
-export async function finalize(clerk, createdSessionId) {
-	await clerk.setActive({ session: createdSessionId, redirectUrl: '/me' });
+/** A same-site path to come back to after signing in, or '' if it isn't safe or useful. */
+export function safeNext(raw) {
+	if (typeof raw !== 'string' || !raw.startsWith('/') || raw.startsWith('//')) return '';
+	if (/^\/auth(\/|\?|$)/.test(raw)) return '';
+	return raw;
+}
+
+/** The sign-in page, set to bring the member back to `next` (by default, where they are now). */
+export function signInHref(next) {
+	const here =
+		next ??
+		(typeof window === 'undefined'
+			? ''
+			: `${window.location.pathname}${window.location.search}${window.location.hash}`);
+	const safe = safeNext(here);
+	return safe && safe !== '/' ? `/auth?next=${encodeURIComponent(safe)}` : '/auth';
+}
+
+/** The welcome steps for a brand-new member, then on to `next`. */
+export const welcomeHref = (next) => `/welcome?next=${encodeURIComponent(safeNext(next) || '/')}`;
+
+const afterSignIn = (next) => safeNext(next) || '/me';
+
+export async function finalize(clerk, createdSessionId, next) {
+	await clerk.setActive({ session: createdSessionId, redirectUrl: afterSignIn(next) });
 }
 
 export async function sendCode(clerk, { identifier, identifierType }) {
@@ -51,11 +74,12 @@ export function verifyCode(clerk, { pendingResource, identifierType, code }) {
 		: client.attemptPhoneNumberVerification({ code });
 }
 
-export function continueWith(clerk, oauthStrategy) {
+export function continueWith(clerk, oauthStrategy, next) {
+	const back = afterSignIn(next);
 	return clerk.client.signIn.authenticateWithRedirect({
 		strategy: oauthStrategy,
-		redirectUrl: `${window.location.origin}/auth/sso-callback`,
-		redirectUrlComplete: '/me',
+		redirectUrl: `${window.location.origin}/auth/sso-callback?next=${encodeURIComponent(back)}`,
+		redirectUrlComplete: back,
 		unsafeMetadata: termsAcceptance()
 	});
 }

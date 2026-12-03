@@ -1,5 +1,6 @@
 <script>
 	import { page } from '$app/state';
+	import { signInHref } from '#lib/auth';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
@@ -121,7 +122,7 @@
 			note="Your doors are private. Only you can see them."
 		>
 			{#snippet action()}
-				<Button variant="primary" onclick={() => goto(resolve('/auth'))}>Sign in</Button>
+				<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 			{/snippet}
 		</EmptyState>
 	{:else if loadError}

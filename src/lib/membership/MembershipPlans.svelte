@@ -1,5 +1,6 @@
 <script>
 	import { getToken, useClerkContext } from 'svelte-clerk';
+	import { signInHref } from '#lib/auth';
 	import { goto } from '$app/navigation';
 	import PricingModal from '#lib/components/PricingModal/PricingModal.svelte';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
@@ -63,7 +64,7 @@
 	async function startCheckout() {
 		if (!ctx.auth.userId) {
 			onclose?.();
-			goto('/auth');
+			goto(signInHref());
 			return;
 		}
 		starting = true;

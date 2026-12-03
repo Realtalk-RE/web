@@ -1,0 +1,52 @@
+// What a member told us in the welcome steps: what describes them, and the strategies they
+// care about. Kept in the browser until the server stores it on the profile
+// (docs/server-todo.md, "Welcome answers").
+
+const STORAGE_KEY = 'rt-member';
+
+export const ROLES = [
+	{ id: 'new', icon: 'growth', title: 'New to investing', subtitle: 'Looking for my first deal' },
+	{ id: 'investor', icon: 'house-split', title: 'I own rentals', subtitle: 'Growing my portfolio' },
+	{ id: 'agent', icon: 'key', title: 'Agent', subtitle: 'I help people buy and sell' },
+	{ id: 'lender', icon: 'bank', title: 'Lender', subtitle: 'I make loans' },
+	{ id: 'contractor', icon: 'wrench', title: 'Contractor', subtitle: 'I fix and build' },
+	{ id: 'manager', icon: 'people', title: 'Property manager', subtitle: 'I run rentals for owners' }
+];
+
+export const STRATEGIES = [
+	{ id: 'long-term', icon: 'home', title: 'Long-term rentals' },
+	{ id: 'house-hack', icon: 'house-split', title: 'House hacking' },
+	{ id: 'brrrr', icon: 'refresh', title: 'BRRRR' },
+	{ id: 'short-term', icon: 'calendar', title: 'Short-term rentals' },
+	{ id: 'mid-term', icon: 'clock', title: 'Mid-term rentals' },
+	{ id: 'flip', icon: 'wrench', title: 'Fix and flip' },
+	{ id: 'section-8', icon: 'shield', title: 'Section 8' }
+];
+
+const ROLE_IDS = new Set(ROLES.map((r) => r.id));
+const STRATEGY_IDS = new Set(STRATEGIES.map((s) => s.id));
+
+export function saveMemberAnswers({ role, strategies }) {
+	const clean = {
+		role: ROLE_IDS.has(role) ? role : '',
+		strategies: (strategies ?? []).filter((s) => STRATEGY_IDS.has(s))
+	};
+	try {
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+	} catch {
+		return;
+	}
+}
+
+export function readMemberAnswers() {
+	try {
+		const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+		if (!saved) return { role: '', strategies: [] };
+		return {
+			role: ROLE_IDS.has(saved.role) ? saved.role : '',
+			strategies: (saved.strategies ?? []).filter((s) => STRATEGY_IDS.has(s))
+		};
+	} catch {
+		return { role: '', strategies: [] };
+	}
+}

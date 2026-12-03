@@ -1,5 +1,7 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
+	import { page } from '$app/state';
+	import { safeNext, welcomeHref } from '#lib/auth';
 
 	const ctx = useClerkContext();
 	let handled = false;
@@ -12,9 +14,10 @@
 	$effect(() => {
 		if (!ctx.isLoaded || handled) return;
 		handled = true;
+		const back = safeNext(page.url.searchParams.get('next') ?? '') || '/me';
 		ctx.clerk.handleRedirectCallback({
-			signInForceRedirectUrl: '/me',
-			signUpForceRedirectUrl: '/me'
+			signInForceRedirectUrl: back,
+			signUpForceRedirectUrl: welcomeHref(back)
 		});
 	});
 </script>
