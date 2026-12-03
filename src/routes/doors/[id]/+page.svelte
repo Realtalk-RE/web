@@ -1,7 +1,6 @@
 <script>
 	import { page } from '$app/state';
 	import { signInHref } from '#lib/auth';
-	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -99,14 +98,14 @@
 
 <PageSheet title={property?.name ?? 'Property'} {intro}>
 	{#snippet action()}
-		<Button variant="outline" size="compact" onclick={() => goto(resolve('/portfolio'))}>
+		<Button variant="outline" size="compact" onclick={() => goto('/vault?tab=doors')}>
 			All my doors
 		</Button>
 		{#if property}
 			<Button
 				variant="primary"
 				size="compact"
-				onclick={() => goto(resolve(`/portfolio?edit=${property.id}`))}
+				onclick={() => goto(`/vault?tab=doors&edit=${property.id}`)}
 			>
 				Edit
 			</Button>
@@ -134,9 +133,7 @@
 			note="It may have been removed."
 		>
 			{#snippet action()}
-				<Button variant="outline" onclick={() => goto(resolve('/portfolio'))}
-					>Back to my doors</Button
-				>
+				<Button variant="outline" onclick={() => goto('/vault?tab=doors')}>Back to my doors</Button>
 			{/snippet}
 		</EmptyState>
 	{:else}

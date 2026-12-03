@@ -49,7 +49,7 @@
 			links: [
 				{ label: 'Map', href: '/map' },
 				{ label: 'Calculators', href: '/analyze' },
-				{ label: 'My doors', href: '/portfolio' },
+				{ label: 'My Vault', href: '/vault' },
 				{ label: 'What did you pay?', href: '/prices' }
 			]
 		},
@@ -75,7 +75,7 @@
 		{ id: 'home', icon: 'today', label: 'Today' },
 		{ id: 'podcasts', icon: 'podcasts', label: 'Podcasts' },
 		{ id: 'analyze', icon: 'analyze', label: 'Analyze' },
-		{ id: 'doors', icon: 'briefcase', label: 'My doors' },
+		{ id: 'forums', icon: 'chat', label: 'Forums' },
 		{ id: 'map', icon: 'pin', label: 'Map' },
 		{ id: 'profile', icon: 'account', label: 'You' }
 	];
@@ -83,7 +83,7 @@
 		home: '/',
 		podcasts: '/podcasts',
 		analyze: '/analyze',
-		doors: '/portfolio',
+		forums: '/forums',
 		map: '/map',
 		profile: '/me/profile'
 	};
@@ -93,11 +93,11 @@
 			? 'podcasts'
 			: page.url.pathname.startsWith('/analyze')
 				? 'analyze'
-				: page.url.pathname.startsWith('/portfolio')
-					? 'doors'
+				: page.url.pathname.startsWith('/forums')
+					? 'forums'
 					: page.url.pathname.startsWith('/map')
 						? 'map'
-						: page.url.pathname.startsWith('/me')
+						: page.url.pathname.startsWith('/me') || page.url.pathname.startsWith('/vault')
 							? 'profile'
 							: 'home'
 	);

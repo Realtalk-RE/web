@@ -391,7 +391,11 @@
 								<div class="me-profile__empty">
 									<p class="me-profile__soft">{emptyLabels[tab]}</p>
 									{#if tab === 'doors'}
-										<Button variant="outline" size="compact" onclick={() => goto('/portfolio')}>
+										<Button
+											variant="outline"
+											size="compact"
+											onclick={() => goto('/vault?tab=doors')}
+										>
 											Open My doors
 										</Button>
 									{:else if tab === 'posts'}

@@ -30,7 +30,6 @@
 		{ id: 'news', label: 'News', href: '/' },
 		{ id: 'map', label: 'Map', href: '/map' },
 		{ id: 'analyze', label: 'Analyze', href: '/analyze' },
-		{ id: 'doors', label: 'My doors', href: '/portfolio' },
 		{ id: 'forums', label: 'Forums', href: '/forums' },
 		{ id: 'podcasts', label: 'Podcasts', href: '/podcasts' }
 	];
@@ -57,9 +56,9 @@
 			},
 			{
 				icon: 'briefcase',
-				name: 'My doors',
-				note: 'Your homes, rents and cash flow',
-				href: '/portfolio'
+				name: 'My Vault',
+				note: 'Your deals and the doors you own',
+				href: '/vault'
 			},
 			{ icon: 'poll', name: 'Would you buy this?', note: 'Vote on real deals', href: '/polls' },
 			{ icon: 'verify', name: 'How we check', note: 'Badges earned by proof', href: '/trust' },
@@ -95,7 +94,7 @@
 
 	// Desktop drops the tile row — the sections row right above it already lists those places.
 	const { tiles, ...menuColumns } = newsMenu;
-	const tabRoutes = ['/', '/podcasts', '/analyze', '/portfolio', '/map'];
+	const tabRoutes = ['/', '/podcasts', '/analyze', '/forums', '/map'];
 	const phoneTiles = tiles.filter((tile) => !tabRoutes.includes(tile.href));
 
 	let searchOpen = $state(false);

@@ -3,7 +3,6 @@
 	import { signInHref } from '#lib/auth';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
-	import PageSheet from '#lib/PageSheet.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import HoldingsTable from '#lib/components/HoldingsTable/HoldingsTable.svelte';
@@ -51,6 +50,9 @@
 		sortHoldings,
 		totalsOf
 	} from '#lib/portfolio/holdings.js';
+
+	/** Numbers from a closed deal in the Vault, to start a new door with. */
+	let { prefill = null, onprefilled } = $props();
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth.userId);
@@ -216,9 +218,15 @@
 		if (found) openForm(found);
 	});
 
-	function openForm(property = null) {
+	$effect(() => {
+		if (!prefill || !authKnown || !signedIn) return;
+		openForm(null, prefill);
+		onprefilled?.();
+	});
+
+	function openForm(property = null, start = null) {
 		editingId = property?.id ?? '';
-		draft = property ? toDraft(property) : emptyDraft();
+		draft = property ? toDraft(property) : { ...emptyDraft(), ...(start ?? {}) };
 		marketLabel = markets.find((m) => m.code === draft.market)?.name ?? NO_MARKET;
 		typeLabel = propertyTypes.find((t) => t.id === draft.type)?.name ?? typeLabels[0];
 		formError = '';
@@ -229,7 +237,8 @@
 	function closeForm() {
 		formOpen = false;
 		editingId = '';
-		if (page.url.searchParams.has('edit')) goto('/portfolio', { replace: true, reset: false });
+		if (page.url.searchParams.has('edit'))
+			goto('/vault?tab=doors', { replace: true, reset: false });
 	}
 
 	async function save(event) {
@@ -281,12 +290,7 @@
 	const firstProperty = $derived(formOpen && !properties.length && !loading && !loadError);
 </script>
 
-<svelte:head><title>My doors · RealTalk</title></svelte:head>
-
-<PageSheet
-	title="My doors"
-	intro="Every home you own, what it rents for and what it clears each month."
->
+<div class="doors">
 	{#if !authKnown}
 		<Skeleton kind="block" height="12rem" label="Loading your portfolio" />
 	{:else if !signedIn}
@@ -531,7 +535,7 @@
 			{/if}
 		</div>
 	{/if}
-</PageSheet>
+</div>
 
 <ConfirmDialog
 	bind:open={confirmer.open}
