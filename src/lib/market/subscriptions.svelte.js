@@ -1,3 +1,6 @@
+import { marketFor } from '#lib/market/markets.js';
+import { notify } from '#lib/toast/toast.svelte.js';
+
 const STORAGE_KEY = 'rt-subscribed-markets';
 
 function read() {
@@ -16,10 +19,16 @@ export function isSubscribed(code) {
 }
 
 export function toggleSubscription(code) {
-	codes = codes.includes(code) ? codes.filter((c) => c !== code) : [...codes, code];
+	const following = !codes.includes(code);
+	codes = following ? [...codes, code] : codes.filter((c) => c !== code);
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(codes));
 	} catch {
 		return;
 	}
+	const name = marketFor(code)?.name ?? code;
+	notify(following ? `You’re following ${name}.` : `Unfollowed ${name}.`, {
+		icon: following ? 'check' : 'minus',
+		href: `/markets/${code}`
+	});
 }

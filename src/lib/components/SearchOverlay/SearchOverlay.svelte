@@ -13,6 +13,8 @@
 		placeholder = 'Search markets, deals, articles, people',
 		recents = [],
 		markets = [],
+		marketsTitle = 'Markets',
+		marketsPage = 8,
 		topics = [],
 		popular = [],
 		popularTitle = 'Most read today',
@@ -42,6 +44,9 @@
 
 	let field = $state();
 	let active = $state(0);
+	let shown = $state(0);
+	let sentinel = $state();
+	let rail = $state();
 
 	const desktop = $derived(variant === 'desktop');
 	const hasQuery = $derived(query.trim().length > 0);
@@ -49,10 +54,32 @@
 	const scopeLabel = $derived(SCOPES.find((s) => s.id === scope)?.label ?? 'All');
 	const hits = $derived(scopeKind ? results.filter((r) => r.kind === scopeKind) : results);
 
+	const visibleMarkets = $derived(markets.slice(0, shown));
+
 	$effect(() => {
 		query;
 		scope;
 		active = 0;
+	});
+
+	$effect(() => {
+		if (!open) shown = marketsPage;
+		else if (shown === 0) shown = marketsPage;
+	});
+
+	$effect(() => {
+		shown;
+		if (!sentinel || !rail || shown >= markets.length) return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					shown = Math.min(shown + marketsPage, markets.length);
+				}
+			},
+			{ root: rail, rootMargin: '0px 240px 0px 0px' }
+		);
+		observer.observe(sentinel);
+		return () => observer.disconnect();
 	});
 
 	$effect(() => {
@@ -233,10 +260,14 @@
 				<span>{market.metric}</span>
 			</span>
 			<span class="rt-search__market-value">
-				<b>{market.value}</b>
-				<span class="rt-search__chg" class:rt-search__chg--up={market.up}>
-					<Icon name={market.up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{market.change}
-				</span>
+				{#if market.value}
+					<b>{market.value}</b>
+					<span class="rt-search__chg" class:rt-search__chg--up={market.up}>
+						<Icon name={market.up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{market.change}
+					</span>
+				{:else}
+					<b class="rt-search__market-name">{market.name}</b>
+				{/if}
 			</span>
 		</a>
 		<button
@@ -343,9 +374,12 @@
 			{#if !hasQuery}
 				{#if markets.length}
 					<section class="rt-search__section">
-						<h2>Popular markets</h2>
-						<div class="rt-search__markets">
-							{#each markets as market (market.code)}{@render marketCard(market)}{/each}
+						<h2>{marketsTitle}</h2>
+						<div class="rt-search__markets" bind:this={rail}>
+							{#each visibleMarkets as market (market.code)}{@render marketCard(market)}{/each}
+							{#if shown < markets.length}
+								<span class="rt-search__sentinel" bind:this={sentinel} aria-hidden="true"></span>
+							{/if}
 						</div>
 					</section>
 				{/if}
@@ -687,22 +721,30 @@
 	}
 
 	.rt-search__markets {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		display: flex;
 		gap: 0.75rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x proximity;
+		scrollbar-width: none;
 	}
 
 	.rt-search__market {
 		display: flex;
+		flex: none;
 		flex-direction: column;
 		gap: 0.625rem;
+		width: 11rem;
 		min-width: 0;
+		scroll-snap-align: start;
 	}
 
 	.rt-search__market-card {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
 		gap: 0.375rem;
+		min-width: 0;
 		padding: 0.875rem 1rem;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -727,11 +769,17 @@
 	}
 
 	.rt-search__market-top span:last-child {
+		min-width: 0;
+		overflow: hidden;
 		font-size: var(--rt-meta-size);
 		color: var(--rt-ink-2);
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.rt-search__dot {
+		flex: none;
+		background: var(--rt-ink-2);
 		width: 10px;
 		height: 10px;
 		border-radius: var(--rt-radius-pill);
@@ -742,6 +790,12 @@
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
+	}
+
+	.rt-search__market-name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.rt-search__chg {
@@ -776,6 +830,11 @@
 
 	.rt-search__follow--on {
 		background: var(--rt-wash);
+	}
+
+	.rt-search__sentinel {
+		flex: none;
+		width: 1px;
 	}
 
 	.rt-search__topics {
@@ -931,15 +990,11 @@
 	}
 
 	.rt-search--mobile .rt-search__markets {
-		display: flex;
 		gap: 0.625rem;
 		padding-inline: 1.25rem;
-		overflow-x: auto;
-		scrollbar-width: none;
 	}
 
 	.rt-search--mobile .rt-search__market {
-		flex: none;
 		width: 10.5rem;
 	}
 

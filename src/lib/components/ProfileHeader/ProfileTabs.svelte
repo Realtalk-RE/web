@@ -3,9 +3,10 @@
 	import replies from './icons/replies.svg';
 	import articles from './icons/articles.svg';
 	import doors from './icons/doors.svg';
+	import activity from './icons/activity.svg';
 
 	/** The illustrated tab icons from canvas artboard 09, by tab id. */
-	export const profileTabIcons = { posts, replies, articles, doors };
+	export const profileTabIcons = { posts, replies, articles, doors, activity };
 </script>
 
 <script>

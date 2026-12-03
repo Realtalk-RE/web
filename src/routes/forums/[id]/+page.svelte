@@ -13,7 +13,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
-	import Toast from '#lib/components/Toast/Toast.svelte';
+	import { notify } from '#lib/toast/toast.svelte.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import * as api from '#lib/forums/api.js';
 
@@ -26,7 +26,6 @@
 	let error = $state('');
 	let notFound = $state(false);
 	let draft = $state('');
-	let message = $state('');
 	let profile = $state(null);
 
 	const all = $derived(post ? [post, ...replies] : []);
@@ -81,7 +80,7 @@
 			await call();
 		} catch (err) {
 			replace(target);
-			message = err.message;
+			notify(err.message, { record: false });
 		}
 	}
 
@@ -98,7 +97,7 @@
 			if (navigator.share) await navigator.share({ title: `${p.handle} on RealTalk`, url });
 			else {
 				await navigator.clipboard.writeText(url);
-				message = 'Link copied.';
+				notify('Link copied.', { icon: 'link' });
 			}
 		} catch {
 			return;
@@ -113,7 +112,7 @@
 			await api.vote(p.poll.id, optionId);
 		} catch (err) {
 			replace(p);
-			message = err.message;
+			notify(err.message, { record: false });
 		}
 	}
 
@@ -123,7 +122,7 @@
 			await api.unvote(p.poll.id);
 		} catch (err) {
 			replace(p);
-			message = err.message;
+			notify(err.message, { record: false });
 		}
 	}
 
@@ -137,7 +136,7 @@
 			post = { ...post, comments: post.comments + 1 };
 		} catch (err) {
 			draft = body;
-			message = err.message;
+			notify(err.message, { record: false });
 		}
 	}
 
@@ -265,10 +264,6 @@
 		{/if}
 	</FeedColumn>
 </main>
-
-{#if message}
-	<Toast {message} onclose={() => (message = '')} />
-{/if}
 
 <style>
 	.thread {

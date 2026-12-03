@@ -1,6 +1,7 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -17,6 +18,8 @@
 	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
+	import NotificationRow from '#lib/components/NotificationRow/NotificationRow.svelte';
+	import { notify, toasts, clearActivity } from '#lib/toast/toast.svelte.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as forum from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
@@ -35,8 +38,7 @@
 	let joinedAt = $state('');
 	let postCount = $state(0);
 	let posts = $state([]);
-	let notice = $state('');
-	let tab = $state('posts');
+	let tab = $state(page.url.searchParams.get('tab') === 'activity' ? 'activity' : 'posts');
 	let tabLoading = $state(false);
 
 	let sheet = $state('');
@@ -64,7 +66,7 @@
 			const mine = await forum.getPublicProfile(profile.handle);
 			joinedAt = mine?.profile.joinedAt ?? '';
 			postCount = mine?.profile.posts ?? 0;
-			posts = mine?.posts ?? [];
+			posts = tab === 'activity' ? [] : (mine?.posts ?? []);
 			status = 'ready';
 		} catch {
 			status = 'error';
@@ -85,7 +87,7 @@
 	async function selectTab(id) {
 		if (id === tab) return;
 		tab = id;
-		if (id === 'doors') {
+		if (id === 'doors' || id === 'activity') {
 			posts = [];
 			return;
 		}
@@ -132,10 +134,12 @@
 		}
 	};
 
-	function flash(message) {
-		notice = message;
-		setTimeout(() => notice === message && (notice = ''), 4000);
-	}
+	const flash = (message) => notify(message, { record: false });
+	const record = (message, icon) => notify(message, { icon });
+
+	const profileTabs = [...forum.PROFILE_TABS, { id: 'activity', label: 'Activity' }];
+
+	const activityLabel = (at) => forum.relativeTime(new Date(at).toISOString());
 
 	const postsLabel = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'post' : 'posts'}`;
 
@@ -238,7 +242,7 @@
 			profile = await forum.uploadBanner(bannerFile);
 			saving = false;
 			closeSheet();
-			flash('Banner updated.');
+			record('Banner updated.', 'photo');
 		} catch (err) {
 			sheetError = err instanceof Error ? err.message : 'We couldn’t save that banner.';
 			saving = false;
@@ -252,7 +256,7 @@
 			profile = { ...profile, banner_url: '' };
 			saving = false;
 			closeSheet();
-			flash('Banner removed.');
+			record('Banner removed.', 'trash');
 		} catch (err) {
 			sheetError = err instanceof Error ? err.message : 'We couldn’t remove that banner.';
 			saving = false;
@@ -284,7 +288,7 @@
 				location: inferHomeMarket()?.place ?? profile.location
 			});
 			sheet = '';
-			flash('Profile saved.');
+			record('Profile saved.', 'account');
 		} catch (err) {
 			sheetError = err.status === 409 ? `@${handle} is taken. Try another.` : err.message;
 		} finally {
@@ -329,7 +333,7 @@
 			profile = await forum.saveProfile({ handle: profile.handle, avatarUrl });
 			saving = false;
 			closeSheet();
-			flash('Profile picture updated.');
+			record('Profile picture updated.', 'photo');
 		} catch (err) {
 			sheetError =
 				err instanceof Error && err.message ? err.message : 'We couldn’t save that photo.';
@@ -343,7 +347,7 @@
 			if (navigator.share) await navigator.share({ title: `${shownName} on RealTalk`, url });
 			else {
 				await navigator.clipboard.writeText(url);
-				flash('Link copied.');
+				record('Profile link copied.', 'link');
 			}
 		} catch {
 			return;
@@ -415,11 +419,35 @@
 					onphoto={openPhoto}
 				/>
 				<div class="me-profile__tabs">
-					<ProfileTabs tabs={forum.PROFILE_TABS} active={tab} onchange={selectTab} />
+					<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
 				</div>
 				<div class="me-profile__feed">
 					<FeedColumn title="">
-						{#if tabLoading}
+						{#if tab === 'activity'}
+							{#each toasts.history as entry (entry.id)}
+								<NotificationRow
+									icon={entry.icon}
+									message={entry.message}
+									time={activityLabel(entry.at)}
+									href={entry.href}
+								/>
+							{:else}
+								<EmptyState
+									icon="bell"
+									title="Nothing yet"
+									note="Follows, saves and other things you do show up here."
+								>
+									{#snippet action()}
+										<Button onclick={() => goto('/map')}>Explore markets</Button>
+									{/snippet}
+								</EmptyState>
+							{/each}
+							{#if toasts.history.length}
+								<Button variant="ghost" size="compact" onclick={clearActivity}
+									>Clear activity</Button
+								>
+							{/if}
+						{:else if tabLoading}
 							<Skeleton kind="post" count={2} label="Loading {tab}" />
 						{:else}
 							{#each posts as p, i (p.id)}
@@ -441,8 +469,6 @@
 			{/if}
 		</div>
 	{/if}
-
-	{#if notice}<p class="me-profile__notice" role="status">{notice}</p>{/if}
 </main>
 
 <EditSheet
@@ -588,20 +614,6 @@
 	}
 	.me-profile__file {
 		display: none;
-	}
-	.me-profile__notice {
-		position: fixed;
-		left: 50%;
-		bottom: 8rem;
-		transform: translateX(-50%);
-		margin: 0;
-		padding: 0.75rem 1.25rem;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-ink);
-		color: var(--rt-paper);
-		font-size: var(--rt-meta-size);
-		box-shadow: var(--rt-shadow-lift);
-		z-index: 80;
 	}
 	.me-profile__layout {
 		display: grid;

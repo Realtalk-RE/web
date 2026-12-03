@@ -8,6 +8,7 @@
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import { load as loadBrief } from '#lib/brief/player.svelte.js';
 	import FloatingBrief from '#lib/brief/FloatingBrief.svelte';
+	import ToastHost from '#lib/toast/ToastHost.svelte';
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
 	import { me } from '#lib/forums/me.svelte.js';
@@ -169,6 +170,7 @@
 	{#if !chromeless}
 		<FloatingBrief />
 	{/if}
+	<ToastHost />
 	<MembershipPlans overlay open={plans.open} onclose={closePlans} />
 </ClerkProvider>
 
@@ -218,7 +220,7 @@
 		overflow-x: clip;
 	}
 	@media (max-width: 767px) {
-		.app-shell:has(:global(.site-header__brief)) {
+		.app-shell:has(:global(.site-header__brief--open)) {
 			--app-brief-space: 3rem;
 		}
 	}

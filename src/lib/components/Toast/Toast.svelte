@@ -1,5 +1,12 @@
 <script>
-	let { message = '', duration = 7000, onclose, closeLabel = 'Dismiss' } = $props();
+	let {
+		message = '',
+		duration = 7000,
+		onclose,
+		closeLabel = 'Dismiss',
+		actionLabel = '',
+		onaction
+	} = $props();
 
 	$effect(() => {
 		if (!message || !duration || !onclose) return;
@@ -11,7 +18,9 @@
 {#if message}
 	<p class="rt-toast" role="status">
 		<span class="rt-toast__message">{message}</span>
-		{#if onclose}
+		{#if actionLabel && onaction}
+			<button type="button" class="rt-toast__close" onclick={onaction}>{actionLabel}</button>
+		{:else if onclose}
 			<button type="button" class="rt-toast__close" onclick={onclose} aria-label={closeLabel}>
 				Got it
 			</button>
