@@ -177,8 +177,12 @@ export async function listFeed({ category = 'all', limit = 30 } = {}) {
 export const sortOptions = [
 	{ id: 'latest', label: 'Latest' },
 	{ id: 'top', label: 'Top' },
-	{ id: 'relevant', label: 'Relevant' }
+	{ id: 'relevant', label: 'Relevant' },
+	{ id: 'needs-eyes', label: 'Needs eyes' }
 ];
+
+/** A deal someone posted that nobody has answered yet. */
+const needsEyes = (p) => !!p.embed && !p.parentId && p.comments === 0;
 
 const engagement = (p) => p.likes + p.bulls + p.bears + p.comments * 2 + p.reposts + p.shares;
 const HOURS_MS = 3600000;
@@ -192,6 +196,7 @@ function relevance(p, now) {
 
 export function sortPosts(posts, sort, now = Date.now()) {
 	const byDate = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
+	if (sort === 'needs-eyes') return posts.filter(needsEyes).sort(byDate);
 	const rank = {
 		latest: byDate,
 		top: (a, b) => engagement(b) - engagement(a) || byDate(a, b),

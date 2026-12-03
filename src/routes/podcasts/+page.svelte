@@ -9,6 +9,7 @@
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import { ALL_EPISODES, listShows, listEpisodes } from '#lib/podcasts/data.js';
+	import ShowsGrid from '#lib/podcasts/ShowsGrid.svelte';
 
 	const PAGE_SIZE = 24;
 
@@ -86,6 +87,10 @@
 			</div>
 		{/if}
 	{/snippet}
+
+	{#if activeId === ALL_EPISODES}
+		<ShowsGrid {shows} onpick={pickShow} />
+	{/if}
 
 	{#if loading}
 		<div class="podcasts__frame">

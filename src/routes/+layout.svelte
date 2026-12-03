@@ -50,6 +50,7 @@
 				{ label: 'Map', href: '/map' },
 				{ label: 'Calculators', href: '/analyze' },
 				{ label: 'My Vault', href: '/vault' },
+				{ label: 'Free guides', href: '/guides' },
 				{ label: 'What did you pay?', href: '/prices' }
 			]
 		},
@@ -59,6 +60,7 @@
 				{ label: 'How we check', href: '/trust' },
 				{ label: 'Manager reviews', href: '/managers' },
 				{ label: 'Get started', href: '/start' },
+				{ label: 'Mentorship', href: '/mentorship' },
 				{ label: 'RealTalk Plus', href: '/membership' }
 			]
 		}

@@ -58,8 +58,10 @@
 		VERDICT_OPTIONS
 	} from '#lib/calculators/reviewDeal.js';
 	import ReviewDeal from '../ReviewDeal.svelte';
+	import { cityForValues } from '#lib/calculators/savedProperties.js';
 	import DealCardButton from '../DealCardButton.svelte';
 	import TodaysRate from '../TodaysRate.svelte';
+	import { guideFor, guideHref } from '#lib/guides.js';
 	import { currentPartner } from '#lib/calculators/partners.js';
 	import { tryNextFor } from '#lib/calculators/tryNext.js';
 	import { recordResult } from '#lib/calculators/pastResults.js';
@@ -516,6 +518,7 @@
 			category: forumFor(calculator.id),
 			body: note.trim() || `Review my deal: ran it through ${calculator.name}. ${REVIEW_PROMPT}`,
 			sentiment: '',
+			cityLabel: cityForValues(values),
 			embed: { kind: 'calculation', calculation: calculationFor(calculator, values) }
 		};
 		try {
@@ -696,6 +699,16 @@
 	{#if !stepping && !gate}
 		<ReviewDeal forum={forumName(calculator.id)} onpost={postReceipt} />
 		<DealCardButton {calculator} {values} />
+		{@const guide = guideFor(calculator.id)}
+		{#if guide}
+			<HelpPrompt
+				icon="book"
+				question="Free guide: {guide.title}"
+				note={guide.note}
+				label={guideHref(guide) ? 'Download the free PDF' : 'See free guides'}
+				href={guideHref(guide) || '/guides'}
+			/>
+		{/if}
 	{/if}
 	{#if !stepping && !gate}
 		<div class="calculator__all">

@@ -107,3 +107,22 @@ export function removeSaved(address) {
 	}
 	return list;
 }
+
+/** "Phoenix, AZ" from "123 Main St, Phoenix, AZ 85001": the town and state, never the street. */
+export function cityOf(address) {
+	const parts = String(address ?? '')
+		.split(',')
+		.map((s) => s.trim())
+		.filter(Boolean);
+	if (parts.length < 3) return '';
+	const state = parts[2].split(/\s+/)[0];
+	return state ? `${parts[1]}, ${state}` : parts[1];
+}
+
+/** The city of the saved property these calculator numbers came from, if one matches. */
+export function cityForValues(values) {
+	const match = listSaved().find(
+		(p) => p.price && p.price === values?.price && (!p.rent || p.rent === values?.rent)
+	);
+	return match ? cityOf(match.address) : '';
+}

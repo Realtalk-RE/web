@@ -13,7 +13,8 @@ export const REDIRECTS = {
 	'/the-money-nerds-podcast-with-whitney-hansen': '/podcasts',
 	'/biggerpockets-business-podcast-20-the-questions-you-must-ask-every-potential-hire-with-david-greene':
 		'/podcasts',
-	'/blog': '/'
+	'/blog': '/',
+	'/freebies': '/guides'
 };
 
 /** Where an old path should go now, or null. */

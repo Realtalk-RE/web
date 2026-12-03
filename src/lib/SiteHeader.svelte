@@ -48,6 +48,8 @@
 			{ icon: 'reply', name: 'Forums', note: 'Ask people doing it', href: '/forums' },
 			{ icon: 'podcasts', name: 'Podcasts', note: 'Deals, out loud', href: '/podcasts' },
 			{ icon: 'home', name: 'Get started', note: 'Never bought a rental?', href: '/start' },
+			{ icon: 'book', name: 'Free guides', note: 'PDFs from David’s books', href: '/guides' },
+			{ icon: 'people', name: 'Mentorship', note: 'Coaching with David', href: '/mentorship' },
 			{
 				icon: 'scale',
 				name: 'Compare markets',
