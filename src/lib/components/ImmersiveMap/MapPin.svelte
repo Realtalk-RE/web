@@ -15,6 +15,7 @@
 		direction,
 		selected = false,
 		lift = 0,
+		labeled = false,
 		ariaLabel,
 		onclick
 	} = $props();
@@ -26,13 +27,19 @@
 	class:rt-map-pin--selected={selected}
 	style:--lift="{lift}px"
 	aria-pressed={selected}
+	title={variant === 'metro' ? label : undefined}
 	aria-label={ariaLabel ??
-		(variant === 'house'
+		(variant === 'metro'
+			? `Open ${label}`
+			: variant === 'house'
 			? 'View home'
 			: `${label}${direction === 'down' ? ', price cut' : direction === 'up' ? ', price up' : ''}`)}
 	{onclick}
 >
-	{#if variant === 'house'}
+	{#if variant === 'metro'}
+		<span class="rt-map-pin__dot" aria-hidden="true"></span>
+		{#if labeled}<span class="rt-map-pin__name">{label}</span>{/if}
+	{:else if variant === 'house'}
 		<Icon name="home" size={16} weight="bold" />
 	{:else}
 		{#if direction === 'down'}
@@ -83,6 +90,38 @@
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);
 		color: var(--rt-paper);
+	}
+
+	.rt-map-pin--metro {
+		transform: translate(-50%, -50%);
+		gap: 0.375rem;
+		padding: 0;
+		background: transparent;
+		color: var(--rt-ink);
+		box-shadow: none;
+	}
+	.rt-map-pin__dot {
+		flex: none;
+		width: 1rem;
+		height: 1rem;
+		box-sizing: border-box;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		border: 2px solid var(--rt-ink);
+		box-shadow: var(--rt-shadow-lift);
+		transition: transform 120ms ease-out;
+	}
+	.rt-map-pin--metro:hover .rt-map-pin__dot {
+		transform: scale(1.25);
+	}
+	.rt-map-pin__name {
+		position: absolute;
+		left: calc(100% + 0.25rem);
+		padding: 0.125rem 0.5rem;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		box-shadow: var(--rt-shadow-lift);
 	}
 
 	.rt-map-pin--selected {

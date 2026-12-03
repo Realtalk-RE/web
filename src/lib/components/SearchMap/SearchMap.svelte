@@ -21,6 +21,8 @@
 		selectedPin = $bindable(null),
 		onpinclick,
 		onlistingclick,
+		metros = [],
+		onmetroclick,
 		onareachange,
 		variant = 'mobile',
 		infoViews = [],
@@ -102,12 +104,26 @@
 		map?.fly({ ...here, zoom: zoomToFit(here.lat, spanMeters, overlayViewportPx) });
 	}
 
-	let markers = $derived(
-		pins.map((pin, i) => {
+	const METRO_HIDE_ZOOM = 10;
+	const METRO_LABEL_ZOOM = 5;
+	let zoomLevel = $state(null);
+	let metrosShown = $derived((zoomLevel ?? startCamera.zoom) < METRO_HIDE_ZOOM);
+	let metrosLabeled = $derived((zoomLevel ?? startCamera.zoom) >= METRO_LABEL_ZOOM);
+
+	let markers = $derived([
+		...pins.map((pin, i) => {
 			const at = pin.lat !== undefined ? { lat: pin.lat, lon: pin.lon } : placeInArea(center, areaMeters, pin.x, pin.y);
 			return { id: i, ...at, pin };
-		})
-	);
+		}),
+		...(metrosShown
+			? metros.map((metro) => ({
+					id: `metro:${metro.code}`,
+					lat: metro.center.lat,
+					lon: metro.center.lon,
+					metro
+				}))
+			: [])
+	]);
 </script>
 
 <div class="rt-search-map rt-search-map--{variant}">
@@ -124,10 +140,20 @@
 			oncamerachange={(p) => {
 				bearing = p.bearing;
 				pitched = p.pitch > 0.1;
+				zoomLevel = map?.currentCameraPosition()?.zoom ?? zoomLevel;
 				onareachange?.(map?.currentBounds() ?? null);
 			}}
 		>
 			{#snippet marker(m)}
+				{#if m.metro}
+					<MapPin
+						variant="metro"
+						label={m.metro.name}
+						labeled={metrosLabeled}
+						ariaLabel={`Open ${m.metro.place ?? m.metro.name} market`}
+						onclick={() => onmetroclick?.(m.metro)}
+					/>
+				{:else}
 				{@const i = m.id}
 				<MapPin
 					variant="house"
@@ -150,6 +176,7 @@
 							onpinclick?.(i);
 						}}
 					/>
+				{/if}
 				{/if}
 			{/snippet}
 		</ImmersiveMap>

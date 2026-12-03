@@ -9,7 +9,7 @@
 		listListings,
 		loadViewportInfoViews
 	} from '#lib/listings/data.js';
-	import { markets, compareMarkets, compareSource, listProfiles } from '#lib/market/markets.js';
+	import { markets, allMarkets, compareMarkets, compareSource, listProfiles } from '#lib/market/markets.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -474,6 +474,8 @@
 					bind:selectedPin={selectedIndex}
 					onpinclick={(i) => (selectedIndex = i)}
 					onlistingclick={(i) => (selectedIndex = i)}
+					metros={allMarkets}
+					onmetroclick={(metro) => goto(`/markets/${metro.code}`)}
 					onareachange={onAreaChange}
 					variant={viewport.variant}
 					{infoViews}

@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import Button from '#lib/components/Button/Button.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import StoryRow from '#lib/components/StoryRow/StoryRow.svelte';
@@ -90,13 +91,31 @@
 
 <svelte:head><title>{market.name} · Markets · RealTalk</title></svelte:head>
 
+{#snippet photoCredit()}
+	Photo by <a href={market.photo.creditUrl} target="_blank" rel="noopener">{market.photo.credit}</a>
+	on <a href={market.photo.sourceUrl} target="_blank" rel="noopener">Unsplash</a>
+{/snippet}
+
 <MarketHero
+	credit={market.photo ? photoCredit : undefined}
 	name={market.name}
 	localTime={localTimeLabel(market.timeZone, now)}
 	description={profile?.plain ?? `Stories, homes for sale and charts for ${market.place}.`}
 >
-	{#snippet backdrop()}<img class="market__cover" src={photoSrc(market)} alt="" fetchpriority="high" />{/snippet}
-	{#snippet mark()}<img src={market.icon} alt="" width="36" height="36" />{/snippet}
+	{#snippet backdrop()}
+		{#if market.photo}
+			<img class="market__cover" src={photoSrc(market)} alt="" fetchpriority="high" />
+		{:else}
+			<span class="market__cover market__cover--plain"></span>
+		{/if}
+	{/snippet}
+	{#snippet mark()}
+		{#if market.icon}
+			<img src={market.icon} alt="" width="36" height="36" />
+		{:else}
+			<Icon name="pin" size={28} />
+		{/if}
+	{/snippet}
 	{#snippet action()}
 		<Button
 			variant={subscribed ? 'outline' : 'primary'}
@@ -104,10 +123,6 @@
 		>
 			{subscribed ? 'Subscribed' : 'Subscribe'}
 		</Button>
-	{/snippet}
-	{#snippet credit()}
-		Photo by <a href={market.photo.creditUrl} target="_blank" rel="noopener">{market.photo.credit}</a>
-		on <a href={market.photo.sourceUrl} target="_blank" rel="noopener">Unsplash</a>
 	{/snippet}
 </MarketHero>
 
@@ -181,7 +196,9 @@
 		</section>
 
 		<aside class="market__side" aria-label="About {market.name}">
-			<span class="market__avatar"><img src={market.icon} alt="" width="32" height="32" /></span>
+			<span class="market__avatar">
+				{#if market.icon}<img src={market.icon} alt="" width="32" height="32" />{:else}<Icon name="pin" size={20} />{/if}
+			</span>
 			<h2 class="market__title">{market.name}</h2>
 			<p class="market__blurb">
 				Stories, homes for sale and charts for {market.place}.
@@ -209,6 +226,9 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+	}
+	.market__cover--plain {
+		background: var(--rt-cta);
 	}
 	.market {
 		display: flex;
