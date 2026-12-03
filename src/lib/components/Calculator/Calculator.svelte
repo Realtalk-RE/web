@@ -45,7 +45,9 @@
 			(!printed ||
 				calculator.steps.some((s) => String(values[s.key] ?? '') !== String(printed[s.key] ?? '')))
 	);
-	const missing = $derived(calculator.steps.filter((s) => !s.canSkip && !values[s.key]));
+	const missing = $derived(
+		calculator.steps.filter((s) => !values[s.key] && !(s.canSkip && printed && !printed[s.key]))
+	);
 	const shown = $derived(!stepping && printed ? printed : values);
 	const result = $derived(cashFlow(shown));
 	const summary = $derived(calculator.run(shown));
@@ -57,6 +59,7 @@
 			.filter((s, i) => i > step || (i === step && (i === lastIndex || !values[s.key])))
 			.map((s) => s.key);
 	});
+	const waitingOn = $derived(!stepping && !printed ? missing.length : pending.length);
 	const MODES = [
 		{ id: 'all', label: 'All at once' },
 		{ id: 'one', label: 'One at a time' }
@@ -207,8 +210,8 @@
 			<ReceiptPrinter
 				bind:stage={printStage}
 				labels={{
-					waiting: pending.length
-						? `Waiting on ${pending.length} ${pending.length === 1 ? 'answer' : 'answers'}`
+					waiting: waitingOn
+						? `Waiting on ${waitingOn} ${waitingOn === 1 ? 'answer' : 'answers'}`
 						: 'Ready to print',
 					complete: stale ? 'Numbers changed' : 'Receipt ready'
 				}}
