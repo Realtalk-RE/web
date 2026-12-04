@@ -98,14 +98,14 @@
 
 <PageSheet title={property?.name ?? 'Property'} {intro}>
 	{#snippet action()}
-		<Button variant="outline" size="compact" onclick={() => goto('/vault?tab=doors')}>
+		<Button variant="outline" size="compact" onclick={() => goto('/vault')}>
 			All my doors
 		</Button>
 		{#if property}
 			<Button
 				variant="primary"
 				size="compact"
-				onclick={() => goto(`/vault?tab=doors&edit=${property.id}`)}
+				onclick={() => goto(`/vault?edit=${property.id}`)}
 			>
 				Edit
 			</Button>
@@ -133,7 +133,7 @@
 			note="It may have been removed."
 		>
 			{#snippet action()}
-				<Button variant="outline" onclick={() => goto('/vault?tab=doors')}>Back to my doors</Button>
+				<Button variant="outline" onclick={() => goto('/vault')}>Back to My Vault</Button>
 			{/snippet}
 		</EmptyState>
 	{:else}

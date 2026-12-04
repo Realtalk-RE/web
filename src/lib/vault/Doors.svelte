@@ -237,8 +237,7 @@
 	function closeForm() {
 		formOpen = false;
 		editingId = '';
-		if (page.url.searchParams.has('edit'))
-			goto('/vault?tab=doors', { replace: true, reset: false });
+		if (page.url.searchParams.has('edit')) goto('/vault', { replace: true, reset: false });
 	}
 
 	async function save(event) {
@@ -296,7 +295,7 @@
 	{:else if !signedIn}
 		<EmptyState
 			icon="briefcase"
-			title="Sign in to build your portfolio"
+			title="Sign in to see your Vault"
 			note="Add the homes you own with their rent, mortgage and costs. Only you can see them."
 		>
 			{#snippet action()}

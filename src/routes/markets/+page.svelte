@@ -61,7 +61,7 @@
 	});
 
 	function chooseMarket(code) {
-		goto(`/markets?market=${code}`, { replaceState: true, keepFocus: true, noScroll: true });
+		goto(`/markets?market=${code}`, { replace: true, reset: false });
 	}
 </script>
 

@@ -1,51 +1,18 @@
 <script>
-	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Seo from '#lib/Seo.svelte';
-	import Deals from '#lib/vault/Deals.svelte';
 	import Doors from '#lib/vault/Doors.svelte';
+	import { takeVaultDraft } from '#lib/vault/deals.js';
 
-	const TABS = [
-		{ id: 'deals', label: 'Deals' },
-		{ id: 'doors', label: 'Doors' }
-	];
-
-	const tab = $derived(page.url.searchParams.get('tab') === 'doors' ? 'doors' : 'deals');
+	// The properties a member owns, under their account. Deals they're still working to get
+	// are in the Deal Funnel (/funnel); "Add to my Vault" there opens the add form here, filled in.
 	let doorDraft = $state(null);
-
-	function show(id) {
-		const url = new URL(page.url);
-		url.searchParams.set('tab', id);
-		url.searchParams.delete('edit');
-		goto(`${url.pathname}${url.search}`, { replaceState: true, noScroll: true, keepFocus: true });
-	}
-
-	function addToDoors(draft) {
-		doorDraft = draft;
-		show('doors');
-	}
+	onMount(() => (doorDraft = takeVaultDraft()));
 </script>
 
 <Seo title="My Vault" noindex />
 
-<PageSheet
-	title="My Vault"
-	intro="Deals you're working on, from first numbers to closing, and the doors you own."
->
-	<div class="vault__tabs">
-		<SegmentedControl options={TABS} active={tab} onchange={show} label="Vault" />
-	</div>
-	{#if tab === 'doors'}
-		<Doors prefill={doorDraft} onprefilled={() => (doorDraft = null)} />
-	{:else}
-		<Deals onaddtodoors={addToDoors} />
-	{/if}
+<PageSheet title="My Vault" intro="The properties you own, with their value, rent and cash flow.">
+	<Doors prefill={doorDraft} onprefilled={() => (doorDraft = null)} />
 </PageSheet>
-
-<style>
-	.vault__tabs {
-		max-width: 20rem;
-	}
-</style>

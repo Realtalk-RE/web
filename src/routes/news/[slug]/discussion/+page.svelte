@@ -45,7 +45,7 @@
 		getArticle(slug)
 			.then((found) => {
 				article = found;
-				if (found && found.slug !== slug) goto(found.discussionHref, { replaceState: true });
+				if (found && found.slug !== slug) goto(found.discussionHref, { replace: true });
 			})
 			.catch((err) => (error = err instanceof Error ? err.message : 'Could not load this story.'))
 			.finally(() => (loaded = true));

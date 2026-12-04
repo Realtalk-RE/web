@@ -91,7 +91,7 @@
 		const url = new URL(page.url);
 		if (id === 'all') url.searchParams.delete('show');
 		else url.searchParams.set('show', id);
-		goto(url, { replaceState: true, keepFocus: true, noScroll: true });
+		goto(url, { replace: true, reset: false });
 	}
 </script>
 

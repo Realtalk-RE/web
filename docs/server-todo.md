@@ -19,7 +19,7 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 | Daily rates                           | `rates`                    | `src/lib/rates/*`, `src/routes/rates/*`, `src/routes/analyze/TodaysRate.svelte`                                           |
 | Behind the Shine signup               | `textletter`               | `src/routes/behind-the-shine/+page.svelte`                                                                                |
 | Forum channels                        | `channels` (not wired yet) | `src/lib/components/CategoryTabs`, `src/lib/calculators/reviewDeal.js`                                                    |
-| Vault deals (sync)                    | none, works in browser     | `src/lib/vault/deals.js`                                                                                                  |
+| Deal Funnel (sync)                    | none, works in browser     | `src/lib/vault/deals.js`                                                                                                  |
 | Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
 | Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
 
@@ -108,14 +108,19 @@ Then:
 - change `src/lib/member.js` to read and write the server, and send any browser answers up once
 - pros (agent, lender, contractor, manager) get the "pro disclosure" label on their profile and posts, per Our promise
 
-## 5. Vault deals and Pursue
+## 5. Deal Funnel and My Vault
 
 **Website:**
 
-- `/vault` Deals tab: saved properties (always) and tracked calculator results move through `analyzed` → `pursuing` → `offer` → `contract` → `closed` (or `passed`).
-- Pursue progress is kept per deal.
+- `/funnel` (its own tab in the top bar) is the Deal Funnel. Saved properties (always) and tracked calculator results move through four steps: `analyze` → `offer` → `escrow` → `vault` (moved to My Vault), or `passed`.
+- Four dashes at the top of the page and on each deal fill in as the deal moves along.
+- Offer and Escrow each have a checklist, kept per deal in `checks`:
+  - offer: `preapproval`, `agent`, `offer`
+  - escrow: `inspection`, `appraisal`, `loan`, `insurance`, `walkthrough`
+- "Closed: move to My Vault" sets the stage to `vault` and opens `/vault` (owned properties, under the member's account) with the add form filled in from the deal.
+- Older browser data used `analyzed`, `pursuing`, `contract` and `closed`. `deals.js` maps them to the new steps on read; the server import should do the same.
 - Everything is stored in the browser:
-  - `rt_vault_deals` holds stages, pursue, hidden and tracked results
+  - `rt_vault_deals` holds stages, checks, hidden and tracked results
   - `rt_analyze_properties` and `rt_analyze_results` already existed
 - `src/lib/vault/deals.js` is the only file that touches storage. Its function names and shapes are the contract to keep.
 
@@ -123,9 +128,9 @@ Then:
 
 - `GET /api/v1/me/deals` returns `{ deals: [Deal] }`.
 - `POST /api/v1/me/deals` creates a deal from `{ kind: 'property' | 'result', title, calculator_id, values, stage }`.
-- `PATCH /api/v1/me/deals/{id}` accepts `{ stage?, pursue?, hidden?, post_id? }` and appends to `stage_history`.
+- `PATCH /api/v1/me/deals/{id}` accepts `{ stage?, checks?, hidden?, post_id? }` and appends to `stage_history`.
 - `DELETE /api/v1/me/deals/{id}`.
-- Deal shape: `{ id, kind, title, calculator_id, values, stage, pursue: { preapproval, agent, offer }, post_id, stage_history: [{ stage, at }], created_at, updated_at }`.
+- Deal shape: `{ id, kind, title, calculator_id, values, stage, checks: { preapproval, agent, offer, inspection, appraisal, loan, insurance, walkthrough }, post_id, stage_history: [{ stage, at }], created_at, updated_at }`.
 - `title` may be a street address. It is private to the owner and never returned on public endpoints.
 - **Import:** on first sign-in after this ships, the website posts its browser deals, saved properties and past results once. The server de-dupes by address key or by `calculator_id` plus values.
 - **Saved properties:** move `rt_analyze_properties` to the server too (`GET/PUT /api/v1/me/properties`), since a saved property is a deal.
@@ -133,14 +138,14 @@ Then:
 **Forum link:**
 
 - When a member posts a deal from a calculator, store `deal_id` on the post.
-- `GET /posts` and `GET /posts/{id}` return `deal_stage`, which the website shows as a tag ("Under contract") on the post.
+- `GET /posts` and `GET /posts/{id}` return `deal_stage`, which the website shows as a tag ("In escrow") on the post.
 - Moving the deal's stage updates the post. The stage tag needs a slot in `PostCard`; see Design system.
 
-**Pursue leads:**
+**Checklist leads:**
 
-- Today the pre-approval and agent steps open an email to Intake@TheOneBrokerage.com and info@davidgreene24.com.
+- Today the Offer checklist's pre-approval and agent steps, and the Escrow checklist's loan step, open an email to Intake@TheOneBrokerage.com and info@davidgreene24.com.
 - Replace them with `POST /api/v1/leads` taking `{ kind: 'preapproval' | 'agent', deal_id, name, phone, email, best_time }`. It sends the One Brokerage lead into Jungo with the deal's numbers, logs consent, and returns `{ ok }`.
-- Then change `src/lib/vault/Pursue.svelte` to a short form instead of `mailto:`.
+- Then change `src/lib/vault/Checklist.svelte` to a short form instead of `mailto:`.
 
 ## 6. Daily One Brokerage rates
 
@@ -241,16 +246,16 @@ The project rules say not to edit the synced copies in `src/lib/components`. The
 
 - Ownership advisory (footer), Our companies (`/companies`), Our promise (`/promise`).
 - The privacy and terms changes on December 3: the connection-to-companies paragraph, and the house rules on selling and coaching.
-- Where the lending notice must appear and its exact form. It currently shows "The One Brokerage · NMLS #2142653 · Equal Housing Opportunity" on loan prompts, the property panel, the Pursue checklist, rates and the footer.
+- Where the lending notice must appear and its exact form. It currently shows "The One Brokerage · NMLS #2142653 · Equal Housing Opportunity" on loan prompts, the property panel, the Offer and Escrow checklists, rates and the footer.
 - Behind the Shine text consent wording.
 - Mentorship page claims (money-back guarantee, prices).
-- Pursue lead consent (section 5).
+- Checklist lead consent (section 5).
 
 ## Waiting on David
 
 - **License numbers:** whether DRE 02042097 and CDI 0M06113 are The One Brokerage's (they're off the site until confirmed). The company NMLS is 2142653; 1668250 is Christian's.
 - **Guide PDFs:** the October 21 versions print 1668250. They need the company's 2142653 before they go in `static/guides/` and get a file name in `src/lib/guides.js`.
 - **Mentorship:** prices and links; whether GreeneHouse checkout opens (it's a waitlist email now); the 1-on-1 offer details.
-- **Contacts:** who receives agent-referral requests (Pursue step 2 emails info@davidgreene24.com for now).
+- **Contacts:** who receives agent-referral requests (the Offer checklist's agent step emails info@davidgreene24.com for now).
 - **Forum channels:** approve the list in section 8.
 - **Old URLs:** any other old realtalkrealestate.com links worth redirecting. `src/lib/redirects.js` has the ones the Internet Archive knows.

@@ -30,6 +30,7 @@
 		{ id: 'news', label: 'News', href: '/' },
 		{ id: 'map', label: 'Map', href: '/map' },
 		{ id: 'analyze', label: 'Analyze', href: '/analyze' },
+		{ id: 'funnel', label: 'Deal Funnel', href: '/funnel' },
 		{ id: 'forums', label: 'Forums', href: '/forums' },
 		{ id: 'podcasts', label: 'Podcasts', href: '/podcasts' }
 	];
@@ -57,10 +58,10 @@
 				href: '/map?compare=AUS'
 			},
 			{
-				icon: 'briefcase',
-				name: 'My Vault',
-				note: 'Your deals and the doors you own',
-				href: '/vault'
+				icon: 'growth',
+				name: 'Deal Funnel',
+				note: 'Deals you’re working to get',
+				href: '/funnel'
 			},
 			{ icon: 'poll', name: 'Would you buy this?', note: 'Vote on real deals', href: '/polls' },
 			{ icon: 'verify', name: 'How we check', note: 'Badges earned by proof', href: '/trust' },

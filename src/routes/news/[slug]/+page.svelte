@@ -188,7 +188,7 @@
 			savedNote = true;
 			setTimeout(() => (savedNote = false), 3000);
 			if (saved.slug !== page.params.slug) {
-				goto(`/news/${saved.slug}`, { replaceState: true, noScroll: true, keepFocus: true });
+				goto(`/news/${saved.slug}`, { replace: true, reset: false });
 			}
 		} catch (err) {
 			editError = err instanceof Error ? err.message : 'Could not save this story.';
@@ -256,7 +256,7 @@
 			.then((found) => {
 				article = found;
 				if (found && found.slug !== slug) {
-					goto(`/news/${found.slug}`, { replaceState: true });
+					goto(`/news/${found.slug}`, { replace: true });
 				}
 			})
 			.catch((err) => (error = err instanceof Error ? err.message : 'Could not load this story.'))

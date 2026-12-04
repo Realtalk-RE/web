@@ -49,7 +49,7 @@
 			links: [
 				{ label: 'Map', href: '/map' },
 				{ label: 'Calculators', href: '/analyze' },
-				{ label: 'My Vault', href: '/vault' },
+				{ label: 'Deal Funnel', href: '/funnel' },
 				{ label: 'Free guides', href: '/guides' },
 				{ label: 'What did you pay?', href: '/prices' }
 			]
@@ -90,18 +90,19 @@
 		profile: '/me/profile'
 	};
 
+	// Which phone tab lights up. Deal Funnel has no tab of its own, so it counts as Analyze;
+	// My Vault and a single owned property count as the profile tab.
+	const TAB_PREFIXES = [
+		['podcasts', ['/podcasts']],
+		['analyze', ['/analyze', '/funnel']],
+		['forums', ['/forums']],
+		['map', ['/map']],
+		['profile', ['/me', '/vault', '/doors']]
+	];
 	let activeTab = $derived(
-		page.url.pathname.startsWith('/podcasts')
-			? 'podcasts'
-			: page.url.pathname.startsWith('/analyze')
-				? 'analyze'
-				: page.url.pathname.startsWith('/forums')
-					? 'forums'
-					: page.url.pathname.startsWith('/map')
-						? 'map'
-						: page.url.pathname.startsWith('/me') || page.url.pathname.startsWith('/vault')
-							? 'profile'
-							: 'home'
+		TAB_PREFIXES.find(([, prefixes]) =>
+			prefixes.some((p) => page.url.pathname.startsWith(p))
+		)?.[0] ?? 'home'
 	);
 
 	// The Live sidebar only opens beside the page while you're in a room (wide screens). With
@@ -205,6 +206,16 @@
 		max-width: 100rem;
 		min-width: 0;
 		margin: 0 auto;
+	}
+	/* The transition name puts the page in its own layer below the sticky header, which would
+	   trap any sheet or dialog opened from the page under the header. Drop it while one is
+	   open. */
+	.app-shell__content:has(
+		:global(.rt-edit-sheet-overlay),
+		:global(.rt-paywall--sheet),
+		:global(.rt-pricing-overlay)
+	) {
+		view-transition-name: none;
 	}
 	/* Live sidebar: header and page, then a 390px column (the room's phone width) that runs
 	   the window's full height at the right, like Twitter Spaces. */

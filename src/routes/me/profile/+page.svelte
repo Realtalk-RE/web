@@ -394,7 +394,7 @@
 										<Button
 											variant="outline"
 											size="compact"
-											onclick={() => goto('/vault?tab=doors')}
+											onclick={() => goto('/vault')}
 										>
 											Open My doors
 										</Button>

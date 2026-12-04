@@ -1,60 +1,75 @@
 <script>
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
-	import Select from '#lib/components/Select/Select.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
-	import Pursue from './Pursue.svelte';
+	import Checklist from './Checklist.svelte';
+	import StepDashes from './StepDashes.svelte';
 	import {
-		STAGES,
+		CHECKLISTS,
+		STEPS,
+		VAULT_STEP,
 		listDeals,
+		previousStage,
 		removeDeal,
 		setStage,
-		startPursuing,
 		trackResult,
 		untrackedResults,
-		doorDraftFrom
+		doorDraftFrom,
+		holdVaultDraft
 	} from './deals.js';
 
-	/** The deal pipeline. `onaddtodoors(draft)` hands a closed deal's numbers to the Doors tab. */
-	let { onaddtodoors } = $props();
+	// The Deal Funnel: 1 Analyze, 2 Offer, 3 Escrow, then 4 the deal moves to My Vault. Each
+	// deal shows one button for its next step; Offer and Escrow each have a checklist.
 
 	let deals = $state([]);
 	let recent = $state([]);
-	let pursuing = $state(null);
+	let open = $state(null); // { id, step } of the checklist on screen
 
 	function refresh() {
 		deals = listDeals();
 		recent = untrackedResults();
-		if (pursuing) pursuing = deals.find((d) => d.id === pursuing.id) ?? null;
 	}
 
 	onMount(refresh);
 
-	const labelFor = (id) => STAGES.find((s) => s.id === id)?.label ?? '';
-	const groups = $derived(
-		STAGES.map((s) => ({ ...s, deals: deals.filter((d) => d.stage === s.id) })).filter(
-			(g) => g.deals.length
-		)
-	);
-	const counts = $derived(
-		STAGES.filter((s) => s.id !== 'passed').map((s) => ({
-			...s,
-			count: deals.filter((d) => d.stage === s.id).length
-		}))
-	);
+	const inStage = (id) => deals.filter((d) => d.stage === id);
+	const steps = $derived(STEPS.map((s) => ({ ...s, deals: inStage(s.id) })));
+	const moved = $derived(inStage(VAULT_STEP.id));
+	const passed = $derived(inStage('passed'));
+	const active = $derived(steps.reduce((n, s) => n + s.deals.length, 0));
+	const openDeal = $derived(open ? deals.find((d) => d.id === open.id) : null);
 
-	function move(deal, label) {
-		const stage = STAGES.find((s) => s.label === label);
-		if (stage) setStage(deal.id, stage.id);
+	const numOf = (id) => [...STEPS, VAULT_STEP].find((s) => s.id === id)?.num ?? 0;
+	// The top dashes fill to the step the furthest-along deal has reached.
+	const reached = $derived(Math.max(0, ...deals.map((d) => numOf(d.stage))));
+	const plural = (n) => `${n} ${n === 1 ? 'deal' : 'deals'}`;
+	const counts = $derived(Object.fromEntries(steps.map((s) => [s.id, plural(s.deals.length)])));
+
+	const labelOf = (id) => STEPS.find((s) => s.id === id)?.label ?? '';
+	const doneCount = (deal, step) => CHECKLISTS[step].filter((item) => deal.checks?.[item]).length;
+
+	function moveTo(deal, stage) {
+		setStage(deal.id, stage);
 		refresh();
 	}
 
-	function pursue(deal) {
-		startPursuing(deal);
-		refresh();
-		pursuing = deals.find((d) => d.id === deal.id) ?? deal;
+	function makeOffer(deal) {
+		moveTo(deal, 'offer');
+		open = { id: deal.id, step: 'offer' };
+	}
+
+	function openEscrow(deal) {
+		moveTo(deal, 'escrow');
+		open = { id: deal.id, step: 'escrow' };
+	}
+
+	function moveToVault(deal) {
+		setStage(deal.id, VAULT_STEP.id);
+		holdVaultDraft(doorDraftFrom(deal));
+		goto('/vault');
 	}
 
 	function track(result) {
@@ -68,21 +83,14 @@
 	}
 </script>
 
-<div class="deals">
-	<ol class="deals__pipeline" aria-label="Pipeline">
-		{#each counts as s (s.id)}
-			<li class="deals__count" class:deals__count--on={s.count > 0}>
-				<b>{s.count}</b>
-				<span>{s.label}</span>
-			</li>
-		{/each}
-	</ol>
+<div class="funnel">
+	<StepDashes size="large" {reached} {counts} label="Deal Funnel" />
 
-	{#if !deals.length}
+	{#if !active && !moved.length}
 		<EmptyState
 			icon="calculator"
 			title="No deals yet"
-			note="Save a property in Analyze, or track a result below, and it shows up here. Move it along as you make offers and close."
+			note="Save a property in Analyze, or track a result below, and it starts at step 1. Move it to Offer, then Escrow, and when it closes it goes into My Vault."
 		>
 			{#snippet action()}
 				<Button variant="primary" href="/analyze">Analyze a deal</Button>
@@ -90,62 +98,124 @@
 		</EmptyState>
 	{/if}
 
-	{#each groups as group (group.id)}
-		<section class="deals__group" aria-label={group.label}>
-			<SectionHead title="{group.label} · {group.deals.length}" level={2} size="title" />
-			<p class="deals__note">{group.note}</p>
-			<div class="deals__list">
-				{#each group.deals as deal (deal.id)}
-					<Card>
-						<div class="deal">
-							<div class="deal__head">
-								<a class="deal__title" href={deal.href}>{deal.title}</a>
-								{#if deal.value}<span class="deal__value">{deal.value}</span>{/if}
-							</div>
-							{#if deal.sub}<p class="deal__sub">{deal.sub}</p>{/if}
-							<div class="deal__row">
-								<div class="deal__stage">
-									<Select
-										label="Stage"
-										options={STAGES.map((s) => s.label)}
-										value={labelFor(deal.stage)}
-										onchange={(label) => move(deal, label)}
-									/>
+	{#each steps as s (s.id)}
+		{#if active}
+			<section class="funnel__group" aria-label="Step {s.num}: {s.label}">
+				<SectionHead
+					title="{s.num}. {s.label}"
+					level={2}
+					size="title"
+					href={s.id === 'analyze' ? '/analyze' : ''}
+					linkLabel="Open the calculator"
+				/>
+				<p class="funnel__note">{s.note}</p>
+				{#if !s.deals.length}
+					<p class="funnel__empty">
+						{s.id === 'analyze'
+							? 'Nothing waiting. Save a property in Analyze to add one.'
+							: `No deals here yet. Move one up from ${labelOf(previousStage(s.id))}.`}
+					</p>
+				{/if}
+				<div class="funnel__list">
+					{#each s.deals as deal (deal.id)}
+						<Card>
+							<div class="deal">
+								<div class="deal__step">
+									<StepDashes reached={s.num} label={deal.title} />
+									<span>Step {s.num} of 4 · {s.label}</span>
 								</div>
+								<div class="deal__head">
+									<a class="deal__title" href={deal.href}>{deal.title}</a>
+									{#if deal.value}<span class="deal__value">{deal.value}</span>{/if}
+								</div>
+								{#if deal.sub}<p class="deal__sub">{deal.sub}</p>{/if}
+								{#if CHECKLISTS[s.id]}
+									<p class="deal__progress">
+										{doneCount(deal, s.id)} of {CHECKLISTS[s.id].length} done on the {s.label.toLowerCase()}
+										checklist
+									</p>
+								{/if}
 								<div class="deal__actions">
-									{#if deal.stage === 'analyzed' || deal.stage === 'pursuing'}
-										<Button variant="primary" size="compact" onclick={() => pursue(deal)}>
-											Pursue this deal
+									{#if s.id === 'analyze'}
+										<Button variant="primary" size="compact" onclick={() => makeOffer(deal)}>
+											Make an offer
 										</Button>
-									{/if}
-									{#if deal.stage === 'closed'}
+									{:else if s.id === 'offer'}
+										<Button variant="primary" size="compact" onclick={() => openEscrow(deal)}>
+											Offer accepted: go to Escrow
+										</Button>
 										<Button
-											variant="primary"
+											variant="tint"
 											size="compact"
-											onclick={() => onaddtodoors?.(doorDraftFrom(deal))}
+											onclick={() => (open = { id: deal.id, step: 'offer' })}
 										>
-											Add to my doors
+											Offer checklist
+										</Button>
+									{:else}
+										<Button variant="primary" size="compact" onclick={() => moveToVault(deal)}>
+											Closed: move to My Vault
+										</Button>
+										<Button
+											variant="tint"
+											size="compact"
+											onclick={() => (open = { id: deal.id, step: 'escrow' })}
+										>
+											Escrow checklist
 										</Button>
 									{/if}
-									<Button variant="outline" size="compact" href={deal.href}>Open numbers</Button>
-									<Button variant="link" size="compact" onclick={() => remove(deal)}>Remove</Button>
+									<Button variant="outline" size="compact" href={deal.href}
+										>Open in calculator</Button
+									>
+								</div>
+								<div class="deal__links">
+									{#if previousStage(s.id)}
+										<Button
+											variant="link"
+											size="compact"
+											onclick={() => moveTo(deal, previousStage(s.id))}
+										>
+											Back to {labelOf(previousStage(s.id))}
+										</Button>
+									{/if}
+									<Button variant="link" size="compact" onclick={() => moveTo(deal, 'passed')}>
+										Pass on it
+									</Button>
 								</div>
 							</div>
-						</div>
-					</Card>
-				{/each}
-			</div>
-		</section>
+						</Card>
+					{/each}
+				</div>
+			</section>
+		{/if}
 	{/each}
 
+	{#if passed.length}
+		<section class="funnel__group" aria-label="Passed">
+			<SectionHead title="Passed · {passed.length}" level={2} size="title" />
+			<ul class="funnel__rows">
+				{#each passed as deal (deal.id)}
+					<li>
+						<a href={deal.href}>{deal.title}</a>
+						<span class="funnel__row-actions">
+							<Button variant="tint" size="compact" onclick={() => moveTo(deal, 'analyze')}>
+								Bring back
+							</Button>
+							<Button variant="link" size="compact" onclick={() => remove(deal)}>Remove</Button>
+						</span>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
 	{#if recent.length}
-		<section class="deals__group" aria-label="Recent results">
-			<SectionHead title="Track a recent result" level={2} size="title" />
-			<ul class="deals__recent">
+		<section class="funnel__group" aria-label="Recent results">
+			<SectionHead title="Add a recent result" level={2} size="title" />
+			<ul class="funnel__rows">
 				{#each recent as r (r.at)}
 					<li>
 						<span><b>{r.name}</b> · {r.label}: {r.value}</span>
-						<Button variant="tint" size="compact" onclick={() => track(r)}>Track it</Button>
+						<Button variant="tint" size="compact" onclick={() => track(r)}>Add to step 1</Button>
 					</li>
 				{/each}
 			</ul>
@@ -153,64 +223,53 @@
 	{/if}
 </div>
 
-{#if pursuing}
-	<Pursue deal={pursuing} open={!!pursuing} onclose={() => (pursuing = null)} onchange={refresh} />
+{#if openDeal}
+	<Checklist
+		deal={openDeal}
+		step={open.step}
+		open={!!openDeal}
+		onclose={() => (open = null)}
+		onchange={refresh}
+	/>
 {/if}
 
 <style>
-	.deals {
+	.funnel {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: 1.75rem;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
-	.deals__pipeline {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: 0.5rem;
-	}
-	.deals__count {
+	.deal__step {
 		display: flex;
 		flex-direction: column;
-		gap: 0.125rem;
-		padding: 0.75rem;
-		border-radius: calc(var(--rt-radius-squircle-24) - 0.25rem);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-screen);
-		color: var(--rt-ink-2);
+		gap: 0.375rem;
+		max-width: 16rem;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-	}
-	.deals__count b {
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		color: var(--rt-ink);
-	}
-	.deals__count--on {
-		background: var(--rt-wash);
+		font-weight: var(--rt-title-weight);
 		color: var(--rt-blue-text);
 	}
-	@media (max-width: 767px) {
-		.deals__pipeline {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-	}
-	.deals__group {
+	.funnel__group {
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
 	}
-	.deals__note {
+	.funnel__note,
+	.funnel__empty {
 		margin: 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
 	}
-	.deals__list {
+	.funnel__empty {
+		padding: 1rem;
+		border: 1px dashed var(--rt-line);
+		border-radius: calc(var(--rt-radius-squircle-24) - 0.25rem);
+		corner-shape: var(--rt-corner-shape);
+	}
+	.funnel__list {
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
@@ -238,29 +297,28 @@
 		color: var(--rt-blue-text);
 		white-space: nowrap;
 	}
-	.deal__sub {
+	.deal__sub,
+	.deal__progress {
 		margin: 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
 	}
-	.deal__row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 0.75rem;
+	.deal__progress {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 	}
-	.deal__stage {
-		width: 14rem;
-		max-width: 100%;
-	}
-	.deal__actions {
+	.deal__actions,
+	.deal__links {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		align-items: center;
 	}
-	.deals__recent {
+	.deal__links {
+		gap: 1rem;
+	}
+	.funnel__rows {
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -268,7 +326,7 @@
 		flex-direction: column;
 		gap: 0.5rem;
 	}
-	.deals__recent li {
+	.funnel__rows li {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
@@ -277,5 +335,13 @@
 		border-bottom: 1px solid var(--rt-line);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
+	}
+	.funnel__rows a {
+		color: var(--rt-ink);
+	}
+	.funnel__row-actions {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
 	}
 </style>

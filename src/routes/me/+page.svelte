@@ -30,7 +30,7 @@
 
 	$effect(() => {
 		if (ctx.auth.userId && viewport.variant === 'desktop') {
-			goto('/me/settings/account', { replaceState: true });
+			goto('/me/settings/account', { replace: true });
 		}
 	});
 
@@ -46,7 +46,12 @@
 			label: 'You',
 			items: [
 				{ id: 'profile', icon: 'account', label: 'Profile', onclick: () => goto('/me/profile') },
-				{ id: 'vault', icon: 'briefcase', label: 'My Vault', onclick: () => goto('/vault') },
+				{
+					id: 'vault',
+					icon: 'briefcase',
+					label: 'My Vault',
+					onclick: () => goto('/vault')
+				},
 				{ id: 'account', icon: 'key', label: 'Account', onclick: open('account') },
 				{ id: 'billing', icon: 'billing', label: 'Plan and billing', onclick: open('billing') }
 			]

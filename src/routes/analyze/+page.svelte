@@ -58,7 +58,7 @@
 		const url = new URL(location.href);
 		if (id === 'deal') url.searchParams.delete('tab');
 		else url.searchParams.set('tab', id);
-		goto(url, { replaceState: true, reset: false });
+		goto(url, { replace: true, reset: false });
 	}
 
 	function onsave(p) {

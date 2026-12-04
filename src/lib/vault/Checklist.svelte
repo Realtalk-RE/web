@@ -5,13 +5,14 @@
 	import { findCalculator, prefillHref } from '#lib/calculators/index.js';
 	import { COMPANY_NOTE, LENDING_NOTICE, ONE_BROKERAGE_INTAKE } from '#lib/companies.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
-	import { dealLines, setPursueStep } from './deals.js';
+	import { dealLines, setCheck } from './deals.js';
 
 	/**
-	 * "Pursue this deal": the three steps from a deal you like to an offer. Step state is kept
-	 * on the deal, so the checklist picks up where the member left off.
+	 * The checklist for a Deal Funnel step: `step` is 'offer' (pre-approval, agent, the offer)
+	 * or 'escrow' (inspection to closing). Ticks are kept on the deal, so the list picks up
+	 * where the member left off.
 	 */
-	let { deal, open = false, onclose, onchange } = $props();
+	let { deal, step = 'offer', open = false, onclose, onchange } = $props();
 
 	const viewport = viewportVariant();
 	const AGENT_CONTACT = 'info@davidgreene24.com';
@@ -40,7 +41,16 @@
 	const maxOffer = findCalculator('max-offer');
 	const maxOfferHref = $derived(maxOffer ? prefillHref(maxOffer, deal.numbers) : '/analyze');
 
-	const steps = $derived([
+	const loanHref = $derived(
+		mail(
+			ONE_BROKERAGE_INTAKE,
+			'Loan question from RealTalk',
+			'Hi, I’m in escrow on this deal and have a question about my loan.',
+			'Name:\nPhone:\nClosing date:\n'
+		)
+	);
+
+	const offerSteps = $derived([
 		{
 			id: 'preapproval',
 			title: 'Get pre-approved',
@@ -65,37 +75,76 @@
 		}
 	]);
 
-	function mark(step, done) {
-		setPursueStep(deal.id, step, done);
+	const escrowSteps = $derived([
+		{
+			id: 'inspection',
+			title: 'Get it inspected',
+			note: 'Hire a home inspector early in your inspection period. Ask for repairs or a credit before the period ends.',
+			actions: []
+		},
+		{
+			id: 'appraisal',
+			title: 'Appraisal',
+			note: 'Your lender orders it. If it comes in low, renegotiate the price or bring more cash to close.',
+			actions: []
+		},
+		{
+			id: 'loan',
+			title: 'Final loan approval',
+			note: 'Send your lender what they ask for right away, and don’t open new credit until you close.',
+			fine: LENDING_NOTICE,
+			actions: [{ label: 'Email The One Brokerage', href: loanHref }]
+		},
+		{
+			id: 'insurance',
+			title: 'Insure it',
+			note: 'A rental needs a landlord policy, not a homeowner’s policy. Have it in place before closing.',
+			actions: []
+		},
+		{
+			id: 'walkthrough',
+			title: 'Final walkthrough and closing',
+			note: 'Walk the property a day or two before closing, then sign and get the keys.',
+			actions: []
+		}
+	]);
+
+	const steps = $derived(step === 'escrow' ? escrowSteps : offerSteps);
+	const title = $derived(step === 'escrow' ? 'Escrow checklist' : 'Offer checklist');
+
+	function mark(item, done) {
+		setCheck(deal.id, item, done);
 		onchange?.();
 	}
 </script>
 
 <EditSheet
 	{open}
-	title="Pursue this deal"
+	{title}
 	variant={viewport.variant}
 	saveLabel="Done"
 	onclose={() => onclose?.()}
 	onsave={() => onclose?.()}
 >
 	<ol class="pursue">
-		{#each steps as step, i (step.id)}
+		{#each steps as item, i (item.id)}
 			<li class="pursue__step">
 				<span class="pursue__num" aria-hidden="true">{i + 1}</span>
 				<div class="pursue__body">
-					<h3 class="pursue__title">{step.title}</h3>
-					<p class="pursue__note">{step.note}</p>
-					{#if step.fine}<p class="pursue__fine">{step.fine}</p>{/if}
-					<div class="pursue__actions">
-						{#each step.actions as action (action.label)}
-							<Button variant="tint" size="compact" href={action.href}>{action.label}</Button>
-						{/each}
-					</div>
+					<h3 class="pursue__title">{item.title}</h3>
+					<p class="pursue__note">{item.note}</p>
+					{#if item.fine}<p class="pursue__fine">{item.fine}</p>{/if}
+					{#if item.actions.length}
+						<div class="pursue__actions">
+							{#each item.actions as action (action.label)}
+								<Button variant="tint" size="compact" href={action.href}>{action.label}</Button>
+							{/each}
+						</div>
+					{/if}
 					<Checkbox
 						label="Done"
-						checked={!!deal.pursue?.[step.id]}
-						onchange={(on) => mark(step.id, on)}
+						checked={!!deal.checks?.[item.id]}
+						onchange={(on) => mark(item.id, on)}
 					/>
 				</div>
 			</li>

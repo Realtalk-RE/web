@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
 
 export function load() {
-	redirect(308, '/vault?tab=doors');
+	redirect(308, '/vault');
 }

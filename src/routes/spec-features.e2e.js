@@ -16,9 +16,9 @@ test('sign-in needs the 18+ and terms box before anything is sent', async ({ pag
 });
 
 test('signing in from a page comes back to it', async ({ page }) => {
-	await page.goto('/vault?tab=doors');
+	await page.goto('/vault');
 	await page.getByRole('button', { name: 'Sign in' }).click();
-	await expect(page).toHaveURL(/\/auth\?next=%2Fvault%3Ftab%3Ddoors$/);
+	await expect(page).toHaveURL(/\/auth\?next=%2Fvault$/);
 });
 
 test('footer carries the ownership line, the license line and the new pages', async ({ page }) => {
@@ -33,7 +33,9 @@ test('footer carries the ownership line, the license line and the new pages', as
 	await expect(page.getByRole('heading', { name: 'You will not be pitched' })).toBeVisible();
 });
 
-test('the Vault lists a saved deal and Pursue moves it to Pursuing', async ({ page }) => {
+test('the Deal Funnel moves a deal through Analyze, Offer and Escrow to My Vault', async ({
+	page
+}) => {
 	await page.addInitScript(() => {
 		localStorage.setItem(
 			'rt_analyze_properties',
@@ -54,23 +56,47 @@ test('the Vault lists a saved deal and Pursue moves it to Pursuing', async ({ pa
 			])
 		);
 	});
-	await page.goto('/vault');
-	await expect(page.getByRole('heading', { name: 'My Vault' })).toBeVisible();
-	const analyzed = page.getByRole('region', { name: 'Analyzed' });
-	await expect(analyzed.getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })).toBeVisible();
+	await page.goto('/funnel');
+	await expect(page.getByRole('heading', { name: 'Deal Funnel', level: 1 })).toBeVisible();
+	const progress = page.getByRole('list', { name: 'Deal Funnel: step 1 of 4, Analyze' });
+	for (const name of ['1. Analyze', '2. Offer', '3. Escrow', '4. Closed'])
+		await expect(progress.getByText(name, { exact: true })).toBeVisible();
+	await expect(progress.getByRole('link', { name: 'My Vault' })).toHaveAttribute('href', '/vault');
+	const lit = () => progress.locator('.dashes__step--on');
+	await expect(lit()).toHaveCount(1);
 
-	await analyzed.getByRole('button', { name: 'Pursue this deal' }).click();
-	const sheet = page.getByRole('dialog', { name: 'Pursue this deal' });
-	await expect(sheet.getByRole('link', { name: 'Email The One Brokerage' })).toHaveAttribute(
+	const analyze = page.getByRole('region', { name: 'Step 1: Analyze' });
+	await expect(analyze.getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })).toBeVisible();
+	await expect(analyze.getByRole('link', { name: 'Open the calculator' })).toHaveAttribute(
+		'href',
+		'/analyze'
+	);
+	await analyze.getByRole('button', { name: 'Make an offer' }).click();
+
+	const offerSheet = page.getByRole('dialog', { name: 'Offer checklist' });
+	await expect(offerSheet.getByRole('link', { name: 'Email The One Brokerage' })).toHaveAttribute(
 		'href',
 		/^mailto:Intake@TheOneBrokerage\.com/
 	);
-	await expect(sheet.getByText('NMLS #2142653')).toBeVisible();
-	await sheet.getByRole('button', { name: 'Done' }).last().click();
-	await expect(page.getByRole('region', { name: 'Pursuing' })).toBeVisible();
+	await expect(offerSheet.getByText('NMLS #2142653')).toBeVisible();
+	await offerSheet.getByRole('button', { name: 'Done' }).last().click();
 
+	await expect(
+		page.getByRole('list', { name: 'Deal Funnel: step 2 of 4, Offer' }).locator('.dashes__step--on')
+	).toHaveCount(2);
+	const offer = page.getByRole('region', { name: 'Step 2: Offer' });
+	await offer.getByRole('button', { name: 'Offer accepted: go to Escrow' }).click();
+	const escrowSheet = page.getByRole('dialog', { name: 'Escrow checklist' });
+	await expect(escrowSheet.getByRole('heading', { name: 'Get it inspected' })).toBeVisible();
+	await escrowSheet.getByRole('button', { name: 'Done' }).last().click();
+
+	const escrow = page.getByRole('region', { name: 'Step 3: Escrow' });
+	await escrow.getByRole('button', { name: 'Closed: move to My Vault' }).click();
+	await expect(page).toHaveURL(/\/vault$/);
 	const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('rt_vault_deals')));
-	expect(Object.values(stored)[0].stage).toBe('pursuing');
+	expect(Object.values(stored)[0].stage).toBe('vault');
+	const draft = await page.evaluate(() => sessionStorage.getItem('rt-vault-draft'));
+	expect(draft).toBeNull();
 });
 
 test('free guides page lists the guides, and /freebies goes there', async ({ page }) => {
@@ -132,4 +158,18 @@ test('a calculator result can be saved as a deal card image', async ({ page }) =
 	const bytes = fs.readFileSync(path);
 	expect(bytes.subarray(1, 4).toString()).toBe('PNG');
 	if (process.env.CARD_OUT) fs.copyFileSync(path, process.env.CARD_OUT);
+});
+
+test('Deal Funnel has its own tab; My Vault is its own page', async ({ page }) => {
+	await page.setViewportSize({ width: 1200, height: 900 });
+	await page.goto('/');
+	await page.getByRole('navigation', { name: 'Sections' }).getByText('Deal Funnel').click();
+	await expect(page).toHaveURL(/\/funnel$/);
+	await expect(page.getByRole('heading', { name: 'Deal Funnel', level: 1 })).toBeVisible();
+	await page.goto('/vault');
+	await expect(page.getByRole('heading', { name: 'My Vault', level: 1 })).toBeVisible();
+	await page.goto('/vault?tab=deals');
+	await expect(page).toHaveURL(/\/funnel$/);
+	await page.goto('/portfolio');
+	await expect(page).toHaveURL(/\/vault$/);
 });

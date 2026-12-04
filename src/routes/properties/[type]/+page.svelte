@@ -44,7 +44,7 @@
 		{#if type.forum}
 			<Button variant="tertiary" onclick={() => goto('/forums')}>Ask in the forums</Button>
 		{/if}
-		<Button variant="tertiary" onclick={() => goto('/vault?tab=doors')}>Add one you own</Button>
+		<Button variant="tertiary" onclick={() => goto('/vault')}>Add one you own</Button>
 	</div>
 
 	<h2 class="property__head">For sale in our markets</h2>

@@ -3,22 +3,61 @@ import { addressKey, listSaved } from '#lib/calculators/savedProperties.js';
 import { listResults, resultHref } from '#lib/calculators/pastResults.js';
 import { monthlyPayment } from '#lib/components/Calculator/cashFlow.js';
 
-// The Vault's deal pipeline. A deal is a saved property (always tracked) or a calculator
-// result the member chose to track. Stages and Pursue progress live in this browser for now;
-// docs/server-todo.md ("Vault deals") has the server version, which keeps the same functions.
+// The Deal Funnel: three steps from first numbers to the keys, then the deal moves to My
+// Vault. A deal is a saved property (always tracked) or a calculator result the member chose
+// to track. Steps and checklist progress live in this browser for now; docs/server-todo.md
+// ("Deal Funnel") has the server version, which keeps the same functions.
 
 const STORE = 'rt_vault_deals';
 
+/** The three funnel steps, in order. Step 4 is moving the deal to My Vault (stage 'vault'). */
+export const STEPS = [
+	{
+		id: 'analyze',
+		num: 1,
+		label: 'Analyze',
+		note: 'Run the numbers and decide if it’s worth an offer.'
+	},
+	{
+		id: 'offer',
+		num: 2,
+		label: 'Offer',
+		note: 'Get pre-approved, get an agent and write your offer.'
+	},
+	{
+		id: 'escrow',
+		num: 3,
+		label: 'Escrow',
+		note: 'Your offer was accepted. Inspect, appraise, fund and close.'
+	}
+];
+export const VAULT_STEP = {
+	id: 'vault',
+	num: 4,
+	label: 'Closed',
+	note: 'It’s yours. It moves to My Vault.'
+};
+
+/** Every stage a deal can be in: the steps, moved to the Vault, or passed on. */
 export const STAGES = [
-	{ id: 'analyzed', label: 'Analyzed', note: 'You ran the numbers' },
-	{ id: 'pursuing', label: 'Pursuing', note: 'Getting pre-approved and an agent' },
-	{ id: 'offer', label: 'Offer written', note: 'Your offer is in' },
-	{ id: 'contract', label: 'Under contract', note: 'Inspections, appraisal, loan' },
-	{ id: 'closed', label: 'Closed', note: 'It’s yours' },
+	...STEPS,
+	VAULT_STEP,
 	{ id: 'passed', label: 'Passed', note: 'Not this one' }
 ];
 
-export const PURSUE_STEPS = ['preapproval', 'agent', 'offer'];
+// Stages saved before the funnel had three steps.
+const OLD_STAGES = {
+	analyzed: 'analyze',
+	pursuing: 'offer',
+	contract: 'escrow',
+	closed: 'escrow'
+};
+
+/** The checklist for each step that has one. */
+export const CHECKLISTS = {
+	offer: ['preapproval', 'agent', 'offer'],
+	escrow: ['inspection', 'appraisal', 'loan', 'insurance', 'walkthrough']
+};
 
 const stageIds = new Set(STAGES.map((s) => s.id));
 
@@ -94,10 +133,11 @@ export function listDeals() {
 	return [...fromSaved, ...tracked]
 		.map((deal) => {
 			const rec = records[deal.id] ?? {};
+			const stage = OLD_STAGES[rec.stage] ?? rec.stage;
 			return {
 				...deal,
-				stage: stageIds.has(rec.stage) ? rec.stage : 'analyzed',
-				pursue: rec.pursue ?? {},
+				stage: stageIds.has(stage) ? stage : 'analyze',
+				checks: { ...(rec.pursue ?? {}), ...(rec.checks ?? {}) },
 				hidden: !!rec.hidden,
 				updatedAt: rec.updatedAt ?? deal.addedAt
 			};
@@ -114,24 +154,27 @@ export function untrackedResults(limit = 5) {
 		.slice(0, limit);
 }
 
-export const trackResult = (result) => update(`result:${result.at}`, { result, stage: 'analyzed' });
+export const trackResult = (result) => update(`result:${result.at}`, { result, stage: 'analyze' });
 
 export const setStage = (id, stage) => stageIds.has(stage) && update(id, { stage });
 
-export function setPursueStep(id, step, done) {
-	const current = readRecords()[id]?.pursue ?? {};
-	return update(id, { pursue: { ...current, [step]: done } });
+/** Ticks one checklist item on a deal. */
+export function setCheck(id, item, done) {
+	const rec = readRecords()[id] ?? {};
+	const current = { ...(rec.pursue ?? {}), ...(rec.checks ?? {}) };
+	return update(id, { checks: { ...current, [item]: done } });
 }
 
-/** Starting Pursue moves an analyzed deal along to Pursuing. */
-export function startPursuing(deal) {
-	if (deal.stage === 'analyzed') setStage(deal.id, 'pursuing');
+/** The step before this one, for a deal that fell back (offer turned down, escrow fell through). */
+export function previousStage(stage) {
+	const i = STEPS.findIndex((s) => s.id === stage);
+	return i > 0 ? STEPS[i - 1].id : '';
 }
 
 /** Takes a deal off the board. A saved property stays saved in Analyze. */
 export const removeDeal = (id) => update(id, { hidden: true });
 
-/** Starting numbers for "Add to my doors" from a closed deal. */
+/** Starting numbers for the Vault's add form, from a closed deal. */
 export function doorDraftFrom(deal) {
 	const price = Number(deal.numbers.price) || 0;
 	const down = Number(deal.numbers.down);
@@ -163,4 +206,26 @@ export function dealLines(deal) {
 		n.rent && `Expected rent: ${money(n.rent)}/mo`,
 		deal.value && `${deal.sub}: ${deal.value}`
 	].filter(Boolean);
+}
+
+// A closed deal's numbers travel from the Deal Funnel (/funnel) to My Vault (/vault) for one
+// page load, so the Vault can open its add form already filled in.
+const DRAFT_KEY = 'rt-vault-draft';
+
+export function holdVaultDraft(draft) {
+	try {
+		sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+	} catch {
+		/* private mode: the form just opens empty */
+	}
+}
+
+export function takeVaultDraft() {
+	try {
+		const raw = sessionStorage.getItem(DRAFT_KEY);
+		sessionStorage.removeItem(DRAFT_KEY);
+		return raw ? JSON.parse(raw) : null;
+	} catch {
+		return null;
+	}
 }
