@@ -36,6 +36,7 @@ export function plusBenefits(limits) {
 	return [
 		`Every story and market, past the ${limits.article} free a month`,
 		`Unlimited deal checks, not ${limits.calculator} a month`,
+		'Full market reports, every neighborhood and side-by-side comparisons',
 		'Badges stay free on every plan'
 	];
 }

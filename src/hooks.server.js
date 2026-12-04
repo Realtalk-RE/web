@@ -1,6 +1,7 @@
 import { dev } from '$app/env';
 import { API_ORIGIN } from '$app/env/private';
 import { redirectFor } from '#lib/redirects.js';
+import { isResearch, serveResearch } from '#lib/server/research/serve.js';
 
 const DEV_API_ORIGIN = 'http://localhost:8080';
 const API_PREFIX = '/api/';
@@ -49,6 +50,8 @@ async function proxyToApi({ request, url }) {
 }
 
 export async function handle({ event, resolve }) {
+	// Market research is served here until apps/server has its own (docs/server-todo.md §11).
+	if (isResearch(event.url.pathname)) return serveResearch(event, apiOrigin());
 	if (event.url.pathname.startsWith(API_PREFIX)) return proxyToApi(event);
 	const moved = redirectFor(event.url.pathname);
 	if (moved) return new Response(null, { status: 301, headers: { location: moved } });

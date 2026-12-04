@@ -1,6 +1,7 @@
 import { formatValue } from '#lib/components/Calculator/calculators.js';
 import { termYears } from '#lib/components/Calculator/cashFlow.js';
 import { devUnlocked } from './devAccess.js';
+import { BETA } from '#lib/beta.js';
 
 // Make it work: the visitor names the return they want, as cash flow or as equity, and we work
 // out what has to change in the offer to get there. Each answer changes one thing (price, rate
@@ -11,6 +12,7 @@ const money = (v) => formatValue(v, 'money');
 export const ELITE_PREVIEW_PARAM = 'elite';
 
 export function isEliteMember(status) {
+	if (BETA) return true;
 	if (status === 'elite' || devUnlocked()) return true;
 	try {
 		return new URLSearchParams(location.search).get(ELITE_PREVIEW_PARAM) === '1';

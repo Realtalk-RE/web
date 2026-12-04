@@ -22,7 +22,8 @@
 		"lint": "pnpm sync:check && prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:e2e": "playwright install && playwright test",
-		"test": "npm run test:e2e"
+		"test": "npm run test:e2e",
+		"research:build": "node scripts/research/build.mjs"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

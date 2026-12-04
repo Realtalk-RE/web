@@ -173,3 +173,341 @@ test('Deal Funnel has its own tab; My Vault is its own page', async ({ page }) =
 	await page.goto('/portfolio');
 	await expect(page).toHaveURL(/\/vault$/);
 });
+
+test('Learn tab opens Construction and its topics', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('link', { name: 'Learn', exact: true }).first().click();
+	await expect(page).toHaveURL(/\/learn$/);
+	await page.getByRole('link', { name: /Construction/ }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Construction' })).toBeVisible();
+	for (const name of [
+		'Foundation',
+		'Framing',
+		'Roof',
+		'Plumbing',
+		'Electrical',
+		'Kitchen',
+		'Bathrooms'
+	]) {
+		await expect(page.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
+	}
+	await page.getByRole('link', { name: /^Plumbing/ }).click();
+	await expect(page).toHaveURL(/\/learn\/construction\/plumbing$/);
+	await expect(page.getByRole('heading', { name: 'Common repairs' })).toBeVisible();
+	await expect(page.getByText('Fix a running toilet')).toBeVisible();
+	await page.getByRole('link', { name: 'Electrical →' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Electrical' })).toBeVisible();
+
+	const missing = await page.goto('/learn/construction/not-a-topic');
+	expect(missing?.status()).toBe(404);
+});
+
+test('Learn › Markets says coming soon when the data can’t load', async ({ page }) => {
+	await page.route('**/api/v1/research/**', (route) => route.fulfill({ status: 502, body: '' }));
+	await page.goto('/learn/markets');
+	await expect(page.getByText('Market research is coming soon')).toBeVisible();
+});
+
+test('Market research API serves Census data, with full numbers only per market', async ({
+	request
+}) => {
+	const list = await (await request.get('/api/v1/research/markets')).json();
+	expect(list.markets.filter((m) => m.tier === 'primary').length).toBeGreaterThanOrEqual(100);
+	expect(list.sources[0].name).toContain('Census');
+	const atlanta = list.markets.find((m) => m.id === 'atlanta-ga');
+	expect(atlanta.metrics.population).toBeGreaterThan(5_000_000);
+	expect(atlanta.metrics.rental_vacancy_rate).toBeUndefined();
+	expect(atlanta.scores.cashflow.score).toBeGreaterThan(0);
+	expect(atlanta.scores.growth.score).toBeGreaterThan(0);
+	// Short-term rental: a vacation market beats a big city.
+	const branson = list.markets.find((m) => m.id === 'branson-mo');
+	expect(branson.scores.str.score).toBeGreaterThan(atlanta.scores.str.score + 3);
+	expect(list.markets.find((m) => m.id === 'dalton-ga').parent).toBe('chattanooga-tn');
+
+	const full = await (await request.get('/api/v1/research/markets/atlanta-ga')).json();
+	expect(full.metrics.rental_vacancy_rate).toBeGreaterThan(0);
+	expect(full.metrics.median_home_age).toBeGreaterThan(0);
+
+	expect(full.metrics.rent_growth_1y).toBeDefined();
+	expect(full.metrics.days_on_market).toBeGreaterThan(0);
+	expect(full.industries[0].share).toBeGreaterThan(5);
+	expect(full.neighborhoods.length).toBeGreaterThan(50);
+	expect(list.markets.find((m) => m.id === 'atlanta-ga').neighborhoods).toBeUndefined();
+
+	const zip = await request.get('/api/v1/research/markets/atlanta-ga/neighborhoods/30307');
+	expect(zip.status()).toBe(200);
+	expect((await zip.json()).metrics.median_rent).toBeGreaterThan(0);
+
+	expect((await request.get('/api/v1/research/markets/not-a-place-zz')).status()).toBe(404);
+
+	const free = { headers: { 'x-preview-tier': 'free' } };
+	const preview = await (await request.get('/api/v1/research/markets/atlanta-ga', free)).json();
+	expect(preview.preview).toBe(true);
+	expect(preview.scores.cashflow.score).toBeGreaterThan(0);
+	expect(preview.metrics.multifamily_share).toBeUndefined();
+	expect(preview.neighborhoods).toBeUndefined();
+	expect(
+		(await request.get('/api/v1/research/markets/atlanta-ga/neighborhoods/30307', free)).status()
+	).toBe(402);
+
+	const found = await (await request.get('/api/v1/research/search?q=decatur')).json();
+	expect(found.results.some((r) => r.kind === 'market' && r.id === 'decatur-al')).toBe(true);
+	expect(found.results.some((r) => r.kind === 'zip' && r.id === '30030')).toBe(true);
+	expect(
+		(await request.get('/api/v1/research/markets/atlanta-ga/neighborhoods/midtown')).status()
+	).toBe(404);
+});
+
+test('Learn › Markets walks from a metro to a secondary market and a neighborhood', async ({
+	page
+}) => {
+	const metrics = (over = {}) => ({
+		job_growth_1y: 2.4,
+		population_growth_1y: 1.5,
+		rent_growth_1y: 3.2,
+		rent_forecast_1y: 2.1,
+		price_to_rent: 14.2,
+		rental_vacancy_rate: 5.5,
+		median_price: 300000,
+		median_rent: 1760,
+		median_home_age: 34,
+		rental_dom: 18,
+		rental_dom_12m_ago: 25,
+		rental_listings: 900,
+		rental_listings_12m_ago: 1100,
+		rentals_leased_30d: 1000,
+		asking_rent: 1800,
+		asking_rent_12m_ago: 1740,
+		...over
+	});
+	const markets = [
+		{
+			id: 'big-city-zz',
+			name: 'Big City',
+			state: 'ZZ',
+			tier: 'primary',
+			parent: null,
+			metrics: metrics()
+		},
+		{
+			id: 'mid-town-zz',
+			name: 'Mid Town',
+			state: 'ZZ',
+			tier: 'secondary',
+			parent: 'big-city-zz',
+			metrics: metrics({ job_growth_1y: 1 })
+		}
+	];
+	const sources = [{ name: 'Test source', url: '' }];
+	await page.route('**/api/v1/research/markets', (route) =>
+		route.fulfill({ json: { viewer: { tier: 'plus' }, as_of: '2026-10', sources, markets } })
+	);
+	await page.route('**/api/v1/research/markets/big-city-zz', (route) =>
+		route.fulfill({
+			json: {
+				...markets[0],
+				as_of: '2026-10',
+				sources,
+				industries: [{ name: 'Health care', share: 18 }],
+				employers: [{ name: 'City hospital', jobs: 12000 }],
+				neighborhoods: [
+					{ id: 'old-town', name: 'Old Town', metrics: metrics({ median_home_age: 71 }) }
+				]
+			}
+		})
+	);
+	await page.route('**/api/v1/research/markets/big-city-zz/neighborhoods/old-town', (route) =>
+		route.fulfill({
+			json: {
+				id: 'old-town',
+				name: 'Old Town',
+				market: { id: 'big-city-zz', name: 'Big City', state: 'ZZ' },
+				metrics: metrics({ median_home_age: 71 }),
+				sources,
+				as_of: '2026-10'
+			}
+		})
+	);
+
+	await page.goto('/learn');
+	await page.getByRole('link', { name: /Markets/ }).click();
+	await expect(page).toHaveURL(/\/learn\/markets$/);
+	await expect(page.getByRole('meter', { name: 'Big City, ZZ cash flow score' })).toBeVisible();
+	await expect(page.getByRole('meter', { name: 'Big City, ZZ growth score' })).toBeVisible();
+	await expect(page.getByText('1 smaller market nearby')).toBeVisible();
+
+	await page.getByRole('link', { name: 'Big City, ZZ' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Big City, ZZ' })).toBeVisible();
+	await expect(
+		page.getByText(
+			'Rents are up 3.2% over the last year, and expected to rise 2.1% in the next 12 months.'
+		)
+	).toBeVisible();
+	await expect(page.getByText('Price-to-rent ratio')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Rental demand' })).toBeVisible();
+	await expect(page.getByRole('paragraph').filter({ hasText: /^Tightening$/ })).toBeVisible();
+	await expect(
+		page.getByText('Rentals lease in about 18 days, 7 days faster than a year ago.')
+	).toBeVisible();
+	await expect(page.getByText(/^0\.9 months of rentals on the market/)).toBeVisible();
+	await expect(page.getByText('18% of workers')).toBeVisible();
+	await expect(
+		page.getByRole('heading', { name: 'Secondary markets near Big City' })
+	).toBeVisible();
+	await expect(page.getByText('Sources: Test source · Data as of Oct 2026')).toBeVisible();
+
+	await page.getByRole('link', { name: /Old Town/ }).click();
+	await expect(page).toHaveURL(/\/learn\/markets\/big-city-zz\/old-town$/);
+	await expect(page.getByText('71 years')).toBeVisible();
+	await expect(page.getByText('Sample data, not real')).toHaveCount(0);
+});
+
+test('Compare markets puts picks side by side and marks the best number', async ({ page }) => {
+	const markets = [
+		{
+			id: 'aa-zz',
+			name: 'Aa',
+			state: 'ZZ',
+			tier: 'primary',
+			parent: null,
+			metrics: { job_growth_1y: 2.5, price_to_rent: 18 }
+		},
+		{
+			id: 'bb-zz',
+			name: 'Bb',
+			state: 'ZZ',
+			tier: 'secondary',
+			parent: 'aa-zz',
+			metrics: { job_growth_1y: 1.1, price_to_rent: 12 }
+		}
+	];
+	await page.route('**/api/v1/research/markets', (route) =>
+		route.fulfill({ json: { viewer: { tier: 'plus' }, as_of: '2026-10', sources: [], markets } })
+	);
+	// Both markets already opened this month, so the free-use meter lets them through.
+	await page.addInitScript(() => {
+		const d = new Date();
+		const month = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+		localStorage.setItem(`rt-meter:${month}:market`, JSON.stringify(['aa-zz', 'bb-zz']));
+	});
+	await page.goto('/learn/markets');
+	await page.getByRole('link', { name: 'Compare markets' }).click();
+	await page.getByRole('button', { name: /Market 1/ }).click();
+	await page.getByRole('option', { name: /^Aa, ZZ/ }).click();
+	await expect(page).toHaveURL(/compare\?ids=aa-zz$/);
+	await page.getByRole('button', { name: /Market 2/ }).click();
+	await page.getByRole('option', { name: /^Bb, ZZ/ }).click();
+	await expect(page).toHaveURL(/compare\?ids=aa-zz,bb-zz$/);
+
+	const jobs = page.getByRole('row', { name: /Job growth/ });
+	await expect(jobs.getByRole('cell').nth(0)).toContainText('+2.5%Best');
+	await expect(jobs.getByRole('cell').nth(1)).not.toContainText('Best');
+	const ptr = page.getByRole('row', { name: /Price-to-rent/ });
+	await expect(ptr.getByRole('cell').nth(1)).toContainText('12.0Best');
+});
+
+test('Free members see the top of a market; neighborhoods and Compare are for Plus', async ({
+	page
+}) => {
+	const market = {
+		id: 'aa-zz',
+		name: 'AA',
+		state: 'ZZ',
+		tier: 'primary',
+		parent: null,
+		metrics: { population: 900000, median_price: 250000, median_rent: 1500, price_to_rent: 13.9 }
+	};
+	await page.route('**/api/v1/research/markets', (route) =>
+		route.fulfill({ json: { viewer: { tier: 'free' }, sources: [], markets: [market] } })
+	);
+	await page.route('**/api/v1/research/markets/aa-zz', (route) =>
+		route.fulfill({
+			json: { ...market, viewer: { tier: 'free' }, preview: true, hood_count: 12, sources: [] }
+		})
+	);
+	await page.goto('/learn/markets/aa-zz');
+	await expect(page.getByRole('meter', { name: 'AA, ZZ cash flow score' })).toBeVisible();
+	await expect(page.getByText('Price-to-rent ratio')).toBeVisible();
+	await expect(page.getByText('See all of AA with RealTalk Plus')).toBeVisible();
+	await expect(page.getByText(/all 12 zip-code neighborhoods/)).toBeVisible();
+	await expect(page.getByRole('heading', { name: /Neighborhoods in AA/ })).toHaveCount(0);
+
+	await page.goto('/learn/markets/compare?ids=aa-zz');
+	await expect(page.getByText('Compare markets with RealTalk Plus')).toBeVisible();
+});
+
+test('Find your market asks first beside the globe, then ranks markets and offers a lender and an agent', async ({
+	page
+}) => {
+	const at = (id, name, state, lat, lon, price, ptr, growth) => ({
+		id,
+		name,
+		state,
+		tier: 'primary',
+		parent: null,
+		lat,
+		lon,
+		metrics: { population: 600000, median_price: price, price_to_rent: ptr },
+		scores: {
+			cashflow: { score: (30 - ptr) / 2, label: '', factors: [] },
+			growth: { score: growth, label: '', factors: [] },
+			safety: null
+		}
+	});
+	const markets = [
+		at('cheap-zz', 'Cheap', 'ZZ', 33, -84, 180000, 10, 5),
+		at('pricey-zz', 'Pricey', 'ZZ', 34, -84, 900000, 25, 9),
+		at('mid-zz', 'Mid', 'ZZ', 35, -84, 300000, 16, 7)
+	];
+	await page.route('**/api/v1/research/markets', (route) =>
+		route.fulfill({ json: { viewer: { tier: 'free' }, sources: [], markets } })
+	);
+	await page.goto('/learn/markets');
+	await expect(
+		page.getByRole('heading', {
+			name: 'Can we ask you a few quick questions to help determine what you’re looking for?'
+		})
+	).toBeVisible();
+	await page.getByRole('button', { name: 'Yes, let’s go' }).click();
+	await page.getByRole('radio', { name: /\$200,000 to \$350,000/ }).click();
+	await page.getByRole('radio', { name: /Not yet/ }).click();
+	await page.getByRole('radio', { name: /Cash flow/ }).click();
+	await expect(page.getByRole('heading', { name: 'Where do you live now?' })).toBeVisible();
+	await page.getByRole('button', { name: 'Next' }).click();
+	await page.getByRole('radio', { name: /Anywhere in the U.S./ }).click();
+	await page.getByRole('radio', { name: /^Some/ }).click();
+	await page.getByRole('radio', { name: /No preference/ }).click();
+
+	// The questions live beside the globe now; the last answer shows the matches.
+	await expect(page.getByRole('heading', { name: /markets? fits? you/ })).toBeVisible();
+	const best = page.getByRole('list', { name: 'Best fits' });
+	await expect(best.getByText('Cheap, ZZ')).toBeVisible();
+	// Over budget, so not a match.
+	await expect(best.getByText('Pricey, ZZ')).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Get pre-approved' })).toHaveAttribute(
+		'href',
+		/^mailto:Intake@TheOneBrokerage\.com/
+	);
+	await expect(page.getByRole('link', { name: 'Find an investor-friendly agent' })).toBeVisible();
+	await expect(
+		page.getByText('Tap a market on the map and save it to build a shortlist.')
+	).toBeVisible();
+});
+
+test('Beta: the bar says everything is free and links to the beta page and feedback', async ({
+	page
+}) => {
+	await page.goto('/learn');
+	const bar = page.getByRole('note').filter({ hasText: 'Every feature is free while we test.' });
+	await expect(bar).toBeVisible();
+	await expect(bar.getByRole('link', { name: 'Send feedback' })).toHaveAttribute(
+		'href',
+		/^mailto:.*subject=RealTalk%20beta%20feedback/
+	);
+	await bar.getByRole('link', { name: 'About the beta' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'About the beta' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Markets' })).toHaveAttribute(
+		'href',
+		'/learn/markets'
+	);
+});

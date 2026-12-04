@@ -1,4 +1,5 @@
 import { devUnlocked } from './devAccess.js';
+import { BETA } from '#lib/beta.js';
 
 const STORE = 'rt_analyze_properties';
 
@@ -86,6 +87,7 @@ export function canSave(signedIn) {
 }
 
 export function isPlusMember(status) {
+	if (BETA) return true;
 	if (['plus', 'pro', 'elite'].includes(status) || devUnlocked()) return true;
 	try {
 		return new URLSearchParams(location.search).get(PLUS_PREVIEW_PARAM) === '1';

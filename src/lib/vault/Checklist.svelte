@@ -3,7 +3,12 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Checkbox from '#lib/components/Toggle/Checkbox.svelte';
 	import { findCalculator, prefillHref } from '#lib/calculators/index.js';
-	import { COMPANY_NOTE, LENDING_NOTICE, ONE_BROKERAGE_INTAKE } from '#lib/companies.js';
+	import {
+		AGENT_REFERRAL_CONTACT,
+		COMPANY_NOTE,
+		LENDING_NOTICE,
+		ONE_BROKERAGE_INTAKE
+	} from '#lib/companies.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { dealLines, setCheck } from './deals.js';
 
@@ -15,7 +20,6 @@
 	let { deal, step = 'offer', open = false, onclose, onchange } = $props();
 
 	const viewport = viewportVariant();
-	const AGENT_CONTACT = 'info@davidgreene24.com';
 
 	const mail = (to, subject, intro, ask) =>
 		`mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
@@ -32,7 +36,7 @@
 	);
 	const agentHref = $derived(
 		mail(
-			AGENT_CONTACT,
+			AGENT_REFERRAL_CONTACT,
 			'Agent referral request from RealTalk',
 			'Hi, I’m pursuing this deal and would like to be connected with an investor-friendly agent.',
 			'Name:\nPhone:\nCity or market:\n'

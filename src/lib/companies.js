@@ -12,3 +12,6 @@ export const OWNERSHIP_ADVISORY =
 	'RealTalk is owned by David Greene, who also owns The One Brokerage and Coast to Coast Getaways. Using them is always optional.';
 
 export const ONE_BROKERAGE_INTAKE = 'Intake@TheOneBrokerage.com';
+
+/** Who receives agent referral requests (to confirm with David; see docs/server-todo.md). */
+export const AGENT_REFERRAL_CONTACT = 'info@davidgreene24.com';

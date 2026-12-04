@@ -11,6 +11,7 @@
 	 */
 	import { useClerkContext } from 'svelte-clerk';
 	import { signInHref } from '#lib/auth';
+	import { BETA } from '#lib/beta.js';
 	import { page } from '$app/state';
 	import { goto, afterNavigate } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -31,6 +32,7 @@
 		{ id: 'map', label: 'Map', href: '/map' },
 		{ id: 'analyze', label: 'Analyze', href: '/analyze' },
 		{ id: 'funnel', label: 'Deal Funnel', href: '/funnel' },
+		{ id: 'learn', label: 'Learn', href: '/learn' },
 		{ id: 'forums', label: 'Forums', href: '/forums' },
 		{ id: 'podcasts', label: 'Podcasts', href: '/podcasts' }
 	];
@@ -49,6 +51,7 @@
 			{ icon: 'reply', name: 'Forums', note: 'Ask people doing it', href: '/forums' },
 			{ icon: 'podcasts', name: 'Podcasts', note: 'Deals, out loud', href: '/podcasts' },
 			{ icon: 'home', name: 'Get started', note: 'Never bought a rental?', href: '/start' },
+			{ icon: 'wrench', name: 'Learn', note: 'How houses are built and fixed', href: '/learn' },
 			{ icon: 'book', name: 'Free guides', note: 'PDFs from David’s books', href: '/guides' },
 			{ icon: 'people', name: 'Mentorship', note: 'Coaching with David', href: '/mentorship' },
 			{
@@ -239,7 +242,7 @@
 		onmenu={() => (menuOpen = !menuOpen)}
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto(signInHref())}
-		onsubscribe={() => openPlans()}
+		onsubscribe={() => (BETA ? goto(ctx.auth?.userId ? '/beta' : signInHref()) : openPlans())}
 		onprofile={() => goto('/me/profile')}
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}

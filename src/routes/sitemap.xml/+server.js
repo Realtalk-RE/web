@@ -1,6 +1,7 @@
 import { calculators } from '#lib/calculators/index.js';
 import { markets } from '#lib/market/markets.js';
 import { topics } from '#lib/topics.js';
+import { TOPICS as constructionTopics } from '#lib/learn/construction.js';
 
 const STATIC_PATHS = [
 	'/',
@@ -14,6 +15,10 @@ const STATIC_PATHS = [
 	'/managers',
 	'/membership',
 	'/guides',
+	'/learn',
+	'/learn/construction',
+	'/learn/markets',
+	'/beta',
 	'/mentorship',
 	'/behind-the-shine',
 	'/companies',
@@ -44,6 +49,7 @@ export async function GET({ url, fetch }) {
 		...calculators.map((c) => `/analyze/${c.id}`),
 		...markets.map((m) => `/markets/${m.code}`),
 		...topics.map((t) => `/topics/${t.id}`),
+		...constructionTopics.map((t) => `/learn/construction/${t.id}`),
 		...(await articlePaths(fetch))
 	];
 	const body = `<?xml version="1.0" encoding="UTF-8"?>

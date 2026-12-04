@@ -20,6 +20,7 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 | Behind the Shine signup               | `textletter`               | `src/routes/behind-the-shine/+page.svelte`                                                                                |
 | Forum channels                        | `channels` (not wired yet) | `src/lib/components/CategoryTabs`, `src/lib/calculators/reviewDeal.js`                                                    |
 | Deal Funnel (sync)                    | none, works in browser     | `src/lib/vault/deals.js`                                                                                                  |
+| Learn › Markets research              | none, shows “coming soon”  | `src/lib/learn/markets/*`, `src/routes/learn/markets/*`                                                                   |
 | Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
 | Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
 
@@ -228,6 +229,229 @@ Property type becomes a separate `property_type` field used as a filter.
 
 ---
 
+## 11. Learn › Markets research
+
+**Phase 1 is live in this repo (December 4, 2026).** The web service answers
+`/api/v1/research/*` itself (`src/lib/server/research/serve.js`, hooked in `src/hooks.server.js`
+before the proxy) from `src/lib/server/research/markets.json`. That file is built from free Census
+files by `pnpm research:build` (`scripts/research/build.mjs`): all 925 metro and micro areas with
+tiers, parents, population, growth, migration, income, rent and home value, renters, vacancy,
+apartments, home age and 12 months of building permits. Re-run it when Census publishes new
+numbers (permits monthly, the rest yearly) and commit the new file.
+
+**Needed on the live web service:** `CLERK_SECRET_KEY` must be set, because the research
+endpoints check the member's sign-in themselves. Without it every member gets "Sign in to research
+markets" (401). The free-use limit is enforced through `POST /api/v1/meter` with
+`kind: 'market'`; until apps/server accepts that kind, members are let through.
+
+**Phase 2 (also live):** unemployment and the biggest industries (Census survey), asking-rent
+and home-value trends (Zillow, matched by metro name; 868 of 925 markets), homes for sale, days
+on market and price cuts (Realtor.com, by CBSA code; all 925), and 18,494 zip-code
+neighborhoods (`hoods.json`, Census 5-year survey by zip, each zip placed in the market of the
+county holding most of its land and named for the nearest town). Zillow's and Realtor.com's terms
+of use still need a check before launch.
+
+**Free but blocked from an automated download:**
+
+- **BLS (job growth, monthly unemployment):** live since December 4, 2026. The build reads
+  `BLS_API_KEY` from `.env` (registered to Real Talk Real Estate at
+  https://data.bls.gov/registrationEngine/). Unemployment comes from LAUS for all metro and micro
+  areas; job growth from CES total nonfarm jobs for metros (386 of 387; BLS doesn't list Weirton,
+  WV under West Virginia). BLS says keys must be renewed at least once a year, so re-register
+  before December 2027. Without a key, the build skips BLS and falls back to the Census survey's
+  yearly unemployment. A production rebuild needs the same key in that environment.
+- **FEMA National Risk Index (flood, wildfire, heat, hurricane):** the download page refused
+  automated requests (403). Someone can download `NRI_Table_Counties.zip` by hand into
+  `.cache/research/` and the script can read it from there (not written yet).
+- **FBI crime:** live since December 4, 2026. `scripts/research/crime.mjs` downloads each
+  agency's violent and property crime counts for the latest 12 months from the FBI Crime Data
+  Explorer API (key `DATA_GOV_API_KEY` in `.env`, from https://api.data.gov/signup/), saving as it
+  goes so it can resume, then adds them up by county. `build.mjs` turns that into crimes per 1,000
+  residents per market, shown only where reporting agencies cover at least half the residents.
+  Re-run `crime.mjs --refresh` once a year, then `pnpm research:build`. Go slowly: about
+  13 requests a second got the key blocked (403/503) after ~2,900 requests, so the script sends
+  about 2 a second and waits 10 minutes whenever the FBI refuses. It only downloads agencies in
+  counties that belong to a market (~14,900); a full refresh takes about 4 hours.
+
+**Later, on apps/server (optional):** take over these endpoints with the same response shape and
+remove the hook.
+
+**Build the free sources first.** Anything that needs a paid source waits; it's listed for
+David's approval in `docs/paid-services.md`.
+
+Website: `/learn/markets` (every market, by tier), `/learn/markets/{id}` (one market) and
+`/learn/markets/{id}/{hood}` (one neighborhood). Code: `src/lib/learn/markets/`. With no server
+data the pages say "coming soon". On a local dev server only, `sample.js` fills in made-up
+numbers under a "Sample data, not real" banner; production builds never include that file.
+
+### Endpoints
+
+- `GET /api/v1/research/markets` →
+  `{ as_of: "2026-11", sources: [{ name, url }], markets: [Market] }`
+- `GET /api/v1/research/markets/{id}` → one `Market` plus `summary`, `industries`,
+  `employers`, `neighborhoods: [{ id, name, metrics }]`, `sources`, `as_of`
+- `GET /api/v1/research/markets/{id}/neighborhoods/{hood}` →
+  `{ id, name, market: { id, name, state }, summary, metrics, sources, as_of }`
+
+`Market` = `{ id: "phoenix-az", name: "Phoenix", state: "AZ", tier: "primary" | "secondary" | "tertiary", parent: id | null, metrics }`.
+`industries` = `[{ name, share }]` (percent of jobs). `employers` = `[{ name, jobs? }]`.
+`summary` is a short plain-English read; leave it out rather than send filler.
+
+### Tiers
+
+Use Census CBSAs (metropolitan and micropolitan statistical areas) and the latest Census
+population estimates:
+
+- **primary**: every metro of 500,000 people or more; `parent` is null. That's 111 metros
+  in the July 2025 estimates, from New York (20.1 million) down to Springfield, MO (500,694).
+- **secondary**: metros and micro areas of 100,000 to 500,000; `parent` is the nearest primary
+- **tertiary**: metros and micro areas under 100,000; `parent` is the nearest secondary
+
+The list must cover **every** CBSA, not a hand-picked few: 111 primaries plus roughly 280
+smaller metros and about 540 micro areas below them. The local sample (`sample.js`) lists all
+111 primaries by name so the pages can be checked at full size; only a few of them have sample
+secondaries and tertiaries.
+
+### Building the tree (a script, not by hand)
+
+The whole tree comes from three free Census files, so it can be rebuilt each year in seconds:
+
+1. **CBSA population estimates** (Census "Metropolitan and Micropolitan Statistical Areas
+   Population Totals"): every CBSA's code, name and population. This sets each tier.
+2. **CBSA Gazetteer file** (Census Gazetteer, "Core Based Statistical Areas"): each CBSA's
+   center point (latitude and longitude).
+3. **CBSA delineation file** (Census "Delineation Files"): which counties make up each CBSA, for
+   joining county-level data (BLS, ACS, FEMA) to markets.
+
+Then, for each secondary, `parent` = the closest primary by distance between center points;
+for each tertiary, `parent` = the closest secondary. If the closest is more than about 200
+miles away, attach it to the closest primary instead. `id` = a slug of the main city and state
+(`chattanooga-tn`), and keep the CBSA code too (`cbsa: "16860"`) so yearly updates match up.
+Re-run it every spring when Census publishes the new estimates.
+
+### Metrics
+
+Every field is optional. Send only numbers you have, and the page leaves the rest out.
+Percentages are numbers like `3.2` for 3.2%.
+
+| Field                                                                                              | Meaning                                                        | Suggested source                                                                           |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `job_growth_1y`, `unemployment_rate`                                                               | Year-over-year job change; unemployment                        | BLS CES and LAUS                                                                           |
+| `median_household_income`                                                                          | Median household income                                        | Census ACS                                                                                 |
+| `top_industry_share`, `industries`                                                                 | Share of jobs by industry                                      | BLS QCEW                                                                                   |
+| `employers`                                                                                        | Largest employers                                              | Local economic development offices, or a licensed source                                   |
+| `population`, `population_growth_1y`, `net_migration`                                              | People and migration                                           | Census population estimates; IRS migration data                                            |
+| `median_price`, `price_growth_1y`                                                                  | Typical home value and its 1-year change                       | Zillow ZHVI                                                                                |
+| `median_rent`, `rent_growth_1y`                                                                    | Typical rent and its 1-year change (rents up or down)          | Zillow ZORI                                                                                |
+| `rent_forecast_1y`                                                                                 | Expected rent change, next 12 months (rents rising or falling) | Source to be chosen; no free metro-level forecast                                          |
+| `price_to_rent`                                                                                    | `median_price ÷ (median_rent × 12)`                            | Worked out from the two above                                                              |
+| `cap_rate`                                                                                         | Typical rental cap rate                                        | Source to be chosen                                                                        |
+| `housing_starts_12m`                                                                               | Homes started, last 12 months                                  | Census publishes starts only nationally and by region; metro starts need a licensed source |
+| `permits_12m`, `permits_per_1000`                                                                  | Building permits issued, last 12 months                        | Census Building Permits Survey                                                             |
+| `months_of_supply`, `days_on_market`                                                               | For-sale inventory and speed                                   | Realtor.com research data                                                                  |
+| `rental_vacancy_rate`, `vacant_units`                                                              | Rental vacancy and vacant homes                                | Census ACS                                                                                 |
+| Rental demand fields                                                                               | How fast rentals fill                                          | See "Rental demand" below                                                                  |
+| `renter_share`                                                                                     | Rented vs owner-occupied homes                                 | Census ACS (tenure)                                                                        |
+| `multifamily_share`                                                                                | Apartments (5+ units) vs single-family                         | Census ACS (units in structure)                                                            |
+| `median_home_age`                                                                                  | Current year minus median year built (works per neighborhood)  | Census ACS                                                                                 |
+| `landlord_laws` (`friendly` / `balanced` / `tenant`), `eviction_days`, `rent_control`, `str_rules` | Landlord rules                                                 | Kept by hand from state and city law; lawyer review                                        |
+| `property_tax_rate`, `insurance_change_1y`                                                         | Holding costs                                                  | Census ACS (taxes paid ÷ value); insurance source to be chosen                             |
+| `crime_per_1000`, `school_rating`                                                                  | Safety and schools                                             | FBI crime data; a licensed school rating source                                            |
+| `flood_risk`, `wildfire_risk`, `heat_risk`, `hurricane_risk` (`low` / `moderate` / `high`)         | Climate risk                                                   | FEMA National Risk Index                                                                   |
+
+Neighborhoods use the same fields at the neighborhood level (Census tracts or ZIPs rolled
+up into named neighborhoods; boundaries from a provider to be chosen).
+
+### Heat score
+
+The website works out the 1–10 investor heat score itself from the metrics
+(`src/lib/learn/markets/heat.js`), so it needs no endpoint. It needs at least 4 of: job growth,
+population growth, rent growth, expected rent growth, price to rent, rental vacancy, time to
+lease a rental, months of rentals on the market, permits per 1,000 and landlord laws. The
+cut-offs and weights are a first pass to tune with David.
+
+### Rental demand (how fast rentals fill)
+
+The website works out a **Rental demand** pattern for every market and neighborhood
+(`src/lib/learn/markets/rental.js`) and shows it as a card on the page, a line on the market
+list and a row in Compare. The server only sends the raw numbers below.
+
+| Field                                        | Meaning                                                  | Source                                       |
+| -------------------------------------------- | -------------------------------------------------------- | -------------------------------------------- |
+| `rental_dom`, `rental_dom_12m_ago`           | Median days a rental is listed before it's leased        | RentCast `/v1/markets` `rentalData` (by zip) |
+| `rental_listings`, `rental_listings_12m_ago` | Rentals listed for rent right now                        | RentCast                                     |
+| `rentals_leased_30d`                         | Rental listings taken off the market in the last 30 days | RentCast (listings removed), to confirm      |
+| `asking_rent`, `asking_rent_12m_ago`         | Median asking rent on listed rentals                     | RentCast                                     |
+| `renter_units`                               | Homes lived in by renters                                | Census ACS table B25003 (tenure)             |
+| `vacant_for_rent`, `rented_not_occupied`     | Empty homes for rent; rented but not moved into yet      | Census ACS table B25004 (vacancy status)     |
+
+How the website reads them:
+
+- **Months of rentals on the market** = `rental_listings ÷ rentals_leased_30d`. Under 1 is tight;
+  over 2 is soft.
+- **The pattern** compares with 12 months ago, never last month, because rentals are seasonal.
+  Each of these moves the score one step:
+  - days to lease down 10% or more (tighter) or up 10% or more (looser)
+  - rentals listed down 10% or more (tighter) or up 10% or more (looser)
+  - asking rent up 1.5% or more (tighter) or down 1.5% or more (looser)
+- Two or more steps tighter = **Tightening**; two or more looser = **Loosening**, or
+  **Oversupply warning** when permits are 6 or more per 1,000 residents. Anything else is
+  **Steady**. With fewer than two of the three numbers there's no pattern.
+
+**Server work:**
+
+- **Confirm RentCast's fields first** with a free developer key (50 requests): rental days on
+  market, listing counts and history were read from a partial copy of their docs. Check whether
+  it reports listings removed (for `rentals_leased_30d`) and whether it covers cities as well as zips.
+- RentCast is by zip code. Roll zips up to neighborhoods and markets, weighting days on market and
+  rent by each zip's listing count, and adding up listing counts.
+- Refresh monthly. Pricing on their site (December 2026): $74/mo for 1,000 requests, $199 for
+  5,000, $449 for 25,000 ($0.015 each over). All ~38,000 US zips monthly is about $640/mo; only
+  zips inside the 111 major metros, or only markets members open, costs much less. Decide with David.
+- Also worth asking: whether David's brokerage MLS feed can supply leased rentals with days on
+  market. MLS rules limit how that data can be shown, so check the license first.
+- Later: use a market's `rental_dom` as the calculators' default vacancy instead of a flat guess.
+
+### Access during the beta
+
+The site is in beta (`BETA` in `src/lib/beta.js`): every signed-in member gets every market
+feature, free. The free / Plus / Elite split for markets, and what apps/server needs for it
+(`GET /api/v1/me/membership`), is saved in `docs/plans-later.md`.
+
+- Every `/api/v1/research/*` endpoint requires a signed-in member (401 otherwise), checked on this
+  web service with `CLERK_SECRET_KEY`.
+- A build with no Clerk key (local dev, tests) answers everyone; the header
+  `x-preview-tier: free|plus` (or `?locked=1` / `?plus=1` on a local page) previews the plans.
+
+### Scores
+
+`src/lib/learn/markets/scores.js` works out three 1–10 scores from each market's numbers:
+
+- **Cash flow:** price to rent (most weight), violent crime, property crime, rental vacancy.
+- **Growth:** job growth, population growth, people moving in per 1,000, rent growth, home value
+  growth.
+- **Short-term rental:** only the likelihood of finding a cash-flowing short-term rental and
+  regulation risk (David, December 4, 2026). No safety, no long-term rent, no seasonality. Today it
+  stands in with vacation demand: vacation homes as a share of all homes (Census ACS B25004),
+  lodging jobs per 1,000 residents (Census County Business Patterns, NAICS 721) and home prices.
+  Real short-term rental income needs a paid source with permission to display (Airbtics or AirDNA;
+  see `docs/paid-services.md`). Regulations will lower the score once the laws list exists
+  (proposed: permit −0.5, caps or zones −2, owner-occupied only −4, banned → 1).
+- **Safety:** violent and property crime (used by Find my market and Recommends, not shown alone).
+
+Cut-offs and weights are a first pass to tune with David.
+
+### Find my market and RealTalk Recommends
+
+- `/learn/markets/find`: asks permission first, then budget, pre-approval (and amount), strategy,
+  home state and city, how far they'd buy, how much safety matters and market size. Ranking is in
+  `src/lib/learn/markets/quiz.js`: markets whose median home value is within 25% of the budget or
+  pre-approval (the lower), 50,000+ people, in range, weighted by strategy. Results offer a
+  pre-approval email to The One Brokerage and an agent referral email (`AGENT_REFERRAL_CONTACT` in
+  `src/lib/companies.js`). Later: send these as leads through `POST /api/v1/leads` (section 5).
+- `/learn/markets/recommended`: the list lives in `src/lib/server/research/recommended.js` with
+  `approved: false` until David signs off; the live site shows "coming soon" until then.
+
 ## Design system changes (Jason's `systems/design`)
 
 The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:
@@ -258,4 +482,7 @@ The project rules say not to edit the synced copies in `src/lib/components`. The
 - **Mentorship:** prices and links; whether GreeneHouse checkout opens (it's a waitlist email now); the 1-on-1 offer details.
 - **Contacts:** who receives agent-referral requests (the Offer checklist's agent step emails info@davidgreene24.com for now).
 - **Forum channels:** approve the list in section 8.
+- **RealTalk Recommends:** approve the picks in `src/lib/server/research/recommended.js` (proposed after the crime data is in).
+- **Market scores:** the cut-offs and weights in `src/lib/learn/markets/scores.js`.
+- **Rental data:** whether to pay for RentCast, and for which zip codes (section 11, "Rental demand").
 - **Old URLs:** any other old realtalkrealestate.com links worth redirecting. `src/lib/redirects.js` has the ones the Internet Archive knows.

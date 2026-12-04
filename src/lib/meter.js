@@ -3,6 +3,7 @@
 // so clearing the browser doesn't reset it. Signed out, this browser counts, and the paywall
 // asks them to sign in at the limit.
 import { getToken } from 'svelte-clerk';
+import { BETA } from '#lib/beta.js';
 
 /** Mirrors metering.Limits in apps/server/internal/metering. */
 export const limits = { article: 5, calculator: 4 };
@@ -39,6 +40,8 @@ function useLocally(kind, item) {
  * the person through — a broken meter shouldn't lock out reading.
  */
 export async function useMeter(kind, item, { signedIn }) {
+	// Beta: nothing is counted or limited.
+	if (BETA) return { allowed: true, member: true, used: 0, limit: limits[kind], signedIn };
 	if (!signedIn) return { ...useLocally(kind, item), signedIn: false };
 	try {
 		const token = await getToken();
