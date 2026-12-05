@@ -27,7 +27,7 @@
 		{
 			kind: 'str',
 			title: 'Short-term rental',
-			note: 'Vacation demand against home prices: vacation homes, lodging jobs and prices. It shows demand, not rental income; short-term rental laws come next.',
+			note: 'Vacation demand against home prices: vacation homes, lodging jobs and prices. It shows demand, not rental income. Where we’ve checked the city and county rules, a permit takes a little off, limits cap it at 6 and a ban caps it at 3.',
 			optional: true
 		},
 		{

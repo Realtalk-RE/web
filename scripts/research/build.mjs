@@ -732,6 +732,42 @@ const ANNOUNCEMENT_WEIGHT = {
 /** Kinds of employer whose jobs mostly pay above the local median (everything but warehouses). */
 const LOWER_PAY = new Set(['logistics']);
 
+/**
+ * Short-term rental rules (scripts/research/str-regulations.json, built by hand from city and
+ * county codes, re-checked quarterly): Map market id → { level, places }. `level` is the most
+ * permissive researched place in the market (0 banned, 1 restricted, 2 permit, 3 open), since
+ * an investor can buy in whichever part allows it.
+ */
+const STR_LEVELS = ['banned', 'restricted', 'permit', 'open'];
+async function readStrRules() {
+	const file = join(ROOT, 'scripts/research/str-regulations.json');
+	if (!(await exists(file))) return null;
+	const body = JSON.parse(await text(file));
+	const out = new Map();
+	for (const p of body.places ?? []) {
+		const entry = out.get(p.market_id) ?? { level: undefined, places: [] };
+		const n = STR_LEVELS.indexOf(p.level);
+		if (n >= 0 && (entry.level === undefined || n > entry.level)) entry.level = n;
+		entry.places.push({
+			place: p.place,
+			place_type: p.place_type,
+			level: p.level ?? null,
+			owner_occupied_only: p.owner_occupied_only ?? null,
+			permit_cap: p.permit_cap ?? null,
+			night_cap: p.night_cap ?? null,
+			min_nights: p.min_nights ?? null,
+			pending_changes: p.pending_changes || '',
+			note: p.note || '',
+			source_name: p.source_name || '',
+			source_url: p.source_url || '',
+			checked: p.checked || ''
+		});
+		out.set(p.market_id, entry);
+	}
+	out.checked = body.built;
+	return out;
+}
+
 async function readAnnouncements(pop) {
 	const file = join(ROOT, 'scripts/research/job-announcements.json');
 	if (!(await exists(file))) return null;
@@ -979,6 +1015,7 @@ async function main() {
 	);
 	const crime = await readCrime(pop);
 	const announced = await readAnnouncements(pop);
+	const strRules = await readStrRules();
 	const matched = { zillow: 0, realtor: 0, bls: 0, crime: 0 };
 	const zillowMonth = [...zori.values()][0]?.month;
 	const realtorMonth = [...realtor.values()][0]?.month;
@@ -1131,6 +1168,18 @@ async function main() {
 
 	markets.sort((a, b) => b.metrics.population - a.metrics.population);
 
+	// Short-term rental rules, where they've been researched (most of the top STR markets).
+	let strMatched = 0;
+	for (const m of markets) {
+		const r = strRules?.get(m.id);
+		if (!r) continue;
+		strMatched++;
+		m.str_rules = r.places;
+		if (r.level !== undefined) m.metrics.str_rules_level = r.level;
+	}
+	if (strRules)
+		console.log(`Short-term rental rules: ${strMatched} of ${strRules.size} markets matched`);
+
 	// Neighborhoods: every zip code with HOOD_MIN_PEOPLE or more, inside its market.
 	const countyToCbsa = new Map(
 		[...pop.values()].flatMap((p) => p.counties.map((c) => [c, p.cbsa]))
@@ -1208,6 +1257,14 @@ async function main() {
 							name: `${src.name} (copied by hand ${crime.noted.checked} where the FBI is missing agencies)`,
 							url: src.url
 						}))
+					]
+				: []),
+			...(strRules
+				? [
+						{
+							name: `Short-term rental rules: city and county codes and permit pages, checked ${strRules.checked} (each place links to its source)`,
+							url: ''
+						}
 					]
 				: []),
 			...(announced

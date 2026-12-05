@@ -360,12 +360,41 @@ export function brrrrScore(rental, refi, metrics = {}, safety = null) {
 	};
 }
 
+/**
+ * Short-term rental rules only ever lower the STR score (David, December 4, 2026): open changes
+ * nothing, a permit takes a little off, owner-occupied only, caps or minimum stays cap it at 6,
+ * and a ban caps it at 3. `str_rules_level` is the most permissive researched place in the
+ * market (0 banned … 3 open); unresearched markets keep their demand score.
+ */
+export const STR_RULES = {
+	levels: ['banned', 'restricted', 'permit', 'open'],
+	permit: { minus: 0.3 },
+	restricted: { minus: 1, cap: 6 },
+	banned: { cap: 3 }
+};
+
+export function strRulesApplied(str, metrics = {}) {
+	if (!str || !isNum(metrics.str_rules_level)) return str;
+	const level = STR_RULES.levels[metrics.str_rules_level];
+	const rule = STR_RULES[level];
+	if (!rule) return str;
+	let value = str.score - (rule.minus ?? 0);
+	if (isNum(rule.cap)) value = Math.min(value, rule.cap);
+	value = Math.round(clamp(value, 1, 10) * 10) / 10;
+	const why = {
+		permit: 'Lowered a little: a short-term rental permit or registration is required.',
+		restricted: `Lowered${value === rule.cap ? `, capped at ${rule.cap}` : ''}: even the most open part of this market limits short-term rentals (owner-occupied only, permit caps, zones or minimum stays).`,
+		banned: `Capped at ${rule.cap}: short-term rentals of a whole home aren’t allowed in most of this market.`
+	}[level];
+	return { ...str, score: value, label: scoreLabel('str', value), note: why };
+}
+
 /** Every score for a market or neighborhood. */
 export function scoresFor(metrics = {}) {
 	const out = {
 		cashflow: score('cashflow', metrics),
 		growth: score('growth', metrics),
-		str: score('str', metrics),
+		str: strRulesApplied(score('str', metrics), metrics),
 		flip: score('flip', metrics),
 		refi: score('refi', metrics),
 		safety: score('safety', metrics)

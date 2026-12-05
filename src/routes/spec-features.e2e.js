@@ -234,6 +234,18 @@ test('Market research API serves Census data, with full numbers only per market'
 	expect(boston.scores.brrrr.score).toBeLessThanOrEqual(4);
 	expect(boston.scores.brrrr.note).toContain('has to cash flow');
 
+	// Short-term rental rules only lower the score: Las Vegas limits them in city and county.
+	const vegas = await (await request.get('/api/v1/research/markets/las-vegas-nv')).json();
+	expect(vegas.scores.str.score).toBeLessThanOrEqual(6);
+	expect(vegas.scores.str.note).toContain('limits short-term rentals');
+	expect(vegas.str_rules.map((r) => r.level)).toEqual(['restricted', 'restricted']);
+	expect(vegas.str_rules[0].source_url).toMatch(/^https:/);
+	// Its neighborhoods follow the market's rules.
+	expect(vegas.neighborhoods.every((h) => !h.scores.str || h.scores.str.score <= 6)).toBe(true);
+	// Open markets keep their demand score, with no note.
+	const gulfport = await (await request.get('/api/v1/research/markets/gulfport-ms')).json();
+	expect(gulfport.scores.str.note).toBeUndefined();
+
 	expect(full.metrics.rent_growth_1y).toBeDefined();
 	expect(full.metrics.days_on_market).toBeGreaterThan(0);
 	expect(full.industries[0].share).toBeGreaterThan(5);

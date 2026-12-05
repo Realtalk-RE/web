@@ -95,6 +95,38 @@
 		paused: 'Paused',
 		cancelled: 'Cancelled'
 	};
+
+	/** Short-term rental rule levels (scripts/research/str-regulations.json), in plain words. */
+	const STR_LEVEL = {
+		open: 'Open',
+		permit: 'Permit needed',
+		restricted: 'Limited',
+		banned: 'Banned'
+	};
+	const strChecked = $derived.by(() => {
+		const day = market?.str_rules?.find((r) => r.checked)?.checked;
+		return day
+			? new Date(`${day}T12:00:00`).toLocaleDateString('en-US', {
+					month: 'long',
+					day: 'numeric',
+					year: 'numeric'
+				})
+			: '';
+	});
+	const strDetail = (r) =>
+		[
+			r.place_type === 'county'
+				? 'County (outside cities)'
+				: r.place_type === 'city'
+					? 'Main city'
+					: '',
+			r.owner_occupied_only ? 'owner-occupied only' : '',
+			r.permit_cap ? 'permits capped' : '',
+			isNum(r.night_cap) ? `${r.night_cap} nights a year at most` : '',
+			isNum(r.min_nights) && r.min_nights > 1 ? `${r.min_nights}-night minimum` : ''
+		]
+			.filter(Boolean)
+			.join(' · ');
 </script>
 
 <Seo
@@ -201,6 +233,36 @@
 					</div>
 				{/if}
 
+				{#if !market.preview && market.str_rules?.length}
+					<section aria-label="Short-term rental rules" class="mp__section">
+						<SectionHead title="Short-term rental rules" level={2} size="title" />
+						<Card>
+							<ul class="mp__employers">
+								{#each market.str_rules as r, i (`${r.place}-${i}`)}
+									<li>
+										<span class="mp__employer">
+											{#if r.source_url}<a href={r.source_url} rel="noopener" target="_blank"
+													>{r.place}</a
+												>{:else}{r.place}{/if}
+											{#if strDetail(r)}<span class="mp__muted">{strDetail(r)}</span>{/if}
+											{#if r.pending_changes}<span class="mp__muted"
+													>Changes pending: {r.pending_changes}</span
+												>{/if}
+										</span>
+										<span class="mp__muted">{STR_LEVEL[r.level] ?? 'Not found'}</span>
+									</li>
+								{/each}
+							</ul>
+							<p class="mp__muted mp__after-list">
+								From city and county codes and permit pages{strChecked
+									? `, checked ${strChecked}`
+									: ''}. Rules change often, so check with the city or county before you buy. The
+								score uses the most open of these places.
+							</p>
+						</Card>
+					</section>
+				{/if}
+
 				{#if nearby.length}
 					<section aria-label="Markets nearby" class="mp__section">
 						<SectionHead title={nearbyTitle} level={2} size="title" />
@@ -301,6 +363,9 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
+	}
+	.mp__after-list {
+		margin-top: 1rem;
 	}
 	.mp__crumbs a,
 	.mp__tier a {

@@ -111,6 +111,14 @@ async function rateNow(apiOrigin) {
 	return rate;
 }
 
+/** A neighborhood follows its market's short-term rental rules (they're set by city and county). */
+function withRules(hood, market) {
+	const level = market.metrics?.str_rules_level;
+	return level === undefined
+		? hood
+		: { ...hood, metrics: { ...hood.metrics, str_rules_level: level } };
+}
+
 function scored(m, ratePercent = ASSUMPTIONS.ratePercent, hoods = null) {
 	const base = { ...m.metrics };
 	// The share of neighborhoods that cash flow was built at the default rate; redo it at today's.
@@ -293,7 +301,7 @@ export async function serveResearch({ request, url }, apiOrigin) {
 		if (!paid) return json({ error: 'Neighborhoods are part of RealTalk Plus.', viewer }, 402);
 		return json({
 			...hood,
-			...scored(hood, rate.percent),
+			...scored(withRules(hood, market), rate.percent),
 			viewer,
 			rate,
 			market: { id: market.id, name: market.name, state: market.state },
@@ -326,6 +334,7 @@ export async function serveResearch({ request, url }, apiOrigin) {
 		metrics,
 		industries: market.industries ?? [],
 		employers: market.projects ?? [],
-		neighborhoods: hoods.map((h) => ({ ...h, ...scored(h, rate.percent) }))
+		str_rules: market.str_rules ?? [],
+		neighborhoods: hoods.map((h) => ({ ...h, ...scored(withRules(h, market), rate.percent) }))
 	});
 }
