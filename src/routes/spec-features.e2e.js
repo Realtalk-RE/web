@@ -529,3 +529,65 @@ test('Beta: the bar says everything is free and links to the beta page and feedb
 		'/learn/markets'
 	);
 });
+
+test('home shows nothing personal to a first-time visitor', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.getByRole('heading', { name: 'Today' })).toBeAttached();
+	await expect(page.getByRole('heading', { name: 'For you' })).toHaveCount(0);
+});
+
+test('home For you band: since your last visit and your saved markets', async ({ page }) => {
+	await page.addInitScript(() => {
+		if (sessionStorage.getItem('seeded')) return;
+		sessionStorage.setItem('seeded', '1');
+		localStorage.setItem('rt-market-shortlist', JSON.stringify(['big-city-zz']));
+		localStorage.setItem(
+			'rt-home-visit',
+			JSON.stringify({ seen: Date.now() - 3 * 86400000, prev: null, equity: null })
+		);
+	});
+	const fresh = new Date(Date.now() - 3600000).toISOString();
+	const old = new Date(Date.now() - 10 * 86400000).toISOString();
+	await page.route('**/api/v1/podcasts/all/episodes**', (route) =>
+		route.fulfill({
+			json: {
+				episodes: [
+					{ id: 'ep-new', show: 'Mortgage Monday', title: 'Rates and you', published_at: fresh },
+					{ id: 'ep-old', show: 'Finance Friday', title: 'Old news', published_at: old }
+				]
+			}
+		})
+	);
+	await page.route('**/api/v1/research/markets', (route) =>
+		route.fulfill({
+			json: {
+				viewer: { tier: 'plus' },
+				as_of: '2026-10',
+				sources: [],
+				markets: [
+					{
+						id: 'big-city-zz',
+						name: 'Big City',
+						state: 'ZZ',
+						tier: 'primary',
+						parent: null,
+						metrics: { median_price: 300000, median_rent: 2000 }
+					}
+				]
+			}
+		})
+	);
+	await page.goto('/');
+	await expect(page.getByRole('heading', { name: 'For you' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Since your last visit' })).toBeVisible();
+	await expect(page.getByText('New episode of Mortgage Monday: Rates and you')).toBeVisible();
+	await expect(page.getByText('Old news')).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Big City, ZZ' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Run a deal here' })).toHaveAttribute(
+		'href',
+		'/analyze/cash-flow?price=300000&rent=2000'
+	);
+	// A reload in the same visit keeps the list instead of emptying it.
+	await page.reload();
+	await expect(page.getByText('New episode of Mortgage Monday: Rates and you')).toBeVisible();
+});

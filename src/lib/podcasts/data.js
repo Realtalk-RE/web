@@ -18,6 +18,7 @@ export function toEpisode(e) {
 		summary: e.summary,
 		duration: e.length,
 		date: dateLabel(e.published_at),
+		publishedAt: e.published_at ?? '',
 		image: e.thumbnail,
 		href: e.link,
 		videoId: videoIdFromLink(e.link) || (e.id && /^[A-Za-z0-9_-]{11}$/.test(e.id) ? e.id : '')

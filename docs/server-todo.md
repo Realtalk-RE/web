@@ -23,6 +23,7 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 | Learn › Markets research              | none, shows “coming soon”  | `src/lib/learn/markets/*`, `src/routes/learn/markets/*`                                                                   |
 | Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
 | Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
+| Home “For you” band                   | none, works in browser     | `src/lib/home/ForYou.svelte`, `src/lib/home/personal.js`                                                                  |
 
 ---
 
@@ -506,6 +507,31 @@ Rules the build already applies (`readAnnouncements` in `scripts/research/build.
 - A celebrity-home story never appears.
 - The same plant announcement from three outlets shows once, linking to the company or governor release.
 - Approving a jobs story adds its project to the market's "Big employers moving in" list after the next research build.
+
+## 13. Home “For you” band
+
+The top of the home page now has a personal band (Master Spec, Feed, “viewer-first order”, October 24). Each card shows only when it has something real; a signed-in member with nothing yet sees one “Make home yours” card. Signed-out visitors see it only if they saved markets in this browser.
+
+| Card                   | Shows today                                                                                       | Waiting on the server                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Since your last visit  | New episodes since the last visit (from `/api/v1/podcasts/all/episodes`)                          | Replies to your posts (the `notifications` flag); today’s DSCR move (the `rates` flag); Vault equity change (needs `GET /portfolio`, already used by My Vault)                     |
+| Your Vault             | Value, equity, cash flow and top three properties from `GET /portfolio`; deals in the Deal Funnel | Nothing new                                                                                                                                                                        |
+| Rate watch             | Hidden until the `rates` flag is on                                                               | A text when DSCR hits the member’s target: `PUT /api/v1/me/rate-watch { type: 'dscr', target }`, checked when The One Brokerage posts the day’s rates, sent only with text consent |
+| Your markets this week | Markets saved in Learn › Markets, with value, rent, price to rent and “Run a deal here”           | Saved markets on the account (§11), so they follow the member across devices                                                                                                       |
+
+**Kept in the browser for now** (move to the account):
+
+- `rt-home-visit`: when the last visit began and the Vault equity then. Server: `last_home_visit_at` and `last_equity` on the member, updated when a visit starts (30 minutes apart counts as a new visit).
+- `rt-rate-watch`: the Rate watch target.
+
+**Not in this band yet** (personalization, Master Spec “Feed personalization and activity tracking”): interest scores, “Why am I seeing this?” and “Show less like this”, and the Personalize my Feed switch.
+
+### Checks
+
+- A member who last visited three days ago sees episodes published since then, newest first, and not older ones.
+- Reloading home within 30 minutes keeps the same list.
+- A member with properties in My Vault sees their value, equity and cash flow, and “Update values” opens My Vault.
+- With the `rates` flag on, a member who sets a 6.5% target sees “It’s at or below your 6.5% target today” on a day DSCR is 6.5% or less.
 
 ## Design system changes (Jason's `systems/design`)
 

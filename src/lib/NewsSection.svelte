@@ -40,7 +40,7 @@
 		{ href: '/trust', icon: 'verify', name: 'How we check', note: 'No gurus, no paid referrals' }
 	];
 
-	let { title = 'Today', topic = undefined } = $props();
+	let { title = 'Today', topic = undefined, top = undefined } = $props();
 
 	let allArticles = $state([]);
 	let shown = $state([]);
@@ -266,6 +266,7 @@
 
 <main class="home">
 	<div class="home__frame">
+		{#if top}{@render top()}{/if}
 		<div class="home__sheet">
 			{#if topic}
 				<header class="home__head">
