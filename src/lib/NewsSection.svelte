@@ -14,6 +14,7 @@
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import VideoRail from '#lib/components/VideoRail/VideoRail.svelte';
+	import Feed from '#lib/home/Feed.svelte';
 	import { listArticles, withLoadedPictures } from '#lib/articles.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { listVideos } from '#lib/videos/data.js';
@@ -389,7 +390,14 @@
 				{/if}
 			</aside>
 		</div>
-		{#if bands.length}
+		{#if !topic}
+			<Feed
+				stories={allArticles}
+				storiesLoaded={feedFetched}
+				{employers}
+				skip={[lead?.id, ...heroPosts.map((p) => p.id)].filter(Boolean)}
+			/>
+		{:else if bands.length}
 			<section class="home__stories" aria-label="More stories">
 				{#each bands as band, i (i)}
 					{#if band.kind === 'stories'}
@@ -462,7 +470,7 @@
 				{/each}
 			</section>
 		{/if}
-		{#if hasMore}
+		{#if topic && hasMore}
 			<div class="home__more">
 				<Button variant="outline" onclick={showMore} disabled={loadingMore}>
 					{loadingMore ? 'Loading stories' : 'Show more stories'}

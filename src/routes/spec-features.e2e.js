@@ -581,8 +581,9 @@ test('home For you band: since your last visit and your saved markets', async ({
 	await expect(page.getByRole('heading', { name: 'For you' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Since your last visit' })).toBeVisible();
 	await expect(page.getByText('New episode of Mortgage Monday: Rates and you')).toBeVisible();
-	await expect(page.getByText('Old news')).toHaveCount(0);
-	await expect(page.getByRole('link', { name: 'Big City, ZZ' })).toBeVisible();
+	const band = page.locator('[aria-labelledby="foryou-title"]');
+	await expect(band.getByText('Old news')).toHaveCount(0);
+	await expect(band.getByRole('link', { name: 'Big City, ZZ' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Run a deal here' })).toHaveAttribute(
 		'href',
 		'/analyze/cash-flow?price=300000&rent=2000'
@@ -590,4 +591,84 @@ test('home For you band: since your last visit and your saved markets', async ({
 	// A reload in the same visit keeps the list instead of emptying it.
 	await page.reload();
 	await expect(page.getByText('New episode of Mortgage Monday: Rates and you')).toBeVisible();
+});
+
+test('home Feed mixes stories, market updates and new members, ranked for you', async ({
+	page
+}) => {
+	await page.addInitScript(() => {
+		localStorage.setItem('rt-market-shortlist', JSON.stringify(['big-city-zz']));
+		localStorage.setItem(
+			'rt-member',
+			JSON.stringify({ role: 'investor', strategies: ['short-term'] })
+		);
+	});
+	const now = Date.now();
+	const iso = (hoursAgo) => new Date(now - hoursAgo * 3600000).toISOString();
+	const article = (id, headline, hoursAgo) => ({
+		id: `0000000${id}-0000-4000-8000-000000000000`,
+		headline,
+		dek: 'A dek.',
+		topic_label: 'Market',
+		author: 'Staff',
+		time: 'Today',
+		date: iso(hoursAgo),
+		body: []
+	});
+	await page.route('**/api/v1/articles', (route) =>
+		route.fulfill({
+			json: {
+				articles: [
+					article(1, 'Lead story stays up top', 1),
+					article(2, 'Short-term rental permits loosen in three cities', 30),
+					article(3, 'Builders slow down this fall', 2)
+				]
+			}
+		})
+	);
+	await page.route('**/api/v1/members/recent**', (route) =>
+		route.fulfill({
+			json: {
+				members: [
+					{ handle: 'newbie_nate', role: 'new', location: 'Tulsa, OK', joined_at: iso(0.5) }
+				]
+			}
+		})
+	);
+	await page.route('**/api/v1/research/markets', (route) =>
+		route.fulfill({
+			json: {
+				viewer: { tier: 'plus' },
+				as_of: '2026-10',
+				sources: [],
+				markets: [
+					{
+						id: 'big-city-zz',
+						name: 'Big City',
+						state: 'ZZ',
+						tier: 'primary',
+						parent: null,
+						metrics: { population: 2000000, job_growth_1y: 3.2, median_rent: 2000 }
+					}
+				]
+			}
+		})
+	);
+	await page.route('**/api/v1/research/markets/big-city-zz', (route) =>
+		route.fulfill({ status: 404, json: {} })
+	);
+	await page.goto('/');
+	const feed = page.getByRole('region', { name: 'Feed', exact: true });
+	await expect(feed.getByRole('heading', { name: 'Feed' })).toBeVisible();
+	await expect(feed.getByText('Jobs in Big City, ZZ are up 3.2% over the year')).toBeVisible();
+	await expect(feed.getByText('You saved Big City, ZZ')).toBeVisible();
+	await expect(feed.getByRole('link', { name: '@newbie_nate' })).toBeVisible();
+	await expect(feed.getByText('New to investing · Tulsa, OK')).toBeVisible();
+	await expect(feed.getByText('You’re into short-term rentals')).toBeVisible();
+
+	// For you: the saved market comes first. Latest: newest first, so the new member leads.
+	const firstKind = () => feed.locator('.feed__item').first().getAttribute('data-kind');
+	expect(await firstKind()).toBe('market');
+	await feed.getByRole('button', { name: 'Latest' }).click();
+	expect(await firstKind()).toBe('members');
 });

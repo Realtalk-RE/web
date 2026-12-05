@@ -24,6 +24,7 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 | Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
 | Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
 | Home “For you” band                   | none, works in browser     | `src/lib/home/ForYou.svelte`, `src/lib/home/personal.js`                                                                  |
+| Home Feed                             | none, works in browser     | `src/lib/home/Feed.svelte`, `src/lib/home/feed.js`                                                                        |
 
 ---
 
@@ -532,6 +533,47 @@ The top of the home page now has a personal band (Master Spec, Feed, “viewer-f
 - Reloading home within 30 minutes keeps the same list.
 - A member with properties in My Vault sees their value, equity and cash flow, and “Update values” opens My Vault.
 - With the `rates` flag on, a member who sets a 6.5% target sees “It’s at or below your 6.5% target today” on a day DSCR is 6.5% or less.
+
+## 14. Home Feed
+
+**Status: built in the browser (December 5, 2026).** The news home now has a **Feed** below the top section, in place of the rows of stories (topic pages keep their rows). It mixes top news stories, forum posts, market updates, jobs moving in, today's rates, new members and new episodes into one list, with two orders: **For you** (ranked) and **Latest** (newest first). The ranking runs in the browser in `src/lib/home/feed.js` until the server can do it.
+
+### What each item needs from the server
+
+| Item           | Comes from                                    | Status                                                               |
+| -------------- | --------------------------------------------- | -------------------------------------------------------------------- |
+| News stories   | `GET /api/v1/articles`                        | Exists. Stories need a `market_id` to rank for members who saved it. |
+| Forum posts    | `GET /api/v1/posts?limit=40`                  | Exists. The six most-liked stay in "Top in forums" and are left out. |
+| Market update  | `GET /api/v1/research/markets` (+ one market) | Exists, served locally from Census data.                             |
+| Jobs moving in | `GET /api/v1/research/employers`              | Exists, from the hand-built list (§12).                              |
+| Today's rates  | `GET /api/v1/rates`                           | Waiting on the `rates` flag (§6).                                    |
+| New members    | `GET /api/v1/members/recent?limit=6`          | **New, not built.** Hidden until it answers.                         |
+| New episodes   | `GET /api/v1/podcasts/all/episodes`           | Exists.                                                              |
+
+**`GET /api/v1/members/recent`** returns `{ members: [{ handle, display_name, avatar_url, location, role, joined_at }] }`, newest first. Only members who finished the welcome steps and have a public profile, and only the fields they show publicly; `role` is the welcome answer (`new`, `investor`, `agent`, `lender`, `contractor`, `manager`). Public, cache for a few minutes.
+
+### How "For you" ranks today
+
+Each item starts with points for its kind (stories and rates 30, posts and market updates 20, jobs 16, new members and episodes 14), plus up to 30 for freshness (halving every day; market research and jobs get a steady 10), plus:
+
+- **+40** about a market the member saved (`rt-market-shortlist`), or **+30** about the city they picked at sign-up (`rt-intent`).
+- **+15** per strategy from the welcome answers (`rt-member`) whose words appear in the item (up to +25), e.g. "Airbnb" for short-term rentals.
+- Small boosts by role and goal (a lender sees rates higher; an agent or investor sees market updates higher).
+- Up to **+20** for kinds and topics the member taps in the feed (`rt-feed-interest`).
+- Posts gain up to +20 for reactions and replies; rates lose 10 on a day nothing moved.
+
+The list never puts three of the same kind in a row. When a personal reason scored the item, its line says why ("You saved Austin, TX").
+
+### Moving it to the server
+
+- `GET /api/v1/feed?order=foryou|latest&cursor=` returns the mixed, ranked items, using the same rules, with the member's saved markets, welcome answers and taps read from their account instead of the browser.
+- `POST /api/v1/feed/taps` `{ kind, topic }` replaces `rt-feed-interest`.
+- Later: "Show less like this" on each item, and a daily cap per kind.
+
+### Checks
+
+- `src/routes/spec-features.e2e.js` › "home Feed mixes stories, market updates and new members, ranked for you".
+- Forum posts in the feed aren't covered by that test: in the test browser, forum calls wait on sign-in and never go out (the forum tests fail for the same reason, before and after this change).
 
 ## Design system changes (Jason's `systems/design`)
 
