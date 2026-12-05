@@ -145,7 +145,7 @@ export const QUESTIONS = [
 		id: 'safety',
 		title: 'How much does a safer area matter to you?',
 		// Short-term rentals and flips have their own algorithms (flips already count crime).
-		when: (a) => a.strategy !== 'str' && a.strategy !== 'flip',
+		when: (a) => !['str', 'flip', 'brrrr'].includes(a.strategy),
 		choices: [
 			{
 				id: 'high',
@@ -181,7 +181,7 @@ const WEIGHTS = {
 	cashflow: { cashflow: 0.7, growth: 0.3 },
 	growth: { cashflow: 0.25, growth: 0.75 },
 	balanced: { cashflow: 0.5, growth: 0.5 },
-	brrrr: { cashflow: 0.6, growth: 0.4 },
+	brrrr: { brrrr: 1 },
 	househack: { cashflow: 0.5, growth: 0.5 },
 	// Short-term rentals stand alone: long-term rent (the Cash flow score) says nothing about them.
 	str: { str: 1 },
@@ -253,10 +253,9 @@ export function misses(m, answers, markets = []) {
 /** 0–10: how well a market's scores match the strategy and how much safety matters. */
 export function fitScore(m, answers) {
 	const w = WEIGHTS[answers.strategy] ?? WEIGHTS.balanced;
-	const safetyWeight =
-		answers.strategy === 'str' || answers.strategy === 'flip'
-			? 0
-			: (SAFETY_WEIGHT[answers.safety] ?? SAFETY_WEIGHT.some);
+	const safetyWeight = ['str', 'flip', 'brrrr'].includes(answers.strategy)
+		? 0
+		: (SAFETY_WEIGHT[answers.safety] ?? SAFETY_WEIGHT.some);
 	// Safety only counts once there are crime numbers for the market.
 	const parts = [
 		...Object.entries(w).map(([k, weight]) => [k, weight * (1 - safetyWeight)]),

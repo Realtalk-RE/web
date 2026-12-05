@@ -58,6 +58,46 @@
 	let error = $state('');
 	let trend = $state(null);
 	let videos = $state([]);
+	// Big employers moving in (chip plants, data centers, warehouses, factories, HQs): the newest
+	// announcements, each linking to its market's research.
+	let employers = $state([]);
+	const MONTHS = [
+		'Jan',
+		'Feb',
+		'Mar',
+		'Apr',
+		'May',
+		'Jun',
+		'Jul',
+		'Aug',
+		'Sep',
+		'Oct',
+		'Nov',
+		'Dec'
+	];
+	const monthOf = (ym) => `${MONTHS[Number(ym.slice(5, 7)) - 1] ?? ''} ${ym.slice(0, 4)}`.trim();
+	const STAGE = {
+		announced: 'announced',
+		under_construction: 'being built',
+		open: 'open',
+		delayed: 'delayed'
+	};
+	const employerItems = $derived(
+		employers.slice(0, 6).map((e, i) => ({
+			id: `${e.market.id}-${i}`,
+			time: monthOf(e.announced),
+			headline: `${e.company} in ${e.city ?? e.market.name}, ${e.market.state}${
+				e.jobs ? `: ${e.jobs.toLocaleString('en-US')} jobs` : ''
+			} · ${STAGE[e.status] ?? e.status}`,
+			href: `/learn/markets/${e.market.id}`
+		}))
+	);
+	$effect(() => {
+		fetch('/api/v1/research/employers')
+			.then((r) => (r.ok ? r.json() : { employers: [] }))
+			.then((j) => (employers = j.employers ?? []))
+			.catch(() => {});
+	});
 	let podcastClip = $state(null);
 	let forumPosts = $state([]);
 	let forumLoaded = $state(false);
@@ -189,6 +229,7 @@
 		);
 		stories(2);
 		out.push({ kind: 'markets' });
+		if (employerItems.length) out.push({ kind: 'employers' });
 		stories(3);
 		media(
 			true,
@@ -401,6 +442,12 @@
 								</div>
 							</section>
 						</div>
+					{:else if band.kind === 'employers'}
+						<section class="home__band" aria-label="Big employers moving in">
+							<div class="home__cell">
+								<LatestList title="Big employers moving in" items={employerItems} />
+							</div>
+						</section>
 					{:else}
 						<section class="home__band home__band--markets" aria-label="Market highlights">
 							<div class="home__cell">

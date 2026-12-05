@@ -228,6 +228,12 @@ test('Market research API serves Census data, with full numbers only per market'
 	expect(full.metrics.rental_vacancy_rate).toBeGreaterThan(0);
 	expect(full.metrics.median_home_age).toBeGreaterThan(0);
 
+	// BRRRR has to cash flow when it's done: Boston flips well but rentals don't cash flow there.
+	const boston = await (await request.get('/api/v1/research/markets/boston-ma')).json();
+	expect(boston.scores.flip.score).toBeGreaterThan(7);
+	expect(boston.scores.brrrr.score).toBeLessThanOrEqual(4);
+	expect(boston.scores.brrrr.note).toContain('has to cash flow');
+
 	expect(full.metrics.rent_growth_1y).toBeDefined();
 	expect(full.metrics.days_on_market).toBeGreaterThan(0);
 	expect(full.industries[0].share).toBeGreaterThan(5);

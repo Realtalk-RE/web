@@ -62,6 +62,7 @@
 		{ id: 'growth', label: 'Fastest growth' },
 		{ id: 'str', label: 'Best for short-term rentals' },
 		{ id: 'flip', label: 'Best for flips' },
+		{ id: 'brrrr', label: 'Best for BRRRR' },
 		{ id: 'safety', label: 'Safest' },
 		{ id: 'name', label: 'Name A–Z' },
 		{ id: 'size', label: 'Biggest first' }

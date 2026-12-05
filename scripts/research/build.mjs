@@ -71,8 +71,15 @@ const URLS = {
 	placeGaz: `${CENSUS}/geo/docs/maps-data/data/gazetteer/${GAZ_YEAR}_Gazetteer/${GAZ_YEAR}_Gaz_place_national.zip`,
 	zori: 'https://files.zillowstatic.com/research/public_csvs/zori/Metro_zori_uc_sfrcondomfr_sm_month.csv',
 	zhvi: 'https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv',
+	// The cheapest third of homes: with the middle third, the room between buying low and the
+	// value after a rehab, for BRRRR refinances.
+	zhviLow:
+		'https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.0_0.33_sm_sa_month.csv',
 	realtor:
 		'https://econdata.s3-us-west-2.amazonaws.com/Reports/Core/RDC_Inventory_Core_Metrics_Metro.csv',
+	// State crime counts where the FBI's are missing agencies (David, December 4, 2026).
+	nyCrime: 'https://data.ny.gov/api/v3/views/ca8h-8gjq/export.csv?accessType=DOWNLOAD',
+	ncCrimeViewer: 'https://www.ncsbi.gov/SSRV?report=/UCR/IndexOffensesByAgencyInCounty',
 	cbp: `${CENSUS}/programs-surveys/cbp/datasets/${CBP_YEAR}/cbp${String(CBP_YEAR).slice(2)}msa.zip`
 };
 
@@ -206,6 +213,8 @@ function miles(a, b) {
 
 /** County FIPS → "Lee County, GA", filled in by readPopulation. */
 const countyNames = new Map();
+/** "ST|COUNTYKEY" → residents, filled in by readPopulation. */
+const countyPopulation = new Map();
 
 async function readPopulation() {
 	const lines = (await text(await download(URLS.pop, `cbsa-est${POP_YEAR}.csv`)))
@@ -221,6 +230,11 @@ async function readPopulation() {
 		if (county) {
 			out.get(cbsa)?.counties.push(county);
 			countyNames.set(county, r[col('NAME')]);
+			{
+				const [name, st] = r[col('NAME')].split(/,\s*/);
+				const n = num(r[col(`POPESTIMATE${POP_YEAR}`)]);
+				if (st && n) countyPopulation.set(`${st}|${countyKey(name)}`, n);
+			}
 			continue;
 		}
 		if (mdiv) continue; // the area itself, not its divisions
@@ -618,6 +632,155 @@ function countyKey(name) {
 }
 
 /**
+ * New York's own county totals (DCJS, every police agency in the state including the NYPD), for
+ * the latest year: Map("NY|KEY" → { violent, property }) and the year.
+ */
+async function readNyCrime() {
+	const rows = await csvRows(URLS.nyCrime, 'ny-dcjs-index-crimes.csv');
+	const totals = rows.filter((r) => r.Agency === 'County Total');
+	const year = Math.max(...totals.map((r) => Number(r.Year)).filter(Boolean));
+	const out = new Map();
+	for (const r of totals.filter((r) => Number(r.Year) === year))
+		out.set(`NY|${countyKey(r.County)}`, {
+			violent: num(r['Violent Total']),
+			property: num(r['Property Total'])
+		});
+	return { counties: out, year };
+}
+
+/**
+ * North Carolina's own counts by agency (SBI). The SBI only offers a report viewer, so this opens
+ * it and asks for its CSV export with the same session.
+ */
+async function ncCrimeFile() {
+	const path = join(CACHE, 'nc-sbi-index-offenses.csv');
+	if (!REFRESH && (await exists(path))) return path;
+	process.stdout.write('  downloading nc-sbi-index-offenses.csv … ');
+	const headers = { 'user-agent': 'Mozilla/5.0 (realtalk-research-build)' };
+	const page = await fetch(URLS.ncCrimeViewer, { headers });
+	const cookie = page.headers
+		.getSetCookie()
+		.map((c) => c.split(';')[0])
+		.join('; ');
+	const base = (await page.text())
+		.match(/"ExportUrlBase":"([^"]+)"/)?.[1]
+		?.replace(/\\u0026/g, '&');
+	if (!base) throw new Error('NC SBI report viewer changed: no export link');
+	const res = await fetch(new URL(base + 'CSV', URLS.ncCrimeViewer), {
+		headers: { ...headers, cookie }
+	});
+	if (!res.ok) throw new Error(`${res.status} for the NC SBI export`);
+	await writeFile(path, Buffer.from(await res.arrayBuffer()));
+	console.log('done');
+	return path;
+}
+
+const NC_VIOLENT = ['Murder', 'Rape', 'Robbery', 'Aggravated Assault'];
+const NC_PROPERTY = ['Burglary', 'Larceny', 'Motor Vehicle Theft'];
+
+/**
+ * North Carolina county totals, only for counties whose sheriff reported (an agency that sent
+ * nothing shows as 0, and the sheriff covers everyone outside town limits):
+ * Map("NC|KEY" → { violent, property }) and the year.
+ */
+async function readNcCrime() {
+	const lines = (await text(await ncCrimeFile())).replace(/^\uFEFF/, '').split(/\r?\n/);
+	const head = csvLine(lines[0]);
+	const col = (n) => head.indexOf(n);
+	const sums = new Map();
+	let year = 0;
+	for (const line of lines.slice(1).filter(Boolean)) {
+		const r = csvLine(line);
+		const [county, agency, y, total, offense, count] = [
+			r[col('County')],
+			r[col('Agency')],
+			Number(r[col('AgencyYear')]),
+			num(r[col('AgencyOffenseTotalsForYear')]),
+			r[col('OffenseGroupNameLabel')],
+			num(r[col('OffenseCount')])
+		];
+		if (!county || !agency || !y) continue;
+		year = Math.max(year, y);
+		const c = (
+			sums.has(county) ? sums : sums.set(county, { violent: 0, property: 0, sheriff: false })
+		).get(county);
+		if (/sheriff/i.test(agency) && total > 0) c.sheriff = true;
+		if (NC_VIOLENT.includes(offense)) c.violent += count ?? 0;
+		if (NC_PROPERTY.includes(offense)) c.property += count ?? 0;
+	}
+	const out = new Map();
+	for (const [county, c] of sums)
+		if (c.sheriff) out.set(`NC|${countyKey(county)}`, { violent: c.violent, property: c.property });
+	return { counties: out, year };
+}
+
+/**
+ * Big employers moving in (David, December 4, 2026): chip plants, data centers, Amazon and other
+ * big warehouses, factories, headquarters and the like, collected from company and state
+ * announcements into job-announcements.json (re-checked by hand, not automatically). Each one
+ * counts by how likely its jobs are to show up: built or being built in full, announced at 60%,
+ * delayed at 30%, paused or cancelled not at all.
+ */
+const ANNOUNCEMENT_WEIGHT = {
+	open: 1,
+	under_construction: 1,
+	announced: 0.6,
+	delayed: 0.3,
+	paused: 0,
+	cancelled: 0
+};
+/** Kinds of employer whose jobs mostly pay above the local median (everything but warehouses). */
+const LOWER_PAY = new Set(['logistics']);
+
+async function readAnnouncements(pop) {
+	const file = join(ROOT, 'scripts/research/job-announcements.json');
+	if (!(await exists(file))) return null;
+	const raw = JSON.parse(await text(file));
+	const cbsaOf = new Map();
+	for (const p of pop.values())
+		for (const fips of p.counties) {
+			const [county, st] = (countyNames.get(fips) ?? '').split(/,\s*/);
+			if (st) cbsaOf.set(`${st}|${countyKey(county)}`, p.cbsa);
+		}
+	const out = new Map();
+	let matched = 0;
+	for (const a of raw.announcements) {
+		// A project across two counties ("Butts; Douglas") counts toward the first one in a market.
+		const cbsa = (a.county ?? '')
+			.split(/[;/]/)
+			.map((c) => cbsaOf.get(`${a.state}|${countyKey(c.trim())}`))
+			.find(Boolean);
+		if (!cbsa) continue;
+		matched++;
+		const w = ANNOUNCEMENT_WEIGHT[a.status] ?? 0;
+		const m = (
+			out.has(cbsa) ? out : out.set(cbsa, { jobs: 0, higherPay: 0, investment: 0, list: [] })
+		).get(cbsa);
+		m.jobs += (a.jobs ?? 0) * w;
+		if (!LOWER_PAY.has(a.category)) m.higherPay += (a.jobs ?? 0) * w;
+		m.investment += (a.investment_usd ?? 0) * w;
+		m.list.push({
+			name: a.project ? `${a.company}: ${a.project}` : a.company,
+			company: a.company,
+			category: a.category,
+			city: a.city,
+			jobs: a.jobs ?? undefined,
+			investment_usd: a.investment_usd ?? undefined,
+			status: a.status,
+			announced: a.announced ?? undefined,
+			opens: a.opens ?? undefined,
+			url: a.source_url
+		});
+	}
+	for (const m of out.values()) m.list.sort((x, y) => (y.jobs ?? 0) - (x.jobs ?? 0));
+	console.log(
+		`  big employers: ${matched} of ${raw.announcements.length} announcements matched to markets`
+	);
+	out.checked = raw.checked;
+	return out;
+}
+
+/**
  * FBI crime by CBSA from crime.mjs's county totals: Map(cbsa → { violent, property, covered }),
  * or null if crime.mjs hasn't been run.
  */
@@ -638,6 +801,51 @@ async function readCrime(pop) {
 		into.property += c.property;
 		into.population += c.population;
 	}
+	// Where a state publishes complete county totals, they replace the FBI's (which miss agencies
+	// such as the NYPD and some sheriffs). Their population is the whole county.
+	const states = [];
+	for (const [label, read] of [
+		['New York DCJS', readNyCrime],
+		['North Carolina SBI', readNcCrime]
+	]) {
+		try {
+			const { counties: got, year } = await read();
+			let used = 0;
+			for (const [key, c] of got) {
+				const people = countyPopulation.get(key);
+				if (!people || c.violent === undefined || c.property === undefined) continue;
+				counties[key] = { ...c, population: people };
+				used++;
+			}
+			states.push(`${label} ${year}: ${used} counties`);
+		} catch (e) {
+			console.log(`  ${label} crime skipped: ${e.message}`);
+		}
+	}
+	// Counts copied by hand from other states' official reports (state-crime.json), where the
+	// FBI is missing agencies. Not updated automatically.
+	const noted = JSON.parse(await text(join(ROOT, 'scripts/research/state-crime.json')));
+	let notedUsed = 0;
+	for (const e of noted.counties) {
+		const key = `${e.state}|${countyKey(e.county)}`;
+		const people = e.population ?? countyPopulation.get(key);
+		if (!people) {
+			console.log(`  state-crime.json: no population for ${e.county}, ${e.state}`);
+			continue;
+		}
+		const fbi = counties[key];
+		counties[key] =
+			e.mode === 'add'
+				? {
+						violent: (fbi?.violent ?? 0) + e.violent,
+						property: (fbi?.property ?? 0) + e.property,
+						population: countyPopulation.get(key) ?? people
+					}
+				: { violent: e.violent, property: e.property, population: people };
+		notedUsed++;
+	}
+	states.push(`state reports (checked ${noted.checked}): ${notedUsed} counties`);
+	if (states.length) console.log(`  state crime: ${states.join('; ')}`);
 	const out = new Map();
 	for (const p of pop.values()) {
 		const sum = { violent: 0, property: 0, covered: 0 };
@@ -652,6 +860,8 @@ async function readCrime(pop) {
 		out.set(p.cbsa, sum);
 	}
 	out.span = `${from} to ${to}`;
+	out.states = states;
+	out.noted = noted;
 	return out;
 }
 
@@ -749,13 +959,14 @@ const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !=
 async function main() {
 	await mkdir(CACHE, { recursive: true });
 	console.log('Reading Census files');
-	const [pop, centers, acs, permits, zori, zhvi, realtor, lodging] = [
+	const [pop, centers, acs, permits, zori, zhvi, zhviLow, realtor, lodging] = [
 		await readPopulation(),
 		await readCenters(),
 		await readAcs(),
 		await readPermits(),
 		await readZillow(URLS.zori, 'zillow-zori-metro.csv'),
 		await readZillow(URLS.zhvi, 'zillow-zhvi-metro.csv'),
+		await readZillow(URLS.zhviLow, 'zillow-zhvi-low-metro.csv'),
 		await readRealtor(),
 		await readLodging()
 	];
@@ -767,6 +978,7 @@ async function main() {
 		}))
 	);
 	const crime = await readCrime(pop);
+	const announced = await readAnnouncements(pop);
 	const matched = { zillow: 0, realtor: 0, bls: 0, crime: 0 };
 	const zillowMonth = [...zori.values()][0]?.month;
 	const realtorMonth = [...realtor.values()][0]?.month;
@@ -790,6 +1002,7 @@ async function main() {
 		const fromZillow = (z) => zKeys.map((k) => z.get(k)).find(Boolean);
 		const rent = fromZillow(zori);
 		const value = fromZillow(zhvi);
+		const lowValue = fromZillow(zhviLow);
 		const listings = realtor.get(p.cbsa);
 		if (rent || value) matched.zillow++;
 		if (listings) matched.realtor++;
@@ -830,6 +1043,11 @@ async function main() {
 				rent_growth_1y: growth(rent),
 				asking_rent: rent?.now ? Math.round(rent.now) : undefined,
 				price_growth_1y: growth(value),
+				typical_value: value?.now ? Math.round(value.now) : undefined,
+				entry_value: lowValue?.now ? Math.round(lowValue.now) : undefined,
+				// How much more a typical home is worth than one in the cheapest third, in percent.
+				value_gap:
+					value?.now && lowValue?.now ? round((value.now / lowValue.now - 1) * 100, 0) : undefined,
 				days_on_market: listings?.days_on_market,
 				listings_for_sale: listings?.listings_for_sale,
 				median_listing_price: listings?.median_listing_price,
@@ -870,9 +1088,22 @@ async function main() {
 							property_crime_per_1000: per1000(c.property),
 							crime_coverage: round(coverage * 100, 0)
 						}
+					: {}),
+				// Big employers moving in, per 1,000 residents (0 when none were found).
+				...(announced
+					? {
+							new_jobs_per_1000: round(((announced.get(p.cbsa)?.jobs ?? 0) / p.population) * 1000),
+							higher_pay_jobs_per_1000: round(
+								((announced.get(p.cbsa)?.higherPay ?? 0) / p.population) * 1000
+							),
+							new_investment_per_resident: Math.round(
+								(announced.get(p.cbsa)?.investment ?? 0) / p.population
+							)
+						}
 					: {})
 			}),
-			industries
+			industries,
+			projects: announced?.get(p.cbsa)?.list ?? []
 		});
 	}
 
@@ -964,6 +1195,26 @@ async function main() {
 						{
 							name: `FBI Crime Data Explorer, offenses reported by local agencies (${crime.span})`,
 							url: 'https://cde.ucr.cjis.gov/'
+						},
+						{
+							name: 'New York State Division of Criminal Justice Services, index crimes by county (replaces the FBI for New York counties)',
+							url: 'https://data.ny.gov/Public-Safety/Index-Crimes-by-County-and-Agency-Beginning-1990/ca8h-8gjq'
+						},
+						{
+							name: 'North Carolina SBI, index offenses by agency (replaces the FBI for North Carolina counties whose sheriff reported)',
+							url: 'https://ncsbi.gov/Services/Crime-Statistics/Summary-Statistics'
+						},
+						...Object.values(crime.noted.sources).map((src) => ({
+							name: `${src.name} (copied by hand ${crime.noted.checked} where the FBI is missing agencies)`,
+							url: src.url
+						}))
+					]
+				: []),
+			...(announced
+				? [
+						{
+							name: `Big employers moving in: company and state announcements, checked ${announced.checked}`,
+							url: ''
 						}
 					]
 				: []),

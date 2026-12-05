@@ -23,6 +23,7 @@
 		{ id: 'growth', label: 'Growth' },
 		{ id: 'str', label: 'Short-term' },
 		{ id: 'flip', label: 'Flip' },
+		{ id: 'brrrr', label: 'BRRRR' },
 		{ id: 'safety', label: 'Safety' }
 	];
 	// The map ramp tokens, light (low score) to dark (high score).

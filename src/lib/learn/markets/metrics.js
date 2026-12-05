@@ -54,6 +54,23 @@ export const GROUPS = [
 				help: 'Average hourly pay (BLS). Rising pay lets rents rise.'
 			},
 			{ key: 'hourly_earnings', label: 'Average hourly pay', format: (n) => `$${n.toFixed(2)}` },
+			{
+				key: 'new_jobs_per_1000',
+				label: 'Jobs announced by big employers moving in, per 1,000 residents',
+				format: fmt.ratio,
+				help: 'Chip plants, data centers, warehouses, factories and headquarters announced since 2023. Projects only announced count at 60%; paused or cancelled ones don’t count.'
+			},
+			{
+				key: 'higher_pay_jobs_per_1000',
+				label: 'Higher-paying jobs on the way, per 1,000 residents',
+				format: fmt.ratio,
+				help: 'The same, without warehouses. These are the jobs most likely to push local wages, and rents, up.'
+			},
+			{
+				key: 'new_investment_per_resident',
+				label: 'Money being invested per resident',
+				format: fmt.money
+			},
 			{ key: 'median_household_income', label: 'Median household income', format: fmt.money },
 			{
 				key: 'top_industry_share',
@@ -197,6 +214,14 @@ export const GROUPS = [
 		id: 'flipping',
 		title: 'Buying and selling',
 		metrics: [
+			{
+				key: 'value_gap',
+				label: 'How much more a typical home is worth than a cheap one',
+				format: (n) => `${Math.round(n)}%`,
+				help: 'Zillow home values: the middle third against the cheapest third. A bigger gap means more room to buy low, rehab and refinance all your money out on a BRRRR (about 67% or more).'
+			},
+			{ key: 'entry_value', label: 'Typical value, cheapest third of homes', format: fmt.money },
+			{ key: 'typical_value', label: 'Typical value, middle third of homes', format: fmt.money },
 			{
 				key: 'median_listing_price',
 				label: 'Median listing price',
@@ -428,11 +453,15 @@ const BETTER = {
 	asking_rent_change_1y: 'high',
 	seasonal_share: 'high',
 	pending_ratio: 'high',
+	value_gap: 'high',
 	new_listings_per_1000: 'high',
 	pending_per_1000: 'high',
 	cash_flow_monthly: 'high',
 	cash_flow_zip_share: 'high',
 	wage_growth_1y: 'high',
+	new_jobs_per_1000: 'high',
+	higher_pay_jobs_per_1000: 'high',
+	new_investment_per_resident: 'high',
 	renter_income: 'high',
 	rent_burden: 'low',
 	lodging_jobs_per_1000: 'high',

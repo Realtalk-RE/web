@@ -157,6 +157,7 @@ Then:
   - `/rates`
   - a "Today's One Brokerage rate" box in every calculator with a rate step, which fills an empty rate box once and offers "Use today's rate"
 - Rates older than 3 days are treated as missing.
+- Learn › Markets uses the `investment` rate for every cash-flow number (the typical rental, the share of neighborhoods that cash flow, and the rental and BRRRR scores). `rateNow()` in `src/lib/server/research/serve.js` checks it once an hour and falls back to 7% (David, December 4, 2026) when it's missing or stale. Market pages name the rate's source and date.
 - The calculator-to-rate mapping is `rateTypeFor()`: house hack and home cost use primary residence, flip and rehab use fix and flip, everything else uses DSCR.
 
 **Endpoints:**
@@ -452,6 +453,60 @@ Cut-offs and weights are a first pass to tune with David.
 - `/learn/markets/recommended`: the list lives in `src/lib/server/research/recommended.js` with
   `approved: false` until David signs off; the live site shows "coming soon" until then.
 
+## 12. News: which articles to pull, and big employers
+
+**Status: draft rules for David to approve (December 4, 2026).** The articles come from the server (`GET /api/v1/articles`, classified into five topics in `apps/server internal/articles`), which wasn't available when this was written. These rules are for whoever builds the article picker there. The website side already shows the "Big employers moving in" band on the news home (`src/lib/NewsSection.svelte`), fed by `GET /api/v1/research/employers` from the hand-built list.
+
+### What a story has to be about
+
+Every story must help an investor decide **where to buy, what to pay, or how to finance**. Pull a story only if it is mainly about one of these:
+
+1. **Market numbers:** home prices, rents, inventory, days on market, foreclosures, new construction. Prefer the official releases (Case-Shiller, NAR existing-home sales, Census new residential construction, Freddie Mac rate survey, BLS CPI shelter, Census vacancy).
+2. **Rates and money:** Fed decisions, mortgage rates, lending rules (FHFA, Fannie/Freddie, DSCR and investor loans), insurance costs.
+3. **Policy that changes the numbers:** rent control, short-term rental bans and permits, zoning and ADU rules, property tax, eviction law, tax changes for landlords. Tag the market(s) it applies to.
+4. **Jobs moving in or out (new):** plant, data center, warehouse, headquarters or hospital announcements of 250+ jobs, and layoffs or closures of 250+ jobs. Official layoff notices (state WARN filings) count as a source.
+5. **Local market stories** for a market in Learn › Markets (925 metro and micro areas), tagged with that market's id.
+
+**Leave out:** celebrity and luxury listings, listicles ("10 best cities…"), sponsored or press-release-only stories with no numbers, national politics with no housing tie, crime blotters, opinion columns, and anything a guru is selling.
+
+### Ranking (most relevant first)
+
+Score each candidate and show the highest first:
+
+| Signal                                                                                             | Points                         |
+| -------------------------------------------------------------------------------------------------- | ------------------------------ |
+| About a market the member follows, saved a property in, or picked at sign-up (`src/lib/intent.js`) | +40                            |
+| About any of the 925 research markets (tagged with its id)                                         | +15                            |
+| Has numbers (a price, rent, rate, job count or percentage) in the first two paragraphs             | +15                            |
+| Primary source (government release, company or governor announcement) or a top-tier outlet         | +15                            |
+| Jobs story with 1,000+ jobs, or a policy story that changes rent, taxes or STR rules               | +10                            |
+| Published in the last 24 hours / 3 days / 7 days                                                   | +20 / +10 / +0                 |
+| Same story already shown from another outlet                                                       | drop (keep the primary source) |
+| On the "leave out" list                                                                            | drop                           |
+
+Every story still goes through `/review` (`ARTICLE_REVIEWERS`) before it publishes, as today.
+
+### A sixth topic: Jobs
+
+Add `jobs` ("Jobs moving in") to the topics (`src/lib/topics.js` lists the five today). A jobs story carries: market id, company, city, jobs, investment, stage (announced, being built, open, delayed, paused, cancelled), and its source link.
+
+### Close the loop with the market scores
+
+Today the big-employer list is a file built by hand (`scripts/research/job-announcements.json`, 187 projects, checked December 4, 2026), and it only changes when someone edits it. On the server it should become a table:
+
+- When a reviewer approves a jobs story, its project is added to (or updates) the table, including stage changes such as delays and cancellations.
+- Layoffs and closures go in the same table with negative jobs.
+- `pnpm research:build` reads the table instead of the file, so the growth score and "Higher-paying jobs coming" stay current.
+
+Rules the build already applies (`readAnnouncements` in `scripts/research/build.mjs`): open or being built counts in full, announced 60%, delayed 30%, paused or cancelled 0. Warehouses don't count as higher-paying. These factors only ever raise a score (`lift` in `src/lib/learn/markets/scores.js`), because the list is never complete.
+
+### Checks
+
+- A story about rent control in a followed market ranks above a national rates story from the same day.
+- A celebrity-home story never appears.
+- The same plant announcement from three outlets shows once, linking to the company or governor release.
+- Approving a jobs story adds its project to the market's "Big employers moving in" list after the next research build.
+
 ## Design system changes (Jason's `systems/design`)
 
 The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:
@@ -484,5 +539,6 @@ The project rules say not to edit the synced copies in `src/lib/components`. The
 - **Forum channels:** approve the list in section 8.
 - **RealTalk Recommends:** approve the picks in `src/lib/server/research/recommended.js` (proposed after the crime data is in).
 - **Market scores:** the cut-offs and weights in `src/lib/learn/markets/scores.js`.
+- **News rules:** approve the draft in section 12, including a sixth topic for jobs.
 - **Rental data:** whether to pay for RentCast, and for which zip codes (section 11, "Rental demand").
 - **Old URLs:** any other old realtalkrealestate.com links worth redirecting. `src/lib/redirects.js` has the ones the Internet Archive knows.

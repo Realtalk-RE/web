@@ -85,6 +85,16 @@
 				value: isNum(i.share) ? `${i.share}% of workers` : ''
 			}))
 	);
+
+	/** How far along a big employer's project is, in plain words. */
+	const STAGE = {
+		open: 'Open',
+		under_construction: 'Being built',
+		announced: 'Announced',
+		delayed: 'Delayed',
+		paused: 'Paused',
+		cancelled: 'Cancelled'
+	};
 </script>
 
 <Seo
@@ -133,6 +143,7 @@
 					scores={market.scores}
 					rental={market.rental}
 					metrics={market.metrics}
+					rate={market.rate}
 				/>
 
 				{#if market.preview}
@@ -155,18 +166,35 @@
 							</section>
 						{/if}
 						{#if market.employers?.length}
-							<section aria-label="Largest employers" class="mp__section">
-								<SectionHead title="Largest employers" level={2} size="title" />
+							<section aria-label="Big employers moving in" class="mp__section">
+								<SectionHead title="Big employers moving in" level={2} size="title" />
 								<Card>
 									<ul class="mp__employers">
-										{#each market.employers as e (e.name)}
+										{#each market.employers as e, i (`${e.name}-${i}`)}
 											<li>
-												<span>{e.name}</span>
+												<span class="mp__employer">
+													{#if e.url}<a href={e.url} rel="noopener" target="_blank">{e.name}</a
+														>{:else}{e.name}{/if}
+													<span class="mp__muted"
+														>{[
+															e.city,
+															STAGE[e.status],
+															e.opens
+																? `${e.status === 'open' ? 'opened' : 'opens'} ${e.opens}`
+																: ''
+														]
+															.filter(Boolean)
+															.join(' · ')}</span
+													>
+												</span>
 												{#if isNum(e.jobs)}<span class="mp__muted">{fmt.int(e.jobs)} jobs</span
 													>{/if}
 											</li>
 										{/each}
 									</ul>
+									<p class="mp__muted">
+										From company and state announcements since 2023. Each one links to its source.
+									</p>
 								</Card>
 							</section>
 						{/if}
@@ -319,6 +347,11 @@
 		display: flex;
 		justify-content: space-between;
 		gap: 1rem;
+	}
+	.mp__employer {
+		display: flex;
+		flex-direction: column;
+		gap: 0.125rem;
 	}
 	.mp__grid {
 		list-style: none;

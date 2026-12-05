@@ -9,7 +9,9 @@
 	import Button from '#lib/components/Button/Button.svelte';
 
 	/** The scores, rent outlook and every metric group for a market or a neighborhood. */
-	let { place, scores = {}, rental = null, metrics = {} } = $props();
+	// rate: { percent, as_of, source } when the research server used The One Brokerage's rate.
+	let { place, scores = {}, rental = null, metrics = {}, rate = null } = $props();
+	const ratePercent = $derived(rate?.percent ?? ASSUMPTIONS.ratePercent);
 
 	const CARDS = [
 		{
@@ -20,12 +22,18 @@
 		{
 			kind: 'growth',
 			title: 'Growth',
-			note: 'Where the market is heading: jobs, people moving in, and rent and home value growth.'
+			note: 'Where the market is heading: jobs, people moving in, rent and home value growth, and big employers announced to move in (chip plants, data centers, warehouses, factories, headquarters).'
 		},
 		{
 			kind: 'str',
 			title: 'Short-term rental',
 			note: 'Vacation demand against home prices: vacation homes, lodging jobs and prices. It shows demand, not rental income; short-term rental laws come next.',
+			optional: true
+		},
+		{
+			kind: 'brrrr',
+			title: 'BRRRR',
+			note: 'A BRRRR has to cash flow when it’s done and get your money back on the refinance: the long-term rental score counts 50%, the odds of a 100% refinance (homes that need work, and a big gap between a cheap home and a typical one) 30%, and low crime 20%, since it’s still a long-term rental.',
 			optional: true
 		},
 		{
@@ -41,7 +49,7 @@
 	const outlook = $derived(rentOutlook(metrics));
 
 	// A typical long-term rental here, at the median home value and today's rent.
-	const typical = $derived(typicalRental(metrics));
+	const typical = $derived(typicalRental(metrics, ratePercent));
 	const dollars = (n) => `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US')}`;
 	const typicalRows = $derived(
 		typical
@@ -52,7 +60,7 @@
 						value: dollars(-typical.vacancy)
 					},
 					{
-						label: `Mortgage (${ASSUMPTIONS.downPercent}% down, ${ASSUMPTIONS.ratePercent}%, ${ASSUMPTIONS.years} yr)`,
+						label: `Mortgage (${ASSUMPTIONS.downPercent}% down, ${ratePercent}%${rate?.source ? `, ${rate.source}` : ''}, ${ASSUMPTIONS.years} yr)`,
 						value: dollars(-typical.mortgage)
 					},
 					{ label: 'Property tax', value: dollars(-typical.tax) },
@@ -64,7 +72,7 @@
 	);
 	const calculatorHref = $derived(
 		typical
-			? `/analyze/cash-flow?price=${typical.price}&rent=${typical.rent}&down=${ASSUMPTIONS.downPercent}&rate=${ASSUMPTIONS.ratePercent}&tax=${typical.tax}&ins=${typical.insurance}`
+			? `/analyze/cash-flow?price=${typical.price}&rent=${typical.rent}&down=${ASSUMPTIONS.downPercent}&rate=${ratePercent}&tax=${typical.tax}&ins=${typical.insurance}`
 			: ''
 	);
 </script>
@@ -87,6 +95,7 @@
 								</li>
 							{/each}
 						</ul>
+						{#if sc.note}<p class="rb__note rb__note--strong">{sc.note}</p>{/if}
 					{:else}
 						<p class="rb__note">Not enough numbers yet to score this.</p>
 					{/if}
@@ -179,6 +188,10 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
+	}
+	.rb__note--strong {
+		color: var(--rt-ink);
+		font-weight: var(--rt-title-weight);
 	}
 	.rb__outlook {
 		margin: 0;

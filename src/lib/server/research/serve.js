@@ -20,6 +20,7 @@ import { env as publicEnv } from '$env/dynamic/public';
 import { verifyToken } from 'svelte-clerk/server';
 import { scoresFor } from '#lib/learn/markets/scores.js';
 import { derivedMetrics, rentalDemand } from '#lib/learn/markets/rental.js';
+import { ASSUMPTIONS, cashFlowShare } from '#lib/learn/markets/cashflow.js';
 import data from './markets.json';
 import hoodData from './hoods.json';
 import { RECOMMENDED } from './recommended.js';
@@ -62,7 +63,12 @@ const TOP_METRICS = [
 	'days_on_market',
 	'median_listing_price',
 	'pending_ratio',
-	'median_home_age'
+	'median_home_age',
+	'value_gap',
+	'entry_value',
+	'typical_value',
+	'new_jobs_per_1000',
+	'higher_pay_jobs_per_1000'
 ];
 
 const pick = (metrics, keys) =>
@@ -70,29 +76,82 @@ const pick = (metrics, keys) =>
 
 const byId = new Map(data.markets.map((m) => [m.id, m]));
 
-function scored(m) {
-	const metrics = { ...m.metrics, ...derivedMetrics(m.metrics) };
+/**
+ * The mortgage rate the cash-flow numbers use: The One Brokerage's investment-property rate from
+ * GET /api/v1/rates (docs/server-todo.md §6), checked once an hour, or 7% while that's missing or
+ * more than 3 days old (David, December 4, 2026).
+ */
+const RATE_CHECK_MS = 60 * 60 * 1000;
+const RATE_STALE_DAYS = 3;
+let rateCache = { at: 0, rate: { percent: ASSUMPTIONS.ratePercent, as_of: null, source: '' } };
+
+async function rateNow(apiOrigin) {
+	if (Date.now() - rateCache.at < RATE_CHECK_MS) return rateCache.rate;
+	let rate = { percent: ASSUMPTIONS.ratePercent, as_of: null, source: '' };
+	try {
+		if (apiOrigin) {
+			const res = await fetch(new URL('/api/v1/rates', apiOrigin));
+			if (res.ok) {
+				const body = await res.json();
+				const asOf = new Date(body?.as_of);
+				const investment = Number((body?.rates ?? []).find((r) => r.type === 'investment')?.rate);
+				const fresh = (Date.now() - asOf.getTime()) / 86400000 <= RATE_STALE_DAYS;
+				if (Number.isFinite(investment) && investment > 0 && fresh)
+					rate = {
+						percent: investment,
+						as_of: asOf.toISOString(),
+						source: `The One Brokerage rate, ${asOf.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+					};
+			}
+		}
+	} catch {
+		// keep the default
+	}
+	rateCache = { at: Date.now(), rate };
+	return rate;
+}
+
+function scored(m, ratePercent = ASSUMPTIONS.ratePercent, hoods = null) {
+	const base = { ...m.metrics };
+	// The share of neighborhoods that cash flow was built at the default rate; redo it at today's.
+	if (hoods && ratePercent !== ASSUMPTIONS.ratePercent) {
+		const share = cashFlowShare(
+			hoods.map((h) => h.metrics),
+			ratePercent
+		);
+		if (share !== undefined) base.cash_flow_zip_share = share;
+	}
+	const metrics = { ...base, ...derivedMetrics(base, ratePercent) };
 	return { scores: scoresFor(metrics), rental: rentalDemand(metrics), metrics };
 }
 
-// Worked out once: the scores need every metric, but the list only sends the results.
-const listMarkets = data.markets.map((m) => {
-	const { scores, metrics } = scored(m);
-	return {
-		id: m.id,
-		name: m.name,
-		state: m.state,
-		tier: m.tier,
-		parent: m.parent,
-		distance_mi: m.distance_mi,
-		lat: m.lat,
-		lon: m.lon,
-		hood_count: m.hood_count,
-		scores,
-		metrics: pick(metrics, LIST_METRICS)
-	};
-});
-const listById = new Map(listMarkets.map((m) => [m.id, m]));
+// Worked out once per rate: the scores need every metric, but the list only sends the results.
+const listFor = (ratePercent) =>
+	data.markets.map((m) => {
+		const { scores, metrics } = scored(m, ratePercent, hoodData.hoods[m.id] ?? []);
+		return {
+			id: m.id,
+			name: m.name,
+			state: m.state,
+			tier: m.tier,
+			parent: m.parent,
+			distance_mi: m.distance_mi,
+			lat: m.lat,
+			lon: m.lon,
+			hood_count: m.hood_count,
+			scores,
+			metrics: pick(metrics, LIST_METRICS)
+		};
+	});
+let listCache = { percent: null, markets: [], byId: new Map() };
+function marketsAt(percent) {
+	if (listCache.percent !== percent) {
+		const markets = listFor(percent);
+		listCache = { percent, markets, byId: new Map(markets.map((m) => [m.id, m])) };
+	}
+	return listCache;
+}
+marketsAt(ASSUMPTIONS.ratePercent);
 
 // Search: every market by name ("Atlanta", "Atlanta, GA"), and every zip code by number or by
 // the town it's named for.
@@ -174,8 +233,20 @@ async function tierOf(request, apiOrigin, token, open) {
 
 export const isResearch = (pathname) => pathname === PREFIX || pathname.startsWith(`${PREFIX}/`);
 
+// Newest big-employer announcements across every market, for the news page. Public: it's news.
+const ACTIVE = new Set(['announced', 'under_construction', 'open', 'delayed']);
+const newestEmployers = data.markets
+	.flatMap((m) =>
+		(m.projects ?? [])
+			.filter((p) => ACTIVE.has(p.status) && p.announced)
+			.map((p) => ({ ...p, market: { id: m.id, name: m.name, state: m.state } }))
+	)
+	.sort((a, b) => b.announced.localeCompare(a.announced) || (b.jobs ?? 0) - (a.jobs ?? 0))
+	.slice(0, 12);
+
 export async function serveResearch({ request, url }, apiOrigin) {
 	if (request.method !== 'GET') return json({ error: 'Not allowed.' }, 405);
+	if (url.pathname === `${PREFIX}/employers`) return json({ employers: newestEmployers });
 
 	const open = !publicEnv.PUBLIC_CLERK_PUBLISHABLE_KEY;
 	const token = open ? null : await signedIn(request);
@@ -183,6 +254,8 @@ export async function serveResearch({ request, url }, apiOrigin) {
 	const tier = await tierOf(request, apiOrigin, token, open);
 	const viewer = { tier };
 	const paid = tier !== 'free';
+	const rate = await rateNow(apiOrigin);
+	const { markets: listMarkets, byId: listById } = marketsAt(rate.percent);
 
 	const parts = url.pathname
 		.slice(PREFIX.length)
@@ -208,7 +281,7 @@ export async function serveResearch({ request, url }, apiOrigin) {
 
 	if (parts[0] !== 'markets') return json({ error: 'Not found.' }, 404);
 	if (parts.length === 1)
-		return json({ viewer, as_of: data.as_of, sources: data.sources, markets: listMarkets });
+		return json({ viewer, rate, as_of: data.as_of, sources: data.sources, markets: listMarkets });
 
 	const market = byId.get(parts[1]);
 	if (!market) return json({ error: 'No research on this market yet.' }, 404);
@@ -220,8 +293,9 @@ export async function serveResearch({ request, url }, apiOrigin) {
 		if (!paid) return json({ error: 'Neighborhoods are part of RealTalk Plus.', viewer }, 402);
 		return json({
 			...hood,
-			...scored(hood),
+			...scored(hood, rate.percent),
 			viewer,
+			rate,
 			market: { id: market.id, name: market.name, state: market.state },
 			// The source line names the survey years; a single "as of" month would mislead.
 			as_of: '',
@@ -229,7 +303,7 @@ export async function serveResearch({ request, url }, apiOrigin) {
 		});
 	}
 
-	const { scores, rental, metrics } = scored(market);
+	const { scores, rental, metrics } = scored(market, rate.percent, hoods);
 	const base = {
 		id: market.id,
 		name: market.name,
@@ -240,6 +314,7 @@ export async function serveResearch({ request, url }, apiOrigin) {
 		distance_mi: market.distance_mi,
 		hood_count: market.hood_count,
 		viewer,
+		rate,
 		scores,
 		as_of: data.as_of,
 		sources: data.sources
@@ -250,7 +325,7 @@ export async function serveResearch({ request, url }, apiOrigin) {
 		rental,
 		metrics,
 		industries: market.industries ?? [],
-		employers: [],
-		neighborhoods: hoods.map((h) => ({ ...h, ...scored(h) }))
+		employers: market.projects ?? [],
+		neighborhoods: hoods.map((h) => ({ ...h, ...scored(h, rate.percent) }))
 	});
 }

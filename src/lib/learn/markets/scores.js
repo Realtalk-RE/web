@@ -15,8 +15,17 @@
  *   selling (more margin); enough inventory and sales to buy and sell; older homes (more that
  *   need updating); low crime (the buyer is a homeowner). Then jobs, wages and, once there's a
  *   source, school scores.
+ * - BRRRR: a BRRRR has to cash flow when it's done and should get all its money back on a 100%
+ *   refinance (David, December 4, 2026). So it's the long-term rental score (60%) plus the
+ *   refinance odds (40%): lots of homes that still need a rehab, and a big gap between what a
+ *   cheap home costs and what a typical one is worth. Higher prices don't count. A market where
+ *   rentals rarely cash flow, or where the gap is too small to refinance everything out, is
+ *   capped at 4 (BRRRR below).
  * - Safety: violent and property crime. Not shown as its own meter; Find my market and
  *   RealTalk Recommends use it.
+ *
+ * Crime (David, December 4, 2026): violent crime scores 0 at 5.5 per 1,000 residents (about the
+ * worst 5% of markets) and property crime at 25, so high-crime markets actually lose points.
  *
  * Each factor scores 0–10 between a weak and a strong value, then the factors are averaged by
  * weight. A factor counts only when the number exists; a score needs its `required` factor and
@@ -55,11 +64,17 @@ export const SCORES = {
 				weight: 1.5
 			},
 			// Primary: not a lot of crime
-			{ key: 'violent_crime_per_1000', label: 'Violent crime', weak: 8, strong: 1.5, weight: 1.5 },
+			{
+				key: 'violent_crime_per_1000',
+				label: 'Violent crime',
+				weak: 5.5,
+				strong: 1.5,
+				weight: 1.5
+			},
 			{
 				key: 'property_crime_per_1000',
 				label: 'Property crime',
-				weak: 35,
+				weak: 25,
 				strong: 10,
 				weight: 0.5
 			},
@@ -77,6 +92,15 @@ export const SCORES = {
 				weight: 0.5
 			},
 			{ key: 'wage_growth_1y', label: 'Wage growth', weak: 0, strong: 5, weight: 0.5 },
+			// Where wages are likely to rise next: higher-paying employers on the way.
+			{
+				key: 'higher_pay_jobs_per_1000',
+				lift: true,
+				label: 'Higher-paying jobs coming',
+				weak: 0,
+				strong: 5,
+				weight: 0.5
+			},
 			{
 				key: 'population_growth_1y',
 				label: 'Population growth',
@@ -87,6 +111,9 @@ export const SCORES = {
 		],
 		labels: ['Weak', 'Fair', 'Good', 'Strong']
 	},
+	// Big employers moving in count too (David, December 4, 2026): announced chip plants, data
+	// centers, warehouses, factories and headquarters, per 1,000 residents, and the money behind
+	// them. They only count where something was announced (`lift`).
 	growth: {
 		title: 'Growth',
 		min: 2,
@@ -95,7 +122,23 @@ export const SCORES = {
 			{ key: 'population_growth_1y', label: 'Population growth', weak: -0.5, strong: 2, weight: 2 },
 			{ key: 'migration_per_1000', label: 'People moving in', weak: -2, strong: 10, weight: 1.5 },
 			{ key: 'rent_growth_1y', label: 'Rent growth', weak: -2, strong: 5, weight: 1 },
-			{ key: 'price_growth_1y', label: 'Home value growth', weak: -3, strong: 6, weight: 1 }
+			{ key: 'price_growth_1y', label: 'Home value growth', weak: -3, strong: 6, weight: 1 },
+			{
+				key: 'new_jobs_per_1000',
+				lift: true,
+				label: 'Big employers moving in',
+				weak: 0,
+				strong: 6,
+				weight: 2
+			},
+			{
+				key: 'new_investment_per_resident',
+				lift: true,
+				label: 'Money being invested',
+				weak: 0,
+				strong: 30000,
+				weight: 1
+			}
 		],
 		labels: ['Shrinking', 'Slow', 'Steady', 'Fast']
 	},
@@ -142,11 +185,11 @@ export const SCORES = {
 			},
 			{ key: 'pending_per_1000', label: 'Homes selling', weak: 0.6, strong: 2, weight: 9 },
 			{ key: 'median_home_age', label: 'Older homes', weak: 25, strong: 60, weight: 12 },
-			{ key: 'violent_crime_per_1000', label: 'Violent crime', weak: 8, strong: 1.5, weight: 6 },
+			{ key: 'violent_crime_per_1000', label: 'Violent crime', weak: 5.5, strong: 1.5, weight: 6 },
 			{
 				key: 'property_crime_per_1000',
 				label: 'Property crime',
-				weak: 35,
+				weak: 25,
 				strong: 10,
 				weight: 2
 			},
@@ -155,13 +198,60 @@ export const SCORES = {
 		],
 		labels: ['Weak', 'Fair', 'Good', 'Strong']
 	},
+	// The odds of a 100% refinance on a BRRRR (David, December 4, 2026): homes that still need a
+	// rehab, and a big gap between buying cheap and the value after the rehab. Lenders lend about
+	// 75% of the value after repairs, so buying in the cheapest third and putting in a rehab of
+	// about a quarter of the price needs a typical home worth about 67% more than a cheap one.
+	refi: {
+		title: '100% refinance odds',
+		required: 'value_gap',
+		min: 2,
+		factors: [
+			{
+				key: 'value_gap',
+				label: 'Gap between a cheap home and a typical one',
+				weak: 35,
+				strong: 100,
+				weight: 40
+			},
+			{
+				key: 'median_home_age',
+				label: 'Older homes that need work',
+				weak: 25,
+				strong: 60,
+				weight: 25
+			},
+			{
+				key: 'new_listings_per_1000',
+				label: 'Homes coming up to buy',
+				weak: 0.6,
+				strong: 1.6,
+				weight: 15
+			},
+			{
+				key: 'pending_per_1000',
+				label: 'Sales to back up the appraisal',
+				weak: 0.6,
+				strong: 2,
+				weight: 10
+			},
+			{
+				key: 'price_growth_1y',
+				label: 'Values rising before the refinance',
+				weak: -3,
+				strong: 6,
+				weight: 10
+			}
+		],
+		labels: ['Weak', 'Fair', 'Good', 'Strong']
+	},
 	safety: {
 		title: 'Safety',
 		required: 'violent_crime_per_1000',
 		min: 1,
 		factors: [
-			{ key: 'violent_crime_per_1000', label: 'Violent crime', weak: 8, strong: 1.5, weight: 3 },
-			{ key: 'property_crime_per_1000', label: 'Property crime', weak: 35, strong: 10, weight: 1 }
+			{ key: 'violent_crime_per_1000', label: 'Violent crime', weak: 5.5, strong: 1.5, weight: 3 },
+			{ key: 'property_crime_per_1000', label: 'Property crime', weak: 25, strong: 10, weight: 1 }
 		],
 		labels: ['Low', 'Fair', 'Good', 'High']
 	}
@@ -181,15 +271,22 @@ export function score(kind, metrics = {}) {
 	const def = SCORES[kind];
 	const m = { ...metrics, migration_per_1000: migrationRate(metrics) };
 	if (def.required && !isNum(m[def.required])) return null;
-	const scored = def.factors
-		.filter((f) => isNum(m[f.key]))
-		.map((f) => ({
-			...f,
-			points: clamp(((m[f.key] - f.weak) / (f.strong - f.weak)) * 10, 0, 10)
-		}));
-	if (scored.length < def.min) return null;
-	const weight = scored.reduce((n, f) => n + f.weight, 0);
-	const raw = scored.reduce((n, f) => n + f.points * f.weight, 0) / weight;
+	const points = (f) => clamp(((m[f.key] - f.weak) / (f.strong - f.weak)) * 10, 0, 10);
+	const average = (list) =>
+		list.reduce((n, f) => n + f.points * f.weight, 0) / list.reduce((n, f) => n + f.weight, 0);
+	const base = def.factors
+		.filter((f) => !f.lift && isNum(m[f.key]))
+		.map((f) => ({ ...f, points: points(f) }));
+	if (base.length < def.min) return null;
+	// A `lift` factor (big employers moving in) only ever raises a score: it counts when the
+	// market has some and it beats the market's other numbers. The list isn't complete, so
+	// having none found, or a small one, mustn't count against a market.
+	const lifts = def.factors
+		.filter((f) => f.lift && isNum(m[f.key]) && m[f.key] > 0)
+		.map((f) => ({ ...f, points: points(f) }))
+		.filter((f) => f.points > average(base));
+	const scored = [...base, ...lifts];
+	const raw = average(scored);
 	const value = Math.round(clamp(1 + (raw / 10) * 9, 1, 10) * 10) / 10;
 	return {
 		score: value,
@@ -198,11 +295,81 @@ export function score(kind, metrics = {}) {
 	};
 }
 
-/** All three scores for a market or neighborhood. */
-export const scoresFor = (metrics = {}) => ({
-	cashflow: score('cashflow', metrics),
-	growth: score('growth', metrics),
-	str: score('str', metrics),
-	flip: score('flip', metrics),
-	safety: score('safety', metrics)
-});
+export const BRRRR = {
+	// A BRRRR is still a long-term rental, so crime counts on its own too (David, December 4, 2026).
+	rentalShare: 0.5,
+	refiShare: 0.3,
+	safetyShare: 0.2,
+	/** Under this gap (in percent), even a home with no rehab can't refinance all the money out. */
+	minValueGap: 33,
+	/** Under this share of neighborhoods where rentals cash flow, the score is capped. */
+	minCashFlowZips: 10,
+	/** Where neighborhoods can't be counted: a typical rental losing more than this a month. */
+	minTypicalCashFlow: -400,
+	cap: 4,
+	title: 'BRRRR',
+	labels: ['Weak', 'Fair', 'Good', 'Strong']
+};
+
+/** The BRRRR score from the long-term rental and refinance scores, with the two checks. */
+export function brrrrScore(rental, refi, metrics = {}, safety = null) {
+	if (!rental || !refi) return null;
+	const b = BRRRR;
+	// Without crime numbers, the other two keep their proportions rather than guessing.
+	const parts = [
+		{ label: 'Long-term rental score', s: rental, share: b.rentalShare },
+		{ label: '100% refinance odds', s: refi, share: b.refiShare },
+		...(safety ? [{ label: 'Low crime', s: safety, share: b.safetyShare }] : [])
+	];
+	const total = parts.reduce((n, p) => n + p.share, 0);
+	let value = parts.reduce((n, p) => n + p.s.score * p.share, 0) / total;
+	const zips = metrics.cash_flow_zip_share;
+	const typical = metrics.cash_flow_monthly;
+	const noCashFlow = isNum(zips)
+		? zips < b.minCashFlowZips
+		: isNum(typical) && typical < b.minTypicalCashFlow;
+	const noGap = isNum(metrics.value_gap) && metrics.value_gap < b.minValueGap;
+	if (noCashFlow || noGap) value = Math.min(value, b.cap);
+	value = Math.round(value * 10) / 10;
+	const [low, fair, good, high] = b.labels;
+	const notes = [];
+	if (noCashFlow)
+		notes.push(
+			isNum(zips)
+				? `only ${Math.round(zips)}% of neighborhoods have a typical rental that cash flows, and a BRRRR has to cash flow when it’s done`
+				: 'a typical rental here loses money each month, and a BRRRR has to cash flow when it’s done'
+		);
+	if (noGap)
+		notes.push(
+			`a typical home is worth only ${Math.round(metrics.value_gap)}% more than a cheap one, too little to refinance all your money out`
+		);
+	return {
+		score: value,
+		label: value >= 7.5 ? high : value >= 5.5 ? good : value >= 3.5 ? fair : low,
+		factors: [
+			...parts.map((p) => ({
+				label: `${p.label} (${Math.round((p.share / total) * 100)}%)`,
+				points: p.s.score
+			})),
+			...refi.factors.map((f) => ({
+				...f,
+				label: `Refinance: ${f.label.charAt(0).toLowerCase()}${f.label.slice(1)}`
+			}))
+		],
+		note: notes.length ? `Capped at ${b.cap}: ${notes.join('; and ')}.` : ''
+	};
+}
+
+/** Every score for a market or neighborhood. */
+export function scoresFor(metrics = {}) {
+	const out = {
+		cashflow: score('cashflow', metrics),
+		growth: score('growth', metrics),
+		str: score('str', metrics),
+		flip: score('flip', metrics),
+		refi: score('refi', metrics),
+		safety: score('safety', metrics)
+	};
+	out.brrrr = brrrrScore(out.cashflow, out.refi, metrics, out.safety);
+	return out;
+}

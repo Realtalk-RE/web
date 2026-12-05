@@ -14,9 +14,9 @@ const change = (now, before) =>
 const round1 = (n) => Math.round(n * 10) / 10;
 
 /** The numbers worked out from what the server sent, added to a market's metrics. */
-export function derivedMetrics(m = {}) {
+export function derivedMetrics(m = {}, ratePercent) {
 	const out = {};
-	const typical = typicalRental(m);
+	const typical = typicalRental(m, ratePercent);
 	if (typical) out.cash_flow_monthly = typical.cashFlow;
 	if (isNum(m.rental_listings) && isNum(m.rentals_leased_30d) && m.rentals_leased_30d > 0)
 		out.months_rental_supply = round1(m.rental_listings / m.rentals_leased_30d);

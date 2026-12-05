@@ -21,6 +21,7 @@
 		{ kind: 'growth', title: 'Growth' },
 		{ kind: 'str', title: 'Short-term rental' },
 		{ kind: 'flip', title: 'Flip' },
+		{ kind: 'brrrr', title: 'BRRRR' },
 		{ kind: 'safety', title: 'Safety' }
 	];
 	const NONE = 'None';

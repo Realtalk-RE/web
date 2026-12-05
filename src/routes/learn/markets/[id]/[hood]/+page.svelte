@@ -73,6 +73,7 @@
 					scores={hood.scores}
 					rental={hood.rental}
 					metrics={hood.metrics}
+					rate={hood.rate}
 				/>
 				<SourceLine sources={hood.sources ?? []} asOf={hood.as_of} />
 			</MarketGate>
