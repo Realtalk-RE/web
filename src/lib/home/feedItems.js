@@ -20,10 +20,9 @@ export const SLOTS = {
 	btsToday: 1,
 	rate: 2,
 	run: 4,
-	companies: [6, 13, 20],
+	companies: 6,
 	featured: 9,
-	calendar: 11,
-	property: 16
+	calendar: 11
 };
 
 // ---- server-made items -------------------------------------------------------------------
@@ -277,14 +276,13 @@ export function factItem(facts, interests = {}, now = Date.now()) {
 /**
  * A Better-Guests listing: the property of the week, or one newly listed home. Better-Guests
  * is a David Greene company, so these carry the ownership note and personalization never
- * boosts them (`company`); the property of the week sits in a fixed place.
+ * boosts them (`company`); the property of the week is spread out with the company tiles.
  */
 export function propertyItem(p, featured = false) {
 	if (!p) return null;
 	return {
 		id: `${featured ? 'property' : 'newprop'}-${p.id}`,
 		kind: featured ? 'property' : 'newprops',
-		...(featured ? { slot: SLOTS.property } : {}),
 		company: true,
 		at: Date.parse(p.listedAt) || null,
 		topic: 'Better-Guests',
@@ -305,64 +303,59 @@ export function propertyItem(p, featured = false) {
 // ---- local content -----------------------------------------------------------------------
 
 /**
- * David's companies, in the pairs the Master Spec sprinkles between sections (October 24),
- * each with its one-line ownership note. Same for everyone: personalization never moves them.
+ * David's companies, one tile at a time, spread through the Feed (David, December 6: not
+ * side by side), each with its one-line ownership note. Same for everyone: personalization
+ * never moves them. The order keeps the two Coast to Coast tiles apart.
  */
-export const COMPANY_PAIRS = [
-	[
-		{
-			id: 'one-brokerage',
-			icon: 'bank',
-			name: 'Get pre-approved',
-			note: 'The One Brokerage: DSCR, hard money, FHA and HELOC loans.',
-			href: 'https://www.theonebrokerage.com',
-			fine: `${COMPANY_NOTE} ${LENDING_NOTICE}`
-		},
-		{
-			id: 'better-than-cash-flow',
-			icon: 'growth',
-			name: 'Better Than Cash Flow',
-			note: 'See what a property really builds you, beyond the monthly check.',
-			href: '/analyze/better-than-cash-flow',
-			fine: 'From David Greene’s book.'
-		}
-	],
-	[
-		{
-			id: 'mastermind',
-			icon: 'people',
-			name: 'The DG Mastermind',
-			note: 'Get in the room with David.',
-			href: 'https://davidgreenemastermind.com',
-			fine: COMPANY_NOTE
-		},
-		{
-			id: 'wanna-getaway',
-			icon: 'key',
-			name: 'Wanna getaway?',
-			note: 'Book a Coast to Coast Getaways stay direct and save.',
-			href: 'https://coasttocoastgetaways.com',
-			fine: COMPANY_NOTE
-		}
-	],
-	[
-		{
-			id: 'coast-to-coast',
-			icon: 'house-split',
-			name: 'Coast to Coast Getaways',
-			note: 'Furnished short and mid-term rentals, managed for you.',
-			href: 'https://coasttocoastgetaways.com',
-			fine: COMPANY_NOTE
-		},
-		{
-			id: 'spartan-league',
-			icon: 'shield',
-			name: 'The Spartan League',
-			note: 'Build a fortress of faith. Thursdays, 5 PM Pacific.',
-			href: 'https://spartanleague.com',
-			fine: 'Also from David.'
-		}
-	]
+export const COMPANY_TILES = [
+	{
+		id: 'one-brokerage',
+		icon: 'bank',
+		name: 'Get pre-approved',
+		note: 'The One Brokerage: DSCR, hard money, FHA and HELOC loans.',
+		href: 'https://www.theonebrokerage.com',
+		fine: `${COMPANY_NOTE} ${LENDING_NOTICE}`
+	},
+	{
+		id: 'mastermind',
+		icon: 'people',
+		name: 'The DG Mastermind',
+		note: 'Get in the room with David.',
+		href: 'https://davidgreenemastermind.com',
+		fine: COMPANY_NOTE
+	},
+	{
+		id: 'better-than-cash-flow',
+		icon: 'growth',
+		name: 'Better Than Cash Flow',
+		note: 'See what a property really builds you, beyond the monthly check.',
+		href: '/analyze/better-than-cash-flow',
+		fine: 'From David Greene’s book.'
+	},
+	{
+		id: 'wanna-getaway',
+		icon: 'key',
+		name: 'Wanna getaway?',
+		note: 'Book a Coast to Coast Getaways stay direct and save.',
+		href: 'https://coasttocoastgetaways.com',
+		fine: COMPANY_NOTE
+	},
+	{
+		id: 'spartan-league',
+		icon: 'shield',
+		name: 'The Spartan League',
+		note: 'Build a fortress of faith. Thursdays, 5 PM Pacific.',
+		href: 'https://spartanleague.com',
+		fine: 'Also from David.'
+	},
+	{
+		id: 'coast-to-coast',
+		icon: 'house-split',
+		name: 'Coast to Coast Getaways',
+		note: 'Furnished short and mid-term rentals, managed for you.',
+		href: 'https://coasttocoastgetaways.com',
+		fine: COMPANY_NOTE
+	}
 ];
 
 /**
@@ -379,15 +372,24 @@ function withGetaway(tile, pick) {
 	};
 }
 
-export const companyItems = (getaway = null) =>
-	COMPANY_PAIRS.map((pair, i) => ({
-		id: `companies-${i}`,
-		kind: 'companies',
-		slot: SLOTS.companies[i],
+/**
+ * David's company tiles and the Better-Guests property of the week, spread one at a time
+ * through the Feed so no two sit together (David, December 6). `length` is how long the
+ * Feed is: the gap shrinks on a short Feed (never under 3) and is 6 on a long one.
+ */
+export function companyItems(getaway = null, length = Infinity, property = null) {
+	const tiles = COMPANY_TILES.map((tile) => ({
+		id: `company-${tile.id}`,
+		kind: 'company',
 		at: null,
 		topic: 'Companies',
-		pair: pair.map((tile) => withGetaway(tile, getaway))
+		tile: withGetaway(tile, getaway)
 	}));
+	// The property goes third, away from the Wanna getaway? tile.
+	const all = property ? [...tiles.slice(0, 2), property, ...tiles.slice(2)] : tiles;
+	const gap = Math.min(6, Math.max(3, Math.floor((length - SLOTS.companies) / all.length)));
+	return all.map((item, i) => ({ ...item, slot: SLOTS.companies + i * gap }));
+}
 
 /** Ask David: questions answered on Seeing Greene. */
 export const askItem = () => ({

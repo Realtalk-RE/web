@@ -819,10 +819,12 @@ test('home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and S
 		'/behind-the-shine'
 	);
 
-	// David's companies sit in fixed places, with their ownership notes.
+	// David's companies sit in fixed places, one tile at a time, with their ownership notes.
 	await expect(
 		feed.getByText('A David Greene company. The One Brokerage · NMLS #2142653')
 	).toBeVisible();
+	const companyTiles = feed.getByRole('region', { name: 'From David’s companies' });
+	for (const tile of await companyTiles.all()) await expect(tile.getByRole('link')).toHaveCount(1);
 
 	await feed.getByRole('button', { name: 'Show more' }).click();
 	await expect(feed.getByText('Will rates move on Wednesday?')).toBeVisible();
@@ -832,12 +834,23 @@ test('home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and S
 	await expect(property).toBeVisible();
 	await expect(property.getByText('A David Greene company.')).toBeVisible();
 	await expect(property.getByText(/Why you’re seeing this/)).toHaveCount(0);
-	// Angela's Coast to Coast pick is on the Wanna getaway? tile.
+	// Angela's Coast to Coast pick is on the Wanna getaway? tile, further down.
+	await feed.getByRole('button', { name: 'Show more' }).click();
 	await expect(
 		feed.getByRole('link', {
 			name: /This week: The Pine Cabin in Big Bear, CA\. 15% off weeknights\./
 		})
 	).toHaveAttribute('href', 'https://coasttocoastgetaways.com/stays/pine-cabin');
+	// No two company tiles (or a tile and the property of the week) sit side by side.
+	const isCompany = await items.evaluateAll((els) =>
+		els.map(
+			(el) =>
+				!!el.querySelector('[aria-label="From David’s companies"]') ||
+				el.textContent.includes('Property of the week')
+		)
+	);
+	expect(isCompany.filter(Boolean).length).toBeGreaterThan(3);
+	expect(isCompany.some((c, i) => c && isCompany[i + 1])).toBe(false);
 	await expect(feed.getByRole('link', { name: 'Meet Johnny' })).toHaveAttribute(
 		'href',
 		'/profile/johnny_h'

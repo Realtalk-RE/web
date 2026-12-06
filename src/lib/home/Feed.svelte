@@ -207,8 +207,11 @@
 			bts?.slot !== undefined ? bts : null,
 			rate ? { ...rate, slot: SLOTS.rate } : null,
 			runItem({ strategies: profile.strategies, runsNote: BETA ? 'Free while we test' : '' }),
-			...companyItems(server.getaway),
-			propertyItem(server.betterGuests.featured, true),
+			...companyItems(
+				server.getaway,
+				ranked.filter(Boolean).length + 10,
+				propertyItem(server.betterGuests.featured, true)
+			),
 			featuredItem(featuredMarkets(markets, now)),
 			calendarItem(server.calendar, now)
 		];

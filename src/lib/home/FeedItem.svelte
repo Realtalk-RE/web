@@ -292,15 +292,18 @@
 			{item.runsNote}{item.runsNote ? ' · ' : ''}<a href="/analyze">All calculators</a>
 		</p>
 	</section>
-{:else if item.kind === 'companies'}
+{:else if item.kind === 'company'}
 	<section class="fi__card" aria-label="From David’s companies">
-		<div class="fi__tiles">
-			{#each item.pair as c (c.id)}
-				<div class="fi__company">
-					<CalculatorTile href={c.href} icon={c.icon} name={c.name} note={c.note} />
-					<span class="fi__fine">{c.fine}</span>
-				</div>
-			{/each}
+		<div class="fi__tiles fi__tiles--one">
+			<div class="fi__company">
+				<CalculatorTile
+					href={item.tile.href}
+					icon={item.tile.icon}
+					name={item.tile.name}
+					note={item.tile.note}
+				/>
+				<span class="fi__fine">{item.tile.fine}</span>
+			</div>
 		</div>
 	</section>
 {:else if item.kind === 'featured' && featured}
