@@ -666,9 +666,224 @@ test('home Feed mixes stories, market updates and new members, ranked for you', 
 	await expect(feed.getByText('New to investing · Tulsa, OK')).toBeVisible();
 	await expect(feed.getByText('You’re into short-term rentals')).toBeVisible();
 
-	// For you: the saved market comes first. Latest: newest first, so the new member leads.
-	const firstKind = () => feed.locator('.feed__item').first().getAttribute('data-kind');
-	expect(await firstKind()).toBe('market');
+	// For you: the story matching the reader's strategy leads (Master Spec weights: a profile
+	// answer is 10 for both it and the saved market, and the story is fresher). Latest: newest
+	// first, so the new member leads.
+	const first = feed.locator('.feed__item').first();
+	const firstKind = () => first.getAttribute('data-kind');
+	await expect(first).toContainText('Short-term rental permits loosen in three cities');
 	await feed.getByRole('button', { name: 'Latest' }).click();
 	expect(await firstKind()).toBe('members');
+});
+
+test('home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and Show less', async ({
+	page
+}) => {
+	const now = Date.now();
+	const iso = (hoursAgo) => new Date(now - hoursAgo * 3600000).toISOString();
+	const inDays = (days) => new Date(now + days * 86400000).toISOString();
+	const json = (body) => (route) => route.fulfill({ json: body });
+	await page.route(
+		'**/api/v1/feed/breaking',
+		json({ breaking: { id: 'b1', headline: 'Fed cuts rates', href: '/rates', time: 'Now' } })
+	);
+	await page.route(
+		'**/api/v1/feed/trending',
+		json({
+			trending: {
+				id: 't1',
+				headline: 'Insurance costs jump in Florida',
+				happening: 'Premiums rose again.',
+				why_it_matters: 'It eats cash flow.',
+				what_to_do: 'Rerun your numbers.',
+				tool: { label: 'Run the numbers', href: '/analyze/cash-flow' },
+				also_trending: [{ headline: 'Rents cool in Austin', href: '/topics/market' }],
+				sources: 'State insurance office',
+				updated_at: iso(1)
+			}
+		})
+	);
+	await page.route(
+		'**/api/v1/textletter/issues/latest',
+		json({
+			issue: {
+				id: 'i5',
+				number: 5,
+				sent_at: iso(2),
+				bullets: ['A duplex that pays David', 'Rates this week'],
+				url: '/behind-the-shine'
+			}
+		})
+	);
+	await page.route(
+		'**/api/v1/feed/calendar',
+		json({
+			events: [
+				{
+					id: 'fed',
+					name: 'Fed decision',
+					date: inDays(3),
+					impact: 'high',
+					question: 'Will rates move on Wednesday?'
+				},
+				{ id: 'cpi', name: 'Inflation report', date: inDays(6), question: 'Is inflation cooling?' }
+			]
+		})
+	);
+	await page.route(
+		'**/api/v1/feed/quiz',
+		json({
+			quiz: {
+				id: 'q1',
+				question: 'What does DSCR compare?',
+				options: [
+					{ id: 'a', label: 'Rent to debt payments' },
+					{ id: 'b', label: 'Price to rent' }
+				],
+				answer: 'a',
+				explanation: 'Lenders want rent to cover the loan.'
+			}
+		})
+	);
+	await page.route(
+		'**/api/v1/member-wins',
+		json({
+			wins: [
+				{
+					id: 'w1',
+					first_name: 'Johnny',
+					city: 'Boise, ID',
+					strategy: 'House hack',
+					sentence: 'Johnny bought this house hack and lives for $300 a month.',
+					handle: 'johnny_h',
+					learn: { label: 'Learn about the Sneaky Rental', href: '/analyze/build-a-portfolio' },
+					approved_at: iso(5)
+				}
+			]
+		})
+	);
+	await page.route(
+		'**/api/v1/better-guests/properties',
+		json({
+			property_of_the_week: {
+				id: 'bg1',
+				name: 'Moonlight Ridge',
+				town: 'Gatlinburg, TN',
+				facts: ['Sleeps 10', 'Hot tub'],
+				url: 'https://www.better-guests.com/p/bg1',
+				listed_at: iso(30)
+			},
+			new_properties: []
+		})
+	);
+	await page.route(
+		'**/api/v1/articles',
+		json({
+			articles: [
+				{
+					id: '00000009-0000-4000-8000-000000000000',
+					headline: 'Builders slow down this fall',
+					dek: 'Starts fell.',
+					topic_label: 'Market',
+					time: 'Today',
+					date: iso(3),
+					body: []
+				}
+			]
+		})
+	);
+
+	await page.goto('/');
+	await expect(page.getByText('Fed cuts rates')).toBeVisible();
+
+	const feed = page.getByRole('region', { name: 'Feed', exact: true });
+	const items = feed.locator('.feed__item');
+	await expect(items.nth(0)).toHaveAttribute('data-kind', 'trending');
+	await expect(feed.getByText('Insurance costs jump in Florida')).toBeVisible();
+	await expect(items.nth(1)).toHaveAttribute('data-kind', 'bts');
+	await expect(feed.getByText('A duplex that pays David')).toBeVisible();
+	await expect(feed.getByRole('link', { name: 'Read the issue' })).toHaveAttribute(
+		'href',
+		'/behind-the-shine'
+	);
+
+	// David's companies sit in fixed places, with their ownership notes.
+	await expect(
+		feed.getByText('A David Greene company. The One Brokerage · NMLS #2142653')
+	).toBeVisible();
+
+	await feed.getByRole('button', { name: 'Show more' }).click();
+	await expect(feed.getByText('Will rates move on Wednesday?')).toBeVisible();
+	await expect(feed.getByText('High impact')).toBeVisible();
+	await expect(feed.getByText('Moonlight Ridge · Gatlinburg, TN')).toBeVisible();
+	await expect(feed.getByRole('link', { name: 'Meet Johnny' })).toHaveAttribute(
+		'href',
+		'/profile/johnny_h'
+	);
+	await expect(feed.getByText('Spartan League: Faith Support for Investors')).toBeVisible();
+
+	// Quiz: picking an answer shows whether it was right.
+	await feed.getByRole('button', { name: 'Rent to debt payments' }).click();
+	await expect(feed.getByText('Right!')).toBeVisible();
+
+	// A story is new until it has been on screen, and can be saved.
+	const story = items.filter({ hasText: 'Builders slow down this fall' });
+	await story.getByRole('button', { name: 'Save “Builders slow down this fall”' }).click();
+	await expect(feed.getByRole('link', { name: 'Saved · 1' })).toBeVisible();
+
+	// The breaking bar's x hides it.
+	await page
+		.getByRole('button', { name: /dismiss|close/i })
+		.first()
+		.click();
+	await expect(page.getByText('Fed cuts rates')).toHaveCount(0);
+
+	await page.goto('/saved');
+	await expect(page.getByRole('link', { name: /Builders slow down this fall/ })).toBeVisible();
+	await page.getByRole('button', { name: 'Remove “Builders slow down this fall”' }).click();
+	await expect(page.getByText('Nothing saved yet')).toBeVisible();
+});
+
+test('home Feed: Show less like this hides the item and counts against its reason', async ({
+	page
+}) => {
+	await page.addInitScript(() => {
+		if (sessionStorage.getItem('seeded')) return;
+		sessionStorage.setItem('seeded', '1');
+		localStorage.setItem(
+			'rt-member',
+			JSON.stringify({ role: 'investor', strategies: ['short-term'] })
+		);
+	});
+	await page.route('**/api/v1/articles', (route) =>
+		route.fulfill({
+			json: {
+				articles: [
+					{
+						id: '00000008-0000-4000-8000-000000000000',
+						headline: 'Airbnb hosts face new permit rules',
+						dek: 'Short-term rental permits tighten.',
+						topic_label: 'Policy',
+						time: 'Today',
+						date: new Date().toISOString(),
+						body: []
+					}
+				]
+			}
+		})
+	);
+	await page.goto('/');
+	const feed = page.getByRole('region', { name: 'Feed', exact: true });
+	const story = feed
+		.locator('.feed__item')
+		.filter({ hasText: 'Airbnb hosts face new permit rules' });
+	await expect(
+		story.getByText('Why you’re seeing this: You’re into short-term rentals')
+	).toBeVisible();
+	await story.getByRole('button', { name: 'Show less like this' }).click();
+	await expect(story).toHaveCount(0);
+	const events = await page.evaluate(
+		() => JSON.parse(localStorage.getItem('rt-feed-interest')).events
+	);
+	expect(events).toContainEqual(expect.objectContaining({ tag: 'strategy:short-term', w: -10 }));
 });

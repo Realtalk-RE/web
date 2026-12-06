@@ -15,6 +15,7 @@
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import VideoRail from '#lib/components/VideoRail/VideoRail.svelte';
 	import Feed from '#lib/home/Feed.svelte';
+	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import { listArticles, withLoadedPictures } from '#lib/articles.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { listVideos } from '#lib/videos/data.js';
@@ -267,6 +268,7 @@
 
 <main class="home">
 	<div class="home__frame">
+		{#if !topic}<BreakingBar />{/if}
 		{#if top}{@render top()}{/if}
 		<div class="home__sheet">
 			{#if topic}

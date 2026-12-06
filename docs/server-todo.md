@@ -536,44 +536,79 @@ The top of the home page now has a personal band (Master Spec, Feed, “viewer-f
 
 ## 14. Home Feed
 
-**Status: built in the browser (December 5, 2026).** The news home now has a **Feed** below the top section, in place of the rows of stories (topic pages keep their rows). It mixes top news stories, forum posts, market updates, jobs moving in, today's rates, new members and new episodes into one list, with two orders: **For you** (ranked) and **Latest** (newest first). The ranking runs in the browser in `src/lib/home/feed.js` until the server can do it.
+**Status: built in the browser (December 5, 2026).** The news home has a **Feed** below the top section, in place of the rows of stories (topic pages keep their rows). Two orders: **For you** (ranked) and **Latest** (newest first). Code: `src/lib/home/feed.js` (ranking), `feedItems.js` (item kinds and local content), `feedSources.js` (server routes), `Feed.svelte`, `FeedItem.svelte`, `BreakingBar.svelte`, `saved.svelte.js`, and the Saved page at `/saved`.
 
-### What each item needs from the server
+Every server-made item is optional: until its route answers, the item stays out of the Feed. Routes marked **new** don't exist yet.
 
-| Item           | Comes from                                    | Status                                                               |
-| -------------- | --------------------------------------------- | -------------------------------------------------------------------- |
-| News stories   | `GET /api/v1/articles`                        | Exists. Stories need a `market_id` to rank for members who saved it. |
-| Forum posts    | `GET /api/v1/posts?limit=40`                  | Exists. The six most-liked stay in "Top in forums" and are left out. |
-| Market update  | `GET /api/v1/research/markets` (+ one market) | Exists, served locally from Census data.                             |
-| Jobs moving in | `GET /api/v1/research/employers`              | Exists, from the hand-built list (§12).                              |
-| Today's rates  | `GET /api/v1/rates`                           | Waiting on the `rates` flag (§6).                                    |
-| New members    | `GET /api/v1/members/recent?limit=6`          | **New, not built.** Hidden until it answers.                         |
-| New episodes   | `GET /api/v1/podcasts/all/episodes`           | Exists.                                                              |
+### Items and where they come from
 
-**`GET /api/v1/members/recent`** returns `{ members: [{ handle, display_name, avatar_url, location, role, joined_at }] }`, newest first. Only members who finished the welcome steps and have a public profile, and only the fields they show publicly; `role` is the welcome answer (`new`, `investor`, `agent`, `lender`, `contractor`, `manager`). Public, cache for a few minutes.
+| Item                                                      | Route                                         | Status                                                               |
+| --------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------- |
+| News stories                                              | `GET /api/v1/articles`                        | Exists. Stories need a `market_id` to rank for members who saved it. |
+| Forum posts                                               | `GET /api/v1/posts?limit=40`                  | Exists. The six most-liked stay in "Top in forums" and are left out. |
+| Market updates                                            | `GET /api/v1/research/markets` (+ one market) | Exists, served locally from Census data.                             |
+| Jobs moving in                                            | `GET /api/v1/research/employers`              | Exists, from the hand-built list (§12).                              |
+| Today's rates                                             | `GET /api/v1/rates`                           | Waiting on the `rates` flag (§6).                                    |
+| New episodes                                              | `GET /api/v1/podcasts/all/episodes`           | Exists.                                                              |
+| New members                                               | `GET /api/v1/members/recent?limit=6`          | **New**                                                              |
+| Breaking news bar                                         | `GET /api/v1/feed/breaking`                   | **New**                                                              |
+| Trending now                                              | `GET /api/v1/feed/trending`                   | **New**                                                              |
+| Behind the Shine                                          | `GET /api/v1/textletter/issues/latest`        | **New**                                                              |
+| Market update calendar                                    | `GET /api/v1/feed/calendar`                   | **New** (needs an economic calendar source)                          |
+| Upcoming live events                                      | `GET /api/v1/events/upcoming`                 | **New** (Spartan League is added in the browser, Thursdays 5 PM PT)  |
+| David's X posts                                           | `GET /api/v1/feed/x-posts`                    | **New** (X API for @davidgreene24)                                   |
+| Real Talk Shorts                                          | `GET /api/v1/shorts`                          | **New**                                                              |
+| Member wins                                               | `GET /api/v1/member-wins`                     | **New** (approved cards only)                                        |
+| Deal of the Week                                          | `GET /api/v1/deal-of-the-week`                | **New**                                                              |
+| Quick quiz                                                | `GET /api/v1/feed/quiz`                       | **New**                                                              |
+| "Did you know" facts                                      | `GET /api/v1/feed/facts`                      | **New**                                                              |
+| Better Guests listings                                    | `GET /api/v1/better-guests/properties`        | **New** (from better-guests.com)                                     |
+| Run the numbers, free guide, Ask David, David’s companies | none                                          | Built in the browser.                                                |
+| Featured market                                           | research markets                              | Built in the browser: this week's pick of fast-growing big metros.   |
 
-### How "For you" ranks today
+### Route shapes
 
-Each item starts with points for its kind (stories and rates 30, posts and market updates 20, jobs 16, new members and episodes 14), plus up to 30 for freshness (halving every day; market research and jobs get a steady 10), plus:
+All public, newest first, cacheable for a few minutes unless noted.
 
-- **+40** about a market the member saved (`rt-market-shortlist`), or **+30** about the city they picked at sign-up (`rt-intent`).
-- **+15** per strategy from the welcome answers (`rt-member`) whose words appear in the item (up to +25), e.g. "Airbnb" for short-term rentals.
-- Small boosts by role and goal (a lender sees rates higher; an agent or investor sees market updates higher).
-- Up to **+20** for kinds and topics the member taps in the feed (`rt-feed-interest`).
-- Posts gain up to +20 for reactions and replies; rates lose 10 on a day nothing moved.
+- **`/members/recent`** → `{ members: [{ handle, display_name, avatar_url, location, role, joined_at }] }`. Only members who finished the welcome steps, with only what their profile shows publicly; `role` is the welcome answer.
+- **`/feed/breaking`** → `{ breaking: { id, headline, href, time } | null }`. Staff turn it on and off; a new `id` shows it again to members who closed the last one.
+- **`/feed/trending`** → `{ trending: { id, headline, happening, why_it_matters, what_to_do, tool: { label, href }, also_trending: [{ headline, href }], sources, discuss_href, updated_at } }`. Drafted by the AI from the news cycle, approved by the team (Master Spec, October 24).
+- **`/textletter/issues/latest`** → `{ issue: { id, number, sent_at, bullets: [], image_url, url } }`. `image_url` is the approved masthead; `url` is the hosted issue page. Shown near the top on the day it ships, then as an ordinary item for a week.
+- **`/feed/calendar`** → `{ events: [{ id, name, date, impact: 'high'|'normal', question, why_it_matters, href }] }`. Fed dates from the Federal Reserve calendar; other reports from an economic calendar source to be chosen.
+- **`/events/upcoming`** → `{ events: [{ id, title, show, starts_at, href }] }`. Greene Room recordings and live sessions.
+- **`/feed/x-posts`** → `{ posts: [{ id, text, url, created_at, replies, reposts, likes }] }`. Through X's official API.
+- **`/shorts`** → `{ shorts: [{ id, title, thumbnail, url, duration, show, published_at }] }`. The best 30 to 60 second moments of each new episode.
+- **`/member-wins`** → `{ wins: [{ id, first_name, city, strategy, photo_url, sentence, handle, learn: { label, href }, approved_at }] }`. Only cards the member consented to and David's team approved (Master Spec, November 5). The card's button reads "Meet {first name}" and opens their profile until there's a friends feature.
+- **`/deal-of-the-week`** → `{ deal: { id, city, price, rent, details, analyses, posted_at, ends_at, href } }`. City and numbers only, no address; `href` opens the analyses and the vote.
+- **`/feed/quiz`** → `{ quiz: { id, question, options: [{ id, label }], answer, explanation, topic } }`. A new question each day. Points stay off while points are off.
+- **`/feed/facts`** → `{ facts: [{ id, text, topic, source, as_of }] }`. From the "Did you know" doc (158 facts, still waiting on David's review); facts with numbers need `source` and `as_of`. The browser picks one by the member's strategies, or by day.
+- **`/better-guests/properties`** → `{ property_of_the_week: Property | null, new_properties: [Property] }`, with `Property = { id, name, town, photo_url, facts: [], url, listed_at }`. Our server reads it from better-guests.com.
 
-The list never puts three of the same kind in a row. When a personal reason scored the item, its line says why ("You saved Austin, TX").
+### How "For you" ranks (Master Spec, October 21)
+
+- **Interest scores per tag** (kind, topic, market, strategy). Starting weights: profile answer 10 (strategies and saved markets), calculator run 5, guide download 4, post or reply 4, like or save 3, read past 75% or watched past 50% 3, search 2, tap 1, Show less like this −10. Each signal halves every 30 days. The browser counts taps, saves and Show less (`rt-feed-interest`); the others need the server.
+- An item's score = points for its kind + freshness (up to 30, halving daily) + 2.5 × its tags' interest (between −40 and +50).
+- **Balance:** never three of a kind in a row, and no one interest takes more than 60% of the personal picks.
+- **Why you're seeing this** shows on personal picks, with **Show less like this** (hides it and counts −10 against that reason).
+- **Fixed places, never personalized:** Trending now first, Behind the Shine second on the day it ships, Today's rates third, Run the numbers fifth, David's companies (in pairs, each with its ownership note) seventh, fourteenth and twenty-first, Featured market tenth, the market calendar twelfth. Personalization never boosts The One Brokerage or Coast to Coast.
+- **New dots:** stories, episodes, Behind the Shine, Shorts and member wins show New until they've been on screen for a moment (`rt-feed-seen`).
+- **Saved:** stories, episodes and Behind the Shine issues have a bookmark; the Saved page lists them (`rt-saved`).
 
 ### Moving it to the server
 
-- `GET /api/v1/feed?order=foryou|latest&cursor=` returns the mixed, ranked items, using the same rules, with the member's saved markets, welcome answers and taps read from their account instead of the browser.
-- `POST /api/v1/feed/taps` `{ kind, topic }` replaces `rt-feed-interest`.
-- Later: "Show less like this" on each item, and a daily cap per kind.
+- `GET /api/v1/feed?order=foryou|latest&cursor=` returns the mixed, ranked items with the same rules, reading the member's saved markets, welcome answers and signals from their account.
+- `POST /api/v1/feed/signals` `{ kind, tags, weight }` replaces `rt-feed-interest`; `PUT /api/v1/me/saved` and `/me/seen` replace `rt-saved` and `rt-feed-seen`.
+- My dashboard needs the **Personalize my Feed** switch and **Reset my interests** (`resetInterests()` in `feed.js` already clears the browser's copy).
+
+### Questions for David
+
+- **Better Guests:** is better-guests.com a David company (does it need an ownership note), and does it have a list of properties we can read? Which one is "property of the week", and who picks it?
+- **Wanna Getaway:** the tile has no special on it. Staff should pick the featured property and special (Master Spec, October 16).
 
 ### Checks
 
-- `src/routes/spec-features.e2e.js` › "home Feed mixes stories, market updates and new members, ranked for you".
-- Forum posts in the feed aren't covered by that test: in the test browser, forum calls wait on sign-in and never go out (the forum tests fail for the same reason, before and after this change).
+- `src/routes/spec-features.e2e.js`: "home Feed mixes stories, market updates and new members, ranked for you", "home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and Show less", and "home Feed: Show less like this hides the item and counts against its reason".
+- Forum posts in the feed aren't covered by those tests: in the test browser, forum calls wait on sign-in and never go out (the forum tests fail for the same reason, before and after this change).
 
 ## Design system changes (Jason's `systems/design`)
 

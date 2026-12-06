@@ -1,26 +1,59 @@
-// The home Feed: one stream that mixes top news stories, forum posts, market updates, jobs
-// moving in, today's rates, new members and new episodes, ranked by what we think this
-// member wants to see most. Everything we know about the member (welcome answers, saved
-// markets, what they tap in the feed) lives in this browser until the server ranks the feed
-// itself (docs/server-todo.md §14).
+// The home Feed: one stream that mixes news, forum posts, market updates, jobs, rates,
+// members, episodes and the rest (feedItems.js has the newer kinds), ranked by what we think
+// this member wants to see most. Ranking follows the Master Spec's "Feed personalization and
+// activity tracking" (October 21): interest scores per tag, with the spec's starting weights,
+// halving every 30 days; no more than 60% of personal picks from one interest; and the
+// shared essentials (Trending now, Today's rates, David's companies, Featured market, the
+// market calendar) in fixed places that personalization never moves or boosts. What we know
+// about the member lives in this browser until the server ranks the feed (server-todo §14).
 
 const INTEREST_KEY = 'rt-feed-interest';
 const HOUR_MS = 3600000;
+const DAY_MS = 24 * HOUR_MS;
+const HALF_LIFE_DAYS = 30;
+const MAX_EVENTS = 400;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** How much each kind of item is worth before freshness and interest. */
 export const BASE = {
 	story: 30,
-	rate: 30,
+	bts: 26,
+	win: 24,
 	post: 20,
 	market: 20,
+	live: 22,
+	deal: 22,
+	property: 18,
+	shorts: 18,
 	jobs: 16,
 	members: 14,
-	episode: 14
+	episode: 14,
+	x: 14,
+	newprops: 14,
+	quiz: 12,
+	guide: 12,
+	fact: 10,
+	ask: 8
+};
+
+/** Kinds with no real date (they change daily or not at all): a steady freshness. */
+const EVERGREEN = new Set(['market', 'jobs', 'quiz', 'fact', 'guide', 'ask']);
+
+/** Signal weights from the Master Spec (October 21), to tune during the beta. */
+export const WEIGHTS = {
+	profile: 10,
+	calculator: 5,
+	download: 4,
+	post: 4,
+	save: 3,
+	read: 3,
+	search: 2,
+	tap: 1,
+	showLess: -10
 };
 
 /** Words in an item that tie it to a strategy picked at welcome (src/lib/member.js). */
-const STRATEGY_WORDS = {
+export const STRATEGY_WORDS = {
 	'long-term': /\b(rent(s|al|ers)?|landlords?|tenants?|cash flow)\b/i,
 	'house-hack': /\b(house[- ]hack\w*|fha|owner[- ]occup\w*|duplex)\b/i,
 	brrrr: /\b(brrrr|refi\w*|rehab\w*|heloc)\b/i,
@@ -30,7 +63,7 @@ const STRATEGY_WORDS = {
 	'section-8': /\b(section 8|vouchers?|hud)\b/i
 };
 
-const STRATEGY_NAMES = {
+export const STRATEGY_NAMES = {
 	'long-term': 'long-term rentals',
 	'house-hack': 'house hacking',
 	brrrr: 'BRRRR',
@@ -40,32 +73,74 @@ const STRATEGY_NAMES = {
 	'section-8': 'Section 8'
 };
 
-// ---- what the member taps ----------------------------------------------------------------
+// ---- interest scores ---------------------------------------------------------------------
 
-/** `{ kinds: { story: 3 }, topics: { Rates: 2 } }`: taps in the feed, by kind and topic. */
-export function readTaps() {
+/** The tags an item carries: its kind, topic, markets and the strategies its words match. */
+export function tagsOf(item) {
+	const tags = [`kind:${item.kind}`];
+	if (item.topic) tags.push(`topic:${item.topic}`);
+	for (const id of item.marketIds ?? []) tags.push(`market:${id}`);
+	for (const [s, words] of Object.entries(STRATEGY_WORDS))
+		if (words.test(item.text ?? '')) tags.push(`strategy:${s}`);
+	return tags;
+}
+
+function readEvents() {
 	try {
 		const saved = JSON.parse(localStorage.getItem(INTEREST_KEY) ?? 'null');
-		return {
-			kinds: saved?.kinds && typeof saved.kinds === 'object' ? saved.kinds : {},
-			topics: saved?.topics && typeof saved.topics === 'object' ? saved.topics : {}
-		};
+		return Array.isArray(saved?.events) ? saved.events : [];
 	} catch {
-		return { kinds: {}, topics: {} };
+		return [];
 	}
 }
 
-/** Counts a tap on a feed item, so more like it ranks higher next time. */
-export function recordTap(item) {
+/**
+ * Records a signal on an item's tags (`weight` from WEIGHTS). Show less like this lands on
+ * the one tag that put the item there (its reason), or its topic, not on everything.
+ */
+export function recordSignal(item, weight, now = Date.now()) {
 	if (!item) return;
-	const taps = readTaps();
-	taps.kinds[item.kind] = (taps.kinds[item.kind] ?? 0) + 1;
-	if (item.topic) taps.topics[item.topic] = (taps.topics[item.topic] ?? 0) + 1;
+	const tags =
+		weight < 0
+			? [item.reasonTag || (item.topic ? `topic:${item.topic}` : `kind:${item.kind}`)]
+			: tagsOf(item);
+	const events = [...readEvents(), ...tags.map((tag) => ({ tag, w: weight, at: now }))].slice(
+		-MAX_EVENTS
+	);
 	try {
-		localStorage.setItem(INTEREST_KEY, JSON.stringify(taps));
+		localStorage.setItem(INTEREST_KEY, JSON.stringify({ events }));
 	} catch {
 		// storage blocked: the feed still works, it just won't learn
 	}
+}
+
+/** Taps count 1 (Master Spec weights). */
+export const recordTap = (item) => recordSignal(item, WEIGHTS.tap);
+
+/** Forgets everything the feed learned from taps, saves and Show less (Reset my interests). */
+export function resetInterests() {
+	try {
+		localStorage.removeItem(INTEREST_KEY);
+	} catch {
+		// nothing to reset
+	}
+}
+
+/**
+ * `{ tag: score }` from what the member did, each signal halving every 30 days, plus their
+ * profile answers (strategies and saved markets count as a profile answer, 10).
+ */
+export function interestScores({ strategies = [], savedIds = [] } = {}, now = Date.now()) {
+	const scores = {};
+	const add = (tag, w) => (scores[tag] = (scores[tag] ?? 0) + w);
+	for (const e of readEvents()) {
+		if (typeof e?.tag !== 'string' || !Number.isFinite(e.w)) continue;
+		const age = Math.max(0, (now - (e.at ?? now)) / DAY_MS);
+		add(e.tag, e.w * Math.pow(0.5, age / HALF_LIFE_DAYS));
+	}
+	for (const s of strategies) add(`strategy:${s}`, WEIGHTS.profile);
+	for (const id of savedIds) add(`market:${id}`, WEIGHTS.profile);
+	return scores;
 }
 
 // ---- turning each source into feed items -------------------------------------------------
@@ -298,85 +373,114 @@ export function episodeItem(e) {
 // ---- ranking -----------------------------------------------------------------------------
 
 /**
- * How fresh an item is, worth up to 30 points and halving every day. Market research and
- * job announcements change monthly, so they get a steady 10 instead of looking stale.
+ * How fresh an item is, worth up to 30 points and halving every day. Market research, job
+ * announcements and daily cards get a steady 10 instead of looking stale.
  */
 export function freshness(item, now = Date.now()) {
-	if (item.evergreen) return 10;
+	if (item.evergreen || EVERGREEN.has(item.kind)) return 10;
 	if (!Number.isFinite(item.at)) return 0;
 	const hours = Math.max(0, (now - item.at) / HOUR_MS);
 	return 30 * Math.pow(0.5, hours / 24);
 }
 
 /**
- * Scores one item for this member and says why it's here (the strongest personal reason,
- * or ''). `interests`: { savedIds, savedNames: {id: name}, city, strategies, role, goal, taps }.
+ * Scores one item for this member and says why it's here: `{ score, reason, reasonTag }`.
+ * `interests`: { scores (from interestScores), savedNames: {id: name}, city }.
  */
 export function scoreItem(item, interests = {}, now = Date.now()) {
-	const reasons = [];
 	let score = (BASE[item.kind] ?? 10) + freshness(item, now);
-
-	if (item.kind === 'rate') score += item.moved ? 10 : -10;
 	if (item.kind === 'post') score += Math.min(20, Math.log2(1 + (item.engagement ?? 0)) * 4);
 	if (item.kind === 'market') score += Math.min(10, item.move ?? 0);
 
-	const saved = (item.marketIds ?? []).find((id) => interests.savedIds?.includes(id));
-	if (saved) {
-		score += 40;
-		reasons.push(`You saved ${interests.savedNames?.[saved] ?? 'this market'}`);
-	} else if (
+	const scores = interests.scores ?? {};
+	const tags = tagsOf(item);
+	let interest = 0;
+	let best = null;
+	for (const tag of tags) {
+		const s = scores[tag] ?? 0;
+		interest += s;
+		if (s > 0 && !tag.startsWith('kind:') && (!best || s > best.s)) best = { tag, s };
+	}
+	const cityMatch =
 		interests.city &&
-		(item.city ?? '').toLowerCase().includes(String(interests.city).toLowerCase())
-	) {
-		score += 30;
-		reasons.push(`You’re looking in ${interests.city}`);
+		(item.city ?? '').toLowerCase().includes(String(interests.city).toLowerCase());
+	if (cityMatch) interest += WEIGHTS.profile;
+	score += Math.max(-40, Math.min(50, interest * 2.5));
+
+	let reason = '';
+	let reasonTag = '';
+	if (best?.tag.startsWith('market:') && best.s >= WEIGHTS.profile) {
+		reasonTag = best.tag;
+		reason = `You saved ${interests.savedNames?.[best.tag.slice(7)] ?? 'this market'}`;
+	} else if (cityMatch) {
+		reasonTag = 'city';
+		reason = `You’re looking in ${interests.city}`;
+	} else if (best?.tag.startsWith('strategy:') && best.s >= 3) {
+		reasonTag = best.tag;
+		reason = `You’re into ${STRATEGY_NAMES[best.tag.slice(9)]}`;
+	} else if (best?.tag.startsWith('topic:') && best.s >= 3) {
+		reasonTag = best.tag;
+		reason = `You read a lot of ${best.tag.slice(6)}`;
 	}
-
-	let strategyPoints = 0;
-	for (const s of interests.strategies ?? []) {
-		if (strategyPoints >= 25) break;
-		if (STRATEGY_WORDS[s]?.test(item.text ?? '')) {
-			strategyPoints += 15;
-			if (!reasons.length) reasons.push(`You’re into ${STRATEGY_NAMES[s]}`);
-		}
-	}
-	score += Math.min(25, strategyPoints);
-
-	if (interests.role === 'lender' && item.kind === 'rate') score += 20;
-	if (['agent', 'investor'].includes(interests.role) && item.kind === 'market') score += 8;
-	if (interests.role === 'new' && item.kind === 'post') score += 6;
-	if (interests.goal === 'cashflow' && ['market', 'rate'].includes(item.kind)) score += 5;
-	if (interests.goal === 'fixrefi' && item.kind === 'rate') score += 8;
-
-	const taps = interests.taps ?? { kinds: {}, topics: {} };
-	const tapped = (taps.kinds[item.kind] ?? 0) + (item.topic ? (taps.topics[item.topic] ?? 0) : 0);
-	if (tapped) {
-		score += Math.min(20, tapped * 4);
-		if (!reasons.length && tapped >= 3) reasons.push(`You read a lot of ${item.topic}`);
-	}
-
-	return { score, reason: reasons[0] ?? '' };
+	return { score, reason, reasonTag };
 }
 
+/** Share of personal picks one interest may take (Master Spec balance rule). */
+const TOP_INTEREST_SHARE = 0.6;
+
 /**
- * Orders items for the feed. 'foryou' ranks by score but never puts three of a kind in a
- * row, so the feed stays a mix; 'latest' is newest first.
+ * Orders items for the feed. 'foryou' ranks by score, never three of a kind in a row, and no
+ * one interest taking more than 60% of the personal picks; 'latest' is newest first. Items
+ * the member hid (Show less like this) are left out.
  */
-export function rankFeed(items, interests = {}, { order = 'foryou', now = Date.now() } = {}) {
+export function rankFeed(
+	items,
+	interests = {},
+	{ order = 'foryou', now = Date.now(), hidden = new Set() } = {}
+) {
 	const scored = items
-		.filter(Boolean)
+		.filter((item) => item && !hidden.has(item.id))
 		.map((item) => ({ ...item, ...scoreItem(item, interests, now) }));
 	if (order === 'latest')
 		return scored.sort((a, b) => (b.at ?? 0) - (a.at ?? 0) || b.score - a.score);
 
 	const pool = scored.sort((a, b) => b.score - a.score);
 	const out = [];
+	const perInterest = {};
+	let personal = 0;
+	const fits = (item, run) => {
+		if (item.kind === run) return false;
+		if (!item.reasonTag || personal < 2) return true;
+		return ((perInterest[item.reasonTag] ?? 0) + 1) / (personal + 1) <= TOP_INTEREST_SHARE;
+	};
 	while (pool.length) {
 		const [last, before] = [out.at(-1)?.kind, out.at(-2)?.kind];
 		const run = last && last === before ? last : null;
-		const next = pool.findIndex((item) => item.kind !== run);
-		out.push(pool.splice(next === -1 ? 0 : next, 1)[0]);
+		let next = pool.findIndex((item) => fits(item, run));
+		if (next === -1) next = pool.findIndex((item) => item.kind !== run);
+		const item = pool.splice(next === -1 ? 0 : next, 1)[0];
+		if (item.reasonTag) {
+			personal += 1;
+			perInterest[item.reasonTag] = (perInterest[item.reasonTag] ?? 0) + 1;
+		}
+		out.push(item);
 	}
+	return out;
+}
+
+/**
+ * Puts the shared items in their fixed places (`slot`: 0 is first). They're the same for
+ * everyone, so they skip scoring; a slot past the end goes last.
+ */
+export function placeFixed(ranked, fixed) {
+	const out = [...ranked];
+	for (const item of fixed.filter(Boolean).sort((a, b) => a.slot - b.slot))
+		out.splice(Math.min(item.slot, out.length), 0, {
+			...item,
+			fixed: true,
+			reason: '',
+			reasonTag: ''
+		});
 	return out;
 }
 
@@ -399,23 +503,4 @@ export function pickMarkets(markets, { savedIds = [], city = '', movers = 4 } = 
 		.slice(0, movers)
 		.forEach((m) => picked.has(m.id) || picked.set(m.id, m));
 	return [...picked.values()];
-}
-
-/** GET /api/v1/members/recent: people who just joined. [] until the server has it. */
-export async function listNewMembers(limit = 6) {
-	try {
-		const res = await fetch(`/api/v1/members/recent?limit=${limit}`);
-		if (!res.ok) return [];
-		const body = await res.json();
-		return (body?.members ?? []).map((m) => ({
-			handle: m.handle,
-			displayName: m.display_name ?? '',
-			avatarSrc: m.avatar_url ?? '',
-			location: m.location ?? '',
-			role: m.role ?? '',
-			joinedAt: m.joined_at ?? ''
-		}));
-	} catch {
-		return [];
-	}
 }
