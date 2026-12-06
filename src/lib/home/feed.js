@@ -392,6 +392,9 @@ export function scoreItem(item, interests = {}, now = Date.now()) {
 	if (item.kind === 'post') score += Math.min(20, Math.log2(1 + (item.engagement ?? 0)) * 4);
 	if (item.kind === 'market') score += Math.min(10, item.move ?? 0);
 
+	// David's companies are the same for everyone: no boost, no "why you're seeing this".
+	if (item.company) return { score, reason: '', reasonTag: '' };
+
 	const scores = interests.scores ?? {};
 	const tags = tagsOf(item);
 	let interest = 0;

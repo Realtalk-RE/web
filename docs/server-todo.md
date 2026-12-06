@@ -542,29 +542,30 @@ Every server-made item is optional: until its route answers, the item stays out 
 
 ### Items and where they come from
 
-| Item                                                      | Route                                         | Status                                                               |
-| --------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------- |
-| News stories                                              | `GET /api/v1/articles`                        | Exists. Stories need a `market_id` to rank for members who saved it. |
-| Forum posts                                               | `GET /api/v1/posts?limit=40`                  | Exists. The six most-liked stay in "Top in forums" and are left out. |
-| Market updates                                            | `GET /api/v1/research/markets` (+ one market) | Exists, served locally from Census data.                             |
-| Jobs moving in                                            | `GET /api/v1/research/employers`              | Exists, from the hand-built list (§12).                              |
-| Today's rates                                             | `GET /api/v1/rates`                           | Waiting on the `rates` flag (§6).                                    |
-| New episodes                                              | `GET /api/v1/podcasts/all/episodes`           | Exists.                                                              |
-| New members                                               | `GET /api/v1/members/recent?limit=6`          | **New**                                                              |
-| Breaking news bar                                         | `GET /api/v1/feed/breaking`                   | **New**                                                              |
-| Trending now                                              | `GET /api/v1/feed/trending`                   | **New**                                                              |
-| Behind the Shine                                          | `GET /api/v1/textletter/issues/latest`        | **New**                                                              |
-| Market update calendar                                    | `GET /api/v1/feed/calendar`                   | **New** (needs an economic calendar source)                          |
-| Upcoming live events                                      | `GET /api/v1/events/upcoming`                 | **New** (Spartan League is added in the browser, Thursdays 5 PM PT)  |
-| David's X posts                                           | `GET /api/v1/feed/x-posts`                    | **New** (X API for @davidgreene24)                                   |
-| Real Talk Shorts                                          | `GET /api/v1/shorts`                          | **New**                                                              |
-| Member wins                                               | `GET /api/v1/member-wins`                     | **New** (approved cards only)                                        |
-| Deal of the Week                                          | `GET /api/v1/deal-of-the-week`                | **New**                                                              |
-| Quick quiz                                                | `GET /api/v1/feed/quiz`                       | **New**                                                              |
-| "Did you know" facts                                      | `GET /api/v1/feed/facts`                      | **New**                                                              |
-| Better Guests listings                                    | `GET /api/v1/better-guests/properties`        | **New** (from better-guests.com)                                     |
-| Run the numbers, free guide, Ask David, David’s companies | none                                          | Built in the browser.                                                |
-| Featured market                                           | research markets                              | Built in the browser: this week's pick of fast-growing big metros.   |
+| Item                                                      | Route                                             | Status                                                               |
+| --------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------- |
+| News stories                                              | `GET /api/v1/articles`                            | Exists. Stories need a `market_id` to rank for members who saved it. |
+| Forum posts                                               | `GET /api/v1/posts?limit=40`                      | Exists. The six most-liked stay in "Top in forums" and are left out. |
+| Market updates                                            | `GET /api/v1/research/markets` (+ one market)     | Exists, served locally from Census data.                             |
+| Jobs moving in                                            | `GET /api/v1/research/employers`                  | Exists, from the hand-built list (§12).                              |
+| Today's rates                                             | `GET /api/v1/rates`                               | Waiting on the `rates` flag (§6).                                    |
+| New episodes                                              | `GET /api/v1/podcasts/all/episodes`               | Exists.                                                              |
+| New members                                               | `GET /api/v1/members/recent?limit=6`              | **New**                                                              |
+| Breaking news bar                                         | `GET /api/v1/feed/breaking`                       | **New**                                                              |
+| Trending now                                              | `GET /api/v1/feed/trending`                       | **New**                                                              |
+| Behind the Shine                                          | `GET /api/v1/textletter/issues/latest`            | **New**                                                              |
+| Market update calendar                                    | `GET /api/v1/feed/calendar`                       | **New** (needs an economic calendar source)                          |
+| Upcoming live events                                      | `GET /api/v1/events/upcoming`                     | **New** (Spartan League is added in the browser, Thursdays 5 PM PT)  |
+| David's X posts                                           | `GET /api/v1/feed/x-posts`                        | **New** (X API for @davidgreene24)                                   |
+| Real Talk Shorts                                          | `GET /api/v1/shorts`                              | **New**                                                              |
+| Member wins                                               | `GET /api/v1/member-wins`                         | **New** (approved cards only)                                        |
+| Deal of the Week                                          | `GET /api/v1/deal-of-the-week`                    | **New**                                                              |
+| Quick quiz                                                | `GET /api/v1/feed/quiz`                           | **New**                                                              |
+| "Did you know" facts                                      | `GET /api/v1/feed/facts`                          | **New**                                                              |
+| Better-Guests listings                                    | `GET /api/v1/better-guests/properties`            | **New** (from better-guests.com, a David company)                    |
+| Coast to Coast property of the week                       | `GET /api/v1/coast-to-coast/property-of-the-week` | **New** (Angela picks it; shown on the Wanna getaway? tile)          |
+| Run the numbers, free guide, Ask David, David’s companies | none                                              | Built in the browser.                                                |
+| Featured market                                           | research markets                                  | Built in the browser: this week's pick of fast-growing big metros.   |
 
 ### Route shapes
 
@@ -582,7 +583,8 @@ All public, newest first, cacheable for a few minutes unless noted.
 - **`/deal-of-the-week`** → `{ deal: { id, city, price, rent, details, analyses, posted_at, ends_at, href } }`. City and numbers only, no address; `href` opens the analyses and the vote.
 - **`/feed/quiz`** → `{ quiz: { id, question, options: [{ id, label }], answer, explanation, topic } }`. A new question each day. Points stay off while points are off.
 - **`/feed/facts`** → `{ facts: [{ id, text, topic, source, as_of }] }`. From the "Did you know" doc (158 facts, still waiting on David's review); facts with numbers need `source` and `as_of`. The browser picks one by the member's strategies, or by day.
-- **`/better-guests/properties`** → `{ property_of_the_week: Property | null, new_properties: [Property] }`, with `Property = { id, name, town, photo_url, facts: [], url, listed_at }`. Our server reads it from better-guests.com.
+- **`/better-guests/properties`** → `{ property_of_the_week: Property | null, new_properties: [Property] }`, with `Property = { id, name, town, photo_url, facts: [], url, listed_at }`. Our server reads it from better-guests.com. Better-Guests is a David Greene company, so these show "A David Greene company." and personalization never boosts them; the property of the week sits in a fixed place (seventeenth).
+- **`/coast-to-coast/property-of-the-week`** → `{ property: { id, name, town, special, url } | null }`. Angela picks the Coast to Coast Getaways property of the week and its special, so she needs a staff screen to set it (or a field we read from Coast to Coast's site). The Wanna getaway? tile reads "This week: {name} in {town}. {special}" and links to the stay; with no pick it shows the usual line.
 
 ### How "For you" ranks (Master Spec, October 21)
 
@@ -590,7 +592,7 @@ All public, newest first, cacheable for a few minutes unless noted.
 - An item's score = points for its kind + freshness (up to 30, halving daily) + 2.5 × its tags' interest (between −40 and +50).
 - **Balance:** never three of a kind in a row, and no one interest takes more than 60% of the personal picks.
 - **Why you're seeing this** shows on personal picks, with **Show less like this** (hides it and counts −10 against that reason).
-- **Fixed places, never personalized:** Trending now first, Behind the Shine second on the day it ships, Today's rates third, Run the numbers fifth, David's companies (in pairs, each with its ownership note) seventh, fourteenth and twenty-first, Featured market tenth, the market calendar twelfth. Personalization never boosts The One Brokerage or Coast to Coast.
+- **Fixed places, never personalized:** Trending now first, Behind the Shine second on the day it ships, Today's rates third, Run the numbers fifth, David's companies (in pairs, each with its ownership note) seventh, fourteenth and twenty-first, Featured market tenth, the market calendar twelfth, the Better-Guests property of the week seventeenth. Personalization never boosts David's companies (The One Brokerage, Coast to Coast, Better-Guests).
 - **New dots:** stories, episodes, Behind the Shine, Shorts and member wins show New until they've been on screen for a moment (`rt-feed-seen`).
 - **Saved:** stories, episodes and Behind the Shine issues have a bookmark; the Saved page lists them (`rt-saved`).
 
@@ -602,8 +604,7 @@ All public, newest first, cacheable for a few minutes unless noted.
 
 ### Questions for David
 
-- **Better Guests:** is better-guests.com a David company (does it need an ownership note), and does it have a list of properties we can read? Which one is "property of the week", and who picks it?
-- **Wanna Getaway:** the tile has no special on it. Staff should pick the featured property and special (Master Spec, October 16).
+- **Better-Guests:** does better-guests.com have a list of properties we can read, and who picks its property of the week? (Settled December 6: it's David's company; Angela picks the Coast to Coast Getaways property of the week.)
 
 ### Checks
 

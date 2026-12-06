@@ -2,7 +2,7 @@
 	/**
 	 * The home Feed (Master Spec, Feed): news, forum posts, market updates, jobs, new members,
 	 * episodes, member wins, Deal of the Week, live events, David's X posts, Shorts, quizzes,
-	 * facts, guides, Ask David and Better Guests listings, ranked for this member (feed.js), with
+	 * facts, guides, Ask David and Better-Guests listings, ranked for this member (feed.js), with
 	 * the shared items in fixed places: Trending now, Behind the Shine on the day it ships,
 	 * Today's rates, Run the numbers, David's companies, Featured market and the market
 	 * calendar. "For you" is the ranked mix; "Latest" is newest first. Server-made items stay out
@@ -99,7 +99,8 @@
 		deal: null,
 		quiz: null,
 		facts: [],
-		betterGuests: { featured: null, recent: [] }
+		betterGuests: { featured: null, recent: [] },
+		getaway: null
 	});
 	let list = $state(null);
 
@@ -147,6 +148,7 @@
 		sources.loadQuiz().then(set('quiz'));
 		sources.loadFacts().then(set('facts'));
 		sources.loadBetterGuests().then(set('betterGuests'));
+		sources.loadGetawayPick().then(set('getaway'));
 	});
 
 	// A story keeps its picture only if the picture loads.
@@ -196,7 +198,6 @@
 			factItem(server.facts, profile, now),
 			guideItem(profile, now),
 			askItem(),
-			propertyItem(server.betterGuests.featured, true),
 			...server.betterGuests.recent.slice(0, 3).map((p) => propertyItem(p))
 		];
 		const bts = btsItem(server.bts, now);
@@ -206,7 +207,8 @@
 			bts?.slot !== undefined ? bts : null,
 			rate ? { ...rate, slot: SLOTS.rate } : null,
 			runItem({ strategies: profile.strategies, runsNote: BETA ? 'Free while we test' : '' }),
-			...companyItems(),
+			...companyItems(server.getaway),
+			propertyItem(server.betterGuests.featured, true),
 			featuredItem(featuredMarkets(markets, now)),
 			calendarItem(server.calendar, now)
 		];

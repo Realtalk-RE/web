@@ -185,7 +185,7 @@ export async function loadFacts() {
 		}));
 }
 
-/** Better Guests (better-guests.com): the property of the week and newly listed homes. */
+/** Better-Guests (better-guests.com): the property of the week and newly listed homes. */
 export async function loadBetterGuests() {
 	const body = await getJson('/api/v1/better-guests/properties');
 	const toProperty = (p) =>
@@ -204,6 +204,17 @@ export async function loadBetterGuests() {
 		featured: toProperty(body?.property_of_the_week),
 		recent: list(body?.new_properties).map(toProperty).filter(Boolean)
 	};
+}
+
+/**
+ * Coast to Coast Getaways' property of the week, picked by Angela, for the Wanna getaway?
+ * tile: `{ property: { id, name, town, special, url } | null }`.
+ */
+export async function loadGetawayPick() {
+	const p = (await getJson('/api/v1/coast-to-coast/property-of-the-week'))?.property;
+	return p?.id && p?.name && p?.url
+		? { id: String(p.id), name: p.name, town: p.town ?? '', special: p.special ?? '', url: p.url }
+		: null;
 }
 
 /** GET /api/v1/members/recent: people who just joined. */

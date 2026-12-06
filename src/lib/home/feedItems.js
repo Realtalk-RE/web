@@ -22,7 +22,8 @@ export const SLOTS = {
 	run: 4,
 	companies: [6, 13, 20],
 	featured: 9,
-	calendar: 11
+	calendar: 11,
+	property: 16
 };
 
 // ---- server-made items -------------------------------------------------------------------
@@ -273,22 +274,28 @@ export function factItem(facts, interests = {}, now = Date.now()) {
 	};
 }
 
-/** A Better Guests listing: the property of the week, or one newly listed home. */
+/**
+ * A Better-Guests listing: the property of the week, or one newly listed home. Better-Guests
+ * is a David Greene company, so these carry the ownership note and personalization never
+ * boosts them (`company`); the property of the week sits in a fixed place.
+ */
 export function propertyItem(p, featured = false) {
 	if (!p) return null;
 	return {
 		id: `${featured ? 'property' : 'newprop'}-${p.id}`,
 		kind: featured ? 'property' : 'newprops',
+		...(featured ? { slot: SLOTS.property } : {}),
+		company: true,
 		at: Date.parse(p.listedAt) || null,
-		topic: 'Better Guests',
+		topic: 'Better-Guests',
 		text: `${p.name} ${p.town} ${p.facts.join(' ')} short-term vacation rental`,
 		marketIds: [],
 		city: p.town,
 		href: p.url,
-		kicker: featured ? 'Property of the week · Better Guests' : 'New on Better Guests',
+		kicker: featured ? 'Property of the week · Better-Guests' : 'New on Better-Guests',
 		title: [p.name, p.town].filter(Boolean).join(' · '),
 		dek: p.facts.join(' · '),
-		meta: '',
+		meta: COMPANY_NOTE,
 		image: p.image,
 		imageAlt: p.name,
 		external: true
@@ -358,14 +365,28 @@ export const COMPANY_PAIRS = [
 	]
 ];
 
-export const companyItems = () =>
+/**
+ * The Wanna getaway? tile with Angela's Coast to Coast Getaways property of the week on it,
+ * when there is one (GET /api/v1/coast-to-coast/property-of-the-week).
+ */
+function withGetaway(tile, pick) {
+	if (tile.id !== 'wanna-getaway' || !pick) return tile;
+	const where = [pick.name, pick.town].filter(Boolean).join(' in ');
+	return {
+		...tile,
+		note: `This week: ${where}.${pick.special ? ` ${pick.special}` : ''}`,
+		href: pick.url
+	};
+}
+
+export const companyItems = (getaway = null) =>
 	COMPANY_PAIRS.map((pair, i) => ({
 		id: `companies-${i}`,
 		kind: 'companies',
 		slot: SLOTS.companies[i],
 		at: null,
 		topic: 'Companies',
-		pair
+		pair: pair.map((tile) => withGetaway(tile, getaway))
 	}));
 
 /** Ask David: questions answered on Seeing Greene. */

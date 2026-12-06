@@ -36,14 +36,14 @@ export const cpa = {
 	)}`
 };
 
-// Better Guests: shown on the short-term rental calculator.
+// Better-Guests: shown on the short-term rental calculator.
 export const BETTER_GUESTS_CALCULATORS = new Set(['short-term']);
 
 export const betterGuests = {
 	icon: 'people',
 	question: 'Want better guests?',
 	note: 'Every guest verified, every host vetted. Sign up for early access.',
-	label: 'Join Better Guests',
+	label: 'Join Better-Guests',
 	href: 'https://www.better-guests.com'
 };
 

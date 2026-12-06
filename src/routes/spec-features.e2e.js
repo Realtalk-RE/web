@@ -777,6 +777,18 @@ test('home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and S
 		})
 	);
 	await page.route(
+		'**/api/v1/coast-to-coast/property-of-the-week',
+		json({
+			property: {
+				id: 'c2c1',
+				name: 'The Pine Cabin',
+				town: 'Big Bear, CA',
+				special: '15% off weeknights.',
+				url: 'https://coasttocoastgetaways.com/stays/pine-cabin'
+			}
+		})
+	);
+	await page.route(
 		'**/api/v1/articles',
 		json({
 			articles: [
@@ -815,7 +827,17 @@ test('home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and S
 	await feed.getByRole('button', { name: 'Show more' }).click();
 	await expect(feed.getByText('Will rates move on Wednesday?')).toBeVisible();
 	await expect(feed.getByText('High impact')).toBeVisible();
-	await expect(feed.getByText('Moonlight Ridge · Gatlinburg, TN')).toBeVisible();
+	// Better-Guests is a David company: the property of the week has a fixed place and its note.
+	const property = items.filter({ hasText: 'Moonlight Ridge · Gatlinburg, TN' });
+	await expect(property).toBeVisible();
+	await expect(property.getByText('A David Greene company.')).toBeVisible();
+	await expect(property.getByText(/Why you’re seeing this/)).toHaveCount(0);
+	// Angela's Coast to Coast pick is on the Wanna getaway? tile.
+	await expect(
+		feed.getByRole('link', {
+			name: /This week: The Pine Cabin in Big Bear, CA\. 15% off weeknights\./
+		})
+	).toHaveAttribute('href', 'https://coasttocoastgetaways.com/stays/pine-cabin');
 	await expect(feed.getByRole('link', { name: 'Meet Johnny' })).toHaveAttribute(
 		'href',
 		'/profile/johnny_h'
