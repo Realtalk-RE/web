@@ -455,38 +455,77 @@ Cut-offs and weights are a first pass to tune with David.
 - `/learn/markets/recommended`: the list lives in `src/lib/server/research/recommended.js` with
   `approved: false` until David signs off; the live site shows "coming soon" until then.
 
-## 12. News: which articles to pull, and big employers
+## 12. News: which stories we pull and write
 
-**Status: draft rules for David to approve (December 4, 2026).** The articles come from the server (`GET /api/v1/articles`, classified into five topics in `apps/server internal/articles`), which wasn't available when this was written. These rules are for whoever builds the article picker there. The website side already shows the "Big employers moving in" band on the news home (`src/lib/NewsSection.svelte`), fed by `GET /api/v1/research/employers` from the hand-built list.
+**Status: rules set by David (December 6, 2026); byline and voice guide still open.** The articles come from the server (`GET /api/v1/articles`, picked and written in `apps/server internal/articles`). On December 6 the live site's latest 30 stories, all from that day, were all credited to "RealTalk Staff", about half of them luxury listings, foreign deals, duplicates or roundups, and none about rates. These rules replace that.
 
-### What a story has to be about
+### How many
 
-Every story must help an investor decide **where to buy, what to pay, or how to finance**. Pull a story only if it is mainly about one of these:
+**Six stories a day.** Fewer, better ones. If fewer than six pass the rules, publish fewer; never pad.
 
-1. **Market numbers:** home prices, rents, inventory, days on market, foreclosures, new construction. Prefer the official releases (Case-Shiller, NAR existing-home sales, Census new residential construction, Freddie Mac rate survey, BLS CPI shelter, Census vacancy).
-2. **Rates and money:** Fed decisions, mortgage rates, lending rules (FHFA, Fannie/Freddie, DSCR and investor loans), insurance costs.
-3. **Policy that changes the numbers:** rent control, short-term rental bans and permits, zoning and ADU rules, property tax, eviction law, tax changes for landlords. Tag the market(s) it applies to.
-4. **Jobs moving in or out (new):** plant, data center, warehouse, headquarters or hospital announcements of 250+ jobs, and layoffs or closures of 250+ jobs. Official layoff notices (state WARN filings) count as a source.
-5. **Local market stories** for a market in Learn › Markets (925 metro and micro areas), tagged with that market's id.
+### What we pull, most important first
 
-**Leave out:** celebrity and luxury listings, listicles ("10 best cities…"), sponsored or press-release-only stories with no numbers, national politics with no housing tie, crime blotters, opinion columns, and anything a guru is selling.
+Every story must be something a real estate investor would care about: it changes where they'd buy, what they'd pay, how they'd finance, or how they'd run a rental.
 
-### Ranking (most relevant first)
+1. **Laws changing for landlords:** eviction rules, short-term rental bans, permits and caps, rent control, zoning and ADU rules, property tax, landlord tax changes. Tag the market(s) it applies to.
+2. **Markets doing better or worse than others:** prices, inventory, days on market, a city pulling ahead or falling behind. Prefer stories that compare.
+3. **Rents going up or down:** national rent reports and city rent moves.
+4. **Economic updates:** Fed decisions, mortgage rates, inflation, jobs reports, home sales and building numbers, insurance costs. Prefer the official release (Federal Reserve, Freddie Mac, BLS, Census, NAR, Case-Shiller).
+5. **Jobs heading to (or leaving) a market:** a plant, data center, headquarters or hospital with 250+ jobs, or layoffs and closures of 250+. State WARN filings count as a source.
+6. **People stories:** an investor who did well (how they bought, what it cost, what it makes), and hosting stories that went wrong, such as an Airbnb party that wrecked a house. Each must end with the lesson for an investor or host.
 
-Score each candidate and show the highest first:
+**A day's six should mix.** No more than two from one group, and at least one law or economic story when there is one.
 
-| Signal                                                                                             | Points                         |
-| -------------------------------------------------------------------------------------------------- | ------------------------------ |
-| About a market the member follows, saved a property in, or picked at sign-up (`src/lib/intent.js`) | +40                            |
-| About any of the 925 research markets (tagged with its id)                                         | +15                            |
-| Has numbers (a price, rent, rate, job count or percentage) in the first two paragraphs             | +15                            |
-| Primary source (government release, company or governor announcement) or a top-tier outlet         | +15                            |
-| Jobs story with 1,000+ jobs, or a policy story that changes rent, taxes or STR rules               | +10                            |
-| Published in the last 24 hours / 3 days / 7 days                                                   | +20 / +10 / +0                 |
-| Same story already shown from another outlet                                                       | drop (keep the primary source) |
-| On the "leave out" list                                                                            | drop                           |
+### What we never pull
 
-Every story still goes through `/review` (`ARTICLE_REVIEWERS`) before it publishes, as today.
+- Luxury and celebrity listings, home-tour pieces.
+- Lists and roundups ("10 best towns", "top stories of the month").
+- Deals and markets outside the US.
+- Stock and company news with no housing tie; brokerage industry gossip.
+- Press releases with no numbers, opinion columns, national politics with no housing tie.
+- Crime, unless it's about hosting or renting (a party house, a squatter, a rental scam).
+
+### The bar before writing
+
+A story is written only if all of these hold:
+
+1. **It has something concrete:** a number (price, rent, rate, job count, percent), a law with a date, or a person's real deal.
+2. **There's enough to write from:** the full article or the official release, not just a news-feed summary. Summary only → skip it.
+3. **One story per event:** the same news from several outlets is written once, from the original source (the government, company or court).
+4. **It's fresh:** published in the last 3 days (rates and the Fed: same day).
+
+### Picking the six (score, highest first)
+
+| Signal                                                     | Points       |
+| ---------------------------------------------------------- | ------------ |
+| Group 1 (laws) or a Fed/rates decision                     | +25          |
+| Groups 2–5                                                 | +15          |
+| Group 6 (people stories)                                   | +10          |
+| About one of the 925 research markets (tagged with its id) | +15          |
+| About a market members follow most                         | +10          |
+| Official source or the original reporter                   | +10          |
+| 1,000+ jobs, or a law that's passed (not just proposed)    | +10          |
+| Published today / yesterday / 2–3 days ago                 | +15 / +5 / 0 |
+| On the "never" list, under the bar, or a duplicate         | drop         |
+
+Then apply the mix rule (no more than two from one group).
+
+### How each story is written
+
+1. **Headline:** what happened, with the number or the place ("Austin rents fall 4% as new apartments open").
+2. **What happened:** two or three short paragraphs of facts, saying where they came from.
+3. **What it means for you:** for landlords, short-term rental hosts, house hackers or buyers, whichever fits.
+4. **What to do:** one concrete step with the matching link (a calculator, the market's page, Get pre-approved).
+5. **Source:** linked and named.
+
+Rules: plain and direct, no hype; never claim more than the source says (if something isn't known, say so in one line); no "buy now", guarantees or forecasts written as fact. Written in David's voice once the voice guide exists.
+
+### Still to decide
+
+- **Byline:** David's name with an "AI-assisted" note, "RealTalk Staff", or David's name only on stories he reviewed.
+- **Voice guide:** how David talks, words he uses and avoids, his stances, sample posts. To be drafted from his books and episodes for him to mark up.
+
+Every story still goes through `/review` (`ARTICLE_REVIEWERS`) before it publishes, and reviewers check it against these rules.
 
 ### A sixth topic: Jobs
 
@@ -504,9 +543,12 @@ Rules the build already applies (`readAnnouncements` in `scripts/research/build.
 
 ### Checks
 
-- A story about rent control in a followed market ranks above a national rates story from the same day.
-- A celebrity-home story never appears.
-- The same plant announcement from three outlets shows once, linking to the company or governor release.
+- A day has at most six stories, no more than two from one group.
+- A city's new short-term rental ban outranks a national market roundup from the same day.
+- A celebrity-home story, a "top 10" list and a foreign deal never appear.
+- A story the server only has a feed summary for is skipped.
+- The same plant announcement from three outlets shows once, written from the company or governor release.
+- An Airbnb party story appears only with a lesson for hosts; a plain crime story never does.
 - Approving a jobs story adds its project to the market's "Big employers moving in" list after the next research build.
 
 ## 13. Home “For you” band
@@ -643,6 +685,6 @@ The project rules say not to edit the synced copies in `src/lib/components`. The
 - **Forum channels:** approve the list in section 8.
 - **RealTalk Recommends:** approve the picks in `src/lib/server/research/recommended.js` (proposed after the crime data is in).
 - **Market scores:** the cut-offs and weights in `src/lib/learn/markets/scores.js`.
-- **News rules:** approve the draft in section 12, including a sixth topic for jobs.
+- **News rules:** set December 6 (section 12, six a day). Still open: the byline, the voice guide, and a sixth topic for jobs.
 - **Rental data:** whether to pay for RentCast, and for which zip codes (section 11, "Rental demand").
 - **Old URLs:** any other old realtalkrealestate.com links worth redirecting. `src/lib/redirects.js` has the ones the Internet Archive knows.
