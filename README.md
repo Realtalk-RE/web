@@ -57,7 +57,17 @@ You can preview the production build with `npm run preview`.
 
 ## Deploying to Railway
 
-Railway builds this repo (`Realtalk-RE/web`) with the `Dockerfile`, configured by `railway.json`.
+Railway builds this repo (`Realtalk-RE/web`) with the `Dockerfile`. The settings for
+`Web | realtalk` and `Web | davids` are in `.railway/railway.ts`. Pushing does not apply them.
+With Railway CLI 5.42.1 or newer, linked to the `production` environment:
+
+```bash
+npm install --prefix .railway
+railway config plan
+railway config apply
+```
+
+`railway.json` stays until that file has been applied; Railway stops reading it on 2027-01-01.
 The repo has to build on its own, so nothing in it may point outside this folder:
 
 - **Design system.** `scripts/sync-design.js` copies the web files from `../../systems/design`
@@ -74,7 +84,7 @@ Service settings:
 | Setting        | Value                                                          |
 | -------------- | -------------------------------------------------------------- |
 | Root Directory | empty (the repo root)                                          |
-| Builder        | Dockerfile (from `railway.json`)                               |
+| Builder        | Dockerfile (from `.railway/railway.ts`)                        |
 | Target port    | the port in `railway logs \| grep -i listening`, normally 8080 |
 
 Service variables (runtime):
