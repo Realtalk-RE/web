@@ -1,6 +1,6 @@
 <script>
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { signInHref } from '#lib/auth';
 	import { useClerkContext } from 'svelte-clerk';
 	import DealVote from '#lib/components/DealVote/DealVote.svelte';
 	import { voteOnListing } from '#lib/polls/data.js';
@@ -14,7 +14,7 @@
 
 	async function onvote(answer) {
 		if (!ctx.auth?.userId) {
-			goto(resolve('/auth'));
+			goto(signInHref());
 			return;
 		}
 		if (busy || answer === pick) return;

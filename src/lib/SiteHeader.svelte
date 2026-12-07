@@ -1,5 +1,7 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
+	import { signInHref } from '#lib/auth';
+	import { BETA } from '#lib/beta.js';
 	import { page } from '$app/state';
 	import { goto, afterNavigate } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -22,6 +24,8 @@
 		{ id: 'map', label: 'Map', href: '/map' },
 		{ id: 'analyze', label: 'Analyze', href: '/analyze' },
 		{ id: 'doors', label: 'My doors', href: '/portfolio' },
+		{ id: 'funnel', label: 'Deal Funnel', href: '/funnel' },
+		{ id: 'learn', label: 'Learn', href: '/learn' },
 		{ id: 'forums', label: 'Forums', href: '/forums' }
 	];
 
@@ -53,6 +57,9 @@
 			{ icon: 'calculator', name: 'Calculators', note: 'Run any deal', href: '/analyze' },
 			{ icon: 'reply', name: 'Forums', note: 'Ask people doing it', href: '/forums' },
 			{ icon: 'home', name: 'Get started', note: 'First rental or tenth', href: '/start' },
+			{ icon: 'wrench', name: 'Learn', note: 'How houses are built and fixed', href: '/learn' },
+			{ icon: 'book', name: 'Free guides', note: 'PDFs from David’s books', href: '/guides' },
+			{ icon: 'people', name: 'Mentorship', note: 'Coaching with David', href: '/mentorship' },
 			{
 				icon: 'scale',
 				name: 'Compare markets',
@@ -60,10 +67,10 @@
 				href: '/map?compare=AUS'
 			},
 			{
-				icon: 'briefcase',
-				name: 'My doors',
-				note: 'Your homes, rents and cash flow',
-				href: '/portfolio'
+				icon: 'growth',
+				name: 'Deal Funnel',
+				note: 'Deals you’re working to get',
+				href: '/funnel'
 			},
 			{ icon: 'poll', name: 'Would you buy this?', note: 'Vote on real deals', href: '/polls' },
 			{ icon: 'verify', name: 'How we check', note: 'Badges earned by proof', href: '/trust' },
@@ -260,8 +267,8 @@
 		onsearchopen={() => (searchOpen = true)}
 		onmenu={() => (menuOpen = !menuOpen)}
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
-		onsignin={() => goto('/auth')}
-		onsubscribe={() => openPlans()}
+		onsignin={() => goto(signInHref())}
+		onsubscribe={() => (BETA ? goto(ctx.auth?.userId ? '/beta' : signInHref()) : openPlans())}
 		onprofile={() => goto('/me/profile')}
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
@@ -295,7 +302,11 @@
 		/>
 	</div>
 	{#if briefRowMounted || hasBrief}
-		<div class="site-header__brief" class:site-header__brief--open={showBriefRow} inert={!showBriefRow}>
+		<div
+			class="site-header__brief"
+			class:site-header__brief--open={showBriefRow}
+			inert={!showBriefRow}
+		>
 			<div class="site-header__brief-clip">
 				<div class="site-header__brief-pad"><BriefPill variant="compact" /></div>
 			</div>

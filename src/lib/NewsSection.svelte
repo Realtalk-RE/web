@@ -1,4 +1,5 @@
 <script>
+	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { untrack } from 'svelte';
 	import SponsoredSlot from '#lib/ads/SponsoredSlot.svelte';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
@@ -17,6 +18,8 @@
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import { buildBands } from '#lib/news/bands.js';
+	import Feed from '#lib/home/Feed.svelte';
+	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import { listArticles, withLoadedPictures } from '#lib/articles.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { listVideos } from '#lib/videos/data.js';
@@ -43,7 +46,7 @@
 		{ href: '/trust', icon: 'verify', name: 'How we check', note: 'No gurus, no paid referrals' }
 	];
 
-	let { title = 'Today', topic = undefined } = $props();
+	let { title = 'Today', topic = undefined, top = undefined } = $props();
 
 	let allArticles = $state([]);
 	let shown = $state([]);
@@ -62,6 +65,13 @@
 	let trend = $state(null);
 	let videos = $state([]);
 	let episodes = $state([]);
+	let employers = $state([]);
+	$effect(() => {
+		fetch('/api/v1/research/employers')
+			.then((response) => (response.ok ? response.json() : { employers: [] }))
+			.then((body) => (employers = body.employers ?? []))
+			.catch(() => {});
+	});
 	let forumPosts = $state([]);
 	let forumLoaded = $state(false);
 	let videosLoaded = $state(false);
@@ -215,6 +225,8 @@
 
 <main class="home">
 	<div class="home__frame">
+		{#if !topic}<BreakingBar />{/if}
+		{#if top}{@render top()}{/if}
 		<div class="home__sheet">
 			{#if topic}
 				<header class="home__head">
@@ -311,9 +323,11 @@
 				</section>
 
 				<div class="home__newcomer-inline">{@render newcomerRail()}</div>
+				<div class="home__newcomer-inline"><RatesBand /></div>
 			</div>
 
 			<aside class="home__aside">
+				<RatesBand />
 				<div class="home__rail home__newcomer-side">{@render newcomerRail()}</div>
 				{#if latest.length}
 					<div class="home__rail"><LatestList items={latest} /></div>
@@ -401,6 +415,14 @@
 					{/if}
 				{/each}
 			</section>
+		{/if}
+		{#if !topic}
+			<Feed
+				stories={allArticles}
+				storiesLoaded={feedFetched}
+				{employers}
+				skip={[lead?.id, ...heroPosts.map((p) => p.id)].filter(Boolean)}
+			/>
 		{/if}
 		{#if hasMore && cursor > 0}
 			<div class="home__more">

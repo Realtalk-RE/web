@@ -4,6 +4,9 @@
 	import { ClerkProvider } from 'svelte-clerk';
 	import TabBar from '#lib/components/TabBar/TabBar.svelte';
 	import Footer from '#lib/components/Footer/Footer.svelte';
+	import SiteDisclosure from '#lib/SiteDisclosure.svelte';
+	import BetaBar from '#lib/BetaBar.svelte';
+	import { BETA } from '#lib/beta.js';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import { load as loadBrief } from '#lib/brief/player.svelte.js';
@@ -23,14 +26,10 @@
 	beforeNavigate((navigation) => {
 		const toAuth = navigation.to?.url.pathname === '/auth';
 		const fromAuth = navigation.from?.url.pathname === '/auth';
-		const opensDialog =
-			toAuth &&
-			!fromAuth &&
-			!page.state.auth &&
-			navigation.type !== 'popstate';
+		const opensDialog = toAuth && !fromAuth && !page.state.auth && navigation.type !== 'popstate';
 		if (!opensDialog) return;
 		navigation.cancel();
-		pushState('', { auth: true });
+		pushState('', { auth: true, next: navigation.to.url.searchParams.get('next') ?? '' });
 	});
 
 	onNavigate((navigation) => {
@@ -53,7 +52,7 @@
 		});
 	});
 
-	const chromeless = $derived(/^\/(auth|share|start)(\/|$)/.test(page.url.pathname));
+	const chromeless = $derived(/^\/(auth|share|start|welcome)(\/|$)/.test(page.url.pathname));
 	const showTabBar = $derived(!chromeless && !/^\/membership(\/|$)/.test(page.url.pathname));
 	const showFooter = $derived(!chromeless && !/^\/map(\/|$)/.test(page.url.pathname));
 
@@ -71,7 +70,9 @@
 			links: [
 				{ label: 'Map', href: '/map' },
 				{ label: 'Calculators', href: '/analyze' },
-				{ label: 'My doors', href: '/portfolio' },
+				{ label: 'Deal Funnel', href: '/funnel' },
+				{ label: 'Learn', href: '/learn' },
+				{ label: 'Free guides', href: '/guides' },
 				{ label: 'What did you pay?', href: '/prices' }
 			]
 		},
@@ -81,6 +82,8 @@
 				{ label: 'How we check', href: '/trust' },
 				{ label: 'Manager reviews', href: '/managers' },
 				{ label: 'Get started', href: '/start' },
+				{ label: 'Mentorship', href: '/mentorship' },
+				...(BETA ? [{ label: 'About the beta', href: '/beta' }] : []),
 				{ label: 'RealTalk Plus', href: '/membership' }
 			]
 		}
@@ -88,7 +91,9 @@
 
 	const legalLinks = [
 		{ label: 'Privacy', href: '/privacy' },
-		{ label: 'Terms', href: '/terms' }
+		{ label: 'Terms', href: '/terms' },
+		{ label: 'Our promise', href: '/promise' },
+		{ label: 'Our companies', href: '/companies' }
 	];
 
 	const baseTabs = [
@@ -120,7 +125,7 @@
 	});
 
 	let activeTab = $derived(
-		page.url.pathname.startsWith('/analyze')
+		/^\/(analyze|funnel)(\/|$)/.test(page.url.pathname)
 			? 'analyze'
 			: /^\/(portfolio|doors)(\/|$)/.test(page.url.pathname)
 				? 'doors'
@@ -154,11 +159,15 @@
 	<div class="app-shell">
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}
+			{#if BETA && !chromeless}<BetaBar />{/if}
 			<div class="app-shell__content" class:app-shell__content--tabbed={!chromeless && !showFooter}>
 				{@render children()}
 			</div>
 			{#if showFooter}
-				<div class="app-shell__footer"><Footer columns={footerColumns} legal={legalLinks} /></div>
+				<div class="app-shell__footer">
+					<Footer columns={footerColumns} legal={legalLinks} />
+					<SiteDisclosure />
+				</div>
 			{/if}
 		</div>
 		{#if showTabBar}

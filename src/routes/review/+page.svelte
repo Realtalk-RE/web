@@ -6,6 +6,7 @@
 	 * here. Each story links to its original source so the rewrite can be checked against it.
 	 */
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import { getToken, useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
 	import Story from '#lib/components/Story/Story.svelte';
@@ -85,7 +86,7 @@
 		<Skeleton kind="post" count={3} label="Loading stories" />
 	{:else if !ctx.auth.userId}
 		<p class="review__status">Sign in to review stories.</p>
-		<Button variant="primary" onclick={() => goto('/auth')}>Sign in</Button>
+		<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 	{:else if forbidden}
 		<p class="review__status">Your account can’t review stories.</p>
 	{:else}

@@ -1,5 +1,6 @@
 <script>
 	import { page } from '$app/state';
+	import { signInHref } from '#lib/auth';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
@@ -15,6 +16,9 @@
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
+	import Verdict from '#lib/forums/Verdict.svelte';
+	import ReportButton from '#lib/forums/ReportButton.svelte';
+	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
 	import * as api from '#lib/forums/api.js';
 
 	const ctx = useClerkContext();
@@ -69,7 +73,7 @@
 
 	function requireSignIn() {
 		if (signedIn) return true;
-		goto(resolve('/auth'));
+		goto(signInHref());
 		return false;
 	}
 
@@ -126,6 +130,16 @@
 		}
 	}
 
+	let countering = $state(false);
+
+	function startCounter() {
+		if (!signedIn) return;
+		countering = true;
+		const input = document.querySelector('#reply input');
+		input?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		input?.focus({ preventScroll: true });
+	}
+
 	async function sendReply() {
 		const body = draft.trim();
 		if (!body || !requireSignIn()) return;
@@ -170,9 +184,22 @@
 	<title>{post ? `${post.handle} on RealTalk` : 'Thread'} · RealTalk</title>
 </svelte:head>
 
+{#snippet reportFor(p)}
+	{#if !p.mine}
+		<div class="thread__report">
+			<ReportButton
+				kind={p.parentId ? 'reply' : 'post'}
+				id={p.id}
+				ondone={(m) => notify(m, { record: false })}
+			/>
+		</div>
+	{/if}
+{/snippet}
+
 {#snippet embedFor(p)}
+	{@const verdict = isVerdict(p.poll)}
 	<div class="thread__embed">
-		{#if p.poll}
+		{#if p.poll && !verdict}
 			<PostPoll
 				options={p.poll.options}
 				myVote={p.poll.myVote}
@@ -189,12 +216,24 @@
 				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
 			</ReceiptPrinter>
 		{/if}
+		{#if verdict}
+			<Verdict
+				poll={p.poll}
+				onvote={(id) => castVote(p, id)}
+				onunvote={() => takeBackVote(p)}
+				oncounter={startCounter}
+			/>
+		{/if}
 	</div>
 {/snippet}
 
 <main class="thread">
 	<FeedColumn title={post?.parentId ? 'Reply' : 'Thread'} framed>
 		<a class="thread__back" href={resolve('/forums')}>All forums</a>
+		<p class="thread__rules">
+			Keep it real: no street addresses, no tenant names, no pitching.
+			<a href="/promise">Our promise</a>
+		</p>
 		{#if loading}
 			<div class="thread__skeleton"><Skeleton kind="post" count={3} label="Loading thread" /></div>
 		{:else if notFound}
@@ -231,6 +270,7 @@
 			{:else}
 				<PostCard {...cardProps(post)} threadBottom={!!replies.length} divider={!replies.length} />
 			{/if}
+			{@render reportFor(post)}
 			{#each replies as r, i (r.id)}
 				<div id="post-{r.id}">
 					{#if r.poll || r.embed}
@@ -250,13 +290,14 @@
 							divider={false}
 						/>
 					{/if}
+					{@render reportFor(r)}
 				</div>
 			{/each}
 			<div id="reply" class="thread__reply">
 				<PostComposer
 					avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
 					avatarSeed={profile?.handle ?? ''}
-					placeholder="Reply to {post.handle}…"
+					placeholder={countering ? COUNTER_PROMPT : `Reply to ${post.handle}…`}
 					bind:value={draft}
 					onpost={sendReply}
 				/>
@@ -285,6 +326,16 @@
 		color: var(--rt-blue-text);
 		text-decoration: none;
 	}
+	.thread__rules {
+		margin: 0;
+		padding: var(--rt-space-3) var(--rt-space-5) 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.thread__rules a {
+		color: var(--rt-blue-text);
+	}
 	.thread__skeleton {
 		padding: var(--rt-space-5);
 	}
@@ -293,6 +344,11 @@
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		max-width: 25rem;
+	}
+	.thread__report {
+		display: flex;
+		justify-content: flex-end;
+		padding: 0 1.5rem;
 	}
 	.thread__reply {
 		padding: var(--rt-space-4) var(--rt-space-5) 0;

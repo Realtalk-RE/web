@@ -1,4 +1,5 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -29,7 +30,10 @@
 	const hasScores = $derived(shown.some((m) => m.ratings.length));
 </script>
 
-<svelte:head><title>Property manager reviews · RealTalk</title></svelte:head>
+<Seo
+	title="Property manager reviews"
+	description="Reviews of property managers from verified owners."
+/>
 
 <PageSheet
 	title="Manager reviews"

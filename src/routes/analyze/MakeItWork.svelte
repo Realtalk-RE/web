@@ -1,0 +1,431 @@
+<script>
+	import { onMount, tick } from 'svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import Input from '#lib/components/Input/Input.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
+	import Tag from '#lib/components/Tag/Tag.svelte';
+	import Paywall from '#lib/components/Paywall/Paywall.svelte';
+	import { cleanNumber } from '#lib/components/Calculator/cashFlow.js';
+	import { openPlans } from '#lib/membership/plans.svelte.js';
+	import {
+		FREE_TRIES,
+		SUGGESTED_GROWTH,
+		explain,
+		goalsFor,
+		headline,
+		makeItWork,
+		standing,
+		want,
+		triesUsed,
+		useTry
+	} from '#lib/calculators/makeItWork.js';
+
+	/** "Make it work" under a rental's result: pick the return you want, see what has to change. */
+	let { calculator, values = $bindable(), elite = false } = $props();
+
+	let open = $state(false);
+	const goals = $derived(goalsFor(calculator));
+	let kind = $state('');
+	const goalNow = $derived(goals.find((g) => g.id === kind) ?? goals[0]);
+	const flip = $derived(calculator.id === 'flip');
+	const leverWords = $derived(
+		flip ? 'offer price, rehab budget and sale price' : 'offer price, rate buydown and rent'
+	);
+	let goal = $state('');
+	let growth = $state('');
+	let answer = $state(null);
+	let original = $state(null);
+	let tried = $state('');
+	let panel = $state();
+	let used = $state(0);
+	let walled = $state(false);
+
+	onMount(() => (used = triesUsed()));
+
+	const growthNow = $derived(Number(cleanNumber(growth)) || SUGGESTED_GROWTH);
+	const now = $derived(standing(calculator, original ?? values, { growth: growthNow }));
+	const left = $derived(Math.max(0, FREE_TRIES - used));
+	const tryWord = (n) => `${n} free ${n === 1 ? 'try' : 'tries'}`;
+
+	async function start() {
+		if (!elite && left === 0) {
+			walled = true;
+			await tick();
+			panel?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			return;
+		}
+		if (!elite) used = useTry();
+		open = true;
+		// Suggestions show right away, at the suggested return; they can change the goal after.
+		solve();
+		await tick();
+		panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		panel?.querySelector('input')?.focus({ preventScroll: true });
+	}
+
+	function pickKind(id) {
+		kind = id;
+		goal = '';
+		solve();
+	}
+
+	function solve() {
+		const target = Number(cleanNumber(goal)) || goalNow.suggest;
+		answer = makeItWork(calculator, original ?? values, {
+			kind: goalNow.id,
+			target,
+			growth: growthNow
+		});
+	}
+
+	function tryIt(lever) {
+		if (!original) original = { ...values };
+		const set = lever.set ?? { [lever.key]: lever.value };
+		values = {
+			...original,
+			...Object.fromEntries(Object.entries(set).map(([k, v]) => [k, String(v)]))
+		};
+		tried = `${lever.key}:${lever.value}`;
+	}
+
+	function undo() {
+		if (original) values = { ...original };
+		original = null;
+		tried = '';
+	}
+</script>
+
+{#if walled}
+	<div class="miw__wall" bind:this={panel}>
+		<Paywall
+			reason="You’ve used your {tryWord(FREE_TRIES)}"
+			title="Keep making deals work with Elite"
+			note="Name the return you want on any rental and see the offer price, rate buydown and rent that get you there."
+			benefits={[
+				'Make it work on every rental calculator',
+				'Try each change on your numbers in one click',
+				'Everything in Pro'
+			]}
+			ctaLabel="See Elite"
+			oncta={() => openPlans()}
+			level={3}
+		/>
+		<Button variant="ghost" size="compact" onclick={() => (walled = false)}>Not now</Button>
+	</div>
+{:else if !open}
+	<section class="miw miw--start" aria-labelledby="miw-start-title">
+		<div class="miw__head">
+			<span class="miw__badge"><Icon name="sliders" size={20} stroke={1.75} /></span>
+			<div class="miw__words">
+				<h2 id="miw-start-title">
+					{headline(calculator, now)}
+				</h2>
+				<p>We’ll show the {leverWords} that get you to your number.</p>
+			</div>
+		</div>
+		<div class="miw__go">
+			{#if elite}
+				<Button variant="primary" onclick={start}>Make it work!</Button>
+			{:else if left > 0}
+				<Button variant="primary" onclick={start}>Make it work!</Button>
+				<Tag kind="accent" label="{tryWord(left)} left" />
+			{:else}
+				<Button variant="primary" onclick={start}
+					><Icon name="lock" size={18} /> Make it work!</Button
+				>
+				<Tag kind="plain" label="Elite" />
+			{/if}
+		</div>
+	</section>
+{:else}
+	<section class="miw" aria-labelledby="miw-title" bind:this={panel}>
+		<div class="miw__head">
+			<span class="miw__badge"><Icon name="sliders" size={20} stroke={1.75} /></span>
+			<div class="miw__words">
+				<h2 id="miw-title">
+					Make it work!
+					{#if elite}
+						<span class="miw__tier">Elite</span>
+					{:else}
+						<Tag kind="accent" label={left ? `${tryWord(left)} left` : 'Last free try'} />
+					{/if}
+				</h2>
+				<p>
+					Pick the {flip ? 'profit' : 'return'} you want. We’ll work out the {leverWords} that get you
+					there.
+				</p>
+			</div>
+		</div>
+
+		<SegmentedControl
+			label="Return on"
+			options={goals.map((g) => ({ id: g.id, label: g.label }))}
+			active={goalNow.id}
+			onchange={pickKind}
+		/>
+		<p class="miw__note">
+			{explain(calculator, goalNow.id, now)}
+		</p>
+
+		<form
+			class="miw__goal"
+			onsubmit={(e) => {
+				e.preventDefault();
+				solve();
+			}}
+			onkeydowncapture={(e) => {
+				// The design-system Input moves to the next box on Enter; here Enter means Show me.
+				if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+				e.preventDefault();
+				e.stopPropagation();
+				solve();
+			}}
+		>
+			<Input
+				label={goalNow.unit === '$' ? 'Profit you want ($)' : 'Return you want (%)'}
+				placeholder={goalNow.unit === '$'
+					? goalNow.suggest.toLocaleString('en-US')
+					: String(goalNow.suggest)}
+				bind:value={goal}
+				inputmode="decimal"
+			/>
+			{#if goalNow.id === 'equity'}
+				<Input
+					label="Appreciation a year (%)"
+					placeholder={String(SUGGESTED_GROWTH)}
+					bind:value={growth}
+					inputmode="decimal"
+				/>
+			{/if}
+			<Button variant="primary" type="submit">Show me</Button>
+		</form>
+
+		{#if answer}
+			<div class="miw__answer" aria-live="polite">
+				{#if answer.done}
+					<h3>You’re already there</h3>
+				{:else if answer.levers[0]?.key === 'together'}
+					<h3>{want(answer.kind, answer.target)}:</h3>
+				{:else}
+					<h3>
+						{want(answer.kind, answer.target)}, change any one of these:
+					</h3>
+				{/if}
+				{#if answer.levers.length}
+					<ul class="miw__levers">
+						{#each answer.levers as lever (lever.key)}
+							<li class:miw__lever--on={tried === `${lever.key}:${lever.value}`}>
+								<span class="miw__label">
+									{lever.label}
+									{#if lever.note}<small>{lever.note}</small>{/if}
+								</span>
+								<span class="miw__change">
+									{#if lever.from}<s>{lever.from}</s>{/if}
+									<strong>{lever.to}</strong>
+								</span>
+								{#if tried === `${lever.key}:${lever.value}`}
+									<span class="miw__on"><Icon name="check" size={16} /> In your numbers</span>
+								{:else}
+									<Button variant="outline" size="compact" onclick={() => tryIt(lever)}>
+										Try it
+									</Button>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+				<h3>How to get there</h3>
+				<ul class="miw__tips">
+					{#each answer.tips as tip (tip)}
+						<li>{tip}</li>
+					{/each}
+				</ul>
+				{#if original}
+					<Button variant="link" onclick={undo}>Back to my numbers</Button>
+				{/if}
+			</div>
+		{/if}
+	</section>
+{/if}
+
+<style>
+	.miw {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		max-width: 40rem;
+		margin: 1.5rem auto 0;
+		padding: 1.25rem;
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-screen-tint), var(--rt-paper);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rt-blue) 25%, transparent);
+	}
+	.miw__head {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.miw__badge {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: calc(var(--rt-radius-squircle-24) - 0.5rem);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-cta);
+		color: var(--rt-on-cta);
+	}
+	.miw__words {
+		min-width: 0;
+	}
+	.miw h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		letter-spacing: var(--rt-title-tracking);
+		font-weight: var(--rt-title-weight);
+		color: var(--rt-blue-text);
+	}
+	.miw__tier {
+		padding: 0.125rem 0.5rem;
+		border-radius: 999px;
+		background: var(--rt-cta);
+		color: var(--rt-on-cta);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+	}
+	.miw p,
+	.miw__note,
+	.miw__tips {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		letter-spacing: var(--rt-meta-tracking);
+		color: var(--rt-ink-2);
+	}
+	.miw__goal {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.miw__goal > :global(.rt-input) {
+		flex: 1;
+		min-width: 12rem;
+	}
+	.miw__answer {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.75rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--rt-line);
+	}
+	.miw h3 {
+		margin: 0;
+		font-size: inherit;
+		font-weight: var(--rt-title-weight);
+		color: var(--rt-ink);
+	}
+	.miw__levers {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.miw__levers li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.625rem 0.75rem;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-paper);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
+	}
+	.miw__levers li.miw__lever--on {
+		box-shadow: inset 0 0 0 2px var(--rt-blue);
+	}
+	.miw__label {
+		display: flex;
+		flex-direction: column;
+		color: var(--rt-ink);
+	}
+	.miw__label small {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.miw--start {
+		box-shadow:
+			inset 0 0 0 2px var(--rt-blue),
+			var(--rt-shadow-lift);
+	}
+	.miw--start h2 {
+		display: block;
+		color: var(--rt-ink);
+	}
+	.miw__go {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.miw__wall {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.5rem;
+		max-width: 40rem;
+		margin: 1.5rem auto 0;
+	}
+	.miw__change {
+		display: flex;
+		gap: 0.5rem;
+		align-items: baseline;
+	}
+	.miw__change s {
+		color: var(--rt-ink-2);
+	}
+	.miw__change strong {
+		color: var(--rt-blue-text);
+	}
+	.miw__on {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		font-size: var(--rt-meta-size);
+		font-weight: var(--rt-title-weight);
+		color: var(--rt-up);
+	}
+	.miw__tips {
+		display: flex;
+		flex-direction: column;
+		gap: 0.375rem;
+		padding-left: 1.25rem;
+		color: var(--rt-ink);
+	}
+	@media (max-width: 40rem) {
+		.miw {
+			padding: 1rem;
+		}
+		.miw__levers li {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+		.miw__levers li > :last-child {
+			grid-column: 1 / -1;
+			justify-self: start;
+		}
+	}
+</style>

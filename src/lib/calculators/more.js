@@ -61,203 +61,6 @@ function irr(flows) {
 	return (lo + hi) / 2;
 }
 
-const UA_SHARE = 0.12;
-
-const section8Calculator = {
-	id: 'section-8',
-	name: 'Section 8 rent',
-	note: 'Add a bedroom?',
-	pitch: 'What the housing authority will pay, and whether adding a bedroom pays for itself.',
-	icon: 'key',
-	title: 'Your Section 8 rental',
-	source:
-		'Fair market rent × the payment standard, minus the utility allowance when the tenant pays utilities',
-	steps: [
-		step(
-			'fmrNow',
-			'Fair market rent now',
-			'HUD’s Small Area Fair Market Rent for this ZIP code and the bedrooms it has today. Search “HUD SAFMR” and the ZIP.',
-			'What’s HUD’s fair market rent for the bedrooms it has now?',
-			'$',
-			'/mo',
-			'2,100'
-		),
-		step(
-			'fmrNew',
-			'With one more bedroom',
-			'The same HUD table, one bedroom up.',
-			'And with one more bedroom?',
-			'$',
-			'/mo',
-			'2,550'
-		),
-		step(
-			'ps',
-			'Payment standard',
-			'Housing authorities pay 90 to 110% of fair market rent. Leave blank and we use 100%.',
-			'What’s the local payment standard?',
-			'',
-			'% of fair rent',
-			'100',
-			true
-		),
-		choice(
-			'utilities',
-			'Who pays utilities',
-			'When the tenant pays, the housing authority subtracts a utility allowance from your rent.',
-			'Who pays utilities?',
-			[
-				{ value: 'tenant', label: 'The tenant' },
-				{ value: 'owner', label: 'I do' }
-			],
-			'tenant'
-		),
-		step(
-			'uaNow',
-			'Utility allowance now',
-			'On your housing authority’s website. Skip it and we estimate about 12% of the fair market rent.',
-			'What’s the utility allowance now?',
-			'$',
-			'/mo',
-			'250',
-			true
-		),
-		step(
-			'uaNew',
-			'Allowance with the extra bedroom',
-			'The allowance usually rises a little with each bedroom.',
-			'And the allowance with one more bedroom?',
-			'$',
-			'/mo',
-			'290',
-			true
-		),
-		step(
-			'cost',
-			'Cost to add a bedroom',
-			'Egress window, heat, smoke detector, a closet if your city needs one, and permits.',
-			'What would it cost to add a legal bedroom?',
-			'$',
-			'',
-			'5,000'
-		)
-	],
-	fields: [
-		{ label: 'Fair market rent', note: 'From HUD, per month', keys: ['fmrNow', 'fmrNew', 'ps'] },
-		{ label: 'Utilities', note: 'Per month', keys: ['utilities', 'uaNow', 'uaNew'] },
-		{ label: 'The conversion', note: 'One time', keys: ['cost'] }
-	],
-	figures(values) {
-		const psEstimated = blank(values.ps);
-		const ps = (psEstimated ? 100 : num(values.ps)) / 100;
-		const tenantPays = (values.utilities || 'tenant') === 'tenant';
-		const uaEstimated = tenantPays && (blank(values.uaNow) || blank(values.uaNew));
-		const uaNow = tenantPays
-			? blank(values.uaNow)
-				? num(values.fmrNow) * UA_SHARE
-				: num(values.uaNow)
-			: 0;
-		const uaNew = tenantPays
-			? blank(values.uaNew)
-				? num(values.fmrNew) * UA_SHARE
-				: num(values.uaNew)
-			: 0;
-		const payNow = num(values.fmrNow) * ps;
-		const payNew = num(values.fmrNew) * ps;
-		const now = payNow - uaNow;
-		const next = payNew - uaNew;
-		const lift = next - now;
-		const cost = num(values.cost);
-		const payback = lift > 0 ? cost / lift : Infinity;
-		return {
-			ps,
-			psEstimated,
-			uaEstimated,
-			tenantPays,
-			uaNow,
-			uaNew,
-			payNow,
-			payNew,
-			now,
-			next,
-			lift,
-			cost,
-			payback
-		};
-	},
-	run(values) {
-		const f = this.figures(values);
-		const paysBack = Number.isFinite(f.payback)
-			? `Pays back in ${f.payback < 10 ? f.payback.toFixed(1) : Math.round(f.payback)} months`
-			: 'The extra bedroom doesn’t raise the rent here';
-		return {
-			label: f.lift > 0 ? 'More rent from one more bedroom' : 'Rent change from one more bedroom',
-			value: f.lift,
-			format: 'money',
-			per: '/mo',
-			up: f.lift > 0,
-			note: (() => {
-				const guessed = [
-					f.psEstimated && 'a 100% payment standard',
-					f.uaEstimated && 'the utility allowance'
-				].filter(Boolean);
-				return guessed.length ? `${paysBack} · we estimated ${guessed.join(' and ')}` : paysBack;
-			})(),
-			rows: [
-				{ label: 'Rent with the extra bedroom', amount: Math.max(0, f.next), lead: true },
-				{ label: 'Rent now', amount: Math.max(0, f.now) },
-				{ label: 'More each month', amount: Math.max(0, f.lift), display: money(f.lift) }
-			]
-		};
-	},
-	receipt(values) {
-		const f = this.figures(values);
-		const pct = Math.round(f.ps * 100);
-		return {
-			groups: [
-				{
-					label: 'With one more bedroom',
-					lines: [
-						line(
-							`Housing authority pays · ${pct}%`,
-							f.payNew,
-							'in',
-							['fmrNew', 'ps'],
-							f.psEstimated
-						),
-						...(f.tenantPays
-							? [line('Utility allowance', f.uaNew, 'out', ['uaNew'], f.uaEstimated)]
-							: [])
-					]
-				},
-				{
-					label: 'Minus the rent today',
-					lines: [line('Contract rent now', f.now, 'out', ['fmrNow', 'ps', 'uaNow'])]
-				}
-			],
-			totalNote: 'more rent each month',
-			ratios: [
-				{ label: 'Added a year', value: f.lift * 12, format: 'money', up: f.lift > 0 },
-				{
-					label: 'Return on the conversion',
-					value: f.cost ? ((f.lift * 12) / f.cost) * 100 : 0,
-					format: 'percent',
-					up: f.lift > 0
-				}
-			]
-		};
-	},
-	plain(values) {
-		const f = this.figures(values);
-		const rule = f.tenantPays
-			? 'That’s the payment standard minus the utility allowance, since the tenant pays utilities.'
-			: 'You pay utilities, so the full payment standard applies.';
-		if (f.lift <= 0)
-			return `Adding a bedroom wouldn’t raise what the housing authority pays here. Rent stays about ${money(f.now)} a month. ${rule} Check legal bedroom rules with your city before you build.`;
-		return `Adding a bedroom would raise the Section 8 rent from about ${money(f.now)} to ${money(f.next)} a month, ${money(f.lift)} more. The ${money(f.cost)} conversion pays for itself in about ${Math.round(f.payback)} months. ${rule} Check legal bedroom rules with your city before you build.`;
-	}
-};
-
 const STRATEGIES = [
 	{ key: 'ltr', name: 'Long-term', fee: 0.08, hours: 2 },
 	{ key: 'mtr', name: 'Mid-term', fee: 0.15, hours: 8 },
@@ -268,10 +71,10 @@ const DEFAULT_OCCUPANCY = 65;
 
 const strategyCalculator = {
 	id: 'rental-strategy',
-	name: 'Short, mid or long',
-	note: 'Which pays most',
+	name: 'Compare all three',
+	note: 'Long, mid or short: which pays most',
 	pitch: 'Same house, three ways to rent it. See which one pays you the most for your time.',
-	icon: 'calendar',
+	icon: 'scale',
 	title: 'Your rental',
 	source:
 		'Monthly cash flow as a long-term, mid-term and short-term rental, after expenses, management and the mortgage',
@@ -536,6 +339,154 @@ const strategyCalculator = {
 	}
 };
 
+const stepFor = (key) => strategyCalculator.steps.find((s) => s.key === key);
+
+function singleStrategy({ id, key, name, note, pitch, icon, money: moneyKeys, extra }) {
+	const s = STRATEGIES.find((x) => x.key === key);
+	const lower = s.name.toLowerCase();
+	return {
+		id,
+		name,
+		note,
+		pitch,
+		icon,
+		title: `Your ${lower} rental`,
+		source: `Monthly cash flow as a ${lower} rental, after expenses, ${Math.round(s.fee * 100)}% management and the mortgage`,
+		steps: [
+			termStep,
+			stepFor('price'),
+			stepFor('down'),
+			stepFor('rate'),
+			...moneyKeys.map(stepFor),
+			{
+				...stepFor('manage'),
+				hint: `Managers charge about ${Math.round(s.fee * 100)}% of the ${key === 'str' ? 'bookings' : 'rent'}. Self-managing also shows your hours.`
+			}
+		],
+		fields: [
+			{ label: 'The loan', loan: true, keys: ['term', 'price', 'down', 'rate'] },
+			{
+				label: 'Money in',
+				note: 'Per month',
+				keys: moneyKeys.filter((k) => !extra.out.includes(k) && k !== extra.furnish)
+			},
+			{ label: 'Money out', note: 'Per month', keys: [...extra.out, 'manage'] },
+			{ label: 'Furnishing', note: 'One time', keys: [extra.furnish] }
+		],
+		figures(values) {
+			const f = strategyCalculator.figures(values);
+			return { ...f, r: f.rows.find((row) => row.key === key) };
+		},
+		run(values) {
+			const f = this.figures(values);
+			const guessed = [
+				f.downEstimated && '25% down',
+				key === 'str' && f.occEstimated && '65% occupancy'
+			].filter(Boolean);
+			const time = f.self ? `About ${s.hours} hours a month of your time` : 'After management fees';
+			return {
+				label:
+					f.r.cf >= 0 ? `Cash flow as a ${lower} rental` : `Cost each month as a ${lower} rental`,
+				value: f.r.cf,
+				format: 'money',
+				per: '/mo',
+				up: f.r.cf >= 0,
+				note: guessed.length ? `${time} · we assumed ${guessed.join(' and ')}` : time,
+				rows: [
+					{ label: key === 'str' ? 'Bookings' : 'Rent', amount: f.r.gross, lead: true },
+					{ label: 'Expenses', amount: f.r.opex },
+					...(f.self ? [] : [{ label: 'Management', amount: f.r.mgmt }]),
+					{ label: 'Mortgage', amount: f.mortgage }
+				]
+			};
+		},
+		receipt(values) {
+			const f = this.figures(values);
+			const r = f.r;
+			return {
+				groups: [
+					{
+						label: 'Money in',
+						lines: [
+							line(
+								key === 'str' ? `Bookings · ${f.occ}% of nights` : 'Furnished rent',
+								r.gross,
+								'in',
+								[moneyKeys[0]],
+								key === 'str' && f.occEstimated
+							)
+						]
+					},
+					{
+						label: 'Money out',
+						lines: [
+							line('Expenses', r.opex, 'out', extra.out),
+							...(f.self
+								? []
+								: [
+										line(
+											`Management · ${Math.round(r.fee * 100)}%`,
+											r.mgmt,
+											'out',
+											[moneyKeys[0]],
+											true
+										)
+									]),
+							line('Mortgage', f.mortgage, 'out', ['price', 'down', 'rate'])
+						]
+					}
+				],
+				totalNote: 'per month, after every bill',
+				ratios: [
+					{ label: 'Cash-on-cash', value: r.coc, format: 'percent', up: r.cf >= 0 },
+					f.self
+						? {
+								label: 'Per hour of your time',
+								value: r.cf / s.hours,
+								format: 'money',
+								up: r.cf >= 0
+							}
+						: { label: 'Cash to get started', value: r.cash, format: 'money', up: false }
+				]
+			};
+		},
+		plain(values) {
+			const f = this.figures(values);
+			const r = f.r;
+			const flow =
+				r.cf >= 0
+					? `cash flow about ${money(r.cf)} a month`
+					: `cost about ${money(-r.cf)} a month out of pocket`;
+			const hours = f.self
+				? ` Self-managing takes about ${s.hours} hours a month, about ${money(r.cf / s.hours)} an hour of your time.`
+				: '';
+			return `As a ${lower} rental this house would ${flow} after expenses, management and the mortgage. Getting started takes about ${money(r.cash)}, including ${money(r.furnish)} to furnish it.${hours}${key === 'str' ? ' Check the city’s short-term rental rules before you buy.' : ''}`;
+		}
+	};
+}
+
+const midTermCalculator = singleStrategy({
+	id: 'mid-term',
+	key: 'mtr',
+	name: 'Mid-term rental',
+	note: 'Furnished, 1 to 6 months',
+	pitch:
+		'Furnished stays of a month or more, for traveling nurses, insurance placements and corporate stays.',
+	icon: 'briefcase',
+	money: ['mtrRent', 'mtrOpex', 'mtrFurnish'],
+	extra: { out: ['mtrOpex'], furnish: 'mtrFurnish' }
+});
+
+const shortTermCalculator = singleStrategy({
+	id: 'short-term',
+	key: 'str',
+	name: 'Short-term rental',
+	note: 'Rented by the night',
+	pitch: 'Booked by the night like a vacation rental: nightly rate, occupancy, cleaning and all.',
+	icon: 'calendar',
+	money: ['adr', 'occ', 'strOpex', 'strFurnish'],
+	extra: { out: ['strOpex'], furnish: 'strFurnish' }
+});
 const BTCF = {
 	closing: 0.03,
 	hold: 10,
@@ -834,4 +785,9 @@ const btcfCalculator = {
 	}
 };
 
-export const moreCalculators = [section8Calculator, strategyCalculator, btcfCalculator];
+export const moreCalculators = [
+	midTermCalculator,
+	shortTermCalculator,
+	strategyCalculator,
+	btcfCalculator
+];

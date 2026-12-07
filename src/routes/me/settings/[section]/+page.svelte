@@ -1,5 +1,6 @@
 <script>
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -9,6 +10,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import * as forum from '#lib/forums/api.js';
 	import SettingsList from '#lib/components/SettingsList/SettingsList.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { sectionIds } from './sections.js';
 
@@ -217,6 +219,20 @@
 		);
 	});
 
+	let deleteOpen = $state(false);
+	let deleteError = $state('');
+
+	async function deleteAccount() {
+		deleteError = '';
+		try {
+			await ctx.user?.delete();
+		} catch (err) {
+			deleteError = err?.errors?.[0]?.message ?? 'We couldn’t delete your account. Try again.';
+			return false;
+		}
+		goto('/');
+	}
+
 	async function signOut() {
 		await ctx.clerk?.signOut();
 		goto('/');
@@ -226,7 +242,7 @@
 		account: {
 			label: 'Account',
 			icon: 'account',
-			sub: 'Handle, email, password, sign-in',
+			sub: 'Handle, email, sign-in, delete account',
 			rows: [
 				{
 					id: 'handle',
@@ -246,7 +262,6 @@
 					sub: email,
 					onclick: openProfile
 				},
-				{ id: 'password', kind: 'link', icon: 'key', label: 'Password', onclick: openProfile },
 				{
 					id: 'two-step',
 					kind: 'link',
@@ -262,6 +277,15 @@
 					label: 'Sign out',
 					danger: true,
 					onclick: signOut
+				},
+				{
+					id: 'delete-account',
+					kind: 'link',
+					icon: 'trash',
+					label: 'Delete my account',
+					sub: 'Permanently closes your RealTalk account',
+					danger: true,
+					onclick: () => (deleteOpen = true)
 				}
 			]
 		},
@@ -322,7 +346,7 @@
 		<Card>
 			<h1 class="settings__title">You’re signed out</h1>
 			<p class="settings__body">Sign in to change your settings.</p>
-			<Button variant="primary" onclick={() => goto('/auth')}>Sign in</Button>
+			<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 		</Card>
 	{:else}
 		{#if viewport.variant === 'desktop'}
@@ -337,6 +361,16 @@
 		{/if}
 	{/if}
 </main>
+
+<ConfirmDialog
+	bind:open={deleteOpen}
+	title="Delete your account?"
+	message="This permanently closes your RealTalk account and signs you out. It can’t be undone."
+	confirmLabel="Delete my account"
+	pendingLabel="Deleting…"
+	error={deleteError}
+	onconfirm={deleteAccount}
+/>
 
 <style>
 	.settings {

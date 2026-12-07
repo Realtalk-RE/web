@@ -1,4 +1,6 @@
 <script>
+	import { onMount } from 'svelte';
+	import { takeVaultDraft } from '#lib/vault/deals.js';
 	import { tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { afterNavigate, goto } from '$app/navigation';
@@ -249,6 +251,19 @@
 		if (authKnown && mode) load();
 	});
 
+	let closedDeal = $state(null);
+	onMount(() => (closedDeal = takeVaultDraft()));
+
+	$effect(() => {
+		if (!closedDeal || !authKnown || !mode) return;
+		const start = closedDeal;
+		untrack(() => {
+			closedDeal = null;
+			changeMode('mine');
+			openForm(null, { start });
+		});
+	});
+
 	afterNavigate(({ from }) => {
 		previousPath = from?.url.pathname ?? '';
 	});
@@ -281,11 +296,11 @@
 		}
 	}
 
-	function openForm(property = null, { focusValue = false } = {}) {
+	function openForm(property = null, { focusValue = false, start = null } = {}) {
 		opener = document.activeElement;
 		notice = '';
 		editingId = property?.id ?? '';
-		draft = property ? toDraft(property) : emptyDraft();
+		draft = property ? toDraft(property) : { ...emptyDraft(), ...start };
 		marketLabel = markets.find((m) => m.code === draft.market)?.name ?? NO_MARKET;
 		typeLabel = propertyTypes.find((t) => t.id === draft.type)?.name ?? typeLabels[0];
 		formError = '';

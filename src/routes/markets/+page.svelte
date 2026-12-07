@@ -1,4 +1,5 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	import CategoryTile from '#lib/components/CategoryTile/CategoryTile.svelte';
 	import Landmark from '#lib/components/Landmark/Landmark.svelte';
 	import { allMarkets } from '#lib/market/markets.js';
@@ -12,7 +13,10 @@
 	}));
 </script>
 
-<svelte:head><title>Discover markets · RealTalk</title></svelte:head>
+<Seo
+	title="Discover markets"
+	description="Prices, rents and stories for every city RealTalk covers."
+/>
 
 <div class="discover-page">
 	<main class="discover">

@@ -22,7 +22,9 @@ export default defineConfig({
 	},
 	server: {
 		proxy: {
-			'/api': LOCAL_API
+			// Everything under /api goes to apps/server, except market research, which this
+			// web service answers itself (src/lib/server/research/serve.js).
+			'^/api/(?!v1/research(/|$))': LOCAL_API
 		}
 	}
 });

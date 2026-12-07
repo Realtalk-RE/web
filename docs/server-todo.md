@@ -1,0 +1,648 @@
+# Server work to finish the Master Spec features
+
+The website side of these features is built in this repo (branch `david/edits`, December 2026). Each one needs a server change in Jason's `apps/server` before it can go live. The server code wasn't available when this was written, so this file is the hand-off.
+
+**How to finish a feature:**
+
+1. Build its endpoints below.
+2. Turn its flag on in `src/lib/features.js`.
+3. Run the checks at the end of its section.
+
+Features with no flag already work in the browser today and gain account sync from the server.
+
+Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build Plan", Master Spec tab, plus its "Community platform v2" and "GreeneHouse setup" tabs.
+
+| Feature                               | Flag                       | Website files waiting on it                                                                                               |
+| ------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Reports and moderation                | `reports`                  | `src/lib/forums/ReportButton.svelte`, `report()` in `src/lib/forums/api.js`                                               |
+| Notifications                         | `notifications`            | `src/routes/me/notifications/*`, `listNotifications()` in `src/lib/forums/api.js`, `src/routes/analyze/ReviewDeal.svelte` |
+| Daily rates                           | `rates`                    | `src/lib/rates/*`, `src/routes/rates/*`, `src/routes/analyze/TodaysRate.svelte`                                           |
+| Behind the Shine signup               | `textletter`               | `src/routes/behind-the-shine/+page.svelte`                                                                                |
+| Forum channels                        | `channels` (not wired yet) | `src/lib/components/CategoryTabs`, `src/lib/calculators/reviewDeal.js`                                                    |
+| Deal Funnel (sync)                    | none, works in browser     | `src/lib/vault/deals.js`                                                                                                  |
+| Learn › Markets research              | none, shows “coming soon”  | `src/lib/learn/markets/*`, `src/routes/learn/markets/*`                                                                   |
+| Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
+| Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
+| Home “For you” band                   | none, works in browser     | `src/lib/home/ForYou.svelte`, `src/lib/home/personal.js`                                                                  |
+| Home Feed                             | none, works in browser     | `src/lib/home/Feed.svelte`, `src/lib/home/feed.js`                                                                        |
+
+---
+
+## 1. Terms acceptance and account deletion
+
+**Now:**
+
+- Sign-in requires an "I'm 18 or older and agree to the Terms and Privacy Policy" checkbox.
+- On sign-up, `unsafeMetadata.termsAcceptedAt` (ISO time) is saved on the Clerk user, for both codes and Google.
+- Settings has "Delete my account", which calls Clerk's `user.delete()`.
+
+**Server:**
+
+- On Clerk's `user.created` webhook, copy `termsAcceptedAt` to the member record along with the terms version. Use `LEGAL_UPDATED` from `src/lib/legal.js`, currently "December 3, 2026".
+- On Clerk's `user.deleted` webhook, delete the member's profile, portfolio, deals, votes, reports filed and notification settings. For posts and replies, either delete them or show them as "Deleted member"; choose one and state it in the privacy policy. The privacy policy already promises this deletion ("How long we keep it").
+
+**Check:** delete a test account. Its profile 404s and its doors are gone.
+
+## 2. Reports and moderation
+
+**Website:** a "Report" link under every post and reply on the thread page, and "Report profile" on other members' profiles. It opens a reason picker with an optional note.
+
+**Endpoints:**
+
+- `POST /api/v1/reports`, signed in.
+  - Body: `{ target_kind: 'post' | 'reply' | 'profile', target_id: string, reason: 'pitch' | 'spam' | 'harassment' | 'privacy' | 'other', note: string (≤ 500) }`.
+  - For a profile, `target_id` is the handle.
+  - Returns 201 `{}`. A repeat report of the same target by the same member returns 200 and doesn't add a duplicate.
+  - Rate limit: 20 a day per member.
+  - Errors come back as `{ error: "message" }` (the website shows the message).
+- Moderator queue (staff only, checked the same way as `ARTICLE_REVIEWERS` for `/review`):
+  - `GET /api/v1/admin/reports?status=open|done` lists reports grouped by target, with the target's text and the reporters' reasons.
+  - `POST /api/v1/admin/reports/{id}/action` with `{ action: 'dismiss' | 'remove' | 'restore' | 'warn' | 'ban' | 'pin' | 'unpin', note }`.
+- **New-account link hold** (from the Master Spec's "No spam" rules):
+  - A post or reply with a link from an account under 7 days old, or with fewer than 5 posts, is saved as `pending_review`, and the author sees "Your post is waiting for a quick check."
+  - So is any text matching pitch patterns: Telegram, WhatsApp, "DM me", "text me at", phone numbers, "my course".
+  - `GET /posts` hides pending posts from everyone but their author.
+
+**Website still to build after the endpoints:** `/admin/moderation`, a page like `/review` with the queue and action buttons.
+
+**Turn on:** `reports: true`.
+
+## 3. Notifications
+
+**Website:**
+
+- `/me/notifications` lists alerts and marks them read.
+- "Review my deal" says replies show up in your notifications once this is on.
+
+**Endpoints:**
+
+- `GET /api/v1/me/notifications?limit=50` returns `{ notifications: [{ id, kind, actor_handle, actor_avatar_url, text, href, read, created_at }] }`, newest first.
+  - `kind`: `reply` | `thread_reply` | `mention` | `verdict` | `report_resolved`.
+  - `text` is the sentence after the handle, e.g. "replied to your deal".
+  - `href` is where tapping goes, e.g. `/forums/{post_id}`.
+- `POST /api/v1/me/notifications/read` marks all read.
+- `GET /api/v1/me/notifications/unread_count` returns `{ count }`, for the bell.
+
+**Create alerts when:**
+
+- someone replies to your post (`reply`)
+- someone replies in a thread you replied in (`thread_reply`, at most one alert per thread per hour)
+- someone mentions your @handle (`mention`)
+- your deal post reaches 10, 25 or 50 Buy/Pass/Counter votes (`verdict`)
+- a report you filed is acted on (`report_resolved`)
+
+**Preferences:** add `reply_alerts` (default on) to `/api/v1/me/notification-preferences`, then add the toggle next to "Article emails" in `src/routes/me/settings/[section]/+page.svelte`.
+
+**Email:** follows the Master Spec's two-touch rule. Opted-in reply emails go out as a daily digest at most.
+
+**Turn on:** `notifications: true`, then add the bell (see Design system).
+
+## 4. Welcome answers
+
+**Website:** new members see `/welcome`.
+
+- Name and town are saved with `PUT /api/v1/me/profile` (`display_name`, `location`), which already exists.
+- "What describes you" and strategies are kept in the browser (`rt-member`).
+
+**Server:** add `role` (`new` | `investor` | `agent` | `lender` | `contractor` | `manager`) and `strategies` (array of `long-term`, `house-hack`, `brrrr`, `short-term`, `mid-term`, `flip`, `section-8`) to the profile. Return them from `GET /me/profile`.
+
+Then:
+
+- change `src/lib/member.js` to read and write the server, and send any browser answers up once
+- pros (agent, lender, contractor, manager) get the "pro disclosure" label on their profile and posts, per Our promise
+
+## 5. Deal Funnel and My Vault
+
+**Website:**
+
+- `/funnel` (its own tab in the top bar) is the Deal Funnel. Saved properties (always) and tracked calculator results move through four steps: `analyze` → `offer` → `escrow` → `vault` (moved to My Vault), or `passed`.
+- Four dashes at the top of the page and on each deal fill in as the deal moves along.
+- Offer and Escrow each have a checklist, kept per deal in `checks`:
+  - offer: `preapproval`, `agent`, `offer`
+  - escrow: `inspection`, `appraisal`, `loan`, `insurance`, `walkthrough`
+- "Closed: move to My Vault" sets the stage to `vault` and opens `/vault` (owned properties, under the member's account) with the add form filled in from the deal.
+- Older browser data used `analyzed`, `pursuing`, `contract` and `closed`. `deals.js` maps them to the new steps on read; the server import should do the same.
+- Everything is stored in the browser:
+  - `rt_vault_deals` holds stages, checks, hidden and tracked results
+  - `rt_analyze_properties` and `rt_analyze_results` already existed
+- `src/lib/vault/deals.js` is the only file that touches storage. Its function names and shapes are the contract to keep.
+
+**Endpoints (signed in):**
+
+- `GET /api/v1/me/deals` returns `{ deals: [Deal] }`.
+- `POST /api/v1/me/deals` creates a deal from `{ kind: 'property' | 'result', title, calculator_id, values, stage }`.
+- `PATCH /api/v1/me/deals/{id}` accepts `{ stage?, checks?, hidden?, post_id? }` and appends to `stage_history`.
+- `DELETE /api/v1/me/deals/{id}`.
+- Deal shape: `{ id, kind, title, calculator_id, values, stage, checks: { preapproval, agent, offer, inspection, appraisal, loan, insurance, walkthrough }, post_id, stage_history: [{ stage, at }], created_at, updated_at }`.
+- `title` may be a street address. It is private to the owner and never returned on public endpoints.
+- **Import:** on first sign-in after this ships, the website posts its browser deals, saved properties and past results once. The server de-dupes by address key or by `calculator_id` plus values.
+- **Saved properties:** move `rt_analyze_properties` to the server too (`GET/PUT /api/v1/me/properties`), since a saved property is a deal.
+
+**Forum link:**
+
+- When a member posts a deal from a calculator, store `deal_id` on the post.
+- `GET /posts` and `GET /posts/{id}` return `deal_stage`, which the website shows as a tag ("In escrow") on the post.
+- Moving the deal's stage updates the post. The stage tag needs a slot in `PostCard`; see Design system.
+
+**Checklist leads:**
+
+- Today the Offer checklist's pre-approval and agent steps, and the Escrow checklist's loan step, open an email to Intake@TheOneBrokerage.com and info@davidgreene24.com.
+- Replace them with `POST /api/v1/leads` taking `{ kind: 'preapproval' | 'agent', deal_id, name, phone, email, best_time }`. It sends the One Brokerage lead into Jungo with the deal's numbers, logs consent, and returns `{ ok }`.
+- Then change `src/lib/vault/Checklist.svelte` to a short form instead of `mailto:`.
+
+## 6. Daily One Brokerage rates
+
+**Website:**
+
+- `src/lib/rates/rates.js` reads `GET /api/v1/rates` and shows:
+  - a "Today's rates" band on the home feed
+  - `/rates`
+  - a "Today's One Brokerage rate" box in every calculator with a rate step, which fills an empty rate box once and offers "Use today's rate"
+- Rates older than 3 days are treated as missing.
+- Learn › Markets uses the `investment` rate for every cash-flow number (the typical rental, the share of neighborhoods that cash flow, and the rental and BRRRR scores). `rateNow()` in `src/lib/server/research/serve.js` checks it once an hour and falls back to 7% (David, December 4, 2026) when it's missing or stale. Market pages name the rate's source and date.
+- The calculator-to-rate mapping is `rateTypeFor()`: house hack and home cost use primary residence, flip and rehab use fix and flip, everything else uses DSCR.
+
+**Endpoints:**
+
+- `GET /api/v1/rates`, public, cache 5 minutes. Returns `{ as_of: ISO date-time, rates: [{ type, rate, points, apr, change }], history: [{ date, type, rate }] }`.
+  - `type` is one of `dscr`, `flip`, `primary`, `investment`, `heloc`.
+  - `change` is today minus the previous business day's rate.
+  - `apr` only for `primary` and `heloc`, pending compliance.
+  - `history` keeps every day, never overwritten, newest first. It's for the rates page chart.
+- `PUT /api/v1/staff/rates`, One Brokerage staff only, body `{ date, rates: [{ type, rate, points, apr }] }`. Entered once each business morning.
+
+**Website still to build after the endpoints:**
+
+- a staff entry screen at `/staff/rates` (five rows, saves with the PUT)
+- the history chart on `/rates`
+
+**Turn on:** `rates: true`.
+
+## 7. Behind the Shine textletter
+
+**Website:** `/behind-the-shine` with the mobile number signup and a consent checkbox. It posts to the endpoint below.
+
+**Endpoint:** `POST /api/v1/textletter/subscribe`, public, taking `{ phone, consent: true, source }`.
+
+- Validate and normalize the number (E.164).
+- Store a consent record: number, time, IP, user agent, the exact consent wording and its version.
+- Send the welcome text through the text provider (to be chosen; the spec mentions a separate One Brokerage textletter too).
+- Return `{ ok: true }`. Rate limit by IP.
+- STOP and HELP are handled by the provider and must mark the record.
+
+**Also:**
+
+- the archive of past issues (`GET /api/v1/textletter/issues`) for the page's "Browse past issues"
+- the carrier registration of the texting number (blocks phone codes too)
+
+**Turn on:** `textletter: true`, after the lawyer approves the consent wording.
+
+## 8. Forum channels
+
+**Proposal (David to approve):** channels by purpose instead of property type:
+
+- `analyze-my-deal`: calculator posts land here
+- `ask-seeing-greene`
+- `just-closed`
+- `financing`
+- `contractor-bids`
+- `general`
+
+Property type becomes a separate `property_type` field used as a filter.
+
+**Server:**
+
+- accept the new category ids and `property_type` on `POST /posts`
+- filter `GET /posts?category=&property_type=`
+- migrate existing posts: current category becomes `property_type`, and the new category is `analyze-my-deal` if the post has a calculation, otherwise `general`
+
+**Website after:**
+
+- new channel icons in `CategoryTabs` (Design system)
+- `FORUM_FOR` in `src/lib/calculators/reviewDeal.js` becomes `analyze-my-deal`
+- a property type filter in the feed
+
+## 9. Greene Room (Spaces)
+
+`src/lib/spaces/data.js` is mocked. The spec's live room ("The Greene Room") needs real room endpoints: list rooms, join, and the speaker queue. Podcasts links to `/spaces` as "The Greene Room".
+
+## 10. Deal card link previews
+
+"Share as image" already makes the image in the browser (`src/lib/calculators/dealCard.js`). Later, a server-made preview image for links (`/og/deal?...`) lets a shared calculator link show the card in texts and social posts.
+
+---
+
+## 11. Learn › Markets research
+
+**Phase 1 is live in this repo (December 4, 2026).** The web service answers
+`/api/v1/research/*` itself (`src/lib/server/research/serve.js`, hooked in `src/hooks.server.js`
+before the proxy) from `src/lib/server/research/markets.json`. That file is built from free Census
+files by `pnpm research:build` (`scripts/research/build.mjs`): all 925 metro and micro areas with
+tiers, parents, population, growth, migration, income, rent and home value, renters, vacancy,
+apartments, home age and 12 months of building permits. Re-run it when Census publishes new
+numbers (permits monthly, the rest yearly) and commit the new file.
+
+**Needed on the live web service:** `CLERK_SECRET_KEY` must be set, because the research
+endpoints check the member's sign-in themselves. Without it every member gets "Sign in to research
+markets" (401). The free-use limit is enforced through `POST /api/v1/meter` with
+`kind: 'market'`; until apps/server accepts that kind, members are let through.
+
+**Phase 2 (also live):** unemployment and the biggest industries (Census survey), asking-rent
+and home-value trends (Zillow, matched by metro name; 868 of 925 markets), homes for sale, days
+on market and price cuts (Realtor.com, by CBSA code; all 925), and 18,494 zip-code
+neighborhoods (`hoods.json`, Census 5-year survey by zip, each zip placed in the market of the
+county holding most of its land and named for the nearest town). Zillow's and Realtor.com's terms
+of use still need a check before launch.
+
+**Free but blocked from an automated download:**
+
+- **BLS (job growth, monthly unemployment):** live since December 4, 2026. The build reads
+  `BLS_API_KEY` from `.env` (registered to Real Talk Real Estate at
+  https://data.bls.gov/registrationEngine/). Unemployment comes from LAUS for all metro and micro
+  areas; job growth from CES total nonfarm jobs for metros (386 of 387; BLS doesn't list Weirton,
+  WV under West Virginia). BLS says keys must be renewed at least once a year, so re-register
+  before December 2027. Without a key, the build skips BLS and falls back to the Census survey's
+  yearly unemployment. A production rebuild needs the same key in that environment.
+- **FEMA National Risk Index (flood, wildfire, heat, hurricane):** the download page refused
+  automated requests (403). Someone can download `NRI_Table_Counties.zip` by hand into
+  `.cache/research/` and the script can read it from there (not written yet).
+- **FBI crime:** live since December 4, 2026. `scripts/research/crime.mjs` downloads each
+  agency's violent and property crime counts for the latest 12 months from the FBI Crime Data
+  Explorer API (key `DATA_GOV_API_KEY` in `.env`, from https://api.data.gov/signup/), saving as it
+  goes so it can resume, then adds them up by county. `build.mjs` turns that into crimes per 1,000
+  residents per market, shown only where reporting agencies cover at least half the residents.
+  Re-run `crime.mjs --refresh` once a year, then `pnpm research:build`. Go slowly: about
+  13 requests a second got the key blocked (403/503) after ~2,900 requests, so the script sends
+  about 2 a second and waits 10 minutes whenever the FBI refuses. It only downloads agencies in
+  counties that belong to a market (~14,900); a full refresh takes about 4 hours.
+
+**Later, on apps/server (optional):** take over these endpoints with the same response shape and
+remove the hook.
+
+**Build the free sources first.** Anything that needs a paid source waits; it's listed for
+David's approval in `docs/paid-services.md`.
+
+Website: `/learn/markets` (every market, by tier), `/learn/markets/{id}` (one market) and
+`/learn/markets/{id}/{hood}` (one neighborhood). Code: `src/lib/learn/markets/`. With no server
+data the pages say "coming soon". On a local dev server only, `sample.js` fills in made-up
+numbers under a "Sample data, not real" banner; production builds never include that file.
+
+### Endpoints
+
+- `GET /api/v1/research/markets` →
+  `{ as_of: "2026-11", sources: [{ name, url }], markets: [Market] }`
+- `GET /api/v1/research/markets/{id}` → one `Market` plus `summary`, `industries`,
+  `employers`, `neighborhoods: [{ id, name, metrics }]`, `sources`, `as_of`
+- `GET /api/v1/research/markets/{id}/neighborhoods/{hood}` →
+  `{ id, name, market: { id, name, state }, summary, metrics, sources, as_of }`
+
+`Market` = `{ id: "phoenix-az", name: "Phoenix", state: "AZ", tier: "primary" | "secondary" | "tertiary", parent: id | null, metrics }`.
+`industries` = `[{ name, share }]` (percent of jobs). `employers` = `[{ name, jobs? }]`.
+`summary` is a short plain-English read; leave it out rather than send filler.
+
+### Tiers
+
+Use Census CBSAs (metropolitan and micropolitan statistical areas) and the latest Census
+population estimates:
+
+- **primary**: every metro of 500,000 people or more; `parent` is null. That's 111 metros
+  in the July 2025 estimates, from New York (20.1 million) down to Springfield, MO (500,694).
+- **secondary**: metros and micro areas of 100,000 to 500,000; `parent` is the nearest primary
+- **tertiary**: metros and micro areas under 100,000; `parent` is the nearest secondary
+
+The list must cover **every** CBSA, not a hand-picked few: 111 primaries plus roughly 280
+smaller metros and about 540 micro areas below them. The local sample (`sample.js`) lists all
+111 primaries by name so the pages can be checked at full size; only a few of them have sample
+secondaries and tertiaries.
+
+### Building the tree (a script, not by hand)
+
+The whole tree comes from three free Census files, so it can be rebuilt each year in seconds:
+
+1. **CBSA population estimates** (Census "Metropolitan and Micropolitan Statistical Areas
+   Population Totals"): every CBSA's code, name and population. This sets each tier.
+2. **CBSA Gazetteer file** (Census Gazetteer, "Core Based Statistical Areas"): each CBSA's
+   center point (latitude and longitude).
+3. **CBSA delineation file** (Census "Delineation Files"): which counties make up each CBSA, for
+   joining county-level data (BLS, ACS, FEMA) to markets.
+
+Then, for each secondary, `parent` = the closest primary by distance between center points;
+for each tertiary, `parent` = the closest secondary. If the closest is more than about 200
+miles away, attach it to the closest primary instead. `id` = a slug of the main city and state
+(`chattanooga-tn`), and keep the CBSA code too (`cbsa: "16860"`) so yearly updates match up.
+Re-run it every spring when Census publishes the new estimates.
+
+### Metrics
+
+Every field is optional. Send only numbers you have, and the page leaves the rest out.
+Percentages are numbers like `3.2` for 3.2%.
+
+| Field                                                                                              | Meaning                                                        | Suggested source                                                                           |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `job_growth_1y`, `unemployment_rate`                                                               | Year-over-year job change; unemployment                        | BLS CES and LAUS                                                                           |
+| `median_household_income`                                                                          | Median household income                                        | Census ACS                                                                                 |
+| `top_industry_share`, `industries`                                                                 | Share of jobs by industry                                      | BLS QCEW                                                                                   |
+| `employers`                                                                                        | Largest employers                                              | Local economic development offices, or a licensed source                                   |
+| `population`, `population_growth_1y`, `net_migration`                                              | People and migration                                           | Census population estimates; IRS migration data                                            |
+| `median_price`, `price_growth_1y`                                                                  | Typical home value and its 1-year change                       | Zillow ZHVI                                                                                |
+| `median_rent`, `rent_growth_1y`                                                                    | Typical rent and its 1-year change (rents up or down)          | Zillow ZORI                                                                                |
+| `rent_forecast_1y`                                                                                 | Expected rent change, next 12 months (rents rising or falling) | Source to be chosen; no free metro-level forecast                                          |
+| `price_to_rent`                                                                                    | `median_price ÷ (median_rent × 12)`                            | Worked out from the two above                                                              |
+| `cap_rate`                                                                                         | Typical rental cap rate                                        | Source to be chosen                                                                        |
+| `housing_starts_12m`                                                                               | Homes started, last 12 months                                  | Census publishes starts only nationally and by region; metro starts need a licensed source |
+| `permits_12m`, `permits_per_1000`                                                                  | Building permits issued, last 12 months                        | Census Building Permits Survey                                                             |
+| `months_of_supply`, `days_on_market`                                                               | For-sale inventory and speed                                   | Realtor.com research data                                                                  |
+| `rental_vacancy_rate`, `vacant_units`                                                              | Rental vacancy and vacant homes                                | Census ACS                                                                                 |
+| Rental demand fields                                                                               | How fast rentals fill                                          | See "Rental demand" below                                                                  |
+| `renter_share`                                                                                     | Rented vs owner-occupied homes                                 | Census ACS (tenure)                                                                        |
+| `multifamily_share`                                                                                | Apartments (5+ units) vs single-family                         | Census ACS (units in structure)                                                            |
+| `median_home_age`                                                                                  | Current year minus median year built (works per neighborhood)  | Census ACS                                                                                 |
+| `landlord_laws` (`friendly` / `balanced` / `tenant`), `eviction_days`, `rent_control`, `str_rules` | Landlord rules                                                 | Kept by hand from state and city law; lawyer review                                        |
+| `property_tax_rate`, `insurance_change_1y`                                                         | Holding costs                                                  | Census ACS (taxes paid ÷ value); insurance source to be chosen                             |
+| `crime_per_1000`, `school_rating`                                                                  | Safety and schools                                             | FBI crime data; a licensed school rating source                                            |
+| `flood_risk`, `wildfire_risk`, `heat_risk`, `hurricane_risk` (`low` / `moderate` / `high`)         | Climate risk                                                   | FEMA National Risk Index                                                                   |
+
+Neighborhoods use the same fields at the neighborhood level (Census tracts or ZIPs rolled
+up into named neighborhoods; boundaries from a provider to be chosen).
+
+### Heat score
+
+The website works out the 1–10 investor heat score itself from the metrics
+(`src/lib/learn/markets/heat.js`), so it needs no endpoint. It needs at least 4 of: job growth,
+population growth, rent growth, expected rent growth, price to rent, rental vacancy, time to
+lease a rental, months of rentals on the market, permits per 1,000 and landlord laws. The
+cut-offs and weights are a first pass to tune with David.
+
+### Rental demand (how fast rentals fill)
+
+The website works out a **Rental demand** pattern for every market and neighborhood
+(`src/lib/learn/markets/rental.js`) and shows it as a card on the page, a line on the market
+list and a row in Compare. The server only sends the raw numbers below.
+
+| Field                                        | Meaning                                                  | Source                                       |
+| -------------------------------------------- | -------------------------------------------------------- | -------------------------------------------- |
+| `rental_dom`, `rental_dom_12m_ago`           | Median days a rental is listed before it's leased        | RentCast `/v1/markets` `rentalData` (by zip) |
+| `rental_listings`, `rental_listings_12m_ago` | Rentals listed for rent right now                        | RentCast                                     |
+| `rentals_leased_30d`                         | Rental listings taken off the market in the last 30 days | RentCast (listings removed), to confirm      |
+| `asking_rent`, `asking_rent_12m_ago`         | Median asking rent on listed rentals                     | RentCast                                     |
+| `renter_units`                               | Homes lived in by renters                                | Census ACS table B25003 (tenure)             |
+| `vacant_for_rent`, `rented_not_occupied`     | Empty homes for rent; rented but not moved into yet      | Census ACS table B25004 (vacancy status)     |
+
+How the website reads them:
+
+- **Months of rentals on the market** = `rental_listings ÷ rentals_leased_30d`. Under 1 is tight;
+  over 2 is soft.
+- **The pattern** compares with 12 months ago, never last month, because rentals are seasonal.
+  Each of these moves the score one step:
+  - days to lease down 10% or more (tighter) or up 10% or more (looser)
+  - rentals listed down 10% or more (tighter) or up 10% or more (looser)
+  - asking rent up 1.5% or more (tighter) or down 1.5% or more (looser)
+- Two or more steps tighter = **Tightening**; two or more looser = **Loosening**, or
+  **Oversupply warning** when permits are 6 or more per 1,000 residents. Anything else is
+  **Steady**. With fewer than two of the three numbers there's no pattern.
+
+**Server work:**
+
+- **Confirm RentCast's fields first** with a free developer key (50 requests): rental days on
+  market, listing counts and history were read from a partial copy of their docs. Check whether
+  it reports listings removed (for `rentals_leased_30d`) and whether it covers cities as well as zips.
+- RentCast is by zip code. Roll zips up to neighborhoods and markets, weighting days on market and
+  rent by each zip's listing count, and adding up listing counts.
+- Refresh monthly. Pricing on their site (December 2026): $74/mo for 1,000 requests, $199 for
+  5,000, $449 for 25,000 ($0.015 each over). All ~38,000 US zips monthly is about $640/mo; only
+  zips inside the 111 major metros, or only markets members open, costs much less. Decide with David.
+- Also worth asking: whether David's brokerage MLS feed can supply leased rentals with days on
+  market. MLS rules limit how that data can be shown, so check the license first.
+- Later: use a market's `rental_dom` as the calculators' default vacancy instead of a flat guess.
+
+### Access during the beta
+
+The site is in beta (`BETA` in `src/lib/beta.js`): every signed-in member gets every market
+feature, free. The free / Plus / Elite split for markets, and what apps/server needs for it
+(`GET /api/v1/me/membership`), is saved in `docs/plans-later.md`.
+
+- Every `/api/v1/research/*` endpoint requires a signed-in member (401 otherwise), checked on this
+  web service with `CLERK_SECRET_KEY`.
+- A build with no Clerk key (local dev, tests) answers everyone; the header
+  `x-preview-tier: free|plus` (or `?locked=1` / `?plus=1` on a local page) previews the plans.
+
+### Scores
+
+`src/lib/learn/markets/scores.js` works out three 1–10 scores from each market's numbers:
+
+- **Cash flow:** price to rent (most weight), violent crime, property crime, rental vacancy.
+- **Growth:** job growth, population growth, people moving in per 1,000, rent growth, home value
+  growth.
+- **Short-term rental:** only the likelihood of finding a cash-flowing short-term rental and
+  regulation risk (David, December 4, 2026). No safety, no long-term rent, no seasonality. Today it
+  stands in with vacation demand: vacation homes as a share of all homes (Census ACS B25004),
+  lodging jobs per 1,000 residents (Census County Business Patterns, NAICS 721) and home prices.
+  Real short-term rental income needs a paid source with permission to display (Airbtics or AirDNA;
+  see `docs/paid-services.md`). Regulations will lower the score once the laws list exists
+  (proposed: permit −0.5, caps or zones −2, owner-occupied only −4, banned → 1).
+- **Safety:** violent and property crime (used by Find my market and Recommends, not shown alone).
+
+Cut-offs and weights are a first pass to tune with David.
+
+### Find my market and RealTalk Recommends
+
+- `/learn/markets/find`: asks permission first, then budget, pre-approval (and amount), strategy,
+  home state and city, how far they'd buy, how much safety matters and market size. Ranking is in
+  `src/lib/learn/markets/quiz.js`: markets whose median home value is within 25% of the budget or
+  pre-approval (the lower), 50,000+ people, in range, weighted by strategy. Results offer a
+  pre-approval email to The One Brokerage and an agent referral email (`AGENT_REFERRAL_CONTACT` in
+  `src/lib/companies.js`). Later: send these as leads through `POST /api/v1/leads` (section 5).
+- `/learn/markets/recommended`: the list lives in `src/lib/server/research/recommended.js` with
+  `approved: false` until David signs off; the live site shows "coming soon" until then.
+
+## 12. News: which articles to pull, and big employers
+
+**Status: draft rules for David to approve (December 4, 2026).** The articles come from the server (`GET /api/v1/articles`, classified into five topics in `apps/server internal/articles`), which wasn't available when this was written. These rules are for whoever builds the article picker there. The website side already shows the "Big employers moving in" band on the news home (`src/lib/NewsSection.svelte`), fed by `GET /api/v1/research/employers` from the hand-built list.
+
+### What a story has to be about
+
+Every story must help an investor decide **where to buy, what to pay, or how to finance**. Pull a story only if it is mainly about one of these:
+
+1. **Market numbers:** home prices, rents, inventory, days on market, foreclosures, new construction. Prefer the official releases (Case-Shiller, NAR existing-home sales, Census new residential construction, Freddie Mac rate survey, BLS CPI shelter, Census vacancy).
+2. **Rates and money:** Fed decisions, mortgage rates, lending rules (FHFA, Fannie/Freddie, DSCR and investor loans), insurance costs.
+3. **Policy that changes the numbers:** rent control, short-term rental bans and permits, zoning and ADU rules, property tax, eviction law, tax changes for landlords. Tag the market(s) it applies to.
+4. **Jobs moving in or out (new):** plant, data center, warehouse, headquarters or hospital announcements of 250+ jobs, and layoffs or closures of 250+ jobs. Official layoff notices (state WARN filings) count as a source.
+5. **Local market stories** for a market in Learn › Markets (925 metro and micro areas), tagged with that market's id.
+
+**Leave out:** celebrity and luxury listings, listicles ("10 best cities…"), sponsored or press-release-only stories with no numbers, national politics with no housing tie, crime blotters, opinion columns, and anything a guru is selling.
+
+### Ranking (most relevant first)
+
+Score each candidate and show the highest first:
+
+| Signal                                                                                             | Points                         |
+| -------------------------------------------------------------------------------------------------- | ------------------------------ |
+| About a market the member follows, saved a property in, or picked at sign-up (`src/lib/intent.js`) | +40                            |
+| About any of the 925 research markets (tagged with its id)                                         | +15                            |
+| Has numbers (a price, rent, rate, job count or percentage) in the first two paragraphs             | +15                            |
+| Primary source (government release, company or governor announcement) or a top-tier outlet         | +15                            |
+| Jobs story with 1,000+ jobs, or a policy story that changes rent, taxes or STR rules               | +10                            |
+| Published in the last 24 hours / 3 days / 7 days                                                   | +20 / +10 / +0                 |
+| Same story already shown from another outlet                                                       | drop (keep the primary source) |
+| On the "leave out" list                                                                            | drop                           |
+
+Every story still goes through `/review` (`ARTICLE_REVIEWERS`) before it publishes, as today.
+
+### A sixth topic: Jobs
+
+Add `jobs` ("Jobs moving in") to the topics (`src/lib/topics.js` lists the five today). A jobs story carries: market id, company, city, jobs, investment, stage (announced, being built, open, delayed, paused, cancelled), and its source link.
+
+### Close the loop with the market scores
+
+Today the big-employer list is a file built by hand (`scripts/research/job-announcements.json`, 187 projects, checked December 4, 2026), and it only changes when someone edits it. On the server it should become a table:
+
+- When a reviewer approves a jobs story, its project is added to (or updates) the table, including stage changes such as delays and cancellations.
+- Layoffs and closures go in the same table with negative jobs.
+- `pnpm research:build` reads the table instead of the file, so the growth score and "Higher-paying jobs coming" stay current.
+
+Rules the build already applies (`readAnnouncements` in `scripts/research/build.mjs`): open or being built counts in full, announced 60%, delayed 30%, paused or cancelled 0. Warehouses don't count as higher-paying. These factors only ever raise a score (`lift` in `src/lib/learn/markets/scores.js`), because the list is never complete.
+
+### Checks
+
+- A story about rent control in a followed market ranks above a national rates story from the same day.
+- A celebrity-home story never appears.
+- The same plant announcement from three outlets shows once, linking to the company or governor release.
+- Approving a jobs story adds its project to the market's "Big employers moving in" list after the next research build.
+
+## 13. Home “For you” band
+
+The top of the home page now has a personal band (Master Spec, Feed, “viewer-first order”, October 24). Each card shows only when it has something real; a signed-in member with nothing yet sees one “Make home yours” card. Signed-out visitors see it only if they saved markets in this browser.
+
+| Card                   | Shows today                                                                                       | Waiting on the server                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Since your last visit  | New episodes since the last visit (from `/api/v1/podcasts/all/episodes`)                          | Replies to your posts (the `notifications` flag); today’s DSCR move (the `rates` flag); Vault equity change (needs `GET /portfolio`, already used by My Vault)                     |
+| Your Vault             | Value, equity, cash flow and top three properties from `GET /portfolio`; deals in the Deal Funnel | Nothing new                                                                                                                                                                        |
+| Rate watch             | Hidden until the `rates` flag is on                                                               | A text when DSCR hits the member’s target: `PUT /api/v1/me/rate-watch { type: 'dscr', target }`, checked when The One Brokerage posts the day’s rates, sent only with text consent |
+| Your markets this week | Markets saved in Learn › Markets, with value, rent, price to rent and “Run a deal here”           | Saved markets on the account (§11), so they follow the member across devices                                                                                                       |
+
+**Kept in the browser for now** (move to the account):
+
+- `rt-home-visit`: when the last visit began and the Vault equity then. Server: `last_home_visit_at` and `last_equity` on the member, updated when a visit starts (30 minutes apart counts as a new visit).
+- `rt-rate-watch`: the Rate watch target.
+
+**Not in this band yet** (personalization, Master Spec “Feed personalization and activity tracking”): interest scores, “Why am I seeing this?” and “Show less like this”, and the Personalize my Feed switch.
+
+### Checks
+
+- A member who last visited three days ago sees episodes published since then, newest first, and not older ones.
+- Reloading home within 30 minutes keeps the same list.
+- A member with properties in My Vault sees their value, equity and cash flow, and “Update values” opens My Vault.
+- With the `rates` flag on, a member who sets a 6.5% target sees “It’s at or below your 6.5% target today” on a day DSCR is 6.5% or less.
+
+## 14. Home Feed
+
+**Status: built in the browser (December 5, 2026).** The news home has a **Feed** below the top section, in place of the rows of stories (topic pages keep their rows). Two orders: **For you** (ranked) and **Latest** (newest first). Code: `src/lib/home/feed.js` (ranking), `feedItems.js` (item kinds and local content), `feedSources.js` (server routes), `Feed.svelte`, `FeedItem.svelte`, `BreakingBar.svelte`, `saved.svelte.js`, and the Saved page at `/saved`.
+
+Every server-made item is optional: until its route answers, the item stays out of the Feed. Routes marked **new** don't exist yet.
+
+### Items and where they come from
+
+| Item                                                      | Route                                             | Status                                                               |
+| --------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------- |
+| News stories                                              | `GET /api/v1/articles`                            | Exists. Stories need a `market_id` to rank for members who saved it. |
+| Forum posts                                               | `GET /api/v1/posts?limit=40`                      | Exists. The six most-liked stay in "Top in forums" and are left out. |
+| Market updates                                            | `GET /api/v1/research/markets` (+ one market)     | Exists, served locally from Census data.                             |
+| Jobs moving in                                            | `GET /api/v1/research/employers`                  | Exists, from the hand-built list (§12).                              |
+| Today's rates                                             | `GET /api/v1/rates`                               | Waiting on the `rates` flag (§6).                                    |
+| New episodes                                              | `GET /api/v1/podcasts/all/episodes`               | Exists.                                                              |
+| New members                                               | `GET /api/v1/members/recent?limit=6`              | **New**                                                              |
+| Breaking news bar                                         | `GET /api/v1/feed/breaking`                       | **New**                                                              |
+| Trending now                                              | `GET /api/v1/feed/trending`                       | **New**                                                              |
+| Behind the Shine                                          | `GET /api/v1/textletter/issues/latest`            | **New**                                                              |
+| Market update calendar                                    | `GET /api/v1/feed/calendar`                       | **New** (needs an economic calendar source)                          |
+| Upcoming live events                                      | `GET /api/v1/events/upcoming`                     | **New** (Spartan League is added in the browser, Thursdays 5 PM PT)  |
+| David's X posts                                           | `GET /api/v1/feed/x-posts`                        | **New** (X API for @davidgreene24)                                   |
+| Real Talk Shorts                                          | `GET /api/v1/shorts`                              | **New**                                                              |
+| Member wins                                               | `GET /api/v1/member-wins`                         | **New** (approved cards only)                                        |
+| Deal of the Week                                          | `GET /api/v1/deal-of-the-week`                    | **New**                                                              |
+| Quick quiz                                                | `GET /api/v1/feed/quiz`                           | **New**                                                              |
+| "Did you know" facts                                      | `GET /api/v1/feed/facts`                          | **New**                                                              |
+| Better-Guests listings                                    | `GET /api/v1/better-guests/properties`            | **New** (from better-guests.com, a David company)                    |
+| Coast to Coast property of the week                       | `GET /api/v1/coast-to-coast/property-of-the-week` | **New** (Angela picks it; shown on the Wanna getaway? tile)          |
+| Run the numbers, free guide, Ask David, David’s companies | none                                              | Built in the browser.                                                |
+| Featured market                                           | research markets                                  | Built in the browser: this week's pick of fast-growing big metros.   |
+
+### Route shapes
+
+All public, newest first, cacheable for a few minutes unless noted.
+
+- **`/members/recent`** → `{ members: [{ handle, display_name, avatar_url, location, role, joined_at }] }`. Only members who finished the welcome steps, with only what their profile shows publicly; `role` is the welcome answer.
+- **`/feed/breaking`** → `{ breaking: { id, headline, href, time } | null }`. Staff turn it on and off; a new `id` shows it again to members who closed the last one.
+- **`/feed/trending`** → `{ trending: { id, headline, happening, why_it_matters, what_to_do, tool: { label, href }, also_trending: [{ headline, href }], sources, discuss_href, updated_at } }`. Drafted by the AI from the news cycle, approved by the team (Master Spec, October 24).
+- **`/textletter/issues/latest`** → `{ issue: { id, number, sent_at, bullets: [], image_url, url } }`. `image_url` is the approved masthead; `url` is the hosted issue page. Shown near the top on the day it ships, then as an ordinary item for a week.
+- **`/feed/calendar`** → `{ events: [{ id, name, date, impact: 'high'|'normal', question, why_it_matters, href }] }`. Fed dates from the Federal Reserve calendar; other reports from an economic calendar source to be chosen.
+- **`/events/upcoming`** → `{ events: [{ id, title, show, starts_at, href }] }`. Greene Room recordings and live sessions.
+- **`/feed/x-posts`** → `{ posts: [{ id, text, url, created_at, replies, reposts, likes }] }`. Through X's official API.
+- **`/shorts`** → `{ shorts: [{ id, title, thumbnail, url, duration, show, published_at }] }`. The best 30 to 60 second moments of each new episode.
+- **`/member-wins`** → `{ wins: [{ id, first_name, city, strategy, photo_url, sentence, handle, learn: { label, href }, approved_at }] }`. Only cards the member consented to and David's team approved (Master Spec, November 5). The card's button reads "Meet {first name}" and opens their profile until there's a friends feature.
+- **`/deal-of-the-week`** → `{ deal: { id, city, price, rent, details, analyses, posted_at, ends_at, href } }`. City and numbers only, no address; `href` opens the analyses and the vote.
+- **`/feed/quiz`** → `{ quiz: { id, question, options: [{ id, label }], answer, explanation, topic } }`. A new question each day. Points stay off while points are off.
+- **`/feed/facts`** → `{ facts: [{ id, text, topic, source, as_of }] }`. From the "Did you know" doc (158 facts, still waiting on David's review); facts with numbers need `source` and `as_of`. The browser picks one by the member's strategies, or by day.
+- **`/better-guests/properties`** → `{ property_of_the_week: Property | null, new_properties: [Property] }`, with `Property = { id, name, town, photo_url, facts: [], url, listed_at }`. Our server reads it from better-guests.com. Better-Guests is a David Greene company, so these show "A David Greene company." and personalization never boosts them; the property of the week is spread out with the company tiles.
+- **`/coast-to-coast/property-of-the-week`** → `{ property: { id, name, town, special, url } | null }`. Angela picks the Coast to Coast Getaways property of the week and its special, so she needs a staff screen to set it (or a field we read from Coast to Coast's site). The Wanna getaway? tile reads "This week: {name} in {town}. {special}" and links to the stay; with no pick it shows the usual line.
+
+### How "For you" ranks (Master Spec, October 21)
+
+- **Interest scores per tag** (kind, topic, market, strategy). Starting weights: profile answer 10 (strategies and saved markets), calculator run 5, guide download 4, post or reply 4, like or save 3, read past 75% or watched past 50% 3, search 2, tap 1, Show less like this −10. Each signal halves every 30 days. The browser counts taps, saves and Show less (`rt-feed-interest`); the others need the server.
+- An item's score = points for its kind + freshness (up to 30, halving daily) + 2.5 × its tags' interest (between −40 and +50).
+- **Balance:** never three of a kind in a row, and no one interest takes more than 60% of the personal picks.
+- **Why you're seeing this** shows on personal picks, with **Show less like this** (hides it and counts −10 against that reason).
+- **Fixed places, never personalized:** Trending now first, Behind the Shine second on the day it ships, Today's rates third, Run the numbers fifth, David's companies and the Better-Guests property of the week (one tile at a time, never side by side, each with its ownership note) from seventh on, every sixth item (closer together on a short Feed, never under every third), Featured market tenth, the market calendar twelfth. Personalization never boosts David's companies (The One Brokerage, Coast to Coast, Better-Guests).
+- **New dots:** stories, episodes, Behind the Shine, Shorts and member wins show New until they've been on screen for a moment (`rt-feed-seen`).
+- **Saved:** stories, episodes and Behind the Shine issues have a bookmark; the Saved page lists them (`rt-saved`).
+
+### Moving it to the server
+
+- `GET /api/v1/feed?order=foryou|latest&cursor=` returns the mixed, ranked items with the same rules, reading the member's saved markets, welcome answers and signals from their account.
+- `POST /api/v1/feed/signals` `{ kind, tags, weight }` replaces `rt-feed-interest`; `PUT /api/v1/me/saved` and `/me/seen` replace `rt-saved` and `rt-feed-seen`.
+- My dashboard needs the **Personalize my Feed** switch and **Reset my interests** (`resetInterests()` in `feed.js` already clears the browser's copy).
+
+### Questions for David
+
+- **Better-Guests:** does better-guests.com have a list of properties we can read, and who picks its property of the week? (Settled December 6: it's David's company; Angela picks the Coast to Coast Getaways property of the week.)
+
+### Checks
+
+- `src/routes/spec-features.e2e.js`: "home Feed mixes stories, market updates and new members, ranked for you", "home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and Show less", and "home Feed: Show less like this hides the item and counts against its reason".
+- Forum posts in the feed aren't covered by those tests: in the test browser, forum calls wait on sign-in and never go out (the forum tests fail for the same reason, before and after this change).
+
+## Design system changes (Jason's `systems/design`)
+
+The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:
+
+- **PostCard:**
+  - a "Report" item in the More menu for posts that aren't yours (today it's a link under the post, outside the card)
+  - a slot for the deal stage tag
+- **Footer:** a disclosure line slot. Today `src/lib/SiteDisclosure.svelte` sits under the footer.
+- **MastheadAccount (account menu):**
+  - "My Vault" as a menu item
+  - the bell shown for every signed-in member, fed by `unread_count`. Today it only shows in the never-used `subscriber` mode.
+- **CalculatorShare (share sheet):** a "Share as image" option. Today it's a button beside Review my deal.
+- **CategoryTabs:** icons for the new channels (section 8).
+
+## Lawyer review before launch
+
+- Ownership advisory (footer), Our companies (`/companies`), Our promise (`/promise`).
+- The privacy and terms changes on December 3: the connection-to-companies paragraph, and the house rules on selling and coaching.
+- Where the lending notice must appear and its exact form. It currently shows "The One Brokerage · NMLS #2142653 · Equal Housing Opportunity" on loan prompts, the property panel, the Offer and Escrow checklists, rates and the footer.
+- Behind the Shine text consent wording.
+- Mentorship page claims (money-back guarantee, prices).
+- Checklist lead consent (section 5).
+
+## Waiting on David
+
+- **License numbers:** whether DRE 02042097 and CDI 0M06113 are The One Brokerage's (they're off the site until confirmed). The company NMLS is 2142653; 1668250 is Christian's.
+- **Guide PDFs:** the October 21 versions print 1668250. They need the company's 2142653 before they go in `static/guides/` and get a file name in `src/lib/guides.js`.
+- **Mentorship:** prices and links; whether GreeneHouse checkout opens (it's a waitlist email now); the 1-on-1 offer details.
+- **Contacts:** who receives agent-referral requests (the Offer checklist's agent step emails info@davidgreene24.com for now).
+- **Forum channels:** approve the list in section 8.
+- **RealTalk Recommends:** approve the picks in `src/lib/server/research/recommended.js` (proposed after the crime data is in).
+- **Market scores:** the cut-offs and weights in `src/lib/learn/markets/scores.js`.
+- **News rules:** approve the draft in section 12, including a sixth topic for jobs.
+- **Rental data:** whether to pay for RentCast, and for which zip codes (section 11, "Rental demand").
+- **Old URLs:** any other old realtalkrealestate.com links worth redirecting. `src/lib/redirects.js` has the ones the Internet Archive knows.

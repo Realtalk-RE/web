@@ -1,0 +1,433 @@
+{
+	"about": "Crime counts copied by hand from states' own official reports (public records) for counties the FBI Crime Data Explorer is missing agencies for. Checked December 4, 2026; not updated automatically, so re-check yearly. Each entry replaces the FBI's numbers for that county. violent = murder + rape + robbery + aggravated assault; property = burglary + larceny + motor vehicle theft. population is the population the state gives for the agencies counted; null means the whole county (Census). mode 'add' adds the counts to the FBI's for that county instead of replacing them.",
+	"checked": "2026-12-04",
+	"sources": {
+		"GA": {
+			"name": "Georgia Bureau of Investigation, 2024 Summary Report (county totals)",
+			"url": "https://gbi.georgia.gov/document/document/2024-crime-statistics-summary/download"
+		},
+		"SC": {
+			"name": "SLED, Crime in South Carolina 2024",
+			"url": "https://www.sled.sc.gov/crime-books"
+		},
+		"AR": {
+			"name": "Arkansas Crime Information Center, Offenses by Contributor",
+			"url": "https://dps.arkansas.gov/crime-info-support/arkansas-crime-information-center/crime-statistics/"
+		},
+		"MA": {
+			"name": "Massachusetts State Police CrimeSOLV",
+			"url": "https://ma.beyond2020.com/ma_public/"
+		},
+		"LA": {
+			"name": "City of Baton Rouge open data: Baton Rouge Police and East Baton Rouge Sheriff incidents",
+			"url": "https://data.brla.gov/"
+		},
+		"KS": {
+			"name": "Kansas Bureau of Investigation, 2025 Kansas Crime Index",
+			"url": "https://www.kbi.ks.gov/information-center/statistics/crime-statistics-by-year/"
+		},
+		"WA": {
+			"name": "WASPC, Crime in Washington 2025",
+			"url": "https://www.waspc.org/crime-statistics-reports"
+		},
+		"HI": {
+			"name": "Hawaii Department of the Attorney General, Hawaii Crime Dashboard",
+			"url": "https://crimestats.hawaii.gov"
+		},
+		"AZ": {
+			"name": "Arizona DPS crime statistics",
+			"url": "https://azcrimestatistics.azdps.gov/tops"
+		},
+		"AK": {
+			"name": "Alaska DPS, Crime in Alaska 2025",
+			"url": "https://dps.alaska.gov/crime-in-alaska-2025/"
+		},
+		"OR": {
+			"name": "Oregon State Police, Uniform Crime Reporting data",
+			"url": "https://www.oregon.gov/osp/Pages/Uniform-Crime-Reporting-Data.aspx"
+		},
+		"ID": {
+			"name": "Idaho State Police, Crime in Idaho 2025",
+			"url": "https://nibrs.isp.idaho.gov/CrimeInIdaho"
+		},
+		"MI": {
+			"name": "Michigan State Police, Crime in Michigan dashboard",
+			"url": "https://www.michigan.gov/msp/divisions/cjic/dashboard-portal/crime-dashboard"
+		},
+		"MN": {
+			"name": "Minnesota BCA Crime Data Explorer",
+			"url": "https://www.cde.state.mn.us/"
+		},
+		"IA": {
+			"name": "Iowa DPS, Crime in Iowa",
+			"url": "https://icrime.dps.state.ia.us/CrimeInIowa/"
+		},
+		"SD": {
+			"name": "South Dakota Attorney General, Crime in South Dakota",
+			"url": "https://sdcrime.nibrs.com/"
+		},
+		"OH": {
+			"name": "Ohio Office of Criminal Justice Services, OIBRS crime data portal",
+			"url": "https://dpsoibrspext.azurewebsites.net/"
+		}
+	},
+	"counties": [
+		{
+			"state": "GA",
+			"county": "Bibb",
+			"year": 2024,
+			"violent": 1749,
+			"property": 6392,
+			"population": 157013
+		},
+		{
+			"state": "GA",
+			"county": "Crawford",
+			"year": 2024,
+			"violent": 15,
+			"property": 108,
+			"population": 12389
+		},
+		{
+			"state": "GA",
+			"county": "Jones",
+			"year": 2024,
+			"violent": 31,
+			"property": 175,
+			"population": 29287
+		},
+		{
+			"state": "GA",
+			"county": "Twiggs",
+			"year": 2024,
+			"violent": 11,
+			"property": 69,
+			"population": 7620
+		},
+		{
+			"state": "GA",
+			"county": "Liberty",
+			"year": 2024,
+			"violent": 251,
+			"property": 889,
+			"population": 70863
+		},
+		{
+			"state": "GA",
+			"county": "Atkinson",
+			"year": 2024,
+			"violent": 14,
+			"property": 40,
+			"population": 8325
+		},
+		{
+			"state": "GA",
+			"county": "Coffee",
+			"year": 2024,
+			"violent": 61,
+			"property": 434,
+			"population": 43590
+		},
+		{
+			"state": "GA",
+			"county": "Colquitt",
+			"year": 2024,
+			"violent": 171,
+			"property": 728,
+			"population": 46459
+		},
+		{
+			"state": "GA",
+			"county": "Montgomery",
+			"year": 2024,
+			"violent": 16,
+			"property": 52,
+			"population": 8862
+		},
+		{
+			"state": "GA",
+			"county": "Toombs",
+			"year": 2024,
+			"violent": 77,
+			"property": 500,
+			"population": 27144
+		},
+		{
+			"state": "GA",
+			"county": "Stephens",
+			"year": 2024,
+			"violent": 21,
+			"property": 258,
+			"population": 27485
+		},
+		{
+			"state": "SC",
+			"county": "Spartanburg",
+			"year": 2024,
+			"violent": 1870,
+			"property": 5610,
+			"population": 369256
+		},
+		{
+			"state": "SC",
+			"county": "Union",
+			"year": 2024,
+			"violent": 129,
+			"property": 902,
+			"population": 26678,
+			"note": "Union sheriff missed some months"
+		},
+		{
+			"state": "AR",
+			"county": "Pope",
+			"year": 2025,
+			"violent": 250,
+			"property": 709,
+			"population": 65328
+		},
+		{
+			"state": "AR",
+			"county": "Yell",
+			"year": 2025,
+			"violent": 80,
+			"property": 51,
+			"population": 20156
+		},
+		{
+			"state": "AR",
+			"county": "Jefferson",
+			"year": 2025,
+			"violent": 678,
+			"property": 1766,
+			"population": 62834
+		},
+		{
+			"state": "AR",
+			"county": "Hot Spring",
+			"year": 2025,
+			"violent": 108,
+			"property": 384,
+			"population": 33444
+		},
+		{
+			"state": "AR",
+			"county": "Cleveland",
+			"year": 2024,
+			"violent": 15,
+			"property": 38,
+			"population": 7325,
+			"note": "sheriff only; no 2025 report"
+		},
+		{
+			"state": "MA",
+			"county": "Barnstable",
+			"year": 2025,
+			"violent": 583,
+			"property": 1602,
+			"population": null,
+			"note": "all town police and State Police barracks in the county"
+		},
+		{
+			"state": "MA",
+			"county": "Hampshire",
+			"year": 2025,
+			"violent": 413,
+			"property": 1294,
+			"population": null,
+			"note": "all town police, colleges and State Police barracks in the county"
+		},
+		{
+			"state": "LA",
+			"county": "East Baton Rouge",
+			"year": 2025,
+			"violent": 3096,
+			"property": 16033,
+			"population": null,
+			"mode": "add",
+			"note": "Baton Rouge Police 2,466 / 10,496 and East Baton Rouge Sheriff 630 / 5,537, distinct incidents by NIBRS code; added to the FBI's other parish agencies"
+		},
+		{
+			"state": "KS",
+			"county": "Shawnee",
+			"year": 2025,
+			"violent": 1253,
+			"property": 4781,
+			"population": 176372
+		},
+		{
+			"state": "KS",
+			"county": "Jackson",
+			"year": 2025,
+			"violent": 31,
+			"property": 81,
+			"population": 13590
+		},
+		{
+			"state": "KS",
+			"county": "Jefferson",
+			"year": 2025,
+			"violent": 23,
+			"property": 109,
+			"population": 16643
+		},
+		{
+			"state": "KS",
+			"county": "Osage",
+			"year": 2025,
+			"violent": 34,
+			"property": 85,
+			"population": 13813
+		},
+		{
+			"state": "KS",
+			"county": "Wabaunsee",
+			"year": 2025,
+			"violent": 20,
+			"property": 53,
+			"population": 6752
+		},
+		{
+			"state": "WA",
+			"county": "Island",
+			"year": 2025,
+			"violent": 67,
+			"property": 511,
+			"population": 87500,
+			"note": "Island County Sheriff and Oak Harbor PD"
+		},
+		{
+			"state": "HI",
+			"county": "Maui",
+			"year": 2025,
+			"violent": 475,
+			"property": 4409,
+			"population": 162116
+		},
+		{
+			"state": "AZ",
+			"county": "Coconino",
+			"year": 2025,
+			"violent": 502,
+			"property": 1841,
+			"population": 129423,
+			"note": "Flagstaff PD and Coconino County Sheriff"
+		},
+		{
+			"state": "AK",
+			"county": "Anchorage",
+			"year": 2025,
+			"violent": 2951,
+			"property": 9504,
+			"population": null,
+			"note": "Anchorage Police, which covers the municipality"
+		},
+		{
+			"state": "OR",
+			"county": "Umatilla",
+			"year": 2024,
+			"violent": 234,
+			"property": 1793,
+			"population": null
+		},
+		{
+			"state": "OR",
+			"county": "Morrow",
+			"year": 2024,
+			"violent": 25,
+			"property": 167,
+			"population": null
+		},
+		{
+			"state": "OR",
+			"county": "Malheur",
+			"year": 2024,
+			"violent": 108,
+			"property": 594,
+			"population": null
+		},
+		{
+			"state": "OR",
+			"county": "Curry",
+			"year": 2024,
+			"violent": 18,
+			"property": 187,
+			"population": null
+		},
+		{
+			"state": "OR",
+			"county": "Baker",
+			"year": 2025,
+			"violent": 26,
+			"property": 259,
+			"population": null
+		},
+		{
+			"state": "ID",
+			"county": "Payette",
+			"year": 2025,
+			"violent": 60,
+			"property": 141,
+			"population": 29670
+		},
+		{
+			"state": "MI",
+			"county": "Midland",
+			"year": 2025,
+			"violent": 91,
+			"property": 388,
+			"population": null,
+			"note": "Michigan counts retail fraud and arson as property crime"
+		},
+		{
+			"state": "MI",
+			"county": "St. Joseph",
+			"year": 2025,
+			"violent": 237,
+			"property": 920,
+			"population": null,
+			"note": "Michigan counts retail fraud and arson as property crime"
+		},
+		{
+			"state": "MN",
+			"county": "Winona",
+			"year": 2025,
+			"violent": 55,
+			"property": 638,
+			"population": null
+		},
+		{
+			"state": "IA",
+			"county": "Woodbury",
+			"year": 2025,
+			"violent": 461,
+			"property": 2503,
+			"population": 101625,
+			"note": "Sioux City PD and Woodbury County Sheriff"
+		},
+		{
+			"state": "SD",
+			"county": "Codington",
+			"year": 2025,
+			"violent": 51,
+			"property": 201,
+			"population": 29536
+		},
+		{
+			"state": "SD",
+			"county": "Union",
+			"year": 2025,
+			"violent": 14,
+			"property": 94,
+			"population": 13347
+		},
+		{
+			"state": "OH",
+			"county": "Logan",
+			"year": 2025,
+			"violent": 41,
+			"property": 108,
+			"population": 39671,
+			"note": "Logan County Sheriff and Bellefontaine PD"
+		}
+	]
+}

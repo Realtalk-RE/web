@@ -1,19 +1,22 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
+	import { page } from '$app/state';
 	import {
 		continueWith as startOAuth,
 		errorMessage,
 		finalize,
 		sendCode as requestCode,
-		verifyCode as submitCode
+		verifyCode as submitCode,
+		signedInPath,
+		signedUpPath
 	} from '#lib/auth';
-	import { afterSignInPath } from '#lib/onboarding/flow.js';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Logo from '#lib/components/Logo/Logo.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
 	import { goto } from '$app/navigation';
+	import Checkbox from '#lib/components/Toggle/Checkbox.svelte';
 
 	let { sheet = false } = $props();
 
@@ -25,8 +28,10 @@
 	let step = $state('form');
 	let pendingResource = $state('signIn');
 	let busy = $state(false);
+	let agreed = $state(false);
+	const next = $derived(page.state.next || (page.url.searchParams.get('next') ?? ''));
 
-	const emailReady = $derived(email.trim().length > 0);
+	const emailReady = $derived(email.trim().length > 0 && agreed);
 	const codeReady = $derived(code.trim().length > 0);
 
 	async function sendCode(event) {
@@ -50,8 +55,9 @@
 		try {
 			const attempt = await submitCode(ctx.clerk, { pendingResource, code });
 			if (attempt.status === 'complete') {
-				const next = pendingResource === 'signUp' ? '/start' : afterSignInPath(localStorage);
-				await finalize(ctx.clerk, attempt.createdSessionId, next);
+				const destination =
+					pendingResource === 'signUp' ? signedUpPath(next) : signedInPath(next, localStorage);
+				await finalize(ctx.clerk, attempt.createdSessionId, destination);
 			} else {
 				error = `Additional steps required (${attempt.status}).`;
 			}
@@ -78,7 +84,8 @@
 	}
 
 	function continueWith(oauthStrategy) {
-		startOAuth(ctx.clerk, oauthStrategy);
+		if (!agreed) return;
+		startOAuth(ctx.clerk, oauthStrategy, next);
 	}
 </script>
 
@@ -108,11 +115,23 @@
 					<p class="auth__lede">Your deals and doors are where you left them.</p>
 				</div>
 
+				<div class="auth__terms">
+					<Checkbox
+						label="I'm 18 or older and agree to the Terms and Privacy Policy"
+						bind:checked={agreed}
+					/>
+					<p class="auth__terms-links">
+						Read the <a href="/terms">Terms</a>, <a href="/privacy">Privacy Policy</a> and
+						<a href="/promise">Our promise</a>.
+					</p>
+				</div>
+
 				<div class="auth__oauth">
 					<Button
 						variant="outline"
 						size="large"
 						shape="squircle"
+						disabled={!agreed}
 						onclick={() => continueWith('oauth_google')}
 					>
 						<ProviderMark provider="google" />
@@ -122,6 +141,7 @@
 						variant="outline"
 						size="large"
 						shape="squircle"
+						disabled={!agreed}
 						onclick={() => continueWith('oauth_facebook')}
 					>
 						<ProviderMark provider="facebook" />
@@ -239,6 +259,20 @@
 	.auth__lede b {
 		font-weight: 600;
 		color: var(--rt-ink);
+	}
+	.auth__terms {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+	.auth__terms-links {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.auth__terms-links a {
+		color: var(--rt-blue-text);
 	}
 	.auth__oauth {
 		display: flex;

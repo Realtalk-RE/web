@@ -1,5 +1,7 @@
 <script>
-	import { untrack } from 'svelte';
+	import Seo from '#lib/Seo.svelte';
+	import { tick, untrack } from 'svelte';
+	import { signInHref } from '#lib/auth';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -20,6 +22,8 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
+	import Verdict from '#lib/forums/Verdict.svelte';
+	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
 	import { createListing, listListings, lookupProperty } from '#lib/listings/data.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as api from '#lib/forums/api.js';
@@ -62,6 +66,7 @@
 		error: '',
 		loadedFor: '',
 		openThread: '',
+		countering: '',
 		replyDraft: '',
 		draft: '',
 		attached: []
@@ -177,7 +182,7 @@
 
 	function requireSignIn() {
 		if (signedIn) return true;
-		goto(resolve('/auth'));
+		goto(signInHref());
 		return false;
 	}
 
@@ -273,12 +278,23 @@
 			return;
 		}
 		feed.openThread = p.id;
+		feed.countering = '';
 		feed.replyDraft = '';
 		try {
 			replies = { ...replies, [p.id]: await api.listReplies(p.id) };
 		} catch (err) {
 			flash(err.message);
 		}
+	}
+
+	async function startCounter(feed, p) {
+		if (!signedIn) return;
+		if (feed.openThread !== p.id) await toggleReplies(feed, p);
+		feed.countering = p.id;
+		await tick();
+		const input = document.querySelector(`[data-reply-for="${feed.key}-${p.id}"] input`);
+		input?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		input?.focus({ preventScroll: true });
 	}
 
 	async function sendReply(feed, p) {
@@ -378,7 +394,7 @@
 			} else {
 				if (!signedIn) {
 					stashPendingPost(draft.body);
-					goto(resolve('/auth'));
+					goto(signInHref());
 					return;
 				}
 				if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
@@ -456,11 +472,15 @@
 	});
 </script>
 
-<svelte:head><title>Forums · RealTalk</title></svelte:head>
+<Seo
+	title="Forums"
+	description="Post your deal, get feedback from investors who own rentals, and vote on whether you would buy it."
+/>
 
-{#snippet embedFor(p)}
+{#snippet embedFor(p, feed)}
+	{@const verdict = isVerdict(p.poll)}
 	<div class="forums__embed">
-		{#if p.poll}
+		{#if p.poll && !verdict}
 			<PostPoll
 				options={p.poll.options}
 				myVote={p.poll.myVote}
@@ -476,6 +496,14 @@
 			<ReceiptPrinter animate={false} label="Shared calculation">
 				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
 			</ReceiptPrinter>
+		{/if}
+		{#if verdict}
+			<Verdict
+				poll={p.poll}
+				onvote={(id) => castVote(p, id)}
+				onunvote={() => takeBackVote(p)}
+				oncounter={() => startCounter(feed, p)}
+			/>
 		{/if}
 	</div>
 {/snippet}
@@ -506,7 +534,7 @@
 						threadBottom={open}
 						divider={!open && i < sorted.length - 1}
 					>
-						{#snippet embed()}{@render embedFor(p)}{/snippet}
+						{#snippet embed()}{@render embedFor(p, feed)}{/snippet}
 					</PostCard>
 				{:else}
 					<PostCard
@@ -521,11 +549,11 @@
 						<PostCard {...cardProps(feed, r)} threadTop threadBottom divider={false} />
 					{/each}
 					<a class="forums__open" href={resolve(`/forums/${p.id}`)}>Open full thread</a>
-					<div class="forums__reply">
+					<div class="forums__reply" data-reply-for="{feed.key}-{p.id}">
 						<PostComposer
 							avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
 							avatarSeed={profile?.handle ?? ''}
-							placeholder="Reply to {p.handle}…"
+							placeholder={feed.countering === p.id ? COUNTER_PROMPT : `Reply to ${p.handle}…`}
 							bind:value={feed.replyDraft}
 							onpost={() => sendReply(feed, p)}
 						/>

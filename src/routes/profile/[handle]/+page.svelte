@@ -1,10 +1,13 @@
 <script>
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ProfileHeader from '#lib/components/ProfileHeader/ProfileHeader.svelte';
 	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
+	import ReportButton from '#lib/forums/ReportButton.svelte';
+	import { me } from '#lib/forums/me.svelte.js';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
@@ -103,7 +106,7 @@
 	const replacePost = (fresh) => (posts = posts.map((p) => (p.id === fresh.id ? fresh : p)));
 
 	async function interact(post, optimistic, call) {
-		if (!signedIn) return goto('/auth');
+		if (!signedIn) return goto(signInHref());
 		replacePost(optimistic);
 		try {
 			const fresh = await call();
@@ -136,7 +139,7 @@
 	}
 
 	async function castVote(p, optionId) {
-		if (!signedIn) return goto('/auth');
+		if (!signedIn) return goto(signInHref());
 		replacePost(api.withVote(p, optionId));
 		try {
 			await api.vote(p.poll.id, optionId);
@@ -147,7 +150,7 @@
 	}
 
 	async function takeBackVote(p) {
-		if (!signedIn) return goto('/auth');
+		if (!signedIn) return goto(signInHref());
 		replacePost(api.withVote(p, ''));
 		try {
 			await api.unvote(p.poll.id);
@@ -284,6 +287,16 @@
 					]}
 					actions={false}
 				/>
+				{#if me.handle !== profile.handle}
+					<div class="profile__report">
+						<ReportButton
+							kind="profile"
+							id={profile.handle}
+							label="Report profile"
+							ondone={flash}
+						/>
+					</div>
+				{/if}
 				<div class="profile__tabs">
 					<ProfileTabs tabs={api.PROFILE_TABS} active={tab} onchange={selectTab} />
 				</div>
@@ -380,5 +393,9 @@
 			gap: var(--rt-space-6);
 			padding: 0 var(--rt-space-4);
 		}
+	}
+	.profile__report {
+		display: flex;
+		justify-content: flex-end;
 	}
 </style>

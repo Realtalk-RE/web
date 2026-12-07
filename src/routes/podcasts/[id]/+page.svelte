@@ -12,6 +12,7 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
 	import { relatedArticles } from '#lib/podcasts/youtube.js';
+	import { episodeDealHref } from '#lib/calculators/episodeDeals.js';
 	import { listArticles } from '#lib/articles.js';
 	import Discussion from '#lib/forums/Discussion.svelte';
 	import {
@@ -83,7 +84,11 @@
 					class="episode__player"
 					role="region"
 					aria-label={episode.title}
-					use:stage={{ id: episode.videoId, title: episode.title, description: episode.summary ?? '' }}
+					use:stage={{
+						id: episode.videoId,
+						title: episode.title,
+						description: episode.summary ?? ''
+					}}
 				></div>
 			{:else}
 				<EmptyState
@@ -99,6 +104,13 @@
 				</EmptyState>
 			{/if}
 			{#if episode.summary}<p class="episode__summary">{episode.summary}</p>{/if}
+			<div class="episode__links">
+				{#if episodeDealHref(episode.id)}
+					<Button variant="primary" href={episodeDealHref(episode.id)}>Run this deal</Button>
+				{:else}
+					<Button variant="tint" href="/analyze">Run your own numbers</Button>
+				{/if}
+			</div>
 			{#if episode.href}
 				<div class="episode__links">
 					<Button variant="link" href={episode.href} target="_blank" rel="noopener noreferrer">

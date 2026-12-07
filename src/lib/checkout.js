@@ -1,5 +1,6 @@
 import { getToken } from 'svelte-clerk';
 import { goto } from '$app/navigation';
+import { signInHref } from '#lib/auth';
 import { PUBLIC_STRIPE_PRICE_ID_MONTHLY, PUBLIC_STRIPE_PRICE_ID_YEARLY } from '$app/env/public';
 
 const fallbackPriceIds = {
@@ -9,7 +10,7 @@ const fallbackPriceIds = {
 
 export async function startPlusCheckout({ signedIn, prices, interval }) {
 	if (!signedIn) {
-		goto('/auth');
+		goto(signInHref());
 		return;
 	}
 	const price = interval === 'yearly' ? prices?.yearly : prices?.monthly;

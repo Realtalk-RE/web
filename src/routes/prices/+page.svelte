@@ -1,5 +1,7 @@
 <script>
+	import Seo from '#lib/Seo.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import PriceReport from '#lib/components/PriceReport/PriceReport.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -50,7 +52,10 @@
 	}
 </script>
 
-<svelte:head><title>What did you pay? · RealTalk</title></svelte:head>
+<Seo
+	title="What did you pay?"
+	description="Real prices investors paid for repairs, services and closing costs."
+/>
 
 <PageSheet
 	title="What did you pay?"
@@ -68,7 +73,8 @@
 						<div class="prices__actions">
 							<Button variant="ghost" size="compact" onclick={() => (adding = false)}>Cancel</Button
 							>
-							<Button variant="primary" size="compact" onclick={() => goto('/auth')}>Sign in</Button
+							<Button variant="primary" size="compact" onclick={() => goto(signInHref())}
+								>Sign in</Button
 							>
 						</div>
 					</div>

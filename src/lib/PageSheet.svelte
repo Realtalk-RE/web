@@ -1,13 +1,28 @@
 <script>
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 
-	let { title, intro = '', action, heading, toolbar, ruled = true, children } = $props();
+	let {
+		title,
+		intro = '',
+		action,
+		heading,
+		toolbar,
+		ruled = true,
+		compact = false,
+		children
+	} = $props();
 </script>
 
 <main class="page" class:page--unruled={!ruled}>
-	<div class="page__sheet">
+	<div class="page__sheet" class:page__sheet--compact={compact}>
 		<header class="page__head" class:page__head--bare={!title && !intro}>
-			{#if title}<SectionHead {title} level={1} size="display" {action} {heading} />{/if}
+			{#if title}<SectionHead
+					{title}
+					level={1}
+					size={compact ? 'title' : 'display'}
+					{action}
+					{heading}
+				/>{/if}
 			{#if intro}<p class="page__intro">{intro}</p>{/if}
 			{#if toolbar}<div class="page__toolbar">{@render toolbar()}</div>{/if}
 		</header>
@@ -62,6 +77,19 @@
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
 	}
+	.page__sheet--compact .page__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 0.75rem;
+		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-3);
+	}
+	.page__sheet--compact .page__head :global(.rt-section-head) {
+		padding-bottom: 0;
+	}
+	.page__sheet--compact .page__body {
+		padding-top: 1.25rem;
+	}
 	.page__toolbar {
 		display: flex;
 		justify-content: flex-start;
@@ -90,6 +118,9 @@
 		}
 		.page__head--bare {
 			padding-top: 0;
+		}
+		.page__sheet--compact .page__head {
+			padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
 		}
 		.page__body {
 			gap: var(--rt-space-5);

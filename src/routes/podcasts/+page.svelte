@@ -1,4 +1,6 @@
 <script>
+	import ShowsGrid from '#lib/podcasts/ShowsGrid.svelte';
+	import Seo from '#lib/Seo.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -66,7 +68,10 @@
 	}
 </script>
 
-<svelte:head><title>{headTitle} · RealTalk</title></svelte:head>
+<Seo
+	title={headTitle}
+	description="The Real Talk Real Estate podcast network: The David Greene Show, Mortgage Monday, Seeing Greene and more."
+/>
 
 <PageSheet>
 	{#snippet toolbar()}
@@ -145,6 +150,10 @@
 			title="No episodes yet"
 			note="New episodes show up here as soon as they're on YouTube."
 		/>
+	{/if}
+
+	{#if activeId === ALL_EPISODES}
+		<ShowsGrid onpick={pickShow} />
 	{/if}
 </PageSheet>
 

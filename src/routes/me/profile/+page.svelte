@@ -1,5 +1,6 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
+	import { signInHref } from '#lib/auth';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
@@ -81,7 +82,7 @@
 		if (!ctx.isLoaded || ctx.auth.userId || promptedSignIn) return;
 		if (viewport.variant !== 'mobile') return;
 		promptedSignIn = true;
-		goto('/auth');
+		goto(signInHref());
 	});
 
 	async function selectTab(id) {
@@ -387,7 +388,7 @@
 	{:else if !ctx.auth.userId}
 		<EmptyState fill icon="account" title="Your profile lives here" note="Sign in to see it.">
 			{#snippet action()}
-				<Button onclick={() => goto('/auth')}>Sign in</Button>
+				<Button onclick={() => goto(signInHref())}>Sign in</Button>
 			{/snippet}
 		</EmptyState>
 	{:else if status === 'error'}

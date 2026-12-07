@@ -1,5 +1,6 @@
 <script>
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { signInHref } from '#lib/auth';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
 	import Card from '#lib/components/Card/Card.svelte';
@@ -29,7 +30,7 @@
 
 	$effect(() => {
 		if (ctx.auth.userId && viewport.variant === 'desktop') {
-			goto('/me/profile', { replaceState: true });
+			goto('/me/profile', { replace: true });
 		}
 	});
 
@@ -45,6 +46,12 @@
 			label: 'You',
 			items: [
 				{ id: 'profile', icon: 'account', label: 'Profile', onclick: () => goto('/me/profile') },
+				{
+					id: 'doors',
+					icon: 'briefcase',
+					label: 'My doors',
+					onclick: () => goto('/portfolio')
+				},
 				{ id: 'account', icon: 'key', label: 'Account', onclick: open('account') },
 				{ id: 'billing', icon: 'billing', label: 'Plan and billing', onclick: open('billing') }
 			]
@@ -69,7 +76,7 @@
 		<Card>
 			<h1 class="me__title">You're signed out</h1>
 			<p class="me__body">Sign in to see your account.</p>
-			<Button variant="primary" onclick={() => goto('/auth')}>Sign in</Button>
+			<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 		</Card>
 	{:else}
 		<SettingsList

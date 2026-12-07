@@ -1,4 +1,4 @@
-export const LEGAL_UPDATED = 'November 18, 2026';
+export const LEGAL_UPDATED = 'December 3, 2026';
 
 export const privacySections = [
 	{
@@ -32,7 +32,8 @@ export const privacySections = [
 	{
 		heading: 'What we never do',
 		paragraphs: [
-			'We do not sell your personal information. We do not sell your contact details to agents, lenders or anyone else. Paid referrals are not allowed on RealTalk.'
+			'We do not sell your personal information. We do not sell your contact details to agents, lenders or anyone else. Paid referrals are not allowed on RealTalk.',
+			'When you ask us to connect you with The One Brokerage, Coast to Coast Getaways or a CPA, we send them only what you choose to share. David Greene owns The One Brokerage and Coast to Coast Getaways, and using them is always optional.'
 		]
 	},
 	{
@@ -56,7 +57,9 @@ export const privacySections = [
 	},
 	{
 		heading: 'Children',
-		paragraphs: ['RealTalk is for people 18 and older. We do not knowingly collect data from anyone under 18.']
+		paragraphs: [
+			'RealTalk is for people 18 and older. We do not knowingly collect data from anyone under 18.'
+		]
 	},
 	{
 		heading: 'Changes',
@@ -89,8 +92,10 @@ export const termsSections = [
 		heading: 'House rules',
 		paragraphs: [],
 		items: [
-			'No paid referrals, and no selling to members. Pros must show their disclosure.',
-			'No courses, bootcamps or paid mentors sold here.',
+			'No paid referrals, and no selling or pitching to members. Pros must show their disclosure.',
+			'Members may not sell courses, coaching or mentorship here. RealTalk lists only its own programs, on the Mentorship page.',
+			'No AI-written posts passed off as your own.',
+			'New accounts can post links once they have earned standing in the community.',
 			'No number without a source and a date.',
 			'No harassment, hate, spam, scams or impersonation.',
 			'No scraping, and no attempts to break or overload the service.'
@@ -124,6 +129,75 @@ export const termsSections = [
 		heading: 'Changes',
 		paragraphs: [
 			'We may update these terms. If a change matters, we will tell you before it takes effect. Using RealTalk after that means you accept the new terms.'
+		]
+	}
+];
+
+export const companiesSections = [
+	{
+		heading: 'Who owns RealTalk',
+		paragraphs: [
+			'RealTalk, the Real Talk Real Estate podcast network and this site, is owned by David Greene. David also owns the companies below. They are part of what RealTalk offers, and using any of them is always your choice.'
+		]
+	},
+	{
+		heading: 'The One Brokerage',
+		paragraphs: [
+			'A mortgage company for home buyers and investors: primary residence, conventional, FHA, VA, DSCR, hard money and HELOC loans. You will see it on loan questions in the calculators and on Mortgage Monday.',
+			'NMLS #2142653. Equal Housing Opportunity. TheOneBrokerage.com.'
+		]
+	},
+	{
+		heading: 'Coast to Coast Getaways',
+		paragraphs: [
+			'A property management company for furnished short-term and mid-term rentals. You will see it on the short-term and mid-term rental calculators.'
+		]
+	},
+	{
+		heading: 'The DG Mastermind',
+		paragraphs: [
+			'A paid membership group for investors who want to work with David directly. It is listed on the Mentorship page.'
+		]
+	},
+	{
+		heading: 'What this means for you',
+		paragraphs: [],
+		items: [
+			"You are never required to use David's companies to use RealTalk.",
+			'Calculators, forums and articles work the same whether you use them or not.',
+			'We never sell your contact details to them or anyone else. They hear from you only when you ask.'
+		]
+	}
+];
+
+export const promiseSections = [
+	{
+		heading: 'This is home base',
+		paragraphs: [
+			'RealTalk is a safe place to learn, ask questions, get connected and find your people. We protect it so members can trust what they read and who they talk to.'
+		]
+	},
+	{
+		heading: 'You will not be pitched',
+		paragraphs: [],
+		items: [
+			'No self-promotion, cold outreach, selling in direct messages, course or coaching pitches, or links to outside offers.',
+			'Agents, lenders, contractors and property managers are labeled on their profiles. They may answer questions, but they may not solicit.',
+			"No AI-written posts passed off as a person's own.",
+			'New accounts can post links once they have earned standing in the community.',
+			'Anyone who pitches or tries to feed off the community is removed.'
+		]
+	},
+	{
+		heading: "David's companies",
+		paragraphs: [
+			'David Greene owns The One Brokerage and Coast to Coast Getaways. Using them is always optional. Read more on Our companies.'
+		]
+	},
+	{
+		heading: 'How to report a pitch',
+		paragraphs: [
+			'Use Report on any post, reply or profile. Moderators review every report, remove what breaks these rules and act quickly. Repeat or serious pitching ends the account.'
 		]
 	}
 ];
