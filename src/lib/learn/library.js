@@ -1764,6 +1764,214 @@ export const LIBRARY = [
 		]
 	},
 	{
+		id: 'economics',
+		name: 'Economics',
+		icon: 'chart',
+		note: 'How money and the economy move real estate',
+		intro:
+			'The economics every investor should understand: what money is, how the economy is measured, and how inflation, rates and the money supply push real estate values.',
+		disclaimer:
+			'General education, not investment advice. Economic data changes constantly; check current numbers before you make a decision.',
+		topics: [
+			t(
+				'fiat-currency',
+				'What fiat currency is',
+				'bank',
+				'Money backed by trust, not gold',
+				'Fiat money has value because a government says it’s legal tender and people trust it, not because it can be traded for gold or silver. The U.S. dollar is fiat money.',
+				[
+					s('How it works', [
+						'The Federal Reserve and the banking system create dollars. Banks also create money when they make loans.',
+						'Because there’s no fixed limit tied to gold, the money supply can grow over time.',
+						'Its value depends on trust in the government, the economy and how much money is created.'
+					]),
+					s('Why it matters to investors', [
+						'When more money is created faster than the economy grows, each dollar tends to buy less. That’s inflation.',
+						'Real estate is a hard asset. Its value in dollars tends to rise as dollars lose buying power.'
+					])
+				]
+			),
+			t(
+				'leaving-the-gold-standard',
+				'Why the dollar left gold',
+				'refresh',
+				'From gold-backed to fiat',
+				'The U.S. dollar used to be tied to gold. It was separated in steps, ending in 1971.',
+				[
+					s('The history', [
+						'Under a gold standard, each dollar could be exchanged for a set amount of gold, which limited how much money could be printed.',
+						'In 1933, during the Depression, Americans could no longer trade dollars for gold.',
+						'After World War II, the Bretton Woods system tied other currencies to the dollar and the dollar to gold for foreign governments.',
+						'In 1971, President Nixon ended that link. Since then, the dollar has been pure fiat money.'
+					]),
+					s('Why governments moved away from gold', [
+						'Gold limits how much money can be created, which makes it hard to respond to recessions, wars and bank crises.',
+						'Fiat money gives flexibility. The trade-off is the risk of inflation if money is created too fast.'
+					])
+				]
+			),
+			t(
+				'inflation-and-real-estate',
+				'Inflation and real estate',
+				'growth',
+				'Why real estate is a hedge',
+				'Inflation means prices rise and each dollar buys less. Real estate tends to hold up because its value and rents rise with prices.',
+				[
+					s('How inflation helps owners', [
+						'Rebuilding costs rise, which supports the value of existing homes.',
+						'Rents tend to rise over time with prices and wages.',
+						'A fixed-rate mortgage stays the same while incomes and rents grow, so the debt gets lighter in real terms.'
+					]),
+					s('How it can hurt', [
+						'Expenses like insurance, taxes and repairs rise too.',
+						'High inflation pushes interest rates up, which can lower what buyers can pay.'
+					])
+				],
+				['better-than-cash-flow']
+			),
+			t(
+				'gdp',
+				'How GDP works',
+				'chart',
+				'The size of the economy',
+				'Gross domestic product (GDP) is the value of all goods and services produced in the country. It’s the main measure of whether the economy is growing.',
+				[
+					s('What makes up GDP', [
+						'Consumer spending: the biggest piece.',
+						'Business investment, including new homes and buildings.',
+						'Government spending.',
+						'Net exports: exports minus imports.'
+					]),
+					s('Reading it', [
+						'Nominal GDP includes inflation; real GDP removes it. Real GDP shows true growth.',
+						'Falling real GDP for a sustained stretch usually signals a recession.',
+						'Housing affects GDP through construction, renovations, furniture and everything people buy when they move.'
+					])
+				]
+			),
+			t(
+				'economy-and-property-values',
+				'How the economy drives property values',
+				'map',
+				'Jobs, incomes and people',
+				'Home values follow what buyers and renters can pay. That comes from local jobs, incomes and population.',
+				[
+					s('The big drivers', [
+						'Job growth, especially higher-paying jobs, brings people and raises what they can spend on housing.',
+						'Wage growth lets buyers and tenants pay more.',
+						'Population growth and household formation add demand.',
+						'Supply: how many homes exist and how fast new ones get built.'
+					]),
+					s('National vs. local', [
+						'GDP describes the country; real estate is local. A strong national economy can hide weak markets, and the reverse.',
+						'Use the Markets subject to compare job growth, incomes and rents city by city.'
+					])
+				],
+				['rental-strategy']
+			),
+			t(
+				'interest-rates-and-the-fed',
+				'Interest rates and the Fed',
+				'percent',
+				'Why mortgage rates move',
+				'Interest rates decide how much house a buyer can afford, so they move prices and demand.',
+				[
+					s('How rates are set', [
+						'The Federal Reserve sets a short-term rate (the federal funds rate) to fight inflation or support jobs.',
+						'Mortgage rates don’t follow the Fed directly. They track longer-term bond yields, especially the 10-year Treasury, plus a spread.',
+						'The Fed also affects mortgage rates by buying or selling mortgage-backed securities.'
+					]),
+					s('What rates do to real estate', [
+						'Lower rates raise buying power and push prices up; higher rates do the reverse.',
+						'Owners with low rates often don’t sell, which keeps inventory tight. This is called the lock-in effect.',
+						'Run the Afford calculator at different rates to see how much buying power changes.'
+					])
+				],
+				['afford', 'refinance']
+			),
+			t(
+				'money-supply-and-velocity',
+				'Money supply and the velocity of money',
+				'refresh',
+				'How much money there is and how fast it moves',
+				'The money supply is how many dollars exist. The velocity of money is how often each dollar gets spent in a year.',
+				[
+					s('Money supply', [
+						'M2 is a common measure: cash, checking and savings accounts, and similar balances.',
+						'When the money supply grows much faster than the economy, inflation and asset prices often rise.'
+					]),
+					s('Velocity of money', [
+						'Velocity = GDP ÷ money supply. High velocity means dollars change hands quickly; low velocity means money sits still.',
+						'Economists link them as MV = PQ: money supply × velocity = prices × output.',
+						'If lots of money is created but sits in savings (low velocity), prices may not rise much right away. When it starts moving, inflation can follow.'
+					]),
+					s('For real estate', [
+						'Fast money growth has often lifted asset prices, including homes.',
+						'Watch both: a big money supply with rising velocity is a common setup for inflation and higher rents.'
+					])
+				]
+			),
+			t(
+				'housing-supply-and-demand',
+				'Housing supply and demand',
+				'scale',
+				'Inventory, building and prices',
+				'Prices rise when demand outruns supply and fall when supply outruns demand.',
+				[
+					s('Measures to watch', [
+						'Months of supply: how long current listings would last at the current sales pace. Low numbers favor sellers; high numbers favor buyers.',
+						'Days on market and price cuts.',
+						'Building permits and housing starts, which show future supply.'
+					]),
+					s('What limits supply', [
+						'Zoning, land costs, building costs and labor.',
+						'Owners locked into low mortgage rates who don’t want to sell.'
+					])
+				]
+			),
+			t(
+				'real-estate-cycles',
+				'Real estate cycles',
+				'growth',
+				'Expansion, peak, slowdown and recovery',
+				'Real estate moves in cycles. Knowing where a market is helps you buy, hold and sell at better times.',
+				[
+					s('The phases', [
+						'Recovery: prices bottom out, vacancies start falling.',
+						'Expansion: jobs and demand grow, rents rise, building picks up.',
+						'Peak: building catches up, prices stretch, deals get thin.',
+						'Slowdown: demand cools, inventory builds, prices soften.'
+					]),
+					s('How investors use it', [
+						'Buy for long-term holding power, so you can ride out any phase.',
+						'Recessions don’t always cause price drops; 2008 was a credit and housing crisis, not a typical recession.',
+						'Keep reserves and avoid loans that force a sale in a down market.'
+					])
+				],
+				['sell-or-keep']
+			),
+			t(
+				'reading-economic-news',
+				'Reading economic news',
+				'today',
+				'The reports that move real estate',
+				'A handful of reports explain most of what happens to rates and housing.',
+				[
+					s('Reports to know', [
+						'CPI and PCE: inflation. Higher inflation usually means higher rates.',
+						'The monthly jobs report: hiring, unemployment and wage growth.',
+						'Fed meetings: rate decisions and what the Fed says about the future.',
+						'GDP: quarterly growth.',
+						'Housing reports: existing and new home sales, housing starts, building permits and home price indexes.'
+					]),
+					s('Where to follow them', [
+						'RealTalk’s news feed and the Seeing Greene newsletter cover the reports that matter, with what they mean for investors.'
+					])
+				]
+			)
+		]
+	},
+	{
 		id: 'negotiating',
 		name: 'Negotiating',
 		icon: 'chat',
