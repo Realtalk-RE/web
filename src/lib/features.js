@@ -9,7 +9,8 @@ export const FEATURES = {
 	guideEmails: false,
 	newsletter: false,
 	ask: false,
-	sneakyPreorder: false
+	sneakyPreorder: false,
+	trending: false
 };
 
 export const featureOn = (name) => FEATURES[name] === true;

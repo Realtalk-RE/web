@@ -110,3 +110,6 @@ design-system components.
       titles for Google (§15).
 - [x] **Member wins:** already built; waiting on `/member-wins` (§14).
 - [x] **Page speed:** checked. The 1 MB file is the map, and it only loads on map pages. Nothing to do.
+- [x] **Trending now** on the news home: daily trending topics (like Airbnb's new rules), each with a
+      discussion question and a forum thread (switch `trending`; server and daily workflow:
+      `docs/server-todo.md` §16).

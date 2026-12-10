@@ -663,6 +663,46 @@ it fetches in the browser, so search engines see a loading screen.
 
 **Member wins:** already built on the website (home feed). It needs `/member-wins` from §14.
 
+## 16. Trending now (news home, December 10, 2026)
+
+**Website:** `src/lib/news/TrendingTopics.svelte` shows up to five trending topics under the top stories
+on the news home (not on topic pages), behind the `trending` switch. Each card shows the topic, why it
+matters, a discussion question, how many stories and comments it has, a "Join the discussion" button
+and a link to the lead story.
+
+**Endpoint:** `GET /api/v1/news/trending?limit=5` returning
+
+```json
+{
+	"topics": [
+		{
+			"id": "airbnb-new-host-rules",
+			"label": "Airbnb’s new rules for hosts",
+			"why": "What changed for hosts and who it affects.",
+			"question": "Will this change how you run your short-term rental?",
+			"thread_id": "post-uuid",
+			"post_count": 32,
+			"updated_at": "2026-12-10T10:00:00Z",
+			"articles": [{ "id": "article-uuid", "slug": "...", "headline": "..." }]
+		}
+	]
+}
+```
+
+**How the list is made each day:**
+
+- Claude's 3:00 a.m. morning report already gathers RE News. It groups the day's stories into
+  3–5 topics, writes the label, the "why it matters" line and a discussion question, and puts them in
+  the morning report for David or Angela to approve (nothing publishes without approval).
+- Once approved, the server stores the topics and opens one forum thread per topic, posted as
+  RTRE Team in the channel that fits (for example `short-and-mid-term-rentals` for Airbnb news), with
+  the question and links to the stories. That thread is `thread_id`.
+- A topic stays up while it's active. Rank by stories plus forum activity in the last 48 hours, and
+  drop it after 3 days with no new stories or comments.
+- `post_count` counts replies in the topic's thread plus comments on its stories.
+
+**Turn on:** `trending: true` once the endpoint returns data. Until then the section doesn't show.
+
 ## Design system changes (Jason's `systems/design`)
 
 The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:
