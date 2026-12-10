@@ -6,6 +6,7 @@
 	import Footer from '#lib/components/Footer/Footer.svelte';
 	import NewsletterSignup from '#lib/NewsletterSignup.svelte';
 	import InstallApp from '#lib/InstallApp.svelte';
+	import SneakyRentalPopup from '#lib/SneakyRentalPopup.svelte';
 	import SiteDisclosure from '#lib/SiteDisclosure.svelte';
 	import BetaBar from '#lib/BetaBar.svelte';
 	import { BETA } from '#lib/beta.js';
@@ -182,6 +183,7 @@
 		{/if}
 	</div>
 	{#if !chromeless}
+		<SneakyRentalPopup />
 		<FloatingBrief />
 	{/if}
 	<ToastHost />

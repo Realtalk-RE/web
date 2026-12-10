@@ -648,6 +648,14 @@ above the footer on every page once this is on (`src/lib/NewsletterSignup.svelte
 - `/ask` links to davidgreene24.com/ask until this is on. Once it is, point the home feed's
   "Ask David" item (`src/lib/home/feedItems.js`) at `/ask`.
 
+**Sneaky Rental pre-order popup (`sneakyPreorder`):** `POST /api/v1/leads/sneaky-rental` with
+`{ email, source }`. Subscribe the email to Kit form "The Sneaky Rental Strategy – Waitlist"
+(id 10142893) and tag it "Sneaky Rental – Pre-Order List" (tag id 25534479) and "Source –
+Website/Podcast" (25302034). Return `{ ok: true }`; the popup then sends the visitor to
+SneakyRental.com. The popup (`src/lib/SneakyRentalPopup.svelte`) shows 20 seconds into a visit, at
+most once every 14 days per browser, and not on sign-in, onboarding, billing or `/ask`. Until this
+switch is on, it has no email field and its button goes straight to SneakyRental.com.
+
 **Episode pages:** add `notes` (an array of short lines) and `transcript` (plain text) to each
 episode in `GET /api/v1/podcasts/{show}/episodes`. `/podcasts/{id}` shows them when present.
 Riverside has the transcripts. For Google, the episode page should also load on the server: today
