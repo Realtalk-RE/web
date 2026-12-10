@@ -51,6 +51,7 @@
 		tools = [],
 		lookupProperty = undefined,
 		createProperty = undefined,
+		uploadPropertyPhoto = undefined,
 		busy = false,
 		error = '',
 		maxLength = 2000,
@@ -398,6 +399,7 @@
 							<AddPropertyForm
 								onlookup={lookupProperty}
 								onsave={addProperty}
+								onuploadphoto={uploadPropertyPhoto}
 								oncancel={() => (panel = 'listing')}
 							/>
 						{/if}

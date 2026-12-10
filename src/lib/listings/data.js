@@ -61,6 +61,7 @@ export function toListing(l, center) {
 		title: l.title,
 		address: l.address,
 		image: l.image_url || '',
+		photos: l.photo_urls?.length ? l.photo_urls : l.image_url ? [l.image_url] : [],
 		imageAlt: l.image_url ? `Photo of ${l.title}` : '',
 		stats: statsOf(l),
 		postedByName: l.posted_by?.name ?? '',
@@ -125,6 +126,19 @@ export async function lookupProperty(query) {
 	return toPropertyDraft(body.property);
 }
 
+export async function uploadListingPhoto(file) {
+	const headers = await authHeaders(false);
+	headers['Content-Type'] = file.type;
+	let res;
+	try {
+		res = await fetch('/api/v1/listings/photos', { method: 'POST', headers, body: file });
+	} catch {
+		throw new ListingError('Can’t reach RealTalk right now. Check your connection.');
+	}
+	const body = await readJSON(res, 'We couldn’t upload that photo.');
+	return body.url;
+}
+
 export async function createListing(draft) {
 	const res = await fetch('/api/v1/listings', {
 		method: 'POST',
@@ -147,7 +161,8 @@ export async function createListing(draft) {
 			units: draft.units ?? 0,
 			rent_estimate: draft.rentEstimate ?? 0,
 			listing_url: draft.listingUrl ?? '',
-			image_url: draft.imageUrl ?? ''
+			image_url: draft.photoUrls?.[0] ?? draft.imageUrl ?? '',
+			photo_urls: draft.photoUrls ?? (draft.imageUrl ? [draft.imageUrl] : [])
 		})
 	});
 	const body = await readJSON(res, 'We couldn’t add that property.');

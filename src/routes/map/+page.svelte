@@ -398,6 +398,7 @@
 	<ListingDetail
 		variant={detailVariant}
 		bind:isFavorite={() => wishlist.has(listing.id), (saved) => setSaved(listing, saved)}
+		images={listing.photos ?? []}
 		title={listing.title}
 		specs={listing.specs}
 		stats={listing.stats}

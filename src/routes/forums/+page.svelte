@@ -24,7 +24,12 @@
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import Verdict from '#lib/forums/Verdict.svelte';
 	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
-	import { createListing, listListings, lookupProperty } from '#lib/listings/data.js';
+	import {
+		createListing,
+		listListings,
+		lookupProperty,
+		uploadListingPhoto
+	} from '#lib/listings/data.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as api from '#lib/forums/api.js';
 	import { inferHomeMarket } from '#lib/intent.js';
@@ -661,6 +666,7 @@
 	listings={composerListings}
 	lookupProperty={signedIn ? lookupProperty : undefined}
 	createProperty={signedIn ? createComposerProperty : undefined}
+	uploadPropertyPhoto={signedIn ? uploadListingPhoto : undefined}
 	tools={composerTools}
 	busy={composerBusy}
 	error={composerError}
