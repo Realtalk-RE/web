@@ -4,6 +4,9 @@
 	import { ClerkProvider } from 'svelte-clerk';
 	import TabBar from '#lib/components/TabBar/TabBar.svelte';
 	import Footer from '#lib/components/Footer/Footer.svelte';
+	import NewsletterSignup from '#lib/NewsletterSignup.svelte';
+	import InstallApp from '#lib/InstallApp.svelte';
+	import SneakyRentalPopup from '#lib/SneakyRentalPopup.svelte';
 	import SiteDisclosure from '#lib/SiteDisclosure.svelte';
 	import BetaBar from '#lib/BetaBar.svelte';
 	import { BETA } from '#lib/beta.js';
@@ -73,6 +76,7 @@
 				{ label: 'Deal Funnel', href: '/funnel' },
 				{ label: 'Learn', href: '/learn' },
 				{ label: 'Free guides', href: '/guides' },
+				{ label: 'Ask David', href: '/ask' },
 				{ label: 'What did you pay?', href: '/prices' }
 			]
 		},
@@ -165,6 +169,8 @@
 			</div>
 			{#if showFooter}
 				<div class="app-shell__footer">
+					<NewsletterSignup />
+					<InstallApp />
 					<Footer columns={footerColumns} legal={legalLinks} />
 					<SiteDisclosure />
 				</div>
@@ -177,6 +183,7 @@
 		{/if}
 	</div>
 	{#if !chromeless}
+		<SneakyRentalPopup />
 		<FloatingBrief />
 	{/if}
 	<ToastHost />

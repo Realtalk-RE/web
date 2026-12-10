@@ -21,6 +21,8 @@ export function toEpisode(e) {
 		publishedAt: e.published_at ?? '',
 		image: e.thumbnail,
 		href: e.link,
+		notes: Array.isArray(e.notes) ? e.notes : [],
+		transcript: e.transcript ?? '',
 		videoId: videoIdFromLink(e.link) || (e.id && /^[A-Za-z0-9_-]{11}$/.test(e.id) ? e.id : '')
 	};
 }
