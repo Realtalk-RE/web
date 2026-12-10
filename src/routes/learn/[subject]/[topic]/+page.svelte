@@ -62,6 +62,8 @@
 			</section>
 		{/if}
 
+		{#if subject.disclaimer}<p class="topic__disclaimer">{subject.disclaimer}</p>{/if}
+
 		<nav class="topic__nav" aria-label="More topics">
 			{#if prev}
 				<Button variant="outline" size="compact" href="/learn/{subject.id}/{prev.id}">
@@ -117,5 +119,13 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--rt-space-3);
+	}
+	.topic__disclaimer {
+		margin: 0;
+		padding-top: var(--rt-space-4);
+		border-top: 1px solid var(--rt-line);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
 	}
 </style>

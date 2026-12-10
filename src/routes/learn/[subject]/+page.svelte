@@ -17,6 +17,8 @@
 	<div class="learn">
 		<Button variant="link" size="compact" href="/learn">← All subjects</Button>
 
+		{#if subject.disclaimer}<p class="learn__disclaimer">{subject.disclaimer}</p>{/if}
+
 		<section aria-label="Topics">
 			<SectionHead title="Topics" level={2} size="title" />
 			<ul class="learn__topics">
@@ -60,5 +62,12 @@
 	}
 	.learn__topics :global(.rt-category-tile) {
 		height: 100%;
+	}
+	.learn__disclaimer {
+		margin: 0;
+		max-width: 44rem;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
 	}
 </style>
