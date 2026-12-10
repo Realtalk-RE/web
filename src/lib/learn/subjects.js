@@ -54,7 +54,7 @@ export const GROUPS = [
 	},
 	{
 		id: 'strategies',
-		emoji: '♟️',
+		emoji: '🎯',
 		color: '#7c3aed',
 		label: 'Strategies',
 		intro: 'Every way to invest, how to build a portfolio, and how to get out.',

@@ -136,7 +136,8 @@
 		width: 3.5rem;
 		height: 3.5rem;
 		border-radius: 1rem;
-		background: var(--tab);
+		border: 1.5px solid color-mix(in srgb, var(--tab) 40%, transparent);
+		background: color-mix(in srgb, var(--tab) 22%, var(--rt-paper));
 		font-size: 1.75rem;
 		line-height: 1;
 		box-shadow: 0 8px 20px -10px var(--tab);
