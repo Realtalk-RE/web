@@ -1,4 +1,5 @@
 <script>
+	import { groupOf } from '#lib/learn/subjects.js';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -79,6 +80,8 @@
 				return (b.scores?.[sort]?.score ?? -1) - (a.scores?.[sort]?.score ?? -1);
 			})
 	);
+
+	const backTab = $derived(groupOf('markets'));
 </script>
 
 <Seo
@@ -91,7 +94,7 @@
 	intro="Where should you buy? Spin the globe, search any city or zip code, take a two-minute quiz for markets that fit you, or browse every market with its cash flow and growth scores."
 >
 	<div class="mk">
-		<Button variant="link" size="compact" href="/learn">← All subjects</Button>
+		<Button variant="link" size="compact" href="/learn?tab={backTab.id}">← {backTab.label}</Button>
 
 		<MarketGate>
 			{#if result?.markets.length}

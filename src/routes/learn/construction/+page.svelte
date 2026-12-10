@@ -1,10 +1,13 @@
 <script>
+	import { groupOf } from '#lib/learn/subjects.js';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import CategoryTile from '#lib/components/CategoryTile/CategoryTile.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import { BUILD_ORDER, TOPICS } from '#lib/learn/construction.js';
+
+	const backTab = $derived(groupOf('construction'));
 </script>
 
 <Seo
@@ -17,7 +20,7 @@
 	intro="How a house is put together, what wears out, and how to handle the repairs that come up most. Know what you’re looking at before you make an offer or plan a rehab."
 >
 	<div class="learn">
-		<Button variant="link" size="compact" href="/learn">← All subjects</Button>
+		<Button variant="link" size="compact" href="/learn?tab={backTab.id}">← {backTab.label}</Button>
 
 		<section aria-label="Topics">
 			<SectionHead title="Topics" level={2} size="title" />

@@ -1,4 +1,5 @@
 <script>
+	import { groupOf } from '#lib/learn/subjects.js';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -9,13 +10,15 @@
 	let { data } = $props();
 
 	const subject = $derived(subjectFor(data.subjectId));
+
+	const backTab = $derived(groupOf(data.subjectId));
 </script>
 
 <Seo title={subject.name} description={subject.intro} />
 
 <PageSheet title={subject.name} intro={subject.intro}>
 	<div class="learn">
-		<Button variant="link" size="compact" href="/learn">← All subjects</Button>
+		<Button variant="link" size="compact" href="/learn?tab={backTab.id}">← {backTab.label}</Button>
 
 		{#if subject.disclaimer}<p class="learn__disclaimer">{subject.disclaimer}</p>{/if}
 
