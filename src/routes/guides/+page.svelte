@@ -2,9 +2,9 @@
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
-	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
+	import GuideDownload from '#lib/GuideDownload.svelte';
 	import { GUIDES, guideHref } from '#lib/guides.js';
 </script>
 
@@ -13,10 +13,7 @@
 	description="Free real estate guides from David Greene: house hacking, BRRRR, deal analysis, loans and more."
 />
 
-<PageSheet
-	title="Free guides"
-	intro="Free PDFs from David Greene’s books and shows. Download any of them, no strings."
->
+<PageSheet title="Free guides" intro="Free PDFs from David Greene’s books and shows.">
 	<ul class="guides">
 		{#each GUIDES as guide (guide.id)}
 			<li>
@@ -27,9 +24,7 @@
 						<p class="guide__note">{guide.note}</p>
 						<p class="guide__meta">{guide.pages} pages · PDF</p>
 						{#if guideHref(guide)}
-							<Button variant="primary" size="compact" href={guideHref(guide)} download>
-								Download the free PDF
-							</Button>
+							<GuideDownload {guide} />
 						{:else}
 							<Tag label="Coming soon" />
 						{/if}

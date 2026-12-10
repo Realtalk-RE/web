@@ -12,8 +12,8 @@ is simple: run by an investor, not owned by a lender or private equity.
       (section 4) once David approves them.
 - [ ] **Duplicates.** The "New to real estate investing?" block shows twice. The Spartan League and
       Coast to Coast Getaways promos each show twice in the feed.
-- [ ] **Placeholder.** The House Hacker's guide says "Coming soon." The finished guide is in the
-      prototype file storage (Master Spec file register). Link it or remove the card.
+- [x] **Placeholder.** Done December 10: 12 of the 13 guide PDFs are in `static/guides/` with the
+      NMLS fixed to 2142653. The Rehab Toolkit PDF wasn't in storage, so it still says Coming soon.
 - [ ] **Event time.** Spartan League shows "Dec 11, 1:00 AM UTC". Show the visitor's local time and
       the year.
 
@@ -95,3 +95,15 @@ to add, in order of value:
 
 Each new subject is one entry in `SUBJECTS` plus its route under `src/routes/learn/`, built from
 design-system components.
+
+## 7. More improvements (December 10, 2026)
+
+- [x] **Guides ask for an email** before the download (switch `guideEmails`; server: `docs/server-todo.md` §15).
+- [x] **Seeing Greene signup** above the footer on every page (switch `newsletter`; §15).
+- [x] **Add to home screen** button above the footer on phones that support it. The site already
+      has its app manifest and icons. No server work.
+- [x] **Ask David** page at `/ask` (switch `ask`; §15). Linked in the footer under Tools.
+- [x] **Episode pages** show show notes and a transcript when the server sends them, with proper
+      titles for Google (§15).
+- [x] **Member wins:** already built; waiting on `/member-wins` (§14).
+- [x] **Page speed:** checked. The 1 MB file is the map, and it only loads on map pages. Nothing to do.

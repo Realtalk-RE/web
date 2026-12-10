@@ -611,6 +611,40 @@ All public, newest first, cacheable for a few minutes unless noted.
 - `src/routes/spec-features.e2e.js`: "home Feed mixes stories, market updates and new members, ranked for you", "home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and Show less", and "home Feed: Show less like this hides the item and counts against its reason".
 - Forum posts in the feed aren't covered by those tests: in the test browser, forum calls wait on sign-in and never go out (the forum tests fail for the same reason, before and after this change).
 
+## 15. Email capture, newsletter and Ask David (December 10, 2026)
+
+The website side is built and waits behind switches in `src/lib/features.js`. Turn each one on once
+its endpoint works. Every endpoint is public, rate limited by IP and validates the email.
+
+**Guide downloads (`guideEmails`):** `POST /api/v1/leads/guides` with `{ email, guide, newsletter }`.
+
+- Add or update the subscriber in Kit (David's CRM) and tag them with the guide id
+  (`guide-brrrr`, `guide-house-hacking` and so on), so Claude can follow up by guide.
+- If `newsletter` is true, also add them to the Seeing Greene list. Otherwise don't email them
+  except to deliver the guide.
+- Return `{ ok: true }`; the page then starts the download. Until this is on, guides download with
+  no email, as they do today.
+- Mortgage leads still go to Jungo, not Kit (David, October 31). Guides aren't mortgage leads.
+
+**Newsletter (`newsletter`):** `POST /api/v1/newsletter/subscribe` with
+`{ email, list: 'seeing-greene', source }`. Add to Kit's Seeing Greene list or form. The signup shows
+above the footer on every page once this is on (`src/lib/NewsletterSignup.svelte`).
+
+**Ask David (`ask`):** `POST /api/v1/ask` with
+`{ name, email, question, video_url, ok_on_show, source }`.
+
+- Store each question, and send it to wherever davidgreene24.com/ask submissions go today (Jotform),
+  so Claude's daily check sees both. Questions feed the Seeing Greene run of show.
+- `/ask` links to davidgreene24.com/ask until this is on. Once it is, point the home feed's
+  "Ask David" item (`src/lib/home/feedItems.js`) at `/ask`.
+
+**Episode pages:** add `notes` (an array of short lines) and `transcript` (plain text) to each
+episode in `GET /api/v1/podcasts/{show}/episodes`. `/podcasts/{id}` shows them when present.
+Riverside has the transcripts. For Google, the episode page should also load on the server: today
+it fetches in the browser, so search engines see a loading screen.
+
+**Member wins:** already built on the website (home feed). It needs `/member-wins` from §14.
+
 ## Design system changes (Jason's `systems/design`)
 
 The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:

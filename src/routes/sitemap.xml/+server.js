@@ -16,6 +16,7 @@ const STATIC_PATHS = [
 	'/managers',
 	'/membership',
 	'/guides',
+	'/ask',
 	'/learn',
 	'/learn/construction',
 	'/learn/markets',

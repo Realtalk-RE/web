@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
+	import Seo from '#lib/Seo.svelte';
 	import { stage } from '#lib/brief/player.svelte.js';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import ArticleCard from '#lib/components/ArticleCard/ArticleCard.svelte';
@@ -55,7 +56,10 @@
 	});
 </script>
 
-<svelte:head><title>{episode ? episode.title : 'Podcast'} · RealTalk</title></svelte:head>
+<Seo
+	title={episode?.title ?? 'Podcast'}
+	description={episode?.summary || (episode ? `${episode.show} on RealTalk` : '')}
+/>
 
 {#if loading}
 	<PageSheet title="Podcasts">
@@ -119,6 +123,25 @@
 				</div>
 			{/if}
 		</div>
+
+		{#if episode.notes?.length || episode.transcript}
+			<div class="episode__extra">
+				{#if episode.notes?.length}
+					<section aria-label="Show notes">
+						<SectionHead title="Show notes" />
+						<ul class="episode__notes">
+							{#each episode.notes as note, i (i)}<li>{note}</li>{/each}
+						</ul>
+					</section>
+				{/if}
+				{#if episode.transcript}
+					<details class="episode__transcript">
+						<summary>Read the transcript</summary>
+						<p>{episode.transcript}</p>
+					</details>
+				{/if}
+			</div>
+		{/if}
 
 		<div class="episode__discussion">
 			<Discussion
@@ -262,5 +285,33 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
 		gap: var(--rt-space-5);
+	}
+	.episode__extra {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		max-width: 44rem;
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink);
+	}
+	.episode__notes {
+		margin: 0;
+		padding-left: var(--rt-space-5);
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+	}
+	.episode__transcript summary {
+		cursor: pointer;
+		color: var(--rt-blue-text);
+		font-weight: var(--rt-title-weight);
+	}
+	.episode__transcript p {
+		margin: 0;
+		padding-top: var(--rt-space-3);
+		white-space: pre-line;
+		color: var(--rt-ink-2);
 	}
 </style>
