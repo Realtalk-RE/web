@@ -513,6 +513,357 @@ export const LIBRARY = [
 		]
 	},
 	{
+		id: 'insurance',
+		name: 'Insurance',
+		icon: 'shield',
+		note: 'What investors need to know about insuring a property',
+		intro:
+			'How property insurance works for investors: the right policy, deductibles and premiums, short-term rentals, what drives prices up, where it’s hardest to get, and how to shop. General education only; check every policy’s details with a licensed agent.',
+		topics: [
+			{
+				id: 'policy-types',
+				name: 'The right policy for each property',
+				icon: 'home',
+				note: 'Homeowner, landlord, condo and vacant policies',
+				status: 'draft',
+				summary:
+					'The policy has to match how the property is used. A homeowner policy on a rental, or a regular policy on a short-term rental, can leave you with a denied claim.',
+				sections: [
+					{
+						title: 'The main types',
+						points: [
+							'Homeowner policy (often called an HO-3): for the home you live in, including a house hack where you live on site.',
+							'Landlord or dwelling policy (often called a DP-3, or DP-1 for a basic one): for a long-term rental you don’t live in. It covers the building, your liability as the owner and usually lost rent, but not the tenant’s belongings.',
+							'Condo policy (HO-6): covers the inside of your unit and what the HOA’s master policy doesn’t. Read the HOA policy to see where its coverage stops.',
+							'Short-term rental policy: built for nightly guests (see the short-term rental topic).',
+							'Vacant home or builder’s risk policy: for a property sitting empty or under a big rehab.'
+						]
+					},
+					{
+						title: 'What a good policy covers',
+						points: [
+							'Dwelling: the cost to rebuild, not the market value or the price you paid.',
+							'Other structures: a garage, fence or shed.',
+							'Liability: if someone is hurt on the property. Investors usually carry more than the minimum.',
+							'Loss of rent: replaces rent while a covered repair makes the unit unlivable. Make sure every rental has it.',
+							'Replacement cost vs. actual cash value: replacement cost pays to fix it new; actual cash value subtracts wear and age and pays much less.'
+						]
+					},
+					{
+						title: 'Common gaps',
+						points: [
+							'Flood is not covered by standard policies. It’s a separate policy, and the federal flood program usually has a 30-day wait before it starts.',
+							'Earthquake is usually separate too.',
+							'Vacancy: many policies limit or drop coverage once a property sits empty for a set time, often around 60 days. Tell your agent before a long vacancy or a rehab.'
+						]
+					}
+				],
+				calculators: ['cash-flow'],
+				guide: ''
+			},
+			{
+				id: 'deductibles-and-premiums',
+				name: 'Deductibles and premiums',
+				icon: 'receipt',
+				note: 'How to trade one against the other',
+				status: 'draft',
+				summary:
+					'The premium is what you pay every year. The deductible is what you pay before the insurer pays a claim. Raising one lowers the other.',
+				sections: [
+					{
+						title: 'Picking a deductible',
+						points: [
+							'A higher deductible lowers your premium. It only makes sense if your reserves can cover it on every property at once.',
+							'Many investors treat insurance as protection against big losses, not small repairs, and pay small fixes themselves.',
+							'Small claims can raise your rates or get a policy dropped, so a low deductible often isn’t worth the cost.'
+						]
+					},
+					{
+						title: 'Percentage deductibles',
+						points: [
+							'In storm areas, wind, hail or hurricane deductibles are often a percentage of the dwelling coverage, not a flat amount.',
+							'Example: a 2% hurricane deductible on $400,000 of dwelling coverage means you pay the first $8,000 of a hurricane claim.',
+							'Read the declarations page for every deductible, not just the main one.'
+						]
+					},
+					{
+						title: 'Put the real number in your analysis',
+						points: [
+							'Get a real quote during your inspection period, not after closing. Online estimates can be far off.',
+							'Plan for increases. Premiums have risen sharply in many states, so a deal that only works at today’s premium is a risky deal.'
+						]
+					}
+				],
+				calculators: ['cash-flow', 'home-cost'],
+				guide: ''
+			},
+			{
+				id: 'short-term-rental-insurance',
+				name: 'Short-term rental insurance',
+				icon: 'star',
+				note: 'Why a regular policy isn’t enough for nightly guests',
+				status: 'draft',
+				summary:
+					'Renting nightly is a business. Most homeowner and landlord policies exclude or limit it, so a short-term rental needs a policy written for short-term rentals.',
+				sections: [
+					{
+						title: 'Why you need a short-term rental policy',
+						points: [
+							'Standard homeowner and long-term landlord policies often exclude business use or stays under 30 days.',
+							'Tell your insurer exactly how you use the property. A claim can be denied if the use wasn’t disclosed.'
+						]
+					},
+					{
+						title: 'What to look for',
+						points: [
+							'Liability coverage for guests, often $1 million or more.',
+							'Loss of income for cancelled bookings while a covered repair is made.',
+							'Contents: furniture, linens, electronics and supplies.',
+							'Coverage for guest damage and theft.',
+							'Coverage for extras like pools, hot tubs, docks and bikes. Some policies exclude them unless they’re listed.'
+						]
+					},
+					{
+						title: 'Platform protections aren’t insurance',
+						points: [
+							'Booking sites offer host damage and liability programs. They have limits and exclusions and don’t replace your own policy.',
+							'Use them as a backup, not your main coverage.'
+						]
+					},
+					{
+						title: 'Mid-term rentals',
+						points: [
+							'Stays of 30 days or more sometimes fit a landlord policy and sometimes don’t. Ask how your insurer treats furnished stays of a month or more.'
+						]
+					}
+				],
+				calculators: ['short-term', 'mid-term'],
+				guide: ''
+			},
+			{
+				id: 'what-raises-prices',
+				name: 'What makes premiums go up',
+				icon: 'growth',
+				note: 'The property, the location and you',
+				status: 'draft',
+				summary:
+					'Insurers price the risk of a claim and the cost to rebuild. Some of that you can change before you buy; some you can’t.',
+				sections: [
+					{
+						title: 'The location',
+						points: [
+							'Weather risk: hurricanes, hail, tornadoes, wildfire and flood zones.',
+							'Rebuilding costs: labor and materials in that area.',
+							'Fewer insurers: when companies stop writing policies in an area, prices go up and choices go down.'
+						]
+					},
+					{
+						title: 'The property',
+						points: [
+							'Roof age and material: often the biggest single factor. An old roof can mean a higher premium, payment only for the roof’s depreciated value, or no policy at all.',
+							'Old electrical, plumbing or heating systems.',
+							'Pools, trampolines and some dog breeds add liability risk.',
+							'Vacancy, and the distance to a fire hydrant and fire station.'
+						]
+					},
+					{
+						title: 'You',
+						points: [
+							'Your claims history. Insurers share it through a national claims database.',
+							'Your credit-based insurance score, in states that allow it.',
+							'How much coverage and what deductible you choose.'
+						]
+					},
+					{
+						title: 'What can lower it',
+						points: [
+							'A new roof, impact-rated windows and storm shutters. In Florida, a wind mitigation inspection can earn credits.',
+							'Monitored alarms, water leak sensors and automatic water shutoffs.',
+							'Updating older electrical and plumbing.',
+							'Bundling and a higher deductible (see the other topics).'
+						]
+					}
+				],
+				calculators: ['cash-flow'],
+				guide: ''
+			},
+			{
+				id: 'hardest-states',
+				name: 'Where insurance is hardest and most expensive',
+				icon: 'map',
+				note: 'Check insurance before you pick a market',
+				status: 'draft',
+				summary:
+					'In some states, insurance can decide whether a deal works. Get a quote before you pick a market, not after you’re under contract.',
+				sections: [
+					{
+						title: 'Most expensive states (2026 averages)',
+						points: [
+							'Florida is the most expensive by far, averaging about $8,471 a year, roughly three times the national average of about $2,872.',
+							'Nebraska, Colorado, Oklahoma, Kansas and Louisiana also average over $5,000 a year.',
+							'Hail and severe storms drive the Plains states; hurricanes drive Florida and Louisiana.',
+							'Source: Insurance.com 2026 rate study, for a policy with $300,000 of dwelling coverage. Your quote will differ.'
+						]
+					},
+					{
+						title: 'Hardest to get coverage',
+						points: [
+							'Florida has the highest share of policies dropped at renewal.',
+							'California and Florida have seen insurers stop renewing policies or leave the state. Many owners end up on the state’s insurer of last resort, which costs more and often covers less.',
+							'In wildfire areas, insurers may require clearing brush and plants around the house before they’ll write a policy.'
+						]
+					},
+					{
+						title: 'What to do about it',
+						points: [
+							'Get a quote for the exact address before you make an offer, and add it to your numbers.',
+							'Ask local agents how many companies are still writing new policies there.',
+							'Compare markets with insurance included. A cheap house with an $8,000 premium can cash flow worse than a pricier house with a $2,000 one.'
+						]
+					}
+				],
+				calculators: ['cash-flow', 'rental-strategy'],
+				guide: 'long-distance'
+			},
+			{
+				id: 'bundling',
+				name: 'Bundling and umbrella policies',
+				icon: 'layers',
+				note: 'Save money and protect more of what you own',
+				status: 'draft',
+				summary:
+					'Putting more of your policies with one company can earn discounts, and an umbrella policy adds liability protection on top of all of them.',
+				sections: [
+					{
+						title: 'Bundling',
+						points: [
+							'Home and auto with the same insurer is the most common discount.',
+							'Some insurers offer portfolio or multi-property policies that cover several rentals under one policy and one renewal date.',
+							'Compare the bundle with buying each policy separately. A bundle isn’t always cheaper.'
+						]
+					},
+					{
+						title: 'Umbrella policies',
+						points: [
+							'An umbrella adds liability coverage, often $1 million or more, on top of your home, rental and auto policies.',
+							'It usually costs little for the protection, and the insurer may require minimum liability limits on your other policies first.',
+							'Make sure it covers your rentals. Some personal umbrellas leave them out.'
+						]
+					},
+					{
+						title: 'If you own in an LLC',
+						points: [
+							'The policy should name the owner on the deed. If the LLC owns it, the LLC should be the insured, or listed as an additional insured.',
+							'Ask an attorney and your agent how to set this up so your coverage matches your ownership.'
+						]
+					}
+				],
+				calculators: [],
+				guide: ''
+			},
+			{
+				id: 'how-to-shop',
+				name: 'How to shop for insurance',
+				icon: 'search',
+				note: 'Compare coverage, not just price',
+				status: 'draft',
+				summary:
+					'The cheapest quote is often the one with the least coverage. Compare the same coverage across several quotes.',
+				sections: [
+					{
+						title: 'Where to get quotes',
+						points: [
+							'An independent agent or broker can quote many companies at once. That helps most in hard markets.',
+							'Get at least three quotes, and include a company that specializes in investors or short-term rentals if that fits the property.'
+						]
+					},
+					{
+						title: 'Compare line by line',
+						points: [
+							'Dwelling amount and whether it pays replacement cost or actual cash value.',
+							'Every deductible, including wind, hail and hurricane.',
+							'Liability limits, loss of rent, and coverage for your use (long-term, short-term or vacant).',
+							'Exclusions, the roof settlement terms and the vacancy rules.'
+						]
+					},
+					{
+						title: 'When to shop',
+						points: [
+							'Before you make an offer in a high-cost state, and again during your inspection period.',
+							'Every year at renewal. Premiums change, and loyalty rarely gets you the best price.',
+							'Have the inspection report ready. Insurers ask about the roof, electrical, plumbing and heating.'
+						]
+					}
+				],
+				calculators: ['cash-flow'],
+				guide: 'deal-checklist'
+			},
+			{
+				id: 'escrow',
+				name: 'Insurance in your mortgage payment',
+				icon: 'bank',
+				note: 'How escrow works and why your payment changes',
+				status: 'draft',
+				summary:
+					'Most lenders collect your insurance and property taxes with your monthly mortgage payment and pay the bills for you. That’s called escrow.',
+				sections: [
+					{
+						title: 'How escrow works',
+						points: [
+							'Part of each payment goes into an escrow account. The lender pays your premium and property taxes from it when they’re due.',
+							'Lenders require insurance and must be listed on the policy as the mortgagee. If the policy lapses, the lender can buy expensive coverage and charge you for it.'
+						]
+					},
+					{
+						title: 'Why your payment goes up',
+						points: [
+							'Once a year the lender reviews the account. If your premium or taxes rose, your payment rises, and you may owe a shortage.',
+							'This is why a rental’s payment can jump even on a fixed-rate loan. Watch your premium at every renewal.',
+							'If you switch insurers, send the new policy to your lender so it pays the right company.'
+						]
+					},
+					{
+						title: 'Paying it yourself',
+						points: [
+							'Some loans let you waive escrow and pay insurance and taxes yourself, sometimes for a fee or with a bigger down payment.',
+							'It gives you control, but you must set the money aside and never let a policy lapse.'
+						]
+					}
+				],
+				calculators: ['home-cost', 'afford'],
+				guide: 'loan-playbook'
+			},
+			{
+				id: 'claims',
+				name: 'Filing claims the smart way',
+				icon: 'clock',
+				note: 'When to file and how to protect yourself',
+				status: 'draft',
+				summary:
+					'Insurance is for big losses. Know when a claim is worth filing and how to document it so it gets paid.',
+				sections: [
+					{
+						title: 'Before anything happens',
+						points: [
+							'Take photos and video of every property, inside and out, at closing and after each turnover.',
+							'Keep receipts for upgrades, like a new roof or HVAC, to prove their age and value.'
+						]
+					},
+					{
+						title: 'When something happens',
+						points: [
+							'Stop further damage right away, for example by shutting off water or tarping a roof. Policies expect you to prevent more loss.',
+							'Document everything before cleanup, and keep every receipt.',
+							'If the loss is close to your deductible, paying it yourself is often smarter. Claims stay on your record for years.'
+						]
+					}
+				],
+				calculators: [],
+				guide: ''
+			}
+		]
+	},
+	{
 		id: 'negotiating',
 		name: 'Negotiating',
 		icon: 'chat',
