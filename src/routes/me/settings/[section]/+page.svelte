@@ -376,13 +376,13 @@
 	.settings {
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: var(--rt-space-6) var(--rt-space-6) var(--rt-space-8);
+		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
 		box-sizing: border-box;
 	}
 	@media (max-width: 767px) {
 		.settings {
 			max-width: 28rem;
-			padding: var(--rt-space-6) var(--rt-space-4);
+			padding: var(--rt-space-6) var(--rt-gutter);
 		}
 	}
 	.settings__title {

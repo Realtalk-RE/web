@@ -12,6 +12,8 @@
 	import { parseDeal } from '#lib/components/Calculator/dealParse.js';
 	import { userPlace } from '#lib/place.svelte.js';
 
+	let { show = ['rent', 'numbers', 'portfolio'] } = $props();
+
 	const DEFAULT_CODE = 'PHX';
 	const CASH_FLOW_FIELDS = ['price', 'down', 'rate', 'rent', 'tax', 'ins'];
 	const DEAL_EXAMPLE = '3 bed in Phoenix, asking 320k, 20% down at 6.5%, rents for 2,400';
@@ -74,91 +76,97 @@
 </script>
 
 <div class="tools">
-	<section class="tools__block" aria-label="Rent in your city">
-		<SectionHead
-			title="Rent in your city"
-			level={3}
-			href="/markets/{code}"
-			linkLabel="Open market"
-		/>
-		<Input
-			kind="search"
-			label="Your city"
-			placeholder="Type a city, like Austin"
-			bind:value={query}
-			error={noMatch ? 'We don’t cover that city yet. Pick one below.' : ''}
-		/>
-		<TopicRail variant="chips" topics={chips} active={code} onchange={pickChip} label="Markets" />
-		{#if trendLoading}
-			<NewsPlaceholder kind="chart" />
-		{:else if trend}
-			<TrendChart
-				title={`${market?.name ?? code} rent`}
-				value={trend.value}
-				change={trend.change}
-				up={trend.up}
-				points={trend.points}
-				min={trend.min}
-				max={trend.max}
-				yTicks={trend.yTicks}
-				xTicks={trend.xTicks}
-				label={trend.label}
-				tips={trend.tips}
-				tone={cities[code]?.ink}
+	{#if show.includes('rent')}
+		<section class="tools__block" aria-label="Rent in your city">
+			<SectionHead
+				title="Rent in your city"
+				level={3}
+				href="/markets/{code}"
+				linkLabel="Open market"
 			/>
-		{:else}
-			<NewsPlaceholder label="No rent chart yet" note="Try another city." />
-		{/if}
-	</section>
-
-	<section class="tools__block" aria-label="Run the numbers">
-		<SectionHead title="Run the numbers" level={3} href="/analyze" linkLabel="All calculators" />
-		<form
-			class="tools__deal"
-			onsubmit={(e) => {
-				e.preventDefault();
-				runDeal();
-			}}
-		>
 			<Input
-				kind="text"
-				label="Describe a deal"
-				placeholder={DEAL_EXAMPLE}
-				bind:value={deal}
-				error={dealError}
+				kind="search"
+				label="Your city"
+				placeholder="Type a city, like Austin"
+				bind:value={query}
+				error={noMatch ? 'We don’t cover that city yet. Pick one below.' : ''}
 			/>
-			<Button variant="primary" type="submit" disabled={!deal.trim()}>Run the numbers</Button>
-		</form>
-	</section>
+			<TopicRail variant="chips" topics={chips} active={code} onchange={pickChip} label="Markets" />
+			{#if trendLoading}
+				<NewsPlaceholder kind="chart" />
+			{:else if trend}
+				<TrendChart
+					title={`${market?.name ?? code} rent`}
+					value={trend.value}
+					change={trend.change}
+					up={trend.up}
+					points={trend.points}
+					min={trend.min}
+					max={trend.max}
+					yTicks={trend.yTicks}
+					xTicks={trend.xTicks}
+					label={trend.label}
+					tips={trend.tips}
+					tone={cities[code]?.ink}
+				/>
+			{:else}
+				<NewsPlaceholder label="No rent chart yet" note="Try another city." />
+			{/if}
+		</section>
+	{/if}
 
-	<section class="tools__block" aria-label="Your portfolio">
-		<SectionHead title="Your portfolio" level={3} href="/portfolio" linkLabel="Open" />
-		<p class="tools__copy">Add your doors, track what they’re worth and see them on a chart.</p>
-		<Button variant="secondary" href="/portfolio">Build your portfolio</Button>
-	</section>
+	{#if show.includes('numbers')}
+		<section class="tools__block" aria-label="Run the numbers">
+			<SectionHead title="Run the numbers" level={3} href="/analyze" linkLabel="All calculators" />
+			<form
+				class="tools__deal"
+				onsubmit={(e) => {
+					e.preventDefault();
+					runDeal();
+				}}
+			>
+				<Input
+					kind="text"
+					label="Describe a deal"
+					placeholder={DEAL_EXAMPLE}
+					bind:value={deal}
+					error={dealError}
+				/>
+				<Button variant="primary" type="submit" disabled={!deal.trim()}>Run the numbers</Button>
+			</form>
+		</section>
+	{/if}
+
+	{#if show.includes('portfolio')}
+		<section class="tools__block" aria-label="Your portfolio">
+			<SectionHead title="Your portfolio" level={3} href="/portfolio" linkLabel="Open" />
+			<p class="tools__copy">Add your doors, track what they’re worth and see them on a chart.</p>
+			<Button variant="secondary" href="/portfolio">Build your portfolio</Button>
+		</section>
+	{/if}
 </div>
 
 <style>
 	.tools {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-5);
+		gap: var(--rt-space-3);
 		min-width: 0;
 	}
 	.tools__block {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-4);
+		gap: var(--rt-space-2);
 		min-width: 0;
 	}
 	.tools__block + .tools__block {
-		padding-top: var(--rt-space-5);
+		padding-top: var(--rt-space-3);
 		border-top: 1px solid var(--rt-line);
 	}
 	.tools__deal {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-4);
+		gap: var(--rt-space-2);
 	}
 	.tools__copy {
 		margin: 0;

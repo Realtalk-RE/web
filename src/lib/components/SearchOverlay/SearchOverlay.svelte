@@ -10,6 +10,7 @@
 		query = $bindable(''),
 		scope = $bindable('all'),
 		variant = 'desktop',
+		phoneField = false,
 		placeholder = 'Search markets, deals, articles, people',
 		recents = [],
 		markets = [],
@@ -83,7 +84,7 @@
 	});
 
 	$effect(() => {
-		if (!open || !desktop) return;
+		if (!open || !(desktop || phoneField)) return;
 		const frame = requestAnimationFrame(() => field?.focus({ preventScroll: true }));
 		return () => cancelAnimationFrame(frame);
 	});
@@ -330,6 +331,9 @@
 				</div>
 				<div class="rt-search__bar">{@render searchField()}</div>
 			{/if}
+			{#if !desktop && phoneField}
+				<div class="rt-search__bar rt-search__bar--phone">{@render searchField()}</div>
+			{/if}
 			<div class="rt-search__scroll">
 			{#if desktop && (recents.length || hasQuery)}
 				<div class="rt-search__top">
@@ -514,6 +518,10 @@
 		gap: 0.625rem;
 		padding: 1rem 2rem;
 		background: inherit;
+	}
+
+	.rt-search__bar--phone {
+		padding: var(--rt-space-3) var(--rt-gutter);
 	}
 
 	.rt-search__bar .rt-search__field {

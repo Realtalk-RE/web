@@ -654,7 +654,7 @@
 		align-items: start;
 		max-width: 80rem;
 		margin: 0 auto;
-		padding: 0 var(--rt-space-6) var(--rt-space-8);
+		padding: 0 var(--rt-gutter) var(--rt-space-8);
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -770,7 +770,7 @@
 	}
 
 	.rail__story {
-		padding: 0 var(--rt-space-5);
+		padding: 0 var(--rt-gutter);
 	}
 
 	.rail__link {

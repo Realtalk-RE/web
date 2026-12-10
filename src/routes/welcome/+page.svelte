@@ -132,7 +132,7 @@
 		max-width: 30rem;
 		min-height: 100dvh;
 		margin: 0 auto;
-		padding: 0.75rem 1.5rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
+		padding: 0.75rem var(--rt-gutter) calc(2.5rem + env(safe-area-inset-bottom, 0px));
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}

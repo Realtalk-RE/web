@@ -25,7 +25,7 @@
 	.billing-result {
 		max-width: 28rem;
 		margin: 0 auto;
-		padding: var(--rt-space-6) var(--rt-space-4);
+		padding: var(--rt-space-6) var(--rt-gutter);
 	}
 	.billing-result h1 {
 		margin: 0 0 var(--rt-space-2);

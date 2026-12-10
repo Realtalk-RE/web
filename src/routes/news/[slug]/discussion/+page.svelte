@@ -168,7 +168,7 @@
 		gap: var(--rt-space-6);
 		align-items: start;
 		margin: 0 auto;
-		padding: 0 var(--rt-space-6) var(--rt-space-8);
+		padding: 0 var(--rt-gutter) var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -198,7 +198,7 @@
 
 	.thread__story {
 		overflow-wrap: anywhere;
-		padding: var(--rt-space-4) var(--rt-space-6) var(--rt-space-6);
+		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-6);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {
@@ -226,7 +226,7 @@
 	}
 
 	.rail__story {
-		padding: 0 var(--rt-space-5);
+		padding: 0 var(--rt-gutter);
 	}
 
 	.rail__link {

@@ -1,13 +1,10 @@
-// The personal band at the top of the home feed (Master Spec, Feed "viewer-first order",
-// October 24): Since your last visit, Your doors, Rate watch and Your markets this week.
-// What we remember between visits lives in this browser until the server keeps it on the
-// account (docs/server-todo.md §13).
-
 const VISIT_KEY = 'rt-home-visit';
 const RATE_TARGET_KEY = 'rt-rate-watch';
 
-/** A gap this long between home visits starts a new visit. */
 export const NEW_VISIT_MS = 30 * 60 * 1000;
+export const JUMP_BACK_IN_SHOWN = 3;
+
+const CLOSED_STAGES = ['vault', 'passed'];
 
 function readJson(key, fallback) {
 	try {
@@ -22,16 +19,10 @@ function writeJson(key, value) {
 	try {
 		localStorage.setItem(key, JSON.stringify(value));
 	} catch {
-		// storage blocked: the band still works for this page view
+		return;
 	}
 }
 
-/**
- * Marks this home visit and returns what the member had when the last visit began:
- * `{ at, equity }`, or null on a first visit. Reloads within NEW_VISIT_MS keep the same
- * "last visit", so the list doesn't empty itself on a refresh.
- * @param {number} [now]
- */
 export function startVisit(now = Date.now()) {
 	const saved = readJson(VISIT_KEY, null);
 	const valid = saved && Number.isFinite(saved.seen);
@@ -44,14 +35,12 @@ export function startVisit(now = Date.now()) {
 	return prev;
 }
 
-/** Remembers the Vault's equity so the next visit can show how much it moved. */
 export function rememberEquity(equity) {
 	const saved = readJson(VISIT_KEY, null);
 	if (!saved || !Number.isFinite(equity)) return;
 	writeJson(VISIT_KEY, { ...saved, equity });
 }
 
-/** The member's Rate watch target (a percent), or null. */
 export function readRateTarget() {
 	const value = readJson(RATE_TARGET_KEY, null);
 	return Number.isFinite(value) && value > 0 && value < 20 ? value : null;
@@ -64,7 +53,6 @@ export function saveRateTarget(value) {
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const money = (n) => `$${Math.abs(Math.round(n)).toLocaleString('en-US')}`;
 
-/** "2h ago", "Yesterday", "Mon" — the time column of the Since your last visit list. */
 export function shortTime(at, now = Date.now()) {
 	const mins = Math.max(0, Math.round((now - at) / 60000));
 	if (mins < 60) return `${Math.max(1, mins)}m ago`;
@@ -74,13 +62,6 @@ export function shortTime(at, now = Date.now()) {
 	return new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-/**
- * The Since your last visit rows, newest first: today's rate move, new episodes, replies
- * to the member's posts and how much their Vault equity moved. Only things that changed.
- * @param {{ since: number, now?: number, episodes?: any[], notifications?: any[],
- *   rate?: { label: string, rate: number, change: number|null } | null,
- *   equity?: number|null, lastEquity?: number|null }} input
- */
 export function sinceLastVisit({
 	since,
 	now = Date.now(),
@@ -138,7 +119,44 @@ export function sinceLastVisit({
 	return rows.sort((a, b) => b.at - a.at).slice(0, 6);
 }
 
-/** Up to three properties with the most value, for the Vault snapshot. */
+const dealToJump = (deal) => ({
+	id: deal.id,
+	at: Date.parse(deal.updatedAt),
+	kicker: deal.stageLabel ? `Deal Funnel · ${deal.stageLabel}` : 'Deal Funnel',
+	headline: deal.title,
+	detail: [deal.sub, deal.value].filter(Boolean).join(' · '),
+	href: deal.href,
+	action: 'Back to deal'
+});
+
+const resultToJump = (result) => ({
+	id: `result:${result.at}`,
+	at: Date.parse(result.at),
+	kicker: 'Calculator',
+	headline: result.name,
+	detail: [result.label === result.name ? '' : result.label, result.value]
+		.filter(Boolean)
+		.join(' · '),
+	href: result.href,
+	action: 'Open results'
+});
+
+export function jumpBackIn({
+	deals = [],
+	results = [],
+	now = Date.now(),
+	limit = JUMP_BACK_IN_SHOWN
+}) {
+	const open = deals.filter((d) => !CLOSED_STAGES.includes(d.stage)).map(dealToJump);
+	const shown = new Set(open.map((d) => d.id));
+	const runs = results.map(resultToJump).filter((r) => !shown.has(r.id));
+	return [...open, ...runs]
+		.filter((item) => Number.isFinite(item.at) && item.href)
+		.sort((a, b) => b.at - a.at)
+		.slice(0, limit)
+		.map((item) => ({ ...item, time: shortTime(item.at, now) }));
+}
+
 export function topProperties(properties, metricsOf, count = 3) {
 	return properties
 		.map((p) => ({ p, m: metricsOf(p) }))
@@ -152,7 +170,6 @@ export function topProperties(properties, metricsOf, count = 3) {
 		}));
 }
 
-/** The cash-flow calculator with the market's typical price and rent filled in. */
 export function runDealHref(metrics = {}) {
 	const q = new URLSearchParams();
 	if (Number.isFinite(metrics.median_price))

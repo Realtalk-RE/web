@@ -287,7 +287,7 @@
 		box-sizing: border-box;
 		max-width: 64rem;
 		margin: 0 auto;
-		padding: var(--rt-space-4) var(--rt-space-5) var(--rt-space-8);
+		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}

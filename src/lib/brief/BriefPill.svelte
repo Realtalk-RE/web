@@ -2,14 +2,13 @@
 	import AudioPill from '#lib/components/AudioPill/AudioPill.svelte';
 	import { brief, toggle, togglePreview, next, seek, dismiss } from '#lib/brief/player.svelte.js';
 
-	let { variant = 'full', previewable = false } = $props();
+	let { previewable = false } = $props();
 </script>
 
 {#if brief.available && !brief.dismissed}
 	<AudioPill
-		{variant}
 		title={brief.title}
-		description={brief.description}
+		image={brief.image}
 		playing={brief.playing}
 		loading={brief.loading}
 		live={brief.live}
@@ -21,6 +20,6 @@
 		onopen={previewable ? togglePreview : undefined}
 		previewOpen={brief.preview}
 		onseek={seek}
-		ondismiss={variant === 'compact' ? dismiss : undefined}
+		ondismiss={dismiss}
 	/>
 {/if}

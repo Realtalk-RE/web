@@ -163,7 +163,7 @@
 		padding: 0 0 var(--rt-space-8);
 	}
 	.staff__stories {
-		padding: var(--rt-space-5) var(--rt-space-5) 0;
+		padding: var(--rt-space-5) var(--rt-gutter) 0;
 	}
 	.staff__layout {
 		display: grid;

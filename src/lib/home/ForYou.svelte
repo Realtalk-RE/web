@@ -1,10 +1,4 @@
 <script>
-	/**
-	 * The personal band at the top of the home feed (Master Spec, Feed, October 24): Since your
-	 * last visit, Your doors, Rate watch and Your markets this week. Each card shows only when it
-	 * has something real to say; a signed-in member with nothing yet gets one "make it yours"
-	 * card. Signed-out visitors see it only if they saved markets or deals in this browser.
-	 */
 	import { useClerkContext } from 'svelte-clerk';
 	import Card from '#lib/components/Card/Card.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
@@ -16,7 +10,8 @@
 	import { featureOn } from '#lib/features.js';
 	import { listPortfolio } from '#lib/portfolio/api.js';
 	import { metricsOf, totalsOf, money, signed } from '#lib/portfolio/holdings.js';
-	import { listDeals } from '#lib/vault/deals.js';
+	import { listDeals, STAGES } from '#lib/vault/deals.js';
+	import { listResults, resultHref } from '#lib/calculators/pastResults.js';
 	import { loadRates, pct, asOfLabel } from '#lib/rates/rates.js';
 	import { listEpisodes, ALL_EPISODES } from '#lib/podcasts/data.js';
 	import { listNotifications } from '#lib/forums/api.js';
@@ -29,11 +24,13 @@
 		readRateTarget,
 		saveRateTarget,
 		sinceLastVisit,
+		jumpBackIn,
 		topProperties,
 		runDealHref
 	} from './personal.js';
 
 	const MARKETS_SHOWN = 3;
+	const EPISODES_SHOWN = 2;
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
@@ -42,12 +39,32 @@
 	let ready = $state(false);
 	let properties = $state(null);
 	let deals = $state([]);
+	let results = $state([]);
 	let rates = $state(null);
 	let episodes = $state([]);
 	let notifications = $state([]);
 	let allMarkets = $state([]);
 	let target = $state(null);
 	let targetText = $state('');
+
+	const jumpItems = $derived(
+		jumpBackIn({
+			deals: deals.map((d) => ({
+				...d,
+				stageLabel: STAGES.find((s) => s.id === d.stage)?.label ?? ''
+			})),
+			results: results.map((r) => ({ ...r, href: resultHref(r) }))
+		})
+	);
+	const jumpLead = $derived(jumpItems[0] ?? null);
+	const jumpRest = $derived(
+		jumpItems.slice(1).map((i) => ({
+			id: i.id,
+			time: i.time,
+			headline: [i.headline, i.detail].filter(Boolean).join(' · '),
+			href: i.href
+		}))
+	);
 
 	const totals = $derived(properties?.length ? totalsOf(properties) : null);
 	const activeDeals = $derived(deals.filter((d) => !['vault', 'passed'].includes(d.stage)));
@@ -87,11 +104,12 @@
 	);
 	const vaultTop = $derived(properties?.length ? topProperties(properties, metricsOf) : []);
 
+	const showJump = $derived(!!jumpLead);
 	const showUpdates = $derived(updates.length > 0);
 	const showVault = $derived(!!totals || activeDeals.length > 0);
 	const showRates = $derived(!!dscr);
 	const showMarkets = $derived(myMarkets.length > 0);
-	const anything = $derived(showUpdates || showVault || showRates || showMarkets);
+	const anything = $derived(showJump || showUpdates || showVault || showRates || showMarkets);
 	const visible = $derived(ready && (anything || signedIn));
 
 	const belowTarget = $derived(dscr && target ? dscr.rate <= target : false);
@@ -101,16 +119,16 @@
 		target = readRateTarget();
 		targetText = target ? String(target) : '';
 		deals = listDeals();
+		results = listResults();
 		loadShortlist();
 		ready = true;
 		loadRates().then((r) => (rates = r));
-		listEpisodes(ALL_EPISODES, 10)
+		listEpisodes(ALL_EPISODES, EPISODES_SHOWN)
 			.then((list) => (episodes = list))
 			.catch(() => {});
 		if (shortlist.ids.length) listMarkets().then((body) => (allMarkets = body?.markets ?? []));
 	});
 
-	// The Vault and replies need an account; load them once sign-in is known.
 	$effect(() => {
 		if (!signedIn) return;
 		listPortfolio()
@@ -137,15 +155,32 @@
 	<section class="foryou" aria-labelledby="foryou-title">
 		<h2 id="foryou-title" class="foryou__title">For you</h2>
 		<div class="foryou__grid">
+			{#if jumpLead}
+				<div class="foryou__jump">
+					<Card flat plainOnPhone>
+						<SectionHead title="Jump back in" level={3} />
+						<div class="foryou__lead">
+							<a class="foryou__lead-name" href={jumpLead.href}>{jumpLead.headline}</a>
+							<p class="foryou__stamp">{jumpLead.kicker} · {jumpLead.time}</p>
+							{#if jumpLead.detail}<p class="foryou__meta">{jumpLead.detail}</p>{/if}
+							<div class="foryou__action">
+								<Button size="compact" href={jumpLead.href}>{jumpLead.action}</Button>
+							</div>
+						</div>
+						{#if jumpRest.length}<LatestList title="" items={jumpRest} />{/if}
+					</Card>
+				</div>
+			{/if}
+
 			{#if showUpdates}
-				<Card>
+				<Card flat plainOnPhone>
 					<SectionHead title="Since your last visit" level={3} />
 					<LatestList title="" items={updates} />
 				</Card>
 			{/if}
 
 			{#if showVault}
-				<Card>
+				<Card flat plainOnPhone>
 					<SectionHead title="Your doors" href="/portfolio" level={3} />
 					{#if totals}
 						<div class="foryou__body">
@@ -170,7 +205,7 @@
 			{/if}
 
 			{#if showRates}
-				<Card>
+				<Card flat plainOnPhone>
 					<SectionHead title="Rate watch" href="/rates" level={3} />
 					<div class="foryou__body">
 						<StatStrip
@@ -209,7 +244,7 @@
 			{/if}
 
 			{#if showMarkets}
-				<Card>
+				<Card flat plainOnPhone>
 					<SectionHead title="Your markets this week" href="/learn/markets" level={3} />
 					<ul class="foryou__markets">
 						{#each myMarkets as m (m.id)}
@@ -231,7 +266,7 @@
 			{/if}
 
 			{#if !anything}
-				<Card>
+				<Card flat plainOnPhone>
 					<EmptyState
 						icon="home"
 						title="Make home yours"
@@ -253,7 +288,7 @@
 
 <style>
 	.foryou {
-		padding: 2rem;
+		padding: var(--rt-space-5) 0;
 		border-bottom: 1px solid var(--rt-line);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
@@ -267,8 +302,33 @@
 	.foryou__grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-		gap: 1rem;
+		gap: var(--rt-space-5);
 		align-items: start;
+	}
+	.foryou__jump {
+		grid-column: 1 / -1;
+	}
+	.foryou__lead {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-1);
+		margin: var(--rt-space-3) 0;
+	}
+	.foryou__stamp {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.foryou__lead-name {
+		text-decoration: none;
+		color: var(--rt-ink);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-title-weight);
+	}
+	.foryou__lead .foryou__meta {
+		margin: 0;
 	}
 	.foryou__body {
 		display: flex;
@@ -339,10 +399,5 @@
 		flex-wrap: wrap;
 		justify-content: center;
 		gap: 0.5rem;
-	}
-	@media (max-width: 767px) {
-		.foryou {
-			padding: 1.25rem 1rem;
-		}
 	}
 </style>

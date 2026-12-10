@@ -73,7 +73,7 @@
 	{#if !ctx.isLoaded}
 		<Skeleton kind="post" count={2} label="Loading your profile" />
 	{:else if !ctx.auth.userId}
-		<Card>
+		<Card plainOnPhone>
 			<h1 class="me__title">You're signed out</h1>
 			<p class="me__body">Sign in to see your account.</p>
 			<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
@@ -101,7 +101,7 @@
 	@media (max-width: 767px) {
 		.me {
 			max-width: 28rem;
-			padding: var(--rt-space-6) var(--rt-space-4);
+			padding: var(--rt-space-6) var(--rt-gutter);
 		}
 	}
 	.me__status {

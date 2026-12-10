@@ -34,7 +34,7 @@
 
 <style>
 	.calculator {
-		padding: 0 var(--rt-space-6) var(--rt-space-8);
+		padding: 0 var(--rt-gutter) var(--rt-space-8);
 	}
 	@media (max-width: 40rem) {
 		.calculator {

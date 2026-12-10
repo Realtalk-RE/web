@@ -9,24 +9,22 @@
 :root,
 [data-theme='light'] {
 	/* Color — light */
-	--rt-blue: #0073fa;
+	--rt-blue: #0077ff;
 	--rt-blue-text: #005fcc;
 	--rt-up: #067647;
-	--rt-ink: #0b1220;
-	--rt-ink-2: #4a5466;
-	--rt-line: #e3e6eb;
-	--rt-wash: #f5f7fa;
+	--rt-ink: #0a0a0a;
+	--rt-ink-2: #525252;
+	--rt-line: #e5e5e5;
+	--rt-wash: #f5f5f5;
 	--rt-paper: #ffffff;
 	--rt-error: #d92d20;
 	--rt-screen: #ffffff;
 	/* The accent wash, 8% → 2% top to bottom — the canvas's "Screen · light". The canvas draws
 	   screens flat on Screen and uses this wash on accent panels (a result card, the Plus
 	   column), laid over Paper: `background: var(--rt-screen-tint), var(--rt-paper)`. */
-	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 115, 250, 0.08), rgba(0, 115, 250, 0.02));
+	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.08), rgba(0, 119, 255, 0.02));
 
-	/* Button fill (the canvas's --cta) — Blue Text in light, a deeper blue in dark so white
-	   text still passes. Not a tenth color: the filled-button state of Blue. */
-	--rt-cta: #005fcc;
+	--rt-cta: #0077ff;
 	--rt-on-cta: #ffffff;
 
 	--rt-gold-1: #fff3bf;
@@ -84,9 +82,9 @@
 
 	/* Depth — Lift: cards and menus. Raise: thumbs and floating buttons. */
 	--rt-shadow-lift:
-		0 0 0 1px rgba(11, 18, 32, 0.04), 0 2px 6px rgba(11, 18, 32, 0.04),
-		0 12px 32px rgba(11, 18, 32, 0.1);
-	--rt-shadow-raise: 0 2px 10px rgba(11, 18, 32, 0.14);
+		0 0 0 1px rgba(10, 10, 10, 0.04), 0 2px 6px rgba(10, 10, 10, 0.04),
+		0 12px 32px rgba(10, 10, 10, 0.1);
+	--rt-shadow-raise: 0 2px 10px rgba(10, 10, 10, 0.14);
 
 	/* States */
 	--rt-disabled-opacity: 0.4;
@@ -101,13 +99,13 @@
 	--rt-space-6: 2rem;
 	--rt-space-7: 3rem;
 	--rt-space-8: 4rem;
-	--rt-gutter: 1.5rem;
+	--rt-gutter: 1rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
 	:root,
 	[data-theme='light'] {
-		--rt-gutter: 2rem;
+		--rt-gutter: 1.5rem;
 	}
 }
 
@@ -133,15 +131,15 @@
 	--rt-blue: #2e8bff;
 	--rt-blue-text: #6aaeff;
 	--rt-up: #3dd68c;
-	--rt-ink: #fafafa; /* zinc 50 */
-	--rt-ink-2: #b4b4bc;
-	--rt-line: #46464e;
-	--rt-wash: #3a3a41;
-	--rt-paper: #2e2e33;
+	--rt-ink: #fafafa;
+	--rt-ink-2: #a3a3a3;
+	--rt-line: #404040;
+	--rt-wash: #262626;
+	--rt-paper: #171717;
 	--rt-error: #ff6b5e;
-	--rt-screen: #27272a; /* zinc 800 */
-	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 115, 250, 0.04), rgba(0, 115, 250, 0));
-	--rt-cta: #0a6ce8;
+	--rt-screen: #0a0a0a;
+	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.04), rgba(0, 119, 255, 0));
+	--rt-cta: #0077ff;
 
 	--rt-shadow-lift:
 		0 0 0 1px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.32);
@@ -154,14 +152,14 @@
 		--rt-blue-text: #6aaeff;
 		--rt-up: #3dd68c;
 		--rt-ink: #fafafa;
-		--rt-ink-2: #b4b4bc;
-		--rt-line: #46464e;
-		--rt-wash: #3a3a41;
-		--rt-paper: #2e2e33;
+		--rt-ink-2: #a3a3a3;
+		--rt-line: #404040;
+		--rt-wash: #262626;
+		--rt-paper: #171717;
 		--rt-error: #ff6b5e;
-		--rt-screen: #27272a;
-		--rt-screen-tint: linear-gradient(to bottom, rgba(0, 115, 250, 0.04), rgba(0, 115, 250, 0));
-		--rt-cta: #0a6ce8;
+		--rt-screen: #0a0a0a;
+		--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.04), rgba(0, 119, 255, 0));
+		--rt-cta: #0077ff;
 
 		--rt-shadow-lift:
 			0 0 0 1px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.32);

@@ -320,7 +320,7 @@
 	.thread__back,
 	.thread__parent {
 		display: inline-block;
-		padding: var(--rt-space-4) var(--rt-space-5) 0;
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-blue-text);
@@ -328,7 +328,7 @@
 	}
 	.thread__rules {
 		margin: 0;
-		padding: var(--rt-space-3) var(--rt-space-5) 0;
+		padding: var(--rt-space-3) var(--rt-gutter) 0;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
@@ -348,10 +348,10 @@
 	.thread__report {
 		display: flex;
 		justify-content: flex-end;
-		padding: 0 1.5rem;
+		padding: 0 var(--rt-gutter);
 	}
 	.thread__reply {
-		padding: var(--rt-space-4) var(--rt-space-5) 0;
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
 		border-top: 1px solid var(--rt-line);
 	}
 </style>

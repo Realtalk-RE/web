@@ -4,22 +4,17 @@ import { videoIdFromLink } from '#lib/podcasts/youtube.js';
 const API_SRC = 'https://www.youtube.com/iframe_api';
 const TICK_MS = 250;
 const VIDEOS_TO_SCAN = 10;
-const PREVIEW_WIDTH = 320;
-const PREVIEW_HEIGHT = 180;
-const PREVIEW_GAP = 12;
-const VIEWPORT_MARGIN = 8;
+const thumbnailUrl = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const HIDDEN_HOST_STYLE =
 	'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
 const YT_ENDED = 0;
 const YT_PLAYING = 1;
 const YT_PAUSED = 2;
 const YT_BUFFERING = 3;
-const MOBILE_QUERY = '(max-width: 767px)';
-const GESTURE_EVENTS = ['pointerdown', 'touchend', 'keydown'];
 
 export const brief = $state({
 	title: '',
-	description: '',
+	image: '',
 	live: false,
 	dismissed: false,
 	preview: false,
@@ -70,19 +65,15 @@ function createHost() {
 	return mount;
 }
 
-export function placePreview(anchor) {
+export function placePreview(rect) {
 	if (!host || stageNode) return;
-	if (!anchor || !brief.preview) {
+	if (!rect || !brief.preview) {
 		host.style.cssText = HIDDEN_HOST_STYLE;
 		host.setAttribute('aria-hidden', 'true');
 		return;
 	}
-	const maxLeft = window.innerWidth - PREVIEW_WIDTH - VIEWPORT_MARGIN;
-	const left = Math.max(VIEWPORT_MARGIN, Math.min(anchor.left, maxLeft));
-	const fitsAbove = anchor.top >= PREVIEW_HEIGHT + PREVIEW_GAP + VIEWPORT_MARGIN;
-	const top = fitsAbove ? anchor.top - PREVIEW_HEIGHT - PREVIEW_GAP : anchor.bottom + PREVIEW_GAP;
 	host.removeAttribute('aria-hidden');
-	host.style.cssText = `position:fixed;left:${left}px;top:${top}px;width:${PREVIEW_WIDTH}px;height:${PREVIEW_HEIGHT}px;z-index:44;overflow:hidden;border-radius:1rem;background:#000;box-shadow:0 0.5rem 2rem rgba(0,0,0,0.3)`;
+	host.style.cssText = `position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;z-index:45;overflow:hidden;background:#000`;
 }
 
 const STAGE_HOST_STYLE = (rect) =>
@@ -177,20 +168,9 @@ function onError() {
 	brief.available = false;
 }
 
-function autoplayOnMobile() {
-	if (stageNode || !window.matchMedia(MOBILE_QUERY).matches || brief.dismissed) return;
-	const stop = () => GESTURE_EVENTS.forEach((type) => window.removeEventListener(type, start, true));
-	const start = () => {
-		stop();
-		if (!brief.started && !brief.dismissed) player.playVideo();
-	};
-	GESTURE_EVENTS.forEach((type) => window.addEventListener(type, start, { capture: true, once: true }));
-	player.playVideo();
-}
-
 function show(item) {
 	brief.title = item.title;
-	brief.description = item.description ?? '';
+	brief.image = item.image;
 	brief.live = Boolean(item.live);
 	brief.hasNext = items.length > 1;
 	brief.time = 0;
@@ -214,7 +194,7 @@ async function pickVideos() {
 	const videos = await listVideos(VIDEOS_TO_SCAN);
 	return videos
 		.filter((v) => v.embed)
-		.map((v) => ({ id: videoIdFromLink(v.href), title: v.title, description: v.description }))
+		.map((v) => ({ id: videoIdFromLink(v.href), title: v.title, image: v.image }))
 		.filter((v) => v.id);
 }
 
@@ -244,7 +224,6 @@ export async function load() {
 					brief.available = true;
 					brief.duration = player.getDuration();
 					resolveReady();
-					autoplayOnMobile();
 				},
 				onStateChange,
 				onError
@@ -275,7 +254,7 @@ export function setLive(status) {
 		return;
 	}
 	if (liveItem?.id === id) return;
-	liveItem = { id, title: status.title || 'RealTalk live', description: '', live: true };
+	liveItem = { id, title: status.title || 'RealTalk live', image: thumbnailUrl(id), live: true };
 	if (!player) return;
 	items = [liveItem, ...items.filter((item) => !item.live)];
 	if (brief.playing) {

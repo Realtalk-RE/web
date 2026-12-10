@@ -19,8 +19,6 @@
 	let settleTimer;
 
 	const dragging = $derived(dragPoint !== null);
-	const slotted = $derived(dock === 'top-right' && Boolean(anchors.slot));
-	const variant = $derived(slotted ? 'full' : 'compact');
 
 	onMount(() => {
 		const saved = localStorage.getItem(STORAGE_KEY);
@@ -42,7 +40,8 @@
 		if (name === 'bottom-right') return { left: window.innerWidth - EDGE - width, top: bottom, width };
 		if (name === 'top-right' && anchors.slot) {
 			const rect = anchors.slot.getBoundingClientRect();
-			return { left: rect.left, top: rect.top + (rect.height - height) / 2, width: rect.width };
+			const top = brief.preview ? rect.top : rect.top + (rect.height - height) / 2;
+			return { left: rect.left, top, width: rect.width };
 		}
 		return { left: EDGE, top: bottom, width };
 	}
@@ -54,7 +53,8 @@
 		if (next.left !== box.left || next.top !== box.top || width !== box.width) {
 			box = { left: next.left, top: next.top, width };
 		}
-		placePreview(brief.preview ? el.getBoundingClientRect() : null);
+		const video = brief.preview ? el.querySelector('.rt-audio-pill__video') : null;
+		placePreview(video ? video.getBoundingClientRect() : null);
 	}
 
 	$effect(() => {
@@ -82,7 +82,7 @@
 	}
 
 	function startDrag(event) {
-		if (event.button !== 0 || event.target.closest('.rt-audio-pill__close')) return;
+		if (event.button !== 0 || event.target.closest('button')) return;
 		if (event.target.closest('input[type="range"]')) return;
 		const rect = el.getBoundingClientRect();
 		const grabX = event.clientX - rect.left;
@@ -140,7 +140,7 @@
 	onclickcapture={swallowClickAfterDrag}
 	role="presentation"
 >
-	<BriefPill {variant} previewable />
+	<BriefPill previewable />
 </div>
 
 <style>
@@ -169,9 +169,6 @@
 		}
 		.floating-brief--dragging :global(button) {
 			cursor: grabbing;
-		}
-		.floating-brief :global(.rt-audio-pill--compact) {
-			width: 100%;
 		}
 	}
 </style>

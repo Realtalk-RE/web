@@ -146,7 +146,7 @@
 	.review {
 		max-width: 48rem;
 		margin: 0 auto;
-		padding: var(--rt-space-6) var(--rt-space-6) var(--rt-space-7);
+		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-7);
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
@@ -180,7 +180,7 @@
 
 	@media (max-width: 767px) {
 		.review {
-			padding: var(--rt-space-4) var(--rt-space-5) var(--rt-space-6);
+			padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-6);
 		}
 	}
 </style>

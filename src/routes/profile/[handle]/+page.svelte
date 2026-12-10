@@ -354,7 +354,7 @@
 		--rt-container-inset: 2rem;
 	}
 	.profile__own {
-		padding: var(--rt-space-4) var(--rt-space-5) var(--rt-space-2);
+		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
 	}
 	.profile__embed {
 		display: flex;
@@ -367,7 +367,7 @@
 		bottom: 8rem;
 		transform: translateX(-50%);
 		margin: 0;
-		padding: var(--rt-space-4) var(--rt-space-5);
+		padding: var(--rt-space-4) var(--rt-gutter);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);
 		color: var(--rt-paper);

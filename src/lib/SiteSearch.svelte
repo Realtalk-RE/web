@@ -10,7 +10,7 @@
 	import { topics } from '#lib/topics.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
-	let { open = $bindable(false), query = $bindable('') } = $props();
+	let { open = $bindable(false), query = $bindable(''), standalone = false } = $props();
 
 	const RECENTS_KEY = 'rt-recent-searches';
 	const MAX_RECENTS = 3;
@@ -235,6 +235,7 @@
 
 	$effect(() => {
 		const onKey = (event) => {
+			if (standalone) return;
 			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
 				event.preventDefault();
 				open = !open;
@@ -247,7 +248,7 @@
 	});
 
 	afterNavigate(() => {
-		open = false;
+		if (!standalone) open = false;
 	});
 </script>
 
@@ -255,7 +256,8 @@
 	{open}
 	bind:query
 	bind:scope
-	variant={viewport.variant}
+	variant={standalone ? 'mobile' : viewport.variant}
+	phoneField={standalone}
 	{recents}
 	markets={marketCards}
 	topics={topicChips}
@@ -263,6 +265,6 @@
 	popularTitle="Latest stories"
 	{results}
 	onselect={select}
-	onclose={() => (open = false)}
+	onclose={() => (standalone ? history.back() : (open = false))}
 	onfollow={toggleSubscription}
 />

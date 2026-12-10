@@ -53,7 +53,7 @@
 	intro="RealTalk is in beta. Every feature is free for members while we test, and your feedback shapes what we build next."
 >
 	<div class="bt">
-		<Card>
+		<Card plainOnPhone>
 			<div class="bt__card">
 				<h2>Tell us what you think</h2>
 				<p>Something broken, confusing or missing? Tell us. Every note gets read.</p>

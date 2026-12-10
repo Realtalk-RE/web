@@ -964,7 +964,7 @@
 		margin: 1rem auto 0;
 	}
 	.calculator {
-		padding: 0 var(--rt-space-6) var(--rt-space-8);
+		padding: 0 var(--rt-gutter) var(--rt-space-8);
 	}
 	.calculator__options {
 		display: flex;

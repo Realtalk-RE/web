@@ -147,6 +147,19 @@
 	background-color: var(--rt-motion-tint);
 }
 
+:where(
+	.rt-activity,
+	.rt-portfolio__row,
+	.rt-post-card,
+	.rt-settings__item,
+	.rt-settings__nav-item,
+	.rt-story-row,
+	.rt-video-row,
+	.rt-news-menu__link
+) {
+	border-radius: var(--rt-radius-squircle-24);
+}
+
 /* ----------------------------------------------------------------------------- links -- */
 
 :root:root

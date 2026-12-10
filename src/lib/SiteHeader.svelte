@@ -1,7 +1,7 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
 	import { signInHref } from '#lib/auth';
-	import { BETA } from '#lib/beta.js';
+	import { BETA, feedbackHref } from '#lib/beta.js';
 	import { page } from '$app/state';
 	import { goto, afterNavigate } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -20,7 +20,8 @@
 
 	const sections = [
 		{ id: 'menu', label: 'Menu', menu: true },
-		{ id: 'news', label: 'News', href: '/' },
+		{ id: 'feed', label: 'Feed', href: '/' },
+		{ id: 'podcasts', label: 'Podcasts', href: '/podcasts' },
 		{ id: 'map', label: 'Map', href: '/map' },
 		{ id: 'analyze', label: 'Analyze', href: '/analyze' },
 		{ id: 'doors', label: 'My doors', href: '/portfolio' },
@@ -31,14 +32,13 @@
 
 	const active = $derived.by(() => {
 		const path = page.url.pathname;
-		if (path === '/' || /^\/(news|topics|podcasts)(\/|$)/.test(path)) return 'news';
+		if (path === '/' || /^\/(news|topics)(\/|$)/.test(path)) return 'feed';
 		if (path.startsWith('/doors')) return 'doors';
 		return sections.find((s) => s.href && s.href !== '/' && path.startsWith(s.href))?.id ?? '';
 	});
 
-	const onNewsHome = $derived(page.url.pathname === '/');
 	const hasBrief = $derived(brief.available && !brief.dismissed);
-	const showBriefRow = $derived(hasBrief && !searchOpen);
+	const showBriefRow = $derived(hasBrief);
 	let briefRowMounted = $state(false);
 
 	$effect(() => {
@@ -52,7 +52,7 @@
 
 	const newsMenu = {
 		tiles: [
-			{ icon: 'today', name: 'News brief', note: 'Today’s market news', href: '/' },
+			{ icon: 'today', name: 'Feed', note: 'News, tools and market details', href: '/' },
 			{ icon: 'map', name: 'Map', note: 'Every home, every layer', href: '/map' },
 			{ icon: 'calculator', name: 'Calculators', note: 'Run any deal', href: '/analyze' },
 			{ icon: 'reply', name: 'Forums', note: 'Ask people doing it', href: '/forums' },
@@ -104,10 +104,19 @@
 		]
 	};
 
+	const moreLinks = $derived([
+		{ label: 'Free guides', href: '/guides' },
+		{ label: 'Mentorship', href: '/mentorship' },
+		{ label: 'How we check', href: '/trust' },
+		...(BETA ? [{ label: 'Send feedback', href: feedbackHref(page.url.pathname) }] : []),
+		{ label: 'Terms & conditions', href: '/terms' },
+		{ label: 'Privacy', href: '/privacy' }
+	]);
+
 	const { tiles, ...menuColumns } = newsMenu;
 	const sectionRoutes = sections.map((section) => section.href);
 	const desktopTiles = tiles.filter((tile) => !sectionRoutes.includes(tile.href));
-	const tabRoutes = ['/', '/analyze', '/portfolio', '/map'];
+	const tabRoutes = ['/', '/analyze', '/search'];
 	const phoneTiles = tiles.filter((tile) => !tabRoutes.includes(tile.href));
 
 	let searchOpen = $state(false);
@@ -118,14 +127,8 @@
 
 	let hidden = $state(false);
 	let scrollAnchor = 0;
-	let mastheadHeight = $state(0);
 
 	const toggleDrop = () => (dropOpen = !dropOpen);
-
-	function openPhoneSearch() {
-		dropOpen = false;
-		searchOpen = true;
-	}
 
 	function trackScroll() {
 		const maxY = document.documentElement.scrollHeight - window.innerHeight;
@@ -256,6 +259,8 @@
 >
 	<Masthead
 		variant="desktop"
+		banner={BETA ? 'Every feature is free while we test.' : ''}
+		bannerLink={BETA ? { label: 'Send feedback', href: feedbackHref(page.url.pathname) } : null}
 		{sections}
 		{active}
 		{account}
@@ -264,6 +269,7 @@
 		avatarSeed={me.handle || (ctx.auth?.userId ?? '')}
 		{live}
 		{menuOpen}
+		{moreLinks}
 		onsearchopen={() => (searchOpen = true)}
 		onmenu={() => (menuOpen = !menuOpen)}
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
@@ -283,22 +289,19 @@
 </div>
 <div
 	class="site-header site-header--mobile"
-	class:site-header--searching={searchOpen}
-	class:site-header--hidden={hidden && !searchOpen}
+	class:site-header--hidden={hidden}
 	class:site-header--menu-open={dropOpen}
-	style:min-height={searchOpen ? `${mastheadHeight}px` : undefined}
-	bind:clientHeight={mastheadHeight}
 >
 	<div class="site-header__bar">
 		<Masthead
 			variant="mobile"
+			banner={BETA ? 'Beta: every feature is free while we test.' : ''}
+			{sections}
+			{active}
 			{live}
 			menuOpen={dropOpen}
-			searching={searchOpen}
-			bind:query={searchQuery}
 			onmenu={toggleDrop}
-			onsearchopen={openPhoneSearch}
-			onsearchclose={() => (searchOpen = false)}
+			onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		/>
 	</div>
 	{#if briefRowMounted || hasBrief}
@@ -308,14 +311,20 @@
 			inert={!showBriefRow}
 		>
 			<div class="site-header__brief-clip">
-				<div class="site-header__brief-pad"><BriefPill variant="compact" /></div>
+				<div class="site-header__brief-pad"><BriefPill /></div>
 			</div>
 		</div>
 	{/if}
 </div>
 
 {#if dropOpen}
-	<div class="site-header__drop" style:--site-header-drop-top="{mastheadHeight}px">
+	<button
+		type="button"
+		class="site-header__scrim"
+		aria-label="Close menu"
+		onclick={() => (dropOpen = false)}
+	></button>
+	<div class="site-header__drop" role="dialog" aria-label="Menu">
 		<div class="site-header__drop-inner">
 			<NewsMenu
 				tiles={phoneTiles}
@@ -394,24 +403,13 @@
 	.site-header--mobile .site-header__brief-pad {
 		padding: var(--rt-space-2) var(--rt-space-4);
 	}
-	.site-header--mobile .site-header__brief :global(.rt-audio-pill--compact) {
-		--rt-audio-pill-circle: 2.5rem;
-		width: 100%;
-		height: 2.5rem;
-		padding-bottom: var(--rt-space-1);
-	}
-	.site-header--mobile .site-header__brief :global(.rt-audio-pill__action),
-	.site-header--mobile .site-header__brief :global(.rt-audio-pill__skip),
-	.site-header--mobile .site-header__brief :global(.rt-audio-pill__close) {
-		width: 1.75rem;
-		height: 1.75rem;
-	}
 	.site-header__slot {
 		width: 100%;
-		height: 2.5rem;
+		height: 3.5rem;
 	}
 
-	.site-header__drop {
+	.site-header__drop,
+	.site-header__scrim {
 		display: none;
 	}
 
@@ -436,37 +434,40 @@
 			transform: none;
 		}
 
-		.site-header--searching {
-			z-index: 61;
-		}
-
-		.site-header--searching .site-header__bar {
-			position: fixed;
-			top: 0;
-			left: 0;
-			right: 0;
-		}
-
 		:global(.rt-search--mobile) {
+			--rt-search-top: 5.75rem;
 			--rt-search-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+		}
+
+		.site-header__scrim {
+			position: fixed;
+			inset: 0;
+			z-index: 70;
+			display: block;
+			border: 0;
+			padding: 0;
+			background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
+			animation: site-header-fade 220ms ease-out;
 		}
 
 		.site-header__drop {
 			position: fixed;
-			top: var(--site-header-drop-top);
+			top: 0;
+			bottom: 0;
 			left: 0;
-			right: 0;
-			z-index: 45;
-			display: grid;
-			grid-template-rows: 1fr;
-			max-height: calc(100dvh - var(--site-header-drop-top));
+			z-index: 71;
+			display: flex;
+			flex-direction: column;
+			width: min(85vw, 24rem);
 			background: var(--rt-paper);
-			box-shadow: inset 0 -1px 0 var(--rt-line);
-			animation: site-header-expand 220ms ease-out;
+			box-shadow: var(--rt-shadow-lift);
+			animation: site-header-slide 260ms var(--rt-motion-ease-out);
 		}
 
 		.site-header__drop-inner {
+			flex: 1;
 			min-height: 0;
+			padding-top: env(safe-area-inset-top, 0px);
 			overflow-y: auto;
 			overscroll-behavior: contain;
 			overscroll-behavior-x: none;
@@ -480,9 +481,21 @@
 		}
 	}
 
+	@keyframes site-header-slide {
+		from {
+			transform: translateX(-100%);
+		}
+	}
+
+	@keyframes site-header-fade {
+		from {
+			opacity: 0;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.site-header__drop {
-			transition: none;
+		.site-header__drop,
+		.site-header__scrim {
 			animation: none;
 		}
 		.site-header__brief,

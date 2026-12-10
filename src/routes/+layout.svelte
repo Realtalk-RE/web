@@ -8,7 +8,6 @@
 	import InstallApp from '#lib/InstallApp.svelte';
 	import SneakyRentalPopup from '#lib/SneakyRentalPopup.svelte';
 	import SiteDisclosure from '#lib/SiteDisclosure.svelte';
-	import BetaBar from '#lib/BetaBar.svelte';
 	import { BETA } from '#lib/beta.js';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
@@ -63,7 +62,7 @@
 		{
 			title: 'Read',
 			links: [
-				{ label: 'News', href: '/' },
+				{ label: 'Feed', href: '/' },
 				{ label: 'Videos', href: '/videos' },
 				{ label: 'Forums', href: '/forums' }
 			]
@@ -101,10 +100,9 @@
 	];
 
 	const baseTabs = [
-		{ id: 'home', icon: 'today', label: 'Today' },
+		{ id: 'home', icon: 'today', label: 'Feed' },
 		{ id: 'analyze', icon: 'analyze', label: 'Analyze' },
-		{ id: 'doors', icon: 'briefcase', label: 'My doors' },
-		{ id: 'map', icon: 'pin', label: 'Map' },
+		{ id: 'search', icon: 'search', label: 'Search' },
 		{ id: 'profile', icon: 'account', label: 'You' }
 	];
 	const tabs = $derived(
@@ -117,12 +115,9 @@
 	const routeFor = {
 		home: '/',
 		analyze: '/analyze',
-		doors: '/portfolio',
-		map: '/map',
+		search: '/search',
 		profile: '/me/profile'
 	};
-
-	const onNewsHome = $derived(page.url.pathname === '/');
 
 	$effect(() => {
 		loadBrief();
@@ -131,13 +126,13 @@
 	let activeTab = $derived(
 		/^\/(analyze|funnel)(\/|$)/.test(page.url.pathname)
 			? 'analyze'
-			: /^\/(portfolio|doors)(\/|$)/.test(page.url.pathname)
-				? 'doors'
-				: page.url.pathname.startsWith('/map')
-					? 'map'
-					: page.url.pathname.startsWith('/me')
-						? 'profile'
-						: 'home'
+			: page.url.pathname.startsWith('/search')
+				? 'search'
+				: page.url.pathname.startsWith('/me')
+					? 'profile'
+					: /^\/($|(news|topics|podcasts)(\/|$))/.test(page.url.pathname)
+						? 'home'
+						: ''
 	);
 </script>
 
@@ -163,7 +158,6 @@
 	<div class="app-shell">
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}
-			{#if BETA && !chromeless}<BetaBar />{/if}
 			<div class="app-shell__content" class:app-shell__content--tabbed={!chromeless && !showFooter}>
 				{@render children()}
 			</div>
@@ -218,6 +212,15 @@
 		border-width: 1px;
 		background-color: var(--rt-ink-2);
 	}
+	@media (max-width: 767px) {
+		:global(html) {
+			overflow-y: auto;
+			scrollbar-gutter: auto;
+		}
+		:global(::-webkit-scrollbar) {
+			display: none;
+		}
+	}
 	@supports not selector(::-webkit-scrollbar) {
 		:global(html) {
 			scrollbar-width: thin;
@@ -237,7 +240,7 @@
 	}
 	@media (max-width: 767px) {
 		.app-shell:has(:global(.site-header__brief--open)) {
-			--app-brief-space: 3rem;
+			--app-brief-space: 4.5rem;
 		}
 	}
 	.app-shell__main {

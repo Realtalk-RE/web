@@ -1,6 +1,6 @@
 import { AGENT_REFERRAL_CONTACT } from '#lib/companies.js';
 
-export const BETA = false;
+export const BETA = true;
 
 /** Where beta feedback goes (the same inbox as agent referrals, until David picks another). */
 export const FEEDBACK_EMAIL = AGENT_REFERRAL_CONTACT;

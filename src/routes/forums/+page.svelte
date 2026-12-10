@@ -730,7 +730,7 @@
 
 	.forums__notice {
 		margin: 0;
-		padding: var(--rt-space-4) var(--rt-space-5);
+		padding: var(--rt-space-4) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
@@ -742,7 +742,7 @@
 	}
 	.forums__open {
 		display: inline-block;
-		padding: var(--rt-space-2) var(--rt-space-5);
+		padding: var(--rt-space-2) var(--rt-gutter);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-blue-text);
