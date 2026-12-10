@@ -1972,6 +1972,136 @@ export const LIBRARY = [
 		]
 	},
 	{
+		id: 'the-fed',
+		name: 'The Fed',
+		icon: 'bank',
+		note: 'The Federal Reserve, its dual mandate, rates and jobs',
+		intro:
+			'What the Federal Reserve does, why it watches jobs and inflation, and how its choices reach mortgage rates and the housing market.',
+		disclaimer:
+			'General education, not investment advice. Check current rates and Fed decisions before you act.',
+		topics: [
+			t(
+				'what-the-fed-is',
+				'What the Fed is',
+				'bank',
+				'The central bank of the United States',
+				'The Federal Reserve is the country’s central bank. It manages the money supply and short-term interest rates, supervises banks and steps in during financial crises.',
+				[
+					s('How it’s set up', [
+						'Created by Congress in 1913.',
+						'A Board of Governors in Washington, D.C., and 12 regional Federal Reserve Banks around the country.',
+						'Rate decisions are made by the Federal Open Market Committee (FOMC), which has 12 voting members: the seven governors, the New York Fed president, and four other regional bank presidents who rotate.',
+						'The FOMC holds eight scheduled meetings a year and can meet in between if needed.'
+					]),
+					s('Independent, but accountable', [
+						'The Fed makes rate decisions on its own, without a vote by Congress or the President.',
+						'The chair reports to Congress, and the Fed publishes its decisions and projections.'
+					])
+				]
+			),
+			t(
+				'the-dual-mandate',
+				'The dual mandate',
+				'scale',
+				'Maximum jobs and stable prices',
+				'Congress gave the Fed two main goals: maximum employment and stable prices. Together they’re called the dual mandate.',
+				[
+					s('The two goals', [
+						'Maximum employment: as many people working as the economy can support without overheating.',
+						'Stable prices: the Fed targets 2% inflation a year over time, measured mainly by the PCE price index.'
+					]),
+					s('Why they pull against each other', [
+						'To fight inflation, the Fed raises rates, which slows borrowing and hiring.',
+						'To help jobs, it lowers rates, which can push inflation up.',
+						'Most Fed decisions are a judgment about which risk is bigger right now.'
+					])
+				]
+			),
+			t(
+				'the-feds-tools',
+				'The Fed’s tools',
+				'sliders',
+				'How the Fed steers the economy',
+				'The Fed doesn’t set your mortgage rate. It uses a few tools that ripple through the financial system.',
+				[
+					s('The main tools', [
+						'The federal funds rate: a target range for the rate banks charge each other for overnight loans. This is the rate in the headlines.',
+						'Interest on reserves: what the Fed pays banks on money they keep at the Fed, which helps hold the federal funds rate in range.',
+						'The discount rate: what the Fed charges banks that borrow from it directly.',
+						'Balance sheet: buying Treasury bonds and mortgage-backed securities (quantitative easing, or QE) pushes long-term rates down; letting them run off (quantitative tightening, or QT) pushes them up.',
+						'Forward guidance: what the Fed says about future moves. Markets react to the words as much as the actions.'
+					])
+				]
+			),
+			t(
+				'how-the-fed-moves-mortgage-rates',
+				'How the Fed moves mortgage rates',
+				'percent',
+				'Indirectly, through bonds and expectations',
+				'The Fed sets an overnight rate, but a mortgage lasts up to 30 years. Mortgage rates follow longer-term bond yields, so the Fed’s influence is indirect.',
+				[
+					s('The chain', [
+						'The Fed changes the federal funds rate or signals it will.',
+						'Investors adjust what they expect for inflation and future rates.',
+						'Long-term bond yields, especially the 10-year Treasury, move on those expectations.',
+						'Mortgage rates track the 10-year Treasury plus a spread that covers lender costs and risk.'
+					]),
+					s('Why mortgage rates can surprise you', [
+						'Markets often price in a Fed cut weeks or months early, so rates may not drop on the day of the cut.',
+						'Mortgage rates can even rise after a cut if investors expect more inflation or more government borrowing.',
+						'The Fed’s purchases or sales of mortgage-backed securities move the spread directly.'
+					]),
+					s('What the Fed moves more directly', [
+						'HELOCs, credit cards and many business loans track the prime rate, which usually moves with the federal funds rate.',
+						'Adjustable-rate mortgages reset based on short-term indexes, so they feel Fed moves sooner than fixed loans.'
+					])
+				],
+				['afford', 'refinance']
+			),
+			t(
+				'the-job-market',
+				'The job market',
+				'people',
+				'Why jobs reports move rates and housing',
+				'Jobs are half of the Fed’s mandate and the engine of housing demand. Job reports move rates, and local job growth moves prices and rents.',
+				[
+					s('The reports to watch', [
+						'The monthly jobs report: jobs added (nonfarm payrolls), the unemployment rate and wage growth.',
+						'Job openings (JOLTS): how many jobs employers are trying to fill.',
+						'Weekly jobless claims: an early warning of layoffs.'
+					]),
+					s('How jobs reach rates', [
+						'A hot job market with fast wage growth can keep inflation up, so rates tend to stay higher.',
+						'A cooling job market can lead the Fed to cut, and bond yields often fall first.'
+					]),
+					s('How jobs reach your rentals', [
+						'People move to where the jobs are, which drives local demand, rents and values.',
+						'Steady jobs mean steady rent payments and lower vacancy.',
+						'The Markets subject compares job growth city by city.'
+					])
+				],
+				['rental-strategy']
+			),
+			t(
+				'what-it-means-for-investors',
+				'What the Fed means for investors',
+				'growth',
+				'How to plan around rate moves',
+				'You can’t control the Fed or time it perfectly. Plan so your deals work no matter what it does.',
+				[
+					s('Practical moves', [
+						'Buy deals that work at today’s rate. Treat a future refinance as a bonus, not the plan.',
+						'Know which of your loans follow short-term rates, like HELOCs and adjustable-rate loans, and stress-test them.',
+						'When rates drop, be ready to refinance: know your break-even on closing costs.',
+						'Watch Fed meetings and inflation and jobs reports; the Seeing Greene newsletter and Mortgage Monday cover them.'
+					])
+				],
+				['refinance', 'cash-flow']
+			)
+		]
+	},
+	{
 		id: 'negotiating',
 		name: 'Negotiating',
 		icon: 'chat',
