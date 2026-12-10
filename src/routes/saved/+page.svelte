@@ -40,7 +40,6 @@
 				<li class="saved__item">
 					<StoryRow
 						href={item.href}
-						kicker={item.kicker}
 						title={item.title}
 						meta={savedOn(item.savedAt)}
 						image={item.image}

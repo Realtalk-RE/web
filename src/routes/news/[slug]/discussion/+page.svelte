@@ -91,9 +91,6 @@
 			<div class="thread__story">
 				<ArticleReader
 					variant="thread"
-					kicker={[article.topicLabel, article.time && `${article.time} ago`]
-						.filter(Boolean)
-						.join(' · ')}
 					headline={article.headline}
 					body={gate ? [] : body}
 					sections={gate ? [] : (article.body ?? [])}

@@ -28,7 +28,6 @@
 		market = '',
 		sentiment = '',
 		sentimentLabel = '',
-		kicker = '',
 		headline = $bindable(''),
 		dek = $bindable(''),
 		author = '',
@@ -700,9 +699,7 @@
 				onclick={onmore}><Icon name="more" size={20} /></button
 			>
 		</div>
-		<span class="rt-reader__kicker"
-			>{#if market}{@render marketTag()}{/if}{kicker}</span
-		>
+		{#if market}<span class="rt-reader__market">{@render marketTag()}</span>{/if}
 		{@render headlineView()}
 		{#if editing}{@render dekView()}{/if}
 		{@render articleBody()}
@@ -852,7 +849,7 @@
 	}
 
 	.rt-reader__who span,
-	.rt-reader__kicker,
+	.rt-reader__market,
 	.rt-reader__note,
 	.rt-reader__figure figcaption {
 		font-size: var(--rt-meta-size);
@@ -895,7 +892,7 @@
 		flex: 1;
 	}
 
-	.rt-reader__kicker {
+	.rt-reader__market {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;

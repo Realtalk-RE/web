@@ -1,7 +1,7 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 
-	let { eyebrow = 'What’s happening in', name = '', localTime = '', description = '', backdrop, mark, action, credit } = $props();
+	let { name = '', localTime = '', description = '', backdrop, mark, action, credit } = $props();
 </script>
 
 <section class="rt-market-hero" aria-label={name}>
@@ -19,7 +19,6 @@
 		<span class="rt-market-hero__mark">
 			{#if mark}{@render mark()}{:else}<Icon name="pin" size={28} />{/if}
 		</span>
-		<p class="rt-market-hero__eyebrow">{eyebrow}</p>
 		<h1 class="rt-market-hero__name">{name}</h1>
 		{#if localTime}
 			<p class="rt-market-hero__time"><Icon name="clock" size={16} />{localTime}</p>
@@ -152,14 +151,6 @@
 		color: var(--rt-ink);
 		box-shadow: var(--rt-shadow-raise);
 		overflow: hidden;
-	}
-	.rt-market-hero__eyebrow {
-		margin: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
-		color: color-mix(in srgb, var(--rt-on-cta) 72%, transparent);
 	}
 	.rt-market-hero__name {
 		margin: 0;

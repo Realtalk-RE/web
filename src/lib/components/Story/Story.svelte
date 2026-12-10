@@ -1,39 +1,19 @@
 <script>
 	import { highlight } from '../Highlight/highlight.js';
-	/**
-	 * RealTalk Story — the story units from canvas N0 "Story units" (rule 04: every story looks
-	 * the same; only the headline size changes with its slot). The whole story is one link.
-	 *
-	 *  - lead:     optional `media` (N1's rent chart), Kicker, Display headline, dek, then the
-	 *              Byline with the market's change at the right ("PHX ↗3.1%").
-	 *  - standard: a 16:9 Squircle 24 image, blue Kicker, Title headline, dek, Byline.
-	 *  - headline: Title headline and Byline. Line on top. No image.
-	 *  - row:      a 120 × 90 thumbnail beside a blue Kicker, Body 600 headline and a plain meta
-	 *              line. Line on top.
-	 *  - compact:  Body 600 headline and Byline. Line on top. For rails and menus; `faces` swaps
-	 *              the Byline for a 22px avatar stack and the meta text (N3b "Today in PHX").
-	 *
-	 * Kickers: plain ("Market wrap") is Ink 2; `kickerTone="blue"` ("Member analysis") is Blue
-	 * Text 600. Bylines: `staff` shows the realtalk mark, otherwise `avatarSrc`; `verified`
-	 * adds the Verified owner seal.
-	 */
 	import Byline from '../Byline/Byline.svelte';
-	import Kicker from '../Kicker/Kicker.svelte';
 	import Tag from '../Tag/Tag.svelte';
 	import AvatarGroup from '../Avatar/AvatarGroup.svelte';
 
 	let {
-		variant = 'headline', // 'lead' | 'standard' | 'headline' | 'row' | 'compact'
+		variant = 'headline',
 		href = '#',
-		kicker = '',
-		kickerTone = 'plain', // 'plain' | 'blue'
 		headline = '',
 		dek = '',
 		image = '',
 		imageAlt = '',
-		sentiment = '', // 'up' | 'down' | ''
+		sentiment = '',
 		sentimentLabel = '',
-		market = '', // lead: a market code ('PHX') shown as a city tag around the sentiment
+		market = '',
 		author = '',
 		outlet = '',
 		time = '',
@@ -42,7 +22,7 @@
 		verified = false,
 		sourcesHref = '',
 		date = '',
-		faces = [], // compact: [{ src, alt }]
+		faces = [],
 		divider = true,
 		media,
 		onclick
@@ -68,7 +48,6 @@
 			<span class="rt-story__frame rt-story__image"><img src={image} alt={imageAlt} /></span>
 		{/if}
 
-		{#if kicker}<Kicker label={kicker} tone={kickerTone} />{/if}
 		<span class="rt-story__headline"><span class="rt-highlight" use:highlight>{headline}</span></span>
 		{#if dek && (variant === 'lead' || variant === 'standard')}
 			<span class="rt-story__dek">{dek}</span>
@@ -141,11 +120,6 @@
 
 	.rt-story--standard .rt-story__words {
 		gap: 0.625rem;
-	}
-
-	/* Standard: the headline tucks 6px closer to its kicker. */
-	.rt-story--standard .rt-story__headline {
-		margin-top: -0.375rem;
 	}
 
 	.rt-story__media {

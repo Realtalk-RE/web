@@ -116,8 +116,6 @@
 						<Story
 							variant="standard"
 							href={article.sourcesHref}
-							kicker={article.topicLabel}
-							kickerTone="blue"
 							headline={article.headline}
 							dek={article.dek}
 							author={article.outlet}

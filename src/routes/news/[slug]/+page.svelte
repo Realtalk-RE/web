@@ -483,9 +483,6 @@
 					<ArticleReader
 						variant={phone ? 'phone' : 'thread'}
 						editing
-						kicker={[article.topicLabel, article.time && `${article.time} ago`]
-							.filter(Boolean)
-							.join(' · ')}
 						bind:headline={draft.headline}
 						bind:dek={draft.dek}
 						bind:sections={draft.sections}
@@ -521,9 +518,6 @@
 				{:else}
 					<ArticleReader
 						variant="thread"
-						kicker={[article.topicLabel, article.time && `${article.time} ago`]
-							.filter(Boolean)
-							.join(' · ')}
 						headline={article.headline}
 						body={readerBody}
 						sections={readerSections}

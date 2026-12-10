@@ -1,12 +1,6 @@
 <script>
-	/**
-	 * RealTalk StoryRow — canvas artboard 09 "Articles". A story in a list: an optional kicker
-	 * pill (Wash, Ink 2), the headline in Title, a one-line dek, a meta line (date · read time
-	 * · likes), and a 160 × 120 Squircle 24 photo on the right. Line under.
-	 */
 	let {
 		href = '#',
-		kicker = '',
 		title = '',
 		dek = '',
 		meta = '',
@@ -17,7 +11,6 @@
 
 <a class="rt-story-row" {href}>
 	<span class="rt-story-row__words">
-		{#if kicker}<span class="rt-story-row__kicker">{kicker}</span>{/if}
 		<b class="rt-story-row__title">{title}</b>
 		{#if dek}<span class="rt-story-row__dek">{dek}</span>{/if}
 		{#if meta}<span class="rt-story-row__meta">{meta}</span>{/if}
@@ -47,17 +40,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-	}
-	.rt-story-row__kicker {
-		align-self: flex-start;
-		height: 1.5rem;
-		padding: 0 0.625rem;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-wash);
-		color: var(--rt-ink-2);
-		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
-		font-weight: 600;
 	}
 	.rt-story-row__title {
 		font-size: var(--rt-title-size);

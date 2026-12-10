@@ -132,8 +132,6 @@
 						<Story
 							variant={story.image ? 'row' : 'headline'}
 							href={story.href}
-							kicker={story.topicLabel}
-							kickerTone="blue"
 							headline={story.headline}
 							dek={story.dek}
 							image={story.image}

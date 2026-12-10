@@ -205,7 +205,6 @@
 				{:else if item.kind === 'story'}
 					<StoryRow
 						href={item.story.href}
-						kicker={item.story.topicLabel}
 						title={item.story.headline}
 						dek={item.story.dek}
 						meta={[item.story.outlet, item.story.time].filter(Boolean).join(' · ')}

@@ -55,7 +55,6 @@
 					<Story
 						variant="compact"
 						href={story.href}
-						kicker={story.topicLabel}
 						headline={story.headline}
 						author={story.author || story.outlet}
 						time={story.time}
