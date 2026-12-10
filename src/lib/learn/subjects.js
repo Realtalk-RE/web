@@ -30,56 +30,49 @@ const ALL = [
 export const GROUPS = [
 	{
 		id: 'start-here',
-		emoji: '🚀',
-		color: '#f97316',
+		icon: 'navigation',
 		label: 'Start here',
 		intro: 'New to investing? Begin with the 90-day path and the big ideas from David’s books.',
 		subjects: ['start-here', 'books']
 	},
 	{
 		id: 'construction',
-		emoji: '🔨',
-		color: '#d97706',
+		icon: 'wrench',
 		label: 'Construction',
 		intro: 'How a house is built, how to run a rehab, and what an inspection tells you.',
 		subjects: ['construction', 'inspections']
 	},
 	{
 		id: 'markets',
-		emoji: '🗺️',
-		color: '#059669',
+		icon: 'map',
 		label: 'Markets',
 		intro: 'Where to invest, and how the economy and the Fed move real estate.',
 		subjects: ['markets', 'economics', 'the-fed']
 	},
 	{
 		id: 'strategies',
-		emoji: '🎯',
-		color: '#7c3aed',
+		icon: 'layers',
 		label: 'Strategies',
 		intro: 'Every way to invest, how to build a portfolio, and how to get out.',
 		subjects: ['strategies', 'house-hacking', 'short-and-mid-term', 'portfolio-architecture', 'exit-strategies']
 	},
 	{
 		id: 'analyzing',
-		emoji: '📊',
-		color: '#2563eb',
+		icon: 'analyze',
 		label: 'Analyzing',
 		intro: 'Find deals, run the numbers and negotiate the price.',
 		subjects: ['deal-analysis', 'finding-deals', 'negotiating']
 	},
 	{
 		id: 'fundamentals',
-		emoji: '📚',
-		color: '#0891b2',
+		icon: 'book',
 		label: 'Fundamentals',
 		intro: 'The basics every investor needs: loans, taxes, closing and the words investors use.',
 		subjects: ['financing', 'taxes', 'escrow-period', 'investor-terms']
 	},
 	{
 		id: 'support-services',
-		emoji: '🤝',
-		color: '#db2777',
+		icon: 'shield',
 		label: 'Support services',
 		intro: 'The services that protect and run your properties.',
 		subjects: ['property-management', 'insurance', 'legal-and-protection']
