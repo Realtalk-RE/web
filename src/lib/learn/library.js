@@ -70,7 +70,7 @@ export const LIBRARY = [
 				'Beginners stall when they try to learn everything at once. Pick one strategy and one market, and get good at it.',
 				[
 					s('Do these weeks', [
-						'Read Strategies and choose the one that fits your goal, money and time.',
+						'Read Ways to invest (under Strategies) and choose the one that fits your goal, money and time.',
 						'Use Markets to compare cash flow and growth scores and pick a market.',
 						'Write your buy box: price range, property type, neighborhoods, bedrooms and the numbers a deal must hit.'
 					]),
@@ -468,7 +468,7 @@ export const LIBRARY = [
 	},
 	{
 		id: 'strategies',
-		name: 'Strategies',
+		name: 'Ways to invest',
 		icon: 'grid',
 		note: 'Every way to invest, and how each one works',
 		intro:
