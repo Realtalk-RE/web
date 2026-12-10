@@ -1,5 +1,5 @@
 {
-	"status": "Draft. Waiting on David's approval. Do not import until he says go.",
+	"status": "Draft. Waiting on David's approval. Do not import until he says go. Threads with kind 'advice' are written as David's advice and need his review of every word.",
 	"threads": [
 		{
 			"id": "seed-01",
@@ -124,7 +124,7 @@
 		},
 		{
 			"id": "seed-12",
-			"channel": "general",
+			"channel": "brrrr",
 			"topic": "BRRRR",
 			"market": "",
 			"city_label": "",
@@ -135,7 +135,7 @@
 		},
 		{
 			"id": "seed-13",
-			"channel": "general",
+			"channel": "brrrr",
 			"topic": "BRRRR",
 			"market": "",
 			"city_label": "",
@@ -146,7 +146,7 @@
 		},
 		{
 			"id": "seed-14",
-			"channel": "general",
+			"channel": "long-distance",
 			"topic": "Long-distance investing",
 			"market": "",
 			"city_label": "",
@@ -157,7 +157,7 @@
 		},
 		{
 			"id": "seed-15",
-			"channel": "general",
+			"channel": "long-distance",
 			"topic": "Long-distance investing",
 			"market": "",
 			"city_label": "",
@@ -168,7 +168,7 @@
 		},
 		{
 			"id": "seed-16",
-			"channel": "general",
+			"channel": "short-and-mid-term-rentals",
 			"topic": "Short-term & mid-term rentals",
 			"market": "",
 			"city_label": "",
@@ -179,7 +179,7 @@
 		},
 		{
 			"id": "seed-17",
-			"channel": "general",
+			"channel": "short-and-mid-term-rentals",
 			"topic": "Short-term & mid-term rentals",
 			"market": "",
 			"city_label": "",
@@ -190,7 +190,7 @@
 		},
 		{
 			"id": "seed-18",
-			"channel": "general",
+			"channel": "short-and-mid-term-rentals",
 			"topic": "Short-term & mid-term rentals",
 			"market": "",
 			"city_label": "",
@@ -201,7 +201,7 @@
 		},
 		{
 			"id": "seed-19",
-			"channel": "general",
+			"channel": "house-hacking",
 			"topic": "House hacking",
 			"market": "",
 			"city_label": "",
@@ -212,7 +212,7 @@
 		},
 		{
 			"id": "seed-20",
-			"channel": "general",
+			"channel": "house-hacking",
 			"topic": "House hacking",
 			"market": "",
 			"city_label": "",
@@ -311,7 +311,7 @@
 		},
 		{
 			"id": "seed-29",
-			"channel": "general",
+			"channel": "multifamily-and-commercial",
 			"topic": "Commercial",
 			"market": "",
 			"city_label": "",
@@ -396,6 +396,103 @@
 			"pinned": false,
 			"title": "Share a win this month",
 			"body": "Closed, refinanced, rented, finished a rehab, or just analyzed your first 10 deals. Big or small, post it here."
+		},
+		{
+			"id": "seed-101",
+			"channel": "house-hacking",
+			"topic": "House hacking",
+			"market": "",
+			"city_label": "",
+			"posted_by": "David Greene",
+			"pinned": true,
+			"kind": "advice",
+			"title": "Start here: house hacking in five steps",
+			"body": "House hacking means you live in part of a property and rent out the rest, so tenants cover a big piece of your housing cost. Five steps:\n\n1. Pick your version: a duplex to fourplex (live in one unit), a house with an ADU or basement unit, or renting out spare bedrooms.\n2. Get pre-approved for an owner-occupied loan before you shop. Those loans need far less down than investor loans (see the loan thread).\n3. Run the numbers as \"what does it cost me to live here?\", not \"does it cash flow?\" (see the numbers thread).\n4. Buy something that still works as a full rental after you move out. That's how one house hack becomes a portfolio.\n5. Write your house rules and tenant criteria before anyone moves in.\n\nPost your questions below. Tell us your city and what you're looking at."
+		},
+		{
+			"id": "seed-102",
+			"channel": "house-hacking",
+			"topic": "House hacking",
+			"market": "",
+			"city_label": "",
+			"posted_by": "David Greene",
+			"pinned": false,
+			"kind": "advice",
+			"title": "Which loan for a house hack? FHA, 5% down conventional or VA",
+			"body": "The big advantage of house hacking is that you get loans meant for a home you live in. Here's how they compare. Every lender has its own rules, so confirm the details with yours.\n\nFHA: 3.5% down on 1 to 4 units. On 3 and 4 units the property must pass the self-sufficiency test: about 75% of the appraiser's market rent for all the units (yours included) has to cover the full payment, meaning principal, interest, taxes and insurance. FHA also wants 3 months of payments in reserves after closing on 3 and 4 units. Many triplexes and fourplexes fail that test, so check it before you write an offer. Duplexes don't have the test.\n\nConventional (Fannie Mae): 5% down on owner-occupied 2 to 4 units since November 2023, with no self-sufficiency test. Part of the other units' rent can count toward your income. With good credit, it often beats FHA's mortgage insurance.\n\nVA: eligible veterans and service members can put 0% down on 1 to 4 units they live in.\n\nAll three require you to actually live there. Lenders usually expect you to move in soon after closing and stay about a year, so read your loan's occupancy rules."
+		},
+		{
+			"id": "seed-103",
+			"channel": "house-hacking",
+			"topic": "House hacking",
+			"market": "",
+			"city_label": "",
+			"posted_by": "David Greene",
+			"pinned": false,
+			"kind": "advice",
+			"title": "Run the numbers the right way: what it costs you to live there",
+			"body": "Don't judge a house hack on whether it cash flows while you live in it. Judge it on what it costs you to live there compared with what you pay now.\n\nYour monthly cost = the full payment (principal, interest, taxes, insurance, mortgage insurance, HOA) + a repair reserve + a big-repairs reserve (roof, HVAC, water heater) + vacancy + any utilities you cover − the rent you collect.\n\nCompare that number to your rent today. If you save even a few hundred dollars a month and build equity, it's often a win.\n\nThen run it a second time as a full rental, with every unit rented after you move out. That shows whether it works as a long-term keeper.\n\nUse the appraiser's market rent or real comps, not the listing's projected rent. The House Hack calculator on the site does both runs."
+		},
+		{
+			"id": "seed-104",
+			"channel": "house-hacking",
+			"topic": "House hacking",
+			"market": "",
+			"city_label": "",
+			"posted_by": "David Greene",
+			"pinned": false,
+			"kind": "advice",
+			"title": "Renting by the room: the setup that keeps the peace",
+			"body": "Renting rooms is the easiest house hack to start with because you can do it in a regular single-family home. What keeps it from turning into a headache:\n\n- A written lease for each room, with the rent, deposit, move-out notice and what's shared.\n- House rules in writing before anyone signs: guests and overnight stays, quiet hours, cleaning and the chore rotation, parking, pets, smoking.\n- A set way to split utilities, either built into the rent or split evenly, so nobody argues about the power bill.\n- A lock on every bedroom door and somewhere to keep valuables.\n- Your city's rules: some places limit unrelated occupants or require a rental license. Check before you buy.\n\nWhat's one rule you wish you'd had from day one?"
+		},
+		{
+			"id": "seed-105",
+			"channel": "house-hacking",
+			"topic": "House hacking",
+			"market": "",
+			"city_label": "",
+			"posted_by": "David Greene",
+			"pinned": false,
+			"kind": "advice",
+			"title": "Screening tenants you’ll live next to",
+			"body": "When you share walls, screening matters even more. Set written criteria before you advertise and apply them the same way to every applicant: income (many landlords look for about 3x the rent), credit, rental history, and references from past landlords, not friends.\n\nMeet applicants in person or on video and walk them through the house rules up front. If someone pushes back on the rules, that's your answer.\n\nFair housing laws cover how you advertise and how you choose tenants, even when you live there. Some small owner-occupied properties have narrow exemptions, but they usually don't cover your ads. If you're unsure about a rule, ask a local landlord-tenant attorney.\n\nShare your screening checklist below."
+		},
+		{
+			"id": "seed-106",
+			"channel": "house-hacking",
+			"topic": "House hacking",
+			"market": "",
+			"city_label": "",
+			"posted_by": "David Greene",
+			"pinned": false,
+			"kind": "advice",
+			"title": "Being the landlord who lives next door",
+			"body": "The hardest part of house hacking usually isn't the numbers. It's being a landlord to people you see every day.\n\n- Keep it business: rent is paid online, and repair requests come in writing (text or an app), not in the hallway.\n- Set hours for non-emergency requests, and say what counts as an emergency.\n- Be friendly, not friends, at least until you know them well.\n- Enforce late fees and rules the same way every time. Making an exception once makes it the new rule.\n- Use a lease written for your state.\n\nWhat boundary made the biggest difference for you?"
+		},
+		{
+			"id": "seed-107",
+			"channel": "house-hacking",
+			"topic": "House hacking",
+			"market": "",
+			"city_label": "",
+			"posted_by": "David Greene",
+			"pinned": false,
+			"kind": "advice",
+			"title": "Plan your exit before you buy",
+			"body": "Every house hack ends with you moving out, so buy for that day.\n\n- Ask whether you'd still want this property if you lived across town. Location, condition and rent need to work as a full rental.\n- Run the full-rental numbers before you buy, not after.\n- Keep reserves, because the first big repair always shows up at the worst time.\n- When you move, do it again: buy your next home with another owner-occupied loan and keep the last one as a rental. That's The Sneaky Rental Strategy, and the Sneaky Rental calculator maps out the years.\n\nWho here is on house hack number two or three? How long did you stay in each one?"
+		},
+		{
+			"id": "seed-108",
+			"channel": "house-hacking",
+			"topic": "House hacking",
+			"market": "",
+			"city_label": "",
+			"posted_by": "David Greene",
+			"pinned": false,
+			"kind": "advice",
+			"title": "The house hacking mistakes I see most",
+			"body": "Avoid these:\n\n1. Overpaying because \"the tenants cover it.\" The price still has to make sense.\n2. Counting units that aren't legal. If a unit isn't permitted, the lender and appraiser may not count its rent, and the city can make you stop renting it.\n3. Inspecting only the unit you'll live in. Walk every unit, plus the roof, the electrical panel and the sewer line.\n4. Budgeting too little for older multifamily. Older duplexes and fourplexes often need big repairs sooner.\n5. Choosing a unit you'll hate living in. If you're miserable, you'll move early and the plan falls apart.\n6. Skipping written rules and leases because the tenant is a friend.\n\nWhat would you add to the list?"
 		}
-	]
+	],
+	"channels_note": "Strategy channels (house-hacking, brrrr, long-distance, short-and-mid-term-rentals, multifamily-and-commercial) are proposed in docs/server-todo.md section 8."
 }

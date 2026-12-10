@@ -45,12 +45,15 @@ is simple: run by an investor, not owned by a lender or private equity.
 
 ## 4. Forum seed threads
 
-File: `docs/seed/forum-seed-threads.json` (36 threads, 5 pinned). The same list is in the Master
+File: `docs/seed/forum-seed-threads.json` (44 threads, 6 pinned). The house hacking channel has 8
+advice threads from David (loans, numbers, renting rooms, screening, living next to tenants, the exit
+plan and common mistakes) plus 2 discussion threads. The same list is in the Master
 Spec file register as a CSV.
 
 - Every thread is posted as **David Greene** or **RTRE Team**, never as an invented member.
-- `channel` uses the proposed channels in `docs/server-todo.md` §8 (`general`, `analyze-my-deal`,
-  `financing`, `ask-seeing-greene`, `just-closed`). Until §8 is approved, the server can map them all
+- `channel` uses the proposed channels in `docs/server-todo.md` §8, including the strategy channels
+  (`house-hacking`, `brrrr`, `long-distance`, `short-and-mid-term-rentals`,
+  `multifamily-and-commercial`). Until §8 is approved, the server can map them all
   to the current categories.
 - `market` and `city_label` tag the five market threads, so they show on that market's page.
 - **Server:** a one-time import script that creates each thread under the David Greene or RTRE Team

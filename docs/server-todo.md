@@ -208,6 +208,16 @@ Then:
 - `contractor-bids`
 - `general`
 
+Strategy channels (David, December 10, 2026), so members can follow the strategy they use:
+
+- `house-hacking` (seeded with 8 advice threads from David plus 2 discussion threads)
+- `brrrr`
+- `long-distance`
+- `short-and-mid-term-rentals`
+- `multifamily-and-commercial`
+
+The seed file `docs/seed/forum-seed-threads.json` already uses these channel ids.
+
 Property type becomes a separate `property_type` field used as a filter.
 
 **Server:**
