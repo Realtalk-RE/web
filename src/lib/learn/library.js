@@ -16,6 +16,128 @@ export const OUTLINE_NOTE = 'Coming soon. David is writing this page.';
 
 export const LIBRARY = [
 	{
+		id: 'start-here',
+		name: 'Start here: your first 90 days',
+		icon: 'graduation-cap',
+		note: 'A step-by-step path from first idea to first offer',
+		intro:
+			'New to investing? Follow these steps in order. Each one points you to the subject and calculator that goes deeper, so you never have to guess what to learn next.',
+		topics: [
+			t(
+				'set-your-goal',
+				'Week 1: Set your goal',
+				'navigation',
+				'Know what you’re investing for before you buy anything',
+				'Every good plan starts with a number. Decide how much income you want from real estate, by when, and how much time you can give it.',
+				[
+					s('Do this week', [
+						'Run the Freedom number calculator to find the monthly income that would cover your life.',
+						'Write down your timeline: five years, ten years, or longer.',
+						'Be honest about what you have most of right now: time, money, income or skills.'
+					]),
+					s('Why it matters', [
+						'Your goal decides your strategy. Someone who needs cash flow now buys differently from someone building equity for later.',
+						'A written goal keeps you from chasing every shiny deal or tactic you hear about.'
+					])
+				],
+				['freedom-number']
+			),
+			t(
+				'get-your-money-ready',
+				'Weeks 2–3: Get your money ready',
+				'bank',
+				'Savings, credit and a pre-approval',
+				'You can’t make a real offer until you know what you can borrow. Get your finances in order before you start shopping.',
+				[
+					s('Do these weeks', [
+						'Pull your credit report and fix any errors. See Credit scores under Financing.',
+						'Add up what you can put toward a down payment, closing costs and reserves.',
+						'Talk to two or three lenders and get pre-approved. See Choosing a lender under Financing.',
+						'Use the Afford and When can I buy calculators to set a realistic price range.'
+					]),
+					s('Keep in mind', [
+						'Living in the property first can cut your down payment to 3.5% or less. See House hacking.',
+						'Keep reserves after closing. Your first surprise repair shouldn’t become a crisis.'
+					])
+				],
+				['afford', 'when-can-i-buy']
+			),
+			t(
+				'pick-strategy-and-market',
+				'Weeks 3–4: Pick a strategy and a market',
+				'map',
+				'One strategy, one market, one buy box',
+				'Beginners stall when they try to learn everything at once. Pick one strategy and one market, and get good at it.',
+				[
+					s('Do these weeks', [
+						'Read Strategies and choose the one that fits your goal, money and time.',
+						'Use Markets to compare cash flow and growth scores and pick a market.',
+						'Write your buy box: price range, property type, neighborhoods, bedrooms and the numbers a deal must hit.'
+					]),
+					s('A good first choice', [
+						'For most people, a house hack or a small rental in a market they understand is the easiest place to start.'
+					])
+				],
+				['rental-strategy']
+			),
+			t(
+				'build-your-team',
+				'Weeks 4–6: Build your team',
+				'people',
+				'An agent, a lender and the people who come after',
+				'You don’t have to know everything. You need people who do. Start your team before you find your deal.',
+				[
+					s('Do these weeks', [
+						'Interview at least two investor-friendly agents. See Working with an agent under Finding deals.',
+						'Pick your lender from the ones who pre-approved you.',
+						'Start a list of contractors, inspectors, property managers and a CPA. See Hiring contractors under Construction and Finding a CPA under Taxes.'
+					]),
+					s('What a good team member does', [
+						'Answers fast, explains things plainly and tells you when a deal is bad.'
+					])
+				]
+			),
+			t(
+				'analyze-every-week',
+				'Weeks 6–10: Analyze deals every week',
+				'analyze',
+				'Run the numbers until it feels easy',
+				'Confidence comes from reps. Analyze at least five properties a week until you can spot a good deal in minutes.',
+				[
+					s('Do these weeks', [
+						'Pull listings that match your buy box and run each one through the calculators.',
+						'Read Analyzing a deal to learn what each number means.',
+						'Track every deal you analyze in the Deal Funnel so you can compare them.'
+					]),
+					s('What you’ll learn', [
+						'What rents, prices and expenses really look like in your market.',
+						'How fast good deals move, and what you’re willing to pay.'
+					])
+				],
+				['cash-flow', 'max-offer']
+			),
+			t(
+				'make-offers',
+				'Weeks 10–13: Make offers',
+				'send',
+				'Most offers get rejected. Make them anyway.',
+				'The only way to buy a property is to make offers. Expect most of them to be turned down, and keep going.',
+				[
+					s('Do these weeks', [
+						'Make offers on the best deals from your analysis, at the price your numbers support.',
+						'Read Negotiating before you write your first one.',
+						'Once you’re under contract, follow The escrow period and Inspections step by step.'
+					]),
+					s('Mindset', [
+						'A rejected offer costs you nothing. Overpaying costs you for years.',
+						'Your first deal doesn’t have to be perfect. It has to be safe and move you toward your goal.'
+					])
+				],
+				['max-offer']
+			)
+		]
+	},
+	{
 		id: 'books',
 		name: 'David’s books',
 		icon: 'book',
@@ -399,6 +521,24 @@ export const LIBRARY = [
 				name: 'Small multifamily',
 				icon: 'layers',
 				note: 'Two to four units under one roof',
+				status: 'draft',
+				summary:
+					'Duplexes, triplexes and fourplexes give you several rents under one roof and one loan. They are still financed like homes, which makes them a natural next step after a single-family rental.',
+				sections: [
+					s('Why investors like them', [
+						'More than one rent means a vacancy doesn’t stop all your income.',
+						'One roof, one lot and one closing for several units.',
+						'You can live in one unit and use an owner-occupied loan. See House hacking.'
+					]),
+					s('How they’re valued and financed', [
+						'Two to four units use residential loans and are valued mostly by comparable sales, like a house.',
+						'Rent still matters: lenders and buyers look closely at the income.'
+					]),
+					s('Watch for', [
+						'Older buildings with shared systems, like one water heater or meter for every unit.',
+						'Tenant-occupied units you can’t fully inspect before you buy. Ask for leases and rent records.'
+					])
+				],
 				calculators: ['small-multifamily', 'cap-rate']
 			},
 			{
@@ -434,6 +574,24 @@ export const LIBRARY = [
 				name: 'Commercial real estate',
 				icon: 'briefcase',
 				note: 'Five-plus units, retail, office and more',
+				status: 'draft',
+				summary:
+					'Five or more units, along with retail, office, industrial and self-storage, are commercial real estate. They are valued by the income they produce, which means you can raise the value by raising the income.',
+				sections: [
+					s('How it’s different from 1–4 units', [
+						'Value comes from net operating income divided by the market cap rate, not from comparable home sales.',
+						'Raise the income or cut expenses, and the value goes up.',
+						'Loans are commercial: shorter terms, larger down payments, and the property’s income matters more than yours. See Commercial and portfolio loans under Financing.'
+					]),
+					s('Before you buy', [
+						'Get the rent roll, leases and at least two years of actual income and expenses.',
+						'Check the cap rates of similar buildings that sold recently.',
+						'Plan for professional management and reserves for big repairs.'
+					]),
+					s('Ways in', [
+						'Buy a small apartment building yourself, partner with others, or invest passively in a syndication.'
+					])
+				],
 				calculators: ['commercial', 'cap-rate']
 			},
 			{
@@ -442,7 +600,591 @@ export const LIBRARY = [
 				icon: 'growth',
 				note: 'Appreciation, loan paydown and tax savings',
 				calculators: ['better-than-cash-flow', 'sell-or-keep']
-			}
+			},
+			t(
+				'syndications',
+				'Syndications',
+				'people',
+				'Invest passively in larger deals',
+				'In a syndication, a sponsor finds and runs a large property, and investors put in money as limited partners. You own a share without managing anything.',
+				[
+					s('How it works', [
+						'The sponsor (general partner) finds the deal, gets the loan and runs the property.',
+						'Investors (limited partners) put in cash and share the profits, usually with a preferred return first.',
+						'Your money is usually tied up for several years until the property is sold or refinanced.'
+					]),
+					s('Check the sponsor, not just the deal', [
+						'Ask about their track record, including deals that went badly.',
+						'Read the fees, how profits are split and what happens if the plan changes.',
+						'Many syndications are only open to accredited investors. Have an attorney or advisor review the documents.'
+					])
+				],
+				['commercial', 'cap-rate']
+			)
+		]
+	},
+	{
+		id: 'deal-analysis',
+		name: 'Analyzing a deal',
+		icon: 'analyze',
+		note: 'Run the numbers and know what they mean',
+		intro:
+			'How to tell a good deal from a bad one. Learn each number, then run it on a real property with the calculator that goes with it.',
+		topics: [
+			t(
+				'the-numbers-that-matter',
+				'The numbers that matter',
+				'calculator',
+				'Cash flow, cash-on-cash return and cap rate',
+				'Three numbers tell you most of what you need to know about a rental: how much it pays you each month, how hard your cash is working, and what the property earns on its own.',
+				[
+					s('Cash flow', [
+						'Rent minus every expense, including the mortgage, taxes, insurance, repairs, capital expenses, vacancy and management.',
+						'Positive cash flow means the property pays you. Negative means you pay it.'
+					]),
+					s('Cash-on-cash return', [
+						'Your yearly cash flow divided by the cash you put in (down payment, closing costs and repairs).',
+						'It tells you how hard your money is working compared with other places you could put it.'
+					]),
+					s('Cap rate', [
+						'Net operating income (rent minus expenses, before the mortgage) divided by the price.',
+						'It compares properties without the loan. It’s the main number for commercial and larger multifamily.'
+					])
+				],
+				['cash-flow', 'cap-rate']
+			),
+			t(
+				'estimating-rent',
+				'Estimating rent',
+				'home',
+				'Use comps, not hope',
+				'Your whole analysis rests on the rent. Guess too high and a good-looking deal turns into a money pit.',
+				[
+					s('How to find it', [
+						'Look at similar rentals nearby: same bedrooms, bathrooms, size and condition.',
+						'Check what actually rented and for how much, not just asking prices.',
+						'Ask a local property manager what they would list it for.'
+					]),
+					s('Be conservative', [
+						'Use the middle of the range, not the top.',
+						'For short- and mid-term rentals, use real occupancy and nightly rates from the area, not the best month of the year.'
+					])
+				],
+				['rental-strategy']
+			),
+			t(
+				'estimating-expenses',
+				'Estimating expenses',
+				'receipt',
+				'The costs new investors forget',
+				'Most bad deals look good because expenses were left out. Count every one, even the ones you don’t pay every month.',
+				[
+					s('Every month', [
+						'Mortgage principal and interest, property taxes, insurance, and HOA dues if there are any.',
+						'Utilities you pay, lawn care, trash and pest control.'
+					]),
+					s('Set money aside for', [
+						'Vacancy: months with no rent coming in.',
+						'Repairs: the small fixes that come up every year.',
+						'Capital expenses: big items like a roof, HVAC or water heater that wear out over time.',
+						'Property management, even if you self-manage. Your time is worth something, and you may hire it out later.'
+					]),
+					s('A quick check', [
+						'The 50% rule says operating expenses (not the mortgage) often run about half the rent. Use it to screen, then do the real math.'
+					])
+				],
+				['cash-flow']
+			),
+			t(
+				'arv-and-max-offer',
+				'After-repair value and max offer',
+				'tag',
+				'Work backward from what it will be worth',
+				'For a flip or a BRRRR, you make your money when you buy. Start with what the property will be worth after the work, then work backward to your highest offer.',
+				[
+					s('After-repair value (ARV)', [
+						'What the property will sell or appraise for once the work is done.',
+						'Base it on recently sold homes nearby that are already fixed up, not on list prices.'
+					]),
+					s('Max offer', [
+						'ARV minus repairs, holding costs, closing and selling costs, and your profit.',
+						'The 70% rule (pay no more than 70% of ARV minus repairs) is a quick screen for flips. Adjust it for your market.',
+						'Decide your max before you negotiate, and walk away above it.'
+					])
+				],
+				['max-offer', 'rehab', 'flip']
+			),
+			t(
+				'quick-screens',
+				'Quick screens and their limits',
+				'sliders',
+				'The 1% rule, the 50% rule and when to ignore them',
+				'Rules of thumb help you sort through lots of listings fast. They don’t replace a full analysis.',
+				[
+					s('The common screens', [
+						'1% rule: monthly rent is at least 1% of the price. Rare in expensive markets.',
+						'50% rule: operating expenses are about half the rent.',
+						'70% rule: for flips, pay no more than 70% of ARV minus repairs.'
+					]),
+					s('Their limits', [
+						'A property that fails the 1% rule can still build wealth through appreciation and equity.',
+						'Use screens to decide what to analyze, never what to buy.'
+					])
+				],
+				['cash-flow']
+			),
+			t(
+				'total-return',
+				'Looking past cash flow',
+				'growth',
+				'Equity, appreciation, loan paydown and taxes',
+				'Cash flow is only one way a property pays you. Compare deals on everything they earn.',
+				[
+					s('What else it earns', [
+						'Equity you buy by getting a good price, and equity you create with improvements.',
+						'Appreciation and rent growth over time.',
+						'Loan paydown: your tenants pay off the mortgage for you.',
+						'Tax savings from depreciation. See Taxes.'
+					]),
+					s('Compare deals fairly', [
+						'Run every deal you’re considering through the same calculator so you can line them up side by side.',
+						'Read Better Than Cash Flow under David’s books for the full approach.'
+					])
+				],
+				['better-than-cash-flow', 'sell-or-keep'],
+				'better-than-cash-flow'
+			),
+			t(
+				'deal-checklist',
+				'Your deal checklist',
+				'check',
+				'What to confirm before you make an offer',
+				'Run every deal through the same checklist so nothing gets missed when you’re excited about a property.',
+				[
+					s('Before you offer', [
+						'Does it fit your buy box and your goal?',
+						'Is the rent based on real comps, and are all expenses counted?',
+						'What does it need: repairs now, and big items in the next five years?',
+						'Do the numbers still work if rent is 10% lower or rates are higher?',
+						'Are there zoning, HOA or rental rules that limit how you can use it?'
+					]),
+					s('Keep a record', [
+						'Save every deal in the Deal Funnel, even the ones you pass on. They teach you your market.'
+					])
+				],
+				['cash-flow', 'max-offer'],
+				'deal-checklist'
+			)
+		]
+	},
+	{
+		id: 'finding-deals',
+		name: 'Finding deals',
+		icon: 'search',
+		note: 'Where good properties come from and how to get them first',
+		intro:
+			'Strategies tell you what to buy. This is how to find it: on the market, off the market, and before everyone else does.',
+		topics: [
+			t(
+				'your-buy-box',
+				'Write your buy box',
+				'grid',
+				'Know exactly what you’re looking for',
+				'A buy box is a short list of what a deal must have. It saves you time and lets your team find deals for you.',
+				[
+					s('What goes in it', [
+						'Price range and how much cash you’ll put in.',
+						'Property type, bedrooms and bathrooms.',
+						'Neighborhoods or zip codes.',
+						'The numbers it must hit: cash flow, cash-on-cash return or max offer.'
+					]),
+					s('Share it', [
+						'Give it to your agent, lender and wholesalers so they know what to send you.'
+					])
+				]
+			),
+			t(
+				'working-with-an-agent',
+				'Working with an agent',
+				'people',
+				'How to pick one and get the most from the MLS',
+				'A good investor-friendly agent sees new listings first, knows the neighborhoods and can move fast when a deal shows up.',
+				[
+					s('Pick the right agent', [
+						'Ask how many investors they work with and whether they own rentals themselves.',
+						'Ask what rents, repairs and resale values look like in your buy box.',
+						'Pick someone who answers fast and tells you when a deal is bad.'
+					]),
+					s('Use the MLS well', [
+						'Set up instant alerts for your buy box.',
+						'Watch for price drops, listings that have sat for weeks, and expired listings.',
+						'Look for properties with bad photos or poor descriptions that other buyers skip.'
+					])
+				]
+			),
+			t(
+				'off-market-deals',
+				'Off-market deals',
+				'mail',
+				'Reach owners before they list',
+				'Off-market deals have less competition, but you have to find the owners yourself.',
+				[
+					s('Common ways to find them', [
+						'Direct mail and texting to owners who fit a pattern, like long-time owners or out-of-state landlords.',
+						'Driving for dollars: write down homes that look neglected and contact the owners.',
+						'Your network: tell everyone what you buy. Friends, coworkers and contractors hear about properties first.'
+					]),
+					s('Be patient', [
+						'Off-market marketing takes months and many contacts per deal. Consistency matters more than the method.',
+						'Follow every contact rule in your state, including do-not-call and texting laws.'
+					])
+				]
+			),
+			t(
+				'motivated-sellers',
+				'Motivated sellers',
+				'help',
+				'Why some owners take less, and how to help them',
+				'The best deals usually come from owners with a problem to solve. Your offer is a solution, not just a price.',
+				[
+					s('Common situations', [
+						'Inherited properties, divorce, a job move, tired landlords, or a house that needs more work than the owner can do.',
+						'Owners behind on payments or taxes.'
+					]),
+					s('How to treat them', [
+						'Listen first. Find out what they need: speed, certainty, flexible timing or a certain price.',
+						'Be honest and fair. Your reputation will follow you.',
+						'Seller financing can help an owner who doesn’t need all the cash at once. See Seller financing under Financing.'
+					])
+				]
+			),
+			t(
+				'wholesalers',
+				'Buying from wholesalers',
+				'briefcase',
+				'Get on their lists, but check every number',
+				'Wholesalers put properties under contract and sell that contract to investors. They can be a great source of deals if you check their math.',
+				[
+					s('How it works', [
+						'The wholesaler signs a contract with the seller, then assigns it to you for a fee.',
+						'You usually buy as-is, with a short time to close.'
+					]),
+					s('Protect yourself', [
+						'Run your own numbers. Wholesalers often guess high on value and low on repairs.',
+						'Walk the property or send someone you trust before you commit.',
+						'Use your own title company and read the assignment contract.'
+					])
+				],
+				['max-offer', 'rehab']
+			),
+			t(
+				'make-lots-of-offers',
+				'Make lots of offers',
+				'send',
+				'Deals are a numbers game',
+				'Most offers get rejected. The investors who buy are the ones who make the most offers at prices that work.',
+				[
+					s('How to keep offers flowing', [
+						'Analyze deals every week so you’re ready when a good one appears.',
+						'Make offers at your number, even if it’s below asking. Some sellers will say yes later.',
+						'Follow up on rejected offers. Listings that don’t sell often come back.'
+					]),
+					s('Know your walk-away price', [
+						'Set your max offer before you negotiate. See Negotiating.'
+					])
+				],
+				['max-offer']
+			)
+		]
+	},
+	{
+		id: 'house-hacking',
+		name: 'House hacking and the Sneaky Rental',
+		icon: 'house-split',
+		note: 'Live in it, rent part of it, then move and repeat',
+		intro:
+			'The easiest way for most people to start: buy a home with a low down payment, rent out part of it, and let your tenants cover much of the mortgage. Then move out, keep it as a rental, and do it again.',
+		disclaimer:
+			'General education. Owner-occupied loans require you to really live in the home, usually for at least a year. Check your loan’s rules and local rental laws.',
+		topics: [
+			t(
+				'what-is-house-hacking',
+				'What house hacking is',
+				'key',
+				'Live in one part, rent the rest',
+				'House hacking means living in a property you own and renting out the rest of it. Your rent income lowers or even covers your housing cost.',
+				[
+					s('Why it works', [
+						'Owner-occupied loans let you buy with a much smaller down payment than an investment loan.',
+						'You learn landlording with your own home, where you can keep an eye on things.',
+						'Lower housing costs mean you save faster for the next one.'
+					]),
+					s('Common setups', [
+						'Renting rooms in a single-family home.',
+						'An ADU, basement or split layout with its own entrance.',
+						'A duplex, triplex or fourplex where you live in one unit.'
+					])
+				],
+				['house-hack', 'home-cost'],
+				'house-hacking'
+			),
+			t(
+				'renting-by-the-room',
+				'Renting by the room',
+				'home',
+				'The most income from a single-family home',
+				'Renting bedrooms one at a time often brings in more total rent than renting the whole house.',
+				[
+					s('Make it work', [
+						'Look for homes with more bedrooms and bathrooms than average, or space to add them.',
+						'Set clear house rules for shared spaces, guests, noise and cleaning.',
+						'Use a written lease for each room and screen every tenant.'
+					]),
+					s('Watch for', [
+						'Local rules on how many unrelated people can live in one home.',
+						'More turnover and more management than a single lease.'
+					])
+				],
+				['house-hack']
+			),
+			t(
+				'adus-and-split-layouts',
+				'ADUs and split layouts',
+				'house-split',
+				'Separate space means more privacy and more rent',
+				'An accessory dwelling unit (ADU), basement apartment or split floor plan lets you rent a separate living space while you live in the main house.',
+				[
+					s('What to look for', [
+						'A separate entrance, kitchen or kitchenette, and bathroom.',
+						'Space that is already permitted, or a city that allows ADUs.'
+					]),
+					s('Before you buy', [
+						'Check whether the space is legal and permitted. Unpermitted units can be hard to rent, insure or refinance.',
+						'Ask the city about ADU rules if you plan to build one.'
+					])
+				],
+				['house-hack']
+			),
+			t(
+				'small-multifamily-house-hack',
+				'House hacking a two- to four-unit',
+				'layers',
+				'Live in one unit, rent the others',
+				'A duplex, triplex or fourplex can be bought with owner-occupied financing if you live in one of the units.',
+				[
+					s('Why it’s powerful', [
+						'Each unit has its own lease and income, and you live next to your investment.',
+						'When you move out, every unit becomes a rental.'
+					]),
+					s('Check the numbers', [
+						'Lenders may count part of the other units’ rent toward your income.',
+						'FHA has a self-sufficiency test for three- and four-unit properties. Ask your lender before you shop.'
+					])
+				],
+				['small-multifamily', 'house-hack']
+			),
+			t(
+				'the-sneaky-rental',
+				'The Sneaky Rental strategy',
+				'refresh',
+				'Move every year or two and keep the last home',
+				'Buy a home you’d be happy to live in, live there for the time your loan requires, then move to the next one and keep the last as a rental. Repeat.',
+				[
+					s('How it works', [
+						'Each purchase uses an owner-occupied loan with a low down payment.',
+						'Each home you leave becomes a rental that pays you and builds equity.',
+						'Over ten years, you can own several rentals while always living in a home you like.'
+					]),
+					s('Keep it legal', [
+						'Really live in each home for the time your loan requires. Ask your lender what that is.',
+						'Plan each home’s numbers as a rental before you buy it.'
+					]),
+					s('Learn more', [
+						'Read The Sneaky Rental Strategy under David’s books.'
+					])
+				],
+				['house-hack', 'when-can-i-buy']
+			),
+			t(
+				'loans-for-house-hacking',
+				'Loans for house hacking',
+				'bank',
+				'Low down payments for owner-occupied homes',
+				'Living in the property opens up loans with much smaller down payments than investment loans.',
+				[
+					s('Common options', [
+						'FHA: as little as 3.5% down on one to four units.',
+						'Conventional: as little as 3–5% down on a one-unit home, more for two to four units.',
+						'VA: as little as 0% down for eligible veterans and service members, on one to four units.'
+					]),
+					s('Ask your lender', [
+						'How long you must live in the home.',
+						'Whether rent from other units or rooms counts toward your income.',
+						'See Financing for details on each loan.'
+					])
+				],
+				['afford', 'home-cost'],
+				'loan-playbook'
+			),
+			t(
+				'living-with-tenants',
+				'Living with your tenants',
+				'people',
+				'Boundaries make it work',
+				'Sharing a home or a building with tenants works best when expectations are clear from the start.',
+				[
+					s('Set it up right', [
+						'Treat it like a business: written leases, written rules and the same screening for everyone.',
+						'Decide which spaces are shared and which are yours.',
+						'Keep your relationship friendly but professional.'
+					]),
+					s('When problems come up', [
+						'Address them early and in writing.',
+						'Know your local landlord-tenant rules. See Property management and Legal and protection.'
+					])
+				]
+			)
+		]
+	},
+	{
+		id: 'short-and-mid-term',
+		name: 'Short- and mid-term rentals',
+		icon: 'star',
+		note: 'Furnished rentals by the night or by the month',
+		intro:
+			'Furnished rentals can earn more than a 12-month lease, but they take more work and depend on local rules. Here’s how to decide, set up and run one.',
+		disclaimer:
+			'General education. Short-term rental rules, permits and taxes change often and are different in every city. Check local rules before you buy.',
+		topics: [
+			t(
+				'str-vs-mtr',
+				'Short-term vs mid-term',
+				'scale',
+				'Nightly guests or monthly tenants',
+				'Short-term rentals (STRs) host guests for a few nights. Mid-term rentals (MTRs) host tenants for a month or more. They earn, cost and work differently.',
+				[
+					s('Short-term rentals', [
+						'Nightly stays on Airbnb, VRBO or direct booking.',
+						'Highest income potential, but more cleaning, more guest messages and more rules.',
+						'Income swings with seasons and travel demand.'
+					]),
+					s('Mid-term rentals', [
+						'Furnished stays of 30 days or more for traveling nurses, workers, students and people between homes.',
+						'Fewer turnovers and often fewer city restrictions than nightly rentals.',
+						'Usually earns less than a strong STR but more than a 12-month lease.'
+					])
+				],
+				['short-term', 'mid-term', 'rental-strategy']
+			),
+			t(
+				'rules-and-permits',
+				'Rules, permits and taxes',
+				'shield',
+				'Check before you buy, not after',
+				'Many cities limit or ban short-term rentals. Buying without checking the rules is the most expensive STR mistake.',
+				[
+					s('What to check', [
+						'Whether STRs are allowed at that address, and whether you need a permit or license.',
+						'Limits on nights per year, owner-occupancy requirements and caps on permits.',
+						'HOA rules, which can ban rentals even where the city allows them.',
+						'Local lodging and occupancy taxes you must collect and pay.'
+					]),
+					s('Mid-term rentals', [
+						'Stays of 30 days or more are often treated like regular rentals, but check your city and state.'
+					])
+				]
+			),
+			t(
+				'choosing-a-market',
+				'Choosing a market',
+				'map',
+				'Demand, rules and the numbers',
+				'A great STR or MTR market has steady demand, friendly rules and prices that let the numbers work.',
+				[
+					s('Short-term rentals', [
+						'Look for year-round demand: tourism, events, business travel or nearby attractions.',
+						'Study real occupancy and nightly rates for similar listings, including the slow season.'
+					]),
+					s('Mid-term rentals', [
+						'Look near hospitals, universities, military bases and large employers.',
+						'Check how many furnished monthly listings already compete for those tenants.'
+					])
+				],
+				['short-term', 'mid-term']
+			),
+			t(
+				'furnishing-and-setup',
+				'Furnishing and setup',
+				'photo',
+				'Design for photos and five-star reviews',
+				'Guests choose from photos. A well-furnished, well-photographed place earns more and gets better reviews.',
+				[
+					s('The essentials', [
+						'Comfortable beds, good linens, a stocked kitchen, fast Wi-Fi and a workspace.',
+						'Smart locks for easy check-in, and smoke and carbon monoxide detectors.'
+					]),
+					s('Stand out', [
+						'Hire a professional photographer.',
+						'Add one or two features guests remember, like a great patio, game room or view.',
+						'Budget for furniture and setup in your deal analysis.'
+					])
+				],
+				['short-term']
+			),
+			t(
+				'pricing',
+				'Pricing',
+				'percent',
+				'Adjust prices to demand',
+				'The right price changes with the season, the day of the week and local events.',
+				[
+					s('Short-term rentals', [
+						'Use a dynamic pricing tool or check competing listings often.',
+						'Raise prices for weekends, holidays and events. Lower them to fill gaps.',
+						'Set minimum stays that balance income and cleaning costs.'
+					]),
+					s('Mid-term rentals', [
+						'Price by the month, compared with other furnished monthly rentals nearby.',
+						'Include utilities and Wi-Fi in the price. Monthly guests expect it.'
+					])
+				],
+				['short-term', 'mid-term']
+			),
+			t(
+				'cleaners-and-turnovers',
+				'Cleaners and turnovers',
+				'refresh',
+				'Your cleaner protects your reviews',
+				'Every stay ends with a turnover. A reliable cleaner is the most important person on an STR team.',
+				[
+					s('Set it up', [
+						'Give your cleaner a checklist and ask for photos when they finish.',
+						'Keep extra linens and supplies on site.',
+						'Have a backup cleaner for busy weeks and emergencies.'
+					]),
+					s('Inspect regularly', [
+						'Ask cleaners to report damage and low supplies right away.',
+						'Visit or inspect the property yourself on a regular schedule.'
+					])
+				]
+			),
+			t(
+				'screening-guests',
+				'Screening guests and tenants',
+				'verify',
+				'Protect the property and the neighbors',
+				'Good screening prevents parties, damage and complaints.',
+				[
+					s('Short-term guests', [
+						'Read guest reviews and set clear house rules for parties, noise, pets and occupancy.',
+						'Use platform tools to verify identity, and consider noise monitors that don’t record audio.'
+					]),
+					s('Mid-term tenants', [
+						'Screen like a long-term tenant: identity, income or work contract, and rental history.',
+						'Use a written lease for every stay. Fair housing laws apply.'
+					])
+				]
+			)
 		]
 	},
 	{
@@ -522,7 +1264,66 @@ export const LIBRARY = [
 				icon: 'people',
 				note: 'The seller is the bank',
 				calculators: []
-			}
+			},
+			t(
+				'choosing-a-lender',
+				'Choosing a lender',
+				'search',
+				'Compare at least three, and ask the right questions',
+				'Your lender can make or break a deal. Talk to several before you shop, and pick one who knows investors.',
+				[
+					s('Ask every lender', [
+						'Which loans do you offer for my plan, and what are the down payment and reserve rules?',
+						'What are your rate, points and lender fees? Ask for a Loan Estimate to compare.',
+						'How fast can you close, and how do you handle appraisals?',
+						'Do you count rental income, and how?'
+					]),
+					s('Types of lenders', [
+						'Banks and credit unions, mortgage brokers who shop many lenders, and investor-focused lenders for DSCR, hard money and portfolio loans.'
+					])
+				],
+				['afford', 'refinance'],
+				'loan-playbook'
+			),
+			t(
+				'credit-scores',
+				'Credit scores',
+				'chart',
+				'What lenders look at and how to improve it',
+				'Your credit score affects which loans you qualify for and the rate you pay. Small improvements can save thousands.',
+				[
+					s('What moves your score', [
+						'Paying on time matters most.',
+						'Keep credit card balances low compared with your limits.',
+						'Avoid opening lots of new accounts right before you apply for a mortgage.'
+					]),
+					s('Before you apply', [
+						'Pull your free credit reports and dispute any errors.',
+						'Don’t take on new debt, like a car loan, while you’re buying.',
+						'Ask your lender which score they use and the score that gets their best pricing.'
+					])
+				]
+			),
+			t(
+				'saving-for-a-down-payment',
+				'Saving for your first deal',
+				'currency-dollar',
+				'Down payment, closing costs and reserves',
+				'You need more than a down payment. Plan for closing costs, repairs and a cushion after you buy.',
+				[
+					s('What to save for', [
+						'Down payment: from 0–5% for owner-occupied loans to 20–25% for investment loans.',
+						'Closing costs: often a few percent of the price.',
+						'Reserves: money left over for repairs and vacancies. Lenders often require some.'
+					]),
+					s('Ways to get there faster', [
+						'Set a monthly savings goal and automate it.',
+						'Cut your housing cost with a house hack.',
+						'Ask about seller credits toward closing costs, and down payment assistance programs in your area.'
+					])
+				],
+				['when-can-i-buy', 'afford']
+			)
 		]
 	},
 	{
@@ -1035,6 +1836,24 @@ export const LIBRARY = [
 					])
 				],
 				['taxes']
+			),
+			t(
+				'finding-a-cpa',
+				'Finding a CPA',
+				'people',
+				'Hire one who knows real estate',
+				'A CPA who works with investors can save you far more than they cost. Find one before you buy, not at tax time.',
+				[
+					s('Ask every CPA', [
+						'How many of your clients own rental property?',
+						'Do you own rentals yourself?',
+						'How do you handle depreciation, cost segregation and short-term rental rules?',
+						'Do you help with planning during the year, or only filing?'
+					]),
+					s('Bring them in early', [
+						'Talk to them before you buy, form an LLC or sell a property. The best tax moves happen before the deal, not after.'
+					])
+				]
 			)
 		]
 	},
@@ -1162,6 +1981,60 @@ export const LIBRARY = [
 					])
 				],
 				['short-term', 'mid-term']
+			),
+			t(
+				'collecting-rent',
+				'Collecting rent',
+				'currency-dollar',
+				'Make it easy to pay and clear what happens when they don’t',
+				'Steady rent starts with a simple way to pay and a policy you enforce the same way every time.',
+				[
+					s('Set it up', [
+						'Use online rent payments so tenants can pay automatically.',
+						'Put the due date, grace period and late fee in the lease. Follow your state’s limits on late fees.'
+					]),
+					s('When rent is late', [
+						'Reach out right away and in writing.',
+						'Follow the same steps for every tenant, and follow your state’s notice rules.',
+						'Talk to an attorney before you start an eviction. See Turnovers and evictions.'
+					])
+				]
+			),
+			t(
+				'repair-requests',
+				'Handling repair requests',
+				'wrench',
+				'Fast answers keep good tenants',
+				'Tenants stay longer when repairs are handled quickly. A simple system keeps small problems from getting expensive.',
+				[
+					s('A simple system', [
+						'Give tenants one way to submit requests, with photos.',
+						'Sort requests by urgency: emergencies like no heat, no water or leaks get fixed right away.',
+						'Keep a list of trusted plumbers, electricians and handymen before you need them.'
+					]),
+					s('Keep records', [
+						'Log every request, what was done and what it cost.',
+						'Records help at tax time, at move-out and if there’s ever a dispute.'
+					])
+				]
+			),
+			t(
+				'renewals-and-rent-increases',
+				'Renewals and rent increases',
+				'calendar',
+				'Keep good tenants and keep up with the market',
+				'Turnover is expensive. Renewing a good tenant at a fair rent usually beats finding a new one.',
+				[
+					s('Renewals', [
+						'Start the conversation two to three months before the lease ends.',
+						'Check market rents first so your offer is fair.'
+					]),
+					s('Raising rent', [
+						'Small, regular increases are easier on tenants than big jumps.',
+						'Give the written notice your state requires, and check for rent control rules in your city.'
+					])
+				],
+				['cash-flow']
 			)
 		]
 	},
@@ -1760,6 +2633,25 @@ export const LIBRARY = [
 					])
 				],
 				['sell-or-keep', 'better-than-cash-flow']
+			),
+			t(
+				'mindset-and-habits',
+				'Mindset and habits',
+				'star',
+				'The habits that build a portfolio',
+				'Portfolios are built by people who keep learning, keep saving and keep making offers, year after year.',
+				[
+					s('Habits that compound', [
+						'Save a set amount every month for your next deal.',
+						'Analyze deals every week, even when you’re not buying.',
+						'Review your portfolio once a year against your goal.'
+					]),
+					s('Mindset', [
+						'Think in decades, not months. Real estate rewards patience.',
+						'Treat mistakes as tuition, and learn from them fast.',
+						'Read Skill and Pillars of Wealth under David’s books.'
+					])
+				]
 			)
 		]
 	},

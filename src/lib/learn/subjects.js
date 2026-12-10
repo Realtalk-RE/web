@@ -2,7 +2,7 @@ import { TOPICS } from './construction.js';
 import { LIBRARY } from './library.js';
 
 /** The learning subjects on /learn. */
-export const SUBJECTS = [
+const ALL = [
 	{
 		id: 'construction',
 		name: 'Construction',
@@ -24,4 +24,10 @@ export const SUBJECTS = [
 		note: `${s.topics.length} topics · ${s.note}`,
 		href: `/learn/${s.id}`
 	}))
+];
+
+/** Start here comes first for new investors. */
+export const SUBJECTS = [
+	...ALL.filter((s) => s.id === 'start-here'),
+	...ALL.filter((s) => s.id !== 'start-here')
 ];
