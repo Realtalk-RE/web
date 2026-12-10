@@ -161,18 +161,17 @@
 	/* Tabs */
 	.hud-tabs {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+		grid-template-columns: repeat(7, minmax(0, 1fr));
 		gap: var(--rt-space-2);
 		margin-bottom: var(--rt-space-5);
 	}
 	.hud-tab {
 		position: relative;
-		display: grid;
-		grid-template-columns: auto 1fr;
-		grid-template-rows: auto auto;
-		column-gap: var(--rt-space-2);
-		align-items: center;
-		padding: var(--rt-space-2) var(--rt-space-3);
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-2) var(--rt-space-3) var(--rt-space-3);
 		border: 1px solid var(--hud-cyan-dim);
 		background: rgba(10, 22, 40, 0.6);
 		color: var(--hud-text-2);
@@ -185,7 +184,6 @@
 			box-shadow 0.2s ease;
 	}
 	.hud-tab__index {
-		grid-column: 1 / -1;
 		font-family: var(--hud-mono);
 		font-size: 0.625rem;
 		letter-spacing: 0.2em;
@@ -196,13 +194,11 @@
 	}
 	.hud-tab__label {
 		font-family: var(--hud-mono);
-		font-size: 0.75rem;
+		font-size: 0.6875rem;
 		font-weight: 600;
-		letter-spacing: 0.12em;
+		line-height: 1.3;
+		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 	.hud-tab::after {
 		content: '';
