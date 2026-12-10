@@ -28,7 +28,7 @@
 				{#if size === 'large'}
 					<span class="dashes__name">{s.num}. {s.label}</span>
 					{#if s.id === VAULT_STEP.id}
-						<a class="dashes__count dashes__vault" href="/vault">My Vault</a>
+						<a class="dashes__count dashes__vault" href="/portfolio">My doors</a>
 					{:else if counts}
 						<span class="dashes__count">{counts[s.id] ?? 0}</span>
 					{/if}

@@ -4,19 +4,18 @@
 	import { cities } from '#lib/components/Tag/cities.js';
 	import { listArticles } from '#lib/articles.js';
 	import { listListings } from '#lib/listings/data.js';
-	import { markets, listProfiles } from '#lib/market/markets.js';
+	import { allMarkets, listProfiles } from '#lib/market/markets.js';
+	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
 	import { listFeed } from '#lib/forums/api.js';
 	import { topics } from '#lib/topics.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
-	let { open = $bindable(false) } = $props();
+	let { open = $bindable(false), query = $bindable('') } = $props();
 
 	const RECENTS_KEY = 'rt-recent-searches';
-	const FOLLOWED_KEY = 'rt-followed-markets';
 	const MAX_RECENTS = 3;
 	const MAX_PER_KIND = 4;
 	const POPULAR_COUNT = 4;
-	const MARKET_CARD_COUNT = 4;
 	const FEED_LIMIT = 40;
 	const TOPIC_TONES = [
 		cities.PHX.ink,
@@ -28,10 +27,8 @@
 
 	const viewport = viewportVariant(768);
 
-	let query = $state('');
 	let scope = $state('all');
 	let recents = $state([]);
-	let followed = $state([]);
 	let articles = $state([]);
 	let listings = $state([]);
 	let posts = $state([]);
@@ -75,6 +72,7 @@
 			title: a.headline,
 			meta: [a.author || a.outlet, a.time].filter(Boolean).join(' · '),
 			href: a.href,
+			img: a.image,
 			haystack: normalize(`${a.headline} ${a.dek} ${a.topicLabel}`)
 		}))
 	);
@@ -91,7 +89,7 @@
 	);
 
 	const marketItems = $derived(
-		markets.map((m) => {
+		allMarkets.map((m) => {
 			const profile = profiles[m.code];
 			const growth = profile?.rent_growth_1y;
 			const meta =
@@ -104,7 +102,7 @@
 				title: m.name,
 				meta,
 				href: `/markets/${m.code}`,
-				haystack: normalize(`${m.name} ${m.code} market city`)
+				haystack: normalize(`${m.name} ${m.code} ${m.place ?? ''} market city`)
 			};
 		})
 	);
@@ -139,25 +137,21 @@
 	);
 
 	const marketCards = $derived(
-		markets
-			.filter(
-				(m) => profiles[m.code]?.median_rent && typeof profiles[m.code]?.rent_growth_1y === 'number'
-			)
-			.slice(0, MARKET_CARD_COUNT)
-			.map((m) => {
-				const profile = profiles[m.code];
-				return {
-					code: m.code,
-					name: m.name,
-					metric: 'Rent',
-					value: dollars(profile.median_rent),
-					change: percent(profile.rent_growth_1y),
-					up: profile.rent_growth_1y >= 0,
-					color: cities[m.code]?.ink,
-					following: followed.includes(m.code),
-					href: `/markets/${m.code}`
-				};
-			})
+		allMarkets.map((m) => {
+			const profile = profiles[m.code];
+			const hasData = profile?.median_rent && typeof profile?.rent_growth_1y === 'number';
+			return {
+				code: m.code,
+				name: m.name,
+				metric: hasData ? 'Rent' : (m.place ?? 'Market'),
+				value: hasData ? dollars(profile.median_rent) : '',
+				change: hasData ? percent(profile.rent_growth_1y) : '',
+				up: hasData && profile.rent_growth_1y >= 0,
+				color: cities[m.code]?.ink,
+				following: isSubscribed(m.code),
+				href: `/markets/${m.code}`
+			};
+		})
 	);
 
 	const topicChips = topics.map((t, i) => ({
@@ -170,7 +164,8 @@
 		articles.slice(0, POPULAR_COUNT).map((a) => ({
 			title: a.headline,
 			meta: [a.author || a.outlet, a.time].filter(Boolean).join(' · '),
-			href: a.href
+			href: a.href,
+			img: a.image
 		}))
 	);
 
@@ -199,11 +194,6 @@
 			MAX_RECENTS
 		);
 		writeList(RECENTS_KEY, recents);
-	}
-
-	function toggleFollow(code) {
-		followed = followed.includes(code) ? followed.filter((c) => c !== code) : [...followed, code];
-		writeList(FOLLOWED_KEY, followed);
 	}
 
 	function select(item) {
@@ -240,7 +230,6 @@
 			return;
 		}
 		recents = readList(RECENTS_KEY);
-		followed = readList(FOLLOWED_KEY);
 		load();
 	});
 
@@ -275,5 +264,5 @@
 	{results}
 	onselect={select}
 	onclose={() => (open = false)}
-	onfollow={toggleFollow}
+	onfollow={toggleSubscription}
 />

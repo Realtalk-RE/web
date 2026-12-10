@@ -168,10 +168,10 @@
 	.layout {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 22.5rem;
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		align-items: start;
 		margin: 0 auto;
-		padding: 0 2rem 4rem;
+		padding: 0 var(--rt-space-6) var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -181,7 +181,7 @@
 	@media (max-width: 1023px) {
 		.layout {
 			grid-template-columns: minmax(0, 1fr);
-			padding: 0 1rem 4rem;
+			padding: 0 var(--rt-space-4) var(--rt-space-8);
 		}
 	}
 
@@ -201,12 +201,12 @@
 
 	.thread__story {
 		overflow-wrap: anywhere;
-		padding: 0.75rem 2rem 1.75rem;
+		padding: var(--rt-space-4) var(--rt-space-6) var(--rt-space-6);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {
 		.thread__story {
-			padding: 0.5rem 1rem 1.25rem;
+			padding: var(--rt-space-2) var(--rt-space-4) var(--rt-space-5);
 		}
 	}
 
@@ -215,7 +215,7 @@
 		color: var(--rt-ink-2);
 	}
 	.thread > .status {
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 	.status--error {
 		color: var(--rt-error);
@@ -224,18 +224,18 @@
 	.rail {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
-		padding-top: 1.5rem;
+		gap: var(--rt-space-5);
+		padding-top: var(--rt-space-5);
 	}
 
 	.rail__story {
-		padding: 0 1.25rem;
+		padding: 0 var(--rt-space-5);
 	}
 
 	.rail__link {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--rt-space-2);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		font-weight: 600;

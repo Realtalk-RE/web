@@ -1,17 +1,6 @@
 <script>
+	import { Spring } from 'svelte/motion';
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk TrendChart — the lead story's chart in canvas N1 ("Phoenix median rent"). The
-	 * metric in 600, its value and change (rule 02: Up green with a rising arrow, down Ink), then
-	 * a smooth 3px line over three dashed Line rules, the scale at the right in Meta Ink 2, and a
-	 * 2px Ink baseline with the period under it. It fills its parent's width; 220px tall.
-	 *
-	 * points: values left to right, scaled between `min` and `max` (defaults: their extremes).
-	 * yTicks: three labels, top to bottom · xTicks: labels spread along the baseline.
-	 * tips: one label per point ("Sep 2026 · $1,720"). With tips, hovering or dragging across
-	 * the plot shows a Line guide, a dot on the line and a Paper pill with that point's label;
-	 * the chart also takes focus, and the arrow keys step through the points.
-	 */
 	let {
 		title = '',
 		value = '',
@@ -20,29 +9,31 @@
 		points = [],
 		min,
 		max,
-		yTicks = [],
 		xTicks = [],
 		label = '',
-		tips = []
+		tips = [],
+		tone = '',
+		versus = null,
+		legend = []
 	} = $props();
+
+	const uid = $props.id();
+	const gradientId = `rt-trend-fill-${uid}`;
 
 	const W = 400;
 	const H = 196;
 
-	/** Each point in the viewBox (W × H). */
-	const coords = $derived.by(() => {
-		if (points.length < 2) return [];
-		const lo = min ?? Math.min(...points);
-		const hi = max ?? Math.max(...points);
-		return points.map((v, i) => [
-			(i / (points.length - 1)) * W,
+	function project(values) {
+		if (values.length < 2) return [];
+		const lo = min ?? Math.min(...values);
+		const hi = max ?? Math.max(...values);
+		return values.map((v, i) => [
+			(i / (values.length - 1)) * W,
 			H - ((v - lo) / (hi - lo || 1)) * H
 		]);
-	});
+	}
 
-	/** Catmull-Rom through the points, as cubic Béziers — the canvas's smooth line. */
-	const path = $derived.by(() => {
-		const p = coords;
+	function smooth(p) {
 		if (p.length < 2) return '';
 		let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
 		for (let i = 0; i < p.length - 1; i++) {
@@ -55,106 +46,192 @@
 			d += ` C${[...c1, ...c2, ...p2].map((z) => z.toFixed(1)).join(' ')}`;
 		}
 		return d;
-	});
+	}
 
-	// The tooltip: which point is picked (-1 = none).
+	const path = $derived(smooth(project(points)));
+	const versusPath = $derived(versus ? smooth(project(versus.points)) : '');
+	const area = $derived(path && !versus ? `${path} L${W} ${H} L0 ${H} Z` : '');
+
 	const interactive = $derived(tips.length === points.length && points.length > 1);
-	let active = $state(-1);
-	const at = $derived(active >= 0 ? coords[active] : null);
-	// Near either end the pill hangs inward instead of centering, so it never leaves the plot.
-	const edge = $derived(
-		active < 0 ? '' : active / (points.length - 1) < 0.15 ? 'start' : active / (points.length - 1) > 0.85 ? 'end' : ''
-	);
+	const last = $derived(points.length - 1);
+
+	const cursor = new Spring({ x: 1, y: 0 }, { stiffness: 0.32, damping: 0.78 });
+	let shown = $state(false);
+	let stroke = $state();
+	let versusStroke = $state();
+	let hitWidth = $state(0);
+	let tipWidth = $state(0);
+	let index = $state(0);
+
+	const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	function heightAt(line, fraction) {
+		if (!line) return 0;
+		const target = fraction * W;
+		let low = 0;
+		let high = line.getTotalLength();
+		for (let i = 0; i < 18; i++) {
+			const mid = (low + high) / 2;
+			if (line.getPointAtLength(mid).x < target) low = mid;
+			else high = mid;
+		}
+		return line.getPointAtLength(high).y / H;
+	}
+
+	const versusY = $derived(versusStroke ? heightAt(versusStroke, cursor.current.x) : 0);
+
+	function moveTo(fraction) {
+		const x = Math.min(Math.max(fraction, 0), 1);
+		index = Math.round(x * last);
+		cursor.set({ x, y: heightAt(stroke, x) }, shown && !reduced() ? undefined : { instant: true });
+		shown = true;
+	}
 
 	function pick(event) {
 		if (!interactive) return;
 		const box = event.currentTarget.getBoundingClientRect();
-		const x = Math.min(Math.max(event.clientX - box.left, 0), box.width);
-		active = Math.round((x / (box.width || 1)) * (points.length - 1));
+		moveTo((event.clientX - box.left) / (box.width || 1));
 	}
 
 	function step(event) {
 		if (!interactive) return;
-		const last = points.length - 1;
 		const moves = { ArrowLeft: -1, ArrowRight: 1, Home: -last, End: last };
 		if (!(event.key in moves)) return;
 		event.preventDefault();
-		const from = active < 0 ? last : active;
-		active = Math.min(Math.max(from + moves[event.key], 0), last);
+		const from = shown ? index : last;
+		moveTo(Math.min(Math.max(from + moves[event.key], 0), last) / last);
 	}
+
+	const tipLeft = $derived(
+		Math.min(
+			Math.max(cursor.current.x * hitWidth, tipWidth / 2 + 4),
+			Math.max(hitWidth - tipWidth / 2 - 4, tipWidth / 2 + 4)
+		)
+	);
 </script>
 
-<div class="rt-trend-chart">
+<div
+	class="rt-trend-chart"
+	class:rt-trend-chart--up={up}
+	style:--rt-chart-tone={tone || undefined}
+>
 	<div class="rt-trend-chart__head">
 		<b>{title}</b>
-		<span class="rt-trend-chart__value">
-			{value}
-			<span class="rt-trend-chart__chg" class:rt-trend-chart__chg--up={up}>
-				<Icon name={up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{change}
+		{#if legend.length}
+			<span class="rt-trend-chart__legend">
+				{#each legend as item (item.label)}
+					<span class="rt-trend-chart__key" style:--rt-key-ink={item.tone}>{item.label}</span>
+				{/each}
 			</span>
-		</span>
+		{:else}
+			<span class="rt-trend-chart__value">
+				{value}
+				<span class="rt-trend-chart__chg" class:rt-trend-chart__chg--up={up}>
+					<Icon name={up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{change}
+				</span>
+			</span>
+		{/if}
 	</div>
 	<div class="rt-trend-chart__plot">
 		<div class="rt-trend-chart__rules" aria-hidden="true">
 			<span></span><span></span><span></span>
 		</div>
-		<div class="rt-trend-chart__y" aria-hidden="true">
-			{#each yTicks as tick (tick)}<span>{tick}</span>{/each}
-		</div>
-		<svg
-			class="rt-trend-chart__line"
-			class:rt-trend-chart__line--up={up}
-			viewBox="0 0 {W} {H}"
-			preserveAspectRatio="none"
-			role="img"
-			aria-label={label}
-		>
-			<path d={path} vector-effect="non-scaling-stroke" />
-		</svg>
+		{#key points}
+			<svg
+				class="rt-trend-chart__line"
+				class:rt-trend-chart__line--up={up}
+				viewBox="0 0 {W} {H}"
+				preserveAspectRatio="none"
+				role="img"
+				aria-label={label}
+			>
+				{#if !versus}
+					<defs>
+						<linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" stop-color="var(--rt-chart-ink)" stop-opacity="0.32" />
+							<stop offset="0.6" stop-color="var(--rt-chart-ink)" stop-opacity="0.1" />
+							<stop offset="1" stop-color="var(--rt-chart-ink)" stop-opacity="0" />
+						</linearGradient>
+					</defs>
+					<path class="rt-trend-chart__area" d={area} fill="url(#{gradientId})" />
+				{:else}
+					<path
+						class="rt-trend-chart__stroke"
+						style:--rt-chart-ink={versus.tone}
+						d={versusPath}
+						vector-effect="non-scaling-stroke"
+						bind:this={versusStroke}
+					/>
+				{/if}
+				<path
+					class="rt-trend-chart__stroke"
+					d={path}
+					vector-effect="non-scaling-stroke"
+					bind:this={stroke}
+				/>
+			</svg>
+		{/key}
 		{#if interactive}
 			<div
 				class="rt-trend-chart__hit"
 				class:rt-trend-chart__hit--up={up}
+				class:rt-trend-chart__hit--on={shown}
 				tabindex="0"
 				role="slider"
 				aria-label={label}
 				aria-valuemin={0}
-				aria-valuemax={points.length - 1}
-				aria-valuenow={active < 0 ? points.length - 1 : active}
-				aria-valuetext={tips[active < 0 ? points.length - 1 : active]}
+				aria-valuemax={last}
+				aria-valuenow={shown ? index : last}
+				aria-valuetext={tips[shown ? index : last]}
+				bind:clientWidth={hitWidth}
 				onpointermove={pick}
 				onpointerdown={pick}
-				onpointerleave={() => (active = -1)}
+				onpointerleave={() => (shown = false)}
 				onkeydown={step}
-				onfocus={() => (active = points.length - 1)}
-				onblur={() => (active = -1)}
+				onfocus={() => moveTo(1)}
+				onblur={() => (shown = false)}
 			>
-				{#if at}
-					<span class="rt-trend-chart__guide" style:left="{(at[0] / W) * 100}%"></span>
+				<span class="rt-trend-chart__guide" style:left="{cursor.current.x * 100}%"></span>
+				{#if versus}
 					<span
 						class="rt-trend-chart__dot"
-						style:left="{(at[0] / W) * 100}%"
-						style:top="{(at[1] / H) * 100}%"
+						style:--rt-chart-ink={versus.tone}
+						style:left="{cursor.current.x * 100}%"
+						style:top="{versusY * 100}%"
 					></span>
-					<span
-						class="rt-trend-chart__tip rt-trend-chart__tip--{edge || 'mid'}"
-						style:left="{(at[0] / W) * 100}%"
-						style:top="{(at[1] / H) * 100}%">{tips[active]}</span
-					>
 				{/if}
+				<span
+					class="rt-trend-chart__dot"
+					style:left="{cursor.current.x * 100}%"
+					style:top="{cursor.current.y * 100}%"
+				></span>
+				<span
+					class="rt-trend-chart__tip"
+					bind:offsetWidth={tipWidth}
+					style:left="{tipLeft}px"
+					style:top="{cursor.current.y * 100}%">{tips[index]}</span
+				>
 			</div>
 		{/if}
 		<div class="rt-trend-chart__x" aria-hidden="true">
-			{#each xTicks as tick (tick)}<span>{tick}</span>{/each}
+			{#each xTicks as tick, i (i)}
+				<span
+					class:rt-trend-chart__x-first={i === 0}
+					class:rt-trend-chart__x-last={i === xTicks.length - 1 && i > 0}
+					style:left="{(i / Math.max(xTicks.length - 1, 1)) * 100}%">{tick}</span
+				>
+			{/each}
 		</div>
 	</div>
 </div>
 
 <style>
 	.rt-trend-chart {
+		--rt-chart-ink: var(--rt-chart-tone, var(--rt-error));
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+		margin-inline: calc(-1 * var(--rt-bleed, 0rem));
 		color: var(--rt-ink);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -163,10 +240,15 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	.rt-trend-chart--up {
+		--rt-chart-ink: var(--rt-chart-tone, var(--rt-up));
+	}
+
 	.rt-trend-chart__head {
 		display: flex;
 		flex-direction: column;
 		gap: 0.125rem;
+		padding-inline: var(--rt-bleed, 0rem);
 	}
 
 	.rt-trend-chart__head b {
@@ -183,11 +265,33 @@
 	.rt-trend-chart__chg {
 		gap: 0.1875rem;
 		font-weight: 600;
-		color: var(--rt-ink);
+		color: var(--rt-error);
 	}
 
 	.rt-trend-chart__chg--up {
 		color: var(--rt-up);
+	}
+
+	.rt-trend-chart__legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		font-weight: 600;
+	}
+
+	.rt-trend-chart__key {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		color: var(--rt-key-ink);
+	}
+
+	.rt-trend-chart__key::before {
+		content: '';
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: var(--rt-key-ink);
 	}
 
 	.rt-trend-chart__plot {
@@ -197,7 +301,7 @@
 
 	.rt-trend-chart__rules {
 		position: absolute;
-		inset: 0 3.5rem 1.5rem 0;
+		inset: 0 0 1.5rem 0;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
@@ -207,42 +311,29 @@
 		border-top: 1px dashed var(--rt-line);
 	}
 
-	.rt-trend-chart__y {
-		position: absolute;
-		right: 0;
-		top: -0.5625rem;
-		bottom: 0.9375rem;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-	}
-
-	.rt-trend-chart__y,
-	.rt-trend-chart__x {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-
-	.rt-trend-chart__line {
+	.rt-trend-chart__line,
+	.rt-trend-chart__hit {
 		position: absolute;
 		left: 0;
 		top: 0;
-		width: calc(100% - 3.5rem);
+		width: 100%;
 		height: 12.25rem;
+	}
+
+	.rt-trend-chart__line {
 		overflow: visible;
 	}
 
-	.rt-trend-chart__line path {
+	.rt-trend-chart__stroke {
 		fill: none;
-		stroke: var(--rt-ink);
+		stroke: var(--rt-chart-ink);
 		stroke-width: 3;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
 
-	.rt-trend-chart__line--up path {
-		stroke: var(--rt-up);
+	.rt-trend-chart__area {
+		stroke: none;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -260,21 +351,27 @@
 		}
 	}
 
-	/* Tooltip — same box as the line, so points sit at their percentages. */
 	.rt-trend-chart__hit {
-		position: absolute;
-		left: 0;
-		top: 0;
-		width: calc(100% - 3.5rem);
-		height: 12.25rem;
 		cursor: crosshair;
 		touch-action: pan-y;
-		border-radius: var(--rt-radius-squircle-24);
 	}
 
 	.rt-trend-chart__hit:focus-visible {
 		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
+		outline-offset: -2px;
+	}
+
+	.rt-trend-chart__guide,
+	.rt-trend-chart__dot,
+	.rt-trend-chart__tip {
+		opacity: 0;
+		transition: opacity 140ms ease-out;
+	}
+
+	.rt-trend-chart__hit--on .rt-trend-chart__guide,
+	.rt-trend-chart__hit--on .rt-trend-chart__dot,
+	.rt-trend-chart__hit--on .rt-trend-chart__tip {
+		opacity: 1;
 	}
 
 	.rt-trend-chart__guide {
@@ -291,13 +388,9 @@
 		height: 0.75rem;
 		margin: -0.375rem 0 0 -0.375rem;
 		border-radius: 50%;
-		background: var(--rt-ink);
+		background: var(--rt-chart-ink);
 		box-shadow: 0 0 0 2px var(--rt-paper);
 		pointer-events: none;
-	}
-
-	.rt-trend-chart__hit--up .rt-trend-chart__dot {
-		background: var(--rt-up);
 	}
 
 	.rt-trend-chart__tip {
@@ -316,22 +409,29 @@
 		transform: translate(-50%, calc(-100% - 0.75rem));
 	}
 
-	.rt-trend-chart__tip--start {
-		transform: translate(-0.75rem, calc(-100% - 0.75rem));
-	}
-
-	.rt-trend-chart__tip--end {
-		transform: translate(calc(-100% + 0.75rem), calc(-100% - 0.75rem));
-	}
-
 	.rt-trend-chart__x {
 		position: absolute;
-		left: 0;
-		right: 3.5rem;
+		left: var(--rt-bleed, 0rem);
+		right: var(--rt-bleed, 0rem);
 		bottom: 0;
-		display: flex;
-		justify-content: space-between;
-		padding-top: 0.25rem;
-		border-top: 2px solid var(--rt-ink);
+		height: 1.5rem;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+
+	.rt-trend-chart__x span {
+		position: absolute;
+		top: 0.25rem;
+		white-space: nowrap;
+		transform: translateX(-50%);
+	}
+
+	.rt-trend-chart__x .rt-trend-chart__x-first {
+		transform: none;
+	}
+
+	.rt-trend-chart__x .rt-trend-chart__x-last {
+		transform: translateX(-100%);
 	}
 </style>

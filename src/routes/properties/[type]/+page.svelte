@@ -1,5 +1,6 @@
 <script>
 	import PageSheet from '#lib/PageSheet.svelte';
+	import SponsoredSlot from '#lib/ads/SponsoredSlot.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -44,7 +45,7 @@
 		{#if type.forum}
 			<Button variant="tertiary" onclick={() => goto('/forums')}>Ask in the forums</Button>
 		{/if}
-		<Button variant="tertiary" onclick={() => goto('/vault')}>Add one you own</Button>
+		<Button variant="tertiary" onclick={() => goto('/portfolio')}>Add one you own</Button>
 	</div>
 
 	<h2 class="property__head">For sale in our markets</h2>
@@ -56,12 +57,14 @@
 		</div>
 	{:else if homes.length}
 		<div class="property__homes">
-			{#each homes as home (home.id)}
-				<PropertyCard {...home} />
+			{#each homes as home, index (home.id)}
+				<PropertyCard size="compact" {...home} />
+				{#if index === 2}<SponsoredSlot topic="listings" />{/if}
 			{/each}
 		</div>
 	{:else}
 		<EmptyState
+			fill
 			icon="home"
 			title="No {type.name.toLowerCase()} listed right now"
 			note={type.matches
@@ -86,7 +89,7 @@
 	.property__actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.property__head {
 		margin: 0;
@@ -97,7 +100,7 @@
 	}
 	.property__homes {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-		gap: 1.25rem;
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		gap: var(--rt-space-5);
 	}
 </style>

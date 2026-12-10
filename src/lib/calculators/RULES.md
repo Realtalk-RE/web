@@ -28,11 +28,11 @@ quote): it also gives a typical figure to start from.
 There should be two paid memberships, **Pro** and **Elite**. Elite includes
 everything in Pro.
 
-| Tier         | What it unlocks on Analyze                                         |
-| ------------ | ------------------------------------------------------------------ |
-| Signed out   | Every calculator, as often as you like, with the full receipt      |
-| Free account | Saving: your properties, past results, side by side, update emails |
-| Pro          | Everything free, plus whatever Pro adds elsewhere on the site      |
+| Tier         | What it unlocks on Analyze                                                       |
+| ------------ | -------------------------------------------------------------------------------- |
+| Signed out   | Every calculator, as often as you like, with the full receipt                    |
+| Free account | Saving: your properties, past results, side by side, update emails               |
+| Pro          | Everything free, plus whatever Pro adds elsewhere on the site                    |
 | Elite        | Everything in Pro, plus **Make it work** (section 13; 3 free tries for everyone) |
 
 **Running is free; keeping is the reason to sign up.** There's no monthly limit on

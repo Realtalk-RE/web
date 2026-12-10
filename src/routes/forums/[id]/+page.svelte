@@ -14,7 +14,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
-	import Toast from '#lib/components/Toast/Toast.svelte';
+	import { notify } from '#lib/toast/toast.svelte.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import Verdict from '#lib/forums/Verdict.svelte';
 	import ReportButton from '#lib/forums/ReportButton.svelte';
@@ -30,7 +30,6 @@
 	let error = $state('');
 	let notFound = $state(false);
 	let draft = $state('');
-	let message = $state('');
 	let profile = $state(null);
 
 	const all = $derived(post ? [post, ...replies] : []);
@@ -85,7 +84,7 @@
 			await call();
 		} catch (err) {
 			replace(target);
-			message = err.message;
+			notify(err.message, { record: false });
 		}
 	}
 
@@ -102,7 +101,7 @@
 			if (navigator.share) await navigator.share({ title: `${p.handle} on RealTalk`, url });
 			else {
 				await navigator.clipboard.writeText(url);
-				message = 'Link copied.';
+				notify('Link copied.', { icon: 'link' });
 			}
 		} catch {
 			return;
@@ -117,7 +116,7 @@
 			await api.vote(p.poll.id, optionId);
 		} catch (err) {
 			replace(p);
-			message = err.message;
+			notify(err.message, { record: false });
 		}
 	}
 
@@ -127,7 +126,7 @@
 			await api.unvote(p.poll.id);
 		} catch (err) {
 			replace(p);
-			message = err.message;
+			notify(err.message, { record: false });
 		}
 	}
 
@@ -151,7 +150,7 @@
 			post = { ...post, comments: post.comments + 1 };
 		} catch (err) {
 			draft = body;
-			message = err.message;
+			notify(err.message, { record: false });
 		}
 	}
 
@@ -188,7 +187,11 @@
 {#snippet reportFor(p)}
 	{#if !p.mine}
 		<div class="thread__report">
-			<ReportButton kind={p.parentId ? 'reply' : 'post'} id={p.id} ondone={(m) => (message = m)} />
+			<ReportButton
+				kind={p.parentId ? 'reply' : 'post'}
+				id={p.id}
+				ondone={(m) => notify(m, { record: false })}
+			/>
 		</div>
 	{/if}
 {/snippet}
@@ -235,6 +238,7 @@
 			<div class="thread__skeleton"><Skeleton kind="post" count={3} label="Loading thread" /></div>
 		{:else if notFound}
 			<EmptyState
+				fill
 				icon="chat"
 				title="This post isn’t here"
 				note="It may have been deleted by its author."
@@ -244,12 +248,16 @@
 				{/snippet}
 			</EmptyState>
 		{:else if error}
-			<div class="thread__empty">
-				<p>{error}</p>
-				<Button variant="outline" size="compact" onclick={() => load(page.params.id)}>
-					Try again
-				</Button>
-			</div>
+			<EmptyState
+				fill
+				icon="refresh"
+				title="This thread didn’t load"
+				note="Nothing was lost. Try again in a moment."
+			>
+				{#snippet action()}
+					<Button onclick={() => load(page.params.id)}>Try again</Button>
+				{/snippet}
+			</EmptyState>
 		{:else if post}
 			{#if post.parentId}
 				<a class="thread__parent" href={resolve(`/forums/${post.parentId}`)}>View the full thread</a
@@ -298,15 +306,11 @@
 	</FeedColumn>
 </main>
 
-{#if message}
-	<Toast {message} onclose={() => (message = '')} />
-{/if}
-
 <style>
 	.thread {
 		display: flex;
 		justify-content: center;
-		padding: 1.5rem 0 4rem;
+		padding: var(--rt-space-5) 0 var(--rt-space-8);
 		background: var(--rt-screen);
 		font-family: var(--rt-font-family);
 	}
@@ -316,7 +320,7 @@
 	.thread__back,
 	.thread__parent {
 		display: inline-block;
-		padding: 0.75rem 1.5rem 0;
+		padding: var(--rt-space-4) var(--rt-space-5) 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-blue-text);
@@ -324,7 +328,7 @@
 	}
 	.thread__rules {
 		margin: 0;
-		padding: 0.5rem 1.5rem 0;
+		padding: var(--rt-space-3) var(--rt-space-5) 0;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
@@ -332,15 +336,13 @@
 	.thread__rules a {
 		color: var(--rt-blue-text);
 	}
-	.thread__skeleton,
-	.thread__empty {
-		padding: 1.5rem;
-		color: var(--rt-ink-2);
+	.thread__skeleton {
+		padding: var(--rt-space-5);
 	}
 	.thread__embed {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 		max-width: 25rem;
 	}
 	.thread__report {
@@ -349,7 +351,7 @@
 		padding: 0 1.5rem;
 	}
 	.thread__reply {
-		padding: 1rem 1.5rem 0;
+		padding: var(--rt-space-4) var(--rt-space-5) 0;
 		border-top: 1px solid var(--rt-line);
 	}
 </style>

@@ -141,6 +141,7 @@
 		box-sizing: border-box;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		overscroll-behavior-x: none;
 	}
 	.rt-edit-sheet-overlay__scrim {
 		position: fixed;

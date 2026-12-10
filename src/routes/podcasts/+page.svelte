@@ -1,17 +1,19 @@
 <script>
+	import ShowsGrid from '#lib/podcasts/ShowsGrid.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
+	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import NewsTabs from '#lib/NewsTabs.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import { ALL_EPISODES, listShows, listEpisodes } from '#lib/podcasts/data.js';
-	import ShowsGrid from '#lib/podcasts/ShowsGrid.svelte';
 
 	const PAGE_SIZE = 24;
+	const FIRST_SKELETONS = 12;
 
 	let shows = $state([]);
 	let episodes = $state([]);
@@ -21,9 +23,7 @@
 
 	const activeId = $derived(page.url.searchParams.get('show') ?? ALL_EPISODES);
 	const activeShow = $derived(shows.find((s) => s.id === activeId));
-	const headTitle = $derived(
-		activeId === ALL_EPISODES || !activeShow ? 'Podcasts' : activeShow.name
-	);
+	const headTitle = $derived(activeId === ALL_EPISODES || !activeShow ? 'News' : activeShow.name);
 	const options = $derived(shows.map((s) => ({ id: s.id, label: s.name })));
 	const metaFor = (episode) =>
 		activeId === ALL_EPISODES ? episode.date : `${activeShow?.name ?? ''} · ${episode.date}`;
@@ -73,35 +73,44 @@
 	description="The Real Talk Real Estate podcast network: The David Greene Show, Mortgage Monday, Seeing Greene and more."
 />
 
-<PageSheet title={headTitle} intro={activeShow?.note ?? ''}>
+<PageSheet>
 	{#snippet toolbar()}
-		{#if options.length}
-			<div class="podcasts__shows" bind:this={showsStrip}>
-				<SegmentedControl
-					size="small"
-					label="Shows"
-					{options}
-					active={activeId}
-					onchange={pickShow}
-				/>
-			</div>
-		{/if}
+		<div class="podcasts__tabs rt-bleed rt-bleed--flush"><NewsTabs active="podcasts" /></div>
 	{/snippet}
 
-	{#if activeId === ALL_EPISODES}
-		<ShowsGrid {shows} onpick={pickShow} />
+	{#if activeId === ALL_EPISODES || !activeShow}<h1 class="podcasts__sr-title">{headTitle}</h1>{/if}
+
+	{#if options.length}
+		<div class="podcasts__shows" bind:this={showsStrip} role="group" aria-label="Shows">
+			{#each [{ id: ALL_EPISODES, label: 'All' }, ...options.filter((o) => o.id !== ALL_EPISODES)] as option (option.id)}
+				<Button
+					variant={option.id === activeId ? 'secondary' : 'outline'}
+					size="small"
+					aria-pressed={option.id === activeId}
+					onclick={() => pickShow(option.id)}>{option.label}</Button
+				>
+			{/each}
+		</div>
+	{/if}
+
+	{#if activeId !== ALL_EPISODES && activeShow}
+		<div class="podcasts__show">
+			<SectionHead title={activeShow.name} level={1} size="display" />
+			{#if activeShow.note}<p class="podcasts__note">{activeShow.note}</p>{/if}
+		</div>
 	{/if}
 
 	{#if loading}
 		<div class="podcasts__frame">
 			<div class="podcasts__grid" aria-busy="true">
-				{#each { length: 8 }, index (index)}
+				{#each { length: Math.min(episodes.length, PAGE_SIZE) || FIRST_SKELETONS }, index (index)}
 					<div class="podcasts__cell"><Skeleton kind="card" label="Loading episodes" /></div>
 				{/each}
 			</div>
 		</div>
 	{:else if failed}
 		<EmptyState
+			fill
 			icon="podcasts"
 			title="Episodes didn't load"
 			note="YouTube didn't answer. Try again in a minute."
@@ -136,16 +145,48 @@
 		{/if}
 	{:else}
 		<EmptyState
+			fill
 			icon="podcasts"
 			title="No episodes yet"
 			note="New episodes show up here as soon as they're on YouTube."
 		/>
 	{/if}
+
+	{#if activeId === ALL_EPISODES}
+		<ShowsGrid onpick={pickShow} />
+	{/if}
 </PageSheet>
 
 <style>
+	.podcasts__sr-title {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.podcasts__tabs {
+		flex: 1 1 auto;
+		margin-bottom: -1rem;
+	}
+	.podcasts__show {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+		padding-bottom: var(--rt-space-5);
+	}
+	.podcasts__note {
+		margin: 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink-2);
+	}
 	.podcasts__shows {
 		display: flex;
+		gap: var(--rt-space-2);
 		max-width: 100%;
 		overflow-x: auto;
 		scrollbar-width: none;
@@ -164,19 +205,19 @@
 	}
 	.podcasts__cell {
 		min-width: 0;
-		padding: 1rem;
+		padding: var(--rt-space-4);
 		border-right: 1px solid var(--rt-line);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {
 		.podcasts__frame {
-			margin: -1.25rem 0 0;
+			margin: -1rem 0 0;
 		}
 		.podcasts__frame:last-child {
 			margin-bottom: 0;
 		}
 		.podcasts__cell {
-			padding: 0.75rem 0 1rem;
+			padding: var(--rt-space-4) 0 var(--rt-space-4);
 			border-right: 0;
 		}
 	}

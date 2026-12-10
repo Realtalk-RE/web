@@ -21,7 +21,7 @@
 		holdVaultDraft
 	} from './deals.js';
 
-	// The Deal Funnel: 1 Analyze, 2 Offer, 3 Escrow, then 4 the deal moves to My Vault. Each
+	// The Deal Funnel: 1 Analyze, 2 Offer, 3 Escrow, then 4 the deal moves to My doors. Each
 	// deal shows one button for its next step; Offer and Escrow each have a checklist.
 
 	let deals = $state([]);
@@ -69,7 +69,7 @@
 	function moveToVault(deal) {
 		setStage(deal.id, VAULT_STEP.id);
 		holdVaultDraft(doorDraftFrom(deal));
-		goto('/vault');
+		goto('/portfolio');
 	}
 
 	function track(result) {
@@ -90,7 +90,7 @@
 		<EmptyState
 			icon="calculator"
 			title="No deals yet"
-			note="Save a property in Analyze, or track a result below, and it starts at step 1. Move it to Offer, then Escrow, and when it closes it goes into My Vault."
+			note="Save a property in Analyze, or track a result below, and it starts at step 1. Move it to Offer, then Escrow, and when it closes it goes into My doors."
 		>
 			{#snippet action()}
 				<Button variant="primary" href="/analyze">Analyze a deal</Button>
@@ -153,7 +153,7 @@
 										</Button>
 									{:else}
 										<Button variant="primary" size="compact" onclick={() => moveToVault(deal)}>
-											Closed: move to My Vault
+											Closed: move to My doors
 										</Button>
 										<Button
 											variant="tint"

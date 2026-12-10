@@ -22,16 +22,6 @@ export function formatPrice(price) {
 	return price.interval === 'year' ? `${amount}/year` : `${amount}/month`;
 }
 
-export function plusNote(prices, lead = '') {
-	const monthly = formatAmount(prices?.monthly);
-	const cost = monthly
-		? `Plus is ${monthly} a month, one flat price with no per-door fees.`
-		: 'One flat price, no per-door fees.';
-	return [lead, cost, 'Free keeps working, and you can cancel in one click.']
-		.filter(Boolean)
-		.join(' ');
-}
-
 export function plusBenefits(limits) {
 	return [
 		`Every story and market, past the ${limits.article} free a month`,
@@ -67,7 +57,7 @@ export function planChart(prices) {
 			label: 'Monthly',
 			price: formatAmount(monthly),
 			unit: '/month',
-			note: 'Cancel in one click',
+			note: 'Billed monthly',
 			badge: '',
 			best: !yearly,
 			cta: 'Get monthly'

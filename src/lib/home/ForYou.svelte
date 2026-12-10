@@ -1,7 +1,7 @@
 <script>
 	/**
 	 * The personal band at the top of the home feed (Master Spec, Feed, October 24): Since your
-	 * last visit, Your Vault, Rate watch and Your markets this week. Each card shows only when it
+	 * last visit, Your doors, Rate watch and Your markets this week. Each card shows only when it
 	 * has something real to say; a signed-in member with nothing yet gets one "make it yours"
 	 * card. Signed-out visitors see it only if they saved markets or deals in this browser.
 	 */
@@ -146,7 +146,7 @@
 
 			{#if showVault}
 				<Card>
-					<SectionHead title="Your Vault" href="/vault" level={3} />
+					<SectionHead title="Your doors" href="/portfolio" level={3} />
 					{#if totals}
 						<div class="foryou__body">
 							<StatStrip stats={vaultStats} />
@@ -163,7 +163,7 @@
 					{/if}
 					{#if totals}
 						<div class="foryou__action">
-							<Button variant="outline" size="compact" href="/vault">Update values</Button>
+							<Button variant="outline" size="compact" href="/portfolio">Update values</Button>
 						</div>
 					{/if}
 				</Card>
@@ -241,7 +241,7 @@
 							<div class="foryou__starts">
 								<Button variant="outline" size="compact" href="/learn/markets">Find markets</Button>
 								<Button variant="outline" size="compact" href="/analyze">Run a deal</Button>
-								<Button variant="outline" size="compact" href="/vault">Add a property</Button>
+								<Button variant="outline" size="compact" href="/portfolio">Add a property</Button>
 							</div>
 						{/snippet}
 					</EmptyState>

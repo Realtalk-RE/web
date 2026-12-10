@@ -124,6 +124,10 @@
 		border-top: 1px solid var(--rt-line);
 	}
 
+	:global(.rt-section-head) + .rt-story--divider {
+		border-top: 0;
+	}
+
 	.rt-story__words {
 		display: flex;
 		flex-direction: column;

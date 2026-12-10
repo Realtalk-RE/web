@@ -2,8 +2,9 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import { signInHref } from '#lib/auth';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
-	import Card from '#lib/components/Card/Card.svelte';
+	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Avatar from '#lib/components/Avatar/Avatar.svelte';
@@ -18,6 +19,8 @@
 	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
+	import NotificationRow from '#lib/components/NotificationRow/NotificationRow.svelte';
+	import { notify, toasts, clearActivity } from '#lib/toast/toast.svelte.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as forum from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
@@ -30,14 +33,13 @@
 	const viewport = viewportVariant();
 	const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
+	let promptedSignIn = false;
 	let status = $state('loading');
-	let loadError = $state('');
 	let profile = $state(null);
 	let joinedAt = $state('');
 	let postCount = $state(0);
 	let posts = $state([]);
-	let notice = $state('');
-	let tab = $state('posts');
+	let tab = $state(page.url.searchParams.get('tab') === 'activity' ? 'activity' : 'posts');
 	let tabLoading = $state(false);
 
 	let sheet = $state('');
@@ -65,10 +67,9 @@
 			const mine = await forum.getPublicProfile(profile.handle);
 			joinedAt = mine?.profile.joinedAt ?? '';
 			postCount = mine?.profile.posts ?? 0;
-			posts = mine?.posts ?? [];
+			posts = tab === 'activity' ? [] : (mine?.posts ?? []);
 			status = 'ready';
-		} catch (err) {
-			loadError = err instanceof Error ? err.message : 'We couldn’t load your profile.';
+		} catch {
 			status = 'error';
 		}
 	}
@@ -77,10 +78,17 @@
 		if (ctx.isLoaded && ctx.auth.userId && !profile) load();
 	});
 
+	$effect(() => {
+		if (!ctx.isLoaded || ctx.auth.userId || promptedSignIn) return;
+		if (viewport.variant !== 'mobile') return;
+		promptedSignIn = true;
+		goto(signInHref());
+	});
+
 	async function selectTab(id) {
 		if (id === tab) return;
 		tab = id;
-		if (id === 'doors') {
+		if (id === 'doors' || id === 'activity') {
 			posts = [];
 			return;
 		}
@@ -96,17 +104,43 @@
 		}
 	}
 
-	const emptyLabels = {
-		posts: 'You haven’t posted yet.',
-		replies: 'You haven’t replied to anyone yet.',
-		articles: 'You haven’t weighed in on any articles yet.',
-		doors: 'Your doors are private until you choose to share them.'
+	const emptyTabs = {
+		posts: {
+			icon: 'chat',
+			title: 'Your posts land here',
+			note: 'Share a deal, a number or a question.',
+			action: 'Write your first post',
+			href: '/forums'
+		},
+		replies: {
+			icon: 'reply',
+			title: 'Your replies land here',
+			note: 'Got a number that disagrees? Say so with a source.',
+			action: 'Find a post',
+			href: '/forums'
+		},
+		articles: {
+			icon: 'today',
+			title: 'Your takes on stories land here',
+			note: 'Say what a story means for you.',
+			action: 'Read the news',
+			href: '/'
+		},
+		doors: {
+			icon: 'home',
+			title: 'Your doors stay private',
+			note: 'Only you see them until you choose to share.',
+			action: 'Open My doors',
+			href: '/portfolio'
+		}
 	};
 
-	function flash(message) {
-		notice = message;
-		setTimeout(() => notice === message && (notice = ''), 4000);
-	}
+	const flash = (message) => notify(message, { record: false });
+	const record = (message, icon) => notify(message, { icon });
+
+	const profileTabs = [...forum.PROFILE_TABS, { id: 'activity', label: 'Activity' }];
+
+	const activityLabel = (at) => forum.relativeTime(new Date(at).toISOString());
 
 	const postsLabel = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'post' : 'posts'}`;
 
@@ -209,7 +243,7 @@
 			profile = await forum.uploadBanner(bannerFile);
 			saving = false;
 			closeSheet();
-			flash('Banner updated.');
+			record('Banner updated.', 'photo');
 		} catch (err) {
 			sheetError = err instanceof Error ? err.message : 'We couldn’t save that banner.';
 			saving = false;
@@ -223,7 +257,7 @@
 			profile = { ...profile, banner_url: '' };
 			saving = false;
 			closeSheet();
-			flash('Banner removed.');
+			record('Banner removed.', 'trash');
 		} catch (err) {
 			sheetError = err instanceof Error ? err.message : 'We couldn’t remove that banner.';
 			saving = false;
@@ -255,7 +289,7 @@
 				location: inferHomeMarket()?.place ?? profile.location
 			});
 			sheet = '';
-			flash('Profile saved.');
+			record('Profile saved.', 'account');
 		} catch (err) {
 			sheetError = err.status === 409 ? `@${handle} is taken. Try another.` : err.message;
 		} finally {
@@ -300,7 +334,7 @@
 			profile = await forum.saveProfile({ handle: profile.handle, avatarUrl });
 			saving = false;
 			closeSheet();
-			flash('Profile picture updated.');
+			record('Profile picture updated.', 'photo');
 		} catch (err) {
 			sheetError =
 				err instanceof Error && err.message ? err.message : 'We couldn’t save that photo.';
@@ -314,7 +348,7 @@
 			if (navigator.share) await navigator.share({ title: `${shownName} on RealTalk`, url });
 			else {
 				await navigator.clipboard.writeText(url);
-				flash('Link copied.');
+				record('Profile link copied.', 'link');
 			}
 		} catch {
 			return;
@@ -348,18 +382,26 @@
 
 <main class="me-profile">
 	{#if !ctx.isLoaded || (ctx.auth.userId && status === 'loading')}
-		<Skeleton kind="post" count={3} label="Loading your profile" />
+		<div class="me-profile__pending">
+			<Skeleton kind="post" count={3} label="Loading your profile" />
+		</div>
 	{:else if !ctx.auth.userId}
-		<Card>
-			<h1 class="me-profile__title">You’re signed out</h1>
-			<p class="me-profile__soft">Sign in to see your profile.</p>
-			<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
-		</Card>
+		<EmptyState fill icon="account" title="Your profile lives here" note="Sign in to see it.">
+			{#snippet action()}
+				<Button onclick={() => goto(signInHref())}>Sign in</Button>
+			{/snippet}
+		</EmptyState>
 	{:else if status === 'error'}
-		<Card>
-			<p class="me-profile__soft">{loadError}</p>
-			<Button variant="outline" onclick={load}>Try again</Button>
-		</Card>
+		<EmptyState
+			fill
+			icon="refresh"
+			title="Your profile didn’t load"
+			note="Nothing was lost. Try again in a moment."
+		>
+			{#snippet action()}
+				<Button onclick={load}>Try again</Button>
+			{/snippet}
+		</EmptyState>
 	{:else if profile}
 		<div class="me-profile__layout">
 			<div class="me-profile__page">
@@ -378,32 +420,46 @@
 					onphoto={openPhoto}
 				/>
 				<div class="me-profile__tabs">
-					<ProfileTabs tabs={forum.PROFILE_TABS} active={tab} onchange={selectTab} />
+					<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
 				</div>
 				<div class="me-profile__feed">
 					<FeedColumn title="">
-						{#if tabLoading}
+						{#if tab === 'activity'}
+							{#each toasts.history as entry (entry.id)}
+								<NotificationRow
+									icon={entry.icon}
+									message={entry.message}
+									time={activityLabel(entry.at)}
+									href={entry.href}
+								/>
+							{:else}
+								<EmptyState
+									icon="bell"
+									title="Nothing yet"
+									note="Follows, saves and other things you do show up here."
+								>
+									{#snippet action()}
+										<Button onclick={() => goto('/map')}>Explore markets</Button>
+									{/snippet}
+								</EmptyState>
+							{/each}
+							{#if toasts.history.length}
+								<Button variant="ghost" size="compact" onclick={clearActivity}
+									>Clear activity</Button
+								>
+							{/if}
+						{:else if tabLoading}
 							<Skeleton kind="post" count={2} label="Loading {tab}" />
 						{:else}
 							{#each posts as p, i (p.id)}
 								<PostCard {...cardProps(p, i)} />
 							{:else}
-								<div class="me-profile__empty">
-									<p class="me-profile__soft">{emptyLabels[tab]}</p>
-									{#if tab === 'doors'}
-										<Button
-											variant="outline"
-											size="compact"
-											onclick={() => goto('/vault')}
-										>
-											Open My doors
-										</Button>
-									{:else if tab === 'posts'}
-										<Button variant="outline" size="compact" onclick={() => goto('/forums')}>
-											Write your first post
-										</Button>
-									{/if}
-								</div>
+								{@const empty = emptyTabs[tab]}
+								<EmptyState icon={empty.icon} title={empty.title} note={empty.note}>
+									{#snippet action()}
+										<Button onclick={() => goto(empty.href)}>{empty.action}</Button>
+									{/snippet}
+								</EmptyState>
 							{/each}
 						{/if}
 					</FeedColumn>
@@ -414,8 +470,6 @@
 			{/if}
 		</div>
 	{/if}
-
-	{#if notice}<p class="me-profile__notice" role="status">{notice}</p>{/if}
 </main>
 
 <EditSheet
@@ -510,21 +564,14 @@
 	.me-profile {
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 0 0 4rem;
+		padding: 0 0 var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);
 	}
-	.me-profile__title {
-		margin: 0 0 0.5rem;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
-	}
 	.me-profile__soft {
-		margin: 0 0 1rem;
+		margin: 0;
 		color: var(--rt-ink-2);
 	}
 	.me-profile__meta {
@@ -532,17 +579,8 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}
-	.me-profile__tabs {
-		margin-top: 1rem;
-	}
 	.me-profile__feed {
 		--rt-container-inset: 2rem;
-	}
-	.me-profile__empty {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		padding: 2rem;
 	}
 	.me-profile__count {
 		align-self: flex-end;
@@ -555,16 +593,16 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1rem;
-		padding: 0.5rem 0;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-2) 0;
 		text-align: center;
 	}
 	.me-profile__banner {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1rem;
-		padding: 0.5rem 0;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-2) 0;
 		text-align: center;
 	}
 	.me-profile__banner-preview {
@@ -578,35 +616,34 @@
 	.me-profile__file {
 		display: none;
 	}
-	.me-profile__notice {
-		position: fixed;
-		left: 50%;
-		bottom: 8rem;
-		transform: translateX(-50%);
-		margin: 0;
-		padding: 0.75rem 1.25rem;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-ink);
-		color: var(--rt-paper);
-		font-size: var(--rt-meta-size);
-		box-shadow: var(--rt-shadow-lift);
-		z-index: 80;
-	}
 	.me-profile__layout {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: minmax(0, 37.5rem);
+		justify-content: center;
 	}
 	.me-profile__rail {
-		padding-top: 1rem;
+		padding-top: var(--rt-space-4);
+	}
+	@media (min-width: 768px) {
+		.me-profile__page {
+			border-inline: 1px solid var(--rt-line);
+		}
 	}
 	@media (min-width: 1024px) {
 		.me-profile__layout {
-			grid-template-columns: minmax(0, 1fr) 22rem;
-			gap: 2rem;
-			padding-right: 2rem;
+			grid-template-columns: minmax(0, 37.5rem) 22rem;
+			gap: var(--rt-space-6);
+			padding: 0 var(--rt-space-4);
 		}
-		.me-profile__page {
-			border-right: 1px solid var(--rt-line);
+	}
+	.me-profile__pending {
+		max-width: 48rem;
+		margin: 0 auto;
+		padding: var(--rt-space-6);
+	}
+	@media (max-width: 767px) {
+		.me-profile__pending {
+			padding: var(--rt-space-4);
 		}
 	}
 </style>

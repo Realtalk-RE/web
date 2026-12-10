@@ -21,6 +21,8 @@ export function toEpisode(e) {
 		publishedAt: e.published_at ?? '',
 		image: e.thumbnail,
 		href: e.link,
+		notes: Array.isArray(e.notes) ? e.notes : [],
+		transcript: e.transcript ?? '',
 		videoId: videoIdFromLink(e.link) || (e.id && /^[A-Za-z0-9_-]{11}$/.test(e.id) ? e.id : '')
 	};
 }
@@ -53,20 +55,4 @@ export async function listEpisodes(showId, limit = 200) {
 		return res.json();
 	});
 	return (body?.episodes ?? []).map(toEpisode);
-}
-
-export async function latestEpisodeClip() {
-	try {
-		const [episode] = await listEpisodes(ALL_EPISODES, 1);
-		if (!episode?.image) return null;
-		return {
-			image: episode.image,
-			imageAlt: episode.title,
-			title: episode.title,
-			duration: episode.duration,
-			href: `/podcasts/${episode.id}`
-		};
-	} catch {
-		return null;
-	}
 }

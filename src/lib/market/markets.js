@@ -5,6 +5,8 @@
 //  - GET /api/v1/listings?market=: homes for sale (#lib/listings/data.js).
 import { cached } from '#lib/cache.js';
 import { listListings } from '#lib/listings/data.js';
+import { metros } from '#lib/market/metros.js';
+import { withLandmark } from '#lib/market/landmarks.js';
 
 export const markets = [
 	{
@@ -85,11 +87,14 @@ export const markets = [
 ];
 
 export function photoSrc(market, width = 1600) {
+	if (market.photo.url) return market.photo.url;
 	return `https://images.unsplash.com/photo-${market.photo.id}?auto=format&fit=crop&q=70&w=${width}`;
 }
 
+export const allMarkets = [...markets, ...metros].map(withLandmark);
+
 export function marketFor(code) {
-	return markets.find((m) => m.code === code?.toUpperCase()) ?? null;
+	return allMarkets.find((m) => m.code === code?.toUpperCase()) ?? null;
 }
 
 /** Every market's profile from /api/v1/markets, keyed by code ({} when it can't load). */

@@ -15,6 +15,7 @@
 	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
 	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
+	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import * as api from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
@@ -27,7 +28,6 @@
 	const handle = $derived(page.params.handle);
 
 	let status = $state('loading');
-	let error = $state('');
 	let profile = $state(null);
 	let posts = $state([]);
 	let notice = $state('');
@@ -48,8 +48,7 @@
 			posts = result.posts;
 			mine = result.posts.some((p) => p.mine);
 			status = 'ready';
-		} catch (err) {
-			error = err instanceof Error ? err.message : 'Could not load this profile.';
+		} catch {
 			status = 'error';
 		}
 	}
@@ -80,11 +79,23 @@
 		}
 	}
 
-	const emptyLabels = {
-		posts: (h) => `@${h} hasn't posted yet.`,
-		replies: (h) => `@${h} hasn't replied to anyone yet.`,
-		articles: (h) => `@${h} hasn't weighed in on any articles yet.`,
-		doors: (h) => `@${h} hasn't shared their doors.`
+	const emptyTabs = {
+		posts: {
+			icon: 'chat',
+			title: 'No posts yet',
+			note: (h) => `When @${h} posts, it shows up here.`
+		},
+		replies: {
+			icon: 'reply',
+			title: 'No replies yet',
+			note: (h) => `When @${h} replies, it shows up here.`
+		},
+		articles: {
+			icon: 'today',
+			title: 'No takes on stories yet',
+			note: (h) => `When @${h} weighs in on a story, it shows up here.`
+		},
+		doors: { icon: 'lock', title: 'Doors are private', note: (h) => `@${h} hasn’t shared any.` }
 	};
 
 	function flash(message) {
@@ -232,18 +243,27 @@
 	{#if status === 'loading'}
 		<Skeleton kind="post" count={3} label="Loading profile" />
 	{:else if status === 'missing'}
-		<div class="profile__status">
-			<h1 class="profile__title">No one goes by @{handle}</h1>
-			<p>They may have changed their handle.</p>
-			<div>
-				<Button variant="outline" onclick={() => goto('/forums')}>Back to the forums</Button>
-			</div>
-		</div>
+		<EmptyState
+			fill
+			icon="account"
+			title="No one goes by @{handle}"
+			note="They may have changed their handle."
+		>
+			{#snippet action()}
+				<Button onclick={() => goto('/forums')}>Back to the forums</Button>
+			{/snippet}
+		</EmptyState>
 	{:else if status === 'error'}
-		<div class="profile__status">
-			<p>{error}</p>
-			<div><Button variant="outline" onclick={() => load(handle)}>Try again</Button></div>
-		</div>
+		<EmptyState
+			fill
+			icon="refresh"
+			title="This profile didn’t load"
+			note="Nothing was lost. Try again in a moment."
+		>
+			{#snippet action()}
+				<Button onclick={() => load(handle)}>Try again</Button>
+			{/snippet}
+		</EmptyState>
 	{:else if profile}
 		{#if mine}
 			<div class="profile__own">
@@ -294,7 +314,12 @@
 									<PostCard {...cardProps(p, i)} />
 								{/if}
 							{:else}
-								<p class="profile__empty">{emptyLabels[tab](profile.handle)}</p>
+								{@const empty = emptyTabs[tab]}
+								<EmptyState icon={empty.icon} title={empty.title} note={empty.note(profile.handle)}>
+									{#snippet action()}
+										<Button onclick={() => goto('/forums')}>Browse the forums</Button>
+									{/snippet}
+								</EmptyState>
 							{/each}
 						{/if}
 					</FeedColumn>
@@ -323,48 +348,18 @@
 	.profile {
 		max-width: 100rem;
 		margin: 0 auto;
-		padding: 0 0 4rem;
-	}
-	.profile__tabs {
-		margin-top: 1rem;
+		padding: 0 0 var(--rt-space-8);
 	}
 	.profile__feed {
 		--rt-container-inset: 2rem;
 	}
-	.profile__status {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-		padding: 3rem 1.25rem;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
-	}
-	.profile__status p {
-		margin: 0;
-	}
-	.profile__title {
-		margin: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
-		color: var(--rt-ink);
-	}
 	.profile__own {
-		padding: 1rem 1.5rem 0.5rem;
+		padding: var(--rt-space-4) var(--rt-space-5) var(--rt-space-2);
 	}
 	.profile__embed {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-	}
-	.profile__empty {
-		margin: 0;
-		padding: 2rem;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
+		gap: var(--rt-space-4);
 	}
 	.profile__notice {
 		position: fixed;
@@ -372,7 +367,7 @@
 		bottom: 8rem;
 		transform: translateX(-50%);
 		margin: 0;
-		padding: 0.75rem 1.25rem;
+		padding: var(--rt-space-4) var(--rt-space-5);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);
 		color: var(--rt-paper);
@@ -381,19 +376,22 @@
 	}
 	.profile__layout {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: minmax(0, 37.5rem);
+		justify-content: center;
 	}
 	.profile__rail {
-		padding-top: 1rem;
+		padding-top: var(--rt-space-4);
+	}
+	@media (min-width: 768px) {
+		.profile__page {
+			border-inline: 1px solid var(--rt-line);
+		}
 	}
 	@media (min-width: 1024px) {
 		.profile__layout {
-			grid-template-columns: minmax(0, 1fr) 22rem;
-			gap: 2rem;
-			padding-right: 2rem;
-		}
-		.profile__page {
-			border-right: 1px solid var(--rt-line);
+			grid-template-columns: minmax(0, 37.5rem) 22rem;
+			gap: var(--rt-space-6);
+			padding: 0 var(--rt-space-4);
 		}
 	}
 	.profile__report {

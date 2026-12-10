@@ -59,6 +59,7 @@
 		height: 100%;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		overscroll-behavior-x: none;
 		scrollbar-gutter: stable;
 	}
 	.rt-feed-column--framed + .rt-feed-column--framed {

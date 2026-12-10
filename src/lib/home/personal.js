@@ -1,5 +1,5 @@
 // The personal band at the top of the home feed (Master Spec, Feed "viewer-first order",
-// October 24): Since your last visit, Your Vault, Rate watch and Your markets this week.
+// October 24): Since your last visit, Your doors, Rate watch and Your markets this week.
 // What we remember between visits lives in this browser until the server keeps it on the
 // account (docs/server-todo.md §13).
 
@@ -107,8 +107,8 @@ export function sinceLastVisit({
 			id: 'equity',
 			at: now,
 			time: 'Today',
-			headline: `Your Vault equity is ${diff > 0 ? 'up' : 'down'} ${money(diff)}, to ${money(equity)}`,
-			href: '/vault'
+			headline: `Your doors equity is ${diff > 0 ? 'up' : 'down'} ${money(diff)}, to ${money(equity)}`,
+			href: '/portfolio'
 		});
 	}
 	const replies = notifications.filter(

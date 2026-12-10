@@ -148,14 +148,14 @@
 	.review {
 		max-width: 48rem;
 		margin: 0 auto;
-		padding: 2rem 2rem 3rem;
+		padding: var(--rt-space-6) var(--rt-space-6) var(--rt-space-7);
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
 
 	.review__status {
-		margin: 1.5rem 0;
+		margin: var(--rt-space-5) 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
@@ -165,24 +165,24 @@
 	}
 
 	.review__list {
-		margin: 1.5rem 0 0;
+		margin: var(--rt-space-5) 0 0;
 		padding: 0;
 		list-style: none;
 	}
 	.review__item {
-		padding: 1.5rem 0;
+		padding: var(--rt-space-5) 0;
 		border-top: 1px solid var(--rt-line);
 	}
 	.review__actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem;
-		margin-top: 1rem;
+		gap: var(--rt-space-4);
+		margin-top: var(--rt-space-4);
 	}
 
 	@media (max-width: 767px) {
 		.review {
-			padding: 1rem 1.25rem 2rem;
+			padding: var(--rt-space-4) var(--rt-space-5) var(--rt-space-6);
 		}
 	}
 </style>

@@ -1,4 +1,5 @@
 import { getToken } from 'svelte-clerk';
+import { errorMessage } from './errors.js';
 
 export class PortfolioError extends Error {
 	/**
@@ -12,11 +13,12 @@ export class PortfolioError extends Error {
 }
 
 /**
+ * @param {'list' | 'property' | 'save' | 'delete'} action
  * @param {string} method
  * @param {string} path
  * @param {any} [body]
  */
-async function request(method, path, body) {
+async function request(action, method, path, body) {
 	/** @type {Record<string, string>} */
 	const headers = {};
 	if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -30,11 +32,13 @@ async function request(method, path, body) {
 			body: body === undefined ? undefined : JSON.stringify(body)
 		});
 	} catch {
-		throw new PortfolioError('Can’t reach RealTalk right now. Check your connection.', 0);
+		throw new PortfolioError(errorMessage(action, 0), 0);
 	}
 	if (res.status === 204) return null;
-	const data = await res.json().catch(() => ({}));
-	if (!res.ok) throw new PortfolioError(data?.error ?? 'Something went wrong.', res.status);
+	const data = await res.json().catch(() => null);
+	if (!res.ok || !data) {
+		throw new PortfolioError(errorMessage(action, res.status, data?.error), res.status);
+	}
 	return data;
 }
 
@@ -92,13 +96,16 @@ export function toDraft(property) {
 	return draft;
 }
 
-export async function listPortfolio() {
-	return request('GET', '/portfolio');
+/** @param {'list' | 'property'} [action] */
+export async function listPortfolio(action = 'list') {
+	const body = await request(action, 'GET', '/portfolio');
+	if (!Array.isArray(body?.properties)) throw new PortfolioError(errorMessage(action, 200), 200);
+	return body;
 }
 
 /** @param {Record<string, string>} draft */
 export async function addProperty(draft) {
-	return (await request('POST', '/portfolio', toBody(draft))).property;
+	await request('save', 'POST', '/portfolio', toBody(draft));
 }
 
 /**
@@ -106,10 +113,10 @@ export async function addProperty(draft) {
  * @param {Record<string, string>} draft
  */
 export async function editProperty(id, draft) {
-	return (await request('PUT', `/portfolio/${encodeURIComponent(id)}`, toBody(draft))).property;
+	await request('save', 'PUT', `/portfolio/${encodeURIComponent(id)}`, toBody(draft));
 }
 
 /** @param {string} id */
 export async function removeProperty(id) {
-	await request('DELETE', `/portfolio/${encodeURIComponent(id)}`);
+	await request('delete', 'DELETE', `/portfolio/${encodeURIComponent(id)}`);
 }

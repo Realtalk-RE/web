@@ -208,6 +208,16 @@ Then:
 - `contractor-bids`
 - `general`
 
+Strategy channels (David, December 10, 2026), so members can follow the strategy they use:
+
+- `house-hacking` (seeded with 8 advice threads from David plus 2 discussion threads)
+- `brrrr`
+- `long-distance`
+- `short-and-mid-term-rentals`
+- `multifamily-and-commercial`
+
+The seed file `docs/seed/forum-seed-threads.json` already uses these channel ids.
+
 Property type becomes a separate `property_type` field used as a filter.
 
 **Server:**
@@ -652,6 +662,102 @@ All public, newest first, cacheable for a few minutes unless noted.
 
 - `src/routes/spec-features.e2e.js`: "home Feed mixes stories, market updates and new members, ranked for you", "home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and Show less", and "home Feed: Show less like this hides the item and counts against its reason".
 - Forum posts in the feed aren't covered by those tests: in the test browser, forum calls wait on sign-in and never go out (the forum tests fail for the same reason, before and after this change).
+
+## 15. Email capture, newsletter and Ask David (December 10, 2026)
+
+The website side is built and waits behind switches in `src/lib/features.js`. Turn each one on once
+its endpoint works. Every endpoint is public, rate limited by IP and validates the email.
+
+**Guide downloads (`guideEmails`):** `POST /api/v1/leads/guides` with `{ email, guide, newsletter }`.
+
+- Add or update the subscriber in Kit (David's CRM) and tag them with the guide id
+  (`guide-brrrr`, `guide-house-hacking` and so on), so Claude can follow up by guide.
+- If `newsletter` is true, also add them to the Seeing Greene list. Otherwise don't email them
+  except to deliver the guide.
+- Return `{ ok: true }`; the page then starts the download. Until this is on, guides download with
+  no email, as they do today.
+- Mortgage leads still go to Jungo, not Kit (David, October 31). Guides aren't mortgage leads.
+
+**Newsletter (`newsletter`):** `POST /api/v1/newsletter/subscribe` with
+`{ email, list: 'seeing-greene', source }`. Add to Kit's Seeing Greene list or form. The signup shows
+above the footer on every page once this is on (`src/lib/NewsletterSignup.svelte`).
+
+**Ask David (`ask`):** `POST /api/v1/ask` with
+`{ name, email, question, video_url, ok_on_show, source }`.
+
+- Store each question, and send it to wherever davidgreene24.com/ask submissions go today (Jotform),
+  so Claude's daily check sees both. Questions feed the Seeing Greene run of show.
+- `/ask` links to davidgreene24.com/ask until this is on. Once it is, point the home feed's
+  "Ask David" item (`src/lib/home/feedItems.js`) at `/ask`.
+
+**Sneaky Rental pre-order popup (`sneakyPreorder`):** `POST /api/v1/leads/sneaky-rental` with
+`{ email, source }`. Subscribe the email to Kit form "The Sneaky Rental Strategy – Waitlist"
+(id 10142893) and tag it "Sneaky Rental – Pre-Order List" (tag id 25534479) and "Source –
+Website/Podcast" (25302034). Return `{ ok: true }`; the popup then sends the visitor to
+SneakyRental.com. The popup (`src/lib/SneakyRentalPopup.svelte`) shows 20 seconds into a visit, at
+most once every 14 days per browser, and not on sign-in, onboarding, billing or `/ask`. Until this
+switch is on, it has no email field and its button goes straight to SneakyRental.com.
+
+**Episode pages:** add `notes` (an array of short lines) and `transcript` (plain text) to each
+episode in `GET /api/v1/podcasts/{show}/episodes`. `/podcasts/{id}` shows them when present.
+Riverside has the transcripts. For Google, the episode page should also load on the server: today
+it fetches in the browser, so search engines see a loading screen.
+
+**Member wins:** already built on the website (home feed). It needs `/member-wins` from §14.
+
+## 16. Trending now (news home, December 10, 2026)
+
+**Website:** `src/lib/news/TrendingTopics.svelte` shows up to five trending topics under the top stories
+on the news home (not on topic pages), behind the `trending` switch. Each card shows the topic, why it
+matters, a discussion question, how many stories and comments it has, a "Join the discussion" button
+and a link to the lead story.
+
+**Endpoint:** `GET /api/v1/news/trending?limit=5` returning
+
+```json
+{
+	"topics": [
+		{
+			"id": "airbnb-new-host-rules",
+			"label": "Airbnb’s new rules for hosts",
+			"why": "What changed for hosts and who it affects.",
+			"question": "Will this change how you run your short-term rental?",
+			"thread_id": "post-uuid",
+			"post_count": 32,
+			"updated_at": "2026-12-10T10:00:00Z",
+			"articles": [{ "id": "article-uuid", "slug": "...", "headline": "..." }]
+		}
+	]
+}
+```
+
+**How the list is made each day:**
+
+- Claude's 3:00 a.m. morning report already gathers RE News. It groups the day's stories into
+  3–5 topics, writes the label, the "why it matters" line and a discussion question, and puts them in
+  the morning report for David or Angela to approve (nothing publishes without approval).
+- Once approved, the server stores the topics and opens one forum thread per topic, posted as
+  RTRE Team in the channel that fits (for example `short-and-mid-term-rentals` for Airbnb news), with
+  the question and links to the stories. That thread is `thread_id`.
+- A topic stays up while it's active. Rank by stories plus forum activity in the last 48 hours, and
+  drop it after 3 days with no new stories or comments.
+- `post_count` counts replies in the topic's thread plus comments on its stories.
+
+**Turn on:** `trending: true` once the endpoint returns data. Until then the section doesn't show.
+
+## 17. Fed watch (news home and the Rates topic, December 10, 2026)
+
+**Website:** `src/lib/news/FedWatch.svelte` shows the last Fed decision as a verdict card (for example
+RAISED, 4.00%–4.25%), a live countdown to the next decision, and a "Read the recap" button. It shows on
+the news home and the Rates topic page. It needs no server work.
+
+**Data:** `src/lib/news/fed.js` holds the decision dates (2:00 p.m. Eastern on the last day of each
+meeting, from the Fed's revised 2027 calendar of November 12, 2026; the October 26–27, 2027 meeting has
+no rate decision) and the last decision. After each meeting, Claude updates `LAST_DECISION` and drafts
+the recap post for David's approval. Once the post is published, its slug goes in `recapSlug`, which
+turns on the "Read the recap" button.
+
+**Later (optional):** serve both from `GET /api/v1/fed` so updates don't need a deploy.
 
 ## Design system changes (Jason's `systems/design`)
 

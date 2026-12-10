@@ -106,12 +106,12 @@
 <style>
 	.prices {
 		display: grid;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		max-width: 32rem;
 	}
 	.prices__signin {
 		display: grid;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.prices__title {
 		margin: 0;
@@ -128,6 +128,6 @@
 	.prices__actions {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 </style>

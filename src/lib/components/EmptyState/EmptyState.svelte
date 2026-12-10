@@ -1,10 +1,10 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 
-	let { image = '', imageAlt = '', icon = '', title, note = '', action } = $props();
+	let { image = '', imageAlt = '', icon = '', title, note = '', fill = false, action } = $props();
 </script>
 
-<div class="rt-empty">
+<div class="rt-empty" class:rt-empty--fill={fill}>
 	{#if image}
 		<span class="rt-empty__art"><img src={image} alt={imageAlt} width="56" height="56" /></span>
 	{:else if icon}
@@ -26,6 +26,11 @@
 		padding: 3rem 1.5rem;
 		text-align: center;
 		font-family: var(--rt-font-family);
+	}
+	.rt-empty--fill {
+		box-sizing: border-box;
+		min-height: calc(100vh - var(--rt-chrome-height, 8rem));
+		min-height: calc(100dvh - var(--rt-chrome-height, 8rem));
 	}
 	.rt-empty__art {
 		display: grid;

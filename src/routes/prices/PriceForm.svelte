@@ -72,7 +72,7 @@
 <style>
 	.price-form {
 		display: grid;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.price-form__title {
 		margin: 0;
@@ -88,7 +88,7 @@
 	}
 	.price-form__field {
 		display: grid;
-		gap: 0.25rem;
+		gap: var(--rt-space-2);
 	}
 	.price-form__error {
 		margin: 0;
@@ -99,6 +99,6 @@
 	.price-form__actions {
 		display: flex;
 		justify-content: flex-end;
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 </style>

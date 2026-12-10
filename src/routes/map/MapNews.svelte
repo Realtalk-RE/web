@@ -88,9 +88,9 @@
 	.map-news__stories {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		min-width: 0;
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 	.map-news__stories {
 		border-left: 1px solid var(--rt-line);
@@ -100,7 +100,7 @@
 		flex-direction: column;
 	}
 	.map-news__list :global(.rt-story + .rt-story) {
-		padding-top: 1rem;
+		padding-top: var(--rt-space-4);
 	}
 	.map-news__source {
 		margin: 0;
@@ -124,7 +124,7 @@
 	@media (max-width: 767px) {
 		.map-news__market,
 		.map-news__stories {
-			padding: 1.5rem 1.25rem;
+			padding: var(--rt-space-5) var(--rt-space-5);
 		}
 	}
 </style>

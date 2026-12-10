@@ -28,13 +28,18 @@
 	import { onMount, untrack } from 'svelte';
 	import { infoRamp, stationColor } from './infoRamps.js';
 
+	const MAP_MIN_ZOOM = 2.1;
+	const MAP_MAX_ZOOM = 18;
+	const MAP_WHEEL_ZOOM_RATE = 1 / 1800;
+	const MAP_TRACKPAD_ZOOM_RATE = 1 / 450;
+
 	let {
 		camera = { lat: 33.4152, lon: -111.8315, zoom: 12, bearing: 0, pitch: 0 },
 		overlays = [],
 		markers = [],
 		coloring = null,
 		stations = null,
-		zoomRange,
+		zoomRange = [MAP_MIN_ZOOM, MAP_MAX_ZOOM],
 		pitchRange,
 		bounds,
 		globe = true,
@@ -210,6 +215,8 @@
 					onClick: (hit) => onmapclick?.(hit),
 					onLoad: (m) => onready?.(m)
 				});
+				map.map.scrollZoom.setWheelZoomRate(MAP_WHEEL_ZOOM_RATE);
+				map.map.scrollZoom.setZoomRate(MAP_TRACKPAD_ZOOM_RATE);
 				// Re-theme when data-theme or the OS color scheme changes.
 				const bump = () => themeTick++;
 				const observer = new MutationObserver(bump);

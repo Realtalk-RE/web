@@ -94,9 +94,7 @@
 		.rt-podcast-episode,
 		.rt-property-card,
 		.rt-radio-card,
-		.rt-recap,
 		.rt-search-listing:not(.rt-search-listing--row),
-		.rt-spaces-room-card,
 		.rt-video-card,
 		.rt-news-menu__tile,
 		.rt-map-comparison__panel,
@@ -144,10 +142,7 @@
 		.rt-settings__nav-item,
 		.rt-story-row,
 		.rt-video-row,
-		.rt-news-menu__link,
-		.rt-now-playing__room,
-		.rt-calendar__day,
-		.rt-spaces-room__listeners
+		.rt-news-menu__link
 	):hover:not(:disabled, [aria-current], [aria-selected='true'], [aria-pressed='true'], [class*='--selected'], [class*='--active'], [class*='--in-range'], [class*='--start'], [class*='--end']) {
 	background-color: var(--rt-motion-tint);
 }
@@ -265,9 +260,7 @@
 			.rt-podcast-show,
 			.rt-property-card,
 			.rt-radio-card,
-			.rt-recap,
 			.rt-search-listing,
-			.rt-spaces-room-card,
 			.rt-video-card,
 			.rt-news-menu__tile,
 			.rt-map-comparison__panel,
@@ -323,6 +316,49 @@
 	::view-transition-group(rt-page) {
 		animation-duration: 320ms;
 	}
+	::view-transition-group(rt-feed-tabs),
+	::view-transition-group(rt-feed-indicator) {
+		animation-duration: 360ms;
+		animation-timing-function: var(--rt-motion-ease-out);
+	}
+	::view-transition-old(rt-feed-tabs),
+	::view-transition-new(rt-feed-tabs) {
+		animation: none;
+	}
+	::view-transition-old(rt-tabbar),
+	::view-transition-old(rt-header-mobile),
+	::view-transition-old(rt-header-desktop) {
+		display: none;
+	}
+	::view-transition-new(rt-tabbar),
+	::view-transition-new(rt-header-mobile),
+	::view-transition-new(rt-header-desktop) {
+		animation: none;
+	}
+	::view-transition-group(rt-tabbar),
+	::view-transition-group(rt-header-mobile),
+	::view-transition-group(rt-header-desktop) {
+		animation: none;
+		z-index: 2;
+	}
+	::view-transition-old(rt-feed-indicator),
+	::view-transition-new(rt-feed-indicator) {
+		animation: none;
+		height: 100%;
+		width: 100%;
+	}
+}
+
+html[data-page-transition] .rt-feed-tabs {
+	view-transition-name: rt-feed-tabs;
+}
+html[data-page-transition] .rt-feed-tabs__indicator {
+	view-transition-name: rt-feed-indicator;
+}
+
+:root:root .rt-feed-tabs__tab:active:not(:disabled) .rt-feed-tabs__label {
+	scale: 0.94;
+	transition: scale var(--rt-motion-press) ease-out;
 }
 
 @keyframes rt-motion-enter {
@@ -389,6 +425,19 @@
 	box-decoration-break: clone;
 }
 
+:root:not([data-theme='dark']) .rt-highlight,
+[data-theme='light'] .rt-highlight {
+	--rt-marker: color-mix(in srgb, var(--rt-blue) 25.2%, transparent);
+	--rt-marker-deep: color-mix(in srgb, var(--rt-blue) 31.9%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) .rt-highlight {
+		--rt-marker: color-mix(in srgb, var(--rt-blue) 30%, transparent);
+		--rt-marker-deep: color-mix(in srgb, var(--rt-blue) 38%, transparent);
+	}
+}
+
 .rt-highlight--start {
 	--rt-chip-start: 0.7em;
 	--rt-chip-end: 0em;
@@ -404,7 +453,7 @@
 	--rt-chip-end: 0.7em;
 }
 
-:is(a, article, .rt-story, .rt-story-card, .rt-article-card, .rt-latest__row):is(:hover, :focus-visible)
+:is(a, article, .rt-story, .rt-story-card, .rt-article-card, .rt-latest__row):is(:active, :focus, :focus-within)
 	.rt-highlight,
 h1:hover > .rt-highlight {
 	background-size:

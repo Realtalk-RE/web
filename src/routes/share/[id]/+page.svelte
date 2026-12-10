@@ -43,7 +43,7 @@
 	@media (min-width: 768px) {
 		.share {
 			align-items: center;
-			padding: 2rem;
+			padding: var(--rt-space-6);
 			box-sizing: border-box;
 		}
 		.share__card {

@@ -1,16 +1,8 @@
 <script>
-	/**
-	 * RealTalk Card — the shared shell behind PropertyCard, PostCard, ProfileCard, etc.
-	 * (phase 2). Squircle 40 radius, Lift shadow. A full-width button placed inside takes
-	 * the card's radius minus its own inset, not a separate flatter radius (shape rule).
-	 *
-	 * `media` is an optional full-bleed slot (image/illustration) that sits above the
-	 * padded `children` content, clipped to the card's own top corners.
-	 */
-	let { padding = '1.25rem', media, children } = $props();
+	let { padding = '1.25rem', plainOnPhone = false, flat = false, media, children } = $props();
 </script>
 
-<div class="rt-card">
+<div class="rt-card" class:rt-card--plain={plainOnPhone} class:rt-card--flat={flat}>
 	{#if media}
 		<div class="rt-card__media">
 			{@render media()}
@@ -30,16 +22,32 @@
 		overflow: hidden;
 	}
 
+	.rt-card--flat {
+		border-radius: var(--rt-radius-squircle-24);
+		box-shadow: none;
+		border: 1px solid var(--rt-line);
+	}
+
 	.rt-card__content {
 		padding: var(--rt-card-padding);
 	}
 
 	@media (max-width: 767px) {
 		.rt-card {
-			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+			border-radius: var(--rt-radius-squircle-24);
 		}
 		.rt-card__content {
-			padding: var(--rt-card-padding);
+			padding: min(var(--rt-card-padding), var(--rt-space-4));
+		}
+		.rt-card--plain {
+			overflow: visible;
+			border: 0;
+			border-radius: 0;
+			background: none;
+			box-shadow: none;
+		}
+		.rt-card--plain .rt-card__content {
+			padding: 0;
 		}
 	}
 

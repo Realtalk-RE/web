@@ -13,6 +13,8 @@
 		placeholder = 'Search markets, deals, articles, people',
 		recents = [],
 		markets = [],
+		marketsTitle = 'Markets',
+		marketsPage = 8,
 		topics = [],
 		popular = [],
 		popularTitle = 'Most read today',
@@ -42,12 +44,17 @@
 
 	let field = $state();
 	let active = $state(0);
+	let shown = $state(0);
+	let sentinel = $state();
+	let rail = $state();
 
 	const desktop = $derived(variant === 'desktop');
 	const hasQuery = $derived(query.trim().length > 0);
 	const scopeKind = $derived(SCOPES.find((s) => s.id === scope)?.kind ?? '');
 	const scopeLabel = $derived(SCOPES.find((s) => s.id === scope)?.label ?? 'All');
 	const hits = $derived(scopeKind ? results.filter((r) => r.kind === scopeKind) : results);
+
+	const visibleMarkets = $derived(markets.slice(0, shown));
 
 	$effect(() => {
 		query;
@@ -56,7 +63,27 @@
 	});
 
 	$effect(() => {
-		if (!open) return;
+		if (!open) shown = marketsPage;
+		else if (shown === 0) shown = marketsPage;
+	});
+
+	$effect(() => {
+		shown;
+		if (!sentinel || !rail || shown >= markets.length) return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) {
+					shown = Math.min(shown + marketsPage, markets.length);
+				}
+			},
+			{ root: rail, rootMargin: '0px 240px 0px 0px' }
+		);
+		observer.observe(sentinel);
+		return () => observer.disconnect();
+	});
+
+	$effect(() => {
+		if (!open || !desktop) return;
 		const frame = requestAnimationFrame(() => field?.focus({ preventScroll: true }));
 		return () => cancelAnimationFrame(frame);
 	});
@@ -163,19 +190,12 @@
 	<Button
 		variant="tertiary"
 		shape="circle"
-		size={desktop ? 'small' : 'default'}
+		size="small"
 		aria-label="Close search"
 		onclick={onclose}
 	>
-		<Icon name="x" size={desktop ? 18 : 20} stroke={2.5} />
+		<Icon name="x" size={18} stroke={2.5} />
 	</Button>
-{/snippet}
-
-{#snippet searchBar()}
-	<div class="rt-search__bar">
-		{@render searchField()}
-		{#if !desktop}{@render closeButton()}{/if}
-	</div>
 {/snippet}
 
 {#snippet scopeChips(role)}
@@ -240,10 +260,14 @@
 				<span>{market.metric}</span>
 			</span>
 			<span class="rt-search__market-value">
-				<b>{market.value}</b>
-				<span class="rt-search__chg" class:rt-search__chg--up={market.up}>
-					<Icon name={market.up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{market.change}
-				</span>
+				{#if market.value}
+					<b>{market.value}</b>
+					<span class="rt-search__chg" class:rt-search__chg--up={market.up}>
+						<Icon name={market.up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{market.change}
+					</span>
+				{:else}
+					<b class="rt-search__market-name">{market.name}</b>
+				{/if}
 			</span>
 		</a>
 		<button
@@ -292,14 +316,20 @@
 				transition:veil|global
 			></button>
 		{/if}
-		<div class="rt-search__dialog" role="dialog" aria-modal="true" aria-label="Search" transition:rise>
+		<div
+			class="rt-search__dialog"
+			role={desktop ? 'dialog' : 'region'}
+			aria-modal={desktop ? 'true' : undefined}
+			aria-label="Search"
+			transition:rise
+		>
 			{#if desktop}
 				<div class="rt-search__head">
 					<h1 class="rt-search__title">Search</h1>
 					{@render closeButton()}
 				</div>
+				<div class="rt-search__bar">{@render searchField()}</div>
 			{/if}
-			{@render searchBar()}
 			<div class="rt-search__scroll">
 			{#if desktop && (recents.length || hasQuery)}
 				<div class="rt-search__top">
@@ -343,10 +373,13 @@
 
 			{#if !hasQuery}
 				{#if markets.length}
-					<section class="rt-search__section">
-						<h2>Popular markets</h2>
-						<div class="rt-search__markets">
-							{#each markets as market (market.code)}{@render marketCard(market)}{/each}
+					<section class="rt-search__section rt-search__section--markets">
+						<h2>{marketsTitle}</h2>
+						<div class="rt-search__markets" bind:this={rail}>
+							{#each visibleMarkets as market (market.code)}{@render marketCard(market)}{/each}
+							{#if shown < markets.length}
+								<span class="rt-search__sentinel" bind:this={sentinel} aria-hidden="true"></span>
+							{/if}
 						</div>
 					</section>
 				{/if}
@@ -437,6 +470,7 @@
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		overscroll-behavior-x: none;
 	}
 
 	.rt-search--desktop .rt-search__dialog {
@@ -448,7 +482,8 @@
 	}
 
 	.rt-search--mobile {
-		--rt-search-bar-block: 7.25rem;
+		--rt-search-bar-block: 3.75rem;
+		inset: var(--rt-search-top, 3.75rem) 0 var(--rt-search-bottom, 0px);
 		background: var(--rt-screen);
 	}
 
@@ -459,7 +494,7 @@
 	}
 
 	.rt-search--mobile .rt-search__scroll {
-		padding-bottom: 7.5rem;
+		padding-bottom: 1.5rem;
 	}
 
 	.rt-search__head {
@@ -479,10 +514,6 @@
 		gap: 0.625rem;
 		padding: 1rem 2rem;
 		background: inherit;
-	}
-
-	.rt-search--mobile .rt-search__bar {
-		padding: 3.5rem 1.25rem 0.75rem;
 	}
 
 	.rt-search__bar .rt-search__field {
@@ -689,23 +720,35 @@
 		border-top: 1px solid var(--rt-line);
 	}
 
+	.rt-search__section--markets {
+		padding-right: 0;
+	}
+
 	.rt-search__markets {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		display: flex;
 		gap: 0.75rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x proximity;
+		scrollbar-width: none;
 	}
 
 	.rt-search__market {
 		display: flex;
+		flex: none;
 		flex-direction: column;
 		gap: 0.625rem;
+		width: 11rem;
 		min-width: 0;
+		scroll-snap-align: start;
 	}
 
 	.rt-search__market-card {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
 		gap: 0.375rem;
+		min-width: 0;
 		padding: 0.875rem 1rem;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -730,11 +773,17 @@
 	}
 
 	.rt-search__market-top span:last-child {
+		min-width: 0;
+		overflow: hidden;
 		font-size: var(--rt-meta-size);
 		color: var(--rt-ink-2);
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.rt-search__dot {
+		flex: none;
+		background: var(--rt-ink-2);
 		width: 10px;
 		height: 10px;
 		border-radius: var(--rt-radius-pill);
@@ -745,6 +794,12 @@
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
+	}
+
+	.rt-search__market-name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.rt-search__chg {
@@ -779,6 +834,11 @@
 
 	.rt-search__follow--on {
 		background: var(--rt-wash);
+	}
+
+	.rt-search__sentinel {
+		flex: none;
+		width: 1px;
 	}
 
 	.rt-search__topics {
@@ -874,16 +934,11 @@
 
 
 
-	.rt-search--mobile .rt-search__field input {
-		height: 3rem;
-		font-size: var(--rt-body-size);
-	}
-
-
 	.rt-search--mobile .rt-search__scopes {
 		flex-wrap: nowrap;
 		overflow-x: auto;
-		padding: 0.25rem 1.25rem 0.75rem;
+		flex: none;
+		padding: 0.75rem 1.25rem;
 		border-bottom: 1px solid var(--rt-line);
 		scrollbar-width: none;
 	}
@@ -895,15 +950,23 @@
 	.rt-search__phone-hits {
 		display: flex;
 		flex-direction: column;
-		padding: 0.25rem 1.25rem;
 	}
 
 	.rt-search__phone-hits .rt-search__hit {
 		gap: 0.75rem;
-		padding: 0.75rem 0;
+		padding: 0.75rem 1.25rem;
 		border-bottom: 1px solid var(--rt-line);
 		border-radius: 0;
 		background: none;
+	}
+
+	.rt-search__phone-hits .rt-search__hit:active,
+	.rt-search--mobile .rt-search__story:active {
+		background: var(--rt-wash);
+	}
+
+	.rt-search__phone-hits .rt-search__none {
+		padding-inline: 1.25rem;
 	}
 
 	.rt-search__phone-hits .rt-search__thumb {
@@ -916,22 +979,26 @@
 		gap: 0.875rem;
 	}
 
+	.rt-search--mobile .rt-search__section:first-child {
+		border-top: 0;
+	}
+
+	.rt-search--mobile .rt-search__section--stories {
+		padding-bottom: 0;
+	}
+
 	.rt-search--mobile .rt-search__section h2,
 	.rt-search--mobile .rt-search__topics,
-	.rt-search--mobile .rt-search__stories {
+	.rt-search--mobile .rt-search__story {
 		padding-inline: 1.25rem;
 	}
 
 	.rt-search--mobile .rt-search__markets {
-		display: flex;
 		gap: 0.625rem;
 		padding-inline: 1.25rem;
-		overflow-x: auto;
-		scrollbar-width: none;
 	}
 
 	.rt-search--mobile .rt-search__market {
-		flex: none;
 		width: 10.5rem;
 	}
 

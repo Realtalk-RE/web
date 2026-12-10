@@ -11,5 +11,6 @@
 	list={(options) => listArticleReplies(article.slug, options)}
 	publish={(body) => replyToArticle(article.slug, body)}
 	placeholder="Add your take on this story"
-	emptyText="No takes yet. Be the first to say what this means for you."
+	emptyTitle="Yours could be the first take"
+	emptyText="Say what this means for you."
 />

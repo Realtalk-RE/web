@@ -145,7 +145,7 @@ const EMPTY = { type: 'FeatureCollection', features: [] };
  * Fills the shared style template with a palette and sources.
  * @param {Record<string, string>} palette one CSS color per role
  * @param {{ tiles: string, glyphs: string, terrain: string }} [sources]
- * @param {{ globe?: boolean, terrain?: boolean, buildings?: boolean }} [features]
+ * @param {{ globe?: boolean, terrain?: boolean, buildings?: boolean, hillshade?: boolean, atmosphere?: boolean }} [features]
  */
 export function buildStyle(palette, sources = DEFAULT_SOURCES, features = {}) {
 	const missing = PALETTE_ROLES.filter((r) => !palette?.[r]);
@@ -162,6 +162,8 @@ export function buildStyle(palette, sources = DEFAULT_SOURCES, features = {}) {
 	if (features.globe === false) style.projection = { type: 'mercator' };
 	if (features.terrain === false) delete style.terrain;
 	if (features.buildings === false) style.layers = style.layers.filter((l) => l.id !== 'building-3d');
+	if (features.atmosphere === false) style.sky = { ...style.sky, 'atmosphere-blend': 0 };
+	if (features.hillshade === false) style.layers = style.layers.filter((l) => l.id !== 'hillshade');
 	return style;
 }
 
@@ -276,7 +278,7 @@ export class COETMap {
 				: undefined,
 			attributionControl: false
 		});
-		this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+		this.map.addControl(new maplibregl.AttributionControl({ compact: true }), this.options.attributionPosition ?? 'bottom-left');
 		this.map.on('move', () => this.options.onCameraChange?.(this.currentCameraPosition()));
 		this.map.on('movestart', (e) => {
 			if (e.originalEvent) this.options.onInteraction?.();

@@ -1,0 +1,72 @@
+<script>
+	import Icon from '../Icon/Icon.svelte';
+
+	let { options = [], selected = [], multiple = false, layout = 'wrap', label, onpick } = $props();
+</script>
+
+<div class="rt-choices rt-choices--{layout}" role="group" aria-label={label}>
+	{#each options as option (option.id)}
+		{@const on = selected.includes(option.id)}
+		<button
+			type="button"
+			class="rt-choices__option"
+			aria-pressed={on}
+			onclick={() => onpick?.(option.id)}
+		>
+			<span>{option.label}</span>
+			{#if on}
+				<Icon name="check" size={18} stroke={2.4} />
+			{:else if multiple}
+				<Icon name="plus" size={18} />
+			{/if}
+		</button>
+	{/each}
+</div>
+
+<style>
+	.rt-choices {
+		display: flex;
+		flex-wrap: wrap;
+		align-content: flex-start;
+		gap: 0.625rem;
+	}
+	.rt-choices--column {
+		flex-direction: column;
+		flex-wrap: nowrap;
+	}
+	.rt-choices__option {
+		display: inline-flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		min-height: 3rem;
+		box-sizing: border-box;
+		padding: 0.75rem 1.125rem;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-wash);
+		color: var(--rt-ink);
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: 600;
+		text-align: left;
+		cursor: pointer;
+		transition:
+			background-color 120ms ease-out,
+			color 120ms ease-out;
+	}
+	.rt-choices__option[aria-pressed='true'] {
+		background: var(--rt-ink);
+		color: var(--rt-paper);
+	}
+	.rt-choices__option:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.rt-choices__option {
+			transition: none;
+		}
+	}
+</style>

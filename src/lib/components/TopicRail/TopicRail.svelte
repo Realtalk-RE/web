@@ -9,6 +9,9 @@
 	 *    Blue bar, the rest Ink 2.
 	 * topics: [{ id, label, href? }] — nav uses href; chips and tabs call onchange(id).
 	 */
+	import { cities } from '../Tag/cities.js';
+	import CityMark from '../Tag/CityMark.svelte';
+
 	let { variant = 'chips', topics = [], active = '', label = '', onchange } = $props();
 </script>
 
@@ -35,9 +38,15 @@
 				role="tab"
 				aria-selected={topic.id === active}
 				class="rt-topic-rail__{variant === 'tabs' ? 'tab' : 'chip'}"
+				style:--rt-chip-tone={topic.tone ?? (cities[topic.id]?.flag ? 'var(--rt-ink)' : cities[topic.id]?.ink)}
 				onclick={() => onchange?.(topic.id)}
 			>
-				{topic.label}
+				{#if variant !== 'tabs' && cities[topic.id]}
+					<span class="rt-topic-rail__mark"><CityMark code={topic.id} stroke="currentColor" /></span>
+					{topic.id}
+				{:else}
+					{topic.label}
+				{/if}
 			</button>
 		{/each}
 	</div>
@@ -50,7 +59,10 @@
 	}
 
 	.rt-topic-rail--chips {
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
+		margin-inline: calc(-1 * var(--rt-bleed, 0rem));
+		padding-inline: var(--rt-bleed, 0rem);
+		scroll-padding-inline: var(--rt-bleed, 0rem);
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
@@ -61,8 +73,12 @@
 
 	.rt-topic-rail__chip {
 		flex-shrink: 0;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		height: 2rem;
 		border: none;
-		padding: 0.4375rem 0.875rem;
+		padding: 0 0.875rem 0 0.625rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		font-family: var(--rt-font-family);
@@ -76,8 +92,30 @@
 			color 0.15s ease;
 	}
 
+	.rt-topic-rail__chip[style*='--rt-chip-tone'] {
+		background: color-mix(in srgb, var(--rt-chip-tone) 10%, transparent);
+		color: var(--rt-ink);
+	}
+
+	.rt-topic-rail__mark {
+		display: inline-flex;
+		flex: none;
+		width: 1.125rem;
+		height: 1.125rem;
+		color: var(--rt-chip-tone);
+	}
+
+	.rt-topic-rail__chip[aria-selected='true'] .rt-topic-rail__mark {
+		color: var(--rt-paper);
+	}
+
 	.rt-topic-rail__chip[aria-selected='true'] {
 		background: var(--rt-ink);
+		color: var(--rt-paper);
+	}
+
+	.rt-topic-rail__chip[aria-selected='true'][style*='--rt-chip-tone'] {
+		background: var(--rt-chip-tone);
 		color: var(--rt-paper);
 	}
 

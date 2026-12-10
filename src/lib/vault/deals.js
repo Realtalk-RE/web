@@ -10,7 +10,7 @@ import { monthlyPayment } from '#lib/components/Calculator/cashFlow.js';
 
 const STORE = 'rt_vault_deals';
 
-/** The three funnel steps, in order. Step 4 is moving the deal to My Vault (stage 'vault'). */
+/** The three funnel steps, in order. Step 4 is moving the deal to My doors (stage 'vault'). */
 export const STEPS = [
 	{
 		id: 'analyze',
@@ -35,7 +35,7 @@ export const VAULT_STEP = {
 	id: 'vault',
 	num: 4,
 	label: 'Closed',
-	note: 'It’s yours. It moves to My Vault.'
+	note: 'It’s yours. It moves to My doors.'
 };
 
 /** Every stage a deal can be in: the steps, moved to the Vault, or passed on. */
@@ -208,7 +208,7 @@ export function dealLines(deal) {
 	].filter(Boolean);
 }
 
-// A closed deal's numbers travel from the Deal Funnel (/funnel) to My Vault (/vault) for one
+// A closed deal's numbers travel from the Deal Funnel (/funnel) to My doors (/vault) for one
 // page load, so the Vault can open its add form already filled in.
 const DRAFT_KEY = 'rt-vault-draft';
 

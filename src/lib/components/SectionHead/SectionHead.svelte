@@ -15,17 +15,22 @@
 		rule = false,
 		href = '',
 		linkLabel = 'See all',
-		action
+		action,
+		heading
 	} = $props();
 </script>
 
 <div class="rt-section-head" class:rt-section-head--rule={rule}>
+	{#if heading}
+		{@render heading()}
+	{:else}
 	<svelte:element
 		this={`h${level}`}
 		class="rt-section-head__title"
 		class:rt-section-head__title--blue={tone === 'blue'}
 		class:rt-section-head__title--display={size === 'display'}>{title}</svelte:element
 	>
+	{/if}
 	{#if action}
 		{@render action()}
 	{:else if href}

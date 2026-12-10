@@ -2,7 +2,8 @@ import { loadMembershipPrices, planChart, plusBenefits } from '#lib/membershipPr
 import { startPlusCheckout } from '#lib/checkout.js';
 import { limits } from '#lib/meter.js';
 
-export const CANCEL_TERMS = 'Cancel in one click. We remind you 3 days before you’re charged.';
+export const CANCEL_TERMS =
+	'Renews until you cancel. Cancel any time in Settings and keep Plus until the paid period ends.';
 
 export function usePlusOffer(isSignedIn) {
 	let prices = $state(null);

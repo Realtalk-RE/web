@@ -1,25 +1,31 @@
 <script>
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { untrack } from 'svelte';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SponsoredSlot from '#lib/ads/SponsoredSlot.svelte';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
-	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import LatestList from '#lib/components/LatestList/LatestList.svelte';
 	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
 	import { photoSrc } from '#lib/market/markets.js';
 	import MarketTile from '#lib/components/MarketTile/MarketTile.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import HomeTools from '#lib/HomeTools.svelte';
+	import RentBuyIndex from '#lib/RentBuyIndex.svelte';
+	import FigureList from '#lib/components/FigureList/FigureList.svelte';
+	import NewsTabs from '#lib/NewsTabs.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
-	import VideoRail from '#lib/components/VideoRail/VideoRail.svelte';
+	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
+	import { buildBands } from '#lib/news/bands.js';
 	import Feed from '#lib/home/Feed.svelte';
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
+	import TrendingTopics from '#lib/news/TrendingTopics.svelte';
+	import FedWatch from '#lib/news/FedWatch.svelte';
 	import { listArticles, withLoadedPictures } from '#lib/articles.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { listVideos } from '#lib/videos/data.js';
-	import { latestEpisodeClip } from '#lib/podcasts/data.js';
+	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
 	import { listTopPosts, relativeTime } from '#lib/forums/api.js';
 	import { topics } from '#lib/topics.js';
 	import { markets, listProfiles } from '#lib/market/markets.js';
@@ -30,7 +36,7 @@
 			href: '/start',
 			icon: 'home',
 			name: 'Get started',
-			note: 'Three questions, then where to look'
+			note: 'First rental or tenth'
 		},
 		{ href: '/polls', icon: 'poll', name: 'Would you buy this?', note: 'Vote on real deals' },
 		{
@@ -60,59 +66,27 @@
 	let error = $state('');
 	let trend = $state(null);
 	let videos = $state([]);
-	// Big employers moving in (chip plants, data centers, warehouses, factories, HQs): the newest
-	// announcements, each linking to its market's research.
+	let episodes = $state([]);
 	let employers = $state([]);
-	const MONTHS = [
-		'Jan',
-		'Feb',
-		'Mar',
-		'Apr',
-		'May',
-		'Jun',
-		'Jul',
-		'Aug',
-		'Sep',
-		'Oct',
-		'Nov',
-		'Dec'
-	];
-	const monthOf = (ym) => `${MONTHS[Number(ym.slice(5, 7)) - 1] ?? ''} ${ym.slice(0, 4)}`.trim();
-	const STAGE = {
-		announced: 'announced',
-		under_construction: 'being built',
-		open: 'open',
-		delayed: 'delayed'
-	};
-	const employerItems = $derived(
-		employers.slice(0, 6).map((e, i) => ({
-			id: `${e.market.id}-${i}`,
-			time: monthOf(e.announced),
-			headline: `${e.company} in ${e.city ?? e.market.name}, ${e.market.state}${
-				e.jobs ? `: ${e.jobs.toLocaleString('en-US')} jobs` : ''
-			} · ${STAGE[e.status] ?? e.status}`,
-			href: `/learn/markets/${e.market.id}`
-		}))
-	);
 	$effect(() => {
 		fetch('/api/v1/research/employers')
-			.then((r) => (r.ok ? r.json() : { employers: [] }))
-			.then((j) => (employers = j.employers ?? []))
+			.then((response) => (response.ok ? response.json() : { employers: [] }))
+			.then((body) => (employers = body.employers ?? []))
 			.catch(() => {});
 	});
-	let podcastClip = $state(null);
 	let forumPosts = $state([]);
 	let forumLoaded = $state(false);
+	let videosLoaded = $state(false);
 	let profiles = $state({});
-	const VIDEO_RAIL = { title: 'Latest video', href: '/videos' };
-	const PODCAST_RAIL = { title: 'Latest podcast', href: '/podcasts' };
+	const VIDEOS_IN_FEED = 10;
+	const EPISODES_IN_FEED = 3;
 	const ARTICLES_PER_PAGE = 9;
 	const FORUM_FEED_POSTS = 16;
 	const HERO_FORUM_POSTS = 6;
-	const BAND_FORUM_POSTS = 6;
-	const MIN_BAND_FORUM_POSTS = 3;
-	const STORIES_PER_BAND = 3;
+	const ALSO_STORIES = 4;
+	const RENT_ROWS = 8;
 	const PENDING_STORY_SLOTS = 3;
+	const FIRST_SCREEN_STORIES = 4;
 	const POST_PREVIEW_CHARS = 140;
 	const preview = (body) =>
 		body.length > POST_PREVIEW_CHARS ? `${body.slice(0, POST_PREVIEW_CHARS).trimEnd()}…` : body;
@@ -133,9 +107,16 @@
 	async function loadPage(list, run) {
 		loadingMore = true;
 		const page = list.slice(cursor, cursor + ARTICLES_PER_PAGE);
-		const ready = await withLoadedPictures(page);
-		if (run !== batch) return;
-		shown = [...shown, ...ready];
+		const chunks =
+			cursor === 0
+				? [page.slice(0, FIRST_SCREEN_STORIES), page.slice(FIRST_SCREEN_STORIES)]
+				: [page];
+		for (const chunk of chunks) {
+			const ready = await withLoadedPictures(chunk);
+			if (run !== batch) return;
+			shown = [...shown, ...ready];
+			if (ready.length) loaded = true;
+		}
 		cursor += page.length;
 		loadingMore = false;
 		loaded = true;
@@ -148,6 +129,7 @@
 			batch += 1;
 			shown = [];
 			cursor = 0;
+			loaded = false;
 			loadPage(list, batch);
 		});
 	});
@@ -159,8 +141,12 @@
 	$effect(() => {
 		loadArticles();
 		getMarketTrend().then((t) => (trend = t));
-		listVideos().then((v) => (videos = v));
-		latestEpisodeClip().then((clip) => (podcastClip = clip));
+		listVideos(VIDEOS_IN_FEED)
+			.then((v) => (videos = v))
+			.finally(() => (videosLoaded = true));
+		listEpisodes(ALL_EPISODES, EPISODES_IN_FEED)
+			.then((found) => (episodes = found.filter((episode) => episode.image)))
+			.catch(() => (episodes = []));
 		listProfiles().then((found) => (profiles = found));
 		listTopPosts(FORUM_FEED_POSTS)
 			.then((p) => (forumPosts = p))
@@ -168,7 +154,8 @@
 	});
 
 	const lead = $derived(articles[0]);
-	const remaining = $derived(articles.slice(1));
+	const alsoStories = $derived(articles.slice(1, 1 + ALSO_STORIES));
+	const remaining = $derived(articles.slice(1 + ALSO_STORIES));
 
 	const latest = $derived(
 		topicArticles
@@ -196,52 +183,24 @@
 		})
 	);
 
-	const pendingNote = $derived(
-		error
-			? 'Stories aren’t loading right now. Give it another try.'
-			: 'We publish once a story checks out. Check back soon.'
+	const rentFigures = $derived(
+		markets
+			.filter((m) => typeof profiles[m.code]?.median_rent === 'number')
+			.slice(0, RENT_ROWS)
+			.map((m) => ({ label: m.name, value: money(profiles[m.code].median_rent) }))
 	);
-	const pendingLabel = $derived(error ? 'Couldn’t load stories' : 'Stories are on the way');
 
-	const bands = $derived.by(() => {
-		const queue = [...remaining];
-		const out = [];
-		let pendingMediaShown = false;
-		const stories = (count) => {
-			const items = queue.splice(0, count);
-			if (items.length) out.push({ kind: 'stories', items, imaged: items.every((s) => s.image) });
-			else if (loaded && !articles.length && !out.some((b) => b.kind === 'pending-stories'))
-				out.push({ kind: 'pending-stories' });
-		};
-		const media = (flip, clips, postStart, rail) => {
-			const posts = forumPosts.slice(postStart, postStart + BAND_FORUM_POSTS);
-			if (clips.length && posts.length >= MIN_BAND_FORUM_POSTS)
-				out.push({ kind: 'media', flip, clips, posts, rail });
-			else if (loaded && forumLoaded && !pendingMediaShown) {
-				pendingMediaShown = true;
-				out.push({ kind: 'pending-media', flip });
-			}
-		};
-		stories(3);
-		media(
-			false,
-			videos.slice(1, 2).filter((v) => v.image),
-			HERO_FORUM_POSTS,
-			VIDEO_RAIL
-		);
-		stories(2);
-		out.push({ kind: 'markets' });
-		if (employerItems.length) out.push({ kind: 'employers' });
-		stories(3);
-		media(
-			true,
-			podcastClip ? [podcastClip] : [],
-			HERO_FORUM_POSTS + BAND_FORUM_POSTS,
-			PODCAST_RAIL
-		);
-		while (queue.length) stories(STORIES_PER_BAND);
-		return out;
-	});
+	const heroVideo = $derived(videos.find((video) => video.embed));
+
+	const bands = $derived(
+		buildBands({
+			stories: remaining,
+			videos: videos.filter((video) => video !== heroVideo && video.image),
+			episodes: episodes.map((episode) => ({ ...episode, href: `/podcasts/${episode.id}` })),
+			posts: forumPosts.slice(HERO_FORUM_POSTS),
+			pending: !loaded
+		})
+	);
 </script>
 
 {#snippet forumPost(post)}
@@ -278,33 +237,13 @@
 				</header>
 			{:else}
 				<h1 class="home__sr-title">{title}</h1>
+				<div class="home__tabs rt-bleed rt-bleed--flush"><NewsTabs active="stories" /></div>
 			{/if}
 
 			<div class="home__main">
 				<section class="home__hero">
 					<div class="home__stack">
-						{#if trend}
-							<div class="home__chart">
-								<TrendChart
-									title={trend.title}
-									value={trend.value}
-									change={trend.change}
-									up={trend.up}
-									points={trend.points}
-									min={trend.min}
-									max={trend.max}
-									yTicks={trend.yTicks}
-									xTicks={trend.xTicks}
-									label={trend.label}
-									tips={trend.tips}
-								/>
-								<p class="home__source">
-									Source · <a href={trend.sourceHref} target="_blank" rel="noopener"
-										>{trend.source}</a
-									>
-								</p>
-							</div>
-						{/if}
+						<div class="home__chart"><RentBuyIndex /></div>
 						<div class="home__lead">
 							{#if lead}
 								<Story
@@ -326,59 +265,67 @@
 										{/if}
 									{/snippet}
 								</Story>
-							{:else if loaded}
+							{:else if error}
 								<NewsPlaceholder
-									kind="lead"
-									label={error
-										? pendingLabel
-										: `No ${topic ? `${topic.label.toLowerCase()} ` : ''}stories yet`}
-									note={pendingNote}
+									label="Stories didn’t load"
+									note="Check your connection and try again."
 								>
 									{#snippet action()}
-										{#if error}
-											<Button variant="outline" size="compact" onclick={loadArticles}
-												>Try again</Button
-											>
-										{/if}
+										<Button variant="outline" size="compact" onclick={loadArticles}>
+											Try again
+										</Button>
 									{/snippet}
 								</NewsPlaceholder>
-							{:else}
+							{:else if !loaded}
 								<NewsPlaceholder kind="lead" />
 							{/if}
 						</div>
+						{#if alsoStories.length}
+							<section class="home__also" aria-label="More top stories">
+								<SectionHead title="More top stories" level={3} />
+								{#each alsoStories as story (story.id)}
+									<Story
+										variant="row"
+										href={story.href}
+										kicker={story.topicLabel}
+										headline={story.headline}
+										image={story.image}
+										imageAlt={story.imageAlt}
+										time={story.time}
+									/>
+								{/each}
+							</section>
+						{/if}
 					</div>
 					<div class="home__middle">
-						{#if videos[0]?.embed}
+						{#if heroVideo}
 							<iframe
 								class="home__video"
-								src={videos[0].embed}
-								title={videos[0].title}
+								src={heroVideo.embed}
+								title={heroVideo.title}
 								allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
 								allowfullscreen
 								loading="lazy"
 							></iframe>
-						{:else}
+						{:else if !videosLoaded}
 							<NewsPlaceholder kind="video" />
 						{/if}
-						<section class="home__forums" aria-label="Top in forums">
-							<SectionHead title="Top in forums" href="/forums" />
-							{#if heroPosts.length}
+						{#if heroPosts.length || !forumLoaded}
+							<section class="home__forums" aria-label="Top in forums">
+								<SectionHead title="Top in forums" href="/forums" />
 								{#each heroPosts as post (post.id)}
 									{@render forumPost(post)}
+								{:else}
+									<NewsPlaceholder kind="posts" />
 								{/each}
-							{:else if forumLoaded}
-								<NewsPlaceholder
-									kind="posts"
-									icon="chat"
-									label="No posts yet"
-									note="Start the conversation in the forums."
-								/>
-							{:else}
-								<Skeleton kind="text" count={3} label="Loading forum posts" />
-							{/if}
-						</section>
+							</section>
+						{/if}
+						<HomeTools />
 					</div>
 				</section>
+
+				{#if !topic || topic.id === 'rates'}<FedWatch />{/if}
+				{#if !topic}<TrendingTopics />{/if}
 
 				<div class="home__newcomer-inline">{@render newcomerRail()}</div>
 				<div class="home__newcomer-inline"><RatesBand /></div>
@@ -389,19 +336,25 @@
 				<div class="home__rail home__newcomer-side">{@render newcomerRail()}</div>
 				{#if latest.length}
 					<div class="home__rail"><LatestList items={latest} /></div>
+				{:else if !feedFetched}
+					<div class="home__rail"><NewsPlaceholder kind="list" /></div>
+				{/if}
+				{#if rentFigures.length}
+					<div class="home__rail home__rail--fill">
+						<SectionHead title="Median rent by market" level={3} href="/markets" />
+						<FigureList figures={rentFigures} />
+					</div>
 				{/if}
 			</aside>
 		</div>
-		{#if !topic}
-			<Feed
-				stories={allArticles}
-				storiesLoaded={feedFetched}
-				{employers}
-				skip={[lead?.id, ...heroPosts.map((p) => p.id)].filter(Boolean)}
-			/>
-		{:else if bands.length}
+		{#if bands.length}
 			<section class="home__stories" aria-label="More stories">
 				{#each bands as band, i (i)}
+					{#if i === 1}
+						<div class="home__band" style:--home-cols={1}>
+							<div class="home__cell"><SponsoredSlot topic="news" /></div>
+						</div>
+					{/if}
 					{#if band.kind === 'stories'}
 						<div class="home__band" style:--home-cols={band.items.length}>
 							{#each band.items as story (story.id)}
@@ -426,37 +379,33 @@
 								<div class="home__cell"><NewsPlaceholder kind="standard" /></div>
 							{/each}
 						</div>
-					{:else if band.kind === 'pending-media'}
-						<div class="home__band home__band--media" class:home__band--flip={band.flip}>
-							<div class="home__cell home__cell--clips"><NewsPlaceholder kind="video" /></div>
-							<section class="home__cell home__cell--forums" aria-label="More from forums">
-								<SectionHead title="Latest in forums" href="/forums" />
-								<NewsPlaceholder
-									kind="posts"
-									icon="chat"
-									label="No posts yet"
-									note="Start the conversation in the forums."
-								/>
-							</section>
-						</div>
-					{:else if band.kind === 'media'}
-						<div class="home__band home__band--media" class:home__band--flip={band.flip}>
-							<div class="home__cell home__cell--clips">
-								<VideoRail title={band.rail.title} href={band.rail.href} videos={band.clips} />
+					{:else if band.kind === 'clips'}
+						<section class="home__band" aria-label={band.title}>
+							<div class="home__cell">
+								<SectionHead title={band.title} href={band.href} />
+								<div class="home__clips" style:--home-clip-cols={Math.min(band.clips.length, 3)}>
+									{#each band.clips as clip (clip.href)}
+										<VideoCard
+											variant="tile"
+											image={clip.image}
+											title={clip.title}
+											duration={clip.duration}
+											meta={clip.date ?? ''}
+											href={clip.href}
+										/>
+									{/each}
+								</div>
 							</div>
-							<section class="home__cell home__cell--forums" aria-label="More from forums">
+						</section>
+					{:else if band.kind === 'posts'}
+						<section class="home__band" aria-label="More from forums">
+							<div class="home__cell">
 								<SectionHead title="Latest in forums" href="/forums" />
-								<div class="home__fit">
+								<div class="home__posts">
 									{#each band.posts as post (post.id)}
 										{@render forumPost(post)}
 									{/each}
 								</div>
-							</section>
-						</div>
-					{:else if band.kind === 'employers'}
-						<section class="home__band" aria-label="Big employers moving in">
-							<div class="home__cell">
-								<LatestList title="Big employers moving in" items={employerItems} />
 							</div>
 						</section>
 					{:else}
@@ -472,7 +421,15 @@
 				{/each}
 			</section>
 		{/if}
-		{#if topic && hasMore}
+		{#if !topic}
+			<Feed
+				stories={allArticles}
+				storiesLoaded={feedFetched}
+				{employers}
+				skip={[lead?.id, ...heroPosts.map((p) => p.id)].filter(Boolean)}
+			/>
+		{/if}
+		{#if hasMore && cursor > 0}
 			<div class="home__more">
 				<Button variant="outline" onclick={showMore} disabled={loadingMore}>
 					{loadingMore ? 'Loading stories' : 'Show more stories'}
@@ -483,9 +440,12 @@
 </main>
 
 <style>
+	.home__tabs {
+		grid-column: 1 / -1;
+	}
 	.home {
 		margin: 0 auto;
-		padding: 0 2rem 3rem;
+		padding: 0 var(--rt-gutter) var(--rt-space-7);
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
@@ -507,7 +467,7 @@
 	.home__more {
 		display: flex;
 		justify-content: center;
-		padding: 2rem;
+		padding: var(--rt-space-6);
 		border-top: 1px solid var(--rt-line);
 	}
 	.home__band {
@@ -519,33 +479,28 @@
 	}
 	.home__cell {
 		min-width: 0;
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 	.home__cell + .home__cell {
 		border-left: 1px solid var(--rt-line);
 	}
-	.home__band--media {
-		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-	}
-	.home__band--media.home__band--flip {
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-	}
-	.home__band--flip .home__cell--clips {
-		order: 2;
-	}
-	.home__cell--forums {
-		display: flex;
-		flex-direction: column;
-	}
-	.home__fit {
-		display: flex;
-		flex-direction: column;
-	}
 	.home__market-tiles {
-		margin-top: 1.25rem;
+		margin-top: var(--rt-space-5);
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
+	}
+	.home__clips {
+		display: grid;
+		grid-template-columns: repeat(var(--home-clip-cols), minmax(0, 1fr));
+		gap: var(--rt-space-4);
+		margin-top: var(--rt-space-4);
+	}
+	.home__posts {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+		column-gap: var(--rt-space-6);
+		margin-top: var(--rt-space-2);
 	}
 	.home__sr-title {
 		position: absolute;
@@ -559,11 +514,11 @@
 	}
 	.home__head {
 		grid-column: 1 / -1;
-		padding: 2rem 2rem 0;
+		padding: var(--rt-space-6) var(--rt-space-6) 0;
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.home__head :global(.rt-section-head) {
-		padding-bottom: 0.5rem;
+		padding-bottom: var(--rt-space-2);
 	}
 	.home__main {
 		display: flex;
@@ -578,14 +533,14 @@
 		flex: 1 1 auto;
 		display: grid;
 		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		align-items: stretch;
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 	.home__stack {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 		min-width: 0;
 	}
 	.home__chart,
@@ -593,15 +548,15 @@
 		min-width: 0;
 	}
 	.home__chart + .home__lead {
-		padding-top: 1.5rem;
+		padding-top: var(--rt-space-5);
 		border-top: 1px solid var(--rt-line);
 	}
 	.home__middle {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
 		min-width: 0;
-		padding-left: 2rem;
+		padding-left: var(--rt-space-6);
 		border-left: 1px solid var(--rt-line);
 	}
 	.home__middle .home__video {
@@ -613,20 +568,14 @@
 		flex-direction: column;
 		min-width: 0;
 	}
-	.home__source {
-		margin: 0.5rem 0 0;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-	.home__source a {
-		color: inherit;
-	}
 	.home__lead-image {
 		display: block;
 		width: 100%;
-		aspect-ratio: 16 / 9;
-		object-fit: cover;
+		max-width: 37.5rem;
+		height: auto;
+		max-height: 26rem;
+		object-fit: contain;
+		object-position: left top;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 	}
@@ -637,9 +586,21 @@
 		border-left: 1px solid var(--rt-line);
 	}
 	.home__rail {
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 	.home__rail + .home__rail {
+		border-top: 1px solid var(--rt-line);
+	}
+	.home__rail--fill {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+	}
+	.home__also {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding-top: var(--rt-space-5);
 		border-top: 1px solid var(--rt-line);
 	}
 	.home__post {
@@ -671,7 +632,7 @@
 	.home__newcomer-rail {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.home__newcomer-inline {
 		display: none;
@@ -679,7 +640,7 @@
 	.home__newcomer {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 
 	@media (min-width: 1024px) and (max-width: 1279px) {
@@ -707,11 +668,10 @@
 			padding: 0;
 		}
 		.home__stack {
-			padding: 2rem;
+			padding: var(--rt-space-6);
 		}
 		.home__middle {
-			padding: 2rem;
-			contain: size;
+			padding: var(--rt-space-6);
 		}
 		.home__forums {
 			flex: 1 1 0;
@@ -724,23 +684,19 @@
 			flex: 0 0 auto;
 			width: 100%;
 		}
-		.home__cell--forums {
-			contain: size;
+		.home__forums > .home__post {
+			width: calc(100% + 2 * var(--home-row-bleed));
 		}
-		.home__fit {
+		.home__also {
 			flex: 1 1 0;
 			min-height: 0;
 			flex-wrap: wrap;
 			align-content: flex-start;
 			overflow: hidden;
 		}
-		.home__fit > :global(*) {
+		.home__also > :global(*) {
 			flex: 0 0 auto;
 			width: 100%;
-		}
-		.home__forums > .home__post,
-		.home__fit > .home__post {
-			width: calc(100% + 2 * var(--home-row-bleed));
 		}
 	}
 
@@ -750,18 +706,13 @@
 		}
 		.home__newcomer-inline {
 			display: block;
-			padding: 2rem;
+			padding: var(--rt-space-6);
 		}
 		.home__newcomer-side {
 			display: none;
 		}
-		.home__band,
-		.home__band--media,
-		.home__band--media.home__band--flip {
+		.home__band {
 			grid-template-columns: minmax(0, 1fr);
-		}
-		.home__band--flip .home__cell--clips {
-			order: 0;
 		}
 		.home__cell + .home__cell {
 			border-left: 0;
@@ -781,7 +732,7 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.home__middle {
-			padding: 2rem 0 0;
+			padding: var(--rt-space-6) 0 0;
 			border-left: 0;
 			border-top: 1px solid var(--rt-line);
 		}
@@ -789,8 +740,9 @@
 
 	@media (max-width: 767px) {
 		.home {
-			--home-phone-radius: calc(var(--rt-radius-squircle-24) - 1rem);
-			padding: 0 1.5rem 2.5rem;
+			--home-phone-radius: var(--rt-radius-squircle-24);
+			--rt-bleed: var(--rt-gutter);
+			padding: 0 var(--rt-gutter) var(--rt-space-4);
 		}
 		.home__lead-image,
 		.home__middle .home__video {
@@ -801,55 +753,46 @@
 			background: none;
 		}
 		.home__cell {
-			padding: 2rem 0;
+			padding: var(--rt-space-4) 0;
 		}
 		.home__head {
-			padding: 1.5rem 0 0;
+			padding: var(--rt-space-4) 0 0;
 		}
 		.home__hero {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 1.5rem;
-			padding: 2rem 0;
+			gap: var(--rt-space-5);
+			padding: var(--rt-space-4) 0;
 		}
 		.home__stack {
-			gap: 1.75rem;
+			gap: var(--rt-space-4);
 		}
 		.home__middle {
-			gap: 2rem;
-			padding-top: 2rem;
+			gap: var(--rt-space-4);
+			padding-top: var(--rt-space-4);
 		}
 		.home__rail {
-			padding: 2rem 0;
+			padding: var(--rt-space-4) 0;
 		}
 		.home__post {
-			--home-row-bleed: 1.5rem;
+			--home-row-bleed: var(--rt-gutter);
+		}
+		.home__post :global(.rt-activity) {
+			border-radius: 0;
 		}
 		.home__newcomer-inline {
-			padding: 2rem 0;
+			padding: var(--rt-space-4) 0;
 		}
 		.home__newcomer,
 		.home__market-tiles {
-			gap: 0.75rem;
+			gap: var(--rt-space-4);
 		}
 	}
-	@supports (animation-timeline: view()) {
-		@media (prefers-reduced-motion: no-preference) {
-			.home__story {
-				animation: rise-into-view linear both;
-				animation-timeline: view();
-				animation-range: entry 0% entry 55%;
-			}
-		}
+	.home__hero.home__hero--single {
+		grid-template-columns: minmax(0, 1fr);
 	}
-
-	@keyframes rise-into-view {
-		from {
-			opacity: 0;
-			transform: translateY(1.5rem);
-		}
-		to {
-			opacity: 1;
-			transform: none;
+	@media (max-width: 767px) {
+		.home__clips {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

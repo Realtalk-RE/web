@@ -139,9 +139,9 @@
 
 	table {
 		width: 100%;
-		min-width: 60rem;
+		min-width: 44rem;
 		border-collapse: collapse;
-		text-align: right;
+		text-align: start;
 	}
 
 	caption {
@@ -152,23 +152,35 @@
 		clip-path: inset(50%);
 	}
 
+	thead tr {
+		background: var(--rt-wash);
+	}
+	tbody tr:last-child td,
+	tbody tr:last-child th {
+		padding-bottom: 0.5rem;
+	}
 	thead th {
-		padding: 0 0 0.25rem 1rem;
+		padding: 0 var(--rt-space-3);
+		height: 2rem;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		font-weight: 400;
 		color: var(--rt-ink-2);
+		white-space: nowrap;
+		text-align: start;
 	}
-	thead th.rt-holdings__name {
-		padding-left: 0;
-		text-align: left;
+	thead th:first-child {
+		border-radius: var(--rt-radius-squircle-24) 0 0 var(--rt-radius-squircle-24);
+	}
+	thead th:last-child {
+		border-radius: 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0;
 	}
 
 	.rt-holdings__sort {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
-		height: 2.75rem;
+		height: 2rem;
 		padding: 0;
 		border: 0;
 		background: none;
@@ -177,10 +189,11 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		font-weight: 600;
+		white-space: nowrap;
 		cursor: pointer;
 	}
 	.rt-holdings__sort--end {
-		justify-content: flex-end;
+		justify-content: flex-start;
 	}
 	.rt-holdings__sort--active {
 		color: var(--rt-ink);
@@ -199,33 +212,37 @@
 		font-weight: 600;
 	}
 
-	tbody tr,
-	tfoot tr {
+	tbody tr {
 		border-top: 1px solid var(--rt-line);
 	}
 	tfoot tr {
-		border-top-color: var(--rt-ink);
+		border-top: 0;
 	}
 	tbody tr:hover {
 		background: var(--rt-wash);
 	}
+	tbody tr:first-child {
+		border-top: 0;
+	}
 
 	td {
-		padding: 1rem 0 1rem 1rem;
+		padding: var(--rt-space-2) var(--rt-space-3);
+	}
+	.rt-holdings__name {
+		min-width: 9rem;
 	}
 	tbody th {
-		padding: 1rem 0;
+		padding: var(--rt-space-2) var(--rt-space-3);
 		font-weight: 400;
 		text-align: left;
 	}
 	tfoot th {
-		padding: 1.25rem 0 0;
+		padding: var(--rt-space-3);
 		font-weight: 600;
 		text-align: left;
 	}
 	tfoot td {
-		padding-top: 1.25rem;
-		padding-bottom: 0;
+		padding-block: 0.625rem;
 	}
 
 	.rt-holdings__figure {
@@ -238,7 +255,7 @@
 	.rt-holdings__house {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
+		gap: 0.75rem;
 		color: inherit;
 		text-decoration: none;
 	}
@@ -249,17 +266,17 @@
 	.rt-holdings__thumb img {
 		display: block;
 		flex: none;
-		width: 3.5rem;
-		height: 3.5rem;
+		width: 2rem;
+		height: 2rem;
 		object-fit: cover;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
+		border-radius: 50%;
 	}
 	.rt-holdings__words {
 		display: flex;
 		flex-direction: column;
 	}
 	.rt-holdings__words b {
+		white-space: nowrap;
 		font-weight: 600;
 	}
 	.rt-holdings__words span {
@@ -270,7 +287,8 @@
 
 	.rt-holdings__spark {
 		display: block;
-		margin-left: auto;
+		width: 5rem;
+		height: 1.5rem;
 	}
 	.rt-holdings__spark path {
 		fill: none;

@@ -8,6 +8,7 @@
 	const STEP_BURST_SECONDS = 0.13;
 	const SOUND_VOLUME = 0.22;
 	const LABELS = {
+		waiting: 'Waiting on your answers',
 		idle: 'Waiting for your answers',
 		processing: 'Running the numbers',
 		printing: 'Printing your receipt',
@@ -29,7 +30,7 @@
 	const words = $derived({ ...LABELS, ...labels });
 	let still = $state(false);
 	const moving = $derived(animate && !still);
-	const showing = $derived(stage === 'printing' || stage === 'complete');
+	const showing = $derived(['waiting', 'printing', 'complete'].includes(stage));
 
 	function playPrint() {
 		const Context = window.AudioContext || window.webkitAudioContext;
@@ -125,7 +126,7 @@
 			>
 				{#if stage === 'complete'}
 					<Icon name="check" size={16} stroke={2.6} />
-				{:else if stage === 'idle'}
+				{:else if stage === 'idle' || stage === 'waiting'}
 					<span class="rt-receipt-printer__dot"></span>
 				{:else}
 					<span class="rt-receipt-printer__spinner" class:rt-receipt-printer__spinner--still={!moving}
@@ -150,7 +151,7 @@
 			class:rt-receipt-printer__paper--stepped={stage === 'printing' && moving && feed === 'stepped'}
 			class:rt-receipt-printer__paper--smooth={stage === 'printing' && moving && feed !== 'stepped'}
 			style:animation-duration="{FEED_MS}ms"
-			aria-hidden={stage !== 'complete'}
+			aria-hidden={stage !== 'complete' && stage !== 'waiting'}
 		>
 			{@render children?.()}
 		</div>

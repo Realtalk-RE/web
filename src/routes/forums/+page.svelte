@@ -7,6 +7,7 @@
 	import { resolve } from '$app/paths';
 	import CategoryTabs, { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
+	import SponsoredSlot from '#lib/ads/SponsoredSlot.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
@@ -513,10 +514,15 @@
 			<Skeleton kind="post" count={4} label="Loading posts" />
 		</div>
 	{:else if feed.error}
-		<div class="forums__empty">
-			<p>{feed.error}</p>
-			<Button variant="outline" size="compact" onclick={() => loadFeed(feed)}>Try again</Button>
-		</div>
+		<EmptyState
+			icon="refresh"
+			title="Posts didn’t load"
+			note="Nothing was lost. Try again in a moment."
+		>
+			{#snippet action()}
+				<Button onclick={() => loadFeed(feed)}>Try again</Button>
+			{/snippet}
+		</EmptyState>
 	{:else}
 		{@const sorted = api.sortPosts(feed.posts, feed.sort)}
 		{#each sorted as p, i (p.id)}
@@ -554,6 +560,7 @@
 					</div>
 				{/if}
 			</div>
+			{#if i === 2}<SponsoredSlot topic="forums" />{/if}
 		{:else}
 			{@const forum = forumCategories.find((c) => c.id === feed.category)}
 			<EmptyState
@@ -677,17 +684,17 @@
 		flex-direction: column;
 		max-width: 38.75rem;
 		margin: 0 auto;
-		padding: 0 0 3rem;
+		padding: 0 0 var(--rt-space-7);
 		font-family: var(--rt-font-family);
 	}
 	.forums--framed {
-		padding: 0 0 3rem;
+		padding: 0 0 var(--rt-space-7);
 	}
 	.forums--multi {
 		width: 100%;
 		max-width: none;
 		box-sizing: border-box;
-		padding: 0 0 3rem;
+		padding: 0 0 var(--rt-space-7);
 	}
 
 	.forums__columns {
@@ -706,45 +713,30 @@
 	.forums__add {
 		position: sticky;
 		top: 1rem;
-		padding-top: 0.25rem;
+		padding-top: var(--rt-space-2);
 	}
 
 	.forums__embed {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 
 	.forums__notice {
 		margin: 0;
-		padding: 0.75rem 1.5rem;
+		padding: var(--rt-space-4) var(--rt-space-5);
 		border-bottom: 1px solid var(--rt-line);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 
-	.forums__empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.75rem;
-		margin: 0;
-		padding: 3rem 1.5rem;
-		text-align: center;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
-	}
-	.forums__empty p {
-		margin: 0;
-	}
 	.forums__skeleton {
-		padding: 1.5rem;
+		padding: var(--rt-space-5);
 	}
 	.forums__open {
 		display: inline-block;
-		padding: 0.5rem 1.5rem;
+		padding: var(--rt-space-2) var(--rt-space-5);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-blue-text);

@@ -3,9 +3,10 @@
 	import replies from './icons/replies.svg';
 	import articles from './icons/articles.svg';
 	import doors from './icons/doors.svg';
+	import activity from './icons/activity.svg';
 
 	/** The illustrated tab icons from canvas artboard 09, by tab id. */
-	export const profileTabIcons = { posts, replies, articles, doors };
+	export const profileTabIcons = { posts, replies, articles, doors, activity };
 </script>
 
 <script>
@@ -39,20 +40,19 @@
 <style>
 	.rt-profile-tabs {
 		display: flex;
-		gap: 1.75rem;
-		padding: 1rem 2rem 0;
 		border-bottom: 1px solid var(--rt-line);
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
 
 	.rt-profile-tabs__tab {
-		flex: none;
+		flex: 1 0 auto;
 		display: flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.5rem;
 		height: 3.75rem;
-		padding: 0 2px;
+		padding: 0 0.75rem;
 		border: 0;
 		background: none;
 		color: var(--rt-ink-2);
@@ -77,5 +77,16 @@
 	.rt-profile-tabs__tab:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: calc(var(--rt-focus-offset) * -1);
+	}
+
+	@media (max-width: 767px) {
+		.rt-profile-tabs__tab {
+			gap: 0.375rem;
+			padding: 0 0.5rem;
+		}
+		.rt-profile-tabs__tab img {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
 	}
 </style>

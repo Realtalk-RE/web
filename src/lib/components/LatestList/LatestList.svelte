@@ -74,6 +74,10 @@
 		text-decoration: none;
 	}
 
+	.rt-latest__row:first-child {
+		border-top: 0;
+	}
+
 	.rt-latest__row:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);

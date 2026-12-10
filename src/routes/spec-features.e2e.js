@@ -16,9 +16,10 @@ test('sign-in needs the 18+ and terms box before anything is sent', async ({ pag
 });
 
 test('signing in from a page comes back to it', async ({ page }) => {
-	await page.goto('/vault');
+	await page.goto('/me/profile');
 	await page.getByRole('button', { name: 'Sign in' }).click();
-	await expect(page).toHaveURL(/\/auth\?next=%2Fvault$/);
+	await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
+	expect(await page.evaluate(() => JSON.stringify(history.state))).toContain('/me/profile');
 });
 
 test('footer carries the ownership line, the license line and the new pages', async ({ page }) => {
@@ -33,7 +34,7 @@ test('footer carries the ownership line, the license line and the new pages', as
 	await expect(page.getByRole('heading', { name: 'You will not be pitched' })).toBeVisible();
 });
 
-test('the Deal Funnel moves a deal through Analyze, Offer and Escrow to My Vault', async ({
+test('the Deal Funnel moves a deal through Analyze, Offer and Escrow to My doors', async ({
 	page
 }) => {
 	await page.addInitScript(() => {
@@ -61,7 +62,10 @@ test('the Deal Funnel moves a deal through Analyze, Offer and Escrow to My Vault
 	const progress = page.getByRole('list', { name: 'Deal Funnel: step 1 of 4, Analyze' });
 	for (const name of ['1. Analyze', '2. Offer', '3. Escrow', '4. Closed'])
 		await expect(progress.getByText(name, { exact: true })).toBeVisible();
-	await expect(progress.getByRole('link', { name: 'My Vault' })).toHaveAttribute('href', '/vault');
+	await expect(progress.getByRole('link', { name: 'My doors' })).toHaveAttribute(
+		'href',
+		'/portfolio'
+	);
 	const lit = () => progress.locator('.dashes__step--on');
 	await expect(lit()).toHaveCount(1);
 
@@ -91,8 +95,8 @@ test('the Deal Funnel moves a deal through Analyze, Offer and Escrow to My Vault
 	await escrowSheet.getByRole('button', { name: 'Done' }).last().click();
 
 	const escrow = page.getByRole('region', { name: 'Step 3: Escrow' });
-	await escrow.getByRole('button', { name: 'Closed: move to My Vault' }).click();
-	await expect(page).toHaveURL(/\/vault$/);
+	await escrow.getByRole('button', { name: 'Closed: move to My doors' }).click();
+	await expect(page).toHaveURL(/\/portfolio$/);
 	const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('rt_vault_deals')));
 	expect(Object.values(stored)[0].stage).toBe('vault');
 	const draft = await page.evaluate(() => sessionStorage.getItem('rt-vault-draft'));
@@ -160,18 +164,16 @@ test('a calculator result can be saved as a deal card image', async ({ page }) =
 	if (process.env.CARD_OUT) fs.copyFileSync(path, process.env.CARD_OUT);
 });
 
-test('Deal Funnel has its own tab; My Vault is its own page', async ({ page }) => {
+test('Deal Funnel has its own tab; old Vault links open My doors', async ({ page }) => {
 	await page.setViewportSize({ width: 1200, height: 900 });
 	await page.goto('/');
 	await page.getByRole('navigation', { name: 'Sections' }).getByText('Deal Funnel').click();
 	await expect(page).toHaveURL(/\/funnel$/);
 	await expect(page.getByRole('heading', { name: 'Deal Funnel', level: 1 })).toBeVisible();
 	await page.goto('/vault');
-	await expect(page.getByRole('heading', { name: 'My Vault', level: 1 })).toBeVisible();
+	await expect(page).toHaveURL(/\/portfolio$/);
 	await page.goto('/vault?tab=deals');
 	await expect(page).toHaveURL(/\/funnel$/);
-	await page.goto('/portfolio');
-	await expect(page).toHaveURL(/\/vault$/);
 });
 
 test('Learn tab opens Construction and its topics', async ({ page }) => {
@@ -512,22 +514,13 @@ test('Find your market asks first beside the globe, then ranks markets and offer
 	).toBeVisible();
 });
 
-test('Beta: the bar says everything is free and links to the beta page and feedback', async ({
-	page
-}) => {
+test('the beta bar stays off while paid plans are live', async ({ page }) => {
 	await page.goto('/learn');
-	const bar = page.getByRole('note').filter({ hasText: 'Every feature is free while we test.' });
-	await expect(bar).toBeVisible();
-	await expect(bar.getByRole('link', { name: 'Send feedback' })).toHaveAttribute(
-		'href',
-		/^mailto:.*subject=RealTalk%20beta%20feedback/
-	);
-	await bar.getByRole('link', { name: 'About the beta' }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'About the beta' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Markets' })).toHaveAttribute(
 		'href',
 		'/learn/markets'
 	);
+	await expect(page.getByText('Every feature is free while we test.')).toHaveCount(0);
 });
 
 test('home shows nothing personal to a first-time visitor', async ({ page }) => {

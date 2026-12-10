@@ -7,32 +7,31 @@
 		finalize,
 		sendCode as requestCode,
 		verifyCode as submitCode,
-		welcomeHref
+		signedInPath,
+		signedUpPath
 	} from '#lib/auth';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Logo from '#lib/components/Logo/Logo.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
-	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
+	import { goto } from '$app/navigation';
 	import Checkbox from '#lib/components/Toggle/Checkbox.svelte';
 
-	let appleNoticeOpen = $state(false);
+	let { sheet = false } = $props();
 
 	const ctx = useClerkContext();
 
-	let identifierType = $state('email');
-	let identifier = $state('');
+	let email = $state('');
 	let code = $state('');
 	let error = $state('');
 	let step = $state('form');
 	let pendingResource = $state('signIn');
 	let busy = $state(false);
 	let agreed = $state(false);
-	const next = $derived(page.url.searchParams.get('next') ?? '');
+	const next = $derived(page.state.next || (page.url.searchParams.get('next') ?? ''));
 
-	const identifierReady = $derived(identifier.trim().length > 0 && agreed);
+	const emailReady = $derived(email.trim().length > 0 && agreed);
 	const codeReady = $derived(code.trim().length > 0);
 
 	async function sendCode(event) {
@@ -40,7 +39,7 @@
 		error = '';
 		busy = true;
 		try {
-			pendingResource = await requestCode(ctx.clerk, { identifier, identifierType });
+			pendingResource = await requestCode(ctx.clerk, email.trim());
 			step = 'code';
 		} catch (err) {
 			error = errorMessage(err);
@@ -54,13 +53,11 @@
 		error = '';
 		busy = true;
 		try {
-			const attempt = await submitCode(ctx.clerk, { pendingResource, identifierType, code });
+			const attempt = await submitCode(ctx.clerk, { pendingResource, code });
 			if (attempt.status === 'complete') {
-				await finalize(
-					ctx.clerk,
-					attempt.createdSessionId,
-					pendingResource === 'signUp' ? welcomeHref(next) : next
-				);
+				const destination =
+					pendingResource === 'signUp' ? signedUpPath(next) : signedInPath(next, localStorage);
+				await finalize(ctx.clerk, attempt.createdSessionId, destination);
 			} else {
 				error = `Additional steps required (${attempt.status}).`;
 			}
@@ -77,6 +74,15 @@
 		error = '';
 	}
 
+	function close() {
+		if (history.length > 1) history.back();
+		else goto('/');
+	}
+
+	function closeOnEscape(event) {
+		if (event.key === 'Escape') close();
+	}
+
 	function continueWith(oauthStrategy) {
 		if (!agreed) return;
 		startOAuth(ctx.clerk, oauthStrategy, next);
@@ -84,8 +90,9 @@
 </script>
 
 <svelte:head><title>Sign in · RealTalk</title></svelte:head>
+<svelte:window onkeydown={closeOnEscape} />
 
-<div class="auth">
+<div class="auth" class:auth--sheet={sheet}>
 	<header class="auth__top">
 		<a href="/" aria-label="RealTalk home" class="auth__brand">
 			<Logo kind="lockup" tone="blue" size={28} />
@@ -93,7 +100,15 @@
 	</header>
 
 	<main class="auth__main">
-		<div class="auth__panel">
+		<button type="button" class="auth__scrim" aria-label="Close" tabindex="-1" onclick={close}
+		></button>
+		<div class="auth__panel" role="dialog" aria-label="Sign in" aria-modal="true">
+			<button type="button" class="auth__close" onclick={close} aria-label="Close">
+				<Icon name="x" size={20} />
+			</button>
+			{#if sheet}
+				<div class="auth__logo"><Logo kind="lockup" tone="ink" size={28} /></div>
+			{/if}
 			{#if step === 'form'}
 				<div class="auth__intro">
 					<h1 class="auth__title">Welcome back</h1>
@@ -112,18 +127,6 @@
 				</div>
 
 				<div class="auth__oauth">
-					<div class="auth__apple">
-						<Button
-							variant="outline"
-							size="large"
-							shape="squircle"
-							disabled={!agreed}
-							onclick={() => (appleNoticeOpen = true)}
-						>
-							<ProviderMark provider="apple" />
-							Continue with Apple
-						</Button>
-					</div>
 					<Button
 						variant="outline"
 						size="large"
@@ -134,35 +137,37 @@
 						<ProviderMark provider="google" />
 						Continue with Google
 					</Button>
+					<Button
+						variant="outline"
+						size="large"
+						shape="squircle"
+						disabled={!agreed}
+						onclick={() => continueWith('oauth_facebook')}
+					>
+						<ProviderMark provider="facebook" />
+						Continue with Facebook
+					</Button>
 				</div>
 
 				<p class="auth__divider" aria-hidden="true"><span>or</span></p>
 
 				<form class="auth__form" onsubmit={sendCode}>
-					<SegmentedControl
-						options={[
-							{ id: 'email', label: 'Email' },
-							{ id: 'phone', label: 'Phone' }
-						]}
-						active={identifierType}
-						onchange={(id) => (identifierType = id)}
-					/>
 					<Input
-						label={identifierType === 'email' ? 'Email' : 'Phone number'}
-						placeholder={identifierType === 'email' ? 'you@example.com' : '+1 555 555 5555'}
-						inputmode={identifierType === 'email' ? 'email' : 'tel'}
-						bind:value={identifier}
+						label="Email"
+						placeholder="you@example.com"
+						inputmode="email"
+						bind:value={email}
 						{error}
 					/>
-					<Button variant="primary" size="large" type="submit" disabled={!identifierReady || busy}>
+					<Button variant="primary" size="large" type="submit" disabled={!emailReady || busy}>
 						Continue
 					</Button>
 				</form>
 			{:else}
-				<span class="auth__badge"><Icon name="chevron-right" size={28} /></span>
+				<span class="auth__badge"><Icon name="mail" size={28} /></span>
 				<div class="auth__intro">
 					<h1 class="auth__title">Check your email</h1>
-					<p class="auth__lede">We sent a code to <b>{identifier}</b>.</p>
+					<p class="auth__lede">We sent a code to <b>{email}</b>.</p>
 				</div>
 
 				<form class="auth__form" onsubmit={verifyCode}>
@@ -170,23 +175,12 @@
 					<Button variant="primary" size="large" type="submit" disabled={!codeReady || busy}>
 						Sign in
 					</Button>
-					<Button variant="link" type="button" onclick={startOver}>Start over</Button>
+					<Button variant="ghost" size="large" type="button" onclick={startOver}>Back</Button>
 				</form>
 			{/if}
 		</div>
 	</main>
 </div>
-
-<ConfirmDialog
-	bind:open={appleNoticeOpen}
-	tone="default"
-	icon="info"
-	title="Apple sign-in is temporarily unavailable"
-	message="We're working on it. Please continue with Google or use your email or phone number instead."
-	confirmLabel="Continue with Google"
-	cancelLabel="Close"
-	onconfirm={() => continueWith('oauth_google')}
-/>
 
 <style>
 	.auth {
@@ -202,7 +196,7 @@
 		align-items: center;
 		justify-content: center;
 		height: 5.5rem;
-		padding: 1.25rem 2rem;
+		padding: var(--rt-space-5) var(--rt-space-6);
 		width: 100%;
 		margin: 0;
 		box-sizing: border-box;
@@ -222,7 +216,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		padding: 2rem 1.25rem 3rem;
+		padding: var(--rt-space-6) var(--rt-space-5) var(--rt-space-7);
 		box-sizing: border-box;
 	}
 	.auth__panel {
@@ -230,7 +224,7 @@
 		max-width: 26rem;
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 	}
 	.auth__badge {
 		width: 4rem;
@@ -246,8 +240,8 @@
 	.auth__intro {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
-		margin-bottom: 0.75rem;
+		gap: var(--rt-space-2);
+		margin-bottom: var(--rt-space-4);
 	}
 	.auth__title {
 		margin: 0;
@@ -283,24 +277,20 @@
 	.auth__oauth {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-	}
-	.auth__apple :global(.rt-button) {
-		background: var(--rt-ink);
-		color: var(--rt-paper);
+		gap: var(--rt-space-4);
 	}
 	.auth__oauth :global(.rt-button) {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.625rem;
+		gap: var(--rt-space-2);
 		width: 100%;
 	}
 	.auth__divider {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		margin: 0.5rem 0;
+		gap: var(--rt-space-4);
+		margin: var(--rt-space-2) 0;
 		color: var(--rt-ink-2);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
@@ -315,9 +305,190 @@
 	.auth__form {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 	}
 	.auth__form :global(.rt-button) {
 		width: 100%;
+	}
+	.auth__scrim,
+	.auth__close,
+	.auth__logo {
+		display: none;
+	}
+	@media (min-width: 768px) {
+		.auth__top {
+			display: none;
+		}
+		.auth {
+			position: fixed;
+			inset: 0;
+			z-index: 60;
+			min-height: 0;
+			background: none;
+			pointer-events: none;
+		}
+		.auth__main {
+			position: relative;
+			padding: var(--rt-space-6);
+		}
+		.auth__scrim {
+			display: block;
+			position: absolute;
+			inset: 0;
+			border: 0;
+			padding: 0;
+			background: none;
+			cursor: default;
+			pointer-events: auto;
+		}
+		.auth__panel {
+			position: relative;
+			box-sizing: border-box;
+			max-width: 28rem;
+			max-height: 100%;
+			overflow-y: auto;
+			padding: 2.5rem var(--rt-space-6) var(--rt-space-6);
+			background: var(--rt-paper);
+			border-radius: var(--rt-radius-squircle-40);
+			corner-shape: var(--rt-corner-shape);
+			box-shadow: var(--rt-shadow-lift);
+			pointer-events: auto;
+			transform-origin: center;
+			animation: auth-panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+		}
+		.auth__close {
+			position: absolute;
+			top: 1rem;
+			right: 1rem;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: none;
+			color: var(--rt-ink);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+		}
+		.auth__close:focus-visible {
+			outline: var(--rt-focus-ring);
+			outline-offset: var(--rt-focus-offset);
+		}
+	}
+	@keyframes auth-panel-in {
+		from {
+			opacity: 0;
+			transform: scale(0.94);
+		}
+		to {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+	@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+		.auth__panel {
+			animation: none;
+		}
+	}
+	@media (max-width: 767px) {
+		.auth__top,
+		.auth__main {
+			padding-inline: 1rem;
+		}
+		.auth--sheet {
+			position: fixed;
+			inset: 0;
+			z-index: 60;
+			min-height: 0;
+			background: none;
+			pointer-events: none;
+		}
+		.auth--sheet .auth__top {
+			display: none;
+		}
+		.auth--sheet .auth__main {
+			position: relative;
+			align-items: flex-end;
+			padding: 0;
+		}
+		.auth--sheet .auth__scrim {
+			display: block;
+			position: absolute;
+			inset: 0;
+			border: 0;
+			padding: 0;
+			background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			cursor: default;
+			pointer-events: auto;
+			animation: auth-scrim-in 260ms ease-out both;
+		}
+		.auth--sheet .auth__panel {
+			position: relative;
+			box-sizing: border-box;
+			max-width: none;
+			max-height: calc(100dvh - 2.5rem);
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			padding: 1.5rem 1.5rem calc(2rem + env(safe-area-inset-bottom));
+			background: var(--rt-paper);
+			border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
+			corner-shape: var(--rt-corner-shape);
+			box-shadow: var(--rt-shadow-lift);
+			pointer-events: auto;
+			animation: auth-sheet-up 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+		}
+		.auth--sheet .auth__logo {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-height: 2.75rem;
+			color: var(--rt-ink);
+		}
+		.auth--sheet .auth__close {
+			position: absolute;
+			top: 1.5rem;
+			right: 1rem;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: none;
+			color: var(--rt-ink);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+		}
+		.auth--sheet .auth__close:focus-visible {
+			outline: var(--rt-focus-ring);
+			outline-offset: var(--rt-focus-offset);
+		}
+	}
+	@keyframes auth-sheet-up {
+		from {
+			transform: translateY(100%);
+		}
+		to {
+			transform: translateY(0);
+		}
+	}
+	@keyframes auth-scrim-in {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+	@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+		.auth--sheet .auth__panel,
+		.auth--sheet .auth__scrim {
+			animation: none;
+		}
 	}
 </style>

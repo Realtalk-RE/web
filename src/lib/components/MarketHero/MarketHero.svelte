@@ -9,7 +9,11 @@
 		{@render backdrop?.()}
 	</div>
 	<div class="rt-market-hero__blur" aria-hidden="true">
-		{#each [1, 2, 3, 4, 5] as step (step)}<span class="rt-market-hero__blur-step rt-market-hero__blur-step--{step}"></span>{/each}
+		{#each [1, 2, 3, 4, 5] as step (step)}
+			<span class="rt-market-hero__blur-step rt-market-hero__blur-step--{step}">
+				<span class="rt-market-hero__blur-copy">{@render backdrop?.()}</span>
+			</span>
+		{/each}
 	</div>
 	<div class="rt-market-hero__body">
 		<span class="rt-market-hero__mark">
@@ -58,10 +62,14 @@
 	.rt-market-hero__blur-step {
 		position: absolute;
 		inset: 0;
-		backdrop-filter: blur(var(--rt-blur-radius));
-		-webkit-backdrop-filter: blur(var(--rt-blur-radius));
+		filter: blur(var(--rt-blur-radius));
 		-webkit-mask-image: linear-gradient(to right, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
 		mask-image: linear-gradient(to right, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
+	}
+	.rt-market-hero__blur-copy {
+		position: absolute;
+		inset: 0;
+		transform: scale(1.15);
 	}
 	.rt-market-hero__blur-step--1 {
 		--rt-blur-radius: 2px;
@@ -88,7 +96,10 @@
 		--rt-blur-solid: 15%;
 		--rt-blur-end: 35%;
 	}
-	.rt-market-hero__blur-step--5 {
+	.rt-market-hero__blur-step--5::after {
+		content: '';
+		position: absolute;
+		inset: 0;
 		background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
 	}
 	@media (max-width: 767px) {

@@ -193,18 +193,19 @@ export async function getListing(id, center) {
 // the colors live in the design system's ImmersiveMap/infoRamps.js. `ramp` (token pair) stays
 // for callers that only know two-color ramps.
 const LOOKS = {
-	'rent-growth': { look: 'buildings', rampName: 'growth' },
-	flood: { look: 'buildings', rampName: 'flood' },
-	crime: { look: 'buildings', rampName: 'heat' },
-	schools: { look: 'buildings', rampName: 'growth' },
-	price: { look: 'buildings', rampName: 'teal-red' }
+	'rent-growth': { look: 'buildings', rampName: 'blue', icon: 'growth' },
+	flood: { look: 'buildings', rampName: 'blue', icon: 'waves' },
+	crime: { look: 'buildings', rampName: 'blue', icon: 'shield-warning' },
+	schools: { look: 'buildings', rampName: 'blue', icon: 'graduation-cap' },
+	price: { look: 'buildings', rampName: 'blue', icon: 'currency-dollar' }
 };
+const BLUE_RAMP = ['#EEF3FB', '#2F7FE0'];
 const RAMPS = {
-	'rent-growth': ['var(--rt-wash)', 'var(--rt-up)'],
-	flood: ['var(--rt-wash)', 'var(--rt-blue)'],
-	crime: ['var(--rt-up)', 'var(--rt-error)'],
-	schools: ['var(--rt-error)', 'var(--rt-up)'],
-	price: ['var(--rt-map-ramp-start)', 'var(--rt-map-ramp-end)']
+	'rent-growth': BLUE_RAMP,
+	flood: BLUE_RAMP,
+	crime: BLUE_RAMP,
+	schools: BLUE_RAMP,
+	price: BLUE_RAMP
 };
 
 /** "+3.1%" / "−1.9%" for a percent layer; "$356k" / "$1.29M" for a dollar layer. */
@@ -272,79 +273,4 @@ export async function loadViewportInfoViews({ lat, lon, spanMeters }, signal) {
 		if (error?.name === 'AbortError') throw error;
 		return [];
 	}
-}
-
-// Sample info views, for the design boards only (/design): what each view looks like with
-// data, labelled as sample on screen. Never shown on the real map.
-const INFO_GRID = 9;
-
-/** A smooth sample field: a few soft hot spots, deterministic so it never flickers. */
-function sampleField(spots) {
-	const rows = [];
-	for (let r = 0; r < INFO_GRID; r++) {
-		const row = [];
-		for (let c = 0; c < INFO_GRID; c++) {
-			let v = 0.08;
-			for (const [sr, sc, strength, spread] of spots) {
-				const d2 = (r - sr) ** 2 + (c - sc) ** 2;
-				v += strength * Math.exp(-d2 / (2 * spread * spread));
-			}
-			row.push(Math.min(1, Math.round(v * 100) / 100));
-		}
-		rows.push(row);
-	}
-	return rows;
-}
-
-const sampleViews = [
-	{
-		id: 'crime',
-		label: 'Crime',
-		low: '4',
-		high: '61 per 1k',
-		ramp: ['var(--rt-wash)', 'var(--rt-error)'],
-		// Uncertain data: a soft haze on the ground, with police stations as dots.
-		look: 'haze',
-		rampName: 'haze-red',
-		stations: 'police',
-		source: 'Sample data · Nov 12, 2026',
-		values: sampleField([
-			[3, 2, 0.85, 1.6],
-			[6, 6, 0.55, 1.3],
-			[1, 7, 0.3, 1.1]
-		])
-	},
-	{
-		id: 'rent-growth',
-		label: 'Rent growth',
-		low: '-1.2%',
-		high: '+6.8%',
-		ramp: ['var(--rt-wash)', 'var(--rt-up)'],
-		look: 'buildings',
-		rampName: 'heat',
-		source: 'Sample data · Nov 12, 2026',
-		values: sampleField([
-			[2, 5, 0.8, 1.8],
-			[7, 2, 0.6, 1.5]
-		])
-	},
-	{
-		id: 'price',
-		label: 'Median price',
-		low: '$240k',
-		high: '$720k',
-		ramp: ['var(--rt-map-ramp-start)', 'var(--rt-map-ramp-end)'],
-		look: 'buildings',
-		rampName: 'teal-red',
-		source: 'Sample data · Nov 12, 2026',
-		values: sampleField([
-			[1, 4, 0.9, 2.2],
-			[5, 7, 0.5, 1.4],
-			[7, 1, 0.25, 1.2]
-		])
-	}
-];
-
-export function sampleInfoViews() {
-	return Promise.resolve(sampleViews);
 }

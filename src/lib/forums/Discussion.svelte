@@ -5,12 +5,22 @@
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
+	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import * as forum from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { useClerkContext } from 'svelte-clerk';
 
-	let { threadKey, href, list, publish, placeholder, emptyText, label = 'Discussion' } = $props();
+	let {
+		threadKey,
+		href,
+		list,
+		publish,
+		placeholder,
+		emptyTitle,
+		emptyText,
+		label = 'Discussion'
+	} = $props();
 
 	const PAGE = 20;
 	const NOTICE_MS = 4000;
@@ -21,7 +31,6 @@
 	let takes = $state([]);
 	let hasMore = $state(false);
 	let repliesStatus = $state('idle');
-	let repliesError = $state('');
 	let loadingMore = $state(false);
 	let draft = $state('');
 	let posting = $state(false);
@@ -47,9 +56,8 @@
 			takes = result.replies;
 			hasMore = result.hasMore;
 			repliesStatus = 'ready';
-		} catch (err) {
+		} catch {
 			if (loadKey !== key) return;
-			repliesError = err instanceof Error ? err.message : 'Could not load the discussion.';
 			repliesStatus = 'error';
 		}
 	}
@@ -226,12 +234,15 @@
 			<Skeleton kind="post" count={3} label="Loading the discussion" />
 		</div>
 	{:else if repliesStatus === 'error'}
-		<div class="discussion__empty">
-			<p>{repliesError}</p>
-			<Button variant="outline" size="compact" onclick={() => loadReplies(threadKey, tab)}
-				>Try again</Button
-			>
-		</div>
+		<EmptyState
+			icon="refresh"
+			title="Replies didn’t load"
+			note="Nothing was lost. Try again in a moment."
+		>
+			{#snippet action()}
+				<Button onclick={() => loadReplies(threadKey, tab)}>Try again</Button>
+			{/snippet}
+		</EmptyState>
 	{:else}
 		{#each takes as p, i (p.id)}
 			{@const open = openThread === p.id}
@@ -261,7 +272,7 @@
 				{/if}
 			</div>
 		{:else}
-			<p class="discussion__empty">{emptyText}</p>
+			<EmptyState icon="chat" title={emptyTitle} note={emptyText} />
 		{/each}
 
 		{#if hasMore}
@@ -281,27 +292,18 @@
 	}
 
 	.discussion__empty {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.75rem;
-		margin: 0;
-		padding: 2rem;
-		color: var(--rt-ink-2);
-	}
-	.discussion__empty p {
-		margin: 0;
+		padding: var(--rt-space-6);
 	}
 
 	.discussion__more {
 		display: flex;
 		justify-content: center;
-		padding: 1rem;
+		padding: var(--rt-space-4);
 	}
 
 	.discussion__notice {
 		margin: 0;
-		padding: 0 2rem 1.5rem;
+		padding: 0 var(--rt-space-6) var(--rt-space-5);
 		color: var(--rt-ink-2);
 	}
 	.discussion__notice:empty {

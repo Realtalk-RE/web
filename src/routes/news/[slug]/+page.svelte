@@ -33,9 +33,11 @@
 		idFromSlug
 	} from '#lib/articles.js';
 	import { topics } from '#lib/topics.js';
+	import { sponsorFor } from '#lib/sponsors.js';
 	import { authorHref } from '#lib/staff.js';
 	import { useMeter, limits } from '#lib/meter.js';
 	import { startPlusCheckout } from '#lib/checkout.js';
+	import { CANCEL_TERMS } from '#lib/plusOffer.svelte.js';
 	import ReadsProgress from '#lib/components/ReadsProgress/ReadsProgress.svelte';
 	import { readIntent, pitchFor } from '#lib/intent.js';
 	import { userPlace } from '#lib/place.svelte.js';
@@ -70,7 +72,6 @@
 
 	const ctx = useClerkContext();
 
-	const CANCEL_TERMS = 'Cancel in one click. We remind you 3 days before you’re charged.';
 	let checkoutBusy = $state('');
 	let checkoutError = $state('');
 	let meterStatus = $state(null);
@@ -277,6 +278,9 @@
 	const RAIL_STORIES = 4;
 	const others = $derived(more.filter((a) => a.id !== article?.id));
 	const topic = $derived(topics.find((t) => t.label === article?.topicLabel));
+	const sponsor = $derived(
+		meterStatus && !meterStatus.member && !gate && !editing ? sponsorFor(topic?.id) : null
+	);
 	const sameTopic = $derived(
 		others.filter((a) => a.topicLabel === article?.topicLabel).slice(0, RAIL_STORIES)
 	);
@@ -371,6 +375,23 @@
 	<title>{article ? `${article.headline} — RealTalk` : 'RealTalk'}</title>
 	{#if article?.dek}<meta name="description" content={article.dek} />{/if}
 </svelte:head>
+
+{#snippet sponsorCard()}
+	{#if sponsor}
+		<aside aria-label="Sponsored">
+			<AdCard
+				tiles={sponsor.tiles}
+				image={sponsor.image}
+				imageAlt={sponsor.imageAlt}
+				sponsor={sponsor.sponsor}
+				title={sponsor.title}
+				body={sponsor.body}
+				actionLabel={sponsor.actionLabel}
+				onaction={() => window.open(sponsor.href, '_blank', 'noopener,noreferrer')}
+			/>
+		</aside>
+	{/if}
+{/snippet}
 
 {#snippet dealPrompt()}
 	<aside class="story__deal" aria-label="Check a deal">
@@ -557,6 +578,7 @@
 	{#if article && !gate && !editing}
 		<aside class="rail">
 			{#if !phone}{@render dealPrompt()}{/if}
+			{#if !phone}{@render sponsorCard()}{/if}
 			{#if railStories.length}
 				<RailCard
 					title={sameTopic.length ? `More in ${article.topicLabel}` : 'More stories'}
@@ -634,11 +656,11 @@
 	.read {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 22.5rem;
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		align-items: start;
 		max-width: 80rem;
 		margin: 0 auto;
-		padding: 0 2rem 4rem;
+		padding: 0 var(--rt-space-6) var(--rt-space-8);
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -649,7 +671,7 @@
 	@media (max-width: 1023px) {
 		.read {
 			grid-template-columns: minmax(0, 1fr);
-			padding: 0 1rem 4rem;
+			padding: 0 var(--rt-space-4) var(--rt-space-8);
 		}
 	}
 
@@ -673,8 +695,8 @@
 		overflow-wrap: anywhere;
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: 0.75rem var(--rt-container-inset) 1.75rem;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-4) var(--rt-container-inset) var(--rt-space-6);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {
@@ -687,7 +709,7 @@
 		}
 		.story__sheet {
 			--rt-container-inset: 0rem;
-			padding: 0 0 1.25rem;
+			padding: 0 0 var(--rt-space-5);
 		}
 		.story__sheet > .story__status,
 		.story__sheet > :global(.rt-reads) {
@@ -705,9 +727,9 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 		margin-inline: calc(-1 * var(--rt-container-inset));
-		padding: 0.75rem var(--rt-container-inset);
+		padding: var(--rt-space-4) var(--rt-container-inset);
 		background: var(--rt-paper);
 		border-bottom: 1px solid var(--rt-line);
 	}
@@ -725,7 +747,7 @@
 		display: none;
 	}
 	.story > .story__status {
-		padding: 2rem;
+		padding: var(--rt-space-6);
 	}
 	.story__status--error {
 		color: var(--rt-error);
@@ -735,32 +757,32 @@
 		min-width: 0;
 	}
 	.story > .story__deal {
-		padding: 1.25rem 1rem;
+		padding: var(--rt-space-5) var(--rt-space-4);
 		border-bottom: 1px solid var(--rt-line);
 	}
 
 	.story__loading {
 		display: grid;
-		gap: 1.5rem;
-		padding: 2rem;
+		gap: var(--rt-space-5);
+		padding: var(--rt-space-6);
 	}
 
 	.rail {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 		min-width: 0;
-		padding-top: 1.5rem;
+		padding-top: var(--rt-space-5);
 	}
 
 	.rail__story {
-		padding: 0 1.25rem;
+		padding: 0 var(--rt-space-5);
 	}
 
 	.rail__link {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.25rem;
+		gap: var(--rt-space-2);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		font-weight: 600;

@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import Button from '#lib/components/Button/Button.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import StoryRow from '#lib/components/StoryRow/StoryRow.svelte';
@@ -27,6 +28,7 @@
 
 	const MAP_SPAN_METERS = 24000;
 	const MAP_WIDTH_PX = 320;
+	let mapActive = $state(false);
 	const CLOCK_TICK_MS = 15000;
 
 	let { data } = $props();
@@ -91,27 +93,48 @@
 		const url = new URL(page.url);
 		if (id === 'all') url.searchParams.delete('show');
 		else url.searchParams.set('show', id);
-		goto(url, { replace: true, reset: false });
+		goto(url, { replaceState: true, keepFocus: true, noScroll: true });
 	}
 </script>
+
+<svelte:window
+	onpointerdown={(e) => mapActive && !e.target.closest?.('.market__map') && (mapActive = false)}
+/>
 
 <Seo
 	title="{market.name} real estate market"
 	description="Prices, rents and what it takes to cash flow in {market.name}."
 />
 
+{#snippet photoCredit()}
+	Photo by <a href={market.photo.creditUrl} target="_blank" rel="noopener">{market.photo.credit}</a>
+	on
+	<a href={market.photo.sourceUrl} target="_blank" rel="noopener"
+		>{market.photo.source ?? 'Unsplash'}</a
+	>{#if market.photo.license}
+		· {market.photo.license}{/if}
+{/snippet}
+
 <MarketHero
+	credit={market.photo ? photoCredit : undefined}
 	name={market.name}
 	localTime={localTimeLabel(market.timeZone, now)}
 	description={profile?.plain ?? `Stories, homes for sale and charts for ${market.place}.`}
 >
-	{#snippet backdrop()}<img
-			class="market__cover"
-			src={photoSrc(market)}
-			alt=""
-			fetchpriority="high"
-		/>{/snippet}
-	{#snippet mark()}<img src={market.icon} alt="" width="36" height="36" />{/snippet}
+	{#snippet backdrop()}
+		{#if market.photo}
+			<img class="market__cover" src={photoSrc(market)} alt="" fetchpriority="high" />
+		{:else}
+			<span class="market__cover market__cover--plain"></span>
+		{/if}
+	{/snippet}
+	{#snippet mark()}
+		{#if market.icon}
+			<img src={market.icon} alt="" width="36" height="36" />
+		{:else}
+			<Icon name="pin" size={28} />
+		{/if}
+	{/snippet}
 	{#snippet action()}
 		<Button
 			variant={subscribed ? 'outline' : 'primary'}
@@ -119,12 +142,6 @@
 		>
 			{subscribed ? 'Subscribed' : 'Subscribe'}
 		</Button>
-	{/snippet}
-	{#snippet credit()}
-		Photo by <a href={market.photo.creditUrl} target="_blank" rel="noopener"
-			>{market.photo.credit}</a
-		>
-		on <a href={market.photo.sourceUrl} target="_blank" rel="noopener">Unsplash</a>
 	{/snippet}
 </MarketHero>
 
@@ -196,15 +213,27 @@
 						imageAlt={item.story.imageAlt}
 					/>
 				{:else}
-					<PropertyCard {...item.card} cityLabel={market.code} cityHref="/markets/{market.code}">
-						{#snippet vote()}<ListingVote market={market.code} listing={item.listing} />{/snippet}
-					</PropertyCard>
+					<div class="market__cell">
+						<PropertyCard
+							size="compact"
+							{...item.card}
+							cityLabel={market.code}
+							cityHref="/markets/{market.code}"
+						>
+							{#snippet vote()}<ListingVote market={market.code} listing={item.listing} />{/snippet}
+						</PropertyCard>
+					</div>
 				{/if}
 			{/each}
 		</section>
 
 		<aside class="market__side" aria-label="About {market.name}">
-			<span class="market__avatar"><img src={market.icon} alt="" width="32" height="32" /></span>
+			<span class="market__avatar">
+				{#if market.icon}<img src={market.icon} alt="" width="32" height="32" />{:else}<Icon
+						name="pin"
+						size={20}
+					/>{/if}
+			</span>
 			<h2 class="market__title">{market.name}</h2>
 			<p class="market__blurb">
 				Stories, homes for sale and charts for {market.place}.
@@ -216,7 +245,15 @@
 			>
 				{subscribed ? 'Subscribed' : 'Subscribe'}
 			</Button>
-			<div class="market__map" role="region" aria-label="{market.name} map">
+			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+			<div
+				class="market__map"
+				class:market__map--active={mapActive}
+				role="region"
+				aria-label="{market.name} map"
+				onclick={() => (mapActive = true)}
+				onpointerleave={(e) => e.pointerType === 'mouse' && (mapActive = false)}
+			>
 				<ImmersiveMap
 					{camera}
 					markers={feed.pins}
@@ -241,26 +278,29 @@
 		height: 100%;
 		object-fit: cover;
 	}
+	.market__cover--plain {
+		background: var(--rt-cta);
+	}
 	.market {
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		box-sizing: border-box;
 		max-width: 64rem;
 		margin: 0 auto;
-		padding: 1rem 1.25rem 4rem;
+		padding: var(--rt-space-4) var(--rt-space-5) var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
 	.market__switch {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--rt-space-2);
 	}
 	.market__columns {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 20rem;
-		gap: 3rem;
+		gap: var(--rt-space-7);
 		align-items: start;
 	}
 	.market__feed,
@@ -268,11 +308,31 @@
 	.market__chart {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		min-width: 0;
 	}
 	.market__feed {
-		gap: 2rem;
+		gap: 0;
+		overflow: hidden;
+		border: 1px solid var(--rt-line);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+	}
+	.market__feed > :global(*) {
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.market__feed > :global(*:last-child) {
+		border-bottom: 0;
+	}
+	.market__feed > :global(.rt-story-row:last-child) {
+		border-bottom: 0;
+	}
+	.market__chart,
+	.market__cell {
+		padding: var(--rt-space-5);
+	}
+	.market__feed > .market__meta {
+		padding: var(--rt-space-5);
 	}
 	.market__side {
 		position: sticky;
@@ -311,6 +371,12 @@
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);
 	}
+	.market__map > :global(*) {
+		pointer-events: none;
+	}
+	.market__map--active > :global(*) {
+		pointer-events: auto;
+	}
 	.market__meta {
 		margin: 0;
 		font-size: var(--rt-meta-size);
@@ -323,10 +389,15 @@
 	@media (max-width: 60rem) {
 		.market__columns {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 2rem;
+			gap: var(--rt-space-6);
 		}
 		.market__side {
 			position: static;
+		}
+	}
+	@media (max-width: 767px) {
+		.market {
+			padding-inline: 1rem;
 		}
 	}
 </style>

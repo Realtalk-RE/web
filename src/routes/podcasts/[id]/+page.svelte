@@ -2,7 +2,8 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
-	import VideoEmbed from '#lib/components/VideoPlayer/VideoEmbed.svelte';
+	import Seo from '#lib/Seo.svelte';
+	import { stage } from '#lib/brief/player.svelte.js';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import ArticleCard from '#lib/components/ArticleCard/ArticleCard.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
@@ -55,7 +56,10 @@
 	});
 </script>
 
-<svelte:head><title>{episode ? episode.title : 'Podcast'} · RealTalk</title></svelte:head>
+<Seo
+	title={episode?.title ?? 'Podcast'}
+	description={episode?.summary || (episode ? `${episode.show} on RealTalk` : '')}
+/>
 
 {#if loading}
 	<PageSheet title="Podcasts">
@@ -64,6 +68,7 @@
 {:else if !episode}
 	<PageSheet title="Podcasts">
 		<EmptyState
+			fill
 			icon="podcasts"
 			title={failed ? 'Episodes didn’t load' : 'We can’t find that episode'}
 			note={failed
@@ -79,7 +84,16 @@
 	<PageSheet title={episode.title} intro={[episode.show, episode.date].filter(Boolean).join(' · ')}>
 		<div class="episode__stage">
 			{#if episode.videoId}
-				<VideoEmbed videoId={episode.videoId} title={episode.title} />
+				<div
+					class="episode__player"
+					role="region"
+					aria-label={episode.title}
+					use:stage={{
+						id: episode.videoId,
+						title: episode.title,
+						description: episode.summary ?? ''
+					}}
+				></div>
 			{:else}
 				<EmptyState
 					icon="podcasts"
@@ -110,6 +124,25 @@
 			{/if}
 		</div>
 
+		{#if episode.notes?.length || episode.transcript}
+			<div class="episode__extra">
+				{#if episode.notes?.length}
+					<section aria-label="Show notes">
+						<SectionHead title="Show notes" />
+						<ul class="episode__notes">
+							{#each episode.notes as note, i (i)}<li>{note}</li>{/each}
+						</ul>
+					</section>
+				{/if}
+				{#if episode.transcript}
+					<details class="episode__transcript">
+						<summary>Read the transcript</summary>
+						<p>{episode.transcript}</p>
+					</details>
+				{/if}
+			</div>
+		{/if}
+
 		<div class="episode__discussion">
 			<Discussion
 				threadKey={episode.id}
@@ -117,7 +150,8 @@
 				list={(options) => listEpisodeReplies(episode.id, options)}
 				publish={(body) => replyToEpisode(episode.id, body)}
 				placeholder="Add your comment on this episode"
-				emptyText="No comments yet. Be the first to share what you took from this episode."
+				emptyTitle="Yours could be the first comment"
+				emptyText="Share what you took from this episode."
 				label="Comments"
 			/>
 		</div>
@@ -191,8 +225,15 @@
 	.episode__stage {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		max-width: 56rem;
+	}
+	.episode__player {
+		aspect-ratio: 16 / 9;
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-ink);
+		box-shadow: var(--rt-shadow-lift);
 	}
 	.episode__summary {
 		margin: 0;
@@ -210,7 +251,7 @@
 	.episode__around {
 		display: grid;
 		grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-		gap: 2rem;
+		gap: var(--rt-space-6);
 		align-items: start;
 	}
 	@media (max-width: 60rem) {
@@ -221,7 +262,7 @@
 	.episode__column {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		min-width: 0;
 	}
 	.episode__column :global(.rt-section-head),
@@ -238,11 +279,39 @@
 	.episode__more {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 	}
 	.episode__more-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-		gap: 1.5rem;
+		gap: var(--rt-space-5);
+	}
+	.episode__extra {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		max-width: 44rem;
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink);
+	}
+	.episode__notes {
+		margin: 0;
+		padding-left: var(--rt-space-5);
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+	}
+	.episode__transcript summary {
+		cursor: pointer;
+		color: var(--rt-blue-text);
+		font-weight: var(--rt-title-weight);
+	}
+	.episode__transcript p {
+		margin: 0;
+		padding-top: var(--rt-space-3);
+		white-space: pre-line;
+		color: var(--rt-ink-2);
 	}
 </style>

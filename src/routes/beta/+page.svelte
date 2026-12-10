@@ -13,7 +13,7 @@
 			href: '/analyze'
 		},
 		{
-			name: 'Deal Funnel and My Vault',
+			name: 'Deal Funnel and My doors',
 			note: 'Track deals from analysis to closing',
 			href: '/funnel'
 		},

@@ -5,7 +5,12 @@ export const FEATURES = {
 	notifications: false,
 	rates: false,
 	textletter: false,
-	channels: false
+	channels: false,
+	guideEmails: false,
+	newsletter: false,
+	ask: false,
+	sneakyPreorder: false,
+	trending: false
 };
 
 export const featureOn = (name) => FEATURES[name] === true;

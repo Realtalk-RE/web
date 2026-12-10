@@ -74,8 +74,8 @@
 	--rt-meta-tracking: -0.011em;
 
 	/* Shape */
-	--rt-radius-squircle-24: 24px;
-	--rt-radius-squircle-40: 40px;
+	--rt-radius-squircle-24: 1.5rem;
+	--rt-radius-squircle-40: 2.5rem;
 	--rt-radius-pill: 9999px;
 
 	/* Shape — the canvas draws squircles with `corner-shape: squircle` on top of these radii.
@@ -92,6 +92,40 @@
 	--rt-disabled-opacity: 0.4;
 	--rt-focus-ring: 2px solid var(--rt-blue);
 	--rt-focus-offset: 3px;
+
+	--rt-space-1: 0.25rem;
+	--rt-space-2: 0.5rem;
+	--rt-space-3: 0.75rem;
+	--rt-space-4: 1rem;
+	--rt-space-5: 1.5rem;
+	--rt-space-6: 2rem;
+	--rt-space-7: 3rem;
+	--rt-space-8: 4rem;
+	--rt-gutter: 1.5rem;
+}
+
+@media (min-width: 768px) {
+	:root,
+	[data-theme='light'] {
+		--rt-gutter: 2rem;
+	}
+}
+
+@media (max-width: 767px) {
+	:root,
+	[data-theme='light'] {
+		--rt-radius-squircle-24: 1rem;
+		--rt-radius-squircle-40: 1.75rem;
+	}
+}
+
+.rt-bleed {
+	margin-inline: calc(-1 * var(--rt-bleed, 0rem));
+	padding-inline: var(--rt-bleed, 0rem);
+}
+
+.rt-bleed--flush {
+	padding-inline: 0;
 }
 
 [data-theme='dark'] {
@@ -146,6 +180,8 @@ html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 	overflow-x: clip;
+	touch-action: pan-y pinch-zoom;
+	overscroll-behavior-x: none;
 }
 
 @media (max-width: 767px) {
@@ -178,4 +214,12 @@ textarea,
 select {
 	letter-spacing: inherit;
 	font-variant-numeric: inherit;
+}
+
+@media (pointer: coarse) {
+	input:not([type='checkbox'], [type='radio'], [type='range']),
+	textarea,
+	select {
+		font-size: max(1rem, 16px) !important;
+	}
 }

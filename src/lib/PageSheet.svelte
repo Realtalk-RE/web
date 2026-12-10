@@ -1,13 +1,28 @@
 <script>
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 
-	let { title, intro = '', action, toolbar, compact = false, children } = $props();
+	let {
+		title,
+		intro = '',
+		action,
+		heading,
+		toolbar,
+		ruled = true,
+		compact = false,
+		children
+	} = $props();
 </script>
 
-<main class="page">
+<main class="page" class:page--unruled={!ruled}>
 	<div class="page__sheet" class:page__sheet--compact={compact}>
-		<header class="page__head">
-			<SectionHead {title} level={1} size={compact ? 'title' : 'display'} {action} />
+		<header class="page__head" class:page__head--bare={!title && !intro}>
+			{#if title}<SectionHead
+					{title}
+					level={1}
+					size={compact ? 'title' : 'display'}
+					{action}
+					{heading}
+				/>{/if}
 			{#if intro}<p class="page__intro">{intro}</p>{/if}
 			{#if toolbar}<div class="page__toolbar">{@render toolbar()}</div>{/if}
 		</header>
@@ -21,7 +36,7 @@
 	.page {
 		width: 100%;
 		margin: 0 auto;
-		padding: 0 2rem 3rem;
+		padding: 0 var(--rt-gutter) var(--rt-space-7);
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
@@ -36,11 +51,25 @@
 	}
 
 	.page__head {
-		padding: 2rem 2rem 1rem;
+		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-4);
 		border-bottom: 1px solid var(--rt-line);
 	}
+	.page__head--bare {
+		padding-top: 0;
+		border-bottom: 0;
+	}
+	.page__head--bare .page__toolbar {
+		margin-top: 0;
+	}
+	.page--unruled .page__head {
+		border-bottom: 0;
+		padding-bottom: var(--rt-space-2);
+	}
+	.page--unruled .page__body {
+		padding-top: 0;
+	}
 	.page__head :global(.rt-section-head) {
-		padding-bottom: 0.5rem;
+		padding-bottom: var(--rt-space-2);
 	}
 	.page__intro {
 		margin: 0;
@@ -53,7 +82,7 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		column-gap: 0.75rem;
-		padding: 1rem 2rem 0.75rem;
+		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-3);
 	}
 	.page__sheet--compact .page__head :global(.rt-section-head) {
 		padding-bottom: 0;
@@ -64,36 +93,38 @@
 	.page__toolbar {
 		display: flex;
 		justify-content: flex-start;
-		margin-top: 1.25rem;
+		margin-top: var(--rt-space-4);
 	}
 
 	.page__body {
-		--rt-container-inset: 2rem;
+		--rt-container-inset: var(--rt-gutter);
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
-		padding: 2rem;
+		gap: var(--rt-space-5);
+		padding: var(--rt-gutter);
 	}
 
-	/* Mobile — N6: one column, no frame. */
 	@media (max-width: 767px) {
 		.page {
-			padding: 0 1.5rem 2rem;
+			--rt-bleed: var(--rt-gutter);
+			padding: 0 0 var(--rt-space-4);
 		}
 		.page__sheet {
 			border: 0;
 			background: none;
 		}
 		.page__head {
-			padding: 1.5rem 0 1rem;
+			padding: var(--rt-space-4) var(--rt-gutter);
+		}
+		.page__head--bare {
+			padding-top: 0;
 		}
 		.page__sheet--compact .page__head {
-			padding: 1rem 0 0.5rem;
+			padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
 		}
 		.page__body {
-			--rt-container-inset: 1.5rem;
-			gap: 1.75rem;
-			padding: 1.5rem 0;
+			gap: var(--rt-space-5);
+			padding: var(--rt-space-4) var(--rt-gutter);
 		}
 	}
 </style>

@@ -1,7 +1,15 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 
-	let { options = [], value = '', onchange, label = 'Sort' } = $props();
+	let {
+		options = [],
+		actions = [],
+		value = '',
+		onchange,
+		onaction,
+		label = 'Sort',
+		heading = false
+	} = $props();
 
 	let open = $state(false);
 	let root = $state();
@@ -12,6 +20,12 @@
 	function pick(option) {
 		open = false;
 		onchange?.(option.id);
+		button?.focus();
+	}
+
+	function act(action) {
+		open = false;
+		onaction?.(action.id);
 		button?.focus();
 	}
 
@@ -27,7 +41,7 @@
 			open = true;
 			return;
 		}
-		const items = [...root.querySelectorAll('[role="option"]')];
+		const items = [...root.querySelectorAll('.rt-sort-menu__option')];
 		const at = items.indexOf(document.activeElement);
 		const next =
 			event.key === 'ArrowDown' ? Math.min(items.length - 1, at + 1) : Math.max(0, at - 1);
@@ -39,11 +53,12 @@
 	}
 </script>
 
-<div class="rt-sort-menu" bind:this={root} {onfocusout}>
+{#snippet trigger()}
 	<button
 		bind:this={button}
 		type="button"
 		class="rt-sort-menu__trigger"
+		class:rt-sort-menu__trigger--heading={heading}
 		class:rt-sort-menu__trigger--open={open}
 		aria-haspopup="listbox"
 		aria-expanded={open}
@@ -51,9 +66,17 @@
 		{onkeydown}
 		onclick={() => (open = !open)}
 	>
-		<span>{current}</span>
-		<span class="rt-sort-menu__chevron"><Icon name="chevron-down" size={16} /></span>
+		<span>{current || label}</span>
+		<span class="rt-sort-menu__chevron"><Icon name="chevron-down" size={heading ? 24 : 16} /></span>
 	</button>
+{/snippet}
+
+<div class="rt-sort-menu" bind:this={root} {onfocusout}>
+	{#if heading}
+		<h1 class="rt-sort-menu__heading">{@render trigger()}</h1>
+	{:else}
+		{@render trigger()}
+	{/if}
 	{#if open}
 		<ul class="rt-sort-menu__list" role="listbox" aria-label={label} {onkeydown}>
 			{#each options as option (option.id)}
@@ -70,6 +93,17 @@
 					</button>
 				</li>
 			{/each}
+			{#if actions.length}
+				<li class="rt-sort-menu__rule" role="separator"></li>
+				{#each actions as action (action.id)}
+					<li>
+						<button type="button" class="rt-sort-menu__option" onclick={() => act(action)}>
+							{action.label}
+							<Icon name="plus" size={18} />
+						</button>
+					</li>
+				{/each}
+			{/if}
 		</ul>
 	{/if}
 </div>
@@ -106,6 +140,24 @@
 		outline-offset: 2px;
 	}
 
+	.rt-sort-menu__heading {
+		margin: 0;
+		font: inherit;
+	}
+	.rt-sort-menu__trigger--heading {
+		height: auto;
+		padding: 0;
+		gap: 0.5rem;
+		background: none;
+		border-radius: 0;
+		text-align: start;
+		color: var(--rt-ink);
+		font-size: var(--rt-display-size);
+		line-height: var(--rt-display-line);
+		font-weight: var(--rt-display-weight);
+		letter-spacing: var(--rt-display-tracking);
+	}
+
 	.rt-sort-menu__chevron {
 		display: flex;
 		transition: transform 0.12s ease-out;
@@ -129,6 +181,11 @@
 		box-shadow: var(--rt-shadow-lift);
 	}
 
+	.rt-sort-menu__rule {
+		height: 1px;
+		margin: var(--rt-space-2) var(--rt-space-3);
+		background: var(--rt-line);
+	}
 	.rt-sort-menu__option {
 		width: 100%;
 		height: 2.75rem;

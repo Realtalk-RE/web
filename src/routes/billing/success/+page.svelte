@@ -25,10 +25,10 @@
 	.billing-result {
 		max-width: 28rem;
 		margin: 0 auto;
-		padding: 2rem 1rem;
+		padding: var(--rt-space-6) var(--rt-space-4);
 	}
 	.billing-result h1 {
-		margin: 0 0 0.5rem;
+		margin: 0 0 var(--rt-space-2);
 		font-size: var(--rt-title-size);
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
@@ -36,7 +36,7 @@
 		color: var(--rt-ink);
 	}
 	.billing-result p {
-		margin: 0 0 1.25rem;
+		margin: 0 0 var(--rt-space-5);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		letter-spacing: var(--rt-body-tracking);
