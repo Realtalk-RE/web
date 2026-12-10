@@ -785,7 +785,7 @@ The project rules say not to edit the synced copies in `src/lib/components`. The
 ## Waiting on David
 
 - **License numbers:** whether DRE 02042097 and CDI 0M06113 are The One Brokerage's (they're off the site until confirmed). The company NMLS is 2142653; 1668250 is Christian's.
-- **Guide PDFs:** the October 21 versions print 1668250. They need the company's 2142653 before they go in `static/guides/` and get a file name in `src/lib/guides.js`.
+- **Guide PDFs:** the October 21 versions print 1668250. They need the company's 2142653 before they go in the Railway `guides` bucket and get a file name in `src/lib/guides.js` and `crates/guides/src/domain.rs`.
 - **Mentorship:** prices and links; whether GreeneHouse checkout opens (it's a waitlist email now); the 1-on-1 offer details.
 - **Contacts:** who receives agent-referral requests (the Offer checklist's agent step emails info@davidgreene24.com for now).
 - **Forum channels:** approve the list in section 8.

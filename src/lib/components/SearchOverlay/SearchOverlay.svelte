@@ -166,7 +166,7 @@
 </script>
 
 {#snippet searchField()}
-	<div class="rt-search__field">
+	<div class="rt-search__field" data-theme="light">
 		<span class="rt-search__glass"><Icon name="search" size={20} /></span>
 		<input
 			bind:this={field}
@@ -572,6 +572,16 @@
 
 	.rt-search__field input::placeholder {
 		color: var(--rt-ink-2);
+	}
+
+	:global([data-theme='dark']) .rt-search__field input {
+		background: var(--rt-paper);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .rt-search__field input {
+			background: var(--rt-paper);
+		}
 	}
 
 

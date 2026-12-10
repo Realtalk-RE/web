@@ -223,3 +223,48 @@ select {
 		font-size: max(1rem, 16px) !important;
 	}
 }
+
+.rt-property-card,
+.rt-article-card,
+.rt-post-card,
+.rt-rail-card,
+.rt-card,
+.rt-ad,
+.rt-video-card,
+.rt-category-tile,
+.rt-market-tile,
+.rt-story-row,
+.rt-search__market-card,
+.portfolio__card,
+.door__card,
+.rt-calc-tile,
+.rt-deal__card,
+.rt-radio-card,
+.wish__card {
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+:is(
+		.rt-property-card,
+		.rt-article-card,
+		.rt-post-card,
+		.rt-rail-card,
+		.rt-card,
+		.rt-ad,
+		.rt-video-card,
+		.rt-category-tile,
+		.rt-market-tile,
+		.rt-story-row,
+		.rt-search__market-card,
+		.portfolio__card,
+		.door__card,
+		.rt-calc-tile,
+		.rt-deal__card,
+		.rt-radio-card,
+		.wish__card
+	)
+	img {
+	-webkit-user-drag: none;
+	-webkit-touch-callout: none;
+}

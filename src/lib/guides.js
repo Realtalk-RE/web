@@ -1,7 +1,3 @@
-// Free guides (the "Freebies" in the Master Spec). Each PDF goes in static/guides/ and its
-// file name goes in `file`; until then the guide shows as "Coming soon". NMLS fixed to the
-// company's (2142653) on December 10, 2026.
-
 export const GUIDES = [
 	{
 		id: 'house-hacking',
@@ -109,8 +105,7 @@ export const GUIDES = [
 	}
 ];
 
-export const guideHref = (guide) => (guide.file ? `/guides/${guide.file}` : '');
+export const guideHref = (guide) => (guide.file ? `/guides/${guide.id}/download` : '');
 
-/** The guide that goes with a calculator, or null. */
 export const guideFor = (calculatorId) =>
 	GUIDES.find((g) => g.calculators.includes(calculatorId)) ?? null;
