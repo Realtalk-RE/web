@@ -1,4 +1,5 @@
 import { TOPICS } from './construction.js';
+import { LIBRARY } from './library.js';
 
 /** The learning subjects on /learn. */
 export const SUBJECTS = [
@@ -15,5 +16,12 @@ export const SUBJECTS = [
 		icon: 'map',
 		note: 'Find where to invest: cash flow and growth scores for every U.S. market',
 		href: '/learn/markets'
-	}
+	},
+	...LIBRARY.map((s) => ({
+		id: s.id,
+		name: s.name,
+		icon: s.icon,
+		note: `${s.topics.length} topics · ${s.note}`,
+		href: `/learn/${s.id}`
+	}))
 ];

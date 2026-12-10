@@ -7,12 +7,12 @@
 
 <Seo
 	title="Learn"
-	description="Learn the parts of real estate investing that aren’t numbers: how houses are built, what breaks and how to fix it."
+	description="Learn real estate investing: David Greene’s books, investing strategies, financing, negotiating, how houses are built and where to invest."
 />
 
 <PageSheet
 	title="Learn"
-	intro="Pick a subject to dig into. Learn how houses are built, or compare markets before you pick where to invest."
+	intro="Pick a subject to dig into: David’s books, investing strategies, financing, negotiating, how houses are built, or where to invest."
 >
 	<ul class="subjects">
 		{#each SUBJECTS as s (s.id)}
