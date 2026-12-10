@@ -161,7 +161,6 @@ export function compareSource(a, b) {
 	return [...names].join(', ');
 }
 
-/** A market's homes for sale as PropertyCards (no photos yet: the card shows its map). */
 export async function homesIn(code) {
 	const listings = await listListings(code);
 	return listings.slice(0, 6).map(toHomeCard);
@@ -171,8 +170,8 @@ export async function homesIn(code) {
 export function toHomeCard(l) {
 	return {
 		id: l.id,
-		image: '',
-		imageAlt: l.title,
+		image: l.image ?? '',
+		imageAlt: l.imageAlt || l.title,
 		price: l.price,
 		originalPrice: l.originalPrice,
 		specs: [l.specs, l.address].filter(Boolean).join(' · '),
