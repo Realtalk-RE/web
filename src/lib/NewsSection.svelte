@@ -21,6 +21,7 @@
 	import Feed from '#lib/home/Feed.svelte';
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import TrendingTopics from '#lib/news/TrendingTopics.svelte';
+	import FedWatch from '#lib/news/FedWatch.svelte';
 	import { listArticles, withLoadedPictures } from '#lib/articles.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { listVideos } from '#lib/videos/data.js';
@@ -323,6 +324,7 @@
 					</div>
 				</section>
 
+				{#if !topic || topic.id === 'rates'}<FedWatch />{/if}
 				{#if !topic}<TrendingTopics />{/if}
 
 				<div class="home__newcomer-inline">{@render newcomerRail()}</div>

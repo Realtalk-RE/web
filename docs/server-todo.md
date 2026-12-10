@@ -703,6 +703,20 @@ and a link to the lead story.
 
 **Turn on:** `trending: true` once the endpoint returns data. Until then the section doesn't show.
 
+## 17. Fed watch (news home and the Rates topic, December 10, 2026)
+
+**Website:** `src/lib/news/FedWatch.svelte` shows the last Fed decision as a verdict card (for example
+RAISED, 4.00%–4.25%), a live countdown to the next decision, and a "Read the recap" button. It shows on
+the news home and the Rates topic page. It needs no server work.
+
+**Data:** `src/lib/news/fed.js` holds the decision dates (2:00 p.m. Eastern on the last day of each
+meeting, from the Fed's revised 2027 calendar of November 12, 2026; the October 26–27, 2027 meeting has
+no rate decision) and the last decision. After each meeting, Claude updates `LAST_DECISION` and drafts
+the recap post for David's approval. Once the post is published, its slug goes in `recapSlug`, which
+turns on the "Read the recap" button.
+
+**Later (optional):** serve both from `GET /api/v1/fed` so updates don't need a deploy.
+
 ## Design system changes (Jason's `systems/design`)
 
 The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:
