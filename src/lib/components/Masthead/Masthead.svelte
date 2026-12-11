@@ -145,15 +145,17 @@
 						{s.label}
 					</button>
 				{/each}
-				<button
-					type="button"
-					class="rt-masthead__mlink"
-					class:rt-masthead__mlink--open={menuOpen}
-					aria-expanded={menuOpen}
-					onclick={() => onmenu?.()}
-				>
-					More
-				</button>
+				{#if onmenu}
+					<button
+						type="button"
+						class="rt-masthead__mlink"
+						class:rt-masthead__mlink--open={menuOpen}
+						aria-expanded={menuOpen}
+						onclick={() => onmenu()}
+					>
+						More
+					</button>
+				{/if}
 			</div>
 		</nav>
 		{#if live || tickers.length || audio}

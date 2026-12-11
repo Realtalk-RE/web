@@ -8,6 +8,11 @@
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
+	import PostCard from '#lib/components/PostCard/PostCard.svelte';
+	import { goto } from '$app/navigation';
+	import { useClerkContext } from 'svelte-clerk';
+	import { signInHref } from '#lib/auth';
+	import { notify } from '#lib/toast/toast.svelte.js';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
@@ -27,12 +32,25 @@
 		loadBoard,
 		addColumn,
 		removeColumn,
+		isAutoUpdating,
+		setAutoUpdate,
 		moveColumn,
 		resetBoard
 	} from './feedBoard.svelte.js';
 	import { listArticles } from '#lib/articles.js';
 	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
-	import { listTopPosts, listFeed, relativeTime } from '#lib/forums/api.js';
+	import {
+		listTopPosts,
+		listFeed,
+		relativeTime,
+		withReaction,
+		setReaction,
+		withRepost,
+		setRepost,
+		share,
+		recordView
+	} from '#lib/forums/api.js';
+	import { profileHref } from '#lib/forums/embeds.js';
 	import { topics } from '#lib/topics.js';
 	import { markets, listProfiles } from '#lib/market/markets.js';
 	import { money } from '#lib/market/figures.js';
@@ -51,6 +69,7 @@
 	const EPISODES_SHOWN = 1;
 	const FORUM_POSTS_SHOWN = 4;
 	const CHAT_POSTS_LOADED = 40;
+	const AUTO_UPDATE_MS = 60000;
 	const RENT_ROWS = 6;
 	const POST_PREVIEW_CHARS = 140;
 	const CUSTOMIZABLE = ['news', 'chat', 'details'];
@@ -78,9 +97,7 @@
 	const boardMode = $derived(desktop.variant === 'desktop' && !topic);
 	const available = COLUMNS;
 	const defaultColumns = $derived(
-		available
-			.filter((c) => !c.id.startsWith('topic:'))
-			.map((c) => c.id)
+		available.filter((c) => !c.id.startsWith('topic:')).map((c) => c.id)
 	);
 	const columns = $derived(board.columns ?? defaultColumns);
 	const spare = $derived(available.filter((c) => !columns.includes(c.id)));
@@ -300,7 +317,8 @@
 			const left = bounds.left + AUTOSCROLL_EDGE - pointerX;
 			const right = pointerX - (bounds.right - AUTOSCROLL_EDGE);
 			if (left > 0) boardEl.scrollLeft -= AUTOSCROLL_SPEED * Math.min(1, left / AUTOSCROLL_EDGE);
-			else if (right > 0) boardEl.scrollLeft += AUTOSCROLL_SPEED * Math.min(1, right / AUTOSCROLL_EDGE);
+			else if (right > 0)
+				boardEl.scrollLeft += AUTOSCROLL_SPEED * Math.min(1, right / AUTOSCROLL_EDGE);
 			update();
 			frame = requestAnimationFrame(autoscroll);
 		};
@@ -375,6 +393,51 @@
 	const postMeta = (p) =>
 		`${count(p.likes + p.bulls + p.bears, 'reaction')} · ${count(p.comments, 'reply').replace('replys', 'replies')}`;
 
+	const clerk = useClerkContext();
+	const signedIn = $derived(!!clerk.auth?.userId);
+	const threadHref = (p) => `/forums/${p.id}`;
+
+	function replaceChat(next) {
+		chatPosts = chatPosts.map((p) => (p.id === next.id ? next : p));
+	}
+
+	async function interact(before, after, call) {
+		if (!signedIn) {
+			goto(signInHref());
+			return;
+		}
+		replaceChat(after);
+		try {
+			await call();
+		} catch (err) {
+			replaceChat(before);
+			notify(err.message, { record: false });
+		}
+	}
+
+	function toggleLike(p) {
+		const kind = p.myReaction === 'like' ? '' : 'like';
+		interact(p, withReaction(p, kind), () => setReaction(p.id, kind));
+	}
+
+	function toggleRepost(p) {
+		interact(p, withRepost(p, !p.reposted), () => setRepost(p.id, !p.reposted));
+	}
+
+	async function sharePost(p) {
+		const url = `${window.location.origin}${threadHref(p)}`;
+		try {
+			if (navigator.share) await navigator.share({ title: `${p.handle} on RealTalk`, url });
+			else {
+				await navigator.clipboard.writeText(url);
+				notify('Link copied.', { icon: 'link' });
+			}
+		} catch {
+			return;
+		}
+		if (signedIn) interact(p, { ...p, shares: p.shares + 1 }, () => share(p.id));
+	}
+
 	const rentFigures = $derived(
 		markets
 			.filter((m) => typeof profiles[m.code]?.median_rent === 'number')
@@ -391,6 +454,43 @@
 			.finally(() => (fetched = true));
 	}
 
+	function loadChat() {
+		return listFeed({ limit: CHAT_POSTS_LOADED })
+			.then((posts) => (chatPosts = posts.filter((p) => !p.parentId && !p.articleId && p.body)))
+			.catch(() => (chatPosts = []))
+			.finally(() => (chatPending = false));
+	}
+
+	function refreshArticles() {
+		listArticles()
+			.then((list) => (allArticles = list))
+			.catch(() => undefined);
+	}
+
+	function refreshChat() {
+		listFeed({ limit: CHAT_POSTS_LOADED })
+			.then((posts) => (chatPosts = posts.filter((p) => !p.parentId && !p.articleId && p.body)))
+			.catch(() => undefined);
+	}
+
+	const wantsArticles = $derived(
+		boardMode &&
+			columns.some((id) => (id === 'news' || id.startsWith('topic:')) && isAutoUpdating(id))
+	);
+	const wantsChat = $derived(boardMode && columns.includes('chat') && isAutoUpdating('chat'));
+
+	$effect(() => {
+		if (!wantsArticles) return;
+		const timer = setInterval(refreshArticles, AUTO_UPDATE_MS);
+		return () => clearInterval(timer);
+	});
+
+	$effect(() => {
+		if (!wantsChat) return;
+		const timer = setInterval(refreshChat, AUTO_UPDATE_MS);
+		return () => clearInterval(timer);
+	});
+
 	$effect(() => {
 		hydrateProgress();
 		loadRecent();
@@ -402,10 +502,7 @@
 			.catch(() => (episodes = []));
 		listProfiles().then((found) => (profiles = found));
 		listTopPosts(FORUM_POSTS_SHOWN).then((posts) => (forumPosts = posts));
-		listFeed({ limit: CHAT_POSTS_LOADED })
-			.then((posts) => (chatPosts = posts.filter((p) => !p.parentId && !p.articleId && p.body)))
-			.catch(() => (chatPosts = []))
-			.finally(() => (chatPending = false));
+		loadChat();
 	});
 </script>
 
@@ -441,17 +538,31 @@
 	{:else if feedId === 'chat'}
 		{#if chatShown.length}
 			<div class="feed__block feed__block--flush">
-				{#each chatShown as post (post.id)}
-					<a class="feed__post" href={`/forums/${post.id}`}>
-						<ActivityRow
-							avatarSrc={post.avatarSrc}
-							handle={post.handle}
-							time={relativeTime(post.createdAt)}
-							cityLabel={post.cityLabel}
-							text={preview(post.body)}
-							meta={postMeta(post)}
-						/>
-					</a>
+				{#each chatShown as post, i (post.id)}
+					<PostCard
+						avatarSrc={post.avatarSrc}
+						handle={post.handle}
+						handleHref={profileHref(post.handle)}
+						time={relativeTime(post.createdAt)}
+						edited={post.edited}
+						cityLabel={post.cityLabel}
+						sentiment={post.sentiment}
+						sentimentLabel={post.sentimentLabel}
+						body={preview(post.body)}
+						href={threadHref(post)}
+						likes={post.likes}
+						comments={post.comments}
+						reposts={post.reposts}
+						shares={post.shares}
+						liked={post.myReaction === 'like'}
+						reposted={post.reposted}
+						divider={i < chatShown.length - 1}
+						onview={() => recordView(post.id)}
+						onlike={() => toggleLike(post)}
+						onreply={() => goto(`${threadHref(post)}#reply`)}
+						onrepost={() => toggleRepost(post)}
+						onshare={() => sharePost(post)}
+					/>
 				{/each}
 			</div>
 		{:else if !chatPending}
@@ -555,6 +666,8 @@
 							onhandledown={(event) => startDrag(event, index)}
 							onreorder={(delta) => nudge(index, delta)}
 							onclose={() => removeColumn(id, columns)}
+							autoUpdate={isAutoUpdating(id)}
+							onautoupdatechange={(on) => setAutoUpdate(id, on)}
 							tabs={id === 'chat' ? chatTabStrip : undefined}
 						>
 							{#snippet filter()}{@render feedFilter(id)}{/snippet}

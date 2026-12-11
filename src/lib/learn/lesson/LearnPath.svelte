@@ -190,29 +190,18 @@
 	.shine :global(.rt-button) {
 		flex: 1;
 	}
-	.shine::before,
-	.shine::after {
+	.shine::before {
 		content: '';
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
-	}
-	.shine::after {
 		background: linear-gradient(
 			115deg,
-			transparent 0 74%,
-			color-mix(in srgb, var(--rt-on-cta) 22%, transparent) 74% 82%,
-			transparent 82% 85%,
-			color-mix(in srgb, var(--rt-on-cta) 22%, transparent) 85% 90%,
-			transparent 90%
-		);
-	}
-	.shine::before {
-		background: linear-gradient(
-			115deg,
-			transparent 0 40%,
-			color-mix(in srgb, var(--rt-on-cta) 35%, transparent) 40% 48%,
-			transparent 48%
+			transparent 0 38%,
+			color-mix(in srgb, var(--rt-on-cta) 30%, transparent) 38% 47%,
+			transparent 47% 50%,
+			color-mix(in srgb, var(--rt-on-cta) 30%, transparent) 50% 55%,
+			transparent 55%
 		);
 		translate: -110% 0;
 	}

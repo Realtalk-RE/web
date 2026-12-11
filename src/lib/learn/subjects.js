@@ -1,12 +1,12 @@
 import { TOPICS } from './construction.js';
 import { LIBRARY } from './library.js';
 
-/** The learning subjects on /learn. */
 export const SUBJECTS = [
 	{
 		id: 'construction',
 		name: 'Construction',
 		icon: 'wrench',
+		topics: TOPICS,
 		note: `${TOPICS.length} topics · How a house is built and how to fix what breaks`,
 		href: '/learn/construction'
 	},
@@ -14,6 +14,7 @@ export const SUBJECTS = [
 		id: 'markets',
 		name: 'Markets',
 		icon: 'map',
+		topics: [],
 		note: 'Find where to invest: cash flow and growth scores for every U.S. market',
 		href: '/learn/markets'
 	},
@@ -21,7 +22,42 @@ export const SUBJECTS = [
 		id: s.id,
 		name: s.name,
 		icon: s.icon,
+		topics: s.topics,
 		note: `${s.topics.length} topics · ${s.note}`,
 		href: `/learn/${s.id}`
 	}))
 ];
+
+export const PATHS = [
+	{
+		id: 'foundations',
+		name: 'Investing foundations',
+		note: 'The words, the money and the economy behind every deal',
+		icon: 'growth',
+		subjects: ['investor-terms', 'economics', 'the-fed']
+	},
+	{
+		id: 'strategy',
+		name: 'Strategy and growth',
+		note: 'Pick a way to invest, then build a portfolio around it',
+		icon: 'layers',
+		subjects: ['books', 'strategies', 'portfolio-architecture', 'exit-strategies']
+	},
+	{
+		id: 'buying',
+		name: 'Find and buy',
+		note: 'From picking a market to getting the keys',
+		icon: 'key',
+		subjects: ['markets', 'financing', 'negotiating', 'inspections', 'escrow-period']
+	},
+	{
+		id: 'owning',
+		name: 'Own and protect',
+		note: 'Build it, run it, insure it and keep what you earn',
+		icon: 'home',
+		subjects: ['construction', 'property-management', 'insurance', 'taxes', 'legal-and-protection']
+	}
+].map((path) => ({
+	...path,
+	subjects: path.subjects.map((id) => SUBJECTS.find((s) => s.id === id))
+}));

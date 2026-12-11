@@ -16,7 +16,6 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
 	import { goto } from '$app/navigation';
-	import Checkbox from '#lib/components/Toggle/Checkbox.svelte';
 
 	let { sheet = false } = $props();
 
@@ -28,10 +27,9 @@
 	let step = $state('form');
 	let pendingResource = $state('signIn');
 	let busy = $state(false);
-	let agreed = $state(false);
 	const next = $derived(page.state.next || (page.url.searchParams.get('next') ?? ''));
 
-	const emailReady = $derived(email.trim().length > 0 && agreed);
+	const emailReady = $derived(email.trim().length > 0);
 	const codeReady = $derived(code.trim().length > 0);
 
 	async function sendCode(event) {
@@ -86,7 +84,6 @@
 	}
 
 	function continueWith(oauthStrategy) {
-		if (!agreed) return;
 		startOAuth(ctx.clerk, oauthStrategy, next);
 	}
 </script>
@@ -117,23 +114,11 @@
 					<p class="auth__lede">Your deals and doors are where you left them.</p>
 				</div>
 
-				<div class="auth__terms">
-					<Checkbox
-						label="I'm 18 or older and agree to the Terms and Privacy Policy"
-						bind:checked={agreed}
-					/>
-					<p class="auth__terms-links">
-						Read the <a href="/terms">Terms</a>, <a href="/privacy">Privacy Policy</a> and
-						<a href="/promise">Our promise</a>.
-					</p>
-				</div>
-
 				<div class="auth__oauth">
 					<Button
 						variant="outline"
 						size="large"
 						shape="squircle"
-						disabled={!agreed}
 						onclick={() => continueWith('oauth_google')}
 					>
 						<ProviderMark provider="google" />
@@ -143,7 +128,6 @@
 						variant="outline"
 						size="large"
 						shape="squircle"
-						disabled={!agreed}
 						onclick={() => continueWith('oauth_facebook')}
 					>
 						<ProviderMark provider="facebook" />
@@ -161,6 +145,11 @@
 						bind:value={email}
 						{error}
 					/>
+					<p class="auth__legal">
+						By clicking Continue, you confirm you're 18 or older and agree to our
+						<a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>. See
+						<a href="/promise">Our promise</a> for how we use your data.
+					</p>
 					<Button variant="primary" size="large" type="submit" disabled={!emailReady || busy}>
 						Continue
 					</Button>
@@ -262,18 +251,13 @@
 		font-weight: 600;
 		color: var(--rt-ink);
 	}
-	.auth__terms {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-	.auth__terms-links {
+	.auth__legal {
 		margin: 0;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
-	.auth__terms-links a {
+	.auth__legal a {
 		color: var(--rt-blue-text);
 	}
 	.auth__oauth {
@@ -421,12 +405,15 @@
 			inset: 0;
 			border: 0;
 			padding: 0;
-			background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
+			background: color-mix(in srgb, var(--rt-ink) 48%, transparent);
 			backdrop-filter: blur(8px);
 			-webkit-backdrop-filter: blur(8px);
 			cursor: default;
 			pointer-events: auto;
 			animation: auth-scrim-in 260ms ease-out both;
+		}
+		:global([data-theme='dark']) .auth--sheet .auth__scrim {
+			background: color-mix(in srgb, #000000 62%, transparent);
 		}
 		.auth--sheet .auth__panel {
 			position: relative;
@@ -477,6 +464,11 @@
 		}
 		to {
 			transform: translateY(0);
+		}
+	}
+	@media (max-width: 767px) and (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .auth--sheet .auth__scrim {
+			background: color-mix(in srgb, #000000 62%, transparent);
 		}
 	}
 	@keyframes auth-scrim-in {

@@ -7,7 +7,10 @@
 	import CalculatorProgress from '#lib/components/Calculator/CalculatorProgress.svelte';
 	import { safeNext } from '#lib/auth';
 	import * as forum from '#lib/forums/api.js';
+	import { useClerkContext } from 'svelte-clerk';
 	import { ROLES, STRATEGIES, readMemberAnswers, saveMemberAnswers } from '#lib/member.js';
+
+	const ctx = useClerkContext();
 
 	const questions = [
 		{ title: 'What should we call you?', sub: 'Your name and town show on your posts.' },
@@ -46,7 +49,7 @@
 			const profile = await forum.ensureProfile();
 			await forum.saveProfile({
 				handle: profile.handle,
-				avatarUrl: profile.avatar_url ?? '',
+				avatarUrl: profile.avatar_url || forum.accountPhoto(ctx.user),
 				displayName: displayName.trim(),
 				location: location.trim()
 			});

@@ -1,6 +1,7 @@
 <script>
 	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
+	import Toggle from '../Toggle/Toggle.svelte';
 
 	let {
 		title = '',
@@ -9,6 +10,8 @@
 		scrollable = false,
 		closeLabel = '',
 		onclose,
+		autoUpdate = $bindable(true),
+		onautoupdatechange,
 		onreorder,
 		onhandledown,
 		dragging = false,
@@ -17,7 +20,35 @@
 		pinned,
 		children
 	} = $props();
+
+	let menuOpen = $state(false);
+	let menuRoot = $state();
+	let menuButton = $state();
+
+	function closeMenu() {
+		menuOpen = false;
+		menuButton?.focus();
+	}
+
+	function removeColumn() {
+		menuOpen = false;
+		onclose?.();
+	}
+
+	function onmenukeydown(event) {
+		if (event.key === 'Escape' && menuOpen) closeMenu();
+	}
+
+	function onmenufocusout(event) {
+		if (event.relatedTarget && !menuRoot.contains(event.relatedTarget)) menuOpen = false;
+	}
+
+	function onwindowpointerdown(event) {
+		if (menuOpen && !menuRoot?.contains(event.target)) menuOpen = false;
+	}
 </script>
+
+<svelte:window onpointerdown={onwindowpointerdown} />
 
 {#if variant === 'panel'}
 	<section
@@ -47,14 +78,45 @@
 				</button>
 			{/if}
 			{#if onclose}
-				<button
-					type="button"
-					class="rt-feed-column__close"
-					aria-label={closeLabel || `Close ${title} feed`}
-					onclick={onclose}
+				<div
+					class="rt-feed-column__menu"
+					bind:this={menuRoot}
+					onkeydown={onmenukeydown}
+					onfocusout={onmenufocusout}
 				>
-					<Icon name="x" size={20} />
-				</button>
+					<button
+						bind:this={menuButton}
+						type="button"
+						class="rt-feed-column__close"
+						aria-haspopup="menu"
+						aria-expanded={menuOpen}
+						aria-label={closeLabel || `${title} feed options`}
+						onclick={() => (menuOpen = !menuOpen)}
+					>
+						<Icon name="more" size={20} />
+					</button>
+					{#if menuOpen}
+						<div class="rt-feed-column__popover" role="menu" aria-label={`${title} feed options`}>
+							<div class="rt-feed-column__menu-row">
+								<Toggle
+									trailing
+									title="Auto-update"
+									bind:checked={autoUpdate}
+									onchange={(on) => onautoupdatechange?.(on)}
+								/>
+							</div>
+							<button
+								type="button"
+								role="menuitem"
+								class="rt-feed-column__menu-row rt-feed-column__menu-item"
+								onclick={removeColumn}
+							>
+								<span>Remove column</span>
+								<span class="rt-feed-column__remove-mark"><Icon name="minus" size={14} /></span>
+							</button>
+						</div>
+					{/if}
+				</div>
 			{/if}
 		</header>
 		<div class="rt-feed-column__panel">
@@ -255,6 +317,69 @@
 	.rt-feed-column__close:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
+	}
+	.rt-feed-column__menu {
+		position: relative;
+		flex: none;
+		margin-inline-end: var(--rt-space-2);
+	}
+	.rt-feed-column__popover {
+		position: absolute;
+		inset-block-start: calc(100% + var(--rt-space-1));
+		inset-inline-end: 0;
+		z-index: 5;
+		display: flex;
+		flex-direction: column;
+		min-width: 16rem;
+		padding: var(--rt-space-2) 0;
+		border: 0.5px solid var(--rt-line);
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-paper);
+		box-shadow: var(--rt-shadow-raise);
+	}
+	.rt-feed-column__menu-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--rt-space-4);
+		min-height: 2.75rem;
+		padding: 0 var(--rt-space-4);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: 600;
+		color: var(--rt-ink);
+	}
+	.rt-feed-column__menu-row :global(.rt-toggle) {
+		flex: 1;
+		justify-content: space-between;
+	}
+	.rt-feed-column__menu-row :global(.rt-toggle__title) {
+		font-weight: 600;
+	}
+	.rt-feed-column__menu-item {
+		width: 100%;
+		border: 0;
+		background: transparent;
+		font-family: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+	.rt-feed-column__menu-item:hover {
+		background: var(--rt-wash);
+	}
+	.rt-feed-column__menu-item:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
+	}
+	.rt-feed-column__remove-mark {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		border: 2px solid currentColor;
+		border-radius: 50%;
 	}
 	.rt-feed-column__panel {
 		flex: 1 1 auto;

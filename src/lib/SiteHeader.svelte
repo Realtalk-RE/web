@@ -3,14 +3,13 @@
 	import { signInHref } from '#lib/auth';
 	import { BETA, feedbackHref } from '#lib/beta.js';
 	import { page } from '$app/state';
-	import { goto, afterNavigate } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
 	import { clampScroll, nextScrollHide } from '#lib/scrollHide.js';
-	import { getProfile } from '#lib/forums/api.js';
+	import { getProfile, adoptAccountPhoto, accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
-	import NewsMenu from '#lib/components/NewsMenu/NewsMenu.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
 	import BriefPill from '#lib/brief/BriefPill.svelte';
 	import { registerSlot } from '#lib/brief/dock.svelte.js';
@@ -48,59 +47,6 @@
 		return () => clearTimeout(timer);
 	});
 
-	const newsMenu = {
-		tiles: [
-			{ icon: 'today', name: 'Feed', note: 'News, tools and market details', href: '/' },
-			{ icon: 'map', name: 'Map', note: 'Every home, every layer', href: '/map' },
-			{ icon: 'calculator', name: 'Calculators', note: 'Run any deal', href: '/analyze' },
-			{ icon: 'home', name: 'Get started', note: 'First rental or tenth', href: '/start' },
-			{ icon: 'wrench', name: 'Learn', note: 'How houses are built and fixed', href: '/learn' },
-			{ icon: 'book', name: 'Free guides', note: 'PDFs from David’s books', href: '/guides' },
-			{ icon: 'people', name: 'Mentorship', note: 'Coaching with David', href: '/mentorship' },
-			{
-				icon: 'scale',
-				name: 'Compare markets',
-				note: 'Two cities, side by side',
-				href: '/map?compare=AUS'
-			},
-			{
-				icon: 'growth',
-				name: 'Deal Funnel',
-				note: 'Deals you’re working to get',
-				href: '/funnel'
-			},
-			{ icon: 'poll', name: 'Would you buy this?', note: 'Vote on real deals', href: '/polls' },
-			{ icon: 'verify', name: 'How we check', note: 'Badges earned by proof', href: '/trust' },
-			{ icon: 'star', name: 'Manager reviews', note: 'Reviews from members', href: '/managers' },
-			{ icon: 'receipt', name: 'What did you pay?', note: 'Real prices by zip', href: '/prices' }
-		],
-		properties: [
-			['single-family', 'Single-family'],
-			['multifamily', 'Multifamily'],
-			['duplex', 'Duplexes'],
-			['short-term', 'Short-term rentals'],
-			['fixer', 'Fixers'],
-			['land', 'Land'],
-			['commercial', 'Commercial']
-		].map(([type, label]) => ({ label, href: `/properties/${type}` })),
-		markets: [
-			{ code: 'PHX', name: 'Phoenix' },
-			{ code: 'AUS', name: 'Austin' },
-			{ code: 'DFW', name: 'Dallas–Fort Worth' },
-			{ code: 'IND', name: 'Indianapolis' },
-			{ code: 'LAS', name: 'Las Vegas' },
-			{ name: 'All markets' }
-		].map((m) => ({ ...m, href: m.code ? `/markets/${m.code}` : '/markets' })),
-		calculators: [
-			{
-				id: 'cash-flow',
-				name: 'Cash flow',
-				note: 'What’s left after every bill',
-				href: '/analyze/cash-flow'
-			}
-		]
-	};
-
 	const moreLinks = $derived([
 		{ label: 'Free guides', href: '/guides' },
 		{ label: 'Mentorship', href: '/mentorship' },
@@ -110,53 +56,21 @@
 		{ label: 'Privacy', href: '/privacy' }
 	]);
 
-	const { tiles, ...menuColumns } = newsMenu;
-	const tabRoutes = ['/', '/analyze', '/search'];
-	const phoneTiles = tiles.filter((tile) => !tabRoutes.includes(tile.href));
-
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
-
-	let dropOpen = $state(false);
 
 	let hidden = $state(false);
 	let scrollAnchor = 0;
 
-	const toggleDrop = () => (dropOpen = !dropOpen);
-
 	function trackScroll() {
 		const maxY = document.documentElement.scrollHeight - window.innerHeight;
 		const y = clampScroll(window.scrollY, maxY);
-		if (dropOpen) {
-			scrollAnchor = y;
-			hidden = false;
-			return;
-		}
 		({ anchor: scrollAnchor, hidden } = nextScrollHide({ anchor: scrollAnchor, hidden }, y));
 	}
 
 	$effect(() => {
 		window.addEventListener('scroll', trackScroll, { passive: true });
 		return () => window.removeEventListener('scroll', trackScroll);
-	});
-
-	$effect(() => {
-		if (!dropOpen) return;
-		const root = document.documentElement;
-		const before = {
-			overflow: root.style.overflow,
-			gutter: root.style.scrollbarGutter
-		};
-		root.style.scrollbarGutter = 'stable';
-		root.style.overflow = 'hidden';
-		return () => {
-			root.style.overflow = before.overflow;
-			root.style.scrollbarGutter = before.gutter;
-		};
-	});
-
-	afterNavigate(() => {
-		dropOpen = false;
 	});
 
 	const account = $derived(ctx.auth?.userId ? 'metered' : 'signedOut');
@@ -183,9 +97,14 @@
 		if (ctx.auth?.userId && !me.handle) getProfile().catch(() => {});
 	});
 
-	// The live banner shows only while the channel is actually live on YouTube
-	// (GET /api/v1/live, checked by the server at most once a minute). Re-asked every minute so
-	// it appears when a stream starts and disappears when it ends, without a reload.
+	let photoAdoptedFor = '';
+	$effect(() => {
+		const user = ctx.user;
+		if (!accountPhoto(user) || photoAdoptedFor === user.id) return;
+		photoAdoptedFor = user.id;
+		adoptAccountPhoto(user).catch(() => {});
+	});
+
 	let live = $state(null);
 	const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 	function initialsOf(name) {
@@ -230,14 +149,6 @@
 	}
 </script>
 
-<svelte:window
-	onkeydown={(e) => {
-		if (e.key === 'Escape') {
-			dropOpen = false;
-		}
-	}}
-/>
-
 <div
 	class="site-header site-header--desktop"
 	class:site-header--hidden={hidden}
@@ -252,7 +163,7 @@
 		{active}
 		{account}
 		freeLeft={null}
-		avatar={me.avatarUrl || (ctx.user?.imageUrl ?? '')}
+		avatar={me.avatarUrl || accountPhoto(ctx.user)}
 		avatarSeed={me.handle || (ctx.auth?.userId ?? '')}
 		{live}
 		{moreLinks}
@@ -270,7 +181,6 @@
 <div
 	class="site-header site-header--mobile"
 	class:site-header--hidden={hidden}
-	class:site-header--menu-open={dropOpen}
 >
 	<div class="site-header__bar">
 		<Masthead
@@ -279,8 +189,6 @@
 			{sections}
 			{active}
 			{live}
-			menuOpen={dropOpen}
-			onmenu={toggleDrop}
 			onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		/>
 	</div>
@@ -297,26 +205,6 @@
 	{/if}
 </div>
 
-{#if dropOpen}
-	<button
-		type="button"
-		class="site-header__scrim"
-		aria-label="Close menu"
-		onclick={() => (dropOpen = false)}
-	></button>
-	<div class="site-header__drop" role="dialog" aria-label="Menu">
-		<div class="site-header__drop-inner">
-			<NewsMenu
-				tiles={phoneTiles}
-				properties={menuColumns.properties}
-				markets={menuColumns.markets}
-				flat
-				onaction={() => goto('/analyze')}
-			/>
-		</div>
-	</div>
-{/if}
-
 <SiteSearch bind:open={searchOpen} bind:query={searchQuery} />
 
 <style>
@@ -327,7 +215,7 @@
 		transition: transform 220ms ease-out;
 	}
 
-	.site-header:has(.rt-masthead__more-list) {
+	.site-header:has(:global(.rt-masthead__more-list)) {
 		z-index: 46;
 	}
 
@@ -376,11 +264,6 @@
 		height: 3.25rem;
 	}
 
-	.site-header__drop,
-	.site-header__scrim {
-		display: none;
-	}
-
 	@media (max-width: 767px) {
 		.site-header--desktop {
 			display: none;
@@ -397,49 +280,9 @@
 			z-index: 30;
 		}
 
-		.site-header--mobile.site-header--menu-open {
-			z-index: 50;
-			transform: none;
-		}
-
 		:global(.rt-search--mobile) {
 			--rt-search-top: 5.75rem;
 			--rt-search-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-		}
-
-		.site-header__scrim {
-			position: fixed;
-			inset: 0;
-			z-index: 70;
-			display: block;
-			border: 0;
-			padding: 0;
-			background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
-			animation: site-header-fade 220ms ease-out;
-		}
-
-		.site-header__drop {
-			position: fixed;
-			top: 0;
-			bottom: 0;
-			left: 0;
-			z-index: 71;
-			display: flex;
-			flex-direction: column;
-			width: min(85vw, 24rem);
-			background: var(--rt-paper);
-			box-shadow: var(--rt-shadow-lift);
-			animation: site-header-slide 260ms var(--rt-motion-ease-out);
-		}
-
-		.site-header__drop-inner {
-			flex: 1;
-			min-height: 0;
-			padding-top: env(safe-area-inset-top, 0px);
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			overscroll-behavior-x: none;
-			padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 		}
 	}
 
@@ -449,23 +292,7 @@
 		}
 	}
 
-	@keyframes site-header-slide {
-		from {
-			transform: translateX(-100%);
-		}
-	}
-
-	@keyframes site-header-fade {
-		from {
-			opacity: 0;
-		}
-	}
-
 	@media (prefers-reduced-motion: reduce) {
-		.site-header__drop,
-		.site-header__scrim {
-			animation: none;
-		}
 		.site-header__brief,
 		.site-header__brief--open {
 			transition: none;

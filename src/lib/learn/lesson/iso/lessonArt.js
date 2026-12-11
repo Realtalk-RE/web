@@ -25,59 +25,117 @@ const poly = (corners, fill) => ({
 	fill
 });
 
+const overlay = (corners, kind, opacity = 1) => ({
+	...poly(corners, `url(#{id}-${kind})`),
+	overlay: true,
+	opacity
+});
+
+const edge = (a, b, color, width = 0.1, opacity = 0.85) => ({
+	path: `M ${pt(...a).join(',')} L ${pt(...b).join(',')}`,
+	fill: 'none',
+	stroke: color,
+	width,
+	opacity,
+	round: true
+});
+
 export function cube(x, y, z, w, d, h, pal) {
 	const [x1, y1, z1] = [x + w, y + d, z + h];
+	const front = [
+		[x, y1, z],
+		[x1, y1, z],
+		[x1, y1, z1],
+		[x, y1, z1]
+	];
+	const side = [
+		[x1, y, z],
+		[x1, y1, z],
+		[x1, y1, z1],
+		[x1, y, z1]
+	];
+	const top = [
+		[x, y, z1],
+		[x1, y, z1],
+		[x1, y1, z1],
+		[x, y1, z1]
+	];
+	const bevel = Math.min(w, d, h) > 0.2;
 	return [
-		poly(
-			[
-				[x, y1, z],
-				[x1, y1, z],
-				[x1, y1, z1],
-				[x, y1, z1]
-			],
-			pal.front
-		),
-		poly(
-			[
-				[x1, y, z],
-				[x1, y1, z],
-				[x1, y1, z1],
-				[x1, y, z1]
-			],
-			pal.side
-		),
-		poly(
-			[
-				[x, y, z1],
-				[x1, y, z1],
-				[x1, y1, z1],
-				[x, y1, z1]
-			],
-			pal.top
-		)
+		poly(front, pal.front),
+		poly(side, pal.side),
+		poly(top, pal.top),
+		overlay(front, 'shade', 0.55),
+		overlay(side, 'shade', 0.7),
+		overlay(top, 'sheen', 0.9),
+		...(bevel
+			? [
+					edge([x, y1, z1], [x1, y1, z1], pal.hi, 0.1, 0.95),
+					edge([x1, y1, z1], [x1, y, z1], pal.hi, 0.08, 0.7),
+					edge([x, y1, z1], [x, y1, z], pal.hi, 0.07, 0.55),
+					edge([x1, y1, z1], [x1, y1, z], pal.hi, 0.06, 0.4)
+				]
+			: [])
 	];
 }
 
-export function gable(x, y, z, w, d, rise, pal) {
-	const [x1, y1, zr, xm] = [x + w, y + d, z + rise, x + w / 2];
+export function gable(x, y, z, w, d, rise, pal, wall = pal) {
+	const over = 0.3;
+	const thick = 0.2;
+	const [x1, y1, xm, zr] = [x + w, y + d, x + w / 2, z + rise];
+	const [xa, xb, ya, yb] = [x - over, x1 + over, y - over, y1 + over];
+	const drop = (rise / (w / 2)) * (w / 2 + over);
+	const ze = zr - drop;
+	const gableEnd = [
+		[x, y1, z],
+		[x1, y1, z],
+		[xm, y1, zr]
+	];
+	const leftTop = [
+		[xa, ya, ze],
+		[xm, ya, zr],
+		[xm, yb, zr],
+		[xa, yb, ze]
+	];
+	const rightTop = [
+		[xm, ya, zr],
+		[xb, ya, ze],
+		[xb, yb, ze],
+		[xm, yb, zr]
+	];
+	const leftLip = [
+		[xa, yb, ze],
+		[xm, yb, zr],
+		[xm, yb, zr - thick],
+		[xa, yb, ze - thick]
+	];
+	const rightLip = [
+		[xm, yb, zr],
+		[xb, yb, ze],
+		[xb, yb, ze - thick],
+		[xm, yb, zr - thick]
+	];
+	const eave = [
+		[xb, ya, ze],
+		[xb, yb, ze],
+		[xb, yb, ze - thick],
+		[xb, ya, ze - thick]
+	];
 	return [
-		poly(
-			[
-				[xm, y - 0.15, zr],
-				[x1 + 0.25, y - 0.15, z - 0.15],
-				[x1 + 0.25, y1 + 0.15, z - 0.15],
-				[xm, y1 + 0.15, zr]
-			],
-			pal.top
-		),
-		poly(
-			[
-				[x, y1, z],
-				[x1, y1, z],
-				[xm, y1, zr]
-			],
-			pal.front
-		)
+		poly(gableEnd, wall.front),
+		overlay(gableEnd, 'shade', 0.6),
+		poly(leftTop, pal.front),
+		overlay(leftTop, 'shade', 0.5),
+		poly(leftLip, pal.side),
+		poly(rightTop, pal.top),
+		overlay(rightTop, 'sheen', 0.9),
+		poly(rightLip, pal.side),
+		poly(eave, pal.side),
+		overlay(eave, 'shade', 0.6),
+		edge([xm, yb, zr], [xb, yb, ze], pal.hi, 0.1, 0.9),
+		edge([xm, ya, zr], [xm, yb, zr], pal.hi, 0.12, 0.9),
+		edge([xb, yb, ze], [xb, ya, ze], pal.hi, 0.09, 0.8),
+		edge([xa, yb, ze], [xm, yb, zr], pal.hi, 0.08, 0.6)
 	];
 }
 
@@ -89,8 +147,17 @@ export function coin(x, y, z, r, h, pal) {
 	return [
 		{ ellipse: [cx, cyBot, rx, ry], fill: pal.side },
 		{ rect: [cx - rx, cyTop, rx * 2, cyBot - cyTop], fill: pal.side },
+		{ rect: [cx - rx, cyTop, rx * 2, cyBot - cyTop], fill: `url(#{id}-roundX)`, overlay: true },
 		{ ellipse: [cx, cyTop, rx, ry], fill: pal.top },
-		{ ellipse: [cx, cyTop, rx * 0.68, ry * 0.68], fill: 'none', stroke: pal.front, width: 0.18 }
+		{ ellipse: [cx, cyTop, rx, ry], fill: `url(#{id}-sheen)`, overlay: true },
+		{ ellipse: [cx, cyTop, rx * 0.7, ry * 0.7], fill: 'none', stroke: pal.front, width: 0.16 },
+		{
+			ellipse: [cx, cyTop, rx * 0.97, ry * 0.97],
+			fill: 'none',
+			stroke: pal.hi,
+			width: 0.09,
+			opacity: 0.8
+		}
 	];
 }
 
@@ -98,52 +165,76 @@ export function ball(x, y, z, r, pal) {
 	const [cx, cy] = pt(x, y, z);
 	return [
 		{ circle: [cx, cy, r], fill: pal.front },
-		{ circle: [cx - r * 0.18, cy - r * 0.2, r * 0.72], fill: pal.top },
-		{ circle: [cx - r * 0.38, cy - r * 0.42, r * 0.2], fill: pal.hi }
+		{ circle: [cx - r * 0.12, cy - r * 0.16, r * 0.8], fill: pal.top },
+		{ circle: [cx, cy, r], fill: `url(#{id}-orb)`, overlay: true },
+		{
+			ellipse: [cx - r * 0.36, cy - r * 0.42, r * 0.26, r * 0.17],
+			fill: pal.hi,
+			opacity: 0.95,
+			blur: 'soft'
+		}
 	];
 }
 
 export function extrude(d, dx, dy, pal) {
 	return [
 		{ path: d, fill: pal.side, offset: [dx, dy] },
-		{ path: d, fill: pal.front }
+		{ path: d, fill: pal.front },
+		{ path: d, fill: `url(#{id}-sheen)`, overlay: true, opacity: 0.8 },
+		{ path: d, fill: 'none', stroke: pal.hi, width: 0.12, opacity: 0.55, round: true }
 	];
 }
 
-const floor = (x, y, w, d) =>
-	poly(
+const floor = (x, y, w, d) => ({
+	...poly(
 		[
-			[x, y, 0],
-			[x + w, y, 0],
+			[x + 0.3, y + 0.3, 0],
+			[x + w, y + 0.3, 0],
 			[x + w, y + d, 0],
-			[x, y + d, 0]
+			[x + 0.3, y + d, 0]
 		],
 		'shadow'
-	);
+	),
+	blur: 'blur'
+});
 
 const ART = {
 	house: () => [
 		floor(-0.4, -0.4, 4.2, 4.2),
 		...cube(0, 0, 0, 3.4, 3.4, 2.4, BLUE),
+		...cube(0.85, 3.4, 0, 1.1, 0.14, 1.6, GOLD),
 		poly(
 			[
-				[0.9, 3.4, 0],
-				[1.9, 3.4, 0],
-				[1.9, 3.4, 1.5],
-				[0.9, 3.4, 1.5]
+				[1.0, 3.54, 0],
+				[1.75, 3.54, 0],
+				[1.75, 3.54, 1.35],
+				[1.0, 3.54, 1.35]
 			],
-			GOLD.top
+			BLUE.side
 		),
+		{ circle: [...pt(1.62, 3.54, 0.7).slice(0, 2), 0.09], fill: GOLD.hi },
+		...cube(2.3, 3.4, 0.9, 0.8, 0.14, 0.8, PAPER),
+		...cube(3.4, 0.9, 1.0, 0.14, 1.3, 0.95, PAPER),
 		poly(
 			[
-				[3.4, 1.0, 1.0],
-				[3.4, 2.2, 1.0],
-				[3.4, 2.2, 1.9],
-				[3.4, 1.0, 1.9]
+				[3.54, 1.05, 1.1],
+				[3.54, 2.15, 1.1],
+				[3.54, 2.15, 1.85],
+				[3.54, 1.05, 1.85]
 			],
-			BLUE.hi
+			BLUE.top
 		),
-		...gable(0, 0, 2.4, 3.4, 3.4, 1.8, GOLD)
+		overlay(
+			[
+				[3.54, 1.05, 1.1],
+				[3.54, 2.15, 1.1],
+				[3.54, 2.15, 1.85],
+				[3.54, 1.05, 1.85]
+			],
+			'sheen',
+			0.9
+		),
+		...gable(0, 0, 2.4, 3.4, 3.4, 1.8, GOLD, BLUE)
 	],
 	key: () => [
 		floor(-0.5, -0.5, 5, 3),
@@ -161,8 +252,29 @@ const ART = {
 			0.6,
 			BLUE
 		),
-		{ path: 'M 0,-3.6 L 2.5,-2.7 L 2.5,-0.6 Q 2.5,1.5 0,2.6 Z', fill: BLUE.top },
-		{ path: 'M -1.5,-0.4 L -0.3,0.9 L 1.8,-1.6', fill: 'none', stroke: GOLD.top, width: 0.8 }
+		{ path: 'M 0,-3.7 L 2.55,-2.8 L 2.55,-0.6 Q 2.55,1.5 0,2.7 Z', fill: BLUE.top },
+		{ path: 'M 0,-3.7 L -2.55,-2.8 L -2.55,-0.6 Q -2.55,1.5 0,2.7 Z', fill: BLUE.hi },
+		{
+			path: 'M 0,-3.7 L 2.55,-2.8 L 2.55,-0.6 Q 2.55,1.5 0,2.7 Z',
+			fill: 'url(#{id}-shade)',
+			overlay: true,
+			opacity: 0.5
+		},
+		{
+			path: 'M -1.5,-0.2 L -0.3,1.1 L 1.8,-1.4',
+			fill: 'none',
+			stroke: GOLD.side,
+			width: 0.95,
+			offset: [0.25, 0.3]
+		},
+		{ path: 'M -1.5,-0.4 L -0.3,0.9 L 1.8,-1.6', fill: 'none', stroke: GOLD.top, width: 0.85 },
+		{
+			path: 'M -1.5,-0.55 L -0.3,0.75 L 1.8,-1.75',
+			fill: 'none',
+			stroke: GOLD.hi,
+			width: 0.2,
+			opacity: 0.8
+		}
 	],
 	bank: () => [
 		floor(-0.4, -0.4, 4.6, 3.6),
@@ -171,7 +283,7 @@ const ART = {
 		...coin(1.9, 2.1, 0.5, 0.35, 2, PAPER),
 		...coin(3.1, 2.1, 0.5, 0.35, 2, PAPER),
 		...cube(0, 0, 2.5, 3.8, 2.8, 0.4, BLUE),
-		...gable(0, 0, 2.9, 3.8, 2.8, 1.2, GOLD)
+		...gable(0, 0, 2.9, 3.8, 2.8, 1.2, GOLD, BLUE)
 	],
 	coins: () => [
 		floor(-0.6, -0.6, 4.6, 3.6),
@@ -192,7 +304,8 @@ const ART = {
 			stroke: GOLD.top,
 			width: 0.55
 		},
-		{ path: 'M 3.9,-6.9 L 3.6,-5.1 L 2.4,-5.9 Z', fill: GOLD.top }
+		{ path: 'M 3.9,-6.9 L 3.6,-5.1 L 2.4,-5.9 Z', fill: GOLD.top },
+		{ path: 'M 3.9,-6.9 L 3.6,-5.1', fill: 'none', stroke: GOLD.hi, width: 0.12, opacity: 0.8 }
 	],
 	loop: () => [
 		floor(-0.6, -0.6, 4.4, 4.4),

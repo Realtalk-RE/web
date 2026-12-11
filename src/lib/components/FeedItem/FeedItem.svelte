@@ -94,7 +94,7 @@
 	.rt-feed-item__media {
 		display: block;
 		overflow: hidden;
-		aspect-ratio: 4 / 5;
+		aspect-ratio: 7 / 8;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);

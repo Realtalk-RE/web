@@ -274,6 +274,16 @@ export async function saveProfile({ handle, avatarUrl = '', ...details }) {
 	return data.profile;
 }
 
+export const accountPhoto = (user) => (user?.hasImage ? user.imageUrl : '');
+
+export async function adoptAccountPhoto(user) {
+	const photo = accountPhoto(user);
+	if (!photo) return null;
+	const profile = await getProfile();
+	if (!profile || profile.avatar_url) return profile;
+	return saveProfile({ handle: profile.handle, avatarUrl: photo });
+}
+
 export async function uploadBanner(image) {
 	const token = await getToken().catch(() => null);
 	let res;

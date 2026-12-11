@@ -2,14 +2,6 @@ import { listArticles } from '#lib/articles.js';
 import { listListings } from '#lib/listings/data.js';
 import { toHomeCard } from '#lib/market/markets.js';
 
-export const FEED_FILTERS = [
-	{ id: 'all', label: 'Everything', icon: 'grid' },
-	{ id: 'stories', label: 'Stories', icon: 'today' },
-	{ id: 'homes', label: 'Homes for sale', icon: 'home' },
-	{ id: 'charts', label: 'Charts', icon: 'chart' }
-];
-
-const KIND_OF_FILTER = { stories: 'story', homes: 'home', charts: 'chart' };
 const MAX_HOMES = 12;
 
 export function mentionsMarket(article, market) {
@@ -39,24 +31,26 @@ export async function marketFeed(market) {
 	};
 }
 
-export function interleave(stories, homes, charts) {
-	const out = [];
-	const queues = [
-		charts.map((c) => ({ kind: 'chart', ...c })),
-		stories.map((s) => ({ kind: 'story', id: s.id, story: s })),
-		homes.map((h) => ({ kind: 'home', id: h.listing.id, ...h }))
-	];
-	while (queues.some((q) => q.length)) {
-		for (const q of queues) {
-			const item = q.shift();
-			if (item) out.push(item);
-		}
+const DAY_MS = 86400000;
+
+function postedAt(item, now) {
+	if (item.kind === 'chart') return now;
+	if (item.kind === 'story') {
+		const parsed = Date.parse(item.story.date);
+		return Number.isFinite(parsed) ? parsed : 0;
 	}
-	return out;
+	return now - (item.listing.daysListed ?? Number.MAX_SAFE_INTEGER / DAY_MS) * DAY_MS;
 }
 
-export function inFilter(item, filter) {
-	return filter === 'all' || item.kind === KIND_OF_FILTER[filter];
+export function activity(stories, homes, charts, now = Date.now()) {
+	return [
+		...charts.map((c) => ({ kind: 'chart', ...c })),
+		...stories.map((s) => ({ kind: 'story', id: s.id, story: s })),
+		...homes.map((h) => ({ kind: 'home', id: h.listing.id, ...h }))
+	]
+		.map((item) => ({ item, at: postedAt(item, now) }))
+		.sort((x, y) => y.at - x.at)
+		.map(({ item }) => item);
 }
 
 export function localTimeLabel(timeZone, now = new Date()) {

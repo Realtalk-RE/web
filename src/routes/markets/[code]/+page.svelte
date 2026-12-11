@@ -1,7 +1,5 @@
 <script>
 	import Seo from '#lib/Seo.svelte';
-	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
@@ -18,13 +16,7 @@
 	import { keyFigures, figuresSource } from '#lib/market/figures.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { getProfile, photoSrc } from '#lib/market/markets.js';
-	import {
-		FEED_FILTERS,
-		inFilter,
-		interleave,
-		localTimeLabel,
-		marketFeed
-	} from '#lib/market/feed.js';
+	import { activity, localTimeLabel, marketFeed } from '#lib/market/feed.js';
 	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
 
 	const MAP_SPAN_METERS = 24000;
@@ -42,11 +34,6 @@
 	let feedLoaded = $state(false);
 	let now = $state(new Date());
 
-	const filter = $derived(
-		FEED_FILTERS.some((f) => f.id === page.url.searchParams.get('show'))
-			? page.url.searchParams.get('show')
-			: 'all'
-	);
 	const subscribed = $derived(isSubscribed(market.code));
 	const figures = $derived(keyFigures(profile));
 	const source = $derived(figuresSource([profile]));
@@ -56,9 +43,7 @@
 			figures.length && { id: 'figures', figures, source }
 		].filter(Boolean)
 	);
-	const items = $derived(
-		interleave(feed.stories, feed.homes, charts).filter((item) => inFilter(item, filter))
-	);
+	const items = $derived(activity(feed.stories, feed.homes, charts));
 	const camera = $derived({
 		...market.center,
 		zoom: zoomToFit(market.center.lat, MAP_SPAN_METERS, MAP_WIDTH_PX),
@@ -89,13 +74,6 @@
 			feedLoaded = true;
 		});
 	});
-
-	function chooseFilter(id) {
-		const url = new URL(page.url);
-		if (id === 'all') url.searchParams.delete('show');
-		else url.searchParams.set('show', id);
-		goto(url, { replaceState: true, keepFocus: true, noScroll: true });
-	}
 </script>
 
 <svelte:window
@@ -152,85 +130,81 @@
 </MarketHero>
 
 <div class="market">
-	<nav class="market__switch" aria-label="Filter the {market.name} feed">
-		{#each FEED_FILTERS as f (f.id)}
-			<Button
-				variant={filter === f.id ? 'secondary' : 'outline'}
-				size="small"
-				onclick={() => chooseFilter(f.id)}>{f.label}</Button
-			>
-		{/each}
-	</nav>
-
 	<div class="market__columns">
-		<section class="market__feed" aria-label="{market.name} feed">
-			{#if !feedLoaded && !items.length}
-				<Skeleton kind="block" height="12rem" label="Loading {market.name}" />
-			{:else if !items.length}
-				<p class="market__meta">Nothing in this part of the {market.name} feed yet.</p>
-			{/if}
-			{#each items as item (item.kind + item.id)}
-				{#if item.kind === 'chart'}
-					<article class="market__chart">
-						{#if item.trend}
-							<TrendChart
-								title={item.trend.title}
-								value={item.trend.value}
-								change={item.trend.change}
-								up={item.trend.up}
-								points={item.trend.points}
-								min={item.trend.min}
-								max={item.trend.max}
-								yTicks={item.trend.yTicks}
-								xTicks={item.trend.xTicks}
-								label={item.trend.label}
-								tips={item.trend.tips}
-							/>
-							<p class="market__meta">
-								Source · <a href={item.trend.sourceHref} target="_blank" rel="noopener"
-									>{item.trend.source}</a
-								>
-							</p>
-						{:else}
-							<StatStrip size="body" stats={item.figures} />
-							{#if item.source.sources.length}
-								<p class="market__meta">
-									Source ·
-									{#each item.source.sources as s, i (s.name)}
-										{#if i > 0}{', '}{/if}{#if s.href}<a
-												href={s.href}
-												target="_blank"
-												rel="noopener">{s.name}</a
-											>{:else}{s.name}{/if}
-									{/each}
-									{#if item.source.asOf}· {item.source.asOf}{/if}
-								</p>
-							{/if}
-						{/if}
-					</article>
-				{:else if item.kind === 'story'}
-					<StoryRow
-						href={item.story.href}
-						title={item.story.headline}
-						dek={item.story.dek}
-						meta={[item.story.outlet, item.story.time].filter(Boolean).join(' · ')}
-						image={item.story.image}
-						imageAlt={item.story.imageAlt}
-					/>
-				{:else}
-					<div class="market__cell">
-						<PropertyCard
-							size="compact"
-							{...item.card}
-							cityLabel={market.code}
-							cityHref="/markets/{market.code}"
-						>
-							{#snippet vote()}<ListingVote market={market.code} listing={item.listing} />{/snippet}
-						</PropertyCard>
-					</div>
+		<div class="market__main">
+			<h2 class="market__heading">Activity</h2>
+			<section class="market__feed" aria-label="{market.name} activity">
+				{#if !feedLoaded && !items.length}
+					<Skeleton kind="block" height="12rem" label="Loading {market.name}" />
+				{:else if !items.length}
+					<p class="market__meta">Nothing in {market.name} yet.</p>
 				{/if}
-			{/each}
-		</section>
+				{#each items as item (item.kind + item.id)}
+					{#if item.kind === 'chart'}
+						<article class="market__chart">
+							{#if item.trend}
+								<TrendChart
+									title={item.trend.title}
+									value={item.trend.value}
+									change={item.trend.change}
+									up={item.trend.up}
+									points={item.trend.points}
+									min={item.trend.min}
+									max={item.trend.max}
+									yTicks={item.trend.yTicks}
+									xTicks={item.trend.xTicks}
+									label={item.trend.label}
+									tips={item.trend.tips}
+								/>
+								<p class="market__meta">
+									Source · <a href={item.trend.sourceHref} target="_blank" rel="noopener"
+										>{item.trend.source}</a
+									>
+								</p>
+							{:else}
+								<StatStrip size="body" stats={item.figures} />
+								{#if item.source.sources.length}
+									<p class="market__meta">
+										Source ·
+										{#each item.source.sources as s, i (s.name)}
+											{#if i > 0}{', '}{/if}{#if s.href}<a
+													href={s.href}
+													target="_blank"
+													rel="noopener">{s.name}</a
+												>{:else}{s.name}{/if}
+										{/each}
+										{#if item.source.asOf}· {item.source.asOf}{/if}
+									</p>
+								{/if}
+							{/if}
+						</article>
+					{:else if item.kind === 'story'}
+						<StoryRow
+							href={item.story.href}
+							title={item.story.headline}
+							dek={item.story.dek}
+							meta={[item.story.outlet, item.story.time].filter(Boolean).join(' · ')}
+							image={item.story.image}
+							imageAlt={item.story.imageAlt}
+						/>
+					{:else}
+						<div class="market__cell">
+							<PropertyCard
+								size="compact"
+								{...item.card}
+								cityLabel={market.code}
+								cityHref="/markets/{market.code}"
+							>
+								{#snippet vote()}<ListingVote
+										market={market.code}
+										listing={item.listing}
+									/>{/snippet}
+							</PropertyCard>
+						</div>
+					{/if}
+				{/each}
+			</section>
+		</div>
 
 		<aside class="market__side" aria-label="About {market.name}">
 			<span class="market__avatar">
@@ -295,10 +269,18 @@
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
-	.market__switch {
+	.market__main {
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--rt-space-2);
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		min-width: 0;
+	}
+	.market__heading {
+		margin: 0;
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-title-weight);
+		letter-spacing: var(--rt-title-tracking);
 	}
 	.market__columns {
 		display: grid;
@@ -399,14 +381,6 @@
 		}
 	}
 	@media (max-width: 767px) {
-		.market__switch {
-			flex-wrap: nowrap;
-			overflow-x: auto;
-			scrollbar-width: none;
-		}
-		.market__switch > :global(*) {
-			flex-shrink: 0;
-		}
 		.market__feed {
 			border: 0;
 			border-radius: 0;

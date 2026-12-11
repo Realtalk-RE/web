@@ -1,6 +1,7 @@
 import { topics } from '#lib/topics.js';
 
 const KEY = 'rt-feed-board';
+const AUTO_KEY = 'rt-feed-auto-off';
 
 export const COLUMNS = [
 	{ id: 'news', label: 'News' },
@@ -10,7 +11,7 @@ export const COLUMNS = [
 	...topics.map(({ id, label }) => ({ id: `topic:${id}`, label }))
 ];
 
-export const board = $state({ columns: null });
+export const board = $state({ columns: null, autoOff: [] });
 
 function save() {
 	try {
@@ -22,8 +23,27 @@ function save() {
 
 export function loadBoard(validIds) {
 	try {
+		const off = JSON.parse(localStorage.getItem(AUTO_KEY) ?? 'null');
+		if (Array.isArray(off)) board.autoOff = off.filter((id) => validIds.includes(id));
+	} catch {
+		board.autoOff = [];
+	}
+	try {
 		const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
 		if (Array.isArray(saved)) board.columns = saved.filter((id) => validIds.includes(id));
+	} catch {
+		return;
+	}
+}
+
+export function isAutoUpdating(id) {
+	return !board.autoOff.includes(id);
+}
+
+export function setAutoUpdate(id, on) {
+	board.autoOff = on ? board.autoOff.filter((off) => off !== id) : [...board.autoOff, id];
+	try {
+		localStorage.setItem(AUTO_KEY, JSON.stringify(board.autoOff));
 	} catch {
 		return;
 	}
@@ -51,8 +71,10 @@ export function moveColumn(from, to, current) {
 
 export function resetBoard() {
 	board.columns = null;
+	board.autoOff = [];
 	try {
 		localStorage.removeItem(KEY);
+		localStorage.removeItem(AUTO_KEY);
 	} catch {
 		return;
 	}
