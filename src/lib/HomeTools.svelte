@@ -8,7 +8,7 @@
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
 	import { allMarkets, markets } from '#lib/market/markets.js';
-	import { getMarketTrend } from '#lib/market/data.js';
+	import { getMarketTrend, getPlaceTrend } from '#lib/market/data.js';
 	import { parseDeal } from '#lib/components/Calculator/dealParse.js';
 	import { userPlace } from '#lib/place.svelte.js';
 
@@ -18,6 +18,8 @@
 	const CASH_FLOW_FIELDS = ['price', 'down', 'rate', 'rent', 'tax', 'ins'];
 	const DEAL_EXAMPLE = '3 bed in Phoenix, asking 320k, 20% down at 6.5%, rents for 2,400';
 	const MIN_QUERY_CHARS = 2;
+	const SEARCH_DELAY_MS = 250;
+	const TRENDED = new Set(markets.map((m) => m.code));
 
 	const norm = (text) => text.trim().toLowerCase();
 	const names = (market) => [market.name, ...(market.mentions ?? [])].map(norm);
@@ -47,14 +49,22 @@
 	const noMatch = $derived(query.trim().length >= MIN_QUERY_CHARS && !typedMarket);
 	const chips = markets.map((m) => ({ id: m.code, label: m.name }));
 
+	const loadTrend = (m) => (TRENDED.has(m.code) ? getMarketTrend(m.code) : getPlaceTrend(m.place));
+
 	$effect(() => {
-		const wanted = code;
+		const wanted = market;
+		if (!wanted) return;
 		trendLoading = true;
-		getMarketTrend(wanted).then((t) => {
-			if (wanted !== code) return;
-			trend = t;
-			trendLoading = false;
-		});
+		const timer = setTimeout(
+			() =>
+				loadTrend(wanted).then((t) => {
+					if (wanted !== market) return;
+					trend = t;
+					trendLoading = false;
+				}),
+			query.trim() ? SEARCH_DELAY_MS : 0
+		);
+		return () => clearTimeout(timer);
 	});
 
 	function pickChip(id) {
@@ -150,23 +160,23 @@
 	.tools {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-2);
+		gap: var(--rt-space-5);
 		min-width: 0;
 	}
 	.tools__block {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-2);
+		gap: var(--rt-space-4);
 		min-width: 0;
 	}
 	.tools__block + .tools__block {
-		padding-top: var(--rt-space-2);
+		padding-top: var(--rt-space-5);
 		border-top: 1px solid var(--rt-line);
 	}
 	.tools__deal {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-2);
+		gap: var(--rt-space-3);
 	}
 	.tools__copy {
 		margin: 0;

@@ -55,6 +55,9 @@ function read() {
 		return Array.isArray(items)
 			? items
 					.filter((i) => i?.href && i?.title && i?.icon && isRelevant(hrefPath(i.href)))
+					.filter(
+						(i, index, all) => all.findIndex((j) => hrefPath(j.href) === hrefPath(i.href)) === index
+					)
 					.slice(0, MAX_ITEMS)
 			: [];
 	} catch {
@@ -98,10 +101,6 @@ export function pageTitle(rawTitle, fallback) {
 
 const PLACE_PAGES = new Set(['/map']);
 
-function sameVisit(item, href, pathname) {
-	return PLACE_PAGES.has(pathname) ? hrefPath(item.href) === pathname : item.href === href;
-}
-
 export function recordVisit(url, rawTitle, now = Date.now()) {
 	if (typeof window === 'undefined' || !isTrackable(url.pathname)) return;
 	loadRecent();
@@ -110,7 +109,7 @@ export function recordVisit(url, rawTitle, now = Date.now()) {
 	const href = lesson
 		? `/learn/${lesson.subjectId}${lesson.topicId ? `/${lesson.topicId}` : ''}`
 		: `${url.pathname}${url.search}`;
-	const earlier = recent.items.find((i) => sameVisit(i, href, url.pathname));
+	const earlier = recent.items.find((i) => hrefPath(i.href) === hrefPath(href));
 	const entry =
 		PLACE_PAGES.has(url.pathname) && earlier
 			? { ...earlier, at: now }
