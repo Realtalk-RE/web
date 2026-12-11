@@ -10,6 +10,7 @@
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
 	import MarketHero from '#lib/components/MarketHero/MarketHero.svelte';
+	import Landmark from '#lib/components/Landmark/Landmark.svelte';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import MapPin from '#lib/components/ImmersiveMap/MapPin.svelte';
 	import ListingVote from '#lib/listings/ListingVote.svelte';
@@ -116,6 +117,7 @@
 {/snippet}
 
 <MarketHero
+	eyebrow="What's happening in"
 	credit={market.photo ? photoCredit : undefined}
 	name={market.name}
 	localTime={localTimeLabel(market.timeZone, now)}
@@ -129,11 +131,7 @@
 		{/if}
 	{/snippet}
 	{#snippet mark()}
-		{#if market.icon}
-			<img src={market.icon} alt="" width="36" height="36" />
-		{:else}
-			<Icon name="pin" size={28} />
-		{/if}
+		<Landmark name={market.landmark} size={28} />
 	{/snippet}
 	{#snippet action()}
 		<Button
@@ -141,6 +139,14 @@
 			onclick={() => toggleSubscription(market.code)}
 		>
 			{subscribed ? 'Subscribed' : 'Subscribe'}
+		</Button>
+		<Button
+			variant="ghost"
+			shape="circle"
+			href="/map?market={market.code}"
+			aria-label="See {market.name} homes on the map"
+		>
+			<Icon name="map" size={20} />
 		</Button>
 	{/snippet}
 </MarketHero>
@@ -228,10 +234,7 @@
 
 		<aside class="market__side" aria-label="About {market.name}">
 			<span class="market__avatar">
-				{#if market.icon}<img src={market.icon} alt="" width="32" height="32" />{:else}<Icon
-						name="pin"
-						size={20}
-					/>{/if}
+				<Landmark name={market.landmark} size={24} />
 			</span>
 			<h2 class="market__title">{market.name}</h2>
 			<p class="market__blurb">
@@ -285,6 +288,9 @@
 		flex-direction: column;
 		gap: var(--rt-space-6);
 		box-sizing: border-box;
+		width: 100%;
+		max-width: 64rem;
+		margin: 0 auto;
 		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
@@ -393,8 +399,25 @@
 		}
 	}
 	@media (max-width: 767px) {
-		.market {
-			padding-inline: 1rem;
+		.market__switch {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+		.market__switch > :global(*) {
+			flex-shrink: 0;
+		}
+		.market__feed {
+			border: 0;
+			border-radius: 0;
+		}
+		.market__chart,
+		.market__cell,
+		.market__feed > .market__meta {
+			padding-inline: 0;
+		}
+		.market__side {
+			display: none;
 		}
 	}
 </style>
