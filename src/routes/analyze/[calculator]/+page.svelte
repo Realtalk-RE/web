@@ -33,12 +33,12 @@
 	} from '#lib/calculators/options.js';
 
 	import HelpPrompt from '../HelpPrompt.svelte';
+	import LoanOfficerAd from '../LoanOfficerAd.svelte';
 	import {
 		LOAN_KEYS,
 		PM_CALCULATORS,
 		CPA_CALCULATORS,
 		cpa,
-		loanOfficer,
 		propertyManager,
 		BETTER_GUESTS_CALCULATORS,
 		betterGuests,
@@ -607,11 +607,6 @@
 />
 
 <div class="calculator" class:calculator--all={all && stepping}>
-	{#if showLoanHelp}
-		<div class="calculator__loan">
-			<HelpPrompt {...loanOfficer} />
-		</div>
-	{/if}
 	{#if quick}
 		<QuickCalc {calculator} bind:values forumName={forumName(calculator.id)} onpost={postReceipt} />
 	{:else}
@@ -702,6 +697,11 @@
 			<MakeItWork {calculator} bind:values {elite} />
 		{/key}
 	{/if}
+	{#if showLoanHelp && !gate && !stepping && !quick}
+		<div class="calculator__loan calculator__loan--result">
+			<LoanOfficerAd {values} />
+		</div>
+	{/if}
 	{#if !stepping && !gate}
 		<ReviewDeal forum={forumName(calculator.id)} onpost={postReceipt} />
 		<DealCardButton {calculator} {values} />
@@ -786,6 +786,11 @@
 				Labor Statistics, May {labor.year} · {labor.area}
 			{/if}
 		</p>
+	{/if}
+	{#if showLoanHelp && !gate && (stepping || quick)}
+		<div class="calculator__loan" class:calculator__loan--wide={quick}>
+			<LoanOfficerAd {values} />
+		</div>
 	{/if}
 	{#if showPmHelp || showCpaHelp || showGuests || podcast}
 		<div class="calculator__help">
@@ -972,7 +977,14 @@
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
 	}
 	.calculator__loan {
-		margin-bottom: var(--rt-space-6);
+		max-width: 76rem;
+		margin: var(--rt-space-7) auto 0;
+	}
+	.calculator__loan--wide {
+		max-width: none;
+	}
+	.calculator__loan--result {
+		margin: var(--rt-space-6) auto;
 	}
 	.calculator__options {
 		display: flex;
