@@ -149,8 +149,8 @@
 	description="Learn real estate investing: where to start, construction, markets, strategies, deal analysis, the fundamentals and the services that support your rentals."
 />
 
-<PageSheet title="Learn" intro="Pick a section, then a subject to dig into.">
-	<div class="mode-pick">
+{#snippet modeSwitch(dark)}
+	<div class="mode-pick" class:mode-pick--dark={dark}>
 		<p class="mode-pick__ask">How do you want to learn? Tap to switch.</p>
 		<div class="mode-pick__row">
 			<button
@@ -178,8 +178,11 @@
 			>
 		</div>
 	</div>
+{/snippet}
 
+<PageSheet title="Learn" intro="Pick a section, then a subject to dig into.">
 	{#if mode === 'learning'}
+		{@render modeSwitch(false)}
 		<div class="plain">
 			<div class="plain__tabs">
 				<FeedTabs
@@ -208,6 +211,8 @@
 			<span class="hud__rule"></span>
 			<span>{pad(GROUPS.length)} SECTIONS</span>
 		</div>
+
+		{@render modeSwitch(true)}
 
 		<div class="host" class:host--speaking={speaking}>
 			<div class="host__orb" aria-hidden="true">
@@ -432,6 +437,33 @@
 	}
 	.mode-pill--right .mode-pill__knob {
 		transform: translateX(3.75rem);
+	}
+	/* Inside the dark Training panel */
+	.mode-pick--dark {
+		position: relative;
+		z-index: 1;
+		margin: 0.25rem auto 1.5rem;
+		padding-bottom: 1.25rem;
+		border-bottom: 1px solid var(--hud-cyan-dim);
+		width: 100%;
+	}
+	.mode-pick--dark .mode-pick__ask {
+		font-family: var(--hud-mono);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--hud-text-2);
+	}
+	.mode-pick--dark .mode-pick__side {
+		color: var(--hud-text-2);
+	}
+	.mode-pick--dark .mode-pick__side--on {
+		color: var(--pill-bright);
+		text-shadow: 0 0 12px rgba(111, 211, 238, 0.6);
+	}
+	.mode-pick--dark .mode-pill:focus-visible {
+		outline-color: var(--pill-bright);
 	}
 	@media (max-width: 480px) {
 		.mode-pick__side {
