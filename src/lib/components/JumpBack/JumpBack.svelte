@@ -17,6 +17,18 @@
 						<span class="rt-jump__text">
 							<span class="rt-jump__kicker">{item.kicker}</span>
 							<span class="rt-jump__title">{item.title}</span>
+							{#if typeof item.progress === 'number'}
+								<span
+									class="rt-jump__progress"
+									role="progressbar"
+									aria-label={`${Math.round(item.progress * 100)}% done`}
+									aria-valuemin="0"
+									aria-valuemax="100"
+									aria-valuenow={Math.round(item.progress * 100)}
+								>
+									<span class="rt-jump__progress-fill" style:width={`${item.progress * 100}%`}></span>
+								</span>
+							{/if}
 						</span>
 						<span class="rt-jump__go"><Icon name="arrow-right" size={16} /></span>
 					</a>
@@ -149,6 +161,20 @@
 		font-weight: 600;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	.rt-jump__progress {
+		display: block;
+		height: 0.25rem;
+		margin-top: var(--rt-space-1);
+		overflow: hidden;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-line);
+	}
+	.rt-jump__progress-fill {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--rt-ink);
 	}
 	.rt-jump__go {
 		display: inline-flex;

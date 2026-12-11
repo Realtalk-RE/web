@@ -17,7 +17,9 @@
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
 	import FeedStream from './FeedStream.svelte';
-	import { recent, loadRecent } from './recent.svelte.js';
+	import { recent, loadRecent, lessonOf } from './recent.svelte.js';
+	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
+	import { subjectFor } from '#lib/learn/library.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { feedsFor } from './feedLayout.js';
 	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
@@ -91,7 +93,19 @@
 	};
 
 	let dismissed = $state([]);
-	const jumpItems = $derived(recent.items.filter((i) => !dismissed.includes(i.href)));
+	const lessonProgress = (href) => {
+		const lesson = lessonOf(href);
+		if (!lesson) return undefined;
+		if (lesson.topicId) return lessonShare(lesson.subjectId, lesson.topicId);
+		const topics = subjectFor(lesson.subjectId)?.topics ?? [];
+		if (!topics.length) return undefined;
+		return topics.filter((t) => isDone(lesson.subjectId, t.id)).length / topics.length;
+	};
+	const jumpItems = $derived(
+		recent.items
+			.filter((i) => !dismissed.includes(i.href))
+			.map((i) => ({ ...i, progress: lessonProgress(i.href) }))
+	);
 	let jumpShown = $state([]);
 
 	$effect(() => {
@@ -126,8 +140,7 @@
 	$effect(() => {
 		if (!boardEl) return;
 		const fit = () => {
-			const top = boardEl.getBoundingClientRect().top + scrollY;
-			boardHeight = Math.max(MIN_BOARD_HEIGHT, innerHeight - top);
+			boardHeight = Math.max(MIN_BOARD_HEIGHT, innerHeight);
 		};
 		fit();
 		const observer = new ResizeObserver(fit);
@@ -137,6 +150,39 @@
 		return () => {
 			observer.disconnect();
 			removeEventListener('resize', fit);
+		};
+	});
+
+	$effect(() => {
+		if (!boardEl) return;
+		let snapping = false;
+		const boardTop = () => boardEl.getBoundingClientRect().top + scrollY;
+		const glide = (top) => {
+			snapping = true;
+			scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
+		};
+		const settle = () => (snapping = false);
+		const onWheel = (e) => {
+			if (e.shiftKey || drag || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+			if (snapping) {
+				e.preventDefault();
+				return;
+			}
+			const top = boardTop();
+			const column = e.target.closest?.('.rt-feed-column--scrollable');
+			if (e.deltaY > 0 && scrollY < top - 1) {
+				e.preventDefault();
+				glide(top);
+			} else if (e.deltaY < 0 && scrollY > 0 && (!column || column.scrollTop <= 0)) {
+				e.preventDefault();
+				glide(0);
+			}
+		};
+		addEventListener('wheel', onWheel, { passive: false });
+		addEventListener('scrollend', settle);
+		return () => {
+			removeEventListener('wheel', onWheel);
+			removeEventListener('scrollend', settle);
 		};
 	});
 
@@ -290,6 +336,7 @@
 	}
 
 	$effect(() => {
+		hydrateProgress();
 		loadRecent();
 		loadPrefs();
 		untrack(() => loadBoard(available.map((c) => c.id)));
@@ -560,12 +607,16 @@
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
 		height: fit-content;
 	}
+	:global(html:has(.feed__board)) {
+		scroll-snap-type: y proximity;
+	}
 	.feed__board {
 		position: relative;
+		scroll-snap-align: start;
 		display: flex;
 		min-width: 0;
 		gap: var(--rt-space-2);
-		flex: 1 1 0;
+		flex: none;
 		min-height: 20rem;
 		padding: var(--rt-space-4) 0 0 var(--rt-gutter);
 		overflow-x: auto;

@@ -12,7 +12,7 @@
 	import SortPart from './parts/SortPart.svelte';
 	import LessonDone from './LessonDone.svelte';
 	import { isMuted, play, setMuted } from './sound.js';
-	import { finishLesson, hydrateProgress, progress } from './progress.svelte.js';
+	import { finishLesson, hydrateProgress, progress, saveStep } from './progress.svelte.js';
 
 	let { lesson, exitHref } = $props();
 
@@ -114,6 +114,7 @@
 		}
 		play('next');
 		index += 1;
+		saveStep(lesson.subjectId, lesson.topicId, index, lesson.steps.length);
 		status = 'idle';
 		ready = false;
 		mistakes = 0;

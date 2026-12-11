@@ -2,7 +2,7 @@ const STORAGE_KEY = 'rt-learn-progress';
 const DAY_MS = 86_400_000;
 
 function blank() {
-	return { xp: 0, done: {}, streak: 0, lastDay: '' };
+	return { xp: 0, done: {}, steps: {}, streak: 0, lastDay: '' };
 }
 
 function today() {
@@ -44,6 +44,17 @@ export function doneCount(subjectId, topics) {
 	return topics.filter((t) => isDone(subjectId, t.id)).length;
 }
 
+export function saveStep(subjectId, topicId, reached, total) {
+	hydrateProgress();
+	progress.steps = { ...progress.steps, [lessonKey(subjectId, topicId)]: reached / total };
+	save();
+}
+
+export function lessonShare(subjectId, topicId) {
+	if (isDone(subjectId, topicId)) return 1;
+	return progress.steps?.[lessonKey(subjectId, topicId)] ?? 0;
+}
+
 export function finishLesson(subjectId, topicId, earned) {
 	hydrateProgress();
 	const day = today();
@@ -52,6 +63,8 @@ export function finishLesson(subjectId, topicId, earned) {
 	progress.lastDay = day;
 	progress.xp += earned;
 	progress.done[lessonKey(subjectId, topicId)] = day;
+	const { [lessonKey(subjectId, topicId)]: _finished, ...openSteps } = progress.steps ?? {};
+	progress.steps = openSteps;
 	save();
 	return { streak: progress.streak, extendsStreak };
 }
