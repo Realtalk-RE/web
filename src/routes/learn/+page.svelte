@@ -259,7 +259,7 @@
 
 <style>
 	.hud {
-		--hud-green: #5fb8a8;
+		--hud-green: #5aaec4;
 		--hud-bg: #050b16;
 		--hud-bg-2: #0a1628;
 		--hud-cyan: #3d9bff;
@@ -538,8 +538,8 @@
 		outline-offset: 2px;
 	}
 	.hud-tab[aria-current='page'] .hud-tab__label {
-		color: #9fdcd0;
-		text-shadow: 0 0 10px rgba(95, 184, 168, 0.5);
+		color: #a6d8ea;
+		text-shadow: 0 0 10px rgba(90, 174, 196, 0.5);
 	}
 	.hud-tab[aria-current='page'] {
 		color: var(--hud-cyan);
