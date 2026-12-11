@@ -2,8 +2,8 @@
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
-	import CategoryTile from '#lib/components/CategoryTile/CategoryTile.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import LearnPath from '#lib/learn/lesson/LearnPath.svelte';
 	import { BUILD_ORDER, TOPICS } from '#lib/learn/construction.js';
 </script>
 
@@ -19,20 +19,13 @@
 	<div class="learn">
 		<Button variant="link" size="compact" href="/learn">← All subjects</Button>
 
-		<section aria-label="Topics">
-			<SectionHead title="Topics" level={2} size="title" />
-			<ul class="learn__topics">
-				{#each TOPICS as t (t.id)}
-					<li>
-						<CategoryTile
-							icon={t.icon}
-							label={t.name}
-							count={t.note}
-							href="/learn/construction/{t.id}"
-						/>
-					</li>
-				{/each}
-			</ul>
+		<section aria-label="Lessons">
+			<SectionHead title="Your path" level={2} size="title" />
+			<LearnPath
+				subjectId="construction"
+				topics={TOPICS}
+				readHref={(t) => `/learn/construction/${t.id}`}
+			/>
 		</section>
 
 		<section aria-label="How a house goes up">
@@ -67,17 +60,6 @@
 		flex-direction: column;
 		gap: 0.75rem;
 		width: 100%;
-	}
-	.learn__topics {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-		gap: 1rem;
-	}
-	.learn__topics :global(.rt-category-tile) {
-		height: 100%;
 	}
 	.learn__note {
 		margin: 0;

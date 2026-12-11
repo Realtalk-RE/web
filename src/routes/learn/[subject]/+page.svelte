@@ -2,8 +2,8 @@
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
-	import CategoryTile from '#lib/components/CategoryTile/CategoryTile.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import LearnPath from '#lib/learn/lesson/LearnPath.svelte';
 	import { subjectFor } from '#lib/learn/library.js';
 
 	let { data } = $props();
@@ -19,20 +19,13 @@
 
 		{#if subject.disclaimer}<p class="learn__disclaimer">{subject.disclaimer}</p>{/if}
 
-		<section aria-label="Topics">
-			<SectionHead title="Topics" level={2} size="title" />
-			<ul class="learn__topics">
-				{#each subject.topics as t (t.id)}
-					<li>
-						<CategoryTile
-							icon={t.icon}
-							label={t.name}
-							count={t.note}
-							href="/learn/{subject.id}/{t.id}"
-						/>
-					</li>
-				{/each}
-			</ul>
+		<section aria-label="Lessons">
+			<SectionHead title="Your path" level={2} size="title" />
+			<LearnPath
+				subjectId={subject.id}
+				topics={subject.topics}
+				readHref={(t) => `/learn/${subject.id}/${t.id}`}
+			/>
 		</section>
 	</div>
 </PageSheet>
@@ -51,17 +44,6 @@
 		flex-direction: column;
 		gap: var(--rt-space-3);
 		width: 100%;
-	}
-	.learn__topics {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-		gap: var(--rt-space-4);
-	}
-	.learn__topics :global(.rt-category-tile) {
-		height: 100%;
 	}
 	.learn__disclaimer {
 		margin: 0;

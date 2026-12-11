@@ -54,7 +54,9 @@
 		});
 	});
 
-	const chromeless = $derived(/^\/(auth|share|start|welcome)(\/|$)/.test(page.url.pathname));
+	const chromeless = $derived(
+		/^\/(auth|share|start|welcome|learn\/play)(\/|$)/.test(page.url.pathname)
+	);
 	const showTabBar = $derived(!chromeless && !/^\/membership(\/|$)/.test(page.url.pathname));
 	const showFooter = $derived(!chromeless && !/^\/map(\/|$)/.test(page.url.pathname));
 
