@@ -178,10 +178,7 @@
 		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>
 </div>
-<div
-	class="site-header site-header--mobile"
-	class:site-header--hidden={hidden}
->
+<div class="site-header site-header--mobile" class:site-header--hidden={hidden}>
 	<div class="site-header__bar">
 		<Masthead
 			variant="mobile"

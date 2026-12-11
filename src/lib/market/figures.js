@@ -36,7 +36,10 @@ export function figuresSource(profiles) {
 	const sources = new Map();
 	for (const profile of list)
 		for (const source of profile.sources ?? []) sources.set(source.name, source.url ?? '');
-	const months = list.flatMap((p) => [p.price_month, p.rent_month]).filter(Boolean).sort();
+	const months = list
+		.flatMap((p) => [p.price_month, p.rent_month])
+		.filter(Boolean)
+		.sort();
 	return {
 		sources: [...sources].map(([name, href]) => ({ name, href })),
 		asOf: monthLabel(months.at(-1))

@@ -32,8 +32,6 @@
 	let draft = $state('');
 	let profile = $state(null);
 
-	const all = $derived(post ? [post, ...replies] : []);
-
 	async function load(id) {
 		loading = true;
 		error = '';

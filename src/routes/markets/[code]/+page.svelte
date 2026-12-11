@@ -29,7 +29,6 @@
 
 	let profile = $state(null);
 	let trend = $state(null);
-	let trendLoaded = $state(false);
 	let feed = $state({ stories: [], homes: [], pins: [], priceCuts: 0, homeCount: 0 });
 	let feedLoaded = $state(false);
 	let now = $state(new Date());
@@ -60,13 +59,11 @@
 		const code = market.code;
 		profile = null;
 		trend = null;
-		trendLoaded = false;
 		feedLoaded = false;
 		getProfile(code).then((p) => code === market.code && (profile = p));
 		getMarketTrend(code).then((t) => {
 			if (code !== market.code) return;
 			trend = t;
-			trendLoaded = true;
 		});
 		marketFeed(market).then((found) => {
 			if (code !== market.code) return;
@@ -167,10 +164,8 @@
 									<p class="market__meta">
 										Source ·
 										{#each item.source.sources as s, i (s.name)}
-											{#if i > 0}{', '}{/if}{#if s.href}<a
-													href={s.href}
-													target="_blank"
-													rel="noopener">{s.name}</a
+											{#if i > 0},
+											{/if}{#if s.href}<a href={s.href} target="_blank" rel="noopener">{s.name}</a
 												>{:else}{s.name}{/if}
 										{/each}
 										{#if item.source.asOf}· {item.source.asOf}{/if}

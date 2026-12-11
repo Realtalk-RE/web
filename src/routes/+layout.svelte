@@ -21,7 +21,7 @@
 	import { afterNavigate, beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { recordVisit } from '#lib/home/recent.svelte.js';
-	import AuthDialog from './auth/+page.svelte';
+	import AuthPanel from '#lib/AuthPanel.svelte';
 
 	let { children } = $props();
 
@@ -148,7 +148,7 @@
 
 <ClerkProvider>
 	<GuestDoorsSync />
-	{#if page.state.auth}<AuthDialog sheet />{/if}
+	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<div class="app-shell">
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}

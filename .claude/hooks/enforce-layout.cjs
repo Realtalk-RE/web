@@ -94,7 +94,7 @@ for (const match of text.matchAll(typeDeclaration)) {
 }
 
 function similarDesignComponent(baseName) {
-	let names = [];
+	let names;
 	try {
 		names = fs.readdirSync(path.join(designRoot, 'components'));
 	} catch {

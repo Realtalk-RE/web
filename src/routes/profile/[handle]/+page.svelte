@@ -248,8 +248,7 @@
 			icon="account"
 			title="No one goes by @{handle}"
 			note="They may have changed their handle."
-		>
-		</EmptyState>
+		></EmptyState>
 	{:else if status === 'error'}
 		<EmptyState
 			fill
@@ -312,8 +311,8 @@
 								{/if}
 							{:else}
 								{@const empty = emptyTabs[tab]}
-								<EmptyState icon={empty.icon} title={empty.title} note={empty.note(profile.handle)}>
-								</EmptyState>
+								<EmptyState icon={empty.icon} title={empty.title} note={empty.note(profile.handle)}
+								></EmptyState>
 							{/each}
 						{/if}
 					</FeedColumn>

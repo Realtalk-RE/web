@@ -17,7 +17,15 @@ export const markets = [
 			creditUrl: 'https://unsplash.com/@nhuenerfuerst',
 			sourceUrl: 'https://unsplash.com/photos/a-view-of-a-city-with-tall-buildings-RcDEbNQsjHU'
 		},
-		mentions: ['Phoenix', 'Valley of the Sun', 'Scottsdale', 'Tempe', 'Mesa', 'Chandler', 'Arizona'],
+		mentions: [
+			'Phoenix',
+			'Valley of the Sun',
+			'Scottsdale',
+			'Tempe',
+			'Mesa',
+			'Chandler',
+			'Arizona'
+		],
 		icon: '/design/markets/PHX-icon.svg',
 		name: 'Phoenix',
 		place: 'Phoenix, AZ',
@@ -45,7 +53,8 @@ export const markets = [
 			id: '1631660975301-b2b65e80c98a',
 			credit: 'Max Fray',
 			creditUrl: 'https://unsplash.com/@thmxfy',
-			sourceUrl: 'https://unsplash.com/photos/a-city-skyline-is-reflected-in-the-still-water-of-a-pond-XrvijafWAH8'
+			sourceUrl:
+				'https://unsplash.com/photos/a-city-skyline-is-reflected-in-the-still-water-of-a-pond-XrvijafWAH8'
 		},
 		mentions: ['Dallas', 'Fort Worth', 'DFW', 'Plano', 'Frisco'],
 		icon: '/design/markets/DFW-icon.svg',
@@ -60,7 +69,8 @@ export const markets = [
 			id: '1745097752885-217f4c9f0cf4',
 			credit: 'Troy Allen',
 			creditUrl: 'https://unsplash.com/@tisfortroy',
-			sourceUrl: 'https://unsplash.com/photos/indianapolis-skyline-at-dusk-with-a-waterway-SSkx6BhKumo'
+			sourceUrl:
+				'https://unsplash.com/photos/indianapolis-skyline-at-dusk-with-a-waterway-SSkx6BhKumo'
 		},
 		mentions: ['Indianapolis', 'Indiana', 'Indy'],
 		icon: '/design/markets/IND-icon.svg',

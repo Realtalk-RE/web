@@ -36,8 +36,10 @@
 		const width = Math.min(FLOAT_WIDTH, window.innerWidth - EDGE * 2);
 		const height = el?.offsetHeight || 48;
 		const bottom = window.innerHeight - EDGE - height;
-		if (name === 'bottom-center') return { left: (window.innerWidth - width) / 2, top: bottom, width };
-		if (name === 'bottom-right') return { left: window.innerWidth - EDGE - width, top: bottom, width };
+		if (name === 'bottom-center')
+			return { left: (window.innerWidth - width) / 2, top: bottom, width };
+		if (name === 'bottom-right')
+			return { left: window.innerWidth - EDGE - width, top: bottom, width };
 		if (name === 'top-right' && anchors.slot) {
 			const rect = anchors.slot.getBoundingClientRect();
 			const fill = !brief.preview;
@@ -80,10 +82,7 @@
 			if (name === 'top-right' && !anchors.slot) continue;
 			const target = dockBox(name);
 			const height = el.offsetHeight;
-			const distance = Math.hypot(
-				target.left + target.width / 2 - x,
-				target.top + height / 2 - y
-			);
+			const distance = Math.hypot(target.left + target.width / 2 - x, target.top + height / 2 - y);
 			if (distance < bestDistance) {
 				best = name;
 				bestDistance = distance;

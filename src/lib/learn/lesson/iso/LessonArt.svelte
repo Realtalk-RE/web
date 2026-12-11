@@ -129,24 +129,18 @@
 						cy={s.ellipse[1]}
 						rx={s.ellipse[2]}
 						ry={s.ellipse[3]}
-						style:fill={fill}
+						style:fill
 						style:stroke={s.stroke}
 						stroke-width={s.width}
 					/>
 				{:else if s.circle}
-					<circle cx={s.circle[0]} cy={s.circle[1]} r={s.circle[2]} style:fill={fill} />
+					<circle cx={s.circle[0]} cy={s.circle[1]} r={s.circle[2]} style:fill />
 				{:else if s.rect}
-					<rect
-						x={s.rect[0]}
-						y={s.rect[1]}
-						width={s.rect[2]}
-						height={s.rect[3]}
-						style:fill={fill}
-					/>
+					<rect x={s.rect[0]} y={s.rect[1]} width={s.rect[2]} height={s.rect[3]} style:fill />
 				{:else}
 					<path
 						d={s.path}
-						style:fill={fill}
+						style:fill
 						style:stroke={s.stroke}
 						stroke-width={s.width}
 						stroke-linecap="round"
