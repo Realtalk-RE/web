@@ -814,18 +814,6 @@
 	:global(.calculator__mode > *) {
 		width: min(100%, 24rem);
 	}
-	:global(.calculator__mode .rt-segmented.rt-segmented) {
-		background: var(--rt-paper);
-		box-shadow: inset 0 0 0 1.5px var(--rt-ink);
-	}
-	:global(.calculator__mode .rt-segmented .rt-segmented__option.rt-segmented__option) {
-		color: var(--rt-ink);
-	}
-	:global(.calculator__mode .rt-segmented .rt-segmented__option.rt-segmented__option--active) {
-		background: var(--rt-ink);
-		color: var(--rt-paper);
-		box-shadow: var(--rt-shadow-raise);
-	}
 	:global(.calculator__step-hint) {
 		margin: -0.5rem 0 0;
 		font-size: var(--rt-body-size);

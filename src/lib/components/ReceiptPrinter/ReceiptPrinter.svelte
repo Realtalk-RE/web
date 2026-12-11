@@ -30,7 +30,7 @@
 	const words = $derived({ ...LABELS, ...labels });
 	let still = $state(false);
 	const moving = $derived(animate && !still);
-	const showing = $derived(['waiting', 'printing', 'complete'].includes(stage));
+	const showing = $derived(['printing', 'complete'].includes(stage));
 
 	function playPrint() {
 		const Context = window.AudioContext || window.webkitAudioContext;
@@ -151,7 +151,7 @@
 			class:rt-receipt-printer__paper--stepped={stage === 'printing' && moving && feed === 'stepped'}
 			class:rt-receipt-printer__paper--smooth={stage === 'printing' && moving && feed !== 'stepped'}
 			style:animation-duration="{FEED_MS}ms"
-			aria-hidden={stage !== 'complete' && stage !== 'waiting'}
+			aria-hidden={stage !== 'complete'}
 		>
 			{@render children?.()}
 		</div>
