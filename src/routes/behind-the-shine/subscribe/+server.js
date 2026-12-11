@@ -5,7 +5,7 @@
  * hooks.server.js sends everything under /api/ to the RealTalk API.
  */
 import { json } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
+import { KIT_API_KEY } from '$app/env/private';
 
 const KIT = 'https://api.kit.com/v4';
 const FORM_ID = 10130083; // Behind the Shine – Textletter (current issue)
@@ -47,7 +47,7 @@ async function kit(path, body, key) {
 }
 
 export async function POST({ request, getClientAddress }) {
-	const key = env.KIT_API_KEY;
+	const key = KIT_API_KEY;
 	if (!key) return json({ error: 'Signups aren’t connected yet.' }, { status: 503 });
 	if (tooMany(getClientAddress())) {
 		return json({ error: 'Too many tries. Wait a few minutes.' }, { status: 429 });
