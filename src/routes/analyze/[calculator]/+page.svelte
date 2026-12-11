@@ -362,12 +362,7 @@
 	const showSubTo = $derived(
 		stepping && canSubTo(base) && (all || SUB_TO_KEYS.includes(currentKey))
 	);
-	const showLoanHelp = $derived(
-		stepping &&
-			(all
-				? calculator.steps.some((s) => LOAN_KEYS.includes(s.key))
-				: LOAN_KEYS.includes(currentKey))
-	);
+	const showLoanHelp = $derived(calculator.steps.some((s) => LOAN_KEYS.includes(s.key)));
 	const showPmHelp = $derived(PM_CALCULATORS.has(base?.id));
 	const showCpaHelp = $derived(CPA_CALCULATORS.has(base?.id) && !!cpa.href);
 	const showGuests = $derived(BETTER_GUESTS_CALCULATORS.has(base?.id) && !!betterGuests.href);
@@ -612,6 +607,11 @@
 />
 
 <div class="calculator" class:calculator--all={all && stepping}>
+	{#if showLoanHelp}
+		<div class="calculator__loan">
+			<HelpPrompt {...loanOfficer} />
+		</div>
+	{/if}
 	{#if quick}
 		<QuickCalc {calculator} bind:values forumName={forumName(calculator.id)} onpost={postReceipt} />
 	{:else}
@@ -787,10 +787,9 @@
 			{/if}
 		</p>
 	{/if}
-	{#if showLoanHelp || showPmHelp || showCpaHelp || showGuests || podcast}
+	{#if showPmHelp || showCpaHelp || showGuests || podcast}
 		<div class="calculator__help">
 			{#if showCpaHelp}<HelpPrompt {...cpa} />{/if}
-			{#if showLoanHelp}<HelpPrompt {...loanOfficer} />{/if}
 			{#if showPmHelp}<HelpPrompt {...propertyManager} />{/if}
 			{#if showGuests}<HelpPrompt {...betterGuests} />{/if}
 			{#if podcast}<HelpPrompt {...podcast} />{/if}
@@ -970,7 +969,10 @@
 		margin: 1rem auto 0;
 	}
 	.calculator {
-		padding: 0 var(--rt-gutter) var(--rt-space-8);
+		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
+	}
+	.calculator__loan {
+		margin-bottom: var(--rt-space-6);
 	}
 	.calculator__options {
 		display: flex;
@@ -981,7 +983,7 @@
 	}
 	@media (max-width: 40rem) {
 		.calculator {
-			padding: 0 var(--rt-space-4) var(--rt-space-7);
+			padding: var(--rt-space-5) var(--rt-space-4) var(--rt-space-7);
 		}
 	}
 </style>
