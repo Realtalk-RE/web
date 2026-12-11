@@ -35,7 +35,8 @@
 	});
 
 	function dockBox(name) {
-		const width = Math.min(FLOAT_WIDTH, (window.innerWidth - EDGE * 4) / 3);
+		const barWidth = anchors.slot?.getBoundingClientRect().width || FLOAT_WIDTH;
+		const width = Math.min(barWidth, (window.innerWidth - EDGE * 6) / 3);
 		const height = el?.offsetHeight || 48;
 		const bottom = window.innerHeight - EDGE - height;
 		if (name === 'bottom-center')
