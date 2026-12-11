@@ -17,6 +17,157 @@ export const OUTLINE_NOTE = 'Coming soon. David is writing this page.';
 
 export const LIBRARY = [
 	{
+		id: 'how-to-use-this-site',
+		name: 'How to use this site',
+		icon: 'navigation',
+		note: 'A quick tour of everything RealTalk can do for you',
+		intro:
+			'RealTalk puts the news, the numbers, the markets and the people in one place. Here’s what each part does and when to use it.',
+		topics: [
+			t(
+				'the-news',
+				'Start each day with the news',
+				'calendar',
+				'The News brief and the podcast player',
+				'The home page is your daily brief: the market news that matters to investors, today’s mortgage rates, and the newest podcast episodes, with what each story means for you.',
+				[
+					s('What you’ll find', [
+						'Today’s top real estate and economy stories, explained in plain language.',
+						'Today’s mortgage rates from The One Brokerage.',
+						'The newest Real Talk Real Estate episodes, playing in the bar at the top of every page.'
+					]),
+					s('Go there', [{ label: 'News brief', href: '/' }])
+				],
+				[],
+				'',
+				{ label: 'Open the News brief', href: '/' }
+			),
+			t(
+				'find-a-market',
+				'Find where to invest',
+				'map',
+				'The Map and Research markets',
+				'Use the Map to see homes and markets, then scroll down to Research markets to compare every U.S. market by cash flow and growth.',
+				[
+					s('What you can do', [
+						'Search homes for sale and see each one’s numbers.',
+						'Spin the globe, take the two-minute quiz, or browse major, secondary and tertiary markets.',
+						'Compare up to three markets side by side, and save a shortlist.'
+					]),
+					s('Go there', [
+						{ label: 'Map', href: '/map' },
+						{ label: 'Research markets', href: '/map#research' }
+					])
+				],
+				[],
+				'',
+				{ label: 'Open the Map', href: '/map' }
+			),
+			t(
+				'run-the-numbers',
+				'Run the numbers on a deal',
+				'calculator',
+				'Calculators, the Deal Funnel and real prices',
+				'Every strategy has a calculator, and every number shows where it came from. Save the deals you’re working on to your Deal Funnel and follow them to closing.',
+				[
+					s('What you can do', [
+						'Run cash flow, BRRRR, house hacking, flips, Section 8, DSCR and more.',
+						'Move a deal through your Deal Funnel, from first numbers to closing.',
+						'See what other investors really paid for repairs, services and closing costs.'
+					]),
+					s('Go there', [
+						{ label: 'Calculators', href: '/analyze' },
+						{ label: 'Deal Funnel', href: '/funnel' },
+						{ label: 'What did you pay?', href: '/prices' }
+					])
+				],
+				[],
+				'',
+				{ label: 'Open the calculators', href: '/analyze' }
+			),
+			t(
+				'track-your-doors',
+				'Track your properties',
+				'home',
+				'My doors',
+				'My doors keeps your properties in one place, so you can see what each one is worth, what it earns and how your portfolio is growing.',
+				[
+					s('What you can do', [
+						'Add each property you own.',
+						'Watch your equity, cash flow and value over time.',
+						'Plan your next purchase with Build a portfolio.'
+					]),
+					s('Go there', [
+						{ label: 'My doors', href: '/portfolio' },
+						{ label: 'Build a portfolio', href: '/analyze/build-a-portfolio' }
+					])
+				],
+				[],
+				'',
+				{ label: 'Open My doors', href: '/portfolio' }
+			),
+			t(
+				'learn-here',
+				'Learn at your own pace',
+				'graduation-cap',
+				'Training mode, Learning mode and free guides',
+				'Learn covers every part of investing, from your first 90 days to construction, markets, financing and negotiating.',
+				[
+					s('How it works', [
+						'Pick a section at the top, then a subject, then a lesson.',
+						'Training mode is the guided version with ATLAS, your training co-pilot. Learning mode is the plain version. Switch at the top of the Learn page.',
+						'Most lessons link to the calculator that goes with them.'
+					]),
+					s('Go there', [
+						{ label: 'Start here: your first 90 days', href: '/learn/start-here' },
+						{ label: 'Free guides', href: '/guides' }
+					])
+				]
+			),
+			t(
+				'get-answers',
+				'Get answers from people doing it',
+				'people',
+				'Forums, polls, Ask David and reviews',
+				'You don’t have to figure it out alone. Post your deal, ask a question, or send one to David for the show.',
+				[
+					s('What you can do', [
+						'Post a deal or question in the Forums and get feedback from investors who own rentals.',
+						'Vote on real deals in Would you buy this?',
+						'Send David your question. He answers listener questions on Seeing Greene.',
+						'Read reviews of property managers from verified owners.'
+					]),
+					s('Go there', [
+						{ label: 'Forums', href: '/forums' },
+						{ label: 'Would you buy this?', href: '/polls' },
+						{ label: 'Ask David', href: '/ask' },
+						{ label: 'Manager reviews', href: '/managers' }
+					])
+				],
+				[],
+				'',
+				{ label: 'Open the Forums', href: '/forums' }
+			),
+			t(
+				'go-further',
+				'Go further',
+				'star',
+				'RealTalk Plus and mentorship',
+				'When you’re ready for more, RealTalk Plus and David’s coaching programs help you move faster.',
+				[
+					s('Your options', [
+						'RealTalk Plus: save deals, see every line behind your numbers, and get more from the community.',
+						'Mentorship: the GreeneHouse group program, the DG Mastermind, the Spartan League and 1-on-1 calls with David.'
+					]),
+					s('Go there', [
+						{ label: 'RealTalk Plus', href: '/membership' },
+						{ label: 'Mentorship', href: '/mentorship' }
+					])
+				]
+			)
+		]
+	},
+	{
 		id: 'start-here',
 		name: 'Start here: your first 90 days',
 		icon: 'graduation-cap',
@@ -466,6 +617,123 @@ export const LIBRARY = [
 				calculators: [],
 				guide: 'scale'
 			}
+		]
+	},
+	{
+		id: 'support',
+		name: 'Support and resources',
+		icon: 'people',
+		note: 'The podcast, social media, newsletter and David’s companies',
+		intro:
+			'Everything around RealTalk that helps you keep learning and get things done: the shows, where to follow David, and the companies that can help with your loans and rentals. David Greene owns RealTalk, The One Brokerage and Coast to Coast Getaways. Using them is always optional.',
+		topics: [
+			t(
+				'the-podcast',
+				'The podcast',
+				'podcasts',
+				'The Real Talk Real Estate network',
+				'The Real Talk Real Estate network has a show for every part of investing. Listen on the site, or wherever you get your podcasts.',
+				[
+					s('The shows', [
+						'The David Greene Show: rentals, BRRRR and growing a portfolio.',
+						'Seeing Greene: David answers listener questions.',
+						'Mortgage Monday: rates, loans and refinancing.',
+						'Finance Friday: taxes and building wealth.',
+						'Short Term Talk: short- and mid-term rentals.',
+						'Real CRE: commercial real estate.',
+						'Real Talk Realtor: buying, selling and your home.'
+					]),
+					s('Listen', [
+						{ label: 'All shows on RealTalk', href: '/podcasts' },
+						{
+							label: 'The David Greene Show on Apple Podcasts',
+							href: 'https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708'
+						},
+						{ label: 'Send David a question for Seeing Greene', href: '/ask' }
+					])
+				],
+				[],
+				'',
+				{ label: 'Listen now', href: '/podcasts' }
+			),
+			t(
+				'social-media',
+				'Follow David',
+				'share',
+				'Where David posts every day',
+				'David shares market news, deals and lessons on social media. Follow along between episodes.',
+				[
+					s('Follow', [{ label: 'X: @davidgreene24', href: 'https://x.com/davidgreene24' }])
+				]
+			),
+			t(
+				'the-newsletter',
+				'The newsletter',
+				'mail',
+				'Seeing Greene, in your inbox',
+				'The Seeing Greene newsletter covers the reports and news that matter, with what they mean for investors.',
+				[
+					s('How to get it', [
+						'Download any free guide and choose to get the newsletter.',
+						{ label: 'Free guides', href: '/guides' }
+					])
+				]
+			),
+			t(
+				'the-one-brokerage',
+				'The One Brokerage',
+				'bank',
+				'Loans for homes and rentals',
+				'The One Brokerage is a mortgage brokerage that shops many lenders for you, with loans for homes you live in and for investors.',
+				[
+					s('Loans they help with', [
+						'Conventional, FHA and VA loans for homes you live in.',
+						'DSCR, hard money and HELOC loans for investors.',
+						'Pre-approvals before you make an offer, and refinances.'
+					]),
+					s('Get in touch', [
+						{ label: 'TheOneBrokerage.com', href: 'https://www.theonebrokerage.com' },
+						'A David Greene company. NMLS #2142653. Equal Housing Opportunity.'
+					])
+				],
+				[],
+				'',
+				{ label: 'Talk to The One Brokerage', href: 'https://www.theonebrokerage.com' }
+			),
+			t(
+				'coast-to-coast-getaways',
+				'Coast to Coast Getaways',
+				'home',
+				'Management for furnished rentals, and places to stay',
+				'Coast to Coast Getaways manages furnished short-term and mid-term rentals, and you can book its homes directly for your own trips.',
+				[
+					s('How it can help', [
+						'Management for your short-term or mid-term rental.',
+						'Book a stay direct and save.'
+					]),
+					s('Get in touch', [
+						{ label: 'CoastToCoastGetaways.com', href: 'https://coasttocoastgetaways.com' },
+						'A David Greene company.'
+					])
+				],
+				[],
+				'',
+				{ label: 'Visit Coast to Coast Getaways', href: 'https://coasttocoastgetaways.com' }
+			),
+			t(
+				'more-help',
+				'More ways to get help',
+				'people',
+				'Coaching, guest screening and our companies',
+				'Other ways RealTalk and David’s team can help you along the way.',
+				[
+					s('Options', [
+						{ label: 'Mentorship with David', href: '/mentorship' },
+						{ label: 'Better-Guests: verified guests for hosts', href: 'https://www.better-guests.com' },
+						{ label: 'Our companies, and how we keep it fair', href: '/companies' }
+					])
+				]
+			)
 		]
 	},
 	{

@@ -26,7 +26,7 @@ export const GROUPS = [
 		icon: 'navigation',
 		label: 'Start here',
 		intro: 'New to investing? Begin with the 90-day path and the big ideas from David’s books.',
-		subjects: ['start-here', 'books']
+		subjects: ['how-to-use-this-site', 'start-here', 'books', 'support']
 	},
 	{
 		id: 'construction',
