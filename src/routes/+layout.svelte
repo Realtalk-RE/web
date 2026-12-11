@@ -22,6 +22,7 @@
 	import { tick } from 'svelte';
 	import { recordVisit } from '#lib/home/recent.svelte.js';
 	import AuthPanel from '#lib/AuthPanel.svelte';
+	import { swipeTabs } from '#lib/swipeTabs.js';
 
 	let { children } = $props();
 
@@ -65,8 +66,7 @@
 			title: 'Tools',
 			links: [
 				{ label: 'Map', href: '/map' },
-				{ label: 'Calculators', href: '/analyze' },
-				{ label: 'Deal Funnel', href: '/funnel' },
+				{ label: 'Analyze', href: '/analyze' },
 				{ label: 'Learn', href: '/learn' },
 				{ label: 'Free guides', href: '/guides' },
 				{ label: 'Ask David', href: '/ask' },
@@ -118,7 +118,7 @@
 	});
 
 	let activeTab = $derived(
-		/^\/(analyze|funnel)(\/|$)/.test(page.url.pathname)
+		/^\/analyze(\/|$)/.test(page.url.pathname)
 			? 'analyze'
 			: page.url.pathname.startsWith('/search')
 				? 'search'
@@ -152,7 +152,15 @@
 	<div class="app-shell">
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}
-			<div class="app-shell__content" class:app-shell__content--tabbed={!chromeless && !showFooter}>
+			<div
+				class="app-shell__content"
+				class:app-shell__content--tabbed={!chromeless && !showFooter}
+				use:swipeTabs={{
+					ids: showTabBar ? baseTabs.map((tab) => tab.id) : [],
+					active: activeTab,
+					onswipe: (id) => goto(routeFor[id])
+				}}
+			>
 				{@render children()}
 			</div>
 			{#if showFooter}

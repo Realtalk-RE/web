@@ -37,9 +37,8 @@
 	transition-timing-function: var(--rt-motion-ease-out);
 }
 
-:where([class*='rt-']):focus-visible {
-	outline: var(--rt-focus-ring);
-	outline-offset: var(--rt-focus-offset);
+:root:root :focus-visible {
+	outline: none;
 }
 
 :root:root :is([class*='rt-']):is(:disabled, [aria-disabled='true']) {

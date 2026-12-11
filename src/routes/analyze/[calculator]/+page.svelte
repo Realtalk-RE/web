@@ -73,62 +73,12 @@
 	import TaxPicture from '../TaxPicture.svelte';
 	import { taxPicture, rentalFromProperties } from '#lib/calculators/taxes.js';
 	import { listSaved } from '#lib/calculators/savedProperties.js';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
-
-	const MODE_KEY = 'rt-calculator-mode';
-	const MODES = [
-		{ id: 'one', label: 'One at a time' },
-		{ id: 'all', label: 'All at once' }
-	];
-	let mode = $state('one');
-	const all = $derived(mode === 'all');
-
-	function setMode(next) {
-		mode = next;
-		try {
-			localStorage.setItem(MODE_KEY, next);
-		} catch {
-			return;
-		}
-	}
-
-	const tabProps = $state({
-		label: 'How to answer',
-		options: MODES,
-		active: 'one',
-		onchange: (next) => setMode(next)
-	});
-
-	$effect(() => {
-		tabProps.active = mode;
-	});
-
-	$effect(() => {
-		if (!stepping) return;
-		void calculator.id;
-		let host = null;
-		let tabs = null;
-		let live = true;
-		tick().then(() => {
-			const card = live && document.querySelector('.rt-calculator__stepping');
-			if (!card) return;
-			host = document.createElement('div');
-			host.className = 'calculator__mode';
-			card.before(host);
-			tabs = mount(SegmentedControl, { target: host, props: tabProps });
-		});
-		return () => {
-			live = false;
-			if (tabs) unmount(tabs);
-			host?.remove();
-		};
-	});
 
 	const SKIP_LABEL = 'I don’t know, estimate it';
 	let shownStep = -1;
 
 	$effect(() => {
-		if (!stepping || all) {
+		if (!stepping) {
 			shownStep = -1;
 			return;
 		}
@@ -204,11 +154,6 @@
 	let elite = $state(false);
 	onMount(() => {
 		elite = isEliteMember();
-		try {
-			if (localStorage.getItem(MODE_KEY) === 'all') mode = 'all';
-		} catch {
-			mode = 'one';
-		}
 	});
 
 	let { data } = $props();
@@ -217,7 +162,7 @@
 	let hudFilled = {};
 	const hudZip = $derived(/^\d{5}$/.test(values.zip ?? '') ? values.zip : '');
 	const showHud = $derived(
-		stepping && !!HUD_FILLS[base?.id] && !!hudZip && (all || HUD_KEYS.includes(currentKey))
+		stepping && !!HUD_FILLS[base?.id] && !!hudZip && HUD_KEYS.includes(currentKey)
 	);
 
 	let labor = $state(null);
@@ -226,7 +171,7 @@
 		stepping &&
 			LABOR_CALCULATORS.has(base?.id) &&
 			!!hudZip &&
-			(all || currentKey === 'zip' || currentKey === 'labor')
+			(currentKey === 'zip' || currentKey === 'labor')
 	);
 
 	$effect(() => {
@@ -275,6 +220,12 @@
 	});
 
 	const base = $derived(findCalculator(data.id));
+	const TAB_IDS = ['cash-flow', 'cap-rate', 'brrrr', 'dscr', 'house-hack', 'flip'];
+	const dealTabs = TAB_IDS.map((id) => findCalculator(id))
+		.filter(Boolean)
+		.map((c) => ({ id: c.id, label: c.name }));
+	const tabs = $derived(TAB_IDS.includes(data.id) ? dealTabs : []);
+	const pickTab = (id) => goto(`/analyze/${id}`, { noScroll: true });
 	let subTo = $state(false);
 	let adu = $state(false);
 	let bedroom = $state(false);
@@ -359,9 +310,7 @@
 		};
 	});
 	const currentKey = $derived(calculator.steps[step]?.key);
-	const showSubTo = $derived(
-		stepping && canSubTo(base) && (all || SUB_TO_KEYS.includes(currentKey))
-	);
+	const showSubTo = $derived(stepping && canSubTo(base) && SUB_TO_KEYS.includes(currentKey));
 	const showLoanHelp = $derived(calculator.steps.some((s) => LOAN_KEYS.includes(s.key)));
 	const showPmHelp = $derived(PM_CALCULATORS.has(base?.id));
 	const showCpaHelp = $derived(CPA_CALCULATORS.has(base?.id) && !!cpa.href);
@@ -391,7 +340,7 @@
 	const showBedroom = $derived(
 		stepping &&
 			canAddBedroom(base) &&
-			(all || currentKey === bedroomAfterKey(base) || BEDROOM_KEYS.includes(currentKey))
+			(currentKey === bedroomAfterKey(base) || BEDROOM_KEYS.includes(currentKey))
 	);
 	const boosters = $derived(
 		[
@@ -436,7 +385,7 @@
 		stepping = true;
 		await tick();
 		document
-			.querySelector(all ? '.calculator__all' : '.rt-calculator__stepping')
+			.querySelector('.rt-calculator__stepping')
 			?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}
 
@@ -462,8 +411,7 @@
 	const showAdu = $derived(
 		stepping &&
 			canAddAdu(base) &&
-			(all ||
-				currentKey === aduAfterKey(base) ||
+			(currentKey === aduAfterKey(base) ||
 				(aduAfterKey(base) === 'rent' && /^unitRent\d$/.test(currentKey ?? '')) ||
 				ADU_KEYS.includes(currentKey))
 	);
@@ -606,9 +554,15 @@
 	description={`Run the numbers with the free ${calculator.name} calculator. Every number shows its source.`}
 />
 
-<div class="calculator" class:calculator--all={all && stepping}>
+<div class="calculator">
 	{#if quick}
-		<QuickCalc {calculator} bind:values forumName={forumName(calculator.id)} onpost={postReceipt} />
+		<QuickCalc
+			{calculator}
+			bind:values
+			forumName={forumName(calculator.id)}
+			onpost={postReceipt}
+			{tabs}
+		/>
 	{:else}
 		{#key calculator.id}
 			<Calculator
@@ -629,6 +583,9 @@
 				forumName={forumName(calculator.id)}
 				sourcesHref="/trust"
 				locked={!!gate}
+				{tabs}
+				tab={calculator.id}
+				ontab={pickTab}
 			>
 				{#snippet upsell()}
 					<Paywall
@@ -656,11 +613,6 @@
 		{#key calculator.id}
 			<TodaysRate {calculator} bind:values />
 		{/key}
-	{/if}
-	{#if all && stepping && !gate}
-		<div class="calculator__all">
-			<AllFields {calculator} bind:values onrun={runAll} />
-		</div>
 	{/if}
 	{#if !stepping && !gate && isTaxes}
 		<TaxPicture picture={taxPicture(values)} />
@@ -787,12 +739,12 @@
 			{/if}
 		</p>
 	{/if}
-	{#if showLoanHelp && !gate && (stepping || quick)}
-		<div class="calculator__loan" class:calculator__loan--wide={quick}>
+	{#if showLoanHelp && !gate && stepping && !quick}
+		<div class="calculator__loan">
 			<LoanOfficerAd {values} />
 		</div>
 	{/if}
-	{#if showPmHelp || showCpaHelp || showGuests || podcast}
+	{#if !quick && (showPmHelp || showCpaHelp || showGuests || podcast)}
 		<div class="calculator__help">
 			{#if showCpaHelp}<HelpPrompt {...cpa} />{/if}
 			{#if showPmHelp}<HelpPrompt {...propertyManager} />{/if}
@@ -800,20 +752,12 @@
 			{#if podcast}<HelpPrompt {...podcast} />{/if}
 		</div>
 	{/if}
-	{#if calculator.disclaimer}
+	{#if !quick && calculator.disclaimer}
 		<p class="calculator__disclaimer">{calculator.disclaimer}</p>
 	{/if}
 </div>
 
 <style>
-	:global(.calculator__mode) {
-		display: flex;
-		justify-content: center;
-		margin-bottom: 0.75rem;
-	}
-	:global(.calculator__mode > *) {
-		width: min(100%, 24rem);
-	}
 	:global(.calculator__step-hint) {
 		margin: -0.5rem 0 0;
 		font-size: var(--rt-body-size);
@@ -827,9 +771,6 @@
 		:global(.rt-calc-step__hint) {
 			display: none;
 		}
-	}
-	.calculator--all :global(.rt-calculator__stepping) {
-		display: none;
 	}
 	.calculator__all {
 		max-width: 64rem;
@@ -967,9 +908,6 @@
 	.calculator__loan {
 		max-width: 76rem;
 		margin: var(--rt-space-7) auto 0;
-	}
-	.calculator__loan--wide {
-		max-width: none;
 	}
 	.calculator__loan--result {
 		margin: var(--rt-space-6) auto;

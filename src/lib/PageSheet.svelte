@@ -50,17 +50,14 @@
 
 	.page__head {
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-4);
-		border-bottom: 1px solid var(--rt-line);
 	}
 	.page__head--bare {
 		padding-top: 0;
-		border-bottom: 0;
 	}
 	.page__head--bare .page__toolbar {
 		margin-top: 0;
 	}
 	.page--unruled .page__head {
-		border-bottom: 0;
 		padding-bottom: var(--rt-space-2);
 	}
 	.page--unruled .page__body {

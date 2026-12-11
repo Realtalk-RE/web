@@ -23,7 +23,6 @@
 		{ id: 'map', label: 'Map', href: '/map' },
 		{ id: 'analyze', label: 'Analyze', href: '/analyze' },
 		{ id: 'doors', label: 'My doors', href: '/portfolio' },
-		{ id: 'funnel', label: 'Deal Funnel', href: '/funnel' },
 		{ id: 'learn', label: 'Learn', href: '/learn' }
 	];
 
@@ -33,6 +32,9 @@
 		if (path.startsWith('/doors')) return 'doors';
 		return sections.find((s) => s.href && s.href !== '/' && path.startsWith(s.href))?.id ?? '';
 	});
+
+	const tabBarSections = ['feed', 'analyze'];
+	const mobileSections = sections.filter((section) => !tabBarSections.includes(section.id));
 
 	const hasBrief = $derived(brief.available && !brief.dismissed);
 	const showBriefRow = $derived(hasBrief);
@@ -183,7 +185,7 @@
 		<Masthead
 			variant="mobile"
 			banner={BETA ? 'Beta: every feature is free while we test.' : ''}
-			{sections}
+			sections={mobileSections}
 			{active}
 			{live}
 			onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}

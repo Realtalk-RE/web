@@ -6,6 +6,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
 	import PageSheet from '#lib/PageSheet.svelte';
+	import DealBoard from '#lib/vault/DealBoard.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import HoldingsTable from '#lib/components/HoldingsTable/HoldingsTable.svelte';
@@ -610,6 +611,8 @@
 			</Button>
 		{/if}
 	{/snippet}
+
+	<DealBoard />
 
 	{#if !authKnown || !mode}
 		{@render skeleton()}

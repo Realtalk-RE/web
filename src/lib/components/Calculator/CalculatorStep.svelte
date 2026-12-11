@@ -1,6 +1,7 @@
 <script>
 	import { tick } from 'svelte';
 	import Button from '../Button/Button.svelte';
+	import Field from '../Field/Field.svelte';
 	import { artFor } from './art.js';
 	import { cashFlowSteps, cleanNumber } from './cashFlow.js';
 
@@ -47,50 +48,27 @@
 	<span class="rt-calc-step__count" aria-hidden="true">{step + 1} of {steps.length}</span>
 
 	<img class="rt-calc-step__art" src={artFor(current)} alt="" width="220" height="176" />
-	<label class="rt-calc-step__question" for="rt-calc-step-{uid}">{current.question}</label>
+	<h2 class="rt-calc-step__question">{current.question}</h2>
 	{#if current.hint}<p class="rt-calc-step__why" id="rt-calc-why-{uid}">{current.hint}</p>{/if}
 
 	<div class="rt-calc-step__row">
-		<div class="rt-calc-step__field" class:rt-calc-step__field--prefixed={!!current.prefix}>
-			{#if current.prefix}<span class="rt-calc-step__prefix" aria-hidden="true"
-					>{current.prefix}</span
-				>{/if}
-			{#if current.options}
-				<select
-					bind:this={field}
-					id="rt-calc-step-{uid}"
-					aria-describedby={current.hint ? `rt-calc-why-${uid}` : undefined}
-					{value}
-					onchange={(event) => (values = { ...values, [current.key]: event.currentTarget.value })}
-				>
-					{#each current.options as option (option.value)}
-						<option value={option.value}>{option.label}</option>
-					{/each}
-				</select>
-			{:else}
-				<input
-					bind:this={field}
-					id="rt-calc-step-{uid}"
-					aria-describedby={current.hint ? `rt-calc-why-${uid}` : undefined}
-					{value}
-					placeholder={current.placeholder}
-					inputmode="decimal"
-					autocomplete="off"
-					oninput={(event) => {
-						const typed = cleanNumber(event.currentTarget.value);
-						event.currentTarget.value = typed;
-						values = { ...values, [current.key]: typed };
-					}}
-					onkeydown={(event) => {
-						if (event.key !== 'Enter' || !value) return;
-						event.preventDefault();
-						go();
-					}}
-				/>
-			{/if}
-			{#if current.suffix}<span class="rt-calc-step__suffix" aria-hidden="true"
-					>{current.suffix}</span
-				>{/if}
+		<div class="rt-calc-step__field">
+			<Field
+				bind:el={field}
+				id="rt-calc-step-{uid}"
+				label={current.label}
+				prefix={current.prefix}
+				suffix={current.suffix}
+				placeholder={current.placeholder}
+				options={current.options}
+				format={cleanNumber}
+				bind:value={() => value, (next) => (values = { ...values, [current.key]: next })}
+				onkeydown={(event) => {
+					if (event.key !== 'Enter' || !value) return;
+					event.preventDefault();
+					go();
+				}}
+			/>
 		</div>
 		<Button variant="primary" size="large" shape="squircle" disabled={!value} onclick={next}>
 			{last ? 'Run my numbers' : 'Next'}
@@ -187,6 +165,7 @@
 
 	.rt-calc-step__row {
 		display: flex;
+		align-items: center;
 		gap: 0.5rem;
 		width: 100%;
 		max-width: 32.5rem;
@@ -197,73 +176,6 @@
 		position: relative;
 		flex: 1;
 		min-width: 0;
-	}
-	.rt-calc-step__field input {
-		width: 100%;
-		height: 3.5rem;
-		box-sizing: border-box;
-		padding: 0 3.5rem 0 1.25rem;
-		border: 0;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow: inset 0 0 0 1px var(--rt-line);
-		outline: none;
-		font-family: var(--rt-font-family);
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: 600;
-		letter-spacing: var(--rt-title-tracking);
-		color: var(--rt-ink);
-	}
-	.rt-calc-step__field select {
-		width: 100%;
-		height: 3.5rem;
-		box-sizing: border-box;
-		padding: 0 3rem 0 1.25rem;
-		border: 0;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow: inset 0 0 0 1px var(--rt-line);
-		outline: none;
-		font-family: var(--rt-font-family);
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: 600;
-		letter-spacing: var(--rt-title-tracking);
-		color: var(--rt-ink);
-		appearance: auto;
-	}
-	.rt-calc-step__field select:focus-visible {
-		box-shadow: inset 0 0 0 2px var(--rt-blue);
-	}
-	.rt-calc-step__field--prefixed input {
-		padding-left: 2.5rem;
-	}
-	.rt-calc-step__field input::placeholder {
-		color: var(--rt-ink-2);
-		font-weight: 400;
-	}
-	/* Focus: the same 2px Blue edge as Input. */
-	.rt-calc-step__field input:focus-visible {
-		box-shadow: inset 0 0 0 2px var(--rt-blue);
-	}
-
-	.rt-calc-step__prefix,
-	.rt-calc-step__suffix {
-		position: absolute;
-		top: 0;
-		line-height: 3.5rem;
-		color: var(--rt-ink-2);
-		pointer-events: none;
-	}
-	.rt-calc-step__prefix {
-		left: 1.25rem;
-		font-size: var(--rt-title-size);
-	}
-	.rt-calc-step__suffix {
-		right: 1.25rem;
 	}
 
 	.rt-calc-step__foot {

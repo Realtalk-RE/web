@@ -3,6 +3,7 @@
 	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import SegmentedControl from '../SegmentedControl/SegmentedControl.svelte';
+	import CalculatorBar from './CalculatorBar.svelte';
 	import CalculatorFields from './CalculatorFields.svelte';
 	import ReceiptPrinter from '../ReceiptPrinter/ReceiptPrinter.svelte';
 	import CalculatorStep from './CalculatorStep.svelte';
@@ -21,6 +22,10 @@
 		title = '',
 		source = '',
 		locked = false,
+		bar = true,
+		tabs = [],
+		tab = '',
+		ontab,
 		stepping = $bindable(true),
 		step = $bindable(0),
 		values = $bindable({}),
@@ -60,10 +65,6 @@
 			.map((s) => s.key);
 	});
 	const waitingOn = $derived(!stepping && !printed ? missing.length : pending.length);
-	const MODES = [
-		{ id: 'all', label: 'All at once' },
-		{ id: 'one', label: 'One at a time' }
-	];
 	const today = new Date().toLocaleDateString('en-US', {
 		month: 'short',
 		day: 'numeric',
@@ -96,24 +97,6 @@
 		if (gateOpen && !gateDialog.open) gateDialog.showModal();
 		else if (!gateOpen && gateDialog.open) gateDialog.close();
 	});
-
-	function showAll() {
-		if (!stepping) return;
-		stepping = false;
-		printed = null;
-		printStage = 'waiting';
-	}
-
-	function showSteps() {
-		if (stepping) return;
-		stepping = true;
-		step = 0;
-		printed = null;
-		helping = false;
-		answers = [];
-		done = '';
-		printStage = 'waiting';
-	}
 
 	async function run() {
 		if (onrun && (await onrun()) === false) return;
@@ -170,21 +153,24 @@
 			{#if calculator.pitch}<p>{calculator.pitch}</p>{/if}
 		</div>
 
+		{#if tabs.length}
+			<div class="rt-calculator__tabs">
+				<SegmentedControl
+					label="Calculator"
+					size="small"
+					options={tabs}
+					active={tab}
+					onchange={(id) => ontab?.(id)}
+				/>
+			</div>
+		{/if}
+
 		<div class="rt-calculator__subject">
 			{#if image}<img src={image} alt="" />{/if}
 			<span class="rt-calculator__about">
 				<b>{title}</b>
 				{#if source}<span>{source}</span>{/if}
 			</span>
-			<div class="rt-calculator__modes">
-				<SegmentedControl
-					label="How to enter numbers"
-					size="compact"
-					options={MODES}
-					active={stepping ? 'one' : 'all'}
-					onchange={(id) => (id === 'one' ? showSteps() : showAll())}
-				/>
-			</div>
 		</div>
 
 		{#if stepping}
@@ -193,6 +179,17 @@
 			</section>
 		{:else}
 			<CalculatorFields steps={calculator.steps} fields={calculator.fields} bind:values />
+		{/if}
+
+		{#if bar}
+			<CalculatorBar
+				{summary}
+				ready={missing.length === 0}
+				missing={missing.length}
+				actionLabel={stepping ? '' : stale ? (printed ? 'Reprint receipt' : 'Print receipt') : !locked && printStage === 'complete' ? 'Share' : ''}
+				actionDisabled={stale && missing.length > 0}
+				onaction={stale ? run : () => (sharing = true)}
+			/>
 		{/if}
 
 		{#if helping && !stepping && printed}
@@ -331,6 +328,14 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 
+	.rt-calculator__tabs {
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.rt-calculator__tabs::-webkit-scrollbar {
+		display: none;
+	}
+
 	.rt-calculator__subject {
 		display: flex;
 		flex-wrap: wrap;
@@ -364,12 +369,9 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
-	.rt-calculator__modes {
-		flex: 0 1 16.5rem;
-	}
 	.rt-calculator__stepping {
 		padding: 2rem;
-		border-radius: var(--rt-radius-squircle-40);
+		border-radius: 1.75rem;
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);
 	}
@@ -433,9 +435,6 @@
 	}
 
 	@media (max-width: 40rem) {
-		.rt-calculator__modes {
-			flex-basis: 100%;
-		}
 		.rt-calculator__about span {
 			display: none;
 		}
