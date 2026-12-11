@@ -181,7 +181,9 @@
 	const MIN_BOARD_HEIGHT = 320;
 	const SWIPE_PX = 12;
 	const GLIDE_MAX_MS = 900;
+	const MOMENTUM_MS = 450;
 	let boardHeight = $state(null);
+	let columnMovedAt = 0;
 
 	$effect(() => {
 		if (!boardEl) return;
@@ -202,6 +204,20 @@
 	$effect(() => {
 		if (!boardEl) return;
 		let snapping = false;
+		const onColumnScroll = (e) => {
+			if (e.target.classList?.contains('rt-feed-column__panel')) columnMovedAt = performance.now();
+		};
+		const onHeaderClick = (e) => {
+			if (e.target.closest('button, a, input, [role="menu"]')) return;
+			const row = e.target.closest('.rt-feed-column__title-row');
+			if (!row) return;
+			scrollerOf(row.closest('.rt-feed-column--scrollable'))?.scrollTo({
+				top: 0,
+				behavior: reducedMotion() ? 'auto' : 'smooth'
+			});
+		};
+		boardEl.addEventListener('scroll', onColumnScroll, true);
+		boardEl.addEventListener('click', onHeaderClick);
 		let settleTimer = 0;
 		const boardTop = () => boardEl.getBoundingClientRect().top + scrollY;
 		const settle = () => {
@@ -221,12 +237,13 @@
 				return;
 			}
 			const top = boardTop();
-			const column = e.target.closest?.('.rt-feed-column--scrollable');
+			const scroller = scrollerOf(e.target.closest?.('.rt-feed-column--scrollable'));
 			if (e.deltaY > 0 && scrollY < top - 1) {
 				e.preventDefault();
 				glide(top);
-			} else if (e.deltaY < 0 && scrollY > 0 && (!column || column.scrollTop <= 0)) {
+			} else if (e.deltaY < 0 && scrollY > 0 && (!scroller || scroller.scrollTop <= 0)) {
 				e.preventDefault();
+				if (scroller && performance.now() - columnMovedAt < MOMENTUM_MS) return;
 				glide(0);
 			}
 		};
@@ -241,12 +258,12 @@
 				return;
 			}
 			const top = boardTop();
-			const column = e.target.closest?.('.rt-feed-column--scrollable');
+			const scroller = scrollerOf(e.target.closest?.('.rt-feed-column--scrollable'));
 			if (swipe > 0 && scrollY < top - 1) {
 				e.preventDefault();
 				touchY = null;
 				glide(top);
-			} else if (swipe < 0 && scrollY > 0 && (!column || column.scrollTop <= 0)) {
+			} else if (swipe < 0 && scrollY > 0 && (!scroller || scroller.scrollTop <= 0)) {
 				e.preventDefault();
 				touchY = null;
 				glide(0);
@@ -258,6 +275,8 @@
 		addEventListener('scrollend', settle);
 		return () => {
 			removeEventListener('wheel', onWheel);
+			boardEl?.removeEventListener('scroll', onColumnScroll, true);
+			boardEl?.removeEventListener('click', onHeaderClick);
 			removeEventListener('touchstart', onTouchStart);
 			removeEventListener('touchmove', onTouchMove);
 			removeEventListener('scrollend', settle);
@@ -402,11 +421,14 @@
 	const signedIn = $derived(!!clerk.auth?.userId);
 	const threadHref = (p) => `/forums/${p.id}`;
 
+	const scrollerOf = (column) => column?.querySelector(':scope > .rt-feed-column__panel') ?? null;
 	const chatColumn = () =>
-		document.querySelector('.feed__col[data-column="chat"] .rt-feed-column--scrollable');
+		scrollerOf(
+			document.querySelector('.feed__col[data-column="chat"] .rt-feed-column--scrollable')
+		);
 
-	function openThread(id, from) {
-		if (openThreadId === null) chatScroll = from?.scrollTop ?? chatColumn()?.scrollTop ?? 0;
+	function openThread(id) {
+		if (openThreadId === null) chatScroll = chatColumn()?.scrollTop ?? 0;
 		openThreadId = id;
 		tick().then(() => {
 			const column = chatColumn();
@@ -428,10 +450,7 @@
 			const link = event.target.closest('a.rt-post-card__body--link');
 			if (!link || !node.contains(link)) return;
 			event.preventDefault();
-			openThread(
-				new URL(link.href).pathname.split('/').pop(),
-				node.closest('.rt-feed-column--scrollable')
-			);
+			openThread(new URL(link.href).pathname.split('/').pop());
 		};
 		node.addEventListener('click', onclick);
 		return { destroy: () => node.removeEventListener('click', onclick) };

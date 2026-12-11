@@ -33,7 +33,9 @@ const HOUSE = post('h1', 'Just closed on 412 Maple Street', {
 });
 const POSTS = [
 	HOUSE,
-	...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => post(`p${n}`, `Post number ${n} about rent`))
+	...Array.from({ length: 30 }, (_, i) => i + 1).map((n) =>
+		post(`p${n}`, `Post number ${n} about rent`)
+	)
 ];
 const REPLY = post('r1', 'A reply in the thread', { parent_id: 'p1' });
 
@@ -73,6 +75,42 @@ test.describe('thread opens inside the column', () => {
 		await expect(chat.getByRole('heading', { name: 'Market Chat' })).toBeVisible();
 		await expect(chat.getByText('Post number 2 about rent')).toBeVisible();
 		await expect(page).toHaveURL(/\/$/);
+	});
+});
+
+test.describe('column scrolling', () => {
+	test.use({ viewport: { width: 1600, height: 900 } });
+
+	test.beforeEach(async ({ page }) => {
+		await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: POSTS } }));
+	});
+
+	test('scrolling up inside a feed moves the feed, not the page', async ({ page }) => {
+		await page.goto('/');
+		const chat = page.getByRole('region', { name: 'Market Chat feed' });
+		await chat.getByText('Post number 3 about rent').waitFor();
+		const scroller = chat.locator('.rt-feed-column__panel');
+		await page.evaluate(() => document.querySelector('.feed__board').scrollTo({ left: 99999 }));
+		await page.evaluate(() => scrollTo(0, document.querySelector('.feed__board').offsetTop));
+		await page.waitForTimeout(300);
+		const pageTop = await page.evaluate(() => scrollY);
+		await scroller.evaluate((el) => (el.scrollTop = 800));
+		const box = await scroller.boundingBox();
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.wheel(0, -300);
+		await page.waitForTimeout(700);
+		expect(await scroller.evaluate((el) => el.scrollTop)).toBeLessThan(800);
+		expect(await page.evaluate(() => scrollY)).toBe(pageTop);
+	});
+
+	test('clicking a feed header scrolls that feed to the top', async ({ page }) => {
+		await page.goto('/');
+		const chat = page.getByRole('region', { name: 'Market Chat feed' });
+		await chat.getByText('Post number 3 about rent').waitFor();
+		const scroller = chat.locator('.rt-feed-column__panel');
+		await scroller.evaluate((el) => (el.scrollTop = 800));
+		await chat.getByRole('heading', { name: 'Market Chat' }).click();
+		await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBe(0);
 	});
 });
 

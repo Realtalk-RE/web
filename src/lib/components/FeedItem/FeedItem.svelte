@@ -15,29 +15,25 @@
 </script>
 
 <a {href} class="rt-feed-item" {onclick}>
-	<span class="rt-feed-item__head">
-		<Avatar src={avatarSrc} alt={author} initials={author.slice(0, 1)} seed={author} size={40} />
-		<span class="rt-feed-item__who">
-			<span class="rt-feed-item__line">
-				<span class="rt-feed-item__author">{author}</span>
-				{#if time}<span class="rt-feed-item__time">· {time}</span>{/if}
-			</span>
-			{#if subtitle}<span class="rt-feed-item__subtitle">{subtitle}</span>{/if}
-		</span>
-	</span>
-
 	{#if image}
 		<span class="rt-feed-item__media"><img src={image} alt={imageAlt} loading="lazy" /></span>
 	{/if}
 
 	<span class="rt-feed-item__headline">{headline}</span>
+
+	<span class="rt-feed-item__meta">
+		<Avatar src={avatarSrc} alt={author} initials={author.slice(0, 1)} seed={author} size={20} />
+		<span class="rt-feed-item__author">{author}</span>
+		{#if time}<span class="rt-feed-item__dot">·</span><span class="rt-feed-item__time">{time}</span>{/if}
+		{#if subtitle}<span class="rt-feed-item__dot">·</span><span class="rt-feed-item__subtitle">{subtitle}</span>{/if}
+	</span>
 </a>
 
 <style>
 	.rt-feed-item {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-3);
+		gap: var(--rt-space-2);
 		min-width: 0;
 		padding: var(--rt-space-3) 0;
 		box-sizing: border-box;
@@ -51,41 +47,29 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 
-	.rt-feed-item__head {
+	.rt-feed-item__meta {
 		display: flex;
 		align-items: center;
-		gap: var(--rt-space-2);
-		min-width: 0;
-	}
-	.rt-feed-item__who {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-	}
-	.rt-feed-item__line {
-		display: flex;
-		align-items: baseline;
 		gap: var(--rt-space-1);
 		min-width: 0;
-		font-size: 1rem;
-		line-height: 1.5rem;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
 	}
 	.rt-feed-item__author {
-		font-weight: 600;
+		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+		font-weight: 600;
+		color: var(--rt-ink);
 	}
-	.rt-feed-item__time,
-	.rt-feed-item__subtitle {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
-	}
+	.rt-feed-item__dot,
 	.rt-feed-item__time {
 		flex: none;
 	}
 	.rt-feed-item__subtitle {
+		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -94,7 +78,7 @@
 	.rt-feed-item__media {
 		display: block;
 		overflow: hidden;
-		aspect-ratio: 7 / 8;
+		aspect-ratio: 16 / 9;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);
