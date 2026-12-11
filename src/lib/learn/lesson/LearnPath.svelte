@@ -2,8 +2,7 @@
 	import { onMount } from 'svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
-	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
-	import { hydrateProgress, isDone, progress } from './progress.svelte.js';
+	import { hydrateProgress, isDone } from './progress.svelte.js';
 	import { play } from './sound.js';
 	import LessonArt from './iso/LessonArt.svelte';
 
@@ -41,19 +40,6 @@
 </script>
 
 <div class="path-wrap">
-	<StatStrip
-		size="body"
-		stats={[
-			{
-				label: 'Lessons done',
-				value: `${doneCount} of ${topics.length}`,
-				tone: doneCount ? 'up' : undefined
-			},
-			{ label: 'Total XP', value: `${ready ? progress.xp : 0}` },
-			{ label: 'Day streak', value: `${ready ? progress.streak : 0}` }
-		]}
-	/>
-
 	<ol class="path" style:--rows={topics.length} aria-label="Lessons">
 		<svg
 			class="path__line"
@@ -74,8 +60,28 @@
 					aria-label="{topic.name}{done[i] ? ', done' : ''}"
 					onpointerdown={() => play('tap')}
 				>
+					<svg class="plat" viewBox="0 0 120 76" aria-hidden="true">
+						{#if state === 'next'}<ellipse
+								class="plat__glow"
+								cx="60"
+								cy="44"
+								rx="58"
+								ry="26"
+							/>{/if}
+						<path class="plat__side" d="M6,32 v12 a54,24 0 0 0 108,0 v-12 z" />
+						<ellipse class="plat__top" cx="60" cy="32" rx="54" ry="24" />
+						<ellipse class="plat__ring" cx="60" cy="32" rx="41" ry="18" />
+						<ellipse class="plat__well" cx="60" cy="32" rx="31" ry="13.5" />
+						{#if state === 'next'}<ellipse
+								class="plat__pulse"
+								cx="60"
+								cy="38"
+								rx="56"
+								ry="25"
+							/>{/if}
+					</svg>
 					<span class="node__art"
-						><LessonArt icon={topic.icon} size={68} float={state === 'next'} /></span
+						><LessonArt icon={topic.icon} size={72} float={state === 'next'} /></span
 					>
 					{#if done[i]}
 						<span class="node__check" aria-hidden="true"
@@ -132,9 +138,10 @@
 		padding: var(--rt-space-4);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		border: 2px solid var(--rt-line);
-		box-shadow: var(--rt-shadow-lift);
+		background: var(--rt-wash);
+		box-shadow:
+			var(--rt-shadow-lift),
+			0 0 4rem color-mix(in srgb, var(--rt-blue) 18%, transparent);
 	}
 	.dock__head {
 		display: flex;
@@ -249,7 +256,7 @@
 		position: absolute;
 		left: var(--x);
 		top: calc((var(--y) + 0.5) * var(--row));
-		translate: -50% -2.75rem;
+		translate: -50% -3.5rem;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -257,31 +264,87 @@
 		width: 9rem;
 	}
 	.node__button {
-		--ring: color-mix(in srgb, var(--rt-ink) 10%, var(--rt-paper));
+		--top: color-mix(in srgb, var(--rt-on-cta) 86%, var(--rt-map-ramp-start));
+		--side: color-mix(in srgb, var(--rt-map-ramp-start) 55%, var(--rt-gold-5));
+		--ring: color-mix(in srgb, var(--rt-map-ramp-start) 70%, var(--rt-on-cta));
+		--well: var(--rt-on-cta);
 		position: relative;
 		display: grid;
-		place-items: center;
-		width: 5.5rem;
-		height: 5.5rem;
+		place-items: end center;
+		width: 7.5rem;
+		height: 7rem;
 		border-radius: var(--rt-radius-squircle-24);
-		background: var(--rt-paper);
-		border: 2px solid var(--ring);
-		border-bottom-width: 6px;
-		box-sizing: border-box;
 		text-decoration: none;
-		box-shadow: var(--rt-shadow-lift);
-		transition:
-			translate var(--rt-motion-press) ease,
-			border-bottom-width var(--rt-motion-press) ease,
-			scale var(--rt-motion) var(--rt-motion-ease);
+		transition: scale var(--rt-motion) var(--rt-motion-ease);
 	}
 	.node--done .node__button {
+		--top: color-mix(in srgb, var(--rt-up) 70%, var(--rt-on-cta));
+		--side: color-mix(in srgb, var(--rt-up) 70%, var(--rt-gold-5));
 		--ring: var(--rt-up);
+		--well: color-mix(in srgb, var(--rt-up) 30%, var(--rt-on-cta));
 	}
 	.node--next .node__button {
+		--top: color-mix(in srgb, var(--rt-blue) 75%, var(--rt-on-cta));
+		--side: color-mix(in srgb, var(--rt-blue) 70%, var(--rt-gold-5));
 		--ring: var(--rt-blue);
+		--well: color-mix(in srgb, var(--rt-blue) 12%, var(--rt-on-cta));
+	}
+	.plat {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		overflow: visible;
+	}
+	.plat__top {
+		fill: var(--top);
+	}
+	.plat__side {
+		fill: var(--side);
+	}
+	.plat__ring {
+		fill: var(--ring);
+	}
+	.plat__well {
+		fill: var(--well);
+	}
+	.plat__glow {
+		fill: color-mix(in srgb, var(--rt-blue) 55%, transparent);
+		filter: blur(0.75rem);
+	}
+	.plat__pulse {
+		fill: none;
+		stroke: var(--rt-blue);
+		stroke-width: 3;
+		transform-box: fill-box;
+		transform-origin: center;
+		opacity: 0;
+	}
+	.node--next {
+		isolation: isolate;
+	}
+	.node--next::before {
+		content: '';
+		position: absolute;
+		top: -2.5rem;
+		left: 50%;
+		translate: -50% 0;
+		width: 12rem;
+		height: 12rem;
+		border-radius: var(--rt-radius-pill);
+		background: radial-gradient(
+			closest-side,
+			color-mix(in srgb, var(--rt-blue) 26%, transparent),
+			transparent
+		);
+		pointer-events: none;
+		z-index: -1;
 	}
 	.node__art {
+		position: absolute;
+		left: 50%;
+		bottom: 1.75rem;
+		translate: -50% 0;
 		display: grid;
 		place-items: center;
 		transition:
@@ -299,9 +362,8 @@
 	.node__button:hover {
 		scale: 1.06;
 	}
-	.node__button:active {
-		translate: 0 3px;
-		border-bottom-width: 3px;
+	.node__button:active .node__art {
+		translate: -50% 0.25rem;
 	}
 	.node__button:focus-visible {
 		outline: var(--rt-focus-ring);
@@ -326,9 +388,8 @@
 		translate: 0 -2.5rem;
 		padding: var(--rt-space-1) var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
-		background: var(--rt-paper);
-		border: 2px solid var(--rt-blue);
-		color: var(--rt-blue-text);
+		background: var(--rt-cta);
+		color: var(--rt-on-cta);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		font-weight: 700;
@@ -367,23 +428,18 @@
 		.node {
 			animation: pop-in 520ms var(--rt-motion-ease) calc(var(--i) * 60ms) backwards;
 		}
-		.node--next .node__button::after {
-			content: '';
-			position: absolute;
-			inset: -0.5rem;
-			border-radius: var(--rt-radius-squircle-24);
-			border: 3px solid var(--rt-blue);
+		.plat__pulse {
 			animation: ripple 1.8s ease-out infinite;
-			pointer-events: none;
 		}
 		.node__start {
 			animation: bob 1.6s ease-in-out infinite;
 		}
 		.shine::before {
-			animation: sweep 3.2s var(--rt-motion-ease-out) 800ms infinite;
+			animation: sweep 5s ease-in-out 2s infinite;
 		}
-		.shine:hover::before {
-			animation-duration: 1.2s;
+		.shine:hover::before,
+		.shine:focus-within::before {
+			animation: glint 900ms ease-in-out 150ms both;
 		}
 		.dock {
 			animation: rise 520ms var(--rt-motion-ease) 300ms backwards;
@@ -393,8 +449,16 @@
 		0% {
 			translate: -110% 0;
 		}
-		45%,
+		18%,
 		100% {
+			translate: 110% 0;
+		}
+	}
+	@keyframes glint {
+		from {
+			translate: -110% 0;
+		}
+		to {
 			translate: 110% 0;
 		}
 	}
