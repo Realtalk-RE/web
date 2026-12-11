@@ -192,11 +192,6 @@
 
 <div class="quick">
 	<header class="quick__intro">
-		<nav class="quick__trail" aria-label="Breadcrumb">
-			<a href="/analyze">Analyze</a><span aria-hidden="true">›</span><span aria-current="page"
-				>{calculator.name}</span
-			>
-		</nav>
 		<h1>{calculator.name}</h1>
 	</header>
 
@@ -289,8 +284,7 @@
 		</div>
 	</section>
 
-	<section class="quick__means" aria-label="What it means">
-		<SectionHead title="What it means" level={2} />
+	<section class="quick__means" aria-label="How the deal looks">
 		{#if !ready}
 			<p class="quick__meta">Add your numbers to see the lender test, deal score and equity.</p>
 		{:else}
@@ -408,9 +402,6 @@
 	}
 	.quick__intro {
 		grid-area: intro;
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-1);
 	}
 	.quick__intro h1 {
 		margin: 0;
@@ -418,16 +409,6 @@
 		line-height: var(--rt-display-line);
 		letter-spacing: var(--rt-display-tracking);
 		font-weight: var(--rt-display-weight);
-	}
-	.quick__trail {
-		display: flex;
-		gap: var(--rt-space-2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-	.quick__trail a {
-		color: inherit;
 	}
 	.quick__row-value--add {
 		color: var(--rt-blue-text);
@@ -505,8 +486,7 @@
 		display: flex;
 		flex-direction: column;
 	}
-	.quick__numbers :global(.rt-section-head),
-	.quick__means :global(.rt-section-head) {
+	.quick__numbers :global(.rt-section-head) {
 		padding: 0;
 	}
 	.quick__rows {
