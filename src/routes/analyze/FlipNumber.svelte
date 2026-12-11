@@ -30,6 +30,7 @@
 	.flip__cell {
 		display: inline-block;
 		backface-visibility: hidden;
+		white-space: pre;
 	}
 	.flip__cell--roll {
 		animation: flip-roll 320ms cubic-bezier(0.22, 1.2, 0.36, 1) both;

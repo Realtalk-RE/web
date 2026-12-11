@@ -280,6 +280,25 @@
 	::view-transition-new(rt-feed-tabs) {
 		animation: none;
 	}
+	::view-transition-group(rt-morph-panel) {
+		animation-duration: 520ms;
+		animation-timing-function: var(--rt-motion-ease);
+		z-index: 3;
+	}
+	::view-transition-old(rt-morph-panel),
+	::view-transition-new(rt-morph-panel) {
+		height: 100%;
+		width: 100%;
+		object-fit: none;
+		object-position: top center;
+		overflow: clip;
+	}
+	::view-transition-old(rt-morph-panel) {
+		animation: rt-motion-fade 220ms ease-in reverse both;
+	}
+	::view-transition-new(rt-morph-panel) {
+		animation: rt-motion-fade 320ms ease-out 140ms both;
+	}
 	::view-transition-old(rt-tabbar),
 	::view-transition-old(rt-header-mobile),
 	::view-transition-old(rt-header-desktop) {

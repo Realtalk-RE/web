@@ -203,7 +203,40 @@
 		color: var(--rt-on-cta);
 	}
 	.rt-button--primary:hover:not(:disabled) {
-		background: var(--rt-blue);
+		background: color-mix(in srgb, var(--rt-cta) 86%, black);
+	}
+	.rt-button--primary {
+		overflow: hidden;
+		isolation: isolate;
+	}
+	.rt-button--primary::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: linear-gradient(
+			115deg,
+			transparent 0 38%,
+			color-mix(in srgb, var(--rt-on-cta) 30%, transparent) 38% 47%,
+			transparent 47% 50%,
+			color-mix(in srgb, var(--rt-on-cta) 30%, transparent) 50% 55%,
+			transparent 55%
+		);
+		translate: -110% 0;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.rt-button--primary:hover:not(:disabled)::before,
+		.rt-button--primary:focus-visible:not(:disabled)::before {
+			animation: rt-button-glint 650ms ease-in-out 40ms both;
+		}
+	}
+	@keyframes rt-button-glint {
+		from {
+			translate: -110% 0;
+		}
+		to {
+			translate: 110% 0;
+		}
 	}
 
 	/* Secondary — ink fill. */

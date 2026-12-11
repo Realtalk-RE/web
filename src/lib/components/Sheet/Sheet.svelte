@@ -1,0 +1,190 @@
+<script>
+	let {
+		open = $bindable(false),
+		modal = true,
+		label = '',
+		closeLabel = '',
+		tone = 'paper',
+		onclose,
+		children
+	} = $props();
+
+	let dialog = $state();
+
+	$effect(() => {
+		if (!modal || !dialog) return;
+		if (open && !dialog.open) {
+			dialog.showModal();
+			dialog.scrollTop = 0;
+			document.activeElement?.blur();
+		}
+		else if (!open && dialog.open) dialog.close();
+	});
+
+	function dismiss() {
+		open = false;
+		onclose?.();
+	}
+
+	function dismissFromBackdrop(event) {
+		if (event.target === dialog) dismiss();
+	}
+</script>
+
+{#if modal}
+	<dialog
+		bind:this={dialog}
+		class="rt-sheet rt-sheet--{tone}"
+		aria-label={label || undefined}
+		onclose={dismiss}
+		onclick={dismissFromBackdrop}
+	>
+		{#if open}
+			<span class="rt-sheet__grab" aria-hidden="true"></span>
+			{@render children?.()}
+		{/if}
+	</dialog>
+{:else}
+	<div
+		class="rt-sheet rt-sheet--docked rt-sheet--{tone}"
+		class:rt-sheet--open={open}
+		role="dialog"
+		aria-label={label || undefined}
+		inert={!open}
+	>
+		<div class="rt-sheet__bar">
+			<span class="rt-sheet__grab" aria-hidden="true"></span>
+			{#if closeLabel}
+				<button type="button" class="rt-sheet__close" onclick={dismiss}>{closeLabel}</button>
+			{/if}
+		</div>
+		{@render children?.()}
+	</div>
+{/if}
+
+<style>
+	.rt-sheet {
+		box-sizing: border-box;
+		width: min(30rem, calc(100% - 2rem));
+		max-width: none;
+		max-height: calc(100dvh - 2rem);
+		margin: auto;
+		padding: 0;
+		border: 0;
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		overflow: auto;
+		overscroll-behavior: contain;
+		box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--rt-ink) 25%, transparent);
+		font-family: var(--rt-font-family);
+	}
+	.rt-sheet--wash {
+		background: var(--rt-wash);
+	}
+	.rt-sheet[open] {
+		animation: rt-sheet-in 360ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+	}
+	.rt-sheet::backdrop {
+		background: color-mix(in srgb, var(--rt-ink) 32%, transparent);
+	}
+
+	.rt-sheet__grab {
+		display: none;
+		flex: none;
+		width: 2.5rem;
+		height: 0.3125rem;
+		border-radius: var(--rt-radius-pill);
+		background: color-mix(in srgb, var(--rt-ink) 22%, transparent);
+	}
+	.rt-sheet__bar {
+		position: relative;
+		display: none;
+		align-items: center;
+		justify-content: center;
+		min-height: 2.75rem;
+	}
+	.rt-sheet__close {
+		position: absolute;
+		right: var(--rt-space-4);
+		padding: var(--rt-space-2) var(--rt-space-3);
+		border: 0;
+		background: transparent;
+		color: var(--rt-blue-text);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.rt-sheet--docked {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 100;
+		width: 100%;
+		max-height: 88dvh;
+		margin: 0;
+		border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
+		box-shadow:
+			0 -1px 0 var(--rt-line),
+			0 -1.5rem 3rem color-mix(in srgb, var(--rt-ink) 18%, transparent);
+		padding-bottom: calc(var(--rt-space-4) + env(safe-area-inset-bottom));
+		transform: translateY(105%);
+		visibility: hidden;
+		transition:
+			transform 380ms cubic-bezier(0.22, 1.1, 0.36, 1),
+			visibility 0s linear 380ms;
+	}
+	.rt-sheet--docked.rt-sheet--open {
+		transform: none;
+		visibility: visible;
+		transition:
+			transform 380ms cubic-bezier(0.22, 1.1, 0.36, 1),
+			visibility 0s;
+	}
+	.rt-sheet--docked .rt-sheet__bar {
+		display: flex;
+	}
+	.rt-sheet--docked .rt-sheet__grab {
+		display: block;
+	}
+
+	@media (max-width: 40rem) {
+		dialog.rt-sheet {
+			width: 100%;
+			max-height: 92dvh;
+			margin: auto 0 0;
+			border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
+			padding-bottom: env(safe-area-inset-bottom);
+		}
+		dialog.rt-sheet[open] {
+			animation-name: rt-sheet-up;
+		}
+		dialog.rt-sheet[open] > .rt-sheet__grab {
+			display: block;
+			margin: var(--rt-space-3) auto 0;
+		}
+	}
+
+	@keyframes rt-sheet-in {
+		from {
+			opacity: 0;
+			transform: translateY(1rem) scale(0.96);
+		}
+	}
+	@keyframes rt-sheet-up {
+		from {
+			transform: translateY(100%);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rt-sheet[open] {
+			animation: none;
+		}
+		.rt-sheet--docked,
+		.rt-sheet--docked.rt-sheet--open {
+			transition: none;
+		}
+	}
+</style>

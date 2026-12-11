@@ -165,11 +165,16 @@
 		<p class="strategy-chart__error" role="status">{error}</p>
 	{:else if loading}
 		<div class="strategy-chart__skeleton" aria-busy="true" aria-label="Loading projections">
-			<div class="strategy-chart__skeleton-plot">
-				<span class="strategy-chart__bone strategy-chart__bone--line strategy-chart__bone--l1"></span>
-				<span class="strategy-chart__bone strategy-chart__bone--line strategy-chart__bone--l2"></span>
-				<span class="strategy-chart__bone strategy-chart__bone--line strategy-chart__bone--l3"></span>
-			</div>
+			<svg
+				class="strategy-chart__skeleton-plot"
+				viewBox="0 0 100 40"
+				preserveAspectRatio="none"
+				aria-hidden="true"
+			>
+				<path class="strategy-chart__bone strategy-chart__bone--l1" pathLength="1" d="M0,36 C20,34 35,30 55,24 S85,12 100,8" />
+				<path class="strategy-chart__bone strategy-chart__bone--l2" pathLength="1" d="M0,36 C20,35 40,33 60,29 S88,22 100,19" />
+				<path class="strategy-chart__bone strategy-chart__bone--l3" pathLength="1" d="M0,36 C25,36 45,35 65,34 S90,32 100,31" />
+			</svg>
 		</div>
 	{:else}
 		<div class="strategy-chart__stage" bind:clientWidth={width}>
@@ -292,7 +297,6 @@
 										/>
 									</svg>
 									<span class="strategy-chart__tip-name">{row.s.name}</span>
-									{#if row.s.id === best?.id}<span class="strategy-chart__tag">Best</span>{/if}
 									<span class="strategy-chart__tip-value">{format(row.value)}</span>
 								</li>
 							{/each}
@@ -351,7 +355,6 @@
 								<Icon name="check" size={14} stroke={2.6} />
 							</span>
 							<span>{s.name}</span>
-							{#if on && s.id === best?.id}<span class="strategy-chart__tag">Best</span>{/if}
 						</button>
 					{/each}
 				</div>
@@ -508,15 +511,6 @@
 		stroke-width: 2.5;
 		stroke-linecap: round;
 	}
-	.strategy-chart__tag {
-		padding: 0 var(--rt-space-2);
-		border-radius: var(--rt-radius-pill);
-		background: color-mix(in srgb, var(--rt-up) 16%, transparent);
-		color: var(--rt-up);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: 600;
-	}
 	.strategy-chart__stage {
 		position: relative;
 		width: 100%;
@@ -638,55 +632,38 @@
 		gap: var(--rt-space-3);
 	}
 	.strategy-chart__skeleton-plot {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
+		display: block;
+		width: 100%;
 		height: 14rem;
+		overflow: visible;
 	}
 	.strategy-chart__bone {
-		display: block;
-		border-radius: var(--rt-radius-pill);
-		background: linear-gradient(
-			90deg,
-			var(--rt-wash) 0%,
-			color-mix(in srgb, var(--rt-line) 70%, var(--rt-wash)) 50%,
-			var(--rt-wash) 100%
-		);
-		background-size: 200% 100%;
-		animation: strategy-chart-shimmer 1.4s linear infinite;
-	}
-	.strategy-chart__bone--pill {
-		width: 7rem;
-		height: 2.25rem;
-		border-radius: 1rem;
-	}
-	.strategy-chart__bone--line {
-		position: absolute;
-		left: 0;
-		width: 100%;
-		height: 0.375rem;
-		transform-origin: left center;
-	}
-	.strategy-chart__bone--l1 {
-		top: 62%;
-		transform: rotate(-9deg);
+		fill: none;
+		stroke: var(--rt-line);
+		stroke-width: 3;
+		stroke-linecap: round;
+		vector-effect: non-scaling-stroke;
+		stroke-dasharray: 1;
+		animation: strategy-chart-bone 1.8s ease-in-out infinite;
 	}
 	.strategy-chart__bone--l2 {
-		top: 52%;
-		transform: rotate(-4deg);
+		animation-delay: 0.15s;
 	}
 	.strategy-chart__bone--l3 {
-		top: 40%;
-		transform: rotate(-14deg);
-		width: 92%;
+		animation-delay: 0.3s;
 	}
-	@keyframes strategy-chart-shimmer {
-		from {
-			background-position: 200% 0;
+	@keyframes strategy-chart-bone {
+		0% {
+			stroke-dashoffset: 1;
+			opacity: 0.2;
 		}
-		to {
-			background-position: -200% 0;
+		50% {
+			stroke-dashoffset: 0;
+			opacity: 1;
+		}
+		100% {
+			stroke-dashoffset: 0;
+			opacity: 0.2;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

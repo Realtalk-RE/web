@@ -1,7 +1,7 @@
 import { cashFlow, termYears } from '#lib/components/Calculator/cashFlow.js';
 import { dealScore, equityByYear } from '#lib/calculators/dealScore.js';
 
-export const GOOD_SCORE = 50;
+export const MIN_CASH_FLOW = 200;
 
 export function evaluateDeal(values) {
 	const price = Number(values.price) || 0;
@@ -43,7 +43,7 @@ export function evaluateDeal(values) {
 		capRate,
 		equity10,
 		score,
-		good: !score.failed && score.total >= GOOD_SCORE
+		good: r.cashFlow >= MIN_CASH_FLOW
 	};
 }
 

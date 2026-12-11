@@ -30,7 +30,7 @@ const filled = (values) =>
 	);
 
 /** Record a run. Running the same calculator with the same numbers again just moves it up. */
-export function recordResult(calculator, values) {
+export function recordResult(calculator, values, title = '') {
 	let summary;
 	try {
 		summary = calculator.run(values);
@@ -44,6 +44,7 @@ export function recordResult(calculator, values) {
 	const entry = {
 		id: calculator.id,
 		name: calculator.name,
+		title,
 		label: summary.label,
 		value: `${formatValue(summary.value, summary.format)}${summary.per ?? ''}`,
 		up: summary.up ?? null,

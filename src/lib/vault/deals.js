@@ -100,7 +100,7 @@ function fromResult(r) {
 	return {
 		id: `result:${r.at}`,
 		kind: 'result',
-		title: r.name,
+		title: r.title || r.name,
 		sub: r.label,
 		value: r.value,
 		href: resultHref(r),

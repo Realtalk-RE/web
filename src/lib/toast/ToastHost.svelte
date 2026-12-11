@@ -4,15 +4,17 @@
 	import Toast from '#lib/components/Toast/Toast.svelte';
 	import { toasts, dismiss } from '#lib/toast/toast.svelte.js';
 
-	const DURATION_MS = 4000;
+	const DURATION_MS = 30000;
 	const ACTIVITY_HREF = '/me/profile?tab=activity';
 
 	const toast = $derived(toasts.current);
 	const canOpenActivity = $derived(toast?.record !== false && page.url.pathname !== '/me/profile');
 
+	const ownAction = $derived(toast?.actionLabel && toast?.href ? toast : null);
+
 	function openActivity() {
 		dismiss();
-		goto(ACTIVITY_HREF);
+		goto(ownAction ? ownAction.href : ACTIVITY_HREF);
 	}
 </script>
 
@@ -22,8 +24,8 @@
 			message={toast?.message ?? ''}
 			duration={DURATION_MS}
 			onclose={dismiss}
-			actionLabel={canOpenActivity ? 'Activity' : ''}
-			onaction={canOpenActivity ? openActivity : undefined}
+			actionLabel={ownAction ? ownAction.actionLabel : canOpenActivity ? 'Activity' : ''}
+			onaction={ownAction || canOpenActivity ? openActivity : undefined}
 		/>
 	{/key}
 </div>

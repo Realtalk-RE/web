@@ -1,4 +1,5 @@
 <script>
+	import Icon from '../Icon/Icon.svelte';
 	let {
 		message = '',
 		duration = 7000,
@@ -20,6 +21,11 @@
 		<span class="rt-toast__message">{message}</span>
 		{#if actionLabel && onaction}
 			<button type="button" class="rt-toast__close" onclick={onaction}>{actionLabel}</button>
+			{#if onclose}
+				<button type="button" class="rt-toast__x" onclick={onclose} aria-label={closeLabel}>
+					<Icon name="x" size={12} stroke={2.6} />
+				</button>
+			{/if}
 		{:else if onclose}
 			<button type="button" class="rt-toast__close" onclick={onclose} aria-label={closeLabel}>
 				Got it
@@ -44,6 +50,7 @@
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
+		position: relative;
 	}
 	.rt-toast__message {
 		flex: 1;
@@ -59,6 +66,23 @@
 		font-family: inherit;
 		font-size: var(--rt-meta-size);
 		font-weight: 600;
+		cursor: pointer;
+	}
+	.rt-toast__x {
+		position: absolute;
+		top: 0;
+		right: 0.5rem;
+		translate: 0 -50%;
+		display: grid;
+		place-items: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		box-shadow: var(--rt-shadow-lift);
 		cursor: pointer;
 	}
 </style>
