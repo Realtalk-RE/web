@@ -19,7 +19,7 @@ export function toTrendingTopic(t) {
 			? `/forums/${t.thread_id}`
 			: stories[0]
 				? `${stories[0].href}#discussion`
-				: '/forums',
+				: '/',
 		updatedAt: t.updated_at ?? ''
 	};
 }

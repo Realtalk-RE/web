@@ -1,6 +1,5 @@
 <script>
-	import Input from '#lib/components/Input/Input.svelte';
-	import Select from '#lib/components/Select/Select.svelte';
+	import Field from '#lib/components/Field/Field.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { cleanNumber } from '#lib/components/Calculator/cashFlow.js';
@@ -112,14 +111,6 @@
 		});
 	});
 
-	const labelFor = (s) =>
-		s.options.find((o) => String(o.value) === String(values[s.key] ?? ''))?.label ?? '';
-
-	function pick(s, label) {
-		const o = s.options.find((x) => x.label === label);
-		if (o) values = { ...values, [s.key]: String(o.value) };
-	}
-
 	const missing = $derived(
 		calculator.steps.filter((s) => !s.canSkip && (values[s.key] === '' || values[s.key] == null))
 	);
@@ -139,38 +130,43 @@
 			? 'Change any number and the receipt updates.'
 			: 'Fill in what you know. Any box you leave blank, we’ll estimate.'}
 	</p>
-	{#each groups as group, g (group.label)}
-		<fieldset class="all__row">
-			<legend><span>{g + 1}</span>{group.label}</legend>
-			<div class="all__fields">
-				{#each group.steps as s (s.key)}
-					<div class="all__field" onfocusin={() => (focusKey = s.key)} onfocusout={() => tidy(s)}>
-						{#if s.options}
-							<Select
-								label={name(s)}
-								options={s.options.map((o) => o.label)}
-								value={labelFor(s)}
-								onchange={(label) => pick(s, label)}
-							/>
-						{:else if draft[s.key] != null}
-							<Input
-								label="{name(s)}{unit(s)}"
-								placeholder={s.placeholder}
-								bind:value={draft[s.key]}
-								inputmode="decimal"
-							/>
-							{#if s.placeholder}<span class="all__eg">{example(s)}</span>{/if}
-						{/if}
-					</div>
-				{/each}
-				{#if hintFor(group)}
-					<p class="all__hint" aria-live="polite">
-						<Icon name="info" size={18} /><span>{hintFor(group)}</span>
-					</p>
-				{/if}
-			</div>
-		</fieldset>
-	{/each}
+	<div class="all__panel">
+		{#each groups as group, g (group.label)}
+			<fieldset class="all__row">
+				<legend><span>{g + 1}</span>{group.label}</legend>
+				<div class="all__fields">
+					{#each group.steps as s, i (s.key)}
+						<div class="all__field" onfocusin={() => (focusKey = s.key)} onfocusout={() => tidy(s)}>
+							{#if s.options}
+								<Field
+									label={name(s)}
+									options={s.options.map((o) => ({ value: String(o.value), label: o.label }))}
+									index={g * 3 + i}
+									bind:value={
+										() => String(values[s.key] ?? ''),
+										(next) => (values = { ...values, [s.key]: next })
+									}
+								/>
+							{:else if draft[s.key] != null}
+								<Field
+									label="{name(s)}{unit(s)}"
+									placeholder={s.placeholder}
+									hint={s.placeholder ? example(s) : ''}
+									index={g * 3 + i}
+									bind:value={draft[s.key]}
+								/>
+							{/if}
+						</div>
+					{/each}
+					{#if hintFor(group)}
+						<p class="all__hint" aria-live="polite">
+							<Icon name="info" size={18} /><span>{hintFor(group)}</span>
+						</p>
+					{/if}
+				</div>
+			</fieldset>
+		{/each}
+	</div>
 	<div class="all__foot">
 		{#if live && summary}
 			<p class="all__result">
@@ -191,22 +187,19 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		padding: 1.25rem;
-		border-radius: var(--rt-radius-squircle-40);
+		padding: 0.5rem;
+		border-radius: 1.75rem;
 		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-screen-tint), var(--rt-paper);
-		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rt-blue) 25%, transparent);
+		background: var(--rt-wash);
 	}
-	.all :global(.rt-input__field:not(:focus-within)),
-	.all :global(.rt-select__field:not(.rt-select__field--open):not(:focus-visible)) {
-		border-color: color-mix(in srgb, var(--rt-ink-2) 40%, var(--rt-line));
-	}
-	.all :global(.rt-input__label),
-	.all :global(.rt-select__label) {
-		max-width: calc(100% - 1rem);
-		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
+	.all__panel {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		padding: 1rem;
+		border-radius: 1.25rem;
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-paper);
 	}
 	.all__lead {
 		margin: 0;
@@ -220,13 +213,6 @@
 		flex-direction: column;
 		gap: 0.25rem;
 		min-width: 0;
-	}
-	.all__eg {
-		padding-left: 0.75rem;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		letter-spacing: var(--rt-meta-tracking);
-		color: var(--rt-ink-2);
 	}
 	.all__foot .all__result {
 		display: flex;

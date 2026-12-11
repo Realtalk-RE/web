@@ -43,9 +43,8 @@
 		flex-direction: column;
 		gap: 3rem;
 		width: 100%;
-		max-width: 100rem;
-		margin: 4rem auto 0;
-		padding: 3rem var(--rt-footer-inset, 1.25rem) 1.25rem;
+		margin: 4rem 0 0;
+		padding: 3rem var(--rt-gutter) 1.25rem;
 		box-sizing: border-box;
 		background: var(--rt-paper);
 		font-family: var(--rt-font-family);
@@ -139,7 +138,6 @@
 
 	@media (min-width: 768px) {
 		.rt-footer {
-			--rt-footer-inset: 2rem;
 			gap: 4rem;
 			padding-top: 4rem;
 		}

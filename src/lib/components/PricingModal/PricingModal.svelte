@@ -413,7 +413,7 @@
 	.rt-pricing__scroll {
 		flex: 1;
 		overflow-y: auto;
-		padding: 0.5rem 1rem 0;
+		padding: 0.5rem var(--rt-gutter) 0;
 		display: flex;
 		flex-direction: column;
 		gap: 1.25rem;

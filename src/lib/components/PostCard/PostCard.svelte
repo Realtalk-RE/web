@@ -1,25 +1,4 @@
 <script>
-	/**
-	 * RealTalk PostCard — canvas artboards 06 / N5. Rule 04: every post looks the same.
-	 * A 40px avatar on a thread line (threadTop / threadBottom join it to the posts above and
-	 * below), the handle, time and market tag, Bull / Bear at the end, the words, an optional
-	 * embed (a PropertyCard, CalcBars or PostPoll, at most 400px wide), then Like / Reply /
-	 * Repost / Share with counts.
-	 * Sits straight on the screen ground inside a FeedColumn (no card behind it): 24px side
-	 * padding, a Line between posts (divider) — the strokes are what outline each post. The
-	 * actions spread evenly across the first 400px, so they line up post to post in any width
-	 * of column.
-	 *
-	 * Each action owns a color: Like rose, Repost Up green, Reply Blue Text, Share and Views
-	 * Ink 2 grey. Hover tints the action's color; `liked` / `reposted` hold it. Liking "whams":
-	 * the heart springs past full size and settles, a rose ring swells and fades, and eight
-	 * sparks fly out on an even polar spread with a little jitter. Reposting spins its arrows,
-	 * Reply pops, Share lifts. Un-liking is quiet. `views` (a number) shows a Views count that
-	 * only reads; `onview` fires once when half the post has been on screen. Every spatial part is skipped under prefers-reduced-motion (the color change
-	 * still says it worked). Rose is a documented exception (tokens/colors.md), kept here.
-	 * `mine` adds a More menu with Edit and Delete — only ever shown on the viewer's own post;
-	 * the server enforces the same rule.
-	 */
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Tag from '../Tag/Tag.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -27,21 +6,22 @@
 
 	let {
 		handle = '',
-		handleHref = undefined, // links the handle to the author's profile
-		verified = false, // Verified owner seal after the handle (artboard 11)
-		proLabel = '', // pro disclosure, e.g. 'Agent' — required on every pro's post
+		handleHref = undefined,
+		verified = false,
+		proLabel = '',
 		time = '',
 		edited = false,
 		cityLabel = '',
 		cityHref = undefined,
-		sentiment = '', // 'up' | 'down' | '' (none)
+		sentiment = '',
 		sentimentLabel = '',
 		body = '',
+		href = undefined,
 		likes = 0,
 		comments = 0,
 		reposts = 0,
-		shares = undefined, // a number shows the Share action
-		views = undefined, // a number shows the Views counter
+		shares = undefined,
+		views = undefined,
 		liked = false,
 		reposted = false,
 		mine = false,
@@ -187,7 +167,11 @@
 			{/if}
 		</header>
 
-		{#if body}<p class="rt-post-card__body">{body}</p>{/if}
+		{#if body && href}
+			<a class="rt-post-card__body rt-post-card__body--link" {href}>{body}</a>
+		{:else if body}
+			<p class="rt-post-card__body">{body}</p>
+		{/if}
 
 		{#if embed}<div class="rt-post-card__embed">{@render embed()}</div>{/if}
 
@@ -401,6 +385,15 @@
 		margin: 0;
 		white-space: pre-line;
 		overflow-wrap: anywhere;
+	}
+	.rt-post-card__body--link {
+		display: block;
+		color: inherit;
+		text-decoration: none;
+	}
+	.rt-post-card__body--link:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 
 	.rt-post-card__embed {

@@ -8,27 +8,7 @@ const WIND_UP_EASING = 'cubic-bezier(0.3, 0, 0.2, 1)';
 const SETTLE_MS = 560;
 const LIFT_SCALE = 1.03;
 const NEIGHBOR_STAGGER_MS = 30;
-const SPRING_DAMPING = 0.55;
-const SPRING_SAMPLES = 28;
-const BOUNCE_FALLBACK = 'cubic-bezier(0.34, 1.4, 0.64, 1)';
-
-function springEasing() {
-	const omega = 4 / SPRING_DAMPING;
-	const damped = omega * Math.sqrt(1 - SPRING_DAMPING ** 2);
-	const decay = SPRING_DAMPING * omega;
-	const points = Array.from({ length: SPRING_SAMPLES + 1 }, (_, i) => {
-		const t = i / SPRING_SAMPLES;
-		const progress =
-			1 - Math.exp(-decay * t) * (Math.cos(damped * t) + (decay / damped) * Math.sin(damped * t));
-		return i === SPRING_SAMPLES ? 1 : Number(progress.toFixed(4));
-	});
-	return `linear(${points.join(', ')})`;
-}
-
-const SPRING =
-	typeof CSS !== 'undefined' && CSS.supports?.('animation-timing-function', 'linear(0, 1)')
-		? springEasing()
-		: BOUNCE_FALLBACK;
+const SETTLE_EASING = 'cubic-bezier(0.25, 1, 0.5, 1)';
 
 export const prefersReducedMotion = () =>
 	typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -50,7 +30,7 @@ function settle(item, before, mover, windUp, index, movedIndex) {
 		[{ transform: `${start} ${startScale}` }, { transform: 'translate(0, 0) scale(1)' }],
 		{
 			duration: SETTLE_MS,
-			easing: SPRING,
+			easing: SETTLE_EASING,
 			delay: lifted ? 0 : Math.abs(index - movedIndex) * NEIGHBOR_STAGGER_MS,
 			fill: 'backwards'
 		}

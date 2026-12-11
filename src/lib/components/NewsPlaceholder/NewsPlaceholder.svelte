@@ -79,8 +79,10 @@
 		gap: 1.5rem;
 	}
 	.rt-news-placeholder--message {
-		align-items: flex-start;
+		align-items: center;
 		gap: 0.375rem;
+		margin-block: auto;
+		text-align: center;
 		padding: 1.25rem;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -137,6 +139,7 @@
 	.rt-news-placeholder__label {
 		display: flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.5rem;
 		font-weight: 600;
 	}

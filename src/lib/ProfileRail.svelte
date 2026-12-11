@@ -37,7 +37,7 @@
 
 <aside class="profile-rail" aria-label="More on RealTalk">
 	{#if people.length}
-		<RailCard title="You might like" href="/forums" linkLabel="Forums">
+		<RailCard title="You might like">
 			<div class="profile-rail__people">
 				{#each people as person (person.handle)}
 					<FollowRow

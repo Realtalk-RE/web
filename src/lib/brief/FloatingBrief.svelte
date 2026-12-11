@@ -13,14 +13,14 @@
 	let el = $state();
 	let dock = $state('top-right');
 	let dragPoint = $state(null);
-	let box = $state({ left: EDGE, top: EDGE, width: FLOAT_WIDTH });
+	let box = $state({ left: EDGE, top: EDGE, width: FLOAT_WIDTH, height: 0 });
 	let moved = false;
 	let settling = $state(false);
 	let settleTimer;
+	let slots = $state([]);
+	let target = $state(null);
 
 	const dragging = $derived(dragPoint !== null);
-	const slotted = $derived(dock === 'top-right' && Boolean(anchors.slot));
-	const variant = $derived(slotted ? 'full' : 'compact');
 
 	onMount(() => {
 		const saved = localStorage.getItem(STORAGE_KEY);
@@ -35,14 +35,23 @@
 	});
 
 	function dockBox(name) {
-		const width = Math.min(FLOAT_WIDTH, window.innerWidth - EDGE * 2);
+		const barWidth = anchors.slot?.getBoundingClientRect().width || FLOAT_WIDTH;
+		const width = Math.min(barWidth, (window.innerWidth - EDGE * 6) / 3);
 		const height = el?.offsetHeight || 48;
 		const bottom = window.innerHeight - EDGE - height;
-		if (name === 'bottom-center') return { left: (window.innerWidth - width) / 2, top: bottom, width };
-		if (name === 'bottom-right') return { left: window.innerWidth - EDGE - width, top: bottom, width };
+		if (name === 'bottom-center')
+			return { left: (window.innerWidth - width) / 2, top: bottom, width };
+		if (name === 'bottom-right')
+			return { left: window.innerWidth - EDGE - width, top: bottom, width };
 		if (name === 'top-right' && anchors.slot) {
 			const rect = anchors.slot.getBoundingClientRect();
-			return { left: rect.left, top: rect.top + (rect.height - height) / 2, width: rect.width };
+			const fill = !brief.preview;
+			return {
+				left: rect.left,
+				top: rect.top,
+				width: rect.width,
+				height: fill ? rect.height : 0
+			};
 		}
 		return { left: EDGE, top: bottom, width };
 	}
@@ -51,10 +60,25 @@
 		if (!el) return;
 		const next = dragPoint ?? dockBox(dock);
 		const width = dragPoint ? box.width : next.width;
-		if (next.left !== box.left || next.top !== box.top || width !== box.width) {
-			box = { left: next.left, top: next.top, width };
+		const fillHeight = dragPoint ? 0 : (next.height ?? 0);
+		if (
+			next.left !== box.left ||
+			next.top !== box.top ||
+			width !== box.width ||
+			fillHeight !== box.height
+		) {
+			box = { left: next.left, top: next.top, width, height: fillHeight };
 		}
-		placePreview(brief.preview ? el.getBoundingClientRect() : null);
+		if (dragPoint) {
+			const height = el.offsetHeight;
+			slots = DOCKS.filter((name) => name !== 'top-right' || anchors.slot).map((name) => {
+				const spot = dockBox(name);
+				return { name, left: spot.left, top: spot.top, width: spot.width, height };
+			});
+			target = nearestDock(dragPoint.left + box.width / 2, dragPoint.top + height / 2);
+		}
+		const video = brief.preview ? el.querySelector('.rt-audio-pill__video') : null;
+		placePreview(video ? video.getBoundingClientRect() : null);
 	}
 
 	$effect(() => {
@@ -69,10 +93,7 @@
 			if (name === 'top-right' && !anchors.slot) continue;
 			const target = dockBox(name);
 			const height = el.offsetHeight;
-			const distance = Math.hypot(
-				target.left + target.width / 2 - x,
-				target.top + height / 2 - y
-			);
+			const distance = Math.hypot(target.left + target.width / 2 - x, target.top + height / 2 - y);
 			if (distance < bestDistance) {
 				best = name;
 				bestDistance = distance;
@@ -82,7 +103,7 @@
 	}
 
 	function startDrag(event) {
-		if (event.button !== 0 || event.target.closest('.rt-audio-pill__close')) return;
+		if (event.button !== 0) return;
 		if (event.target.closest('input[type="range"]')) return;
 		const rect = el.getBoundingClientRect();
 		const grabX = event.clientX - rect.left;
@@ -114,6 +135,8 @@
 			clearTimeout(settleTimer);
 			settleTimer = setTimeout(() => (settling = false), 360);
 			dragPoint = null;
+			slots = [];
+			target = null;
 		};
 		window.addEventListener('pointermove', move);
 		window.addEventListener('pointerup', end);
@@ -128,6 +151,21 @@
 	}
 </script>
 
+{#if dragging}
+	<div class="floating-brief-slots" aria-hidden="true">
+		{#each slots as slot (slot.name)}
+			<div
+				class="floating-brief-slot"
+				class:floating-brief-slot--target={slot.name === target}
+				style:left="{slot.left}px"
+				style:top="{slot.top}px"
+				style:width="{slot.width}px"
+				style:height="{slot.height}px"
+			></div>
+		{/each}
+	</div>
+{/if}
+
 <div
 	class="floating-brief"
 	class:floating-brief--dragging={dragging}
@@ -136,11 +174,12 @@
 	style:left="{box.left}px"
 	style:top="{box.top}px"
 	style:width="{box.width}px"
+	style:height={box.height ? `${box.height}px` : undefined}
 	onpointerdown={startDrag}
 	onclickcapture={swallowClickAfterDrag}
 	role="presentation"
 >
-	<BriefPill {variant} previewable />
+	<BriefPill previewable />
 </div>
 
 <style>
@@ -170,8 +209,32 @@
 		.floating-brief--dragging :global(button) {
 			cursor: grabbing;
 		}
-		.floating-brief :global(.rt-audio-pill--compact) {
-			width: 100%;
+		.floating-brief-slots {
+			position: fixed;
+			inset: 0;
+			z-index: 43;
+			pointer-events: none;
+		}
+		.floating-brief-slot {
+			position: fixed;
+			box-sizing: border-box;
+			border: 2px dashed var(--rt-line);
+			border-radius: var(--rt-radius-squircle-24);
+			corner-shape: var(--rt-corner-shape);
+			background: var(--rt-wash);
+			animation: floating-brief-slot-in 160ms var(--rt-motion-ease-out);
+			transition:
+				border-color 160ms var(--rt-motion-ease-out),
+				background 160ms var(--rt-motion-ease-out);
+		}
+		.floating-brief-slot--target {
+			border-color: var(--rt-blue);
+			background: var(--rt-screen-tint);
+		}
+		@keyframes floating-brief-slot-in {
+			from {
+				opacity: 0;
+			}
 		}
 	}
 </style>

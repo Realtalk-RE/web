@@ -133,7 +133,7 @@
 		background: color-mix(in srgb, var(--pin-tone) 14%, var(--rt-paper));
 		border: 2px solid var(--pin-tone);
 		box-shadow: var(--rt-shadow-lift);
-		transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+		transition: transform 320ms cubic-bezier(0.25, 1, 0.5, 1);
 	}
 	.rt-map-pin--metro:hover .rt-map-pin__dot,
 	.rt-map-pin--metro:focus-visible .rt-map-pin__dot {

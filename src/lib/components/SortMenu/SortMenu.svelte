@@ -8,18 +8,25 @@
 		onchange,
 		onaction,
 		label = 'Sort',
-		heading = false
+		heading = false,
+		selected = undefined,
+		summary = '',
+		size = 'meta'
 	} = $props();
+
+	const multiple = $derived(Array.isArray(selected));
+	const isOn = (id) => (multiple ? selected.includes(id) : id === value);
 
 	let open = $state(false);
 	let root = $state();
 	let button = $state();
 
-	const current = $derived(options.find((o) => o.id === value)?.label ?? '');
+	const current = $derived(summary || (options.find((o) => o.id === value)?.label ?? ''));
 
 	function pick(option) {
-		open = false;
 		onchange?.(option.id);
+		if (multiple) return;
+		open = false;
 		button?.focus();
 	}
 
@@ -59,6 +66,7 @@
 		type="button"
 		class="rt-sort-menu__trigger"
 		class:rt-sort-menu__trigger--heading={heading}
+		class:rt-sort-menu__trigger--title={size === 'title'}
 		class:rt-sort-menu__trigger--open={open}
 		aria-haspopup="listbox"
 		aria-expanded={open}
@@ -67,7 +75,7 @@
 		onclick={() => (open = !open)}
 	>
 		<span>{current || label}</span>
-		<span class="rt-sort-menu__chevron"><Icon name="chevron-down" size={heading ? 24 : 16} /></span>
+		<span class="rt-sort-menu__chevron"><Icon name="chevron-down" size={heading ? 24 : size === 'title' ? 20 : 16} /></span>
 	</button>
 {/snippet}
 
@@ -78,18 +86,24 @@
 		{@render trigger()}
 	{/if}
 	{#if open}
-		<ul class="rt-sort-menu__list" role="listbox" aria-label={label} {onkeydown}>
+		<ul
+			class="rt-sort-menu__list"
+			role="listbox"
+			aria-label={label}
+			aria-multiselectable={multiple || undefined}
+			{onkeydown}
+		>
 			{#each options as option (option.id)}
 				<li>
 					<button
 						type="button"
 						role="option"
-						aria-selected={option.id === value}
+						aria-selected={isOn(option.id)}
 						class="rt-sort-menu__option"
 						onclick={() => pick(option)}
 					>
 						{option.label}
-						{#if option.id === value}<Icon name="check" size={18} />{/if}
+						{#if isOn(option.id)}<Icon name="check" size={18} />{/if}
 					</button>
 				</li>
 			{/each}
@@ -158,6 +172,23 @@
 		letter-spacing: var(--rt-display-tracking);
 	}
 
+	.rt-sort-menu__trigger--title {
+		height: auto;
+		padding: var(--rt-space-1) var(--rt-space-2);
+		gap: var(--rt-space-1);
+		background: transparent;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: 400;
+		letter-spacing: var(--rt-title-tracking);
+	}
+	.rt-sort-menu__trigger--title:hover,
+	.rt-sort-menu__trigger--title.rt-sort-menu__trigger--open {
+		background: var(--rt-wash);
+	}
+
 	.rt-sort-menu__chevron {
 		display: flex;
 		transition: transform 0.12s ease-out;
@@ -188,28 +219,33 @@
 	}
 	.rt-sort-menu__option {
 		width: 100%;
-		height: 2.75rem;
-		padding: 0 0.75rem;
+		height: 3rem;
+		padding: 0 var(--rt-space-3);
 		border: 0;
-		border-radius: 1rem;
+		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: transparent;
-		color: inherit;
+		color: var(--rt-ink-2);
 		font-family: inherit;
 		font-size: var(--rt-body-size);
+		font-weight: 600;
 		text-align: left;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: var(--rt-space-4);
 		cursor: pointer;
+		transition:
+			background 120ms ease-out,
+			color 120ms ease-out;
 	}
 	.rt-sort-menu__option[aria-selected='true'] {
-		font-weight: 600;
+		color: var(--rt-ink);
 	}
 	.rt-sort-menu__option:hover,
 	.rt-sort-menu__option:focus-visible {
 		outline: none;
 		background: var(--rt-wash);
+		color: var(--rt-ink);
 	}
 </style>

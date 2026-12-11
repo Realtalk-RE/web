@@ -42,9 +42,6 @@
 
 	<div class="property__actions">
 		<Button variant="primary" onclick={() => goto('/analyze/cash-flow')}>Run the numbers</Button>
-		{#if type.forum}
-			<Button variant="tertiary" onclick={() => goto('/forums')}>Ask in the forums</Button>
-		{/if}
 		<Button variant="tertiary" onclick={() => goto('/portfolio')}>Add one you own</Button>
 	</div>
 

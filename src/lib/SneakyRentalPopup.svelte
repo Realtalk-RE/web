@@ -1,5 +1,6 @@
 <script>
 	import { page } from '$app/state';
+	import Book from '#lib/components/Book/Book.svelte';
 	import EditSheet from '#lib/components/EditSheet/EditSheet.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import { featureOn } from '#lib/features.js';
@@ -88,10 +89,13 @@
 	variant={viewport.variant}
 	{saving}
 	{error}
-	saveLabel={collect ? 'Pre-order now' : 'Pre-order at SneakyRental.com'}
+	saveLabel="Pre-order now"
 	onclose={close}
 	onsave={save}
 >
+	{#snippet art()}
+		<Book title="The Sneaky Rental Strategy" author="David Greene" />
+	{/snippet}
 	<div class="sneaky">
 		<p class="sneaky__lead">
 			David Greene’s new book: house hack your way to a new rental every year with low money down.

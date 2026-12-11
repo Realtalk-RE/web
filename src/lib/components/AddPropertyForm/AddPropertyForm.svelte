@@ -3,7 +3,11 @@
 	import Input from '../Input/Input.svelte';
 	import Select from '../Select/Select.svelte';
 
-	let { onlookup, onsave, oncancel } = $props();
+	let { onlookup, onsave, oncancel, onuploadphoto } = $props();
+
+	const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+	const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
+	const MAX_PHOTOS = 10;
 
 	const PROPERTY_TYPES = ['Single Family', 'Condo', 'Townhouse', 'Multi-Family', 'Manufactured', 'Land'];
 	const numberFields = [
@@ -19,8 +23,11 @@
 	let fields = $state(emptyFields());
 	let step = $state('');
 	let error = $state('');
+	let photoInput = $state();
+	let photos = $state([]);
 
 	const busy = $derived(step !== '');
+	const canAddPhoto = $derived(photos.length < MAX_PHOTOS);
 	const canSave = $derived(!!found && !busy && Number(fields.price) > 0 && !!fields.propertyType);
 
 	function emptyFields() {
@@ -41,6 +48,7 @@
 		error = '';
 		try {
 			found = await onlookup?.(query.trim());
+			photos = found.imageUrl ? [found.imageUrl] : [];
 			fields = {
 				price: asText(found.price),
 				rent: asText(found.rentEstimate),
@@ -64,6 +72,38 @@
 		lookUp();
 	}
 
+	async function choosePhotos(event) {
+		const files = [...(event.currentTarget.files ?? [])].slice(0, MAX_PHOTOS - photos.length);
+		event.currentTarget.value = '';
+		if (!files.length || busy) return;
+		if (files.some((file) => !PHOTO_TYPES.includes(file.type))) {
+			error = 'Photos must be JPEG, PNG or WebP.';
+			return;
+		}
+		if (files.some((file) => file.size > PHOTO_MAX_BYTES)) {
+			error = 'Each photo must be under 10 MB.';
+			return;
+		}
+		step = 'uploading';
+		error = '';
+		try {
+			const urls = await Promise.all(files.map((file) => onuploadphoto(file)));
+			photos = [...photos, ...urls];
+		} catch (err) {
+			error = err?.message ?? 'We couldn’t upload that photo.';
+		} finally {
+			step = '';
+		}
+	}
+
+	function removePhoto(index) {
+		photos = photos.filter((_, i) => i !== index);
+	}
+
+	function makeCover(index) {
+		photos = [photos[index], ...photos.filter((_, i) => i !== index)];
+	}
+
 	async function save() {
 		if (!canSave) return;
 		step = 'saving';
@@ -77,7 +117,8 @@
 				bathrooms: Math.max(0, Number(String(fields.bathrooms).replace(/[^0-9.]/g, '')) || 0),
 				squareFeet: wholeNumber(fields.squareFeet),
 				propertyType: fields.propertyType,
-				imageUrl: found.imageUrl ?? ''
+				imageUrl: photos[0] ?? '',
+				photoUrls: photos
 			});
 		} catch (err) {
 			error = err?.message ?? 'We couldn’t add that property.';
@@ -101,8 +142,43 @@
 	{/if}
 
 	{#if found}
-		{#if found.imageUrl}
-			<img class="rt-add-property__photo" src={found.imageUrl} alt="" referrerpolicy="no-referrer" />
+		{#if photos.length}
+			<ul class="rt-add-property__photos" aria-label="Photos">
+				{#each photos as src, index (src)}
+					<li class="rt-add-property__thumb">
+						<img {src} alt="Photo {index + 1}" referrerpolicy="no-referrer" />
+						{#if index === 0}
+							<span class="rt-add-property__cover">Cover</span>
+						{:else}
+							<button type="button" class="rt-add-property__cover" onclick={() => makeCover(index)}>
+								Make cover
+							</button>
+						{/if}
+						<button
+							type="button"
+							class="rt-add-property__remove"
+							aria-label="Remove photo {index + 1}"
+							onclick={() => removePhoto(index)}>×</button
+						>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		{#if onuploadphoto}
+			<input
+				bind:this={photoInput}
+				class="rt-add-property__file"
+				type="file"
+				multiple
+				accept={PHOTO_TYPES.join(',')}
+				onchange={choosePhotos}
+			/>
+			<div class="rt-add-property__photo-actions">
+				<Button variant="outline" size="compact" disabled={busy || !canAddPhoto} onclick={() => photoInput?.click()}>
+					{step === 'uploading' ? 'Uploading…' : photos.length ? 'Add more photos' : 'Upload your photos'}
+				</Button>
+				<span class="rt-add-property__count">{photos.length} of {MAX_PHOTOS}</span>
+			</div>
 		{/if}
 		<div class="rt-add-property__place">
 			<b>{found.title}</b>
@@ -169,13 +245,73 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 0.5rem;
 	}
-	.rt-add-property__photo {
-		display: block;
-		width: 100%;
+	.rt-add-property__photos {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.rt-add-property__thumb {
+		position: relative;
 		aspect-ratio: 4 / 3;
-		object-fit: cover;
+		overflow: hidden;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+	}
+	.rt-add-property__thumb img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.rt-add-property__cover {
+		position: absolute;
+		left: 0.375rem;
+		bottom: 0.375rem;
+		padding: 0.125rem 0.5rem;
+		border: none;
+		border-radius: var(--rt-radius-pill);
+		background: rgba(11, 18, 32, 0.6);
+		color: var(--rt-paper);
+		font: inherit;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+	}
+	button.rt-add-property__cover {
+		cursor: pointer;
+	}
+	.rt-add-property__remove {
+		position: absolute;
+		top: 0.375rem;
+		right: 0.375rem;
+		display: grid;
+		place-items: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		padding: 0;
+		border: none;
+		border-radius: 50%;
+		background: rgba(11, 18, 32, 0.6);
+		color: var(--rt-paper);
+		font: inherit;
+		cursor: pointer;
+	}
+	.rt-add-property__count {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.rt-add-property__file {
+		display: none;
+	}
+	.rt-add-property__photo-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
 	}
 	.rt-add-property__error {
 		margin: 0;

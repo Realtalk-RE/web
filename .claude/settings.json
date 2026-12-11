@@ -6,21 +6,15 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node /Users/jasoncoawette/COET/Projects/RealTalk/.claude/hooks/enforce-design-tokens.cjs",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/enforce-design-tokens.cjs",
             "timeout": 10,
             "statusMessage": "Checking against systems/design tokens..."
           },
           {
             "type": "command",
-            "command": "node /Users/jasoncoawette/COET/Projects/RealTalk/apps/web/.claude/hooks/enforce-layout.cjs",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/enforce-layout.cjs",
             "timeout": 10,
             "statusMessage": "Checking layout rules..."
-          },
-          {
-            "type": "command",
-            "command": "node /Users/jasoncoawette/COET/Projects/RealTalk/.claude/hooks/ban-code-comments.cjs",
-            "timeout": 10,
-            "statusMessage": "Checking for code comments..."
           }
         ]
       }

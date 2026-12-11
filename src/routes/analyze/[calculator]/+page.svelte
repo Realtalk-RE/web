@@ -33,12 +33,12 @@
 	} from '#lib/calculators/options.js';
 
 	import HelpPrompt from '../HelpPrompt.svelte';
+	import LoanOfficerAd from '../LoanOfficerAd.svelte';
 	import {
 		LOAN_KEYS,
 		PM_CALCULATORS,
 		CPA_CALCULATORS,
 		cpa,
-		loanOfficer,
 		propertyManager,
 		BETTER_GUESTS_CALCULATORS,
 		betterGuests,
@@ -68,66 +68,17 @@
 	import { canMakeItWork, isEliteMember } from '#lib/calculators/makeItWork.js';
 	import { onMount, tick, mount, unmount } from 'svelte';
 	import AllFields from '../AllFields.svelte';
+	import QuickCalc from '../QuickCalc.svelte';
 	import TaxIncomeTypes from '../TaxIncomeTypes.svelte';
 	import TaxPicture from '../TaxPicture.svelte';
 	import { taxPicture, rentalFromProperties } from '#lib/calculators/taxes.js';
 	import { listSaved } from '#lib/calculators/savedProperties.js';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
-
-	const MODE_KEY = 'rt-calculator-mode';
-	const MODES = [
-		{ id: 'one', label: 'One at a time' },
-		{ id: 'all', label: 'All at once' }
-	];
-	let mode = $state('one');
-	const all = $derived(mode === 'all');
-
-	function setMode(next) {
-		mode = next;
-		try {
-			localStorage.setItem(MODE_KEY, next);
-		} catch {
-			return;
-		}
-	}
-
-	const tabProps = $state({
-		label: 'How to answer',
-		options: MODES,
-		active: 'one',
-		onchange: (next) => setMode(next)
-	});
-
-	$effect(() => {
-		tabProps.active = mode;
-	});
-
-	$effect(() => {
-		if (!stepping) return;
-		void calculator.id;
-		let host = null;
-		let tabs = null;
-		let live = true;
-		tick().then(() => {
-			const card = live && document.querySelector('.rt-calculator__stepping');
-			if (!card) return;
-			host = document.createElement('div');
-			host.className = 'calculator__mode';
-			card.before(host);
-			tabs = mount(SegmentedControl, { target: host, props: tabProps });
-		});
-		return () => {
-			live = false;
-			if (tabs) unmount(tabs);
-			host?.remove();
-		};
-	});
 
 	const SKIP_LABEL = 'I don’t know, estimate it';
 	let shownStep = -1;
 
 	$effect(() => {
-		if (!stepping || all) {
+		if (!stepping) {
 			shownStep = -1;
 			return;
 		}
@@ -203,11 +154,6 @@
 	let elite = $state(false);
 	onMount(() => {
 		elite = isEliteMember();
-		try {
-			if (localStorage.getItem(MODE_KEY) === 'all') mode = 'all';
-		} catch {
-			mode = 'one';
-		}
 	});
 
 	let { data } = $props();
@@ -216,7 +162,7 @@
 	let hudFilled = {};
 	const hudZip = $derived(/^\d{5}$/.test(values.zip ?? '') ? values.zip : '');
 	const showHud = $derived(
-		stepping && !!HUD_FILLS[base?.id] && !!hudZip && (all || HUD_KEYS.includes(currentKey))
+		stepping && !!HUD_FILLS[base?.id] && !!hudZip && HUD_KEYS.includes(currentKey)
 	);
 
 	let labor = $state(null);
@@ -225,7 +171,7 @@
 		stepping &&
 			LABOR_CALCULATORS.has(base?.id) &&
 			!!hudZip &&
-			(all || currentKey === 'zip' || currentKey === 'labor')
+			(currentKey === 'zip' || currentKey === 'labor')
 	);
 
 	$effect(() => {
@@ -274,6 +220,12 @@
 	});
 
 	const base = $derived(findCalculator(data.id));
+	const TAB_IDS = ['cash-flow', 'cap-rate', 'brrrr', 'dscr', 'house-hack', 'flip'];
+	const dealTabs = TAB_IDS.map((id) => findCalculator(id))
+		.filter(Boolean)
+		.map((c) => ({ id: c.id, label: c.name }));
+	const tabs = $derived(TAB_IDS.includes(data.id) ? dealTabs : []);
+	const pickTab = (id) => goto(`/analyze/${id}`, { noScroll: true });
 	let subTo = $state(false);
 	let adu = $state(false);
 	let bedroom = $state(false);
@@ -358,15 +310,8 @@
 		};
 	});
 	const currentKey = $derived(calculator.steps[step]?.key);
-	const showSubTo = $derived(
-		stepping && canSubTo(base) && (all || SUB_TO_KEYS.includes(currentKey))
-	);
-	const showLoanHelp = $derived(
-		stepping &&
-			(all
-				? calculator.steps.some((s) => LOAN_KEYS.includes(s.key))
-				: LOAN_KEYS.includes(currentKey))
-	);
+	const showSubTo = $derived(stepping && canSubTo(base) && SUB_TO_KEYS.includes(currentKey));
+	const showLoanHelp = $derived(calculator.steps.some((s) => LOAN_KEYS.includes(s.key)));
 	const showPmHelp = $derived(PM_CALCULATORS.has(base?.id));
 	const showCpaHelp = $derived(CPA_CALCULATORS.has(base?.id) && !!cpa.href);
 	const showGuests = $derived(BETTER_GUESTS_CALCULATORS.has(base?.id) && !!betterGuests.href);
@@ -395,7 +340,7 @@
 	const showBedroom = $derived(
 		stepping &&
 			canAddBedroom(base) &&
-			(all || currentKey === bedroomAfterKey(base) || BEDROOM_KEYS.includes(currentKey))
+			(currentKey === bedroomAfterKey(base) || BEDROOM_KEYS.includes(currentKey))
 	);
 	const boosters = $derived(
 		[
@@ -440,7 +385,7 @@
 		stepping = true;
 		await tick();
 		document
-			.querySelector(all ? '.calculator__all' : '.rt-calculator__stepping')
+			.querySelector('.rt-calculator__stepping')
 			?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}
 
@@ -466,8 +411,7 @@
 	const showAdu = $derived(
 		stepping &&
 			canAddAdu(base) &&
-			(all ||
-				currentKey === aduAfterKey(base) ||
+			(currentKey === aduAfterKey(base) ||
 				(aduAfterKey(base) === 'rent' && /^unitRent\d$/.test(currentKey ?? '')) ||
 				ADU_KEYS.includes(currentKey))
 	);
@@ -480,6 +424,7 @@
 	const blank = (c) => Object.fromEntries(c.steps.map((s) => [s.key, s.default ?? '']));
 
 	let stepping = $state(true);
+	const quick = $derived(calculator.id === 'cash-flow' && !gate);
 	let step = $state(0);
 	let values = $state({});
 	let runs = $state(0);
@@ -609,57 +554,65 @@
 	description={`Run the numbers with the free ${calculator.name} calculator. Every number shows its source.`}
 />
 
-<div class="calculator" class:calculator--all={all && stepping}>
-	{#key calculator.id}
-		<Calculator
+<div class="calculator">
+	{#if quick}
+		<QuickCalc
 			{calculator}
-			section="Analyze"
-			sectionHref="/analyze"
-			name={calculator.name}
-			title={calculator.title}
-			source={calculator.source}
-			bind:stepping
-			bind:step
 			bind:values
-			bind:runs
-			bind:helping
-			bind:answers
-			onrun={meterRun}
-			onpost={postReceipt}
 			forumName={forumName(calculator.id)}
-			sourcesHref="/trust"
-			locked={!!gate}
-		>
-			{#snippet upsell()}
-				<Paywall
-					progress={{ used: gate.used, limit: gate.limit, noun: 'deal checks' }}
-					title={pitchFor(intent, 'See every line behind your number', userPlace.place)}
-					{locateLabel}
-					onlocate={() => userPlace.request()}
-					note="Plus shows every cost behind your number and checks every deal after this one."
-					benefits={offer.benefits}
-					plans={offer.plans}
-					busy={offer.busy}
-					terms={offer.terms}
-					ctaLabel="See RealTalk Plus"
-					links={gate.signedIn
-						? []
-						: [{ label: 'Sign in', href: signInHref(`${page.url.pathname}${page.url.search}`) }]}
-					oncta={() => openPlans()}
-					oncheckout={offer.checkout}
-				/>
-			{/snippet}
-		</Calculator>
-	{/key}
-	{#if !gate}
+			onpost={postReceipt}
+			{tabs}
+		/>
+	{:else}
+		{#key calculator.id}
+			<Calculator
+				{calculator}
+				section="Analyze"
+				sectionHref="/analyze"
+				name={calculator.name}
+				title={calculator.title}
+				source={calculator.source}
+				bind:stepping
+				bind:step
+				bind:values
+				bind:runs
+				bind:helping
+				bind:answers
+				onrun={meterRun}
+				onpost={postReceipt}
+				forumName={forumName(calculator.id)}
+				sourcesHref="/trust"
+				locked={!!gate}
+				{tabs}
+				tab={calculator.id}
+				ontab={pickTab}
+			>
+				{#snippet upsell()}
+					<Paywall
+						progress={{ used: gate.used, limit: gate.limit, noun: 'deal checks' }}
+						title={pitchFor(intent, 'See every line behind your number', userPlace.place)}
+						{locateLabel}
+						onlocate={() => userPlace.request()}
+						note="Plus shows every cost behind your number and checks every deal after this one."
+						benefits={offer.benefits}
+						plans={offer.plans}
+						busy={offer.busy}
+						terms={offer.terms}
+						ctaLabel="See RealTalk Plus"
+						links={gate.signedIn
+							? []
+							: [{ label: 'Sign in', href: signInHref(`${page.url.pathname}${page.url.search}`) }]}
+						oncta={() => openPlans()}
+						oncheckout={offer.checkout}
+					/>
+				{/snippet}
+			</Calculator>
+		{/key}
+	{/if}
+	{#if !gate && !quick}
 		{#key calculator.id}
 			<TodaysRate {calculator} bind:values />
 		{/key}
-	{/if}
-	{#if all && stepping && !gate}
-		<div class="calculator__all">
-			<AllFields {calculator} bind:values onrun={runAll} />
-		</div>
 	{/if}
 	{#if !stepping && !gate && isTaxes}
 		<TaxPicture picture={taxPicture(values)} />
@@ -695,6 +648,11 @@
 		{#key calculator.id}
 			<MakeItWork {calculator} bind:values {elite} />
 		{/key}
+	{/if}
+	{#if showLoanHelp && !gate && !stepping && !quick}
+		<div class="calculator__loan calculator__loan--result">
+			<LoanOfficerAd {values} />
+		</div>
 	{/if}
 	{#if !stepping && !gate}
 		<ReviewDeal forum={forumName(calculator.id)} onpost={postReceipt} />
@@ -781,41 +739,25 @@
 			{/if}
 		</p>
 	{/if}
-	{#if showLoanHelp || showPmHelp || showCpaHelp || showGuests || podcast}
+	{#if showLoanHelp && !gate && stepping && !quick}
+		<div class="calculator__loan">
+			<LoanOfficerAd {values} />
+		</div>
+	{/if}
+	{#if !quick && (showPmHelp || showCpaHelp || showGuests || podcast)}
 		<div class="calculator__help">
 			{#if showCpaHelp}<HelpPrompt {...cpa} />{/if}
-			{#if showLoanHelp}<HelpPrompt {...loanOfficer} />{/if}
 			{#if showPmHelp}<HelpPrompt {...propertyManager} />{/if}
 			{#if showGuests}<HelpPrompt {...betterGuests} />{/if}
 			{#if podcast}<HelpPrompt {...podcast} />{/if}
 		</div>
 	{/if}
-	{#if calculator.disclaimer}
+	{#if !quick && calculator.disclaimer}
 		<p class="calculator__disclaimer">{calculator.disclaimer}</p>
 	{/if}
 </div>
 
 <style>
-	:global(.calculator__mode) {
-		display: flex;
-		justify-content: center;
-		margin-bottom: 0.75rem;
-	}
-	:global(.calculator__mode > *) {
-		width: min(100%, 24rem);
-	}
-	:global(.calculator__mode .rt-segmented.rt-segmented) {
-		background: var(--rt-paper);
-		box-shadow: inset 0 0 0 1.5px var(--rt-ink);
-	}
-	:global(.calculator__mode .rt-segmented .rt-segmented__option.rt-segmented__option) {
-		color: var(--rt-ink);
-	}
-	:global(.calculator__mode .rt-segmented .rt-segmented__option.rt-segmented__option--active) {
-		background: var(--rt-ink);
-		color: var(--rt-paper);
-		box-shadow: var(--rt-shadow-raise);
-	}
 	:global(.calculator__step-hint) {
 		margin: -0.5rem 0 0;
 		font-size: var(--rt-body-size);
@@ -829,9 +771,6 @@
 		:global(.rt-calc-step__hint) {
 			display: none;
 		}
-	}
-	.calculator--all :global(.rt-calculator__stepping) {
-		display: none;
 	}
 	.calculator__all {
 		max-width: 64rem;
@@ -964,7 +903,14 @@
 		margin: 1rem auto 0;
 	}
 	.calculator {
-		padding: 0 var(--rt-space-6) var(--rt-space-8);
+		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
+	}
+	.calculator__loan {
+		max-width: 76rem;
+		margin: var(--rt-space-7) auto 0;
+	}
+	.calculator__loan--result {
+		margin: var(--rt-space-6) auto;
 	}
 	.calculator__options {
 		display: flex;
@@ -975,7 +921,7 @@
 	}
 	@media (max-width: 40rem) {
 		.calculator {
-			padding: 0 var(--rt-space-4) var(--rt-space-7);
+			padding: var(--rt-space-5) var(--rt-space-4) var(--rt-space-7);
 		}
 	}
 </style>

@@ -64,10 +64,8 @@
 		flex-direction: column;
 		gap: var(--rt-space-5);
 		box-sizing: border-box;
-		max-width: 64rem;
 		min-height: 60dvh;
-		margin: 0 auto;
-		padding: var(--rt-space-5) var(--rt-space-4) var(--rt-space-7);
+		padding: var(--rt-space-5) var(--rt-gutter) var(--rt-space-7);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
@@ -95,7 +93,7 @@
 	}
 	@media (min-width: 768px) {
 		.live {
-			padding: var(--rt-space-6) var(--rt-space-6) var(--rt-space-8);
+			padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
 		}
 	}
 </style>

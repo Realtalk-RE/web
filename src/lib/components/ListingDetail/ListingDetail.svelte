@@ -15,7 +15,8 @@
 	import Button from '../Button/Button.svelte';
 
 	let {
-		imageCount = 1,
+		images = [],
+		imageCount = images.length || 1,
 		activeImageIndex = $bindable(0),
 		isFavorite = $bindable(false),
 		title = '',
@@ -36,17 +37,32 @@
 		variant = 'mobile'
 	} = $props();
 
+	let strip = $state();
+
+	function onStripScroll() {
+		if (!strip?.clientWidth) return;
+		activeImageIndex = Math.round(strip.scrollLeft / strip.clientWidth);
+	}
+
 	let fmt = (n) => (typeof n === 'number' ? `$${n.toLocaleString()}` : n);
 </script>
 
 <div class="rt-listing-detail rt-listing-detail--{variant}">
 	<div class="rt-listing-detail__media">
+		{#if images.length}
+			<div class="rt-listing-detail__strip" bind:this={strip} onscroll={onStripScroll}>
+				{#each images as src, index (src)}
+					<img {src} alt={index === 0 ? title : `${title}, photo ${index + 1}`} referrerpolicy="no-referrer" />
+				{/each}
+			</div>
+		{:else}
 		<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 			<rect width="400" height="260" fill="var(--rt-wash)" />
 			<circle cx="340" cy="40" r="22" fill="var(--rt-paper)" opacity="0.6" />
 			<polygon points="60,180 200,90 340,180" fill="var(--rt-ink-2)" opacity="0.7" />
 			<rect x="90" y="180" width="220" height="70" fill="var(--rt-paper)" />
 		</svg>
+		{/if}
 
 		<button type="button" class="rt-listing-detail__back" onclick={onback} aria-label="Back to homes"
 			><Icon name="arrow-left" size={18} /></button
@@ -122,6 +138,24 @@
 
 	.rt-listing-detail__media {
 		position: relative;
+	}
+	.rt-listing-detail__strip {
+		display: flex;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+	}
+	.rt-listing-detail__strip img {
+		flex: 0 0 100%;
+		width: 100%;
+		aspect-ratio: 400 / 260;
+		object-fit: cover;
+		scroll-snap-align: start;
+	}
+	.rt-listing-detail--desktop .rt-listing-detail__strip img {
+		height: 12rem;
+		aspect-ratio: auto;
 	}
 	.rt-listing-detail__media svg {
 		display: block;

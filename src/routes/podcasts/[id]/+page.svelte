@@ -178,9 +178,9 @@
 			</section>
 
 			<section class="episode__column" aria-label="Top in forums">
-				<SectionHead title="Top in forums" href="/forums" />
+				<SectionHead title="Top in forums" />
 				{#each posts as post (post.id)}
-					<a class="episode__post" href="/forums">
+					<a class="episode__post" href={`/forums/${post.id}`}>
 						<ActivityRow
 							avatarSrc={post.avatarSrc}
 							handle={post.handle}

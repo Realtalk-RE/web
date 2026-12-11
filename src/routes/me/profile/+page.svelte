@@ -110,14 +110,14 @@
 			title: 'Your posts land here',
 			note: 'Share a deal, a number or a question.',
 			action: 'Write your first post',
-			href: '/forums'
+			href: '/'
 		},
 		replies: {
 			icon: 'reply',
 			title: 'Your replies land here',
 			note: 'Got a number that disagrees? Say so with a source.',
 			action: 'Find a post',
-			href: '/forums'
+			href: '/'
 		},
 		articles: {
 			icon: 'today',
@@ -374,7 +374,7 @@
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
 		divider: i < posts.length - 1,
-		onreply: () => goto(`/forums#post-${p.id}`)
+		onreply: () => goto(`/forums/${p.id}`)
 	});
 </script>
 
@@ -562,8 +562,6 @@
 
 <style>
 	.me-profile {
-		max-width: 100rem;
-		margin: 0 auto;
 		padding: 0 0 var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -633,7 +631,7 @@
 		.me-profile__layout {
 			grid-template-columns: minmax(0, 37.5rem) 22rem;
 			gap: var(--rt-space-6);
-			padding: 0 var(--rt-space-4);
+			padding: 0 var(--rt-gutter);
 		}
 	}
 	.me-profile__pending {

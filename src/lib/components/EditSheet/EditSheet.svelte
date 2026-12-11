@@ -12,6 +12,7 @@
 		saveLabel = 'Save',
 		onclose,
 		onsave,
+		art,
 		children
 	} = $props();
 
@@ -108,6 +109,9 @@
 					<Icon name="x" size={20} />
 				</button>
 			</header>
+			{#if art}
+				<div class="rt-edit-sheet__art">{@render art()}</div>
+			{/if}
 			<div class="rt-edit-sheet__body">
 				{@render children?.()}
 				{#if error}<span class="rt-edit-sheet__error" role="alert">{error}</span>{/if}
@@ -152,6 +156,18 @@
 		backdrop-filter: blur(8px);
 		-webkit-backdrop-filter: blur(8px);
 		cursor: default;
+	}
+	:global([data-theme='dark']) .rt-edit-sheet-overlay__scrim {
+		background: color-mix(in srgb, #000000 62%, transparent);
+		backdrop-filter: blur(14px) saturate(0.8);
+		-webkit-backdrop-filter: blur(14px) saturate(0.8);
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .rt-edit-sheet-overlay__scrim {
+			background: color-mix(in srgb, #000000 62%, transparent);
+			backdrop-filter: blur(14px) saturate(0.8);
+			-webkit-backdrop-filter: blur(14px) saturate(0.8);
+		}
 	}
 
 	.rt-edit-sheet {
@@ -216,6 +232,12 @@
 	.rt-edit-sheet__close:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
+	}
+
+	.rt-edit-sheet__art {
+		display: flex;
+		justify-content: center;
+		padding: 1.5rem 2rem 0.5rem;
 	}
 
 	.rt-edit-sheet__body {

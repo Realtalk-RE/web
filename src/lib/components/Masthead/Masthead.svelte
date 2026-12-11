@@ -1,11 +1,11 @@
 <script>
-	import { flushSync } from 'svelte';
 	import Logo from '../Logo/Logo.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import LiveRoom from '../LiveRoom/LiveRoom.svelte';
 	import Ticker from '../Ticker/Ticker.svelte';
 	import Pager from '../Pager/Pager.svelte';
 	import MastheadAccount from './MastheadAccount.svelte';
+	import { fly, slide } from 'svelte/transition';
 
 	let {
 		variant = 'desktop',
@@ -21,16 +21,15 @@
 		live = null,
 		tickers = [],
 		paged = false,
-		searching = false,
-		query = $bindable(''),
-		searchPlaceholder = 'Search markets, deals, articles, people',
+		banner = '',
+		bannerLink = null,
+		moreLinks = [],
 		menu,
 		audio,
 		sectionsEnd,
 		onsection,
 		onmenu,
 		onsearchopen,
-		onsearchclose,
 		onsignin,
 		onsubscribe,
 		onmarket,
@@ -43,11 +42,43 @@
 	} = $props();
 
 	let strip = $state();
-	let phoneField = $state();
-	let phoneSearchButton = $state();
+	let mscroll = $state();
+	let moreOpen = $state(false);
+	let bannerClosed = $state(false);
+	let bannerGone = $state(false);
+	let moreRoot = $state();
+	let moreTrigger = $state();
+
+	function onMoreKeydown(event) {
+		if (event.key === 'Escape' && moreOpen) {
+			moreOpen = false;
+			moreTrigger?.focus();
+			return;
+		}
+		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+		event.preventDefault();
+		if (!moreOpen) {
+			moreOpen = true;
+			return;
+		}
+		const entries = [...moreRoot.querySelectorAll('[role="menuitem"]')];
+		const at = entries.indexOf(document.activeElement);
+		const next =
+			event.key === 'ArrowDown' ? Math.min(entries.length - 1, at + 1) : Math.max(0, at - 1);
+		entries[next]?.focus();
+	}
+
+	function onMoreFocusout(event) {
+		if (!moreRoot.contains(event.relatedTarget)) moreOpen = false;
+	}
+
+	const phoneSections = $derived(sections.filter((section) => !section.menu));
 
 	$effect(() => {
-		if (searching) phoneField?.focus({ preventScroll: true });
+		active;
+		mscroll
+			?.querySelector('[aria-current="page"]')
+			?.scrollIntoView({ inline: 'center', block: 'nearest' });
 	});
 
 	function page(direction) {
@@ -58,25 +89,14 @@
 		event?.currentTarget?.blur?.();
 		onsearchopen?.();
 	}
-
-	function openPhoneSearch() {
-		flushSync(() => onsearchopen?.());
-	}
-
-	function closePhoneSearch() {
-		flushSync(() => onsearchclose?.());
-		phoneSearchButton?.focus({ preventScroll: true });
-	}
-
-	function clearPhoneSearch() {
-		query = '';
-		phoneField?.focus({ preventScroll: true });
-	}
 </script>
 
 <svelte:window
 	onkeydown={(e) => {
 		if (e.key === 'Escape' && menuOpen) onmenu?.();
+	}}
+	onclick={(e) => {
+		if (moreOpen && moreRoot && !moreRoot.contains(e.target)) moreOpen = false;
 	}}
 />
 
@@ -86,76 +106,59 @@
 	</a>
 {/snippet}
 
-{#if variant === 'mobile'}
-	<header class="rt-masthead rt-masthead--mobile">
-		<div class="rt-masthead__mbar" class:rt-masthead__mbar--searching={searching}>
-			{#if searching}
-				<button
-					type="button"
-					class="rt-masthead__icon"
-					aria-label="Close search"
-					onclick={closePhoneSearch}
-				>
-					<Icon name="chevron-left" size={22} />
-				</button>
-				<form
-					class="rt-masthead__msearch"
-					data-theme="light"
-					role="search"
-					onsubmit={(e) => {
-						e.preventDefault();
-						phoneField?.blur();
-					}}
-				>
-					<span class="rt-masthead__search-icon"><Icon name="search" size={18} /></span>
-					<input
-						bind:this={phoneField}
-						bind:value={query}
-						type="text"
-						aria-label="Search"
-						aria-controls="rt-search-hits"
-						enterkeyhint="search"
-						autocomplete="off"
-						spellcheck="false"
-						placeholder={searchPlaceholder}
-					/>
-					{#if query}
-						<button
-							type="button"
-							class="rt-masthead__clear"
-							aria-label="Clear search"
-							onclick={clearPhoneSearch}
-						>
-							<span><Icon name="x" size={14} stroke={3} /></span>
-						</button>
-					{/if}
-				</form>
-			{:else}
-				<button
-					type="button"
-					class="rt-masthead__icon rt-masthead__burger"
-					class:rt-masthead__burger--open={menuOpen}
-					aria-label={menuOpen ? 'Close menu' : 'Menu'}
-					aria-expanded={menuOpen}
-					onclick={() => onmenu?.()}
-				>
-					<span class="rt-masthead__burger-bar"></span>
-					<span class="rt-masthead__burger-bar"></span>
-					<span class="rt-masthead__burger-bar"></span>
-				</button>
-				{@render lockup('mobile')}
-				<button
-					bind:this={phoneSearchButton}
-					type="button"
-					class="rt-masthead__icon"
-					aria-label="Search"
-					onclick={openPhoneSearch}
-				>
-					<Icon name="search" size={22} />
-				</button>
-			{/if}
+{#snippet bannerRow()}
+	{#if banner && !bannerClosed}
+		<div
+			class="rt-masthead__banner-wrap"
+			transition:slide={{ duration: 260 }}
+			onoutroend={() => (bannerGone = true)}
+		>
+			<p class="rt-masthead__banner" role="status">
+				{banner}
+				{#if bannerLink}<a class="rt-masthead__banner-link" href={bannerLink.href}>{bannerLink.label}</a>{/if}
+			</p>
+			<button
+				type="button"
+				class="rt-masthead__banner-close"
+				aria-label="Close banner"
+				onclick={() => (bannerClosed = true)}
+			>
+				<Icon name="x" size={12} />
+			</button>
 		</div>
-		{#if !searching && (live || tickers.length || audio)}
+	{/if}
+{/snippet}
+
+{#if variant === 'mobile'}
+	<header class="rt-masthead rt-masthead--mobile" class:rt-masthead--bannered={banner && !bannerGone}>
+		{@render bannerRow()}
+		<div class="rt-masthead__mbar">{@render lockup('mobile')}</div>
+		<nav class="rt-masthead__mnav" aria-label="Sections">
+			<div class="rt-masthead__mscroll" bind:this={mscroll}>
+				{#each phoneSections as s (s.id)}
+					<button
+						type="button"
+						class="rt-masthead__mlink"
+						aria-current={s.id === active ? 'page' : undefined}
+						onclick={() => onsection?.(s.id)}
+					>
+						{s.label}
+					</button>
+				{/each}
+				{#if onmenu}
+					<button
+						type="button"
+						class="rt-masthead__mlink"
+						class:rt-masthead__mlink--open={menuOpen}
+						aria-expanded={menuOpen}
+						onclick={() => onmenu()}
+					>
+						More
+					</button>
+				{/if}
+			</div>
+		</nav>
+		{#if live || tickers.length || audio}
 			<div class="rt-masthead__mstrip">
 				{#if audio}<div class="rt-masthead__maudio">{@render audio()}</div>{/if}
 				{#if live}<div class="rt-masthead__mrow"><LiveRoom {...live} full /></div>{/if}
@@ -168,13 +171,14 @@
 		{/if}
 	</header>
 {:else}
-	<header class="rt-masthead rt-masthead--desktop">
+	<header class="rt-masthead rt-masthead--desktop" class:rt-masthead--bannered={banner && !bannerGone}>
+		{@render bannerRow()}
+		<div class="rt-masthead__sheet">
 		<div class="rt-masthead__bar">
 		<div class="rt-masthead__row rt-masthead__top">
 			{@render lockup('desktop')}
 			<form
 				class="rt-masthead__search"
-				data-theme="light"
 				role="search"
 				onsubmit={(e) => {
 					e.preventDefault();
@@ -205,11 +209,49 @@
 				{onsaved}
 				{onalerts}
 			/>
+			{#if moreLinks.length}
+				<div class="rt-masthead__more" bind:this={moreRoot} onfocusout={onMoreFocusout}>
+					<button
+						bind:this={moreTrigger}
+						type="button"
+						class="rt-masthead__more-trigger"
+						class:rt-masthead__more-trigger--open={moreOpen}
+						aria-label="More"
+						aria-haspopup="menu"
+						aria-expanded={moreOpen}
+						onkeydown={onMoreKeydown}
+						onclick={() => (moreOpen = !moreOpen)}
+					>
+						<Icon name="menu" size={20} />
+					</button>
+					{#if moreOpen}
+						<ul
+							class="rt-masthead__more-list"
+							role="menu"
+							aria-label="More"
+							transition:fly={{ y: -8, duration: 160 }}
+							onkeydown={onMoreKeydown}
+						>
+							{#each moreLinks as link (link.href)}
+								<li role="none">
+									<a
+										role="menuitem"
+										class="rt-masthead__more-item"
+										href={link.href}
+										onclick={() => (moreOpen = false)}
+									>
+										{link.label}
+									</a>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
+			{/if}
 		</div>
 		</div>
 
 		{#if live}
-			<!-- Live sits between the search row and the sections, and only while it's live. -->
 			<div class="rt-masthead__row rt-masthead__live"><LiveRoom {...live} full /></div>
 		{/if}
 
@@ -272,13 +314,14 @@
 				<div class="rt-masthead__menu-inner">{@render menu()}</div>
 			</div>
 		{/if}
+		</div>
 	</header>
 {/if}
 
 <style>
 	.rt-masthead {
 		position: relative;
-		background: var(--rt-paper);
+		background: var(--rt-screen);
 		color: var(--rt-ink);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -293,34 +336,30 @@
 	}
 
 	.rt-masthead__row {
-		max-width: 100rem;
-		margin: 0 auto;
-		padding: 0 2rem;
+		padding: 0 var(--rt-gutter);
 		box-sizing: border-box;
 		display: flex;
 		align-items: center;
 	}
 
+	.rt-masthead__sheet {
+		position: relative;
+		background: var(--rt-screen);
+	}
+
+	.rt-masthead--bannered .rt-masthead__sheet {
+		border-radius: var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0 0;
+	}
+
 	.rt-masthead__bar {
-		background: var(--rt-blue);
-		color: var(--rt-on-cta);
+		color: var(--rt-ink);
 	}
 
 	.rt-masthead__top {
-		height: 4.5rem;
-		gap: 1.5rem;
+		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
+		gap: var(--rt-space-5);
 	}
 
-	.rt-masthead__bar .rt-masthead__lockup {
-		color: var(--rt-on-cta);
-	}
-
-	.rt-masthead__bar :global(.rt-logo--lockup.rt-logo--ink),
-	.rt-masthead__bar :global(.rt-logo__word) {
-		color: var(--rt-on-cta);
-	}
-
-	/* The lockup is the Logo's own (mark on the word's baseline); this is just the link. */
 	.rt-masthead__lockup {
 		flex: none;
 		display: flex;
@@ -358,7 +397,7 @@
 		padding: 0 4rem 0 2.75rem;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
-		background: var(--rt-paper);
+		background: var(--rt-wash);
 		font: inherit;
 		color: var(--rt-ink);
 		text-overflow: ellipsis;
@@ -388,6 +427,72 @@
 		font-size: var(--rt-meta-size);
 		line-height: 1.5rem;
 		color: var(--rt-ink-2);
+	}
+
+	.rt-masthead__more {
+		position: relative;
+		flex: none;
+		display: flex;
+		margin-left: calc(var(--rt-space-2) * -1);
+	}
+
+	.rt-masthead__more-trigger {
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: none;
+		color: var(--rt-ink);
+		cursor: pointer;
+	}
+
+	.rt-masthead__more-trigger:hover,
+	.rt-masthead__more-trigger--open {
+		background: var(--rt-wash);
+	}
+
+	.rt-masthead__more-trigger:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
+	.rt-masthead__more-list {
+		position: absolute;
+		z-index: 30;
+		top: calc(100% + 0.75rem);
+		right: 0;
+		min-width: 11rem;
+		margin: 0;
+		padding: 0.25rem;
+		list-style: none;
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		border-radius: 1rem;
+		corner-shape: var(--rt-corner-shape);
+		box-shadow: var(--rt-shadow-lift);
+	}
+
+	.rt-masthead__more-item {
+		height: 2.25rem;
+		padding: 0 0.625rem;
+		border-radius: 0.75rem;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		corner-shape: var(--rt-corner-shape);
+		display: flex;
+		align-items: center;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.rt-masthead__more-item:hover,
+	.rt-masthead__more-item:focus-visible {
+		outline: none;
+		background: var(--rt-wash);
 	}
 
 	.rt-masthead__section {
@@ -440,7 +545,7 @@
 
 	.rt-masthead__sections {
 		height: 3.25rem;
-		padding-inline: 2rem;
+		padding: 0 var(--rt-gutter);
 		align-items: stretch;
 		gap: 0.25rem;
 		overflow-x: auto;
@@ -466,7 +571,7 @@
 		flex: none;
 		display: flex;
 		align-items: center;
-		width: min(26rem, 40%);
+		width: min(22rem, 40%);
 		margin-left: auto;
 	}
 	.rt-masthead__sections-end :global(.rt-audio-pill-wrap) {
@@ -478,11 +583,6 @@
 		gap: 0.375rem;
 	}
 
-	.rt-masthead__strip-wrap {
-		border-top: 1px solid var(--rt-line);
-	}
-
-	/* The live row: the pill across the full row, no rules around it. */
 	.rt-masthead__live {
 		height: 3.75rem;
 	}
@@ -510,199 +610,148 @@
 		mask-image: linear-gradient(to right, black 92%, transparent);
 	}
 
-	/* The N2 menu: 4px under the sections row, over the strip and the page. */
 	.rt-masthead__menu {
 		position: absolute;
 		left: 0;
 		right: 0;
-		top: 8rem;
+		top: 7.5rem;
 		z-index: 25;
 	}
 	.rt-masthead__menu--under-live {
-		top: 11.75rem;
+		top: 11.25rem;
 	}
 
 	.rt-masthead__menu-inner {
-		max-width: 100rem;
-		margin: 0 auto;
-		padding: 0 2rem;
+		padding: 0 var(--rt-gutter);
 		box-sizing: border-box;
 	}
 
-	/* Mobile — N6: 44 · lockup · 44 grid, then the live room and ticker chips. */
 	.rt-masthead--mobile {
 		background: transparent;
 	}
 
-	.rt-masthead__mbar {
+	.rt-masthead--bannered {
+		background: var(--rt-cta);
+	}
+
+	.rt-masthead__banner-link {
+		margin-left: var(--rt-space-2);
+		color: inherit;
+		font-weight: 600;
+		text-decoration: underline;
+	}
+
+	.rt-masthead__banner-wrap {
+		position: relative;
+	}
+
+	.rt-masthead__banner-close {
+		position: absolute;
+		top: 50%;
+		right: var(--rt-space-3);
+		translate: 0 -50%;
 		display: grid;
-		grid-template-columns: 2.75rem 1fr 2.75rem;
-		align-items: center;
-		padding: 0.5rem 0.75rem;
-		background: var(--rt-blue);
-		color: var(--rt-on-cta);
-	}
-
-	.rt-masthead__mbar .rt-masthead__lockup,
-	.rt-masthead__mbar :global(.rt-logo--lockup.rt-logo--ink),
-	.rt-masthead__mbar :global(.rt-logo__word) {
-		color: var(--rt-on-cta);
-	}
-
-	.rt-masthead__icon {
-		width: 2.75rem;
-		height: 2.75rem;
+		place-items: center;
+		width: 1.5rem;
+		height: 1.5rem;
 		padding: 0;
 		border: 0;
-		background: none;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--rt-on-cta) 20%, transparent);
 		color: var(--rt-on-cta);
-		display: flex;
-		align-items: center;
-		justify-content: center;
 		cursor: pointer;
+		transition: background-color 120ms ease-out;
 	}
 
-	.rt-masthead__burger {
-		position: relative;
-		flex-direction: column;
-		gap: 0.4141rem;
-		-webkit-tap-highlight-color: transparent;
+	.rt-masthead__banner-close:hover {
+		background: color-mix(in srgb, var(--rt-on-cta) 32%, transparent);
 	}
 
-	.rt-masthead__burger-bar {
-		display: block;
-		width: 1.375rem;
-		height: 0.0859rem;
-		border-radius: var(--rt-radius-pill);
-		background: currentColor;
-		transition:
-			transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
-			opacity 160ms ease-out;
-	}
-
-	.rt-masthead__burger--open .rt-masthead__burger-bar:nth-child(1) {
-		transform: translateY(0.5rem) rotate(45deg);
-	}
-
-	.rt-masthead__burger--open .rt-masthead__burger-bar:nth-child(2) {
-		opacity: 0;
-		transform: scaleX(0.2);
-	}
-
-	.rt-masthead__burger--open .rt-masthead__burger-bar:nth-child(3) {
-		transform: translateY(-0.5rem) rotate(-45deg);
-	}
-
-	.rt-masthead__burger:active .rt-masthead__burger-bar {
-		transition-duration: 120ms;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.rt-masthead__burger-bar {
-			transition: none;
-		}
-	}
-
-	.rt-masthead__icon:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: calc(var(--rt-focus-offset) * -1);
-	}
-
-	.rt-masthead__mbar--searching {
-		grid-template-columns: 2.75rem minmax(0, 1fr);
-		column-gap: 0.25rem;
-		padding-inline: 0.5rem 0.75rem;
-	}
-
-	.rt-masthead__msearch {
-		position: relative;
-		min-width: 0;
-		color: var(--rt-ink);
-		animation: rt-masthead-search-in 240ms ease-out;
-	}
-
-	.rt-masthead__msearch input {
-		display: block;
-		width: 100%;
-		height: 2.75rem;
-		box-sizing: border-box;
-		padding: 0 2.75rem;
-		border: 0;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-paper);
-		font: inherit;
-		font-size: max(1rem, var(--rt-body-size));
-		color: var(--rt-ink);
-		text-overflow: ellipsis;
-		appearance: none;
-	}
-
-	.rt-masthead__msearch input::placeholder {
-		color: var(--rt-ink-2);
-	}
-
-	.rt-masthead__msearch input:focus-visible {
+	.rt-masthead__banner-close:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
 	}
 
-	.rt-masthead__clear {
-		position: absolute;
-		top: 0;
-		right: 0;
-		width: 2.75rem;
-		height: 2.75rem;
+	.rt-masthead__banner {
+		margin: 0;
+		padding: calc(env(safe-area-inset-top, 0px) + var(--rt-space-3)) var(--rt-space-8)
+			var(--rt-space-3);
+		color: var(--rt-on-cta);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		letter-spacing: var(--rt-meta-tracking);
+		text-align: center;
+	}
+
+	.rt-masthead__mbar {
 		display: flex;
 		align-items: center;
-		justify-content: center;
+		padding: var(--rt-space-5) var(--rt-gutter) var(--rt-space-4);
+		border-radius: var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0 0;
+		background: var(--rt-screen);
+		color: var(--rt-ink);
+	}
+
+	.rt-masthead__mnav {
+		background: var(--rt-screen);
+		box-shadow:
+			0 -1px 0 var(--rt-screen),
+			0 1px 0 var(--rt-line);
+	}
+
+	.rt-masthead__mscroll {
+		display: flex;
+		gap: var(--rt-space-5);
+		padding: 0 var(--rt-gutter);
+		overflow-x: auto;
+		scrollbar-width: none;
+		mask-image: linear-gradient(to right, black calc(100% - var(--rt-space-6)), transparent);
+	}
+
+	.rt-masthead__mscroll::-webkit-scrollbar {
+		display: none;
+	}
+
+	.rt-masthead__mlink {
+		flex: none;
+		height: 2.75rem;
 		padding: 0;
 		border: 0;
-		border-radius: var(--rt-radius-pill);
 		background: none;
+		color: var(--rt-ink-2);
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 600;
 		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
 	}
 
-	.rt-masthead__clear span {
-		width: 1.5rem;
-		height: 1.5rem;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-ink-2);
-		color: var(--rt-paper);
+	.rt-masthead__mlink[aria-current='page'],
+	.rt-masthead__mlink--open {
+		color: var(--rt-ink);
 	}
 
-	.rt-masthead__clear:focus-visible {
+	.rt-masthead__mlink[aria-current='page'] {
+		box-shadow: inset 0 -2px 0 var(--rt-ink);
+	}
+
+	.rt-masthead__mlink:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: calc(var(--rt-focus-offset) * -1);
-	}
-
-	@keyframes rt-masthead-search-in {
-		from {
-			opacity: 0;
-			transform: translateX(1.5rem);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.rt-masthead__msearch {
-			animation: none;
-		}
 	}
 
 	.rt-masthead__mstrip {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		padding: 0 1.25rem 1.25rem;
+		padding: var(--rt-space-3) var(--rt-gutter);
 	}
 
 	.rt-masthead__mrow {
 		display: flex;
-		gap: 0.5rem;
-		margin: 0 -1.25rem;
-		padding: 0 1.25rem;
+		gap: var(--rt-space-2);
+		margin: 0 calc(-1 * var(--rt-gutter));
+		padding: 0 var(--rt-gutter);
 		overflow: hidden;
 	}
 
@@ -735,14 +784,6 @@
 	}
 
 	@media (max-width: 767px) {
-		.rt-masthead__row {
-			padding: 0 1rem;
-		}
-
-		.rt-masthead__top {
-			height: 3.5rem;
-		}
-
 		.rt-masthead__search input {
 			height: 2.5rem;
 		}

@@ -5,7 +5,6 @@
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
-	import NewsTabs from '#lib/NewsTabs.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
@@ -23,7 +22,9 @@
 
 	const activeId = $derived(page.url.searchParams.get('show') ?? ALL_EPISODES);
 	const activeShow = $derived(shows.find((s) => s.id === activeId));
-	const headTitle = $derived(activeId === ALL_EPISODES || !activeShow ? 'News' : activeShow.name);
+	const headTitle = $derived(
+		activeId === ALL_EPISODES || !activeShow ? 'Podcasts' : activeShow.name
+	);
 	const options = $derived(shows.map((s) => ({ id: s.id, label: s.name })));
 	const metaFor = (episode) =>
 		activeId === ALL_EPISODES ? episode.date : `${activeShow?.name ?? ''} · ${episode.date}`;
@@ -74,10 +75,6 @@
 />
 
 <PageSheet>
-	{#snippet toolbar()}
-		<div class="podcasts__tabs rt-bleed rt-bleed--flush"><NewsTabs active="podcasts" /></div>
-	{/snippet}
-
 	{#if activeId === ALL_EPISODES || !activeShow}<h1 class="podcasts__sr-title">{headTitle}</h1>{/if}
 
 	{#if options.length}
@@ -168,10 +165,6 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
-	.podcasts__tabs {
-		flex: 1 1 auto;
-		margin-bottom: -1rem;
-	}
 	.podcasts__show {
 		display: flex;
 		flex-direction: column;
@@ -187,38 +180,39 @@
 	.podcasts__shows {
 		display: flex;
 		gap: var(--rt-space-2);
-		max-width: 100%;
+		margin: calc(-1 * var(--rt-space-2)) calc(-1 * var(--rt-gutter)) 0;
+		padding: 0 var(--rt-space-4);
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
 	.podcasts__frame {
-		margin: -2rem -2rem 0;
+		margin: calc(-1 * var(--rt-space-5)) calc(-1 * var(--rt-gutter)) 0;
 		overflow: hidden;
 	}
 	.podcasts__frame:last-child {
-		margin-bottom: -2rem;
+		margin-bottom: calc(-1 * var(--rt-gutter));
 	}
 	.podcasts__grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-		margin: 0 -1px -1px 0;
 	}
 	.podcasts__cell {
 		min-width: 0;
 		padding: var(--rt-space-4);
-		border-right: 1px solid var(--rt-line);
-		border-bottom: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {
+		.podcasts__shows {
+			margin: calc(-1 * var(--rt-space-2)) 0 0;
+			padding: 0;
+		}
 		.podcasts__frame {
-			margin: -1rem 0 0;
+			margin: calc(-1 * var(--rt-space-5)) 0 0;
 		}
 		.podcasts__frame:last-child {
 			margin-bottom: 0;
 		}
 		.podcasts__cell {
 			padding: var(--rt-space-4) 0 var(--rt-space-4);
-			border-right: 0;
 		}
 	}
 	.podcasts__more {

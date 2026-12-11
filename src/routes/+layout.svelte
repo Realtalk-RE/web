@@ -8,7 +8,6 @@
 	import InstallApp from '#lib/InstallApp.svelte';
 	import SneakyRentalPopup from '#lib/SneakyRentalPopup.svelte';
 	import SiteDisclosure from '#lib/SiteDisclosure.svelte';
-	import BetaBar from '#lib/BetaBar.svelte';
 	import { BETA } from '#lib/beta.js';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
@@ -19,12 +18,13 @@
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
 	import { me } from '#lib/forums/me.svelte.js';
 	import { page } from '$app/state';
-	import { beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
-	import AuthDialog from './auth/+page.svelte';
+	import { afterNavigate, beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
+	import { tick } from 'svelte';
+	import { recordVisit } from '#lib/home/recent.svelte.js';
+	import AuthPanel from '#lib/AuthPanel.svelte';
+	import { swipeTabs } from '#lib/swipeTabs.js';
 
 	let { children } = $props();
-
-	let latestTransition;
 
 	beforeNavigate((navigation) => {
 		const toAuth = navigation.to?.url.pathname === '/auth';
@@ -35,46 +35,38 @@
 		pushState('', { auth: true, next: navigation.to.url.searchParams.get('next') ?? '' });
 	});
 
-	onNavigate((navigation) => {
-		closePlans();
-		if (!document.startViewTransition) return;
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
-		const root = document.documentElement;
-		root.dataset.pageTransition = '';
-		return new Promise((resolve) => {
-			const transition = document.startViewTransition(async () => {
-				resolve();
-				await navigation.complete;
-			});
-			latestTransition = transition;
-			const release = () => {
-				if (latestTransition === transition) delete root.dataset.pageTransition;
-			};
-			transition.finished.then(release, release);
-		});
+	afterNavigate(async (navigation) => {
+		if (!navigation.to) return;
+		const url = navigation.to.url;
+		await tick();
+		recordVisit(url, document.title);
 	});
 
-	const chromeless = $derived(/^\/(auth|share|start|welcome)(\/|$)/.test(page.url.pathname));
+	onNavigate(() => {
+		closePlans();
+	});
+
+	const chromeless = $derived(
+		/^\/(auth|share|start|welcome|learn\/play)(\/|$)/.test(page.url.pathname)
+	);
 	const showTabBar = $derived(!chromeless && !/^\/membership(\/|$)/.test(page.url.pathname));
-	const showFooter = $derived(!chromeless);
+	const showFooter = $derived(
+		!chromeless && !/^\/(map|topics)(\/|$)/.test(page.url.pathname) && page.url.pathname !== '/'
+	);
 
 	const footerColumns = [
 		{
 			title: 'Read',
 			links: [
-				{ label: 'News', href: '/' },
-				{ label: 'Videos', href: '/videos' },
-				{ label: 'Forums', href: '/forums' }
+				{ label: 'Feed', href: '/' },
+				{ label: 'Videos', href: '/videos' }
 			]
 		},
 		{
 			title: 'Tools',
 			links: [
 				{ label: 'Map', href: '/map' },
-				{ label: 'Research markets', href: '/map#research' },
-				{ label: 'Calculators', href: '/analyze' },
-				{ label: 'Deal Funnel', href: '/funnel' },
+				{ label: 'Analyze', href: '/analyze' },
 				{ label: 'Learn', href: '/learn' },
 				{ label: 'Free guides', href: '/guides' },
 				{ label: 'Ask David', href: '/ask' },
@@ -102,10 +94,9 @@
 	];
 
 	const baseTabs = [
-		{ id: 'home', icon: 'today', label: 'Today' },
+		{ id: 'home', icon: 'today', label: 'Feed' },
 		{ id: 'analyze', icon: 'analyze', label: 'Analyze' },
-		{ id: 'doors', icon: 'briefcase', label: 'My doors' },
-		{ id: 'map', icon: 'pin', label: 'Map' },
+		{ id: 'search', icon: 'search', label: 'Search' },
 		{ id: 'profile', icon: 'account', label: 'You' }
 	];
 	const tabs = $derived(
@@ -118,27 +109,24 @@
 	const routeFor = {
 		home: '/',
 		analyze: '/analyze',
-		doors: '/portfolio',
-		map: '/map',
+		search: '/search',
 		profile: '/me/profile'
 	};
-
-	const onNewsHome = $derived(page.url.pathname === '/');
 
 	$effect(() => {
 		loadBrief();
 	});
 
 	let activeTab = $derived(
-		/^\/(analyze|funnel)(\/|$)/.test(page.url.pathname)
+		/^\/analyze(\/|$)/.test(page.url.pathname)
 			? 'analyze'
-			: /^\/(portfolio|doors)(\/|$)/.test(page.url.pathname)
-				? 'doors'
-				: page.url.pathname.startsWith('/map')
-					? 'map'
-					: page.url.pathname.startsWith('/me')
-						? 'profile'
-						: 'home'
+			: page.url.pathname.startsWith('/search')
+				? 'search'
+				: page.url.pathname.startsWith('/me')
+					? 'profile'
+					: /^\/($|(news|topics|podcasts)(\/|$))/.test(page.url.pathname)
+						? 'home'
+						: ''
 	);
 </script>
 
@@ -160,12 +148,19 @@
 
 <ClerkProvider>
 	<GuestDoorsSync />
-	{#if page.state.auth}<AuthDialog sheet />{/if}
+	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<div class="app-shell">
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}
-			{#if BETA && !chromeless}<BetaBar />{/if}
-			<div class="app-shell__content" class:app-shell__content--tabbed={!chromeless && !showFooter}>
+			<div
+				class="app-shell__content"
+				class:app-shell__content--tabbed={!chromeless && !showFooter}
+				use:swipeTabs={{
+					ids: showTabBar ? baseTabs.map((tab) => tab.id) : [],
+					active: activeTab,
+					onswipe: (id) => goto(routeFor[id])
+				}}
+			>
 				{@render children()}
 			</div>
 			{#if showFooter}
@@ -219,6 +214,15 @@
 		border-width: 1px;
 		background-color: var(--rt-ink-2);
 	}
+	@media (max-width: 767px) {
+		:global(html) {
+			overflow-y: auto;
+			scrollbar-gutter: auto;
+		}
+		:global(::-webkit-scrollbar) {
+			display: none;
+		}
+	}
 	@supports not selector(::-webkit-scrollbar) {
 		:global(html) {
 			scrollbar-width: thin;
@@ -238,8 +242,20 @@
 	}
 	@media (max-width: 767px) {
 		.app-shell:has(:global(.site-header__brief--open)) {
-			--app-brief-space: 3rem;
+			--app-brief-space: 4.5rem;
 		}
+	}
+	.app-shell:has(:global(.feed__board)) {
+		height: 100dvh;
+	}
+	.app-shell:has(:global(.feed__board)) .app-shell__main {
+		min-height: 0;
+	}
+	.app-shell__content:has(:global(.feed__board)) {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 0;
+		min-height: 0;
 	}
 	.app-shell__main {
 		flex: 1;
@@ -250,21 +266,7 @@
 	.app-shell__content {
 		flex: 1;
 		width: 100%;
-		max-width: 100rem;
 		min-width: 0;
-		margin: 0 auto;
-	}
-	:global(html[data-page-transition]) .app-shell__content {
-		view-transition-name: rt-page;
-	}
-	:global(html[data-page-transition]) .app-shell__nav {
-		view-transition-name: rt-tabbar;
-	}
-	:global(html[data-page-transition]) :global(.site-header--mobile) {
-		view-transition-name: rt-header-mobile;
-	}
-	:global(html[data-page-transition]) :global(.site-header--desktop) {
-		view-transition-name: rt-header-desktop;
 	}
 	.app-shell__content--tabbed {
 		padding-bottom: var(--app-tab-bar-space);

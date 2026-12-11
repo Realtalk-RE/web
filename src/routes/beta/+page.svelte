@@ -13,9 +13,9 @@
 			href: '/analyze'
 		},
 		{
-			name: 'Deal Funnel and My doors',
-			note: 'Track deals from analysis to closing',
-			href: '/funnel'
+			name: 'My doors',
+			note: 'A deal board from watchlist to closing, and the doors you own',
+			href: '/portfolio'
 		},
 		{
 			name: 'Markets',
@@ -28,7 +28,6 @@
 			href: '/learn/construction'
 		},
 		{ name: 'News, podcasts and videos', note: 'Every story, no monthly limit', href: '/' },
-		{ name: 'Forums', note: 'Post deals and get feedback', href: '/forums' },
 		{ name: 'Map and prices', note: 'Markets on the map and what people paid', href: '/map' },
 		{ name: 'Free guides', note: 'Guides and checklists', href: '/guides' }
 	];
@@ -53,7 +52,7 @@
 	intro="RealTalk is in beta. Every feature is free for members while we test, and your feedback shapes what we build next."
 >
 	<div class="bt">
-		<Card>
+		<Card plainOnPhone>
 			<div class="bt__card">
 				<h2>Tell us what you think</h2>
 				<p>Something broken, confusing or missing? Tell us. Every note gets read.</p>

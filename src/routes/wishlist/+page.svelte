@@ -125,7 +125,7 @@
 	}
 	.wish__body {
 		flex: 1;
-		padding: var(--rt-space-5) var(--rt-space-5) var(--rt-space-2);
+		padding: var(--rt-space-5) var(--rt-gutter) var(--rt-space-2);
 	}
 	.wish__price {
 		font-size: var(--rt-title-size);
@@ -149,7 +149,7 @@
 	.wish__actions {
 		display: flex;
 		gap: var(--rt-space-2);
-		padding: var(--rt-space-4) var(--rt-space-5) var(--rt-space-5);
+		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-5);
 	}
 	.wish__notice {
 		margin: 0 0 var(--rt-space-4);

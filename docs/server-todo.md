@@ -23,7 +23,6 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 | Learn › Markets research              | none, shows “coming soon”  | `src/lib/learn/markets/*`, `src/routes/learn/markets/*`                                                                   |
 | Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
 | Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
-| Home “For you” band                   | none, works in browser     | `src/lib/home/ForYou.svelte`, `src/lib/home/personal.js`                                                                  |
 | Home Feed                             | none, works in browser     | `src/lib/home/Feed.svelte`, `src/lib/home/feed.js`                                                                        |
 
 ---
@@ -563,32 +562,7 @@ Rules the build already applies (`readAnnouncements` in `scripts/research/build.
 - An Airbnb party story appears only with a lesson for hosts; a plain crime story never does.
 - Approving a jobs story adds its project to the market's "Big employers moving in" list after the next research build.
 
-## 13. Home “For you” band
-
-The top of the home page now has a personal band (Master Spec, Feed, “viewer-first order”, October 24). Each card shows only when it has something real; a signed-in member with nothing yet sees one “Make home yours” card. Signed-out visitors see it only if they saved markets in this browser.
-
-| Card                   | Shows today                                                                                       | Waiting on the server                                                                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Since your last visit  | New episodes since the last visit (from `/api/v1/podcasts/all/episodes`)                          | Replies to your posts (the `notifications` flag); today’s DSCR move (the `rates` flag); Vault equity change (needs `GET /portfolio`, already used by My Vault)                     |
-| Your Vault             | Value, equity, cash flow and top three properties from `GET /portfolio`; deals in the Deal Funnel | Nothing new                                                                                                                                                                        |
-| Rate watch             | Hidden until the `rates` flag is on                                                               | A text when DSCR hits the member’s target: `PUT /api/v1/me/rate-watch { type: 'dscr', target }`, checked when The One Brokerage posts the day’s rates, sent only with text consent |
-| Your markets this week | Markets saved in Learn › Markets, with value, rent, price to rent and “Run a deal here”           | Saved markets on the account (§11), so they follow the member across devices                                                                                                       |
-
-**Kept in the browser for now** (move to the account):
-
-- `rt-home-visit`: when the last visit began and the Vault equity then. Server: `last_home_visit_at` and `last_equity` on the member, updated when a visit starts (30 minutes apart counts as a new visit).
-- `rt-rate-watch`: the Rate watch target.
-
-**Not in this band yet** (personalization, Master Spec “Feed personalization and activity tracking”): interest scores, “Why am I seeing this?” and “Show less like this”, and the Personalize my Feed switch.
-
-### Checks
-
-- A member who last visited three days ago sees episodes published since then, newest first, and not older ones.
-- Reloading home within 30 minutes keeps the same list.
-- A member with properties in My Vault sees their value, equity and cash flow, and “Update values” opens My Vault.
-- With the `rates` flag on, a member who sets a 6.5% target sees “It’s at or below your 6.5% target today” on a day DSCR is 6.5% or less.
-
-## 14. Home Feed
+## 13. Home Feed
 
 **Status: built in the browser (December 5, 2026).** The news home has a **Feed** below the top section, in place of the rows of stories (topic pages keep their rows). Two orders: **For you** (ranked) and **Latest** (newest first). Code: `src/lib/home/feed.js` (ranking), `feedItems.js` (item kinds and local content), `feedSources.js` (server routes), `Feed.svelte`, `FeedItem.svelte`, `BreakingBar.svelte`, `saved.svelte.js`, and the Saved page at `/saved`.
 
@@ -665,7 +639,7 @@ All public, newest first, cacheable for a few minutes unless noted.
 - `src/routes/spec-features.e2e.js`: "home Feed mixes stories, market updates and new members, ranked for you", "home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and Show less", and "home Feed: Show less like this hides the item and counts against its reason".
 - Forum posts in the feed aren't covered by those tests: in the test browser, forum calls wait on sign-in and never go out (the forum tests fail for the same reason, before and after this change).
 
-## 15. Email capture, newsletter and Ask David (December 10, 2026)
+## 14. Email capture, newsletter and Ask David (December 10, 2026)
 
 The website side is built and waits behind switches in `src/lib/features.js`. Turn each one on once
 its endpoint works. Every endpoint is public, rate limited by IP and validates the email.
@@ -705,9 +679,9 @@ episode in `GET /api/v1/podcasts/{show}/episodes`. `/podcasts/{id}` shows them w
 Riverside has the transcripts. For Google, the episode page should also load on the server: today
 it fetches in the browser, so search engines see a loading screen.
 
-**Member wins:** already built on the website (home feed). It needs `/member-wins` from §14.
+**Member wins:** already built on the website (home feed). It needs `/member-wins` from §13.
 
-## 16. Trending now (news home, December 10, 2026)
+## 15. Trending now (news home, December 10, 2026)
 
 **Website:** `src/lib/news/TrendingTopics.svelte` shows up to five trending topics under the top stories
 on the news home (not on topic pages), behind the `trending` switch. Each card shows the topic, why it
@@ -747,7 +721,7 @@ and a link to the lead story.
 
 **Turn on:** `trending: true` once the endpoint returns data. Until then the section doesn't show.
 
-## 17. Fed watch (news home and the Rates topic, December 10, 2026)
+## 16. Fed watch (news home and the Rates topic, December 10, 2026)
 
 **Website:** `src/lib/news/FedWatch.svelte` shows the last Fed decision as a verdict card (for example
 RAISED, 4.00%–4.25%), a live countdown to the next decision, and a "Read the recap" button. It shows on
@@ -787,7 +761,7 @@ The project rules say not to edit the synced copies in `src/lib/components`. The
 ## Waiting on David
 
 - **License numbers:** whether DRE 02042097 and CDI 0M06113 are The One Brokerage's (they're off the site until confirmed). The company NMLS is 2142653; 1668250 is Christian's.
-- **Guide PDFs:** the October 21 versions print 1668250. They need the company's 2142653 before they go in `static/guides/` and get a file name in `src/lib/guides.js`.
+- **Guide PDFs:** the October 21 versions print 1668250. They need the company's 2142653 before they go in the Railway `guides` bucket and get a file name in `src/lib/guides.js` and `crates/guides/src/domain.rs`.
 - **Mentorship:** prices and links; whether GreeneHouse checkout opens (it's a waitlist email now); the 1-on-1 offer details.
 - **Contacts:** who receives agent-referral requests (the Offer checklist's agent step emails info@davidgreene24.com for now).
 - **Forum channels:** approve the list in section 8.

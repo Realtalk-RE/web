@@ -15,7 +15,7 @@
 
 {#if topics.length}
 	<section class="trending" aria-label="Trending now">
-		<SectionHead title="Trending now" href="/forums" />
+		<SectionHead title="Trending now" />
 		<p class="trending__note">
 			The stories investors are talking about today. Pick one and weigh in.
 		</p>

@@ -1,42 +1,14 @@
-/*
- * RealTalk motion — hover, press, focus and enter transitions for every interactive part of
- * every component, so nothing on screen snaps. It extends the motion Button already has (a
- * spring rise with the Raise shadow on hover, a press-in on click) to the rest of the system
- * in five kinds, plus page and overlay transitions:
- *
- *   cards      whole-card links/buttons: darken on hover (no rise, no shadow — the design
- *              canvas draws hover as a color change), settle on press
- *   ctas       small filled actions inside components: rise 2px into Raise, like Button
- *   rows       list rows and nav items: a 4% Ink tint on hover, never a new color
- *   links      text links: the underline fades in in the link's own color
- *   icons      icon buttons: a small spring pop, press-in
- *   chips      tabs, chips, segmented options, poll answers: press-in only
- *   overlays   sheets, modals, menus and popups fade and rise in when they open
- *   pages      a short crossfade and rise between routes (View Transitions)
- *
- * No new colors, radii or shadows (rule 05): tints are color-mix of Ink into Paper, shadows
- * are Lift and Raise. Movement is skipped under prefers-reduced-motion; color and shadow
- * changes stay, since they carry the hover state on their own.
- *
- * Specificity: transitions sit in :where() (0 specificity) so a component's own transition
- * always wins. Hover rules are prefixed with :root:root (0,3,0) so they beat a component's scoped base
- * styles; components that already style their own hover are left out of these lists.
- */
-
 :root {
-	/* Button's spring, shared. */
 	--rt-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 	--rt-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	--rt-motion-press: 90ms;
 	--rt-motion: 220ms;
 	--rt-motion-slow: 420ms;
-	/* Hover tint: 4% Ink laid into Paper, so it reads on a Paper card and stays opaque. */
 	--rt-motion-tint: color-mix(in srgb, var(--rt-ink) 4%, var(--rt-paper));
 }
 
 @supports (transition-timing-function: linear(0, 1)) {
 	:root {
-		/* stiffness 300 · damping 22 · mass 1 — a little overshoot, then settles. */
 		--rt-motion-ease: linear(
 			0,
 			0.09,
@@ -56,8 +28,6 @@
 	}
 }
 
-/* ------------------------------------------------------------------ base transitions -- */
-
 :where(a, button, label, summary, input, select, textarea, [role='button'], [role='tab'], [role='option'], [role='menuitem'])[class*='rt-'],
 :where([class*='rt-']) :where(a, button, summary, [role='button'], [role='tab'], [role='option'], [role='menuitem']) {
 	transition-property:
@@ -67,20 +37,15 @@
 	transition-timing-function: var(--rt-motion-ease-out);
 }
 
-/* A focus ring for anything that didn't draw its own. */
-:where([class*='rt-']):focus-visible {
-	outline: var(--rt-focus-ring);
-	outline-offset: var(--rt-focus-offset);
+:root:root :focus-visible {
+	outline: none;
 }
 
-/* Disabled things don't respond. */
 :root:root :is([class*='rt-']):is(:disabled, [aria-disabled='true']) {
 	transform: none !important;
 	translate: none !important;
 	scale: none !important;
 }
-
-/* ----------------------------------------------------------------------------- cards -- */
 
 :root:root
 	:is(
@@ -104,15 +69,12 @@
 	filter: brightness(0.95);
 }
 
-/* Podcast shows: only the cover darkens, so the name and note under it stay crisp. */
 :root:root .rt-podcast-show .rt-podcast-cover {
 	transition: filter var(--rt-motion) var(--rt-motion-ease-out);
 }
 :root:root .rt-podcast-show:hover .rt-podcast-cover {
 	filter: brightness(0.88);
 }
-
-/* ------------------------------------------------------------------------------ ctas -- */
 
 :root:root
 	:is(
@@ -131,13 +93,9 @@
 	transition-timing-function: var(--rt-motion-ease);
 }
 
-/* ------------------------------------------------------------------------------ rows -- */
-
 :root:root
 	:is(
-		.rt-activity,
 		.rt-portfolio__row,
-		.rt-post-card,
 		.rt-settings__item,
 		.rt-settings__nav-item,
 		.rt-story-row,
@@ -147,7 +105,16 @@
 	background-color: var(--rt-motion-tint);
 }
 
-/* ----------------------------------------------------------------------------- links -- */
+:where(
+	.rt-portfolio__row,
+	.rt-settings__item,
+	.rt-settings__nav-item,
+	.rt-story-row,
+	.rt-video-row,
+	.rt-news-menu__link
+) {
+	border-radius: var(--rt-radius-squircle-24);
+}
 
 :root:root
 	:is(
@@ -187,12 +154,9 @@
 	text-decoration-color: currentColor;
 }
 
-/* The masthead's section links: the same underline, under the label. */
 :root:root .rt-masthead__section:hover:not([aria-current]) {
 	color: var(--rt-ink);
 }
-
-/* ----------------------------------------------------------------------------- icons -- */
 
 :root:root
 	:is(
@@ -222,10 +186,7 @@
 	transition-timing-function: var(--rt-motion-ease);
 }
 
-/* ------------------------------------------------------------------------- movement -- */
-
 @media (prefers-reduced-motion: no-preference) {
-	/* CTAs rise like Button. */
 	:root:root
 		:is(
 			.rt-ad__action,
@@ -241,7 +202,6 @@
 		translate: 0 -2px;
 	}
 
-	/* Rows nudge their icon toward where they lead. */
 	:root:root :is(.rt-settings__item, .rt-settings__nav-item, .rt-news-menu__link):hover svg:last-child {
 		translate: 2px 0;
 		transition: translate var(--rt-motion-slow) var(--rt-motion-ease);
@@ -281,8 +241,6 @@
 		transition-timing-function: ease-out;
 	}
 
-	/* -------------------------------------------------------------------- overlays -- */
-
 	:root:root
 		:is(
 			.rt-filter-sheet,
@@ -300,9 +258,6 @@
 		animation: rt-motion-fade var(--rt-motion) ease-out both;
 	}
 
-	/* ----------------------------------------------------------------------- pages -- */
-
-	/* Only the page body moves; the masthead and tab bar stay put. */
 	::view-transition-old(root),
 	::view-transition-new(root) {
 		animation: none;

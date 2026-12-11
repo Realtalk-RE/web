@@ -483,9 +483,6 @@
 					<ArticleReader
 						variant={phone ? 'phone' : 'thread'}
 						editing
-						kicker={[article.topicLabel, article.time && `${article.time} ago`]
-							.filter(Boolean)
-							.join(' · ')}
 						bind:headline={draft.headline}
 						bind:dek={draft.dek}
 						bind:sections={draft.sections}
@@ -521,9 +518,6 @@
 				{:else}
 					<ArticleReader
 						variant="thread"
-						kicker={[article.topicLabel, article.time && `${article.time} ago`]
-							.filter(Boolean)
-							.join(' · ')}
 						headline={article.headline}
 						body={readerBody}
 						sections={readerSections}
@@ -658,9 +652,7 @@
 		grid-template-columns: minmax(0, 1fr) 22.5rem;
 		gap: var(--rt-space-6);
 		align-items: start;
-		max-width: 80rem;
-		margin: 0 auto;
-		padding: 0 var(--rt-space-6) var(--rt-space-8);
+		padding: 0 var(--rt-gutter) var(--rt-space-8);
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -691,7 +683,7 @@
 	}
 
 	.story__sheet {
-		--rt-container-inset: 2rem;
+		--rt-container-inset: var(--rt-gutter);
 		overflow-wrap: anywhere;
 		display: flex;
 		flex-direction: column;
@@ -776,7 +768,7 @@
 	}
 
 	.rail__story {
-		padding: 0 var(--rt-space-5);
+		padding: 0 var(--rt-gutter);
 	}
 
 	.rail__link {

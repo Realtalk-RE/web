@@ -132,8 +132,6 @@
 						<Story
 							variant={story.image ? 'row' : 'headline'}
 							href={story.href}
-							kicker={story.topicLabel}
-							kickerTone="blue"
 							headline={story.headline}
 							dek={story.dek}
 							image={story.image}
@@ -160,12 +158,10 @@
 
 <style>
 	.staff {
-		max-width: 100rem;
-		margin: 0 auto;
 		padding: 0 0 var(--rt-space-8);
 	}
 	.staff__stories {
-		padding: var(--rt-space-5) var(--rt-space-5) 0;
+		padding: var(--rt-space-5) var(--rt-gutter) 0;
 	}
 	.staff__layout {
 		display: grid;

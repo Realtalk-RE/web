@@ -17,6 +17,6 @@
 	.membership {
 		display: flex;
 		justify-content: center;
-		padding: var(--rt-space-6) var(--rt-space-4);
+		padding: var(--rt-space-6) 0;
 	}
 </style>

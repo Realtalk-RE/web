@@ -1,15 +1,11 @@
 <script>
 	import Seo from '#lib/Seo.svelte';
-	/** News home — "Today": every topic's stories in one news section. */
-	import NewsSection from '#lib/NewsSection.svelte';
-	import ForYou from '#lib/home/ForYou.svelte';
+	import FeedPage from '#lib/home/FeedPage.svelte';
 </script>
 
 <Seo
-	title="Real estate news"
+	title="Feed"
 	description="Real estate news, deal calculators, forums and podcasts from David Greene and the Real Talk Real Estate network."
 />
 
-<NewsSection title="Today">
-	{#snippet top()}<ForYou />{/snippet}
-</NewsSection>
+<FeedPage />

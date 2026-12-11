@@ -12,7 +12,8 @@ is simple: run by an investor, not owned by a lender or private equity.
       (section 4) once David approves them.
 - [ ] **Duplicates.** The "New to real estate investing?" block shows twice. The Spartan League and
       Coast to Coast Getaways promos each show twice in the feed.
-- [x] **Placeholder.** Done December 10: 12 of the 13 guide PDFs are in `static/guides/` with the
+- [x] **Placeholder.** Done December 10: 12 of the 13 guide PDFs are in the Railway `guides` bucket (private; the server signs
+      five-minute links at `GET /api/v1/guides/{id}/link`, and `/guides/{id}/download` redirects there) with the
       NMLS fixed to 2142653. The Rehab Toolkit PDF wasn't in storage, so it still says Coming soon.
 - [ ] **Event time.** Spartan League shows "Dec 11, 1:00 AM UTC". Show the visitor's local time and
       the year.

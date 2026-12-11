@@ -1,21 +1,7 @@
-/**
- * ATLAS, the Learn page's training co-pilot: interface sounds and a spoken voice.
- *
- * Sound is off until the visitor turns it on, and the choice is remembered. Interface sounds are
- * made with the Web Audio API, so there are no audio files to load or license.
- *
- * Voice: if a recorded line exists in RECORDED (files in /static/learn/voice/), it plays that.
- * Otherwise it falls back to the browser's built-in British English voice.
- */
-
 export const HOST_NAME = 'ATLAS';
 const KEY = 'rt-learn-sound';
 
-/** Recorded voice lines, by line id. Add files to static/learn/voice/ and list them here. */
-export const RECORDED = {
-	// greeting: '/learn/voice/greeting.mp3',
-	// 'start-here': '/learn/voice/start-here.mp3',
-};
+export const RECORDED = {};
 
 let ctx = null;
 let audio = null;
@@ -32,9 +18,10 @@ export const setSound = (on) => {
 	try {
 		localStorage.setItem(KEY, on ? 'on' : 'off');
 	} catch {
-		/* private mode: the choice lasts for this visit */
+		return;
+	} finally {
+		if (!on) stopVoice();
 	}
-	if (!on) stopVoice();
 };
 
 function audioContext() {
@@ -63,7 +50,6 @@ function tone({ type = 'sine', from, to = from, length = 0.08, volume = 0.05, de
 	osc.stop(t + length + 0.02);
 }
 
-/** Short interface sounds. */
 export const sfx = {
 	click: () => tone({ type: 'square', from: 1400, to: 900, length: 0.04, volume: 0.025 }),
 	hover: () => tone({ type: 'sine', from: 2200, length: 0.025, volume: 0.008 }),
@@ -78,11 +64,10 @@ export const sfx = {
 	}
 };
 
-// Calm, refined British male voices, best first. "Enhanced" and "Premium" versions sound most natural.
 const PREFERRED = [
 	'Daniel (Enhanced)',
 	'Daniel (Premium)',
-	'Daniel', // macOS and iOS, British male
+	'Daniel',
 	'Microsoft Ryan Online',
 	'Microsoft Thomas Online',
 	'Arthur',
@@ -99,8 +84,11 @@ function britishVoice() {
 		const v = gb.find((x) => x.name.includes(name));
 		if (v) return v;
 	}
-	// Prefer any British male-sounding voice over a female default when names are unknown.
-	return gb.find((v) => /male|man|daniel|arthur|george|ryan|thomas|oliver/i.test(v.name)) ?? gb[0] ?? null;
+	return (
+		gb.find((v) => /male|man|daniel|arthur|george|ryan|thomas|oliver/i.test(v.name)) ??
+		gb[0] ??
+		null
+	);
 }
 
 export function stopVoice() {
@@ -110,10 +98,6 @@ export function stopVoice() {
 	window.speechSynthesis?.cancel();
 }
 
-/**
- * Speak a line. Calls onstart and onend so the page can animate the host while it talks.
- * Returns false when no voice is available.
- */
 export function speak(text, { id, onstart, onend } = {}) {
 	if (typeof window === 'undefined') return false;
 	stopVoice();
@@ -133,28 +117,24 @@ export function speak(text, { id, onstart, onend } = {}) {
 		const voice = britishVoice();
 		if (voice) u.voice = voice;
 		u.lang = 'en-GB';
-		// A touch slower and lower than default: composed and precise.
 		u.rate = 0.97;
 		u.pitch = 0.85;
 		u.onstart = () => onstart?.();
 		u.onend = u.onerror = () => onend?.();
 		synth.speak(u);
 	};
-	// Some browsers load their voice list after the page; wait for it once.
 	if (synth.getVoices().length) say();
 	else synth.addEventListener('voiceschanged', say, { once: true });
 	return true;
 }
 
-/** A greeting that fits the visitor's time of day. */
 export function greeting() {
 	const h = new Date().getHours();
 	const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 	return `${part}. I'm ${HOST_NAME}, your RealTalk training co-pilot. Choose a section and I'll brief you.`;
 }
 
-/** The line ATLAS says when a section opens. */
 export function briefing(group, index, total) {
-	const n = group.items.length;
-	return `Section ${index + 1} of ${total}: ${group.label}. ${group.intro} ${n} ${n === 1 ? 'subject is' : 'subjects are'} ready for you.`;
+	const n = group.subjects.length;
+	return `Section ${index + 1} of ${total}: ${group.name}. ${group.note}. ${n} ${n === 1 ? 'subject is' : 'subjects are'} ready for you.`;
 }
