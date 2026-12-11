@@ -68,6 +68,7 @@
 	import { canMakeItWork, isEliteMember } from '#lib/calculators/makeItWork.js';
 	import { onMount, tick, mount, unmount } from 'svelte';
 	import AllFields from '../AllFields.svelte';
+	import QuickCalc from '../QuickCalc.svelte';
 	import TaxIncomeTypes from '../TaxIncomeTypes.svelte';
 	import TaxPicture from '../TaxPicture.svelte';
 	import { taxPicture, rentalFromProperties } from '#lib/calculators/taxes.js';
@@ -480,6 +481,7 @@
 	const blank = (c) => Object.fromEntries(c.steps.map((s) => [s.key, s.default ?? '']));
 
 	let stepping = $state(true);
+	const quick = $derived(calculator.id === 'cash-flow' && !gate);
 	let step = $state(0);
 	let values = $state({});
 	let runs = $state(0);
@@ -610,48 +612,52 @@
 />
 
 <div class="calculator" class:calculator--all={all && stepping}>
-	{#key calculator.id}
-		<Calculator
-			{calculator}
-			section="Analyze"
-			sectionHref="/analyze"
-			name={calculator.name}
-			title={calculator.title}
-			source={calculator.source}
-			bind:stepping
-			bind:step
-			bind:values
-			bind:runs
-			bind:helping
-			bind:answers
-			onrun={meterRun}
-			onpost={postReceipt}
-			forumName={forumName(calculator.id)}
-			sourcesHref="/trust"
-			locked={!!gate}
-		>
-			{#snippet upsell()}
-				<Paywall
-					progress={{ used: gate.used, limit: gate.limit, noun: 'deal checks' }}
-					title={pitchFor(intent, 'See every line behind your number', userPlace.place)}
-					{locateLabel}
-					onlocate={() => userPlace.request()}
-					note="Plus shows every cost behind your number and checks every deal after this one."
-					benefits={offer.benefits}
-					plans={offer.plans}
-					busy={offer.busy}
-					terms={offer.terms}
-					ctaLabel="See RealTalk Plus"
-					links={gate.signedIn
-						? []
-						: [{ label: 'Sign in', href: signInHref(`${page.url.pathname}${page.url.search}`) }]}
-					oncta={() => openPlans()}
-					oncheckout={offer.checkout}
-				/>
-			{/snippet}
-		</Calculator>
-	{/key}
-	{#if !gate}
+	{#if quick}
+		<QuickCalc {calculator} bind:values forumName={forumName(calculator.id)} onpost={postReceipt} />
+	{:else}
+		{#key calculator.id}
+			<Calculator
+				{calculator}
+				section="Analyze"
+				sectionHref="/analyze"
+				name={calculator.name}
+				title={calculator.title}
+				source={calculator.source}
+				bind:stepping
+				bind:step
+				bind:values
+				bind:runs
+				bind:helping
+				bind:answers
+				onrun={meterRun}
+				onpost={postReceipt}
+				forumName={forumName(calculator.id)}
+				sourcesHref="/trust"
+				locked={!!gate}
+			>
+				{#snippet upsell()}
+					<Paywall
+						progress={{ used: gate.used, limit: gate.limit, noun: 'deal checks' }}
+						title={pitchFor(intent, 'See every line behind your number', userPlace.place)}
+						{locateLabel}
+						onlocate={() => userPlace.request()}
+						note="Plus shows every cost behind your number and checks every deal after this one."
+						benefits={offer.benefits}
+						plans={offer.plans}
+						busy={offer.busy}
+						terms={offer.terms}
+						ctaLabel="See RealTalk Plus"
+						links={gate.signedIn
+							? []
+							: [{ label: 'Sign in', href: signInHref(`${page.url.pathname}${page.url.search}`) }]}
+						oncta={() => openPlans()}
+						oncheckout={offer.checkout}
+					/>
+				{/snippet}
+			</Calculator>
+		{/key}
+	{/if}
+	{#if !gate && !quick}
 		{#key calculator.id}
 			<TodaysRate {calculator} bind:values />
 		{/key}
