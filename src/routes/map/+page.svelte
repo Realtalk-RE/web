@@ -544,8 +544,9 @@
 	/* Link to the market research tool, floating over the map on larger screens. */
 	.map__research {
 		position: absolute;
-		left: var(--rt-space-4);
+		left: 50%;
 		bottom: var(--rt-space-5);
+		transform: translateX(-50%);
 		z-index: 5;
 		display: none;
 		align-items: center;
