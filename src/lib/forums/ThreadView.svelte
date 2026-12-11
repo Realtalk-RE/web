@@ -5,6 +5,7 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
+	import SignInPrompt from '#lib/forums/SignInPrompt.svelte';
 	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
 	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
@@ -288,13 +289,17 @@
 		</div>
 	{/each}
 	<div id="reply" class="thread__reply">
-		<PostComposer
-			avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
-			avatarSeed={profile?.handle ?? ''}
-			placeholder={countering ? COUNTER_PROMPT : `Reply to ${post.handle}…`}
-			bind:value={draft}
-			onpost={sendReply}
-		/>
+		{#if ctx.isLoaded && !signedIn}
+			<SignInPrompt text="Sign in to reply to {post.handle}." />
+		{:else}
+			<PostComposer
+				avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
+				avatarSeed={profile?.handle ?? ''}
+				placeholder={countering ? COUNTER_PROMPT : `Reply to ${post.handle}…`}
+				bind:value={draft}
+				onpost={sendReply}
+			/>
+		{/if}
 	</div>
 {/if}
 

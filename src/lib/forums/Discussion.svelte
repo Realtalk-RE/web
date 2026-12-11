@@ -5,6 +5,7 @@
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
+	import SignInPrompt from '#lib/forums/SignInPrompt.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import * as forum from '#lib/forums/api.js';
@@ -222,12 +223,16 @@
 			onchange={(id) => (tab = id)}
 		/>
 	</div>
-	<PostComposer
-		avatarSrc={ctx.user?.imageUrl ?? ''}
-		{placeholder}
-		bind:value={draft}
-		onpost={postTake}
-	/>
+	{#if ctx.isLoaded && !signedIn}
+		<SignInPrompt />
+	{:else}
+		<PostComposer
+			avatarSrc={ctx.user?.imageUrl ?? ''}
+			{placeholder}
+			bind:value={draft}
+			onpost={postTake}
+		/>
+	{/if}
 
 	{#if repliesStatus === 'loading' && !takes.length}
 		<div class="discussion__empty">
@@ -263,12 +268,16 @@
 							onreply={() => toggleThread(p)}
 						/>
 					{/each}
-					<PostComposer
-						avatarSrc={ctx.user?.imageUrl ?? ''}
-						placeholder="Reply to {p.handle}…"
-						bind:value={threadDraft}
-						onpost={() => sendReply(p)}
-					/>
+					{#if ctx.isLoaded && !signedIn}
+						<SignInPrompt text="Sign in to reply to {p.handle}." />
+					{:else}
+						<PostComposer
+							avatarSrc={ctx.user?.imageUrl ?? ''}
+							placeholder="Reply to {p.handle}…"
+							bind:value={threadDraft}
+							onpost={() => sendReply(p)}
+						/>
+					{/if}
 				{/if}
 			</div>
 		{:else}
