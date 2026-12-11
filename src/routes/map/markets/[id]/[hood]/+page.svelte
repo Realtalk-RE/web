@@ -39,9 +39,9 @@
 <PageSheet {title} intro={hood?.summary || (city ? `A neighborhood in ${city}.` : '')}>
 	<div class="np">
 		<nav class="np__crumbs" aria-label="Breadcrumb">
-			<a href="/learn">Learn</a> ›
-			<a href="/learn/markets">Markets</a> ›
-			<a href="/learn/markets/{data.id}">{hood?.market?.name ?? 'Market'}</a>
+			<a href="/map">Map</a> ›
+			<a href="/map/markets">Markets</a> ›
+			<a href="/map/markets/{data.id}">{hood?.market?.name ?? 'Market'}</a>
 		</nav>
 
 		{#if !loaded}
@@ -53,7 +53,7 @@
 				note="Neighborhood research is coming soon."
 			>
 				{#snippet action()}
-					<Button variant="primary" href="/learn/markets/{data.id}">Back to the market</Button>
+					<Button variant="primary" href="/map/markets/{data.id}">Back to the market</Button>
 				{/snippet}
 			</EmptyState>
 		{:else if hood.paywall}
@@ -63,7 +63,7 @@
 				title="Neighborhoods are part of RealTalk Plus"
 				note="Plus opens every zip code in every market: rents, home values, home ages, renters and vacancy, plus the full market report."
 			/>
-			<Button variant="outline" size="compact" href="/learn/markets/{data.id}">
+			<Button variant="outline" size="compact" href="/map/markets/{data.id}">
 				← Back to the market
 			</Button>
 		{:else}
@@ -77,7 +77,7 @@
 				/>
 				<SourceLine sources={hood.sources ?? []} asOf={hood.as_of} />
 			</MarketGate>
-			<Button variant="outline" size="compact" href="/learn/markets/{data.id}">
+			<Button variant="outline" size="compact" href="/map/markets/{data.id}">
 				← All neighborhoods in {hood.market?.name ?? 'this market'}
 			</Button>
 		{/if}

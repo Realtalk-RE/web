@@ -321,7 +321,7 @@
 			{/if}
 		</div>
 		<h3 class="fi__title" id="{item.id}-title">
-			<a href="/learn/markets/{featured.id}">{featuredInfo.name}</a>
+			<a href="/map/markets/{featured.id}">{featuredInfo.name}</a>
 		</h3>
 		{#if featuredInfo.why}<p class="fi__dek">{featuredInfo.why}</p>{/if}
 		{#if featuredInfo.stats.length}<StatStrip size="body" stats={featuredInfo.stats} />{/if}
@@ -329,7 +329,7 @@
 			<Button variant="outline" size="compact" href={runDealHref(featured.metrics)}
 				>Run a deal here</Button
 			>
-			<Button variant="link" size="small" href="/learn/markets/{featured.id}"
+			<Button variant="link" size="small" href="/map/markets/{featured.id}"
 				>Why it’s trending</Button
 			>
 		</div>

@@ -238,7 +238,7 @@ export function marketItem(m, asOf = '') {
 		marketIds: [m.id],
 		city: m.name,
 		move: Math.abs(x[key]),
-		href: `/learn/markets/${m.id}`,
+		href: `/map/markets/${m.id}`,
 		kicker: 'Market update',
 		title,
 		dek: dek ? dek.charAt(0).toUpperCase() + dek.slice(1) : '',
@@ -266,7 +266,7 @@ export function jobsItem(e) {
 		text: `${title} ${e.category ?? ''}`,
 		marketIds: [e.market.id],
 		city: e.city ?? e.market.name,
-		href: `/learn/markets/${e.market.id}`,
+		href: `/map/markets/${e.market.id}`,
 		kicker: 'Jobs moving in',
 		title,
 		dek: [e.status !== 'announced' && (STAGE[e.status] ?? e.status), e.opens && `opens ${e.opens}`]

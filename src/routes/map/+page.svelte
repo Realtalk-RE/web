@@ -1,5 +1,6 @@
 <script>
 	import SearchMap from '#lib/components/SearchMap/SearchMap.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import MapTools from '#lib/components/MapTools/MapTools.svelte';
 	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
 	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
@@ -502,6 +503,10 @@
 					tools={mapTools}
 					bind:toolsOpen
 				/>
+				<a class="map__research" href="/map/markets">
+					<Icon name="chart" size={18} />
+					Research markets
+				</a>
 			</div>
 		</div>
 		{#if filterOpen}
@@ -534,6 +539,38 @@
 
 	.map__stage {
 		position: relative;
+	}
+
+	/* Link to the market research tool, floating over the map on larger screens. */
+	.map__research {
+		position: absolute;
+		left: var(--rt-space-4);
+		bottom: var(--rt-space-5);
+		z-index: 5;
+		display: none;
+		align-items: center;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-2) var(--rt-space-4);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		font-weight: var(--rt-title-weight);
+		text-decoration: none;
+		box-shadow: 0 4px 16px rgba(11, 18, 32, 0.18);
+	}
+	.map__research:hover {
+		color: var(--rt-blue-text);
+	}
+	.map__research:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: 2px;
+	}
+	@media (min-width: 768px) {
+		.map__research {
+			display: inline-flex;
+		}
 	}
 
 	.map__peek-placeholder {

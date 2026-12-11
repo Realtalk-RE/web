@@ -10,13 +10,6 @@ const ALL = [
 		note: `${TOPICS.length} topics · How a house is built and how to fix what breaks`,
 		href: '/learn/construction'
 	},
-	{
-		id: 'markets',
-		name: 'Markets',
-		icon: 'map',
-		note: 'Find where to invest: cash flow and growth scores for every U.S. market',
-		href: '/learn/markets'
-	},
 	...LIBRARY.map((s) => ({
 		id: s.id,
 		name: s.name,
@@ -43,11 +36,11 @@ export const GROUPS = [
 		subjects: ['construction', 'inspections']
 	},
 	{
-		id: 'markets',
-		icon: 'map',
-		label: 'Markets',
-		intro: 'Where to invest, and how the economy and the Fed move real estate.',
-		subjects: ['markets', 'economics', 'the-fed']
+		id: 'economy',
+		icon: 'growth',
+		label: 'Economy',
+		intro: 'How to choose a market, and how the economy and the Fed move real estate.',
+		subjects: ['choosing-a-market', 'economics', 'the-fed']
 	},
 	{
 		id: 'strategies',

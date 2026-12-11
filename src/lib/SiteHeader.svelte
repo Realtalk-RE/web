@@ -54,6 +54,12 @@
 		tiles: [
 			{ icon: 'today', name: 'News brief', note: 'Today’s market news', href: '/' },
 			{ icon: 'map', name: 'Map', note: 'Every home, every layer', href: '/map' },
+			{
+				icon: 'chart',
+				name: 'Research markets',
+				note: 'Cash flow and growth scores',
+				href: '/map/markets'
+			},
 			{ icon: 'calculator', name: 'Calculators', note: 'Run any deal', href: '/analyze' },
 			{ icon: 'reply', name: 'Forums', note: 'Ask people doing it', href: '/forums' },
 			{ icon: 'home', name: 'Get started', note: 'First rental or tenth', href: '/start' },

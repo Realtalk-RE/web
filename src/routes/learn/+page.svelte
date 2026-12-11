@@ -20,8 +20,11 @@
 		stopVoice
 	} from '#lib/learn/host.js';
 
+	/** Old tab names that still work in links. */
+	const TAB_ALIASES = { markets: 'economy' };
 	const active = $derived(
-		GROUPS.find((g) => g.id === page.url.searchParams.get('tab')) ?? GROUPS[0]
+		GROUPS.find((g) => g.id === (TAB_ALIASES[page.url.searchParams.get('tab')] ?? page.url.searchParams.get('tab'))) ??
+			GROUPS[0]
 	);
 	const activeIndex = $derived(GROUPS.indexOf(active));
 	const topicCount = $derived(

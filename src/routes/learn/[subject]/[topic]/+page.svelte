@@ -55,6 +55,13 @@
 			</section>
 		{/if}
 
+		{#if topic.tool}
+			<section aria-label="Try it">
+				<SectionHead title="Try it" level={2} size="title" />
+				<Button variant="primary" href={topic.tool.href}>{topic.tool.label} →</Button>
+			</section>
+		{/if}
+
 		{#if guide}
 			<section aria-label="Free guide">
 				<SectionHead title="Free guide" level={2} size="title" />

@@ -210,11 +210,11 @@
 
 			{#if showMarkets}
 				<Card>
-					<SectionHead title="Your markets this week" href="/learn/markets" level={3} />
+					<SectionHead title="Your markets this week" href="/map/markets" level={3} />
 					<ul class="foryou__markets">
 						{#each myMarkets as m (m.id)}
 							<li class="foryou__market">
-								<a class="foryou__market-name" href="/learn/markets/{m.id}">{placeName(m)}</a>
+								<a class="foryou__market-name" href="/map/markets/{m.id}">{placeName(m)}</a>
 								<dl class="foryou__stats">
 									{#each cardStats(m.metrics).slice(0, 3) as s (s.label)}
 										<div>
@@ -239,7 +239,7 @@
 					>
 						{#snippet action()}
 							<div class="foryou__starts">
-								<Button variant="outline" size="compact" href="/learn/markets">Find markets</Button>
+								<Button variant="outline" size="compact" href="/map/markets">Find markets</Button>
 								<Button variant="outline" size="compact" href="/analyze">Run a deal</Button>
 								<Button variant="outline" size="compact" href="/portfolio">Add a property</Button>
 							</div>

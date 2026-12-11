@@ -1,4 +1,4 @@
-const t = (id, name, icon, note, summary, sections, calculators = [], guide = '') => ({
+const t = (id, name, icon, note, summary, sections, calculators = [], guide = '', tool = null) => ({
 	id,
 	name,
 	icon,
@@ -7,7 +7,8 @@ const t = (id, name, icon, note, summary, sections, calculators = [], guide = ''
 	summary,
 	sections,
 	calculators,
-	guide
+	guide,
+	tool
 });
 const s = (title, points) => ({ title, points });
 
@@ -2652,6 +2653,124 @@ export const LIBRARY = [
 						'Read Skill and Pillars of Wealth under David’s books.'
 					])
 				]
+			)
+		]
+	},
+	{
+		id: 'choosing-a-market',
+		name: 'Choosing a market',
+		icon: 'map',
+		note: 'How to judge a city before you invest there',
+		intro:
+			'The market you pick matters as much as the property. Learn what makes a market strong, then use Research markets to compare real numbers for every U.S. market.',
+		topics: [
+			t(
+				'what-makes-a-strong-market',
+				'What makes a strong market',
+				'growth',
+				'Jobs, people and a mix of employers',
+				'Strong markets have more people moving in, more jobs being created, and employers in more than one industry.',
+				[
+					s('Look for', [
+						'Population growth over the last five to ten years.',
+						'Job growth, and employers in several industries so one layoff doesn’t sink the city.',
+						'Rising incomes, which support rising rents.',
+						'New construction and investment, like hospitals, universities, and company headquarters moving in.'
+					]),
+					s('Be careful with', [
+						'Cities that depend on one employer or one industry.',
+						'Shrinking populations, even when prices look cheap.'
+					])
+				],
+				[],
+				'',
+				{ label: 'Research markets', href: '/map/markets' }
+			),
+			t(
+				'rent-to-price',
+				'Rent compared with price',
+				'percent',
+				'Where cash flow is possible',
+				'How much a home rents for compared with what it costs tells you whether cash flow is realistic in that market.',
+				[
+					s('How to use it', [
+						'Divide monthly rent by the purchase price. Higher means more cash flow is possible.',
+						'Expensive markets usually have lower rent-to-price but more appreciation. Cheaper markets often cash flow better but grow slower.',
+						'Decide which you need most right now: cash flow or growth. See Better Than Cash Flow under David’s books.'
+					])
+				],
+				['cash-flow', 'rental-strategy'],
+				'',
+				{ label: 'Compare markets', href: '/map/markets/compare' }
+			),
+			t(
+				'landlord-laws',
+				'Landlord laws',
+				'shield',
+				'Some states make it much easier to be a landlord',
+				'Rules on deposits, notices, rent increases and evictions are very different from state to state, and they change your risk.',
+				[
+					s('What to check', [
+						'How long an eviction usually takes and what it costs.',
+						'Rent control or limits on rent increases.',
+						'Rules on security deposits, notices and tenant screening.',
+						'Short-term rental rules if you plan to host guests.'
+					]),
+					s('Why it matters', [
+						'Landlord-friendly rules lower the cost of a bad tenant. They don’t replace good screening.'
+					])
+				]
+			),
+			t(
+				'costs-that-vary',
+				'Costs that change by market',
+				'receipt',
+				'Taxes, insurance and the weather',
+				'Two homes with the same price and rent can have very different profits because of local costs.',
+				[
+					s('Compare these', [
+						'Property tax rates, which can be several times higher in one state than another.',
+						'Insurance, especially in areas with hurricanes, wildfires, hail or flooding. See Insurance.',
+						'HOA dues, utilities you pay, and how much repairs and labor cost locally.'
+					])
+				],
+				['cash-flow']
+			),
+			t(
+				'neighborhoods',
+				'From city to neighborhood',
+				'pin',
+				'A great city still has streets to avoid',
+				'Once you pick a market, narrow it down. Neighborhoods inside the same city can perform very differently.',
+				[
+					s('How to narrow it', [
+						'Ask local agents and property managers where rentals perform best and where tenants want to live.',
+						'Look at schools, commute times, crime trends and nearby jobs.',
+						'Drive or video-tour the area, at different times of day.',
+						'Pick a few neighborhoods and learn them deeply instead of shopping the whole metro.'
+					])
+				],
+				[],
+				'',
+				{ label: 'Research markets', href: '/map/markets' }
+			),
+			t(
+				'using-research-markets',
+				'Using Research markets',
+				'chart',
+				'Turn what you learned into a shortlist',
+				'Research markets scores every U.S. market for cash flow and growth, so you can compare them side by side.',
+				[
+					s('How to use it', [
+						'Start with our picks, or search for a city you’re curious about.',
+						'Compare up to three markets side by side.',
+						'Save a shortlist, then dig into neighborhoods in the markets you like.',
+						'Take your top market to Finding deals and Analyzing a deal.'
+					])
+				],
+				[],
+				'',
+				{ label: 'Open Research markets', href: '/map/markets' }
 			)
 		]
 	},

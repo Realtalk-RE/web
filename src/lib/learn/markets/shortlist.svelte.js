@@ -41,4 +41,4 @@ export function toggleSaved(id) {
 
 /** The compare page with the first three saved markets. */
 export const compareHref = (ids = shortlist.ids) =>
-	`/learn/markets/compare?ids=${ids.slice(0, 3).map(encodeURIComponent).join(',')}`;
+	`/map/markets/compare?ids=${ids.slice(0, 3).map(encodeURIComponent).join(',')}`;

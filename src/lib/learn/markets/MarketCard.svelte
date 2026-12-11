@@ -20,7 +20,7 @@
 <Card>
 	<div class="mc">
 		<div class="mc__head">
-			<a class="mc__name" href="/learn/markets/{market.id}">{placeName(market)}</a>
+			<a class="mc__name" href="/map/markets/{market.id}">{placeName(market)}</a>
 			<Tag label={TIERS[market.tier]?.label ?? market.tier} />
 		</div>
 		{#if near}<p class="mc__meta">
