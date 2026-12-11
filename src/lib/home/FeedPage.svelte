@@ -173,6 +173,32 @@
 		return { destroy: () => node.removeEventListener('wheel', onWheel) };
 	}
 
+	/** Left and right arrows: slide the whole board one column at a time. */
+	let canLeft = $state(false);
+	let canRight = $state(false);
+	function syncPager() {
+		if (!boardEl) return;
+		canLeft = boardEl.scrollLeft > 4;
+		canRight = boardEl.scrollLeft + boardEl.clientWidth < boardEl.scrollWidth - 4;
+	}
+	function page(dir) {
+		const col = boardEl?.querySelector('.feed__col');
+		const gap = Number.parseFloat(getComputedStyle(boardEl).columnGap) || 0;
+		const step = col ? col.offsetWidth + gap : boardEl.clientWidth * 0.8;
+		boardEl.scrollBy({ left: dir * step, behavior: 'smooth' });
+	}
+	$effect(() => {
+		if (!boardEl) return;
+		syncPager();
+		const observer = new ResizeObserver(syncPager);
+		observer.observe(boardEl);
+		boardEl.addEventListener('scroll', syncPager, { passive: true });
+		return () => {
+			observer.disconnect();
+			boardEl?.removeEventListener('scroll', syncPager);
+		};
+	});
+
 	const AUTOSCROLL_EDGE = 96;
 	const AUTOSCROLL_SPEED = 14;
 	const MAX_TILT = 2.5;
@@ -722,6 +748,17 @@
 		{/if}
 
 		{#if boardMode}
+			<div class="feed__board-wrap">
+			{#if canLeft}
+				<button type="button" class="feed__pager feed__pager--left" aria-label="Scroll the feed left" onclick={() => page(-1)}>
+					<Icon name="chevron-left" size={22} />
+				</button>
+			{/if}
+			{#if canRight}
+				<button type="button" class="feed__pager feed__pager--right" aria-label="Scroll the feed right" onclick={() => page(1)}>
+					<Icon name="chevron-right" size={22} />
+				</button>
+			{/if}
 			<div
 				class="feed__board"
 				style:height={boardHeight ? `${boardHeight}px` : undefined}
@@ -771,6 +808,7 @@
 						</div>
 					</FeedColumn>
 				</div>
+			</div>
 			</div>
 		{:else}
 			<div class="feed__columns" data-feeds={feedCount} style:--feed-count={feedCount}>
@@ -874,6 +912,52 @@
 		display: grid;
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
 		height: fit-content;
+	}
+	/* The arrows share the board's grid cell, so the board keeps its own layout and offsets. */
+	.feed__board-wrap {
+		display: grid;
+		grid-template: minmax(0, auto) / minmax(0, 1fr);
+		flex: none;
+		min-width: 0;
+	}
+	.feed__board-wrap > :global(*) {
+		grid-area: 1 / 1;
+	}
+	.feed__pager {
+		z-index: 5;
+		align-self: center;
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 1px solid var(--rt-line);
+		border-radius: 50%;
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+		cursor: pointer;
+		transition: scale var(--rt-motion-press, 120ms) ease;
+	}
+	.feed__pager:hover {
+		scale: 1.06;
+	}
+	.feed__pager:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+	.feed__pager--left {
+		justify-self: start;
+		margin-left: var(--rt-space-2);
+	}
+	.feed__pager--right {
+		justify-self: end;
+		margin-right: var(--rt-space-2);
+	}
+	@media (hover: none) {
+		.feed__pager {
+			display: none;
+		}
 	}
 	.feed__board {
 		position: relative;
