@@ -29,10 +29,26 @@
 
 <script>
 	import Scene from '../Scene.svelte';
+	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 
 	let { spec } = $props();
 
-	const chipWidth = $derived(34 + spec.chip.length * 5.2);
+	const choices = $derived(
+		{ bars: spec.rows, donut: spec.parts, table: spec.rows, dots: spec.card }[spec.kind]
+	);
+	const options = $derived(choices?.map(([label], i) => ({ id: String(i), label })) ?? []);
+	let picked = $state(null);
+	const head = $derived(
+		picked == null || !choices
+			? { value: spec.value, sub: spec.sub }
+			: {
+					value:
+						typeof choices[picked][1] === 'number'
+							? fmt(choices[picked][1], spec.unit)
+							: choices[picked][1],
+					sub: `${spec.chip} · ${choices[picked][0]}`
+				}
+	);
 
 	const bars = $derived.by(() => {
 		if (spec.kind !== 'bars') return null;
@@ -46,7 +62,7 @@
 		const slot = (x1 - x0) / rows.length;
 		const w = pair ? Math.min(10, slot / 4) : Math.min(16, slot / 2.4);
 		const grid = [...new Set([max, max / 2, 0, min])].filter((v, i, a) => i === 0 || v !== a[0]);
-		const hi = spec.hi ?? rows.length - 1;
+		const hi = picked ?? spec.hi ?? rows.length - 1;
 		const items = rows.map(([label, now, last], i) => {
 			const cx = x0 + slot * (i + 0.5);
 			const bar = (v, x) => ({
@@ -125,12 +141,18 @@
 </script>
 
 <Scene label={spec.read}>
+	{#snippet overlay()}
+		{#if choices}
+			<SortMenu
+				{options}
+				value={picked == null ? (spec.kind === 'bars' ? String(spec.hi ?? choices.length - 1) : '') : String(picked)}
+				summary={spec.chip}
+				label={spec.chip}
+				onchange={(id) => (picked = Number(id))}
+			/>
+		{/if}
+	{/snippet}
 	<svg viewBox="0 0 320 200" class="dash">
-		<g class="chip">
-			<rect x="12" y="12" width={chipWidth} height="20" rx="6" class="outline" />
-			<text x="22" y="25.5" font-size="9" class="ink strong">{spec.chip}</text>
-			<path d="M {chipWidth} 20 l 3 3 l 3 -3" transform="translate(0 -0.5)" class="chevron" />
-		</g>
 		{#if bars?.pair}
 			<g class="legend" font-size="7.5">
 				<circle cx={legend.a - 6} cy="21.5" r="2.5" class="fill-ink" />
@@ -139,8 +161,8 @@
 				<text x={legend.b} y="24" class="muted">{legend.last}</text>
 			</g>
 		{/if}
-		<text x="13" y="60" font-size="24" class="ink value">{spec.value}</text>
-		<text x="14" y="75" font-size="8.5" class="muted">{spec.sub}</text>
+		<text x="13" y="60" font-size="24" class="ink value">{head.value}</text>
+		<text x="14" y="75" font-size="8.5" class="muted">{head.sub}</text>
 
 		{#if bars}
 			{#each bars.grid as g, i (i)}
@@ -338,18 +360,10 @@
 		letter-spacing: -0.02em;
 		font-variant-numeric: tabular-nums;
 	}
-	.outline,
 	.card {
 		fill: var(--rt-paper);
 		stroke: var(--rt-line);
 		stroke-width: 0.8;
-	}
-	.chevron {
-		fill: none;
-		stroke: var(--rt-ink-2);
-		stroke-width: 1.1;
-		stroke-linecap: round;
-		stroke-linejoin: round;
 	}
 	.fill-ink {
 		fill: var(--rt-ink);
