@@ -17,6 +17,8 @@
 	let moved = false;
 	let settling = $state(false);
 	let settleTimer;
+	let slots = $state([]);
+	let target = $state(null);
 
 	const dragging = $derived(dragPoint !== null);
 
@@ -33,7 +35,7 @@
 	});
 
 	function dockBox(name) {
-		const width = Math.min(FLOAT_WIDTH, window.innerWidth - EDGE * 2);
+		const width = Math.min(FLOAT_WIDTH, (window.innerWidth - EDGE * 4) / 3);
 		const height = el?.offsetHeight || 48;
 		const bottom = window.innerHeight - EDGE - height;
 		if (name === 'bottom-center')
@@ -66,6 +68,14 @@
 		) {
 			box = { left: next.left, top: next.top, width, height: fillHeight };
 		}
+		if (dragPoint) {
+			const height = el.offsetHeight;
+			slots = DOCKS.filter((name) => name !== 'top-right' || anchors.slot).map((name) => {
+				const spot = dockBox(name);
+				return { name, left: spot.left, top: spot.top, width: spot.width, height };
+			});
+			target = nearestDock(dragPoint.left + box.width / 2, dragPoint.top + height / 2);
+		}
 		const video = brief.preview ? el.querySelector('.rt-audio-pill__video') : null;
 		placePreview(video ? video.getBoundingClientRect() : null);
 	}
@@ -92,7 +102,7 @@
 	}
 
 	function startDrag(event) {
-		if (event.button !== 0 || event.target.closest('button')) return;
+		if (event.button !== 0) return;
 		if (event.target.closest('input[type="range"]')) return;
 		const rect = el.getBoundingClientRect();
 		const grabX = event.clientX - rect.left;
@@ -124,6 +134,8 @@
 			clearTimeout(settleTimer);
 			settleTimer = setTimeout(() => (settling = false), 360);
 			dragPoint = null;
+			slots = [];
+			target = null;
 		};
 		window.addEventListener('pointermove', move);
 		window.addEventListener('pointerup', end);
@@ -137,6 +149,21 @@
 		event.preventDefault();
 	}
 </script>
+
+{#if dragging}
+	<div class="floating-brief-slots" aria-hidden="true">
+		{#each slots as slot (slot.name)}
+			<div
+				class="floating-brief-slot"
+				class:floating-brief-slot--target={slot.name === target}
+				style:left="{slot.left}px"
+				style:top="{slot.top}px"
+				style:width="{slot.width}px"
+				style:height="{slot.height}px"
+			></div>
+		{/each}
+	</div>
+{/if}
 
 <div
 	class="floating-brief"
@@ -180,6 +207,33 @@
 		}
 		.floating-brief--dragging :global(button) {
 			cursor: grabbing;
+		}
+		.floating-brief-slots {
+			position: fixed;
+			inset: 0;
+			z-index: 43;
+			pointer-events: none;
+		}
+		.floating-brief-slot {
+			position: fixed;
+			box-sizing: border-box;
+			border: 2px dashed var(--rt-line);
+			border-radius: var(--rt-radius-squircle-24);
+			corner-shape: var(--rt-corner-shape);
+			background: var(--rt-wash);
+			animation: floating-brief-slot-in 160ms var(--rt-motion-ease-out);
+			transition:
+				border-color 160ms var(--rt-motion-ease-out),
+				background 160ms var(--rt-motion-ease-out);
+		}
+		.floating-brief-slot--target {
+			border-color: var(--rt-blue);
+			background: var(--rt-screen-tint);
+		}
+		@keyframes floating-brief-slot-in {
+			from {
+				opacity: 0;
+			}
 		}
 	}
 </style>
