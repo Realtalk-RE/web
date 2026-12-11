@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
 	import CourseGroup from '#lib/components/CourseGroup/CourseGroup.svelte';
 	import CourseRow from '#lib/components/CourseRow/CourseRow.svelte';
 	import LessonArt from '#lib/learn/lesson/iso/LessonArt.svelte';
@@ -37,6 +38,10 @@
 	title="Learn"
 	intro="Pick a path: David’s books, investing strategies, financing, negotiating, how houses are built, or where to invest."
 >
+	{#snippet action()}
+		<Button href="/learn/training" variant="secondary" size="small">Start training</Button>
+	{/snippet}
+
 	<div class="paths">
 		{#each PATHS as path (path.id)}
 			<CourseGroup title={path.name} note={path.note}>
