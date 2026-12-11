@@ -78,8 +78,13 @@ export const sfx = {
 	}
 };
 
+// Calm, refined British male voices, best first. "Enhanced" and "Premium" versions sound most natural.
 const PREFERRED = [
+	'Daniel (Enhanced)',
+	'Daniel (Premium)',
 	'Daniel', // macOS and iOS, British male
+	'Microsoft Ryan Online',
+	'Microsoft Thomas Online',
 	'Arthur',
 	'Google UK English Male',
 	'Microsoft Ryan',
@@ -94,7 +99,8 @@ function britishVoice() {
 		const v = gb.find((x) => x.name.includes(name));
 		if (v) return v;
 	}
-	return gb[0] ?? null;
+	// Prefer any British male-sounding voice over a female default when names are unknown.
+	return gb.find((v) => /male|man|daniel|arthur|george|ryan|thomas|oliver/i.test(v.name)) ?? gb[0] ?? null;
 }
 
 export function stopVoice() {
@@ -127,8 +133,9 @@ export function speak(text, { id, onstart, onend } = {}) {
 		const voice = britishVoice();
 		if (voice) u.voice = voice;
 		u.lang = 'en-GB';
-		u.rate = 1.02;
-		u.pitch = 0.9;
+		// A touch slower and lower than default: composed and precise.
+		u.rate = 0.97;
+		u.pitch = 0.85;
 		u.onstart = () => onstart?.();
 		u.onend = u.onerror = () => onend?.();
 		synth.speak(u);

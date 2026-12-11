@@ -4,6 +4,9 @@
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import CategoryTile from '#lib/components/CategoryTile/CategoryTile.svelte';
+	import FeedTabs from '#lib/components/FeedTabs/FeedTabs.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import { onMount } from 'svelte';
 	import { GROUPS } from '#lib/learn/subjects.js';
 	import {
@@ -25,6 +28,31 @@
 		active.items.reduce((n, s) => n + (Number.parseInt(s.note, 10) || 0), 0)
 	);
 	const pad = (n) => String(n).padStart(2, '0');
+
+	const MODE_KEY = 'rt-learn-mode';
+	const MODES = [
+		{ id: 'training', label: 'Training mode' },
+		{ id: 'learning', label: 'Learning mode' }
+	];
+	let mode = $state('training');
+
+	function setMode(next) {
+		if (next === mode) return;
+		mode = next;
+		try {
+			localStorage.setItem(MODE_KEY, next);
+		} catch {
+			/* private mode: lasts for this visit */
+		}
+		if (next === 'learning') {
+			clearInterval(typer);
+			stopVoice();
+			speaking = false;
+		} else {
+			if (sound) sfx.online();
+			brief(briefing(active, activeIndex, GROUPS.length), active.id);
+		}
+	}
 
 	let sound = $state(false);
 	let speaking = $state(false);
@@ -57,6 +85,12 @@
 	onMount(() => {
 		reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		sound = soundOn();
+		try {
+			if (localStorage.getItem(MODE_KEY) === 'learning') mode = 'learning';
+		} catch {
+			/* keep the default */
+		}
+		if (mode === 'learning') return () => stopVoice();
 		if (page.url.searchParams.get('tab')) brief(briefing(active, activeIndex, GROUPS.length), active.id);
 		else brief(greeting(), 'greeting');
 		return () => {
@@ -74,6 +108,13 @@
 		} else {
 			speaking = false;
 		}
+	}
+
+	function pickTab(id) {
+		if (id === active.id) return;
+		const url = new URL(page.url);
+		url.searchParams.set('tab', id);
+		goto(url, { replaceState: true, noScroll: true, keepFocus: true });
 	}
 
 	function pick(event, id) {
@@ -97,6 +138,32 @@
 />
 
 <PageSheet title="Learn" intro="Pick a section, then a subject to dig into.">
+	{#snippet action()}
+		<div class="mode-switch">
+			<SegmentedControl options={MODES} active={mode} onchange={setMode} size="small" label="Learn mode" />
+		</div>
+	{/snippet}
+
+	{#if mode === 'learning'}
+		<div class="plain">
+			<div class="plain__tabs">
+				<FeedTabs
+					tabs={GROUPS.map((g) => ({ id: g.id, label: g.label }))}
+					active={active.id}
+					onchange={pickTab}
+					label="Learn sections"
+				/>
+			</div>
+			<p class="plain__intro">{active.intro}</p>
+			<ul class="plain__subjects">
+				{#each active.items as s (s.id)}
+					<li>
+						<CategoryTile icon={s.icon} label={s.name} count={s.note} href={s.href} />
+					</li>
+				{/each}
+			</ul>
+		</div>
+	{:else}
 	<div class="hud">
 		<div class="hud__grid" aria-hidden="true"></div>
 
@@ -187,10 +254,12 @@
 			</ul>
 		</section>
 	</div>
+	{/if}
 </PageSheet>
 
 <style>
 	.hud {
+		--hud-green: #4ade80;
 		--hud-bg: #050b16;
 		--hud-bg-2: #0a1628;
 		--hud-cyan: #3d9bff;
@@ -248,6 +317,39 @@
 		flex: 1;
 		height: 1px;
 		background: linear-gradient(90deg, var(--hud-cyan-dim), transparent);
+	}
+
+	/* Learning mode: the site's standard white look */
+	.mode-switch {
+		min-width: 15rem;
+	}
+	.plain__tabs {
+		overflow-x: auto;
+		scrollbar-width: none;
+		margin-bottom: var(--rt-space-4);
+	}
+	.plain__tabs::-webkit-scrollbar {
+		display: none;
+	}
+	.plain__tabs :global(.rt-feed-tabs) {
+		min-width: 46rem;
+	}
+	.plain__intro {
+		margin: 0 0 var(--rt-space-4);
+		color: var(--rt-ink-2);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+	}
+	.plain__subjects {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+		gap: var(--rt-space-4);
+	}
+	.plain__subjects :global(.rt-category-tile) {
+		height: 100%;
 	}
 
 	/* Host */
@@ -411,7 +513,8 @@
 		font-weight: 700;
 		line-height: 1.25;
 		letter-spacing: 0.02em;
-		color: var(--hud-text);
+		color: var(--hud-green);
+		text-shadow: 0 0 8px rgba(74, 222, 128, 0.35);
 	}
 	.hud-tab::after {
 		content: '';
@@ -435,8 +538,8 @@
 		outline-offset: 2px;
 	}
 	.hud-tab[aria-current='page'] .hud-tab__label {
-		color: #fff;
-		text-shadow: 0 0 10px rgba(61, 155, 255, 0.9);
+		color: #a7f3c4;
+		text-shadow: 0 0 12px rgba(74, 222, 128, 0.85);
 	}
 	.hud-tab[aria-current='page'] {
 		color: var(--hud-cyan);
