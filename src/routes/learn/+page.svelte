@@ -401,24 +401,24 @@
 	.mode-pill {
 		position: relative;
 		flex: none;
-		width: 5.625rem;
-		height: 2.8125rem;
+		width: 1.875rem;
+		height: 0.9375rem;
 		padding: 0;
 		border: 0;
 		border-radius: 999px;
 		background: linear-gradient(180deg, var(--pill-bright), var(--pill));
 		box-shadow:
-			0 0 0 3px rgba(111, 211, 238, 0.35),
-			0 0 22px rgba(111, 211, 238, 0.75),
-			inset 0 2px 6px rgba(255, 255, 255, 0.35);
+			0 0 0 1px rgba(111, 211, 238, 0.35),
+			0 0 8px rgba(111, 211, 238, 0.75),
+			inset 0 1px 2px rgba(255, 255, 255, 0.35);
 		cursor: pointer;
 		transition: box-shadow 0.2s;
 	}
 	.mode-pill:hover {
 		box-shadow:
-			0 0 0 4px rgba(111, 211, 238, 0.5),
-			0 0 30px rgba(111, 211, 238, 0.95),
-			inset 0 2px 6px rgba(255, 255, 255, 0.35);
+			0 0 0 2px rgba(111, 211, 238, 0.5),
+			0 0 12px rgba(111, 211, 238, 0.95),
+			inset 0 1px 2px rgba(255, 255, 255, 0.35);
 	}
 	.mode-pill:focus-visible {
 		outline: 3px solid var(--rt-ink);
@@ -426,17 +426,17 @@
 	}
 	.mode-pill__knob {
 		position: absolute;
-		top: 0.28rem;
-		left: 0.28rem;
-		width: 2.25rem;
-		height: 2.25rem;
+		top: 0.094rem;
+		left: 0.094rem;
+		width: 0.75rem;
+		height: 0.75rem;
 		border-radius: 50%;
 		background: #fff;
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 		transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
 	}
 	.mode-pill--right .mode-pill__knob {
-		transform: translateX(2.8125rem);
+		transform: translateX(0.9375rem);
 	}
 	/* Inside the dark Training panel */
 	.mode-pick--dark {
