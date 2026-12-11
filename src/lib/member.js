@@ -50,3 +50,8 @@ export function readMemberAnswers() {
 		return { role: '', strategies: [] };
 	}
 }
+
+export function hasMemberAnswers() {
+	const { role, strategies } = readMemberAnswers();
+	return Boolean(role || strategies.length);
+}

@@ -2,8 +2,9 @@
 	import Icon from '../Icon/Icon.svelte';
 	import { fade } from 'svelte/transition';
 	import SectionHead from '../SectionHead/SectionHead.svelte';
+	import { JUMP_ART } from './art.js';
 
-	let { items = [], title = 'Jump back in', ondismiss } = $props();
+	let { items = [], title = 'Jump back in', ondismiss, onclear } = $props();
 </script>
 
 {#if items.length}
@@ -13,7 +14,13 @@
 			{#each items as item (item.href)}
 				<li class="rt-jump__item" out:fade={{ duration: 200 }}>
 					<a class="rt-jump__card" href={item.href}>
-						<span class="rt-jump__thumb"><Icon name={item.icon} size={24} /></span>
+						{#if JUMP_ART[item.icon]}
+							<span class="rt-jump__thumb rt-jump__thumb--art">
+								<img class="rt-jump__art" src={JUMP_ART[item.icon]} alt="" width="40" height="40" />
+							</span>
+						{:else}
+							<span class="rt-jump__thumb"><Icon name={item.icon} size={20} /></span>
+						{/if}
 						<span class="rt-jump__text">
 							<span class="rt-jump__kicker">{item.kicker}</span>
 							<span class="rt-jump__title">{item.title}</span>
@@ -44,6 +51,11 @@
 					{/if}
 				</li>
 			{/each}
+			{#if onclear}
+				<li class="rt-jump__clear-slot">
+					<button type="button" class="rt-jump__clear" onclick={onclear}>Clear all</button>
+				</li>
+			{/if}
 		</ul>
 	</section>
 {/if}
@@ -119,7 +131,7 @@
 		min-width: 0;
 		min-height: 3.5rem;
 		box-sizing: border-box;
-		padding: var(--rt-space-3) var(--rt-space-4);
+		padding: var(--rt-space-3);
 		border: 1px solid var(--rt-line);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -138,10 +150,36 @@
 		display: grid;
 		flex: none;
 		place-items: center;
-		width: 3rem;
-		height: 3rem;
-		border-radius: 1rem;
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 0.75rem;
 		background: var(--rt-wash);
+		transition:
+			rotate var(--rt-motion) var(--rt-motion-ease-out),
+			scale var(--rt-motion) var(--rt-motion-ease-out);
+	}
+	.rt-jump__thumb--art {
+		box-sizing: border-box;
+		padding: 0.125rem;
+		background: var(--rt-on-cta);
+		box-shadow: var(--rt-shadow-raise);
+	}
+	.rt-jump__art {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border-radius: 0.625rem;
+		object-fit: cover;
+	}
+	.rt-jump__card:hover .rt-jump__thumb,
+	.rt-jump__card:focus-visible .rt-jump__thumb {
+		rotate: -6deg;
+		scale: 1.06;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.rt-jump__thumb {
+			transition: none;
+		}
 	}
 	.rt-jump__text {
 		display: flex;
@@ -175,6 +213,42 @@
 		height: 100%;
 		border-radius: inherit;
 		background: var(--rt-ink);
+	}
+	.rt-jump__clear-slot {
+		display: flex;
+		flex: none;
+		align-items: center;
+	}
+	.rt-jump__clear {
+		padding: var(--rt-space-2);
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: none;
+		color: var(--rt-ink-2);
+		font: inherit;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		white-space: nowrap;
+		cursor: pointer;
+		opacity: 0;
+		transition: opacity var(--rt-motion) var(--rt-motion-ease-out);
+	}
+	.rt-jump__rail:hover .rt-jump__clear,
+	.rt-jump__clear:focus-visible {
+		opacity: 1;
+	}
+	.rt-jump__clear:hover {
+		background: var(--rt-wash);
+		color: var(--rt-ink);
+	}
+	.rt-jump__clear:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+	@media (hover: none) {
+		.rt-jump__clear {
+			opacity: 1;
+		}
 	}
 	.rt-jump__go {
 		display: inline-flex;

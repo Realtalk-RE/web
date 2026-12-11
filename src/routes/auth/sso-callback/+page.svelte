@@ -12,7 +12,7 @@
 		const next = page.url.searchParams.get('next') ?? '';
 		ctx.clerk.handleRedirectCallback({
 			signInForceRedirectUrl: signedInPath(next, localStorage),
-			signUpForceRedirectUrl: signedUpPath(next)
+			signUpForceRedirectUrl: signedUpPath(next, localStorage)
 		});
 	});
 </script>

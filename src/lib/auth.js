@@ -1,4 +1,5 @@
-import { afterSignInPath } from './onboarding/flow.js';
+import { afterSignInPath, pendingProperty } from './onboarding/flow.js';
+import { hasMemberAnswers } from './member.js';
 
 const EMAIL_STRATEGY = 'email_code';
 
@@ -28,7 +29,10 @@ export const welcomeHref = (next) => `/welcome?next=${encodeURIComponent(safeNex
 
 export const signedInPath = (next, storage) => safeNext(next) || afterSignInPath(storage);
 
-export const signedUpPath = (next) => (safeNext(next) ? welcomeHref(next) : '/start');
+export function signedUpPath(next, storage) {
+	const resume = safeNext(next) || (pendingProperty(storage) ? '/start' : '/');
+	return hasMemberAnswers() ? resume : welcomeHref(resume);
+}
 
 export async function finalize(clerk, createdSessionId, redirectUrl) {
 	await clerk.setActive({ session: createdSessionId, redirectUrl });

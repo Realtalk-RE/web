@@ -21,6 +21,7 @@
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import { userPlace } from '#lib/place.svelte.js';
+	import { describeVisit } from '#lib/home/recent.svelte.js';
 	import { useClerkContext } from 'svelte-clerk';
 	import { wishlist } from '#lib/wishlist/wishlist.svelte.js';
 
@@ -188,8 +189,24 @@
 		});
 	}
 
+	function nearestMarket(bounds) {
+		const lat = (bounds.north + bounds.south) / 2;
+		const lon = (bounds.east + bounds.west) / 2;
+		const gap = (m) => (m.center.lat - lat) ** 2 + (m.center.lon - lon) ** 2;
+		return markets.reduce((best, m) => (gap(m) < gap(best) ? m : best));
+	}
+
+	let mapMarket = $state(requestedMarket ?? markets.find((m) => m.code === home));
+
+	$effect(() => {
+		const market = mapMarket;
+		const title = selectedListing?.title ?? `Near ${market.place}`;
+		describeVisit('/map', { title, href: `/map?market=${market.code}` });
+	});
+
 	function onAreaChange(bounds) {
 		if (!bounds) return;
+		mapMarket = nearestMarket(bounds);
 		onFieldAreaChange(bounds);
 		clearTimeout(areaTimer);
 		areaTimer = setTimeout(() => searchArea(bounds), 450);

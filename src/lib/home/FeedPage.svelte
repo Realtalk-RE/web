@@ -8,7 +8,6 @@
 	import CategoryTabs, { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
-	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
@@ -17,7 +16,7 @@
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
 	import FeedStream from './FeedStream.svelte';
-	import { recent, loadRecent, lessonOf } from './recent.svelte.js';
+	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
 	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
 	import { subjectFor } from '#lib/learn/library.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
@@ -39,16 +38,15 @@
 	import { markets, listProfiles } from '#lib/market/markets.js';
 	import { money } from '#lib/market/figures.js';
 
-	const newcomer = [
-		{ href: '/start', icon: 'home', name: 'Get started', note: 'First rental or tenth' },
-		{ href: '/polls', icon: 'poll', name: 'Would you buy this?', note: 'Vote on real deals' },
+	const starters = [
+		{ href: '/start', icon: 'home', kicker: 'First rental or tenth', title: 'Get started' },
+		{ href: '/polls', icon: 'poll', kicker: 'Vote on real deals', title: 'Would you buy this?' },
 		{
 			href: '/map?compare=AUS',
-			icon: 'scale',
-			name: 'Compare cities',
-			note: 'On the map, side by side'
-		},
-		{ href: '/trust', icon: 'verify', name: 'How we check', note: 'No gurus, no paid referrals' }
+			icon: 'map',
+			kicker: 'On the map, side by side',
+			title: 'Compare cities'
+		}
 	];
 
 	const EPISODES_SHOWN = 1;
@@ -101,15 +99,19 @@
 		if (!topics.length) return undefined;
 		return topics.filter((t) => isDone(lesson.subjectId, t.id)).length / topics.length;
 	};
+	const starting = $derived(!recent.items.length && recent.firstVisit);
 	const jumpItems = $derived(
-		recent.items
+		(starting ? starters : recent.items)
 			.filter((i) => !dismissed.includes(i.href))
 			.map((i) => ({ ...i, progress: lessonProgress(i.href) }))
 	);
 	let jumpShown = $state([]);
+	let jumpTitle = $state('Jump back in');
 
 	$effect(() => {
-		if (jumpItems.length) jumpShown = jumpItems;
+		if (!jumpItems.length) return;
+		jumpShown = jumpItems;
+		jumpTitle = starting ? 'Start here' : 'Jump back in';
 	});
 
 	function collapse(node, params) {
@@ -310,7 +312,6 @@
 			(p) => prefs.chat.includes(p.category) && (chatTab === 'all' || p.category === chatTab)
 		)
 	);
-	const showsTool = (id) => prefs.tools.includes(id);
 	const showsDetail = (id) => prefs.details.includes(id);
 
 	const preview = (body) =>
@@ -405,14 +406,6 @@
 		<FeedStream stories={topicStories(feedId)} pending={!fetched} />
 	{:else if feedId === 'tools'}
 		<HomeTools show={prefs.tools} />
-		{#if showsTool('newcomer')}
-			<section class="feed__block" aria-label="New to real estate investing?">
-				<SectionHead title="New to real estate investing?" level={3} />
-				<div class="feed__tiles">
-					{#each newcomer as tile (tile.href)}<CalculatorTile {...tile} />{/each}
-				</div>
-			</section>
-		{/if}
 	{:else}
 		{#if showsDetail('rents') && rentFigures.length}
 			<section class="feed__block" aria-label="Median rent by market">
@@ -460,7 +453,12 @@
 		{#if !topic}<BreakingBar />{/if}
 		{#if !topic && jumpItems.length}
 			<div class="feed__jump" out:collapse={{ duration: 280 }}>
-				<JumpBack items={jumpShown} ondismiss={(item) => (dismissed = [...dismissed, item.href])} />
+				<JumpBack
+					title={jumpTitle}
+					items={jumpShown}
+					ondismiss={(item) => (dismissed = [...dismissed, item.href])}
+					onclear={clearRecent}
+				/>
 			</div>
 		{/if}
 		{#if topic}
@@ -737,11 +735,6 @@
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 	}
-	.feed__tiles {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
-		gap: var(--rt-space-2);
-	}
 	.feed__post {
 		display: block;
 		color: inherit;
@@ -756,9 +749,6 @@
 		}
 		.feed__jump {
 			padding: 2rem var(--rt-gutter);
-		}
-		.feed__tiles {
-			gap: var(--rt-space-2);
 		}
 	}
 </style>

@@ -1,5 +1,5 @@
 const KEY = 'rt-recent';
-const MAX_ITEMS = 4;
+const MAX_ITEMS = 6;
 const SITE_SUFFIX = ' · RealTalk';
 
 const SKIPPED =
@@ -30,7 +30,7 @@ const KINDS = [
 
 const FALLBACK = { icon: 'link', kicker: 'Page' };
 
-export const recent = $state({ items: [] });
+export const recent = $state({ items: [], firstVisit: false });
 let loaded = false;
 
 export function lessonOf(pathname) {
@@ -41,7 +41,8 @@ export function lessonOf(pathname) {
 
 export function isRelevant(pathname) {
 	if (pathname === '/' || SKIPPED.test(pathname)) return false;
-	return Boolean(lessonOf(pathname)) || MARKET.test(pathname) || MAIN_PAGE.test(pathname);
+	const knownMainPage = MAIN_PAGE.test(pathname) && KINDS.some((kind) => kind.match.test(pathname));
+	return Boolean(lessonOf(pathname)) || MARKET.test(pathname) || knownMainPage;
 }
 
 function hrefPath(href) {
@@ -62,6 +63,7 @@ function read() {
 }
 
 function write(items) {
+	recent.firstVisit = false;
 	try {
 		localStorage.setItem(KEY, JSON.stringify(items));
 	} catch {
@@ -73,6 +75,11 @@ export function loadRecent() {
 	if (loaded || typeof window === 'undefined') return;
 	loaded = true;
 	recent.items = read();
+	try {
+		recent.firstVisit = localStorage.getItem(KEY) === null;
+	} catch {
+		recent.firstVisit = false;
+	}
 }
 
 export function describeRoute(pathname) {
@@ -89,6 +96,12 @@ export function pageTitle(rawTitle, fallback) {
 	return title && title !== 'RealTalk' ? title : fallback;
 }
 
+const PLACE_PAGES = new Set(['/map']);
+
+function sameVisit(item, href, pathname) {
+	return PLACE_PAGES.has(pathname) ? hrefPath(item.href) === pathname : item.href === href;
+}
+
 export function recordVisit(url, rawTitle, now = Date.now()) {
 	if (typeof window === 'undefined' || !isTrackable(url.pathname)) return;
 	loadRecent();
@@ -97,7 +110,25 @@ export function recordVisit(url, rawTitle, now = Date.now()) {
 	const href = lesson
 		? `/learn/${lesson.subjectId}${lesson.topicId ? `/${lesson.topicId}` : ''}`
 		: `${url.pathname}${url.search}`;
-	const entry = { href, icon, kicker, title: pageTitle(rawTitle, kicker), at: now };
-	recent.items = [entry, ...recent.items.filter((i) => i.href !== href)].slice(0, MAX_ITEMS);
+	const earlier = recent.items.find((i) => sameVisit(i, href, url.pathname));
+	const entry =
+		PLACE_PAGES.has(url.pathname) && earlier
+			? { ...earlier, at: now }
+			: { href, icon, kicker, title: pageTitle(rawTitle, kicker), at: now };
+	recent.items = [entry, ...recent.items.filter((i) => i !== earlier)].slice(0, MAX_ITEMS);
 	write(recent.items);
+}
+
+export function describeVisit(pathname, { title, href }) {
+	if (typeof window === 'undefined') return;
+	loadRecent();
+	const entry = recent.items.find((i) => hrefPath(i.href) === pathname);
+	if (!entry || (entry.title === title && entry.href === href)) return;
+	recent.items = recent.items.map((i) => (i === entry ? { ...i, title, href } : i));
+	write(recent.items);
+}
+
+export function clearRecent() {
+	recent.items = [];
+	write([]);
 }

@@ -56,7 +56,9 @@
 			const attempt = await submitCode(ctx.clerk, { pendingResource, code });
 			if (attempt.status === 'complete') {
 				const destination =
-					pendingResource === 'signUp' ? signedUpPath(next) : signedInPath(next, localStorage);
+					pendingResource === 'signUp'
+						? signedUpPath(next, localStorage)
+						: signedInPath(next, localStorage);
 				await finalize(ctx.clerk, attempt.createdSessionId, destination);
 			} else {
 				error = `Additional steps required (${attempt.status}).`;

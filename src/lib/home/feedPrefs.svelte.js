@@ -18,8 +18,7 @@ export const FEEDS = [
 		options: [
 			{ id: 'rent', label: 'Rent in your city' },
 			{ id: 'numbers', label: 'Run the numbers' },
-			{ id: 'portfolio', label: 'Your portfolio' },
-			{ id: 'newcomer', label: 'New to investing' }
+			{ id: 'portfolio', label: 'Your portfolio' }
 		]
 	},
 	{
