@@ -83,7 +83,7 @@
 	intro="Put up to three markets side by side. The best number in each row is marked, where it’s clear which way is better for an investor."
 >
 	<div class="cp">
-		<Button variant="link" size="compact" href="/map/markets">← All markets</Button>
+		<Button variant="link" size="compact" href="/map#research">← All markets</Button>
 
 		<MarketGate>
 			{#if result?.viewerTier === 'free'}

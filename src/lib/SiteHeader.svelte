@@ -58,7 +58,7 @@
 				icon: 'chart',
 				name: 'Research markets',
 				note: 'Cash flow and growth scores',
-				href: '/map/markets'
+				href: '/map#research'
 			},
 			{ icon: 'calculator', name: 'Calculators', note: 'Run any deal', href: '/analyze' },
 			{ icon: 'reply', name: 'Forums', note: 'Ask people doing it', href: '/forums' },

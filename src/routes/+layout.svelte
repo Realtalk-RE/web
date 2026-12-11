@@ -57,7 +57,7 @@
 
 	const chromeless = $derived(/^\/(auth|share|start|welcome)(\/|$)/.test(page.url.pathname));
 	const showTabBar = $derived(!chromeless && !/^\/membership(\/|$)/.test(page.url.pathname));
-	const showFooter = $derived(!chromeless && !/^\/map(\/(?!markets)|$)/.test(page.url.pathname));
+	const showFooter = $derived(!chromeless);
 
 	const footerColumns = [
 		{
@@ -72,7 +72,7 @@
 			title: 'Tools',
 			links: [
 				{ label: 'Map', href: '/map' },
-				{ label: 'Research markets', href: '/map/markets' },
+				{ label: 'Research markets', href: '/map#research' },
 				{ label: 'Calculators', href: '/analyze' },
 				{ label: 'Deal Funnel', href: '/funnel' },
 				{ label: 'Learn', href: '/learn' },

@@ -20,7 +20,7 @@
 		{
 			name: 'Markets',
 			note: 'Search any city, Find my market, cash flow and growth scores, neighborhoods, Compare',
-			href: '/map/markets'
+			href: '/map#research'
 		},
 		{
 			name: 'Learn › Construction',

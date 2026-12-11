@@ -19,7 +19,6 @@ const STATIC_PATHS = [
 	'/ask',
 	'/learn',
 	'/learn/construction',
-	'/map/markets',
 	'/beta',
 	'/mentorship',
 	'/behind-the-shine',

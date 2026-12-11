@@ -210,7 +210,7 @@
 
 			{#if showMarkets}
 				<Card>
-					<SectionHead title="Your markets this week" href="/map/markets" level={3} />
+					<SectionHead title="Your markets this week" href="/map#research" level={3} />
 					<ul class="foryou__markets">
 						{#each myMarkets as m (m.id)}
 							<li class="foryou__market">
@@ -239,7 +239,7 @@
 					>
 						{#snippet action()}
 							<div class="foryou__starts">
-								<Button variant="outline" size="compact" href="/map/markets">Find markets</Button>
+								<Button variant="outline" size="compact" href="/map#research">Find markets</Button>
 								<Button variant="outline" size="compact" href="/analyze">Run a deal</Button>
 								<Button variant="outline" size="compact" href="/portfolio">Add a property</Button>
 							</div>

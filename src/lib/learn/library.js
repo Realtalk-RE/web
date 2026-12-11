@@ -2684,7 +2684,7 @@ export const LIBRARY = [
 				],
 				[],
 				'',
-				{ label: 'Research markets', href: '/map/markets' }
+				{ label: 'Research markets', href: '/map#research' }
 			),
 			t(
 				'rent-to-price',
@@ -2752,7 +2752,7 @@ export const LIBRARY = [
 				],
 				[],
 				'',
-				{ label: 'Research markets', href: '/map/markets' }
+				{ label: 'Research markets', href: '/map#research' }
 			),
 			t(
 				'using-research-markets',
@@ -2770,7 +2770,7 @@ export const LIBRARY = [
 				],
 				[],
 				'',
-				{ label: 'Open Research markets', href: '/map/markets' }
+				{ label: 'Open Research markets', href: '/map#research' }
 			)
 		]
 	},

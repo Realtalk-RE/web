@@ -51,7 +51,7 @@
 	intro="The markets we’d look at now: a mix of cash flow, growth and safety, weighted toward where people are moving."
 >
 	<div class="rr">
-		<Button variant="link" size="compact" href="/map/markets">← All markets</Button>
+		<Button variant="link" size="compact" href="/map#research">← All markets</Button>
 
 		<MarketGate>
 			{#if !result}
@@ -63,7 +63,7 @@
 					note="In the meantime, take the quiz to find the markets that fit you."
 				>
 					{#snippet action()}
-						<Button variant="primary" href="/map/markets?ask=1">Find my market</Button>
+						<Button variant="primary" href="/map?ask=1#research">Find my market</Button>
 					{/snippet}
 				</EmptyState>
 			{:else if tier !== 'elite' && !lookAllowed}
