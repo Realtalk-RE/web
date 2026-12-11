@@ -1,6 +1,5 @@
 <script>
 	import { untrack, tick } from 'svelte';
-	import { slide } from 'svelte/transition';
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import HomeTools from '#lib/HomeTools.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
@@ -114,9 +113,30 @@
 		jumpTitle = starting ? 'Start here' : 'Jump back in';
 	});
 
-	function collapse(node, params) {
-		const effect = slide(node, params);
-		return { ...effect, css: (t, u) => `${effect.css(t, u)}opacity: ${t};` };
+	let leaving = $state(false);
+	let afterLeave = null;
+
+	function hideRail(finish) {
+		if (reducedMotion()) {
+			finish();
+			return;
+		}
+		afterLeave = finish;
+		leaving = true;
+	}
+
+	function onRailHidden(event) {
+		if (event.target !== event.currentTarget || event.propertyName !== 'grid-template-rows') return;
+		if (!leaving) return;
+		leaving = false;
+		afterLeave?.();
+		afterLeave = null;
+	}
+
+	function dismissJump(item) {
+		const drop = () => (dismissed = [...dismissed, item.href]);
+		if (jumpItems.some((i) => i.href !== item.href)) drop();
+		else hideRail(drop);
 	}
 
 	function shiftWheel(node) {
@@ -137,6 +157,8 @@
 	const SETTLE_MS = 420;
 
 	const MIN_BOARD_HEIGHT = 320;
+	const SWIPE_PX = 12;
+	const GLIDE_MAX_MS = 900;
 	let boardHeight = $state(null);
 
 	$effect(() => {
@@ -158,12 +180,18 @@
 	$effect(() => {
 		if (!boardEl) return;
 		let snapping = false;
+		let settleTimer = 0;
 		const boardTop = () => boardEl.getBoundingClientRect().top + scrollY;
+		const settle = () => {
+			clearTimeout(settleTimer);
+			snapping = false;
+		};
 		const glide = (top) => {
 			snapping = true;
+			clearTimeout(settleTimer);
+			settleTimer = setTimeout(settle, GLIDE_MAX_MS);
 			scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
 		};
-		const settle = () => (snapping = false);
 		const onWheel = (e) => {
 			if (e.shiftKey || drag || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
 			if (snapping) {
@@ -180,11 +208,38 @@
 				glide(0);
 			}
 		};
+		let touchY = null;
+		const onTouchStart = (e) => (touchY = e.touches[0]?.clientY ?? null);
+		const onTouchMove = (e) => {
+			if (touchY === null || drag) return;
+			const swipe = touchY - e.touches[0].clientY;
+			if (Math.abs(swipe) < SWIPE_PX) return;
+			if (snapping) {
+				e.preventDefault();
+				return;
+			}
+			const top = boardTop();
+			const column = e.target.closest?.('.rt-feed-column--scrollable');
+			if (swipe > 0 && scrollY < top - 1) {
+				e.preventDefault();
+				touchY = null;
+				glide(top);
+			} else if (swipe < 0 && scrollY > 0 && (!column || column.scrollTop <= 0)) {
+				e.preventDefault();
+				touchY = null;
+				glide(0);
+			}
+		};
 		addEventListener('wheel', onWheel, { passive: false });
+		addEventListener('touchstart', onTouchStart, { passive: true });
+		addEventListener('touchmove', onTouchMove, { passive: false });
 		addEventListener('scrollend', settle);
 		return () => {
 			removeEventListener('wheel', onWheel);
+			removeEventListener('touchstart', onTouchStart);
+			removeEventListener('touchmove', onTouchMove);
 			removeEventListener('scrollend', settle);
+			clearTimeout(settleTimer);
 		};
 	});
 
@@ -452,13 +507,15 @@
 	<div class="feed__frame">
 		{#if !topic}<BreakingBar />{/if}
 		{#if !topic && jumpItems.length}
-			<div class="feed__jump" out:collapse={{ duration: 280 }}>
-				<JumpBack
-					title={jumpTitle}
-					items={jumpShown}
-					ondismiss={(item) => (dismissed = [...dismissed, item.href])}
-					onclear={clearRecent}
-				/>
+			<div class="feed__jump" class:feed__jump--leaving={leaving} ontransitionend={onRailHidden}>
+				<div class="feed__jump-body">
+					<JumpBack
+						title={jumpTitle}
+						items={jumpShown}
+						ondismiss={dismissJump}
+						onclear={() => hideRail(clearRecent)}
+					/>
+				</div>
 			</div>
 		{/if}
 		{#if topic}
@@ -585,7 +642,25 @@
 		padding-bottom: var(--rt-space-2);
 	}
 	.feed__jump {
+		display: grid;
+		grid-template-rows: 1fr;
 		padding: 2rem 0 2rem var(--rt-gutter);
+		transition:
+			grid-template-rows var(--rt-motion-slow) var(--rt-motion-ease),
+			padding var(--rt-motion-slow) var(--rt-motion-ease),
+			opacity var(--rt-motion) var(--rt-motion-ease-out);
+	}
+	.feed__jump-body {
+		min-width: 0;
+		min-height: 0;
+	}
+	.feed__jump.feed__jump--leaving {
+		grid-template-rows: 0fr;
+		padding-block: 0;
+		opacity: 0;
+	}
+	.feed__jump--leaving .feed__jump-body {
+		overflow: hidden;
 	}
 	@media (min-width: 1024px) {
 		.feed__jump {
@@ -604,12 +679,8 @@
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
 		height: fit-content;
 	}
-	:global(html:has(.feed__board)) {
-		scroll-snap-type: y proximity;
-	}
 	.feed__board {
 		position: relative;
-		scroll-snap-align: start;
 		display: flex;
 		min-width: 0;
 		gap: var(--rt-space-2);
