@@ -663,7 +663,13 @@ export const LIBRARY = [
 				'Where David posts every day',
 				'David shares market news, deals and lessons on social media. Follow along between episodes.',
 				[
-					s('Follow', [{ label: 'X: @davidgreene24', href: 'https://x.com/davidgreene24' }])
+					s('Follow', [
+						{ label: 'Instagram: @davidgreene24', href: 'https://www.instagram.com/davidgreene24/' },
+						{ label: 'YouTube: @davidgreene24', href: 'https://www.youtube.com/@davidgreene24' },
+						{ label: 'TikTok: @davidgreeneofficial', href: 'https://www.tiktok.com/@davidgreeneofficial' },
+						{ label: 'Facebook: @davidgreene24', href: 'https://www.facebook.com/davidgreene24' },
+						{ label: 'X: @davidgreene24', href: 'https://x.com/davidgreene24' }
+					])
 				]
 			),
 			t(
