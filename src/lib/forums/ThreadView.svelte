@@ -228,10 +228,6 @@
 	</div>
 {/snippet}
 
-<p class="thread__rules">
-	Keep it real: no street addresses, no tenant names, no pitching.
-	<a href="/promise">Our promise</a>
-</p>
 {#if loading}
 	<div class="thread__skeleton"><Skeleton kind="post" count={3} label="Loading thread" /></div>
 {:else if notFound}
@@ -314,16 +310,6 @@
 		color: var(--rt-blue-text);
 		text-decoration: none;
 		cursor: pointer;
-	}
-	.thread__rules {
-		margin: 0;
-		padding: var(--rt-space-3) var(--rt-gutter) 0;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-	.thread__rules a {
-		color: var(--rt-blue-text);
 	}
 	.thread__skeleton {
 		padding: var(--rt-space-5);

@@ -17,7 +17,24 @@ const post = (id, body, extra = {}) => ({
 	...extra
 });
 
-const POSTS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => post(`p${n}`, `Post number ${n} about rent`));
+const HOUSE = post('h1', 'Just closed on 412 Maple Street', {
+	embed: {
+		kind: 'property',
+		property: {
+			image: '',
+			image_alt: '',
+			near: '6 min to downtown',
+			price: 289000,
+			specs: '3 bd · 2 ba · 1,450 sqft',
+			caption: 'Maple Street duplex',
+			date: 'Dec 2026'
+		}
+	}
+});
+const POSTS = [
+	HOUSE,
+	...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => post(`p${n}`, `Post number ${n} about rent`))
+];
 const REPLY = post('r1', 'A reply in the thread', { parent_id: 'p1' });
 
 test.describe('thread opens inside the column', () => {
@@ -32,6 +49,13 @@ test.describe('thread opens inside the column', () => {
 			const id = path.split('/')[2];
 			return route.fulfill({ json: { post: POSTS.find((p) => p.id === id) ?? REPLY } });
 		});
+	});
+
+	test('a house post shows its property card in the feed', async ({ page }) => {
+		await page.goto('/');
+		const chat = page.getByRole('region', { name: 'Market Chat feed' });
+		await expect(chat.getByText('Just closed on 412 Maple Street')).toBeVisible();
+		await expect(chat.getByText('3 bd · 2 ba · 1,450 sqft')).toBeVisible();
 	});
 
 	test('clicking a post keeps the page and shows a back arrow', async ({ page }) => {

@@ -9,6 +9,7 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
+	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
 	import { signInHref } from '#lib/auth';
@@ -436,6 +437,31 @@
 		return { destroy: () => node.removeEventListener('click', onclick) };
 	}
 
+	const chatProps = (post, i) => ({
+		avatarSrc: post.avatarSrc,
+		handle: post.handle,
+		handleHref: profileHref(post.handle),
+		time: relativeTime(post.createdAt),
+		edited: post.edited,
+		cityLabel: post.cityLabel,
+		sentiment: post.sentiment,
+		sentimentLabel: post.sentimentLabel,
+		body: preview(post.body),
+		href: threadHref(post),
+		likes: post.likes,
+		comments: post.comments,
+		reposts: post.reposts,
+		shares: post.shares,
+		liked: post.myReaction === 'like',
+		reposted: post.reposted,
+		divider: i < chatShown.length - 1,
+		onview: () => recordView(post.id),
+		onlike: () => toggleLike(post),
+		onreply: () => openThread(post.id),
+		onrepost: () => toggleRepost(post),
+		onshare: () => sharePost(post)
+	});
+
 	function replaceChat(next) {
 		chatPosts = chatPosts.map((p) => (p.id === next.id ? next : p));
 	}
@@ -585,30 +611,16 @@
 		{:else if chatShown.length}
 			<div class="feed__block feed__block--flush" use:followThreadLinks>
 				{#each chatShown as post, i (post.id)}
-					<PostCard
-						avatarSrc={post.avatarSrc}
-						handle={post.handle}
-						handleHref={profileHref(post.handle)}
-						time={relativeTime(post.createdAt)}
-						edited={post.edited}
-						cityLabel={post.cityLabel}
-						sentiment={post.sentiment}
-						sentimentLabel={post.sentimentLabel}
-						body={preview(post.body)}
-						href={threadHref(post)}
-						likes={post.likes}
-						comments={post.comments}
-						reposts={post.reposts}
-						shares={post.shares}
-						liked={post.myReaction === 'like'}
-						reposted={post.reposted}
-						divider={i < chatShown.length - 1}
-						onview={() => recordView(post.id)}
-						onlike={() => toggleLike(post)}
-						onreply={() => openThread(post.id)}
-						onrepost={() => toggleRepost(post)}
-						onshare={() => sharePost(post)}
-					/>
+					{#if post.embed?.kind === 'property'}
+						<PostCard {...chatProps(post, i)}>
+							{#snippet embed()}<PropertyCard
+									{...post.embed.property}
+									cityLabel={post.cityLabel}
+								/>{/snippet}
+						</PostCard>
+					{:else}
+						<PostCard {...chatProps(post, i)} />
+					{/if}
 				{/each}
 			</div>
 		{:else if !chatPending}

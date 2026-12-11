@@ -477,7 +477,7 @@ export const REPORT_REASONS = [
 		id: 'privacy',
 		icon: 'lock',
 		title: 'Private details',
-		subtitle: 'A street address, a tenant’s name'
+		subtitle: 'A tenant’s name or contact details'
 	},
 	{ id: 'other', icon: 'help', title: 'Something else', subtitle: 'Tell us in a note' }
 ];
