@@ -151,24 +151,31 @@
 
 <PageSheet title="Learn" intro="Pick a section, then a subject to dig into.">
 	<div class="mode-pick">
-		<p class="mode-pick__ask" id="mode-pick-ask">How do you want to learn? Switch any time.</p>
-		<div class="mode-pick__row" role="group" aria-labelledby="mode-pick-ask">
-			{#each MODES as m (m.id)}
-				<button
-					type="button"
-					class="mode-pick__btn"
-					class:mode-pick__btn--on={mode === m.id}
-					aria-pressed={mode === m.id}
-					onclick={() => setMode(m.id)}
-				>
-					<span class="mode-pick__icon"><Icon name={m.icon} size={24} /></span>
-					<span class="mode-pick__text">
-						<span class="mode-pick__label">{m.label}</span>
-						<span class="mode-pick__note">{m.note}</span>
-					</span>
-					{#if mode === m.id}<span class="mode-pick__check"><Icon name="check" size={16} stroke={3} /></span>{/if}
-				</button>
-			{/each}
+		<p class="mode-pick__ask">How do you want to learn? Tap to switch.</p>
+		<div class="mode-pick__row">
+			<button
+				type="button"
+				class="mode-pick__side"
+				class:mode-pick__side--on={mode === 'training'}
+				onclick={() => setMode('training')}>Training mode</button
+			>
+			<button
+				type="button"
+				role="switch"
+				class="mode-pill"
+				class:mode-pill--right={mode === 'learning'}
+				aria-checked={mode === 'learning'}
+				aria-label="Learning mode"
+				onclick={() => setMode(mode === 'training' ? 'learning' : 'training')}
+			>
+				<span class="mode-pill__knob"></span>
+			</button>
+			<button
+				type="button"
+				class="mode-pick__side"
+				class:mode-pick__side--on={mode === 'learning'}
+				onclick={() => setMode('learning')}>Learning mode</button
+			>
 		</div>
 	</div>
 
@@ -349,6 +356,8 @@
 
 	/* Learning mode: the site's standard white look */
 	.mode-pick {
+		--pill: #5aaec4;
+		--pill-bright: #6fd3ee;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -364,90 +373,72 @@
 		text-align: center;
 	}
 	.mode-pick__row {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.75rem;
-		width: 100%;
-		max-width: 44rem;
-	}
-	.mode-pick__btn {
-		position: relative;
 		display: flex;
 		align-items: center;
-		gap: 0.875rem;
-		min-height: 5rem;
-		padding: 1rem 1.25rem;
-		border: 2px solid var(--rt-line, #d9dde3);
-		border-radius: 1.25rem;
-		background: var(--rt-paper, #fff);
-		color: var(--rt-ink);
-		text-align: left;
-		cursor: pointer;
+		justify-content: center;
+		gap: 1.25rem;
+	}
+	.mode-pick__side {
+		border: 0;
+		background: none;
+		padding: 0.5rem 0.25rem;
 		font: inherit;
-		transition:
-			border-color 0.15s,
-			background 0.15s,
-			box-shadow 0.15s,
-			transform 0.15s;
-	}
-	.mode-pick__btn:hover {
-		border-color: var(--rt-blue, #1a6cff);
-		transform: translateY(-1px);
-	}
-	.mode-pick__btn:focus-visible {
-		outline: 3px solid var(--rt-blue, #1a6cff);
-		outline-offset: 3px;
-	}
-	.mode-pick__btn--on {
-		border-color: var(--rt-blue, #1a6cff);
-		background: var(--rt-blue, #1a6cff);
-		color: #fff;
-		box-shadow: 0 8px 24px rgba(26, 108, 255, 0.28);
-	}
-	.mode-pick__icon {
-		display: grid;
-		place-items: center;
-		flex: none;
-		width: 2.75rem;
-		height: 2.75rem;
-		border-radius: 0.875rem;
-		background: var(--rt-wash, #eef1f5);
-		color: var(--rt-blue, #1a6cff);
-	}
-	.mode-pick__btn--on .mode-pick__icon {
-		background: rgba(255, 255, 255, 0.18);
-		color: #fff;
-	}
-	.mode-pick__text {
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-	}
-	.mode-pick__label {
 		font-size: 1.25rem;
-		font-weight: 700;
-		line-height: 1.2;
+		font-weight: 600;
+		color: var(--rt-ink-2, #6b7280);
+		cursor: pointer;
+		transition: color 0.2s;
 	}
-	.mode-pick__note {
-		font-size: 0.9375rem;
-		line-height: 1.35;
-		opacity: 0.8;
+	.mode-pick__side--on {
+		color: var(--pill);
+		font-weight: 800;
 	}
-	.mode-pick__check {
+	.mode-pill {
+		position: relative;
+		flex: none;
+		width: 7.5rem;
+		height: 3.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: 999px;
+		background: linear-gradient(180deg, var(--pill-bright), var(--pill));
+		box-shadow:
+			0 0 0 3px rgba(111, 211, 238, 0.35),
+			0 0 22px rgba(111, 211, 238, 0.75),
+			inset 0 2px 6px rgba(255, 255, 255, 0.35);
+		cursor: pointer;
+		transition: box-shadow 0.2s;
+	}
+	.mode-pill:hover {
+		box-shadow:
+			0 0 0 4px rgba(111, 211, 238, 0.5),
+			0 0 30px rgba(111, 211, 238, 0.95),
+			inset 0 2px 6px rgba(255, 255, 255, 0.35);
+	}
+	.mode-pill:focus-visible {
+		outline: 3px solid var(--rt-ink);
+		outline-offset: 4px;
+	}
+	.mode-pill__knob {
 		position: absolute;
-		top: 0.625rem;
-		right: 0.625rem;
-		display: grid;
-		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
+		top: 0.375rem;
+		left: 0.375rem;
+		width: 3rem;
+		height: 3rem;
 		border-radius: 50%;
 		background: #fff;
-		color: var(--rt-blue, #1a6cff);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+		transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
 	}
-	@media (max-width: 560px) {
+	.mode-pill--right .mode-pill__knob {
+		transform: translateX(3.75rem);
+	}
+	@media (max-width: 480px) {
+		.mode-pick__side {
+			font-size: 1rem;
+		}
 		.mode-pick__row {
-			grid-template-columns: 1fr;
+			gap: 0.75rem;
 		}
 	}
 	.plain__tabs {
