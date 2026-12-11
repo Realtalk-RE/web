@@ -259,7 +259,7 @@
 
 <style>
 	.hud {
-		--hud-green: #4ade80;
+		--hud-green: #5fb8a8;
 		--hud-bg: #050b16;
 		--hud-bg-2: #0a1628;
 		--hud-cyan: #3d9bff;
@@ -514,7 +514,7 @@
 		line-height: 1.25;
 		letter-spacing: 0.02em;
 		color: var(--hud-green);
-		text-shadow: 0 0 8px rgba(74, 222, 128, 0.35);
+		text-shadow: none;
 	}
 	.hud-tab::after {
 		content: '';
@@ -538,8 +538,8 @@
 		outline-offset: 2px;
 	}
 	.hud-tab[aria-current='page'] .hud-tab__label {
-		color: #a7f3c4;
-		text-shadow: 0 0 12px rgba(74, 222, 128, 0.85);
+		color: #9fdcd0;
+		text-shadow: 0 0 10px rgba(95, 184, 168, 0.5);
 	}
 	.hud-tab[aria-current='page'] {
 		color: var(--hud-cyan);
