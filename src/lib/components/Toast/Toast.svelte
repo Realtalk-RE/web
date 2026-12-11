@@ -1,5 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
+	import { fade } from 'svelte/transition';
 	let {
 		message = '',
 		duration = 7000,
@@ -17,7 +18,7 @@
 </script>
 
 {#if message}
-	<p class="rt-toast" role="status">
+	<p class="rt-toast" role="status" transition:fade={{ duration: 200 }}>
 		<span class="rt-toast__message">{message}</span>
 		{#if actionLabel && onaction}
 			<button type="button" class="rt-toast__close" onclick={onaction}>{actionLabel}</button>
@@ -71,8 +72,8 @@
 	.rt-toast__x {
 		position: absolute;
 		top: 0;
-		right: 0.5rem;
-		translate: 0 -50%;
+		right: 0;
+		translate: 50% -50%;
 		display: grid;
 		place-items: center;
 		width: 1.5rem;

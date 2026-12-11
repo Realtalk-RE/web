@@ -39,9 +39,17 @@
 		z-index: 80;
 		display: flex;
 		justify-content: center;
+		box-sizing: border-box;
+		padding: 0 var(--rt-gutter);
 		pointer-events: none;
 	}
 	.toast-host > :global(*) {
 		pointer-events: auto;
+	}
+	@media (max-width: 47.99rem) {
+		.toast-host {
+			top: calc(env(safe-area-inset-top) + var(--rt-space-4));
+			bottom: auto;
+		}
 	}
 </style>

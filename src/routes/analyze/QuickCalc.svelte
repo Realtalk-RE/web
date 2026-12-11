@@ -131,7 +131,7 @@
 		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		if (!pad || calm || !document.startViewTransition) {
 			change();
-			return;
+			return Promise.resolve();
 		}
 		pad.style.viewTransitionName = 'rt-pad';
 		const morph = document.startViewTransition(async () => {
@@ -144,6 +144,7 @@
 			document.querySelector('.quick__pad')?.style.removeProperty('view-transition-name');
 			pad.style.removeProperty('view-transition-name');
 		});
+		return morph.updateCallbackDone;
 	}
 
 	function continueFromAddress() {
@@ -279,6 +280,7 @@
 	const index = $derived(order.findIndex((f) => f.key === field.key));
 	const missing = $derived(FIELDS.filter((f) => !f.optional && !has(f.key)));
 	const ready = $derived(missing.length === 0);
+	const completes = $derived(ready && order.slice(index + 1).every((f) => f.optional));
 
 	$effect(() => {
 		JSON.stringify(values);
@@ -338,7 +340,7 @@
 			naming = true;
 			return;
 		}
-		from.style.viewTransitionName = 'rt-morph-panel';
+		from.style.viewTransitionName = 'rt-save-panel';
 		const morph = document.startViewTransition(async () => {
 			naming = true;
 			await tick();
@@ -740,8 +742,10 @@
 		else if (event.key === 'Enter') move(1);
 		else if (event.key === 'ArrowDown') jump(1);
 		else if (event.key === 'ArrowUp') jump(-1);
-		else if (event.key === 'ArrowRight' && chosen && !document.querySelector('dialog[open]')) stepMethod(1);
-		else if (event.key === 'ArrowLeft' && chosen && !document.querySelector('dialog[open]')) stepMethod(-1);
+		else if (event.key === 'ArrowRight' && chosen && !document.querySelector('dialog[open]'))
+			stepMethod(1);
+		else if (event.key === 'ArrowLeft' && chosen && !document.querySelector('dialog[open]'))
+			stepMethod(-1);
 		else return;
 		event.preventDefault();
 	}
@@ -758,7 +762,19 @@
 		);
 	}
 
+	async function editAddress() {
+		finished = false;
+		padOpen = true;
+		await morphPad(() => (addressSet = false));
+		await tick();
+		document.querySelector('.quick__address')?.focus({ preventScroll: true });
+	}
+
 	function jump(by) {
+		if (by < 0 && index === 0) {
+			editAddress();
+			return;
+		}
 		edit(order[Math.max(0, Math.min(order.length - 1, index + by))].key);
 	}
 
@@ -769,12 +785,13 @@
 		return f.optional && f.placeholder ? String(f.placeholder) : '';
 	}
 
-	function move(by) {
+	async function move(by) {
 		if (by > 0 && !has(field.key)) {
 			const guess = guessFor(field);
 			if (guess) values = { ...values, [field.key]: guess };
 		}
-		if (by > 0 && index === order.length - 1) {
+		if (by > 0 && (index === order.length - 1 || completes)) {
+			await tick();
 			if (ready) {
 				keyClick();
 				finished = true;
@@ -796,7 +813,9 @@
 			></span
 		>
 		<span class="quick__change" class:quick__up={summaryNow.up}>
-			<FlipNumber text={summaryNow.note ? `${summaryNow.label} · ${summaryNow.note}` : summaryNow.label} />
+			<FlipNumber
+				text={summaryNow.note ? `${summaryNow.label} · ${summaryNow.note}` : summaryNow.label}
+			/>
 		</span>
 	{:else if ready}
 		<span class="quick__big"
@@ -915,17 +934,15 @@
 		<div class="quick__pad-actions">
 			<Button variant="outline" disabled={index === 0} onclick={() => move(-1)}>Back</Button>
 			<Button variant="secondary" onclick={() => move(1)}
-				>{index === order.length - 1 && ready ? 'See verdict' : 'Next'}</Button
+				>{completes || (index === order.length - 1 && ready) ? 'See verdict' : 'Next'}</Button
 			>
 		</div>
 		<div class="quick__reset">
 			<Button variant="ghost" size="small" disabled={!has(active)} onclick={clearField}
 				>Clear</Button
 			>
-			<Button
-				variant={resetArmed ? 'destructive' : 'ghost'}
-				size="small"
-				onclick={resetAll}>{resetArmed ? 'Tap again to reset' : 'Reset all'}</Button
+			<Button variant={resetArmed ? 'destructive' : 'ghost'} size="small" onclick={resetAll}
+				>{resetArmed ? 'Tap again to reset' : 'Reset all'}</Button
 			>
 		</div>
 	{/if}
@@ -962,20 +979,6 @@
 				{@render figure()}
 				<CashflowBars result={r} />
 			{/if}
-			<div class="quick__view">
-				{#key cashView}
-					<SegmentedControl
-						size="small"
-						label="Chart style"
-						options={[
-							{ id: 'bars', label: 'Bars' },
-							{ id: 'lines', label: 'Lines' }
-						]}
-						active={cashView}
-						onchange={(next) => (cashView = next)}
-					/>
-				{/key}
-			</div>
 		{/if}
 		{#if !(isCash && ready && cashView === 'bars') && (isCash || !ready)}
 			<StrategyChart
@@ -992,6 +995,20 @@
 				{/snippet}
 			</StrategyChart>
 		{/if}
+		{#if isCash && ready}
+			<div class="quick__view">
+				<SegmentedControl
+					size="small"
+					label="Chart style"
+					options={[
+						{ id: 'bars', label: 'Bars' },
+						{ id: 'lines', label: 'Lines' }
+					]}
+					active={cashView}
+					onchange={(next) => (cashView = next)}
+				/>
+			</div>
+		{/if}
 	</section>
 
 	<section class="quick__numbers" aria-label="Your numbers">
@@ -1002,9 +1019,7 @@
 					class="quick__row"
 					class:quick__row--on={!addressSet}
 					aria-pressed={!addressSet}
-					onclick={() => {
-						if (addressSet) morphPad(() => (addressSet = false));
-					}}
+					onclick={editAddress}
 				>
 					<span class="quick__row-name">Address</span>
 					<span class="quick__row-end">
@@ -1029,7 +1044,8 @@
 					>
 						<span class="quick__row-name">{f.name}</span>
 						<span class="quick__row-end">
-							{#if f.key === editingKey}{#key pingKey}<span class="quick__editing">Editing</span>{/key}{/if}
+							{#if f.key === editingKey}{#key pingKey}<span class="quick__editing">Editing</span
+									>{/key}{/if}
 							<span class="quick__row-value">{f.key === editingKey ? display(f) : shown(f)}</span>
 						</span>
 						{#if f.key === editingKey}
@@ -1408,16 +1424,16 @@
 	}
 	.quick__option {
 		min-height: 3.5rem;
-		border: 0;
-		border-radius: var(--rt-radius-pill);
-		background: transparent;
-		box-shadow:
-			inset 0 0 0 1px var(--rt-line),
-			0 0 0 0 transparent,
-			0 0 0 0 transparent;
+		border: 2px solid var(--rt-line);
+		border-bottom-width: 4px;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-paper);
 		transition:
-			box-shadow 200ms ease-out,
-			color 200ms ease-out;
+			background-color 200ms ease-out,
+			border-color 200ms ease-out,
+			color 200ms ease-out,
+			transform 200ms ease-out;
 		color: inherit;
 		font: inherit;
 		font-size: var(--rt-body-size);
@@ -1425,12 +1441,23 @@
 		font-weight: 600;
 		cursor: pointer;
 	}
+	.quick__option:hover:not([aria-checked='true']) {
+		border-color: var(--rt-ink-2);
+		background: var(--rt-motion-tint);
+		transform: translateY(-0.125rem);
+	}
+	.quick__option:active {
+		transform: translateY(0.125rem);
+	}
+	.quick__option:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
 	.quick__option[aria-checked='true'] {
-		color: var(--rt-blue-text);
-		box-shadow:
-			inset 0 0 0 0.75px var(--rt-blue),
-			0 0 0 2px var(--rt-wash),
-			0 0 0 2.75px var(--rt-blue);
+		border-color: var(--rt-cta);
+		border-bottom-color: color-mix(in srgb, var(--rt-cta) 72%, black);
+		background: var(--rt-cta);
+		color: var(--rt-on-cta);
 	}
 	.quick__pad-actions :global(.rt-button) {
 		flex: 1;
@@ -1530,14 +1557,14 @@
 		width: auto;
 		min-width: 0;
 	}
-	.quick__clear {
+	.quick__chip.quick__clear {
 		display: none;
 		align-self: stretch;
 		height: auto;
 		min-height: 3.5rem;
 	}
-	.quick__item:hover .quick__clear,
-	.quick__item:focus-within .quick__clear {
+	.quick__item:hover .quick__chip.quick__clear,
+	.quick__row:focus-visible + .quick__chip.quick__clear {
 		display: inline-flex;
 		animation: quick-clear-in 280ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
 	}
@@ -1547,8 +1574,30 @@
 			transform: translateX(0.75rem) scale(0.9);
 		}
 	}
+	:global(::view-transition-group(rt-save-panel)) {
+		animation-duration: 400ms;
+		animation-timing-function: ease-in-out;
+		z-index: 3;
+	}
+	:global(::view-transition-old(rt-save-panel)),
+	:global(::view-transition-new(rt-save-panel)) {
+		height: 100%;
+		width: 100%;
+		object-fit: none;
+		object-position: top center;
+		overflow: clip;
+		animation: quick-save-fade 400ms ease-in-out both;
+	}
+	:global(::view-transition-old(rt-save-panel)) {
+		animation-direction: reverse;
+	}
+	@keyframes quick-save-fade {
+		from {
+			opacity: 0;
+		}
+	}
 	@media (prefers-reduced-motion: reduce) {
-		.quick__clear {
+		.quick__chip.quick__clear {
 			animation: none;
 		}
 	}
