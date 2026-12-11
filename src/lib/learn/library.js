@@ -480,27 +480,123 @@ export const LIBRARY = [
 				name: 'BRRRR',
 				icon: 'refresh',
 				note: 'Buy, rehab, rent, refinance, repeat',
-				calculators: ['brrrr', 'brrrr-scale']
+				status: 'draft',
+				summary:
+					'Buy a property below its value, fix it up, rent it, refinance to pull your money back out, and use that money on the next one. Done well, the same cash buys house after house.',
+				sections: [
+					s('Buy', [
+						'You make your money when you buy. The price has to leave room for the rehab and the refinance.',
+						'Look for homes that need work most buyers avoid, and sellers who need a fast, simple sale.',
+						'Work backward from the value after repairs (ARV) to your maximum offer. See ARV and max offer under Analyzing a deal.'
+					]),
+					s('Rehab and rent', [
+						'Fix what adds value and what tenants care about: kitchens, baths, flooring, paint and anything unsafe.',
+						'Get a clear scope and bids before you buy, and keep 10 to 15 percent extra for surprises.',
+						'Rent it to a well-screened tenant at market rent. The lender will look at the lease.'
+					]),
+					s('Refinance and repeat', [
+						'Lenders usually lend 70 to 75 percent of the new appraised value on a cash-out refinance, and many make you wait several months after you buy.',
+						'If the value comes in as planned, most or all of your cash comes back out.',
+						'Check the new payment still leaves cash flow, then use the money on the next property.'
+					]),
+					s('Where it goes wrong', [
+						'Paying too much, because the numbers only work if the value goes up a lot.',
+						'Rehabs that run over in time and money.',
+						'Appraisals that come in low, or rates that rise before you refinance. Run the numbers with a lower value and a higher rate too.'
+					])
+				],
+				calculators: ['brrrr', 'brrrr-scale'],
+				guide: 'brrrr'
 			},
 			{
 				id: 'long-distance-investing',
 				name: 'Long-distance investing',
 				icon: 'map',
 				note: 'Buy in the market that works, run it with a team',
-				calculators: ['cash-flow', 'rental-strategy']
+				status: 'draft',
+				summary:
+					'You don’t have to buy rentals in your own city. Pick the market for its numbers, build a local team you trust, and run the business with systems instead of drive-bys.',
+				sections: [
+					s('Why invest out of state', [
+						'Your city may be too expensive, or the rent may not cover the costs.',
+						'You can choose the market that fits your goal: cash flow, growth or both. See Choosing a market under Economy.'
+					]),
+					s('Build your team first', [
+						'An investor-friendly agent who sends you deals and helps you judge neighborhoods.',
+						'A property manager who will run the rental, and can tell you what rents really are.',
+						'A lender, an inspector and a contractor or handyman. Get referrals from each one to the next.'
+					]),
+					s('Buy without seeing it', [
+						'Use video walkthroughs, inspection reports with photos, and the manager’s opinion of the rent and the area.',
+						'Visit the market once if you can, to drive the neighborhoods and meet the team.'
+					]),
+					s('Run it with systems', [
+						'Agree on how the manager reports to you, what they can spend without asking, and how fast repairs get done.',
+						'Track every property’s rent, costs and vacancies each month, and act on anything that slips.'
+					])
+				],
+				calculators: ['cash-flow', 'rental-strategy'],
+				guide: 'long-distance'
 			},
 			{
 				id: 'house-hacking',
 				name: 'House hacking',
 				icon: 'key',
 				note: 'Live in one part, rent the rest',
-				calculators: ['house-hack', 'home-cost']
+				status: 'draft',
+				summary:
+					'Buy a home you live in, rent out the parts you don’t use, and let that rent pay most or all of your housing cost. It’s the easiest way to start, because you buy with a low down payment on a loan for homes you live in.',
+				sections: [
+					s('Ways to do it', [
+						'Buy a duplex, triplex or fourplex, live in one unit and rent the others.',
+						'Rent out spare bedrooms in a single-family home.',
+						'Rent out a basement, an attached unit or a guest house (an ADU).'
+					]),
+					s('Why it works', [
+						'Loans for homes you live in need as little as 3 to 5 percent down. See FHA and low-down-payment loans under Financing.',
+						'Your housing cost goes down, so you save faster for the next purchase.',
+						'You learn to be a landlord with the property right next to you.'
+					]),
+					s('Before you buy', [
+						'Check local rules on rooms, ADUs and short-term rentals.',
+						'Be honest about privacy: sharing a wall or a kitchen isn’t for everyone.',
+						'Plan to move out after a year or two and keep it as a full rental. See The Sneaky Rental.'
+					]),
+					s('Go deeper', [
+						'The House hacking and the Sneaky Rental subject under Strategies covers each step in more detail.'
+					])
+				],
+				calculators: ['house-hack', 'home-cost'],
+				guide: 'house-hacking'
 			},
 			{
 				id: 'the-sneaky-rental',
 				name: 'The Sneaky Rental',
 				icon: 'home',
 				note: 'Move every year or two and keep the last home',
+				status: 'draft',
+				summary:
+					'Buy a home with a low down payment, live in it, then move and keep the old one as a rental. Repeat it and you build a portfolio while you buy homes you live in.',
+				sections: [
+					s('How it works', [
+						'Buy a home you’d be happy to live in and happy to rent later, with a loan for homes you live in.',
+						'Live in it for at least a year, as the loan requires.',
+						'Buy your next home, move, and rent out the one you left. Repeat.'
+					]),
+					s('Why it works', [
+						'Each home is bought with a small down payment and a lower rate than a rental loan.',
+						'You get to know each property well before it becomes a rental.',
+						'Over ten years, moving every year or two can leave you with five or more rentals.'
+					]),
+					s('Pick homes that will rent well', [
+						'Choose areas with steady rental demand and homes that need little upkeep.',
+						'Run the numbers as a rental before you buy, not just as a home.',
+						'Extra bedrooms or a separate unit let you rent part of it while you live there.'
+					]),
+					s('Go deeper', [
+						'Read The Sneaky Rental Strategy under David’s books, and the House hacking and the Sneaky Rental subject under Strategies.'
+					])
+				],
 				calculators: ['build-a-portfolio']
 			},
 			{
@@ -508,6 +604,26 @@ export const LIBRARY = [
 				name: 'Section 8',
 				icon: 'shield',
 				note: 'Rent with a housing voucher behind it',
+				status: 'draft',
+				summary:
+					'Section 8, the Housing Choice Voucher program, pays all or part of a tenant’s rent straight to you through the local housing authority. It can mean reliable rent and long tenancies, with inspections and paperwork in return.',
+				sections: [
+					s('How it works', [
+						'The tenant has a voucher from the local housing authority, which sets the rent it will pay in each area.',
+						'The housing authority pays its share to you each month, and the tenant pays the rest.',
+						'The home must pass an inspection before the tenant moves in and on a regular schedule after that.'
+					]),
+					s('Why landlords like it', [
+						'A large part of the rent arrives on time from the housing authority.',
+						'In many areas the voucher pays at or above market rent.',
+						'Tenants often stay for years, which cuts turnover costs.'
+					]),
+					s('Things to know', [
+						'You still screen tenants the same way you would anyone else.',
+						'Rent increases and lease changes go through the housing authority.',
+						'Some states and cities don’t allow landlords to turn away a tenant because they use a voucher.'
+					])
+				],
 				calculators: ['section-8-cash-flow']
 			},
 			{
@@ -515,7 +631,30 @@ export const LIBRARY = [
 				name: 'House flipping',
 				icon: 'wrench',
 				note: 'Buy, fix and sell for a profit',
-				calculators: ['flip', 'rehab', 'max-offer']
+				status: 'draft',
+				summary:
+					'Buy a home that needs work, fix it up and sell it for more than you put in. Flips can make money fast, but every month you hold the home costs you, and the profit is taxed as income.',
+				sections: [
+					s('The numbers that matter', [
+						'Start from the after-repair value (ARV), based on similar homes that sold recently.',
+						'Subtract the rehab, the costs to buy and sell, the loan costs and every month you hold it, then your profit.',
+						'What’s left is your maximum offer. Many flippers start with 70 percent of ARV minus repairs and adjust from there.'
+					]),
+					s('Fix what buyers pay for', [
+						'Kitchens, baths, flooring, paint, curb appeal and anything that would fail an inspection.',
+						'Don’t over-improve for the neighborhood. Match what the best sales nearby have.'
+					]),
+					s('Risks', [
+						'Rehabs that run over in time and money.',
+						'Prices that drop while you work. Run the numbers with a lower sale price too.',
+						'Profits are taxed as ordinary income, and often as self-employment income too. See Taxes.'
+					]),
+					s('Financing', [
+						'Most flips use cash, hard money or private money. See Hard money and private money under Financing.'
+					])
+				],
+				calculators: ['flip', 'rehab', 'max-offer'],
+				guide: 'rehab-toolkit'
 			},
 			{
 				id: 'small-multifamily',
@@ -547,6 +686,27 @@ export const LIBRARY = [
 				name: 'Creative financing',
 				icon: 'key',
 				note: 'Seller financing, subject-to and other ways to buy',
+				status: 'draft',
+				summary:
+					'Creative financing means buying without a standard bank loan for the whole price. It can open deals other buyers can’t do, but it needs careful paperwork and a good real estate attorney.',
+				sections: [
+					s('Common ways', [
+						'Seller financing: the seller is the bank and you pay them over time. See Seller financing under Financing.',
+						'Subject-to: you take over the seller’s existing loan payments while the loan stays in their name.',
+						'Lease option: you rent the home with the right to buy it later at a set price.',
+						'Partners and private lenders: other people put in the money, and you find and run the deal.'
+					]),
+					s('When it helps', [
+						'The seller has a low-rate loan, or owns the home free and clear.',
+						'The seller cares more about steady payments, speed or relief than the top price.',
+						'You can’t, or don’t want to, qualify for another bank loan.'
+					]),
+					s('Risks to understand', [
+						'Most loans let the lender demand full payment if the home is sold. With subject-to, that risk stays with you and the seller.',
+						'Every deal needs written agreements, title insurance and an attorney who does these deals.',
+						'Be fully honest with sellers. Their credit and home are on the line too.'
+					])
+				],
 				calculators: ['max-offer']
 			},
 			{
@@ -554,6 +714,25 @@ export const LIBRARY = [
 				name: 'Long-term rentals',
 				icon: 'home',
 				note: 'Buy and hold with 12-month leases',
+				status: 'draft',
+				summary:
+					'Buy a home and rent it on a 12-month lease. It’s the simplest way to hold real estate: steady rent, less work than nightly rentals, and the tenant pays down your loan while the home grows in value.',
+				sections: [
+					s('How it pays you', [
+						'Cash flow: the rent left after the loan and every expense.',
+						'Loan paydown: each payment the tenant covers builds your equity.',
+						'Appreciation and rent growth over time, plus tax savings. See Buying for equity.'
+					]),
+					s('Run the numbers honestly', [
+						'Count vacancy, repairs, big-ticket replacements, management, taxes and insurance, even if you plan to do the work yourself.',
+						'Use the rent similar homes actually get, not the highest listing you find.'
+					]),
+					s('Keep good tenants', [
+						'Screen every applicant the same way: income, rental history, credit and background, within fair housing law.',
+						'Fix things quickly and raise rents fairly. Turnover is usually the biggest cost.',
+						'See Property management for collecting rent, repairs and renewals.'
+					])
+				],
 				calculators: ['cash-flow']
 			},
 			{
@@ -561,6 +740,26 @@ export const LIBRARY = [
 				name: 'Mid-term rentals',
 				icon: 'calendar',
 				note: 'Furnished stays of a month or more',
+				status: 'draft',
+				summary:
+					'Mid-term rentals are furnished homes rented for a month or more, often to travel nurses, people relocating, students and insurance stays. They usually earn more than a 12-month lease with less turnover than nightly rentals.',
+				sections: [
+					s('Who rents them', [
+						'Traveling nurses and medical staff on 13-week contracts.',
+						'People moving for a new job or building a home.',
+						'Families displaced by a fire or flood, often placed and paid by insurance companies.'
+					]),
+					s('What makes one work', [
+						'Location near hospitals, universities, big employers or business districts.',
+						'Fully furnished, with fast internet, a desk, a stocked kitchen and laundry.',
+						'Listings on sites for monthly stays, plus direct relationships with local hospitals and relocation companies.'
+					]),
+					s('Things to plan for', [
+						'Gaps between stays. Run the numbers with some empty months.',
+						'You pay the utilities, internet and furnishing costs.',
+						'Stays of 30 days or more avoid many short-term rental rules, but check your city’s rules and your lease terms. See Short- and mid-term rentals under Strategies.'
+					])
+				],
 				calculators: ['mid-term']
 			},
 			{
@@ -568,6 +767,29 @@ export const LIBRARY = [
 				name: 'Short-term rentals',
 				icon: 'star',
 				note: 'Nightly stays on Airbnb, VRBO and direct booking',
+				status: 'draft',
+				summary:
+					'Short-term rentals are furnished homes rented by the night on Airbnb, VRBO and your own booking site. They can earn the most of any rental, and they take the most work and carry the most rules.',
+				sections: [
+					s('What drives the income', [
+						'Location near what guests travel for: beaches, mountains, parks, events or business.',
+						'Nightly price times the nights booked, which changes a lot by season.',
+						'Great photos, reviews and an experience that stands out from the listings nearby.'
+					]),
+					s('The costs are higher', [
+						'Cleaning, supplies, furnishing, utilities, internet and platform fees.',
+						'Management, if you don’t run it yourself, often 20 to 30 percent of bookings.',
+						'Insurance made for short-term rentals. See Short-term rental insurance under Insurance.'
+					]),
+					s('Check the rules first', [
+						'Many cities limit or ban short-term rentals, require permits, or collect extra taxes.',
+						'HOAs and condo rules can forbid them.',
+						'Rules change. Have a backup plan, like a mid-term or long-term rental that still works.'
+					]),
+					s('Go deeper', [
+						'The Short- and mid-term rentals subject under Strategies covers each step in more detail.'
+					])
+				],
 				calculators: ['short-term']
 			},
 			{
@@ -600,7 +822,29 @@ export const LIBRARY = [
 				name: 'Buying for equity',
 				icon: 'growth',
 				note: 'Appreciation, loan paydown and tax savings',
-				calculators: ['better-than-cash-flow', 'sell-or-keep']
+				status: 'draft',
+				summary:
+					'Some rentals pay you less each month but build wealth faster through equity. Buying for equity means judging a deal by everything it earns, not cash flow alone.',
+				sections: [
+					s('The ways a rental builds equity', [
+						'Buy equity: buying below market value.',
+						'Force equity: adding value with repairs, additions or better management.',
+						'Market appreciation: values rising over time.',
+						'Loan paydown: tenants paying your loan down every month.'
+					]),
+					s('When it makes sense', [
+						'You have income from work and don’t need the rental’s cash flow right now.',
+						'You’re buying in a market with strong job and population growth.',
+						'You plan to hold for many years, or to trade up later. See Exit strategies.'
+					]),
+					s('Protect yourself', [
+						'Aim for at least break-even cash flow, so a slow year doesn’t force a sale.',
+						'Keep cash reserves for repairs and vacancies.',
+						'Read Better Than Cash Flow under David’s books.'
+					])
+				],
+				calculators: ['better-than-cash-flow', 'sell-or-keep'],
+				guide: 'better-than-cash-flow'
 			},
 			t(
 				'syndications',
@@ -1201,20 +1445,82 @@ export const LIBRARY = [
 				name: 'Conventional loans',
 				icon: 'bank',
 				note: 'The standard loan for homes and rentals',
-				calculators: ['afford']
+				status: 'draft',
+				summary:
+					'A conventional loan isn’t backed by the government. It’s the most common loan for homes and for rentals, with good rates for borrowers with solid credit, and down payments that depend on whether you live there.',
+				sections: [
+					s('Who it’s for', [
+						'Buyers with steady income and good credit.',
+						'Homes you live in, second homes, and rentals of one to four units.'
+					]),
+					s('Down payments', [
+						'Homes you live in: as little as 3 to 5 percent down for many buyers.',
+						'Rentals: usually 15 to 25 percent down, with a higher rate than a home you live in.',
+						'Less than 20 percent down on a home you live in usually means mortgage insurance until you reach enough equity.'
+					]),
+					s('What lenders look at', [
+						'Your credit score, your debts compared with your income, your savings after closing, and the property.',
+						'For rentals, lenders may count part of the expected rent as income.'
+					]),
+					s('Ask your lender', [
+						'How many financed properties they allow, and what changes as you add more.',
+						'The rate, points and fees in writing. Compare at least three lenders. See Choosing a lender.'
+					])
+				],
+				calculators: ['afford'],
+				guide: 'loan-playbook'
 			},
 			{
 				id: 'fha-and-low-down',
 				name: 'FHA and low-down-payment loans',
 				icon: 'key',
 				note: 'Small down payments for homes you live in',
-				calculators: ['when-can-i-buy', 'house-hack']
+				status: 'draft',
+				summary:
+					'FHA loans and other low-down-payment loans let you buy a home you live in with a small down payment. For new investors, they’re the starting point for house hacking and the Sneaky Rental.',
+				sections: [
+					s('The main options', [
+						'FHA: as little as 3.5 percent down, with easier credit rules. Can be used on one to four units.',
+						'Conventional low-down loans: as little as 3 to 5 percent down for many buyers.',
+						'VA and USDA: no down payment for those who qualify. See VA loans.'
+					]),
+					s('The rules', [
+						'You must live in the home, usually for at least a year.',
+						'FHA has mortgage insurance, and on many loans it lasts for the life of the loan unless you refinance.',
+						'The home must meet the loan’s condition standards, so major fixer-uppers may not qualify.'
+					]),
+					s('How investors use them', [
+						'Buy a two-to-four unit home, live in one unit and rent the others. See House hacking.',
+						'Live there a year, then move, keep it as a rental and buy the next one. See The Sneaky Rental.'
+					])
+				],
+				calculators: ['when-can-i-buy', 'house-hack'],
+				guide: 'loan-playbook'
 			},
 			{
 				id: 'va-loans',
 				name: 'VA loans',
 				icon: 'shield',
 				note: 'For veterans and service members',
+				status: 'draft',
+				summary:
+					'VA loans help veterans, service members and some surviving spouses buy a home they live in, often with no down payment and no monthly mortgage insurance.',
+				sections: [
+					s('The benefits', [
+						'No down payment for many borrowers.',
+						'No monthly mortgage insurance.',
+						'Competitive rates, and limits on some closing costs.'
+					]),
+					s('The rules', [
+						'You need a certificate of eligibility based on your service.',
+						'You must live in the home. Like other owner-occupied loans, you can move later and keep it as a rental.',
+						'Most borrowers pay a one-time VA funding fee, which some veterans with a service-connected disability don’t pay.'
+					]),
+					s('How investors use them', [
+						'Buy a two-to-four unit home, live in one unit and rent the rest.',
+						'In some cases you can use your VA benefit again while you still own an earlier VA home. Ask a lender who does many VA loans.'
+					])
+				],
 				calculators: ['when-can-i-buy']
 			},
 			{
@@ -1222,6 +1528,23 @@ export const LIBRARY = [
 				name: 'Second-home loans',
 				icon: 'home',
 				note: 'Vacation homes with a lower down payment',
+				status: 'draft',
+				summary:
+					'A second-home loan is for a home you use yourself for part of the year, like a vacation home. It usually needs a smaller down payment and a lower rate than a rental loan, with rules on how you use it.',
+				sections: [
+					s('How it compares', [
+						'Down payments often start around 10 percent, versus 15 to 25 percent for a rental.',
+						'Rates are usually between a home you live in and a rental.'
+					]),
+					s('The rules', [
+						'You must use it yourself for part of the year, and it’s usually a reasonable distance from your main home or in a vacation area.',
+						'It can’t be run as a full-time rental. Some lenders allow occasional renting. Ask before you sign.',
+						'Saying a home is a second home when it’s really a rental is mortgage fraud.'
+					]),
+					s('When it fits', [
+						'You want a vacation home you’ll use, and you’d like it to earn some income when you’re away.'
+					])
+				],
 				calculators: ['short-term']
 			},
 			{
@@ -1229,6 +1552,26 @@ export const LIBRARY = [
 				name: 'DSCR loans',
 				icon: 'percent',
 				note: 'Qualify on the rent, not your income',
+				status: 'draft',
+				summary:
+					'A DSCR loan is a rental loan that qualifies on the property’s rent instead of your personal income. It’s popular with self-employed investors and with people who own many rentals.',
+				sections: [
+					s('How it works', [
+						'DSCR means debt service coverage ratio: the rent divided by the monthly payment, taxes, insurance and HOA dues.',
+						'Lenders often want a ratio of 1.0 to 1.25 or higher, meaning the rent covers the payment with some room.',
+						'Your credit and savings still matter, but you usually don’t show tax returns or pay stubs.'
+					]),
+					s('Trade-offs', [
+						'Rates and fees are usually higher than a conventional loan.',
+						'Down payments are often 20 to 25 percent.',
+						'Many have prepayment penalties if you sell or refinance in the first few years. Ask before you sign.'
+					]),
+					s('When it fits', [
+						'Your tax returns don’t show enough income because of write-offs or self-employment.',
+						'You’ve reached the number of conventional loans lenders will give you.',
+						'You want to buy in an LLC. Many DSCR lenders allow it.'
+					])
+				],
 				calculators: ['dscr']
 			},
 			{
@@ -1236,6 +1579,26 @@ export const LIBRARY = [
 				name: 'Hard money and private money',
 				icon: 'clock',
 				note: 'Fast, short loans for flips and BRRRR',
+				status: 'draft',
+				summary:
+					'Hard money and private money are short loans for buying and fixing a property fast. They cost more than a bank loan, and they’re made to be paid off by a sale or a refinance.',
+				sections: [
+					s('Hard money', [
+						'Loans from companies that lend on the property’s value, often including the rehab cost.',
+						'Higher rates plus points up front, with terms of months to a few years.',
+						'Approval is fast, and the deal matters more than your income.'
+					]),
+					s('Private money', [
+						'Loans from people you know, or investors who want a return on their savings.',
+						'Terms are whatever you agree on: rate, length and how payments work.',
+						'Put it all in writing with a promissory note and a lien on the property, prepared by an attorney.'
+					]),
+					s('Use them wisely', [
+						'Have a clear exit: sell the flip or refinance the BRRRR before the loan comes due.',
+						'Count every point, fee and month of interest in your numbers.',
+						'Plan for the rehab taking longer than expected.'
+					])
+				],
 				calculators: ['flip', 'brrrr']
 			},
 			{
@@ -1243,6 +1606,25 @@ export const LIBRARY = [
 				name: 'HELOCs and home equity',
 				icon: 'refresh',
 				note: 'Borrow against the equity you already have',
+				status: 'draft',
+				summary:
+					'A HELOC, or home equity line of credit, lets you borrow against the equity in a home you already own. Investors use it for down payments and rehabs, then pay it back from a refinance or sale.',
+				sections: [
+					s('How it works', [
+						'You get a credit line based on your home’s value minus what you owe.',
+						'You only pay interest on what you use, and the rate usually changes with the market.',
+						'Many HELOCs let you pay interest only for the first years, then switch to paying it back.'
+					]),
+					s('How investors use it', [
+						'A down payment or the cash for a rehab.',
+						'Pay it down with the cash-out refinance or sale, then use it again on the next deal.'
+					]),
+					s('Risks', [
+						'Your home secures the loan. If a deal goes wrong, your home is on the line.',
+						'Rising rates raise your payment.',
+						'Banks can freeze or lower credit lines in a downturn, so don’t count on it as your only reserve.'
+					])
+				],
 				calculators: []
 			},
 			{
@@ -1250,6 +1632,25 @@ export const LIBRARY = [
 				name: 'Refinancing and cash-out',
 				icon: 'refresh',
 				note: 'A new loan to lower the rate or pull cash out',
+				status: 'draft',
+				summary:
+					'A refinance replaces your loan with a new one, to lower your rate or payment, change the loan’s length, or pull cash out of your equity.',
+				sections: [
+					s('Two kinds', [
+						'Rate-and-term: a new rate or length, with no cash out.',
+						'Cash-out: a bigger loan than you owe, and you keep the difference. For rentals, lenders usually lend up to 70 to 75 percent of the value.'
+					]),
+					s('When it makes sense', [
+						'Rates have fallen enough that the savings beat the closing costs in a reasonable time.',
+						'You’ve added value, as in BRRRR, and want your cash back for the next deal.',
+						'You want to move from a short, expensive loan, like hard money, to a long-term one.'
+					]),
+					s('Watch for', [
+						'Closing costs, which can be several percent of the loan.',
+						'Waiting periods: many lenders require you to own the property for some months first.',
+						'A higher payment after cash-out. Make sure the rental still cash flows.'
+					])
+				],
 				calculators: ['refinance']
 			},
 			{
@@ -1257,6 +1658,25 @@ export const LIBRARY = [
 				name: 'Commercial and portfolio loans',
 				icon: 'briefcase',
 				note: 'Five-plus units and loans held by the bank',
+				status: 'draft',
+				summary:
+					'Commercial loans are for five or more units and other commercial property. Portfolio loans are held by the bank that makes them, so they can bend the usual rules. Both lean on the property’s income.',
+				sections: [
+					s('Commercial loans', [
+						'Based mostly on the property’s net operating income and how well it covers the payment.',
+						'Down payments are often 20 to 35 percent.',
+						'Terms are often five to ten years, with a large balance due at the end that you refinance or pay off.'
+					]),
+					s('Portfolio loans', [
+						'Made by local banks and credit unions that keep the loan instead of selling it.',
+						'They can lend on properties or borrowers that don’t fit standard rules, like many properties on one loan.',
+						'Build a relationship: banks lend more easily to people who bank with them.'
+					]),
+					s('What to ask', [
+						'The rate, how long it’s fixed, the fees and any prepayment penalty.',
+						'Whether you have to sign a personal guarantee.'
+					])
+				],
 				calculators: ['commercial']
 			},
 			{
@@ -1264,6 +1684,25 @@ export const LIBRARY = [
 				name: 'Seller financing',
 				icon: 'people',
 				note: 'The seller is the bank',
+				status: 'draft',
+				summary:
+					'With seller financing, the seller is the bank. Instead of getting all the money at closing, they take a down payment and you pay them over time.',
+				sections: [
+					s('When sellers agree', [
+						'They own the home free and clear, or close to it.',
+						'They want monthly income, or want to spread out the taxes on their gain.',
+						'The property is hard to finance with a bank, or the seller wants a fast close.'
+					]),
+					s('What you negotiate', [
+						'Price, down payment, rate, monthly payment and how long until the balance is due.',
+						'You can often trade a higher price for a lower rate, or a bigger down payment for better terms.'
+					]),
+					s('Protect both sides', [
+						'Use a real estate attorney to write the promissory note and the mortgage or deed of trust.',
+						'Get title insurance, and record the documents.',
+						'Plan how you’ll pay the balance when it comes due, usually with a refinance.'
+					])
+				],
 				calculators: []
 			},
 			t(
@@ -3125,13 +3564,56 @@ export const LIBRARY = [
 				name: 'Making the offer',
 				icon: 'tag',
 				note: 'Price, terms and how to stand out',
-				calculators: ['max-offer']
+				status: 'draft',
+				summary:
+					'A strong offer is more than a price. Know your maximum before you write it, then use terms like timing, deposit and conditions to make your offer the one the seller wants.',
+				sections: [
+					s('Before you write it', [
+						'Run the numbers and set your maximum price. Don’t go past it in the moment.',
+						'Ask your agent what the seller cares about: price, speed, certainty or a later move-out.'
+					]),
+					s('Terms that win', [
+						'A closing date that fits the seller’s plans.',
+						'A larger earnest money deposit, which shows you’re serious.',
+						'Fewer or shorter contingencies, but never give up an inspection on a home you haven’t checked.'
+					]),
+					s('How to stand out', [
+						'Include a pre-approval letter, or proof of funds for cash.',
+						'Keep it clean and simple, with few requests.',
+						'Offer to rent the home back to the seller for a short time if they need it.'
+					]),
+					s('Know when to walk away', [
+						'Another buyer paying more than your numbers allow isn’t a deal you lost. It’s a deal you avoided.'
+					])
+				],
+				calculators: ['max-offer'],
+				guide: 'deal-checklist'
 			},
 			{
 				id: 'after-the-inspection',
 				name: 'After the inspection',
 				icon: 'eye',
 				note: 'Repairs, credits and price cuts',
+				status: 'draft',
+				summary:
+					'The inspection report is your chance to renegotiate. Focus on real problems, not small ones, and decide whether you want repairs, a credit or a lower price.',
+				sections: [
+					s('Sort the report', [
+						'Safety issues and big systems: roof, foundation, electrical, plumbing, heating and cooling, and water damage.',
+						'Normal wear and small fixes, which most sellers won’t pay for.',
+						'Get bids from contractors for the big items, so your request is based on real numbers.'
+					]),
+					s('Three ways to ask', [
+						'Repairs: the seller fixes it before closing, but you don’t control the quality.',
+						'A credit at closing: you get money toward your costs and do the work yourself.',
+						'A lower price: lowers your loan, your down payment and sometimes your taxes.'
+					]),
+					s('Keep it reasonable', [
+						'Ask for the few things that matter most. A long list of small items can sour the deal.',
+						'Share the report pages and bids to back up your request.',
+						'Know your walk-away point before you send it.'
+					])
+				],
 				calculators: ['rehab']
 			},
 			{
@@ -3139,6 +3621,25 @@ export const LIBRARY = [
 				name: 'Seller credits and concessions',
 				icon: 'receipt',
 				note: 'Get help with closing costs or a rate buy-down',
+				status: 'draft',
+				summary:
+					'A seller concession is money the seller puts toward your costs at closing. It can lower the cash you need to buy, or pay to lower your interest rate.',
+				sections: [
+					s('What it can pay for', [
+						'Closing costs, like lender fees, title fees and prepaid taxes and insurance.',
+						'Points to buy down your interest rate, either for the life of the loan or for the first years.',
+						'Loans limit concessions to a percentage of the price, which depends on the loan type and down payment. Ask your lender.'
+					]),
+					s('When to ask', [
+						'When homes are sitting on the market and sellers are cutting prices.',
+						'After the inspection, as a credit instead of repairs.'
+					]),
+					s('Price or concession?', [
+						'A price cut lowers your loan and payment for good.',
+						'A concession lowers the cash you need now, or your rate.',
+						'Ask your lender to compare both. A rate buy-down often saves more each month than the same money off the price.'
+					])
+				],
 				calculators: []
 			},
 			{
@@ -3146,6 +3647,25 @@ export const LIBRARY = [
 				name: 'Talking to off-market sellers',
 				icon: 'mail',
 				note: 'Find out what the seller really needs',
+				status: 'draft',
+				summary:
+					'Off-market sellers aren’t listed with an agent, and most aren’t thinking about price first. Find out what problem they need solved, and build your offer around it.',
+				sections: [
+					s('Listen first', [
+						'Ask why they’re thinking about selling, what they’d do with the money, and when they need to move.',
+						'Common reasons: an inherited home, a move, money trouble, a tired landlord or a home that needs too much work.'
+					]),
+					s('Solve the problem', [
+						'Speed: a fast, certain close.',
+						'Simplicity: buying as-is, with no repairs or showings.',
+						'Flexibility: letting them stay a while, taking what they leave behind, or seller financing. See Seller financing.'
+					]),
+					s('Be honest', [
+						'Explain how you got to your price, and what you’ll need to spend on the home.',
+						'Never pressure or mislead a seller. Your reputation is how future deals find you.',
+						'Encourage them to talk to family or an advisor before signing.'
+					])
+				],
 				calculators: []
 			},
 			{
@@ -3153,6 +3673,26 @@ export const LIBRARY = [
 				name: 'Working with agents',
 				icon: 'people',
 				note: 'The listing agent, your agent and multiple offers',
+				status: 'draft',
+				summary:
+					'Agents are on both sides of most deals. Know who each agent works for, make the listing agent’s job easy, and lean on your own agent for what they know about the market.',
+				sections: [
+					s('Your agent', [
+						'Works for you and should know investment property, rents and local values.',
+						'Find one who will send you deals that fit your numbers and help you move fast.',
+						'Agree on how they’re paid before you start, in writing.'
+					]),
+					s('The listing agent', [
+						'Works for the seller and wants a clean, sure close.',
+						'Ask what matters most to the seller, and whether there are other offers.',
+						'Be easy to work with: quick answers, a complete offer and a lender who returns calls.'
+					]),
+					s('Multiple offers', [
+						'Decide your best price and terms before the deadline, not after.',
+						'Escalation clauses can help, but set a cap you can afford.',
+						'Don’t waive protections you need just to win.'
+					])
+				],
 				calculators: []
 			},
 			{
@@ -3160,13 +3700,54 @@ export const LIBRARY = [
 				name: 'Contractor bids',
 				icon: 'wrench',
 				note: 'Compare bids and set clear terms',
-				calculators: ['rehab']
+				status: 'draft',
+				summary:
+					'Getting several bids for the same work helps you find a fair price and a contractor you can trust. The key is a clear scope, so every bid prices the same job.',
+				sections: [
+					s('Write a clear scope', [
+						'List every item, with materials and finish levels, room by room.',
+						'Give the same scope to at least three contractors.'
+					]),
+					s('Compare more than price', [
+						'Check licenses, insurance, reviews and recent jobs you can see.',
+						'Look at what each bid leaves out: permits, materials, cleanup or dumpster.',
+						'The lowest bid often becomes the highest cost through change orders.'
+					]),
+					s('Set the terms', [
+						'A written contract with the scope, price, start and finish dates and payment schedule.',
+						'Pay as work is completed, never most of the money up front.',
+						'Get lien waivers when you pay, so suppliers can’t put a lien on your property.',
+						'See Hiring contractors under Construction.'
+					])
+				],
+				calculators: ['rehab'],
+				guide: 'rehab-toolkit'
 			},
 			{
 				id: 'lender-terms',
 				name: 'Lender terms',
 				icon: 'bank',
 				note: 'Rates, fees and what you can ask for',
+				status: 'draft',
+				summary:
+					'Loans aren’t take-it-or-leave-it. Compare offers from several lenders, and ask each one to beat the others on the rate, fees and terms.',
+				sections: [
+					s('Compare apples to apples', [
+						'Get official loan estimates from at least three lenders on the same day, for the same loan.',
+						'Compare the rate, points and lender fees together, not just the rate.',
+						'Ask about prepayment penalties, especially on DSCR and commercial loans.'
+					]),
+					s('What you can ask for', [
+						'Lower lender fees or a lower rate to match a competitor.',
+						'A rate lock that lasts long enough to close.',
+						'Credits toward closing costs.'
+					]),
+					s('Build relationships', [
+						'A lender who closes on time is worth more than one who is slightly cheaper.',
+						'Local banks and credit unions often give better terms to repeat borrowers.',
+						'See Choosing a lender under Financing.'
+					])
+				],
 				calculators: ['refinance']
 			},
 			{
@@ -3174,6 +3755,27 @@ export const LIBRARY = [
 				name: 'Low appraisals',
 				icon: 'scale',
 				note: 'What to do when the value comes in short',
+				status: 'draft',
+				summary:
+					'When the appraisal comes in below the price, your lender lends on the lower value. You can renegotiate, challenge it, pay the gap or walk away, depending on your contract.',
+				sections: [
+					s('Your options', [
+						'Ask the seller to lower the price to the appraised value.',
+						'Split the difference with the seller.',
+						'Pay the gap in cash, if the deal still works at your numbers.',
+						'Cancel, if your contract has an appraisal contingency.'
+					]),
+					s('Challenge the appraisal', [
+						'Ask your lender for a reconsideration of value.',
+						'Send recent sales the appraiser missed, along with upgrades they didn’t count.',
+						'It doesn’t always work, so plan for your other options at the same time.'
+					]),
+					s('Prevent it', [
+						'Don’t offer far above recent sales unless you’re ready to pay the gap.',
+						'Give your agent a list of upgrades and recent sales to share with the appraiser.',
+						'In BRRRR, base your plan on a conservative value. See BRRRR.'
+					])
+				],
 				calculators: []
 			}
 		]
