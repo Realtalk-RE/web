@@ -388,7 +388,7 @@
 		background: none;
 		padding: 0.5rem 0.25rem;
 		font: inherit;
-		font-size: 1.25rem;
+		font-size: 1.0625rem;
 		font-weight: 600;
 		color: var(--rt-ink-2, #6b7280);
 		cursor: pointer;
@@ -401,8 +401,8 @@
 	.mode-pill {
 		position: relative;
 		flex: none;
-		width: 7.5rem;
-		height: 3.75rem;
+		width: 5.625rem;
+		height: 2.8125rem;
 		padding: 0;
 		border: 0;
 		border-radius: 999px;
@@ -426,17 +426,17 @@
 	}
 	.mode-pill__knob {
 		position: absolute;
-		top: 0.375rem;
-		left: 0.375rem;
-		width: 3rem;
-		height: 3rem;
+		top: 0.28rem;
+		left: 0.28rem;
+		width: 2.25rem;
+		height: 2.25rem;
 		border-radius: 50%;
 		background: #fff;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 		transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
 	}
 	.mode-pill--right .mode-pill__knob {
-		transform: translateX(3.75rem);
+		transform: translateX(2.8125rem);
 	}
 	/* Inside the dark Training panel */
 	.mode-pick--dark {
