@@ -358,7 +358,8 @@ export const LIBRARY = [
 							'Live in each home as long as your loan requires and follow its rules.',
 							'Buy homes that will still work as rentals after you move.'
 						]
-					}
+					},
+					s('Go deeper', [{ label: 'sneakyrental.com', href: 'https://sneakyrental.com' }])
 				],
 				calculators: ['build-a-portfolio', 'house-hack'],
 				guide: 'house-hacking'
@@ -563,7 +564,8 @@ export const LIBRARY = [
 						'Plan to move out after a year or two and keep it as a full rental. See The Sneaky Rental.'
 					]),
 					s('Go deeper', [
-						'The House hacking and the Sneaky Rental subject under Strategies covers each step in more detail.'
+						{ label: 'House hacking and the Sneaky Rental', href: '/learn/house-hacking' },
+						{ label: 'sneakyrental.com', href: 'https://sneakyrental.com' }
 					])
 				],
 				calculators: ['house-hack', 'home-cost'],
@@ -594,7 +596,9 @@ export const LIBRARY = [
 						'Extra bedrooms or a separate unit let you rent part of it while you live there.'
 					]),
 					s('Go deeper', [
-						'Read The Sneaky Rental Strategy under David’s books, and the House hacking and the Sneaky Rental subject under Strategies.'
+						{ label: 'The Sneaky Rental Strategy, in David’s books', href: '/learn/books/the-sneaky-rental-strategy' },
+						{ label: 'House hacking and the Sneaky Rental', href: '/learn/house-hacking' },
+						{ label: 'sneakyrental.com', href: 'https://sneakyrental.com' }
 					])
 				],
 				calculators: ['build-a-portfolio']
@@ -787,7 +791,7 @@ export const LIBRARY = [
 						'Rules change. Have a backup plan, like a mid-term or long-term rental that still works.'
 					]),
 					s('Go deeper', [
-						'The Short- and mid-term rentals subject under Strategies covers each step in more detail.'
+						{ label: 'Short- and mid-term rentals', href: '/learn/short-and-mid-term' }
 					])
 				],
 				calculators: ['short-term']
@@ -1244,8 +1248,9 @@ export const LIBRARY = [
 						'Really live in each home for the time your loan requires. Ask your lender what that is.',
 						'Plan each home’s numbers as a rental before you buy it.'
 					]),
-					s('Learn more', [
-						'Read The Sneaky Rental Strategy under David’s books.'
+					s('Go deeper', [
+						{ label: 'The Sneaky Rental Strategy, in David’s books', href: '/learn/books/the-sneaky-rental-strategy' },
+						{ label: 'sneakyrental.com', href: 'https://sneakyrental.com' }
 					])
 				],
 				['house-hack', 'when-can-i-buy']
