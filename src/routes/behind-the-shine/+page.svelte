@@ -4,7 +4,6 @@
 	import Input from '#lib/components/Input/Input.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Checkbox from '#lib/components/Toggle/Checkbox.svelte';
-	import { featureOn } from '#lib/features.js';
 
 	const SECTIONS = [
 		['Live Q&A', 'When David goes live, and how to get your question in'],
@@ -17,27 +16,39 @@
 		['Stay with us', 'A Coast to Coast Getaways stay']
 	];
 
+	let email = $state('');
 	let phone = $state('');
 	let consent = $state(false);
 	let busy = $state(false);
 	let done = $state(false);
+	let emailError = $state('');
+	let phoneError = $state('');
 	let error = $state('');
+
+	const ready = $derived(email.trim() !== '' && phone.trim() !== '');
 
 	async function signUp(event) {
 		event.preventDefault();
+		emailError = phoneError = error = '';
 		if (!consent) {
-			error = 'Check the box to agree to texts.';
+			error = 'Check the box to sign up.';
 			return;
 		}
 		busy = true;
-		error = '';
 		try {
-			const res = await fetch('/api/v1/textletter/subscribe', {
+			const res = await fetch('/behind-the-shine/subscribe', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ phone, consent: true, source: 'behind-the-shine' })
+				body: JSON.stringify({ email: email.trim(), phone: phone.trim(), consent: true })
 			});
-			if (!res.ok) throw new Error();
+			const data = await res.json().catch(() => ({}));
+			if (!res.ok) {
+				const message = data.error ?? 'We couldn’t sign you up. Try again.';
+				if (data.field === 'email') emailError = message;
+				else if (data.field === 'phone') phoneError = message;
+				else error = message;
+				return;
+			}
 			done = true;
 		} catch {
 			error = 'We couldn’t sign you up. Try again.';
@@ -58,25 +69,25 @@
 >
 	<div class="shine">
 		<section aria-label="Sign up">
-			{#if !featureOn('textletter')}
-				<p class="shine__soon">Signups open soon.</p>
-			{:else if done}
-				<p class="shine__soon">You’re in. Your welcome text is on its way.</p>
+			{#if done}
+				<p class="shine__soon">You’re in. Watch your inbox and your texts for Behind the Shine.</p>
 			{:else}
 				<form class="shine__form" onsubmit={signUp}>
+					<Input label="Email" inputmode="email" bind:value={email} error={emailError} />
 					<Input
 						label="Mobile number"
 						inputmode="tel"
-						placeholder="+1 555 555 5555"
+						placeholder="(555) 555-5555"
 						bind:value={phone}
-						{error}
+						error={phoneError}
 					/>
 					<Checkbox
-						label="Text me Behind the Shine each week. Msg and data rates may apply. Reply STOP to cancel."
+						label="Send me Behind the Shine each week by email and text. Msg and data rates may apply. Reply STOP to cancel texts. Unsubscribe from emails any time."
 						bind:checked={consent}
 					/>
-					<Button variant="primary" type="submit" disabled={busy || !phone.trim()}
-						>Sign up now</Button
+					{#if error}<p class="shine__error" role="alert">{error}</p>{/if}
+					<Button variant="primary" type="submit" disabled={busy || !ready}
+						>{busy ? 'Signing you up…' : 'Sign up now'}</Button
 					>
 				</form>
 			{/if}
@@ -110,6 +121,11 @@
 		background: var(--rt-wash);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
+	}
+	.shine__error {
+		margin: 0;
+		color: var(--rt-error, #d14343);
+		font-size: var(--rt-body-size);
 	}
 	.shine__form {
 		display: flex;

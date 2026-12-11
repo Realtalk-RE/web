@@ -681,7 +681,9 @@ export const LIBRARY = [
 				'The Seeing Greene newsletter covers the reports and news that matter, with what they mean for investors.',
 				[
 					s('How to get it', [
-						'Download any free guide and choose to get the newsletter.',
+						'Sign up for Behind the Shine with your email and mobile number. It comes each week by email and text.',
+						{ label: 'Sign up for Behind the Shine', href: '/behind-the-shine' },
+						'You can also get it when you download any free guide.',
 						{ label: 'Free guides', href: '/guides' }
 					])
 				]

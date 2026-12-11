@@ -180,6 +180,8 @@ Then:
 
 ## 7. Behind the Shine textletter
 
+**Now (David, December 11, 2026):** `/behind-the-shine` takes an email and mobile number and posts to `/behind-the-shine/subscribe` in the web app, which saves both to Kit (phone in the `phone_number` field), adds the person to the Kit form "Behind the Shine – Textletter" and tags them "SMS – Behind the Shine opt-in", "Newsletter – Seeing Greene" and "Source – Website/Podcast". Needs `KIT_API_KEY` (Kit v4 API key) on the web service. The API endpoint below can replace it later.
+
 **Website:** `/behind-the-shine` with the mobile number signup and a consent checkbox. It posts to the endpoint below.
 
 **Endpoint:** `POST /api/v1/textletter/subscribe`, public, taking `{ phone, consent: true, source }`.
