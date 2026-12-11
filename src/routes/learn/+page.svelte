@@ -4,7 +4,18 @@
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import { onMount } from 'svelte';
 	import { GROUPS } from '#lib/learn/subjects.js';
+	import {
+		HOST_NAME,
+		briefing,
+		greeting,
+		setSound,
+		sfx,
+		soundOn,
+		speak,
+		stopVoice
+	} from '#lib/learn/host.js';
 
 	const active = $derived(
 		GROUPS.find((g) => g.id === page.url.searchParams.get('tab')) ?? GROUPS[0]
@@ -15,12 +26,69 @@
 	);
 	const pad = (n) => String(n).padStart(2, '0');
 
+	let sound = $state(false);
+	let speaking = $state(false);
+	let typed = $state('');
+	let reduceMotion = false;
+	let typer;
+
+	/** Type a line out, and say it when sound is on. */
+	function brief(text, id) {
+		clearInterval(typer);
+		if (reduceMotion) typed = text;
+		else {
+			typed = '';
+			let i = 0;
+			typer = setInterval(() => {
+				i += 2;
+				typed = text.slice(0, i);
+				if (i >= text.length) clearInterval(typer);
+			}, 18);
+		}
+		if (sound) {
+			speak(text, {
+				id,
+				onstart: () => (speaking = true),
+				onend: () => (speaking = false)
+			});
+		}
+	}
+
+	onMount(() => {
+		reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		sound = soundOn();
+		if (page.url.searchParams.get('tab')) brief(briefing(active, activeIndex, GROUPS.length), active.id);
+		else brief(greeting(), 'greeting');
+		return () => {
+			clearInterval(typer);
+			stopVoice();
+		};
+	});
+
+	function toggleSound() {
+		sound = !sound;
+		setSound(sound);
+		if (sound) {
+			sfx.online();
+			setTimeout(() => brief(greeting(), 'greeting'), 350);
+		} else {
+			speaking = false;
+		}
+	}
+
 	function pick(event, id) {
 		event.preventDefault();
+		if (id === active.id) return;
+		if (sound) sfx.open();
 		const url = new URL(page.url);
 		url.searchParams.set('tab', id);
-		goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+		goto(url, { replaceState: true, noScroll: true, keepFocus: true }).then(() =>
+			brief(briefing(active, activeIndex, GROUPS.length), active.id)
+		);
 	}
+
+	const hover = () => sound && sfx.hover();
+	const click = () => sound && sfx.click();
 </script>
 
 <Seo
@@ -34,9 +102,32 @@
 
 		<div class="hud__status" aria-hidden="true">
 			<span class="hud__dot"></span>
-			<span>LEARN SYSTEM ONLINE</span>
+			<span>TRAINING SYSTEM ONLINE</span>
 			<span class="hud__rule"></span>
 			<span>{pad(GROUPS.length)} SECTIONS</span>
+		</div>
+
+		<div class="host" class:host--speaking={speaking}>
+			<div class="host__orb" aria-hidden="true">
+				<span class="host__core"></span>
+				<span class="host__wave">
+					{#each [0, 1, 2, 3, 4] as b (b)}<i style:--b={b}></i>{/each}
+				</span>
+			</div>
+			<div class="host__body">
+				<p class="host__name">{HOST_NAME} <span>· TRAINING CO-PILOT</span></p>
+				<p class="host__line" aria-live="polite">{typed}<span class="host__caret" aria-hidden="true"></span></p>
+			</div>
+			<button
+				type="button"
+				class="host__sound"
+				aria-pressed={sound}
+				onclick={toggleSound}
+				title={sound ? 'Turn sound off' : 'Turn sound on'}
+			>
+				<Icon name={sound ? 'waves' : 'mute'} size={18} />
+				<span>{sound ? 'Sound on' : 'Sound off'}</span>
+			</button>
 		</div>
 
 		<nav class="hud-tabs" aria-label="Learn sections">
@@ -46,6 +137,7 @@
 					class="hud-tab"
 					aria-current={g.id === active.id ? 'page' : undefined}
 					onclick={(e) => pick(e, g.id)}
+					onpointerenter={hover}
 				>
 					<span class="hud-tab__index">{pad(i + 1)}</span>
 					<span class="hud-tab__icon"><Icon name={g.icon} size={18} /></span>
@@ -83,7 +175,7 @@
 			<ul class="hud-cards">
 				{#each active.items as s, i (s.id)}
 					<li>
-						<a class="hud-card" href={s.href}>
+						<a class="hud-card" href={s.href} onpointerenter={hover} onclick={click}>
 							<span class="hud-card__index">MOD {pad(i + 1)}</span>
 							<span class="hud-card__icon"><Icon name={s.icon} size={22} /></span>
 							<span class="hud-card__name">{s.name}</span>
@@ -101,9 +193,9 @@
 	.hud {
 		--hud-bg: #050b16;
 		--hud-bg-2: #0a1628;
-		--hud-cyan: #3be2ff;
-		--hud-cyan-dim: rgba(59, 226, 255, 0.22);
-		--hud-cyan-faint: rgba(59, 226, 255, 0.08);
+		--hud-cyan: #3d9bff;
+		--hud-cyan-dim: rgba(61, 155, 255, 0.22);
+		--hud-cyan-faint: rgba(61, 155, 255, 0.08);
 		--hud-text: #e6f6ff;
 		--hud-text-2: #8fb3c7;
 		--hud-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
@@ -115,13 +207,13 @@
 		border-radius: 1.25rem;
 		border: 1px solid var(--hud-cyan-dim);
 		background:
-			radial-gradient(120% 80% at 50% -10%, rgba(59, 226, 255, 0.14), transparent 60%),
+			radial-gradient(120% 80% at 50% -10%, rgba(61, 155, 255, 0.14), transparent 60%),
 			linear-gradient(180deg, var(--hud-bg-2), var(--hud-bg));
 		color: var(--hud-text);
 		font-family: var(--rt-font-family);
 		box-shadow:
 			0 0 0 1px rgba(0, 0, 0, 0.4),
-			0 24px 60px -30px rgba(59, 226, 255, 0.35);
+			0 24px 60px -30px rgba(61, 155, 255, 0.35);
 	}
 	.hud__grid {
 		position: absolute;
@@ -156,6 +248,127 @@
 		flex: 1;
 		height: 1px;
 		background: linear-gradient(90deg, var(--hud-cyan-dim), transparent);
+	}
+
+	/* Host */
+	.host {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: var(--rt-space-4);
+		margin-bottom: var(--rt-space-4);
+		padding: var(--rt-space-3) var(--rt-space-4);
+		border: 1px solid var(--hud-cyan-dim);
+		background: linear-gradient(90deg, rgba(61, 155, 255, 0.12), rgba(5, 11, 22, 0.4) 70%);
+		clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+	}
+	.host__orb {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 3.25rem;
+		height: 3.25rem;
+		border-radius: 50%;
+		border: 1px solid var(--hud-cyan-dim);
+		background: radial-gradient(circle, rgba(61, 155, 255, 0.35), transparent 70%);
+	}
+	.host__core {
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: #cfe6ff;
+		box-shadow:
+			0 0 10px var(--hud-cyan),
+			0 0 24px var(--hud-cyan);
+		animation: hud-pulse 2.4s ease-in-out infinite;
+	}
+	.host__wave {
+		position: absolute;
+		inset: 0;
+		display: none;
+		align-items: center;
+		justify-content: center;
+		gap: 3px;
+	}
+	.host__wave i {
+		width: 3px;
+		height: 30%;
+		border-radius: 2px;
+		background: var(--hud-cyan);
+		box-shadow: 0 0 6px var(--hud-cyan);
+		animation: host-wave 0.7s ease-in-out infinite;
+		animation-delay: calc(var(--b) * -0.12s);
+	}
+	.host--speaking .host__core {
+		display: none;
+	}
+	.host--speaking .host__wave {
+		display: flex;
+	}
+	.host--speaking .host__orb {
+		border-color: var(--hud-cyan);
+		box-shadow: 0 0 18px rgba(61, 155, 255, 0.5);
+	}
+	.host__name {
+		margin: 0;
+		font-family: var(--hud-mono);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.24em;
+		color: var(--hud-cyan);
+		text-shadow: 0 0 8px rgba(61, 155, 255, 0.6);
+	}
+	.host__name span {
+		font-weight: 400;
+		color: var(--hud-text-2);
+		text-shadow: none;
+	}
+	.host__line {
+		min-height: 2.6em;
+		margin: var(--rt-space-1) 0 0;
+		font-size: var(--rt-body-size);
+		line-height: 1.3;
+		color: var(--hud-text);
+	}
+	.host__caret {
+		display: inline-block;
+		width: 0.5em;
+		height: 1em;
+		margin-left: 2px;
+		vertical-align: -0.15em;
+		background: var(--hud-cyan);
+		animation: hud-pulse 1s steps(1) infinite;
+	}
+	.host__sound {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-2) var(--rt-space-3);
+		border: 1px solid var(--hud-cyan-dim);
+		background: transparent;
+		color: var(--hud-text-2);
+		font-family: var(--hud-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		cursor: pointer;
+		transition:
+			color 0.2s ease,
+			border-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+	.host__sound:hover {
+		color: var(--hud-text);
+		border-color: var(--hud-cyan);
+	}
+	.host__sound[aria-pressed='true'] {
+		color: var(--hud-cyan);
+		border-color: var(--hud-cyan);
+		box-shadow: inset 0 0 12px rgba(61, 155, 255, 0.25);
+	}
+	.host__sound:focus-visible {
+		outline: 2px solid var(--hud-cyan);
+		outline-offset: 2px;
 	}
 
 	/* Tabs */
@@ -214,8 +427,8 @@
 	}
 	.hud-tab:hover {
 		color: var(--hud-text);
-		border-color: rgba(59, 226, 255, 0.5);
-		background: rgba(59, 226, 255, 0.06);
+		border-color: rgba(61, 155, 255, 0.5);
+		background: rgba(61, 155, 255, 0.06);
 	}
 	.hud-tab:focus-visible {
 		outline: 2px solid var(--hud-cyan);
@@ -224,9 +437,9 @@
 	.hud-tab[aria-current='page'] {
 		color: var(--hud-cyan);
 		border-color: var(--hud-cyan);
-		background: linear-gradient(180deg, rgba(59, 226, 255, 0.18), rgba(59, 226, 255, 0.04));
-		box-shadow: inset 0 0 18px rgba(59, 226, 255, 0.25);
-		text-shadow: 0 0 8px rgba(59, 226, 255, 0.7);
+		background: linear-gradient(180deg, rgba(61, 155, 255, 0.18), rgba(61, 155, 255, 0.04));
+		box-shadow: inset 0 0 18px rgba(61, 155, 255, 0.25);
+		text-shadow: 0 0 8px rgba(61, 155, 255, 0.7);
 	}
 	.hud-tab[aria-current='page'] .hud-tab__icon {
 		filter: drop-shadow(0 0 6px var(--hud-cyan));
@@ -285,12 +498,12 @@
 		position: absolute;
 		inset: 0;
 		border-radius: 50%;
-		border: 2px dashed rgba(59, 226, 255, 0.6);
+		border: 2px dashed rgba(61, 155, 255, 0.6);
 		animation: hud-spin 14s linear infinite;
 	}
 	.hud-reticle__ring--inner {
 		inset: 8px;
-		border: 1px solid rgba(59, 226, 255, 0.35);
+		border: 1px solid rgba(61, 155, 255, 0.35);
 		border-top-color: var(--hud-cyan);
 		animation-duration: 3s;
 	}
@@ -340,7 +553,7 @@
 		font-size: 1.75rem;
 		font-weight: 600;
 		color: var(--hud-cyan);
-		text-shadow: 0 0 12px rgba(59, 226, 255, 0.6);
+		text-shadow: 0 0 12px rgba(61, 155, 255, 0.6);
 	}
 
 	/* Subject cards */
@@ -365,7 +578,7 @@
 		height: 100%;
 		padding: var(--rt-space-3) var(--rt-space-4) var(--rt-space-4);
 		border: 1px solid var(--hud-cyan-dim);
-		background: linear-gradient(135deg, rgba(59, 226, 255, 0.07), rgba(10, 22, 40, 0.4) 60%);
+		background: linear-gradient(135deg, rgba(61, 155, 255, 0.07), rgba(10, 22, 40, 0.4) 60%);
 		color: var(--hud-text);
 		text-decoration: none;
 		clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
@@ -415,11 +628,11 @@
 	}
 	.hud-card:hover {
 		border-color: var(--hud-cyan);
-		box-shadow: inset 0 0 24px rgba(59, 226, 255, 0.15);
+		box-shadow: inset 0 0 24px rgba(61, 155, 255, 0.15);
 	}
 	.hud-card:hover .hud-card__icon {
 		border-color: var(--hud-cyan);
-		box-shadow: 0 0 12px rgba(59, 226, 255, 0.5);
+		box-shadow: 0 0 12px rgba(61, 155, 255, 0.5);
 	}
 	.hud-card:hover .hud-card__go {
 		opacity: 1;
@@ -435,6 +648,11 @@
 			transform: rotate(360deg);
 		}
 	}
+	@keyframes host-wave {
+		50% {
+			height: 75%;
+		}
+	}
 	@keyframes hud-pulse {
 		50% {
 			opacity: 0.35;
@@ -442,7 +660,10 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.hud__dot,
-		.hud-reticle__ring {
+		.hud-reticle__ring,
+		.host__core,
+		.host__wave i,
+		.host__caret {
 			animation: none;
 		}
 	}
@@ -465,6 +686,13 @@
 		}
 		.hud-panel {
 			padding: var(--rt-space-4);
+		}
+		.host {
+			grid-template-columns: auto 1fr;
+		}
+		.host__sound {
+			grid-column: 1 / -1;
+			justify-self: start;
 		}
 		.hud-panel__head {
 			grid-template-columns: auto 1fr;
