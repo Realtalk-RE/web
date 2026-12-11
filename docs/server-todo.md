@@ -24,6 +24,7 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 | Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
 | Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
 | Home Feed                             | none, works in browser     | `src/lib/home/Feed.svelte`, `src/lib/home/feed.js`                                                                        |
+| Your Market (sync)                    | none, works in browser     | `src/lib/market/YourMarket.svelte`, `src/lib/market/CityPicker.svelte`, `src/lib/member.js`                               |
 
 ---
 
@@ -734,6 +735,28 @@ the recap post for David's approval. Once the post is published, its slug goes i
 turns on the "Read the recap" button.
 
 **Later (optional):** serve both from `GET /api/v1/fed` so updates don't need a deploy.
+
+## 17. Your Market (home feed and welcome, December 11, 2026)
+
+**Website (works now, no server change needed to show it):**
+
+- `/welcome` has a new step, "Which cities are you watching?" (up to 5). `/welcome?step=cities&next=/` opens that step alone; the feed's "Change cities" link uses it.
+- The step suggests the city nearest the member: from their IP address when MaxMind is set up, otherwise nothing until they search or tap "Use my location" on the feed.
+- Signed-in members see "Your market" at the top of the feed: one chip per city, a plain-English line ("Home prices are up 2.9% from a year ago…"), home prices, rent, days on market and homes for sale with their 1-year direction, and a chart of whichever one they tap.
+- Chosen cities are research market ids (e.g. `phoenix-az`), kept in the browser under `rt-member-cities` (`readMemberCities` / `saveMemberCities` in `src/lib/member.js`).
+
+**Served by this web service (like Learn › Markets, §11), signed in:**
+
+- `GET /api/v1/research/snapshot?ids=phoenix-az,chicago-il` (up to 5) returns `{ lines, markets: [{ id, name, state, figures: [{ id: price | rent | dom | inventory, value, change_1y, line: { months, values } | null, source: { name, url }, as_of }] }] }`.
+- `GET /api/v1/research/near-me` guesses from the IP address; `?lat=&lon=` uses the browser's location instead. Returns `{ via: ip | browser | null, place, market: { id, name, state, miles } | null }`. Picks the nearest metro within 75 miles that has price data, otherwise the nearest market.
+
+**To finish:**
+
+1. **Charts.** Run `pnpm research:trends` after `pnpm research:build`, then commit `src/lib/server/research/trends.json`. It downloads Zillow's home value and rent files and Realtor.com's monthly history (all free) and keeps the last 25 months per market. Re-run it monthly with `--refresh`. Until the file exists, the snapshot shows the numbers and their 1-year direction from `markets.json` and no charts.
+2. **IP location.** Create a free MaxMind GeoLite account and set `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` on `Web | realtalk`. Free up to 1,000 lookups a day; each IP is looked up at most once a day and the address is never stored. GeoLite's license asks for credit: add "This product includes GeoLite data created by MaxMind, available from https://www.maxmind.com" to the privacy page or footer when it's turned on. Railway must pass the visitor's address in `X-Real-IP` or `X-Forwarded-For`.
+3. **Account sync.** Add `market_ids` (array of research market ids, at most 5) to the profile: return it from `GET /me/profile` and accept it in `PUT /me/profile`. Then change `readMemberCities` / `saveMemberCities` to use the server and send any browser answers up once, same as the welcome answers in §4.
+
+**Check:** sign in on a phone, pick Phoenix and Milwaukee on `/welcome?step=cities`, and open the feed. "Your market · Phoenix" shows four numbers with arrows, tapping Milwaukee switches city, and after step 1 tapping Rent shows a 2-year rent chart.
 
 ## Design system changes (Jason's `systems/design`)
 

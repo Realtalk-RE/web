@@ -25,6 +25,7 @@ import data from './markets.json';
 import hoodData from './hoods.json';
 import { RECOMMENDED } from './recommended.js';
 import { BETA } from '#lib/beta.js';
+import { nearMe, snapshot } from './snapshot.js';
 
 const PREFIX = '/api/v1/research';
 const TIERS = ['free', 'plus', 'elite'];
@@ -272,6 +273,10 @@ export async function serveResearch({ request, url }, apiOrigin) {
 		.map(decodeURIComponent);
 
 	if (parts[0] === 'search') return json({ results: search(url.searchParams.get('q') ?? '') });
+
+	if (parts[0] === 'near-me') return json(await nearMe(data.markets, request, url));
+
+	if (parts[0] === 'snapshot') return json(snapshot(byId, data.sources, url));
 
 	if (parts[0] === 'recommended') {
 		// Until David approves the list, only local and test builds show it (as a draft).

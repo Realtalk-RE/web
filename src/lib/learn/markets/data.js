@@ -149,3 +149,15 @@ export function lineage(markets, market) {
 }
 
 export const placeName = (m) => (m?.state ? `${m.name}, ${m.state}` : (m?.name ?? ''));
+
+export async function getSnapshot(ids) {
+	if (!ids?.length) return null;
+	return get(`/snapshot?ids=${ids.map(encodeURIComponent).join(',')}`);
+}
+
+export async function findNearMe(coords) {
+	const query = coords
+		? `?${new URLSearchParams({ lat: String(coords.latitude), lon: String(coords.longitude) })}`
+		: '';
+	return get(`/near-me${query}`);
+}

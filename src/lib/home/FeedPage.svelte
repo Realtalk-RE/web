@@ -3,6 +3,7 @@
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import HomeTools from '#lib/HomeTools.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
+	import YourMarket from '#lib/market/YourMarket.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import CategoryTabs, { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
@@ -739,6 +740,12 @@
 			</header>
 		{:else}
 			<h1 class="feed__sr-title">{title}</h1>
+		{/if}
+
+		{#if signedIn && !topic}
+			<div class="feed__span">
+				<YourMarket />
+			</div>
 		{/if}
 
 		{#if showsDetail('rates')}

@@ -23,7 +23,8 @@
 		"format": "prettier --write .",
 		"test:e2e": "playwright install && playwright test",
 		"test": "npm run test:e2e",
-		"research:build": "node scripts/research/build.mjs"
+		"research:build": "node scripts/research/build.mjs",
+		"research:trends": "node scripts/research/trends.mjs"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
