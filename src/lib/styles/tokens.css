@@ -137,7 +137,7 @@
 	--rt-wash: #262626;
 	--rt-paper: #171717;
 	--rt-error: #ff6b5e;
-	--rt-screen: #0a0a0a;
+	--rt-screen: #171717;
 	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.04), rgba(0, 119, 255, 0));
 	--rt-cta: #0077ff;
 
@@ -157,7 +157,7 @@
 		--rt-wash: #262626;
 		--rt-paper: #171717;
 		--rt-error: #ff6b5e;
-		--rt-screen: #0a0a0a;
+		--rt-screen: #171717;
 		--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.04), rgba(0, 119, 255, 0));
 		--rt-cta: #0077ff;
 

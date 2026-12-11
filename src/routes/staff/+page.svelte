@@ -158,8 +158,6 @@
 
 <style>
 	.staff {
-		max-width: 100rem;
-		margin: 0 auto;
 		padding: 0 0 var(--rt-space-8);
 	}
 	.staff__stories {

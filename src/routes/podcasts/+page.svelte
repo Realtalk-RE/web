@@ -180,38 +180,39 @@
 	.podcasts__shows {
 		display: flex;
 		gap: var(--rt-space-2);
-		max-width: 100%;
+		margin: calc(-1 * var(--rt-space-2)) calc(-1 * var(--rt-gutter)) 0;
+		padding: 0 var(--rt-space-4);
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
 	.podcasts__frame {
-		margin: -2rem -2rem 0;
+		margin: calc(-1 * var(--rt-space-5)) calc(-1 * var(--rt-gutter)) 0;
 		overflow: hidden;
 	}
 	.podcasts__frame:last-child {
-		margin-bottom: -2rem;
+		margin-bottom: calc(-1 * var(--rt-gutter));
 	}
 	.podcasts__grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-		margin: 0 -1px -1px 0;
 	}
 	.podcasts__cell {
 		min-width: 0;
 		padding: var(--rt-space-4);
-		border-right: 1px solid var(--rt-line);
-		border-bottom: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {
+		.podcasts__shows {
+			margin: calc(-1 * var(--rt-space-2)) 0 0;
+			padding: 0;
+		}
 		.podcasts__frame {
-			margin: -1rem 0 0;
+			margin: calc(-1 * var(--rt-space-5)) 0 0;
 		}
 		.podcasts__frame:last-child {
 			margin-bottom: 0;
 		}
 		.podcasts__cell {
 			padding: var(--rt-space-4) 0 var(--rt-space-4);
-			border-right: 0;
 		}
 	}
 	.podcasts__more {

@@ -38,7 +38,7 @@ export async function loadTrending() {
 			.filter((a) => a?.headline && a?.href)
 			.map((a) => ({ headline: a.headline, href: a.href })),
 		sources: t.sources ?? '',
-		discussHref: t.discuss_href ?? '/forums',
+		discussHref: t.discuss_href ?? '/',
 		updatedAt: t.updated_at ?? ''
 	};
 }
@@ -152,7 +152,7 @@ export async function loadDealOfTheWeek() {
 		analyses: d.analyses ?? 0,
 		endsAt: d.ends_at ?? '',
 		postedAt: d.posted_at ?? '',
-		href: d.href || '/forums'
+		href: d.href || '/'
 	};
 }
 

@@ -1,9 +1,17 @@
 import { topics } from '#lib/topics.js';
+import { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
 
 const KEY = 'rt-feed-prefs';
 
 export const FEEDS = [
 	{ id: 'news', label: 'News', options: topics.map(({ id, label }) => ({ id, label })) },
+	{
+		id: 'chat',
+		label: 'Market Chat',
+		options: forumCategories
+			.filter((category) => category.id !== 'all')
+			.map(({ id, label }) => ({ id, label }))
+	},
 	{
 		id: 'tools',
 		label: 'Tools',
@@ -44,6 +52,14 @@ export function loadPrefs() {
 	}
 }
 
+function save() {
+	try {
+		localStorage.setItem(KEY, JSON.stringify(prefs));
+	} catch {
+		return;
+	}
+}
+
 export function togglePref(feedId, optionId) {
 	const current = prefs[feedId];
 	const next = current.includes(optionId)
@@ -51,9 +67,10 @@ export function togglePref(feedId, optionId) {
 		: [...current, optionId];
 	if (!next.length) return;
 	prefs[feedId] = next;
-	try {
-		localStorage.setItem(KEY, JSON.stringify(prefs));
-	} catch {
-		return;
-	}
+	save();
+}
+
+export function setAllPrefs(feedId) {
+	prefs[feedId] = FEEDS.find((feed) => feed.id === feedId).options.map((option) => option.id);
+	save();
 }

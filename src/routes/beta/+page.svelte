@@ -28,7 +28,6 @@
 			href: '/learn/construction'
 		},
 		{ name: 'News, podcasts and videos', note: 'Every story, no monthly limit', href: '/' },
-		{ name: 'Forums', note: 'Post deals and get feedback', href: '/forums' },
 		{ name: 'Map and prices', note: 'Markets on the map and what people paid', href: '/map' },
 		{ name: 'Free guides', note: 'Guides and checklists', href: '/guides' }
 	];

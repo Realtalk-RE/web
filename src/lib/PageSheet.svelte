@@ -43,8 +43,6 @@
 	}
 
 	.page__sheet {
-		border: 1px solid var(--rt-line);
-		border-top: 0;
 		border-radius: 0 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);

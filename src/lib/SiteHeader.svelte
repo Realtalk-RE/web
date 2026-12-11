@@ -19,15 +19,13 @@
 	const ctx = useClerkContext();
 
 	const sections = [
-		{ id: 'menu', label: 'Menu', menu: true },
 		{ id: 'feed', label: 'Feed', href: '/' },
 		{ id: 'podcasts', label: 'Podcasts', href: '/podcasts' },
 		{ id: 'map', label: 'Map', href: '/map' },
 		{ id: 'analyze', label: 'Analyze', href: '/analyze' },
 		{ id: 'doors', label: 'My doors', href: '/portfolio' },
 		{ id: 'funnel', label: 'Deal Funnel', href: '/funnel' },
-		{ id: 'learn', label: 'Learn', href: '/learn' },
-		{ id: 'forums', label: 'Forums', href: '/forums' }
+		{ id: 'learn', label: 'Learn', href: '/learn' }
 	];
 
 	const active = $derived.by(() => {
@@ -55,7 +53,6 @@
 			{ icon: 'today', name: 'Feed', note: 'News, tools and market details', href: '/' },
 			{ icon: 'map', name: 'Map', note: 'Every home, every layer', href: '/map' },
 			{ icon: 'calculator', name: 'Calculators', note: 'Run any deal', href: '/analyze' },
-			{ icon: 'reply', name: 'Forums', note: 'Ask people doing it', href: '/forums' },
 			{ icon: 'home', name: 'Get started', note: 'First rental or tenth', href: '/start' },
 			{ icon: 'wrench', name: 'Learn', note: 'How houses are built and fixed', href: '/learn' },
 			{ icon: 'book', name: 'Free guides', note: 'PDFs from David’s books', href: '/guides' },
@@ -114,15 +111,12 @@
 	]);
 
 	const { tiles, ...menuColumns } = newsMenu;
-	const sectionRoutes = sections.map((section) => section.href);
-	const desktopTiles = tiles.filter((tile) => !sectionRoutes.includes(tile.href));
 	const tabRoutes = ['/', '/analyze', '/search'];
 	const phoneTiles = tiles.filter((tile) => !tabRoutes.includes(tile.href));
 
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
 
-	let menuOpen = $state(false);
 	let dropOpen = $state(false);
 
 	let hidden = $state(false);
@@ -133,7 +127,7 @@
 	function trackScroll() {
 		const maxY = document.documentElement.scrollHeight - window.innerHeight;
 		const y = clampScroll(window.scrollY, maxY);
-		if (menuOpen || dropOpen) {
+		if (dropOpen) {
 			scrollAnchor = y;
 			hidden = false;
 			return;
@@ -147,7 +141,7 @@
 	});
 
 	$effect(() => {
-		if (!menuOpen && !dropOpen) return;
+		if (!dropOpen) return;
 		const root = document.documentElement;
 		const before = {
 			overflow: root.style.overflow,
@@ -162,7 +156,6 @@
 	});
 
 	afterNavigate(() => {
-		menuOpen = false;
 		dropOpen = false;
 	});
 
@@ -231,8 +224,6 @@
 		return () => clearInterval(timer);
 	});
 
-	let header = $state();
-
 	async function signOut() {
 		await ctx.clerk?.signOut();
 		goto('/');
@@ -240,9 +231,6 @@
 </script>
 
 <svelte:window
-	onclick={(e) => {
-		if (menuOpen && header && !header.contains(e.target)) menuOpen = false;
-	}}
 	onkeydown={(e) => {
 		if (e.key === 'Escape') {
 			dropOpen = false;
@@ -255,7 +243,6 @@
 	class:site-header--hidden={hidden}
 	class:site-header--member={subscribeState === 'member'}
 	class:site-header--plan-unknown={subscribeState === 'unknown'}
-	bind:this={header}
 >
 	<Masthead
 		variant="desktop"
@@ -268,10 +255,8 @@
 		avatar={me.avatarUrl || (ctx.user?.imageUrl ?? '')}
 		avatarSeed={me.handle || (ctx.auth?.userId ?? '')}
 		{live}
-		{menuOpen}
 		{moreLinks}
 		onsearchopen={() => (searchOpen = true)}
-		onmenu={() => (menuOpen = !menuOpen)}
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto(signInHref())}
 		onsubscribe={() => (BETA ? goto(ctx.auth?.userId ? '/beta' : signInHref()) : openPlans())}
@@ -279,11 +264,6 @@
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
 	>
-		{#snippet menu()}<NewsMenu
-				tiles={desktopTiles}
-				{...menuColumns}
-				onaction={() => goto('/analyze')}
-			/>{/snippet}
 		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>
 </div>
@@ -363,17 +343,6 @@
 		display: none;
 	}
 
-	.site-header :global(.rt-masthead__menu .rt-news-menu) {
-		max-height: calc(100dvh - 9rem);
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		overscroll-behavior-x: none;
-	}
-
-	.site-header :global(.rt-masthead__menu--under-live .rt-news-menu) {
-		max-height: calc(100dvh - 12.75rem);
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		.site-header {
 			transition: none;
@@ -400,12 +369,7 @@
 	}
 	.site-header__brief-pad {
 		box-sizing: border-box;
-		max-width: 100rem;
-		margin: 0 auto;
-		padding: var(--rt-space-2) var(--rt-space-6);
-	}
-	.site-header--mobile .site-header__brief-pad {
-		padding: var(--rt-space-2) var(--rt-space-4);
+		padding: var(--rt-space-2) var(--rt-gutter);
 	}
 	.site-header__slot {
 		width: 100%;

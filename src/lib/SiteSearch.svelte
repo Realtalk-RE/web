@@ -83,7 +83,7 @@
 			kind: 'Forum post',
 			title: p.body.length > 80 ? `${p.body.slice(0, 77)}…` : p.body,
 			meta: `${p.handle} · ${p.comments} replies`,
-			href: `/forums#post-${p.id}`,
+			href: `/forums/${p.id}`,
 			haystack: normalize(`${p.body} ${p.handle}`)
 		}))
 	);

@@ -380,10 +380,14 @@
 		display: grid;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
-		box-shadow: var(--rt-shadow-lift);
+		box-shadow:
+			var(--rt-shadow-lift),
+			0 0 0 0.5px var(--rt-line);
 	}
 	.rt-audio-pill__video {
 		aspect-ratio: 16 / 9;
+		border-start-start-radius: var(--rt-radius-squircle-24);
+		border-start-end-radius: var(--rt-radius-squircle-24);
 		background: #000;
 	}
 	.rt-audio-pill__head {

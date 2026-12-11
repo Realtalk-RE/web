@@ -936,7 +936,7 @@
 		flex-wrap: nowrap;
 		overflow-x: auto;
 		flex: none;
-		padding: 0.75rem 1.25rem;
+		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 		scrollbar-width: none;
 	}
@@ -952,7 +952,7 @@
 
 	.rt-search__phone-hits .rt-search__hit {
 		gap: 0.75rem;
-		padding: 0.75rem 1.25rem;
+		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 		border-radius: 0;
 		background: none;
@@ -964,7 +964,7 @@
 	}
 
 	.rt-search__phone-hits .rt-search__none {
-		padding-inline: 1.25rem;
+		padding-inline: var(--rt-gutter);
 	}
 
 	.rt-search__phone-hits .rt-search__thumb {
@@ -973,7 +973,7 @@
 	}
 
 	.rt-search--mobile .rt-search__section {
-		padding: 1.25rem 0;
+		padding: var(--rt-space-5) 0;
 		gap: 0.875rem;
 	}
 
@@ -988,12 +988,13 @@
 	.rt-search--mobile .rt-search__section h2,
 	.rt-search--mobile .rt-search__topics,
 	.rt-search--mobile .rt-search__story {
-		padding-inline: 1.25rem;
+		padding-inline: var(--rt-gutter);
 	}
 
 	.rt-search--mobile .rt-search__markets {
-		gap: 0.625rem;
-		padding-inline: 1.25rem;
+		gap: var(--rt-space-3);
+		padding-inline: var(--rt-gutter);
+		scroll-padding-inline: var(--rt-gutter);
 	}
 
 	.rt-search--mobile .rt-search__market {

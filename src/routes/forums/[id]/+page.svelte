@@ -229,7 +229,7 @@
 
 <main class="thread">
 	<FeedColumn title={post?.parentId ? 'Reply' : 'Thread'} framed>
-		<a class="thread__back" href={resolve('/forums')}>All forums</a>
+		<a class="thread__back" href={resolve('/')}>Back to the feed</a>
 		<p class="thread__rules">
 			Keep it real: no street addresses, no tenant names, no pitching.
 			<a href="/promise">Our promise</a>
@@ -244,7 +244,7 @@
 				note="It may have been deleted by its author."
 			>
 				{#snippet action()}
-					<Button variant="outline" onclick={() => goto(resolve('/forums'))}>Back to forums</Button>
+					<Button variant="outline" onclick={() => goto(resolve('/'))}>Back to the feed</Button>
 				{/snippet}
 			</EmptyState>
 		{:else if error}

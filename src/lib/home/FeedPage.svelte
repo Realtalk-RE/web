@@ -1,28 +1,38 @@
 <script>
 	import { untrack, tick } from 'svelte';
+	import { slide } from 'svelte/transition';
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import HomeTools from '#lib/HomeTools.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
-	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
+	import CategoryTabs, { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
+	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
-	import Story from '#lib/components/Story/Story.svelte';
 	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
-	import ChoiceList from '#lib/components/ChoiceList/ChoiceList.svelte';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
+	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
+	import FeedStream from './FeedStream.svelte';
+	import { recent, loadRecent } from './recent.svelte.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { feedsFor } from './feedLayout.js';
-	import { bandsOf } from './feedBands.js';
-	import { FEEDS, prefs, loadPrefs, togglePref } from './feedPrefs.svelte.js';
-	import { COLUMNS, board, loadBoard, addColumn, removeColumn, resetBoard } from './feedBoard.svelte.js';
-	import { listArticles, withLoadedPictures } from '#lib/articles.js';
+	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
+	import {
+		COLUMNS,
+		board,
+		loadBoard,
+		addColumn,
+		removeColumn,
+		moveColumn,
+		resetBoard
+	} from './feedBoard.svelte.js';
+	import { listArticles } from '#lib/articles.js';
 	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
-	import { listTopPosts, relativeTime } from '#lib/forums/api.js';
+	import { listTopPosts, listFeed, relativeTime } from '#lib/forums/api.js';
 	import { topics } from '#lib/topics.js';
 	import { markets, listProfiles } from '#lib/market/markets.js';
 	import { money } from '#lib/market/figures.js';
@@ -39,32 +49,25 @@
 		{ href: '/trust', icon: 'verify', name: 'How we check', note: 'No gurus, no paid referrals' }
 	];
 
-	const STORIES_PER_PAGE = 6;
-	const FIRST_SCREEN_STORIES = 8;
-	const PRELOAD_DISTANCE = '800px';
 	const EPISODES_SHOWN = 1;
 	const FORUM_POSTS_SHOWN = 4;
+	const CHAT_POSTS_LOADED = 40;
 	const RENT_ROWS = 6;
 	const POST_PREVIEW_CHARS = 140;
-	const TOPIC_STORIES = 40;
-	const CUSTOMIZABLE = ['news', 'tools', 'details'];
+	const CUSTOMIZABLE = ['news', 'chat', 'details'];
 
 	let { title = 'Feed', topic = undefined, top = undefined } = $props();
 
 	let allArticles = $state([]);
-	let shown = $state([]);
-	let cursor = $state(0);
 	let fetched = $state(false);
-	let loaded = $state(false);
-	let loadingMore = $state(false);
 	let error = $state('');
 	let episodes = $state([]);
 	let forumPosts = $state([]);
 	let profiles = $state({});
-	let editing = $state(null);
-	let sentinel = $state(null);
 	let boardEl = $state(null);
-	let batch = 0;
+	let chatPosts = $state([]);
+	let chatPending = $state(true);
+	let chatTab = $state('all');
 
 	const desktop = viewportVariant(1024);
 	const wide = viewportVariant(1440);
@@ -74,15 +77,171 @@
 	const feedGroups = $derived(feedsFor(feedCount));
 	const columnLabel = (id) => COLUMNS.find((c) => c.id === id)?.label ?? id;
 	const boardMode = $derived(desktop.variant === 'desktop' && !topic);
-	const available = $derived(COLUMNS.filter((c) => c.id !== 'foryou' || top));
-	const defaultColumns = $derived(available.filter((c) => !c.id.startsWith('topic:')).map((c) => c.id));
+	const available = COLUMNS;
+	const defaultColumns = $derived(
+		available
+			.filter((c) => !c.id.startsWith('topic:'))
+			.map((c) => c.id)
+	);
 	const columns = $derived(board.columns ?? defaultColumns);
 	const spare = $derived(available.filter((c) => !columns.includes(c.id)));
-	const newsStories = $derived(boardMode ? shown : shown.slice(0, FIRST_SCREEN_STORIES));
 	const topicStories = (id) => {
 		const label = topics.find((t) => `topic:${t.id}` === id)?.label;
-		return allArticles.filter((a) => a.topicLabel === label && a.image).slice(0, TOPIC_STORIES);
+		return allArticles.filter((a) => a.topicLabel === label && a.image);
 	};
+
+	let dismissed = $state([]);
+	const jumpItems = $derived(recent.items.filter((i) => !dismissed.includes(i.href)));
+	let jumpShown = $state([]);
+
+	$effect(() => {
+		if (jumpItems.length) jumpShown = jumpItems;
+	});
+
+	function collapse(node, params) {
+		const effect = slide(node, params);
+		return { ...effect, css: (t, u) => `${effect.css(t, u)}opacity: ${t};` };
+	}
+
+	function shiftWheel(node) {
+		const onWheel = (e) => {
+			if (!e.shiftKey) return;
+			const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+			if (!delta) return;
+			e.preventDefault();
+			node.scrollLeft += delta;
+		};
+		node.addEventListener('wheel', onWheel, { passive: false });
+		return { destroy: () => node.removeEventListener('wheel', onWheel) };
+	}
+
+	const AUTOSCROLL_EDGE = 96;
+	const AUTOSCROLL_SPEED = 14;
+	const MAX_TILT = 2.5;
+	const SETTLE_MS = 420;
+
+	const MIN_BOARD_HEIGHT = 320;
+	let boardHeight = $state(null);
+
+	$effect(() => {
+		if (!boardEl) return;
+		const fit = () => {
+			const top = boardEl.getBoundingClientRect().top + scrollY;
+			boardHeight = Math.max(MIN_BOARD_HEIGHT, innerHeight - top);
+		};
+		fit();
+		const observer = new ResizeObserver(fit);
+		observer.observe(document.body);
+		observer.observe(boardEl.parentElement);
+		addEventListener('resize', fit);
+		return () => {
+			observer.disconnect();
+			removeEventListener('resize', fit);
+		};
+	});
+
+	let drag = $state(null);
+	let tiltTimer = 0;
+	let frame = 0;
+
+	const stepOf = () => {
+		const cols = boardEl.querySelectorAll('.feed__col:not(.feed__col--add)');
+		return cols.length > 1 ? cols[1].offsetLeft - cols[0].offsetLeft : cols[0].offsetWidth;
+	};
+	const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	function colStyle(index) {
+		if (!drag) return undefined;
+		const { from, to, dx, tilt, step, settling } = drag;
+		if (index === from) {
+			if (settling) return `translate: ${(to - from) * step}px 0; scale: 1; rotate: 0deg;`;
+			return `translate: ${dx}px 0; scale: 1.025; rotate: ${tilt}deg;`;
+		}
+		if (from < to && index > from && index <= to) return `translate: ${-step}px 0;`;
+		if (from > to && index >= to && index < from) return `translate: ${step}px 0;`;
+		return 'translate: 0 0;';
+	}
+
+	function slotStyle() {
+		const col = boardEl?.querySelectorAll('.feed__col')[drag.to];
+		if (!col) return undefined;
+		return `left: ${col.offsetLeft}px; top: ${col.offsetTop}px; width: ${col.offsetWidth}px; height: ${col.offsetHeight}px;`;
+	}
+
+	function colClass(index) {
+		if (!drag) return '';
+		if (index !== drag.from) return 'feed__col--shifting';
+		return drag.settling ? 'feed__col--settling' : 'feed__col--held';
+	}
+
+	function startDrag(event, from) {
+		if (event.button !== 0 || drag) return;
+		event.preventDefault();
+		const handle = event.currentTarget;
+		handle.setPointerCapture(event.pointerId);
+		const step = stepOf();
+		const origin = { x: event.clientX, scroll: boardEl.scrollLeft };
+		let pointerX = event.clientX;
+		drag = { from, to: from, dx: 0, tilt: 0, step, settling: false };
+		document.body.style.userSelect = 'none';
+
+		const update = () => {
+			const dx = pointerX - origin.x + (boardEl.scrollLeft - origin.scroll);
+			const to = clamp(Math.round(from + dx / step), 0, columns.length - 1);
+			drag = { ...drag, dx, to };
+		};
+
+		const autoscroll = () => {
+			const bounds = boardEl.getBoundingClientRect();
+			const left = bounds.left + AUTOSCROLL_EDGE - pointerX;
+			const right = pointerX - (bounds.right - AUTOSCROLL_EDGE);
+			if (left > 0) boardEl.scrollLeft -= AUTOSCROLL_SPEED * Math.min(1, left / AUTOSCROLL_EDGE);
+			else if (right > 0) boardEl.scrollLeft += AUTOSCROLL_SPEED * Math.min(1, right / AUTOSCROLL_EDGE);
+			update();
+			frame = requestAnimationFrame(autoscroll);
+		};
+		frame = requestAnimationFrame(autoscroll);
+
+		const onMove = (e) => {
+			pointerX = e.clientX;
+			update();
+			if (reducedMotion()) return;
+			drag = { ...drag, tilt: clamp(e.movementX * 0.4, -MAX_TILT, MAX_TILT) };
+			clearTimeout(tiltTimer);
+			tiltTimer = setTimeout(() => drag && (drag = { ...drag, tilt: 0 }), 90);
+		};
+
+		const finish = () => {
+			handle.removeEventListener('pointermove', onMove);
+			handle.removeEventListener('pointerup', finish);
+			handle.removeEventListener('pointercancel', finish);
+			cancelAnimationFrame(frame);
+			clearTimeout(tiltTimer);
+			document.body.style.userSelect = '';
+			const { to } = drag;
+			drag = { ...drag, settling: true, tilt: 0 };
+			setTimeout(
+				() => {
+					moveColumn(from, to, columns);
+					drag = null;
+				},
+				reducedMotion() ? 0 : SETTLE_MS
+			);
+		};
+
+		handle.addEventListener('pointermove', onMove);
+		handle.addEventListener('pointerup', finish);
+		handle.addEventListener('pointercancel', finish);
+	}
+
+	async function nudge(from, delta) {
+		moveColumn(from, from + delta, columns);
+		await tick();
+		boardEl
+			?.querySelectorAll('.feed__col:not(.feed__col--add) .rt-feed-column__grip')
+			[from + delta]?.focus();
+	}
 
 	async function add(id) {
 		addColumn(id, columns);
@@ -97,8 +256,14 @@
 			: allArticles.filter((a) => newsLabels.includes(a.topicLabel))
 		).filter((a) => a.image)
 	);
-	const hasMore = $derived(cursor < pool.length);
-	const bands = $derived(bandsOf(shown.slice(FIRST_SCREEN_STORIES)));
+	const chatTabs = $derived(
+		forumCategories.filter((c) => c.id === 'all' || prefs.chat.includes(c.id))
+	);
+	const chatShown = $derived(
+		chatPosts.filter(
+			(p) => prefs.chat.includes(p.category) && (chatTab === 'all' || p.category === chatTab)
+		)
+	);
 	const showsTool = (id) => prefs.tools.includes(id);
 	const showsDetail = (id) => prefs.details.includes(id);
 
@@ -107,7 +272,6 @@
 	const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 	const postMeta = (p) =>
 		`${count(p.likes + p.bulls + p.bears, 'reaction')} · ${count(p.comments, 'reply').replace('replys', 'replies')}`;
-	const byline = (a) => ({ author: a.author || a.outlet, time: a.time });
 
 	const rentFigures = $derived(
 		markets
@@ -125,47 +289,8 @@
 			.finally(() => (fetched = true));
 	}
 
-	async function loadPage(list, run) {
-		if (loadingMore) return;
-		loadingMore = true;
-		const size = cursor === 0 ? FIRST_SCREEN_STORIES : STORIES_PER_PAGE;
-		const page = list.slice(cursor, cursor + size);
-		const ready = await withLoadedPictures(page);
-		if (run !== batch) return;
-		shown = [...shown, ...ready];
-		cursor += page.length;
-		loadingMore = false;
-		loaded = true;
-	}
-
 	$effect(() => {
-		if (!fetched) return;
-		const list = pool;
-		untrack(() => {
-			batch += 1;
-			shown = [];
-			cursor = 0;
-			loaded = false;
-			loadingMore = false;
-			loadPage(list, batch);
-		});
-	});
-
-	$effect(() => {
-		if (!sentinel || typeof IntersectionObserver === 'undefined') return;
-		cursor;
-		loadingMore;
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries[0].isIntersecting && loaded && hasMore && !loadingMore) loadPage(pool, batch);
-			},
-			{ rootMargin: PRELOAD_DISTANCE }
-		);
-		observer.observe(sentinel);
-		return () => observer.disconnect();
-	});
-
-	$effect(() => {
+		loadRecent();
 		loadPrefs();
 		untrack(() => loadBoard(available.map((c) => c.id)));
 		loadArticles();
@@ -174,83 +299,63 @@
 			.catch(() => (episodes = []));
 		listProfiles().then((found) => (profiles = found));
 		listTopPosts(FORUM_POSTS_SHOWN).then((posts) => (forumPosts = posts));
+		listFeed({ limit: CHAT_POSTS_LOADED })
+			.then((posts) => (chatPosts = posts.filter((p) => !p.parentId && !p.articleId && p.body)))
+			.catch(() => (chatPosts = []))
+			.finally(() => (chatPending = false));
 	});
 </script>
 
-{#snippet customize(feedId)}
+{#snippet feedFilter(feedId)}
 	{#if CUSTOMIZABLE.includes(feedId) && (feedId !== 'news' || !topic)}
-		<Button
-			variant="ghost"
-			size="compact"
-			aria-expanded={editing === feedId}
-			onclick={() => (editing = editing === feedId ? null : feedId)}
-		>
-			{editing === feedId ? 'Done' : 'Customize'}
-		</Button>
-	{/if}
-{/snippet}
-
-{#snippet choices(feedId)}
-	{#if editing === feedId}
 		{@const feed = FEEDS.find((f) => f.id === feedId)}
-		<ChoiceList
-			options={feed.options}
-			selected={prefs[feedId]}
-			multiple
+		{@const chosen = prefs[feedId]}
+		{@const everything = chosen.length === feed.options.length}
+		<SortMenu
+			size="title"
 			label={`Show in ${feed.label}`}
-			onpick={(id) => togglePref(feedId, id)}
+			options={[{ id: 'all', label: 'All' }, ...feed.options]}
+			selected={everything ? ['all', ...chosen] : chosen}
+			summary={everything ? 'All' : `${chosen.length} of ${feed.options.length}`}
+			onchange={(id) => (id === 'all' ? setAllPrefs(feedId) : togglePref(feedId, id))}
 		/>
 	{/if}
 {/snippet}
 
+{#snippet chatTabStrip()}
+	<CategoryTabs
+		size="strip"
+		label="Market Chat categories"
+		categories={chatTabs}
+		active={chatTabs.some((c) => c.id === chatTab) ? chatTab : 'all'}
+		onchange={(id) => (chatTab = id)}
+	/>
+{/snippet}
+
 {#snippet widgets(feedId)}
 	{#if feedId === 'news'}
-		{#if newsStories.length}
-			{#each newsStories as story (story.id)}
-				<Story
-					variant="row"
-					href={story.href}
-					headline={story.headline}
-					image={story.image}
-					imageAlt={story.imageAlt}
-					time={story.time}
-				/>
-			{/each}
-		{:else if error}
-			<NewsPlaceholder label="Stories didn’t load" note="Check your connection and try again.">
-				{#snippet action()}
-					<Button variant="outline" size="compact" onclick={loadArticles}>Try again</Button>
-				{/snippet}
-			</NewsPlaceholder>
-		{:else if !loaded}
-			<NewsPlaceholder kind="standard" />
-		{:else}
-			<NewsPlaceholder label="No stories yet" note="Check back soon." />
+		<FeedStream stories={pool} pending={!fetched} {error} onretry={loadArticles} />
+	{:else if feedId === 'chat'}
+		{#if chatShown.length}
+			<div class="feed__block feed__block--flush">
+				{#each chatShown as post (post.id)}
+					<a class="feed__post" href={`/forums/${post.id}`}>
+						<ActivityRow
+							avatarSrc={post.avatarSrc}
+							handle={post.handle}
+							time={relativeTime(post.createdAt)}
+							cityLabel={post.cityLabel}
+							text={preview(post.body)}
+							meta={postMeta(post)}
+						/>
+					</a>
+				{/each}
+			</div>
+		{:else if !chatPending}
+			<p class="feed__empty">No posts here yet.</p>
 		{/if}
-		{#if boardMode}
-			{#if loadingMore && loaded}<NewsPlaceholder kind="standard" />{/if}
-			<div class="feed__sentinel" bind:this={sentinel}></div>
-		{/if}
-	{:else if feedId === 'foryou'}
-		{@render top?.()}
 	{:else if feedId.startsWith('topic:')}
-		{@const stories = topicStories(feedId)}
-		{#if stories.length}
-			{#each stories as story (story.id)}
-				<Story
-					variant="row"
-					href={story.href}
-					headline={story.headline}
-					image={story.image}
-					imageAlt={story.imageAlt}
-					time={story.time}
-				/>
-			{/each}
-		{:else if !fetched}
-			<NewsPlaceholder kind="standard" />
-		{:else}
-			<NewsPlaceholder label="No stories yet" note="Check back soon." />
-		{/if}
+		<FeedStream stories={topicStories(feedId)} pending={!fetched} />
 	{:else if feedId === 'tools'}
 		<HomeTools show={prefs.tools} />
 		{#if showsTool('newcomer')}
@@ -270,9 +375,9 @@
 		{/if}
 		{#if showsDetail('forums') && forumPosts.length}
 			<section class="feed__block" aria-label="Top in forums">
-				<SectionHead title="Top in forums" level={3} href="/forums" />
+				<SectionHead title="Top in forums" level={3} />
 				{#each forumPosts as post (post.id)}
-					<a class="feed__post" href="/forums">
+					<a class="feed__post" href={`/forums/${post.id}`}>
 						<ActivityRow
 							avatarSrc={post.avatarSrc}
 							handle={post.handle}
@@ -306,6 +411,11 @@
 <main class="feed">
 	<div class="feed__frame">
 		{#if !topic}<BreakingBar />{/if}
+		{#if !topic && jumpItems.length}
+			<div class="feed__jump" out:collapse={{ duration: 280 }}>
+				<JumpBack items={jumpShown} ondismiss={(item) => (dismissed = [...dismissed, item.href])} />
+			</div>
+		{/if}
 		{#if top && !boardMode}{@render top()}{/if}
 		{#if topic}
 			<header class="feed__head">
@@ -323,20 +433,38 @@
 		{/if}
 
 		{#if boardMode}
-			<div class="feed__board" bind:this={boardEl}>
-				{#each columns as id (id)}
-					<div class="feed__col">
-						<FeedColumn title={columnLabel(id)} scrollable onclose={() => removeColumn(id, columns)}>
-							{#snippet filter()}{@render customize(id)}{/snippet}
+			<div
+				class="feed__board"
+				style:height={boardHeight ? `${boardHeight}px` : undefined}
+				bind:this={boardEl}
+				use:shiftWheel
+			>
+				{#if drag}
+					{#key drag.to}
+						<div class="feed__slot" style={slotStyle()} aria-hidden="true"></div>
+					{/key}
+				{/if}
+				{#each columns as id, index (id)}
+					<div class="feed__col {colClass(index)}" style={colStyle(index)}>
+						<FeedColumn
+							variant="panel"
+							scrollable
+							title={columnLabel(id)}
+							dragging={drag?.from === index}
+							onhandledown={(event) => startDrag(event, index)}
+							onreorder={(delta) => nudge(index, delta)}
+							onclose={() => removeColumn(id, columns)}
+							tabs={id === 'chat' ? chatTabStrip : undefined}
+						>
+							{#snippet filter()}{@render feedFilter(id)}{/snippet}
 							<div class="feed__widgets">
-								{@render choices(id)}
 								{@render widgets(id)}
 							</div>
 						</FeedColumn>
 					</div>
 				{/each}
 				<div class="feed__col feed__col--add">
-					<FeedColumn title="Add column" scrollable>
+					<FeedColumn variant="panel" scrollable title="Add column">
 						<div class="feed__widgets">
 							{#each spare as column (column.id)}
 								<Button variant="outline" size="compact" onclick={() => add(column.id)}>
@@ -355,10 +483,13 @@
 				{#each feedGroups as group, index (index)}
 					<div class="feed__group">
 						{#each group as feedId (feedId)}
-							<FeedColumn title={columnLabel(feedId)}>
-								{#snippet filter()}{@render customize(feedId)}{/snippet}
+							<FeedColumn
+								variant="panel"
+								title={columnLabel(feedId)}
+								tabs={feedId === 'chat' ? chatTabStrip : undefined}
+							>
+								{#snippet filter()}{@render feedFilter(feedId)}{/snippet}
 								<div class="feed__widgets">
-									{@render choices(feedId)}
 									{@render widgets(feedId)}
 								</div>
 							</FeedColumn>
@@ -367,49 +498,29 @@
 				{/each}
 			</div>
 		{/if}
-
-		{#if bands.length && !boardMode}
-			<section class="feed__stream" aria-label="More stories">
-				{#each bands as band, i (i)}
-					<div class="feed__band" style:--feed-cols={band.length}>
-						{#each band as story (story.id)}
-							<div class="feed__cell">
-								<Story
-									variant="row"
-									href={story.href}
-									headline={story.headline}
-									image={story.image}
-									imageAlt={story.imageAlt}
-									{...byline(story)}
-								/>
-							</div>
-						{/each}
-					</div>
-				{/each}
-			</section>
-		{/if}
-		{#if !boardMode}
-			{#if loadingMore && loaded}
-				<div class="feed__cell"><NewsPlaceholder kind="standard" /></div>
-			{/if}
-			<div class="feed__sentinel" bind:this={sentinel}></div>
-		{/if}
 	</div>
 </main>
 
 <style>
 	.feed {
+		display: flex;
+		min-width: 0;
+		max-width: 100%;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-height: 0;
 		margin: 0 auto;
-		padding: 0 var(--rt-gutter) var(--rt-space-5);
+		padding: 0;
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
 	.feed__frame {
-		border: 1px solid var(--rt-line);
-		border-top: 0;
-		border-radius: 0 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
+		display: flex;
+		min-width: 0;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-height: 0;
 		background: var(--rt-paper);
 	}
 	.feed__sr-title {
@@ -423,14 +534,22 @@
 		white-space: nowrap;
 	}
 	.feed__head {
-		padding: var(--rt-space-4) var(--rt-space-3) 0;
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__head :global(.rt-section-head) {
 		padding-bottom: var(--rt-space-2);
 	}
+	.feed__jump {
+		padding: 2rem 0 2rem var(--rt-gutter);
+	}
+	@media (min-width: 1024px) {
+		.feed__jump {
+			padding-block: 2.5rem;
+		}
+	}
 	.feed__span {
-		padding: var(--rt-space-3);
+		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__span:not(:has(*)) {
@@ -442,23 +561,87 @@
 		height: fit-content;
 	}
 	.feed__board {
+		position: relative;
 		display: flex;
-		height: calc(100dvh - 14rem);
-		min-height: 32rem;
+		min-width: 0;
+		gap: var(--rt-space-2);
+		flex: 1 1 0;
+		min-height: 20rem;
+		padding: var(--rt-space-4) 0 0 var(--rt-gutter);
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
-		scroll-snap-type: x proximity;
 		scrollbar-width: thin;
+		scrollbar-color: var(--rt-line) transparent;
+		padding-bottom: var(--rt-space-3);
+		background: var(--rt-paper);
 	}
 	.feed__col {
 		flex: none;
 		box-sizing: border-box;
-		width: 26rem;
+		width: 500px;
 		height: 100%;
-		scroll-snap-align: start;
 	}
-	.feed__col + .feed__col {
-		border-left: 1px solid var(--rt-line);
+	.feed__col :global(.rt-feed-column--scrollable) {
+		scrollbar-gutter: auto;
+	}
+	.feed__col :global(.rt-feed-column__grip) {
+		justify-content: flex-start;
+	}
+	.feed__col--shifting {
+		transition: translate var(--rt-motion-slow) var(--rt-motion-ease);
+	}
+	.feed__col--held {
+		position: relative;
+		z-index: 4;
+		background: var(--rt-wash);
+		box-shadow: var(--rt-shadow-raise);
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		transition:
+			scale var(--rt-motion) var(--rt-motion-ease-out),
+			rotate var(--rt-motion) var(--rt-motion-ease-out),
+			box-shadow var(--rt-motion) var(--rt-motion-ease-out);
+	}
+	.feed__col--settling {
+		position: relative;
+		z-index: 4;
+		background: var(--rt-wash);
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		transition:
+			translate var(--rt-motion-slow) var(--rt-motion-ease),
+			scale var(--rt-motion-slow) var(--rt-motion-ease),
+			rotate var(--rt-motion-slow) var(--rt-motion-ease);
+	}
+	.feed__col--held :global(.rt-feed-column__panel),
+	.feed__col--settling :global(.rt-feed-column__panel) {
+		background: var(--rt-wash);
+	}
+	.feed__slot {
+		position: absolute;
+		z-index: 0;
+		box-sizing: border-box;
+		border: 0.5px dashed var(--rt-line);
+		border-radius: var(--rt-radius-squircle-40);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-motion-tint);
+		pointer-events: none;
+		animation: feed-slot-in var(--rt-motion) var(--rt-motion-ease-out) both;
+	}
+	@keyframes feed-slot-in {
+		from {
+			opacity: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.feed__slot {
+			animation: none;
+		}
+		.feed__col--shifting,
+		.feed__col--held,
+		.feed__col--settling {
+			transition: none;
+		}
 	}
 	.feed__col--add {
 		width: 20rem;
@@ -466,17 +649,21 @@
 	.feed__group {
 		display: flex;
 		flex-direction: column;
+		gap: var(--rt-space-3);
 		min-width: 0;
-		height: 100%;
-	}
-	.feed__group + .feed__group {
-		border-left: 1px solid var(--rt-line);
+		padding: 0 0 var(--rt-space-3);
+		background: var(--rt-paper);
 	}
 	.feed__widgets {
 		display: flex;
+		flex: 1 0 auto;
 		flex-direction: column;
-		gap: var(--rt-space-3);
+		gap: var(--rt-space-2);
 		padding: var(--rt-space-3);
+	}
+	.feed__widgets :global(.rt-section-head__title) {
+		font-size: 1rem;
+		line-height: 1.5rem;
 	}
 	.feed__block {
 		display: flex;
@@ -485,6 +672,20 @@
 		min-width: 0;
 		padding-top: var(--rt-space-3);
 		border-top: 1px solid var(--rt-line);
+	}
+	.feed__block:first-child {
+		padding-top: 0;
+		border-top: 0;
+	}
+	.feed__block--flush {
+		padding-top: 0;
+		border-top: 0;
+	}
+	.feed__empty {
+		margin: 0;
+		color: var(--rt-ink-2);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 	}
 	.feed__tiles {
 		display: grid;
@@ -499,48 +700,17 @@
 	.feed__post:last-child :global(.rt-activity) {
 		border-bottom: 0;
 	}
-	.feed__stream {
-		border-top: 1px solid var(--rt-line);
-	}
-	.feed__band {
-		display: grid;
-		grid-template-columns: repeat(var(--feed-cols, 1), minmax(0, 1fr));
-	}
-	.feed__band + .feed__band {
-		border-top: 1px solid var(--rt-line);
-	}
-	.feed__cell {
-		min-width: 0;
-		padding: var(--rt-space-3);
-	}
-	.feed__band .feed__cell + .feed__cell {
-		border-left: 1px solid var(--rt-line);
-	}
-	.feed__sentinel {
-		height: 1px;
-	}
-
-	@media (max-width: 1023px) {
-		.feed__band {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.feed__band .feed__cell + .feed__cell {
-			border-left: 0;
-			border-top: 1px solid var(--rt-line);
-		}
-	}
-
 	@media (max-width: 767px) {
 		.feed__frame {
-			border: 0;
 			background: none;
 		}
 		.feed__head {
 			padding: var(--rt-space-4) 0 0;
 		}
-		.feed__widgets,
-		.feed__span,
-		.feed__cell {
+		.feed__jump {
+			padding: 2rem var(--rt-gutter);
+		}
+		.feed__span {
 			padding: var(--rt-space-3) 0;
 		}
 		.feed__tiles {

@@ -150,7 +150,7 @@
 	.tools {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-3);
+		gap: var(--rt-space-2);
 		min-width: 0;
 	}
 	.tools__block {
@@ -160,7 +160,7 @@
 		min-width: 0;
 	}
 	.tools__block + .tools__block {
-		padding-top: var(--rt-space-3);
+		padding-top: var(--rt-space-2);
 		border-top: 1px solid var(--rt-line);
 	}
 	.tools__deal {

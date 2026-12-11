@@ -652,8 +652,6 @@
 		grid-template-columns: minmax(0, 1fr) 22.5rem;
 		gap: var(--rt-space-6);
 		align-items: start;
-		max-width: 80rem;
-		margin: 0 auto;
 		padding: 0 var(--rt-gutter) var(--rt-space-8);
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
@@ -685,7 +683,7 @@
 	}
 
 	.story__sheet {
-		--rt-container-inset: 2rem;
+		--rt-container-inset: var(--rt-gutter);
 		overflow-wrap: anywhere;
 		display: flex;
 		flex-direction: column;

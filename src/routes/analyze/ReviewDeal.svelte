@@ -45,7 +45,6 @@
 					: ''}.</span
 			>
 		</p>
-		<Button variant="link" href="/forums">See it in the forums</Button>
 	{:else if !open}
 		<Button variant="outline" onclick={start}><Icon name="chat" size={18} /> Review my deal</Button>
 		<p>Post this receipt to the {forum} forum and let other investors check your math.</p>

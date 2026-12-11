@@ -334,8 +334,6 @@
 	}
 
 	.rt-masthead__row {
-		max-width: 100rem;
-		margin: 0 auto;
 		padding: 0 var(--rt-gutter);
 		box-sizing: border-box;
 		display: flex;
@@ -622,8 +620,6 @@
 	}
 
 	.rt-masthead__menu-inner {
-		max-width: 100rem;
-		margin: 0 auto;
 		padding: 0 var(--rt-gutter);
 		box-sizing: border-box;
 	}
@@ -688,7 +684,7 @@
 	.rt-masthead__mbar {
 		display: flex;
 		align-items: center;
-		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
+		padding: var(--rt-space-5) var(--rt-gutter) var(--rt-space-4);
 		border-radius: var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0 0;
 		background: var(--rt-screen);
 		color: var(--rt-ink);

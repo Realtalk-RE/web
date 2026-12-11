@@ -249,9 +249,6 @@
 			title="No one goes by @{handle}"
 			note="They may have changed their handle."
 		>
-			{#snippet action()}
-				<Button onclick={() => goto('/forums')}>Back to the forums</Button>
-			{/snippet}
 		</EmptyState>
 	{:else if status === 'error'}
 		<EmptyState
@@ -316,9 +313,6 @@
 							{:else}
 								{@const empty = emptyTabs[tab]}
 								<EmptyState icon={empty.icon} title={empty.title} note={empty.note(profile.handle)}>
-									{#snippet action()}
-										<Button onclick={() => goto('/forums')}>Browse the forums</Button>
-									{/snippet}
 								</EmptyState>
 							{/each}
 						{/if}
@@ -346,12 +340,10 @@
 
 <style>
 	.profile {
-		max-width: 100rem;
-		margin: 0 auto;
 		padding: 0 0 var(--rt-space-8);
 	}
 	.profile__feed {
-		--rt-container-inset: 2rem;
+		--rt-container-inset: var(--rt-gutter);
 	}
 	.profile__own {
 		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);

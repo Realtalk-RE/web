@@ -65,7 +65,6 @@
 			<p class="ask__note">
 				Got it. If David picks your question for the show, we’ll email you before it airs.
 			</p>
-			<Button variant="outline" href="/forums">Ask the community too</Button>
 		{:else}
 			<form class="ask__form" onsubmit={submit}>
 				<Input label="Your first name" bind:value={name} />

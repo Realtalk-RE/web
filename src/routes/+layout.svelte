@@ -18,12 +18,12 @@
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
 	import { me } from '#lib/forums/me.svelte.js';
 	import { page } from '$app/state';
-	import { beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
+	import { tick } from 'svelte';
+	import { recordVisit } from '#lib/home/recent.svelte.js';
 	import AuthDialog from './auth/+page.svelte';
 
 	let { children } = $props();
-
-	let latestTransition;
 
 	beforeNavigate((navigation) => {
 		const toAuth = navigation.to?.url.pathname === '/auth';
@@ -34,39 +34,31 @@
 		pushState('', { auth: true, next: navigation.to.url.searchParams.get('next') ?? '' });
 	});
 
-	onNavigate((navigation) => {
+	afterNavigate(async (navigation) => {
+		if (!navigation.to) return;
+		const url = navigation.to.url;
+		await tick();
+		recordVisit(url, document.title);
+	});
+
+	onNavigate(() => {
 		closePlans();
-		if (!document.startViewTransition) return;
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
-		const root = document.documentElement;
-		root.dataset.pageTransition = '';
-		return new Promise((resolve) => {
-			const transition = document.startViewTransition(async () => {
-				resolve();
-				await navigation.complete;
-			});
-			latestTransition = transition;
-			const release = () => {
-				if (latestTransition === transition) delete root.dataset.pageTransition;
-			};
-			transition.finished.then(release, release);
-		});
 	});
 
 	const chromeless = $derived(
 		/^\/(auth|share|start|welcome|learn\/play)(\/|$)/.test(page.url.pathname)
 	);
 	const showTabBar = $derived(!chromeless && !/^\/membership(\/|$)/.test(page.url.pathname));
-	const showFooter = $derived(!chromeless && !/^\/map(\/|$)/.test(page.url.pathname));
+	const showFooter = $derived(
+		!chromeless && !/^\/(map|topics)(\/|$)/.test(page.url.pathname) && page.url.pathname !== '/'
+	);
 
 	const footerColumns = [
 		{
 			title: 'Read',
 			links: [
 				{ label: 'Feed', href: '/' },
-				{ label: 'Videos', href: '/videos' },
-				{ label: 'Forums', href: '/forums' }
+				{ label: 'Videos', href: '/videos' }
 			]
 		},
 		{
@@ -245,6 +237,18 @@
 			--app-brief-space: 4.5rem;
 		}
 	}
+	.app-shell:has(:global(.feed__board)) {
+		height: 100dvh;
+	}
+	.app-shell:has(:global(.feed__board)) .app-shell__main {
+		min-height: 0;
+	}
+	.app-shell__content:has(:global(.feed__board)) {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 0;
+		min-height: 0;
+	}
 	.app-shell__main {
 		flex: 1;
 		display: flex;
@@ -254,21 +258,7 @@
 	.app-shell__content {
 		flex: 1;
 		width: 100%;
-		max-width: 100rem;
 		min-width: 0;
-		margin: 0 auto;
-	}
-	:global(html[data-page-transition]) .app-shell__content {
-		view-transition-name: rt-page;
-	}
-	:global(html[data-page-transition]) .app-shell__nav {
-		view-transition-name: rt-tabbar;
-	}
-	:global(html[data-page-transition]) :global(.site-header--mobile) {
-		view-transition-name: rt-header-mobile;
-	}
-	:global(html[data-page-transition]) :global(.site-header--desktop) {
-		view-transition-name: rt-header-desktop;
 	}
 	.app-shell__content--tabbed {
 		padding-bottom: var(--app-tab-bar-space);

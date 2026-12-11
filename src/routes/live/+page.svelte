@@ -64,9 +64,7 @@
 		flex-direction: column;
 		gap: var(--rt-space-5);
 		box-sizing: border-box;
-		max-width: 64rem;
 		min-height: 60dvh;
-		margin: 0 auto;
 		padding: var(--rt-space-5) var(--rt-gutter) var(--rt-space-7);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);

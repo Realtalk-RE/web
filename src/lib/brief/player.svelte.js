@@ -73,7 +73,7 @@ export function placePreview(rect) {
 		return;
 	}
 	host.removeAttribute('aria-hidden');
-	host.style.cssText = `position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;z-index:45;overflow:hidden;background:#000`;
+	host.style.cssText = `position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;z-index:45;overflow:hidden;border-radius:var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0 0;corner-shape:var(--rt-corner-shape);background:#000`;
 }
 
 const STAGE_HOST_STYLE = (rect) =>
