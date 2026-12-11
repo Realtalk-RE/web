@@ -6,7 +6,6 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import CategoryTile from '#lib/components/CategoryTile/CategoryTile.svelte';
 	import FeedTabs from '#lib/components/FeedTabs/FeedTabs.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import { onMount } from 'svelte';
 	import { GROUPS } from '#lib/learn/subjects.js';
 	import {
@@ -34,8 +33,18 @@
 
 	const MODE_KEY = 'rt-learn-mode';
 	const MODES = [
-		{ id: 'training', label: 'Training mode' },
-		{ id: 'learning', label: 'Learning mode' }
+		{
+			id: 'training',
+			label: 'Training mode',
+			icon: 'navigation',
+			note: 'Guided by ATLAS, with voice and missions'
+		},
+		{
+			id: 'learning',
+			label: 'Learning mode',
+			icon: 'book',
+			note: 'A simple, quiet page to read at your pace'
+		}
 	];
 	let mode = $state('training');
 
@@ -141,11 +150,27 @@
 />
 
 <PageSheet title="Learn" intro="Pick a section, then a subject to dig into.">
-	{#snippet action()}
-		<div class="mode-switch">
-			<SegmentedControl options={MODES} active={mode} onchange={setMode} size="small" label="Learn mode" />
+	<div class="mode-pick">
+		<p class="mode-pick__ask" id="mode-pick-ask">How do you want to learn? Switch any time.</p>
+		<div class="mode-pick__row" role="group" aria-labelledby="mode-pick-ask">
+			{#each MODES as m (m.id)}
+				<button
+					type="button"
+					class="mode-pick__btn"
+					class:mode-pick__btn--on={mode === m.id}
+					aria-pressed={mode === m.id}
+					onclick={() => setMode(m.id)}
+				>
+					<span class="mode-pick__icon"><Icon name={m.icon} size={24} /></span>
+					<span class="mode-pick__text">
+						<span class="mode-pick__label">{m.label}</span>
+						<span class="mode-pick__note">{m.note}</span>
+					</span>
+					{#if mode === m.id}<span class="mode-pick__check"><Icon name="check" size={16} stroke={3} /></span>{/if}
+				</button>
+			{/each}
 		</div>
-	{/snippet}
+	</div>
 
 	{#if mode === 'learning'}
 		<div class="plain">
@@ -323,8 +348,107 @@
 	}
 
 	/* Learning mode: the site's standard white look */
-	.mode-switch {
-		min-width: 15rem;
+	.mode-pick {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 0 auto var(--rt-space-6, 1.5rem);
+		font-family: var(--rt-font-family);
+	}
+	.mode-pick__ask {
+		margin: 0;
+		font-size: 1.0625rem;
+		font-weight: 600;
+		color: var(--rt-ink);
+		text-align: center;
+	}
+	.mode-pick__row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+		width: 100%;
+		max-width: 44rem;
+	}
+	.mode-pick__btn {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 0.875rem;
+		min-height: 5rem;
+		padding: 1rem 1.25rem;
+		border: 2px solid var(--rt-line, #d9dde3);
+		border-radius: 1.25rem;
+		background: var(--rt-paper, #fff);
+		color: var(--rt-ink);
+		text-align: left;
+		cursor: pointer;
+		font: inherit;
+		transition:
+			border-color 0.15s,
+			background 0.15s,
+			box-shadow 0.15s,
+			transform 0.15s;
+	}
+	.mode-pick__btn:hover {
+		border-color: var(--rt-blue, #1a6cff);
+		transform: translateY(-1px);
+	}
+	.mode-pick__btn:focus-visible {
+		outline: 3px solid var(--rt-blue, #1a6cff);
+		outline-offset: 3px;
+	}
+	.mode-pick__btn--on {
+		border-color: var(--rt-blue, #1a6cff);
+		background: var(--rt-blue, #1a6cff);
+		color: #fff;
+		box-shadow: 0 8px 24px rgba(26, 108, 255, 0.28);
+	}
+	.mode-pick__icon {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2.75rem;
+		height: 2.75rem;
+		border-radius: 0.875rem;
+		background: var(--rt-wash, #eef1f5);
+		color: var(--rt-blue, #1a6cff);
+	}
+	.mode-pick__btn--on .mode-pick__icon {
+		background: rgba(255, 255, 255, 0.18);
+		color: #fff;
+	}
+	.mode-pick__text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+	.mode-pick__label {
+		font-size: 1.25rem;
+		font-weight: 700;
+		line-height: 1.2;
+	}
+	.mode-pick__note {
+		font-size: 0.9375rem;
+		line-height: 1.35;
+		opacity: 0.8;
+	}
+	.mode-pick__check {
+		position: absolute;
+		top: 0.625rem;
+		right: 0.625rem;
+		display: grid;
+		place-items: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		border-radius: 50%;
+		background: #fff;
+		color: var(--rt-blue, #1a6cff);
+	}
+	@media (max-width: 560px) {
+		.mode-pick__row {
+			grid-template-columns: 1fr;
+		}
 	}
 	.plain__tabs {
 		overflow-x: auto;
