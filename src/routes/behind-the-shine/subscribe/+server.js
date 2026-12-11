@@ -10,6 +10,7 @@ import { KIT_API_KEY } from '$app/env/private';
 const KIT = 'https://api.kit.com/v4';
 const FORM_ID = 10130083; // Behind the Shine – Textletter (current issue)
 const TAG_IDS = [
+	3452372, // BehindTheShine Newsletter (the main Behind the Shine list)
 	25302029, // SMS – Behind the Shine opt-in
 	25302028, // Newsletter – Seeing Greene
 	25302034 // Source – Website/Podcast
