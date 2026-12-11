@@ -5,10 +5,12 @@
 	import Seo from '#lib/Seo.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
-	import CategoryTile from '#lib/components/CategoryTile/CategoryTile.svelte';
-	import FeedTabs from '#lib/components/FeedTabs/FeedTabs.svelte';
+	import CourseGroup from '#lib/components/CourseGroup/CourseGroup.svelte';
+	import CourseRow from '#lib/components/CourseRow/CourseRow.svelte';
+	import LessonArt from '#lib/learn/lesson/iso/LessonArt.svelte';
+	import { hydrateProgress, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
 	import { onMount } from 'svelte';
-	import { GROUPS } from '#lib/learn/subjects.js';
+	import { GROUPS, PATHS } from '#lib/learn/subjects.js';
 	import {
 		HOST_NAME,
 		briefing,
@@ -39,6 +41,19 @@
 			GROUPS.indexOf(g),
 			GROUPS.length
 		);
+
+	/** Learning mode: Jason's course paths, with each subject's progress. */
+	let ready = $state(false);
+	function shareOf(subject) {
+		if (!subject.topics.length) return null;
+		if (!ready) return 0;
+		const total = subject.topics.reduce((sum, t) => sum + lessonShare(subject.id, t.id), 0);
+		return total / subject.topics.length;
+	}
+	function actionFor(share) {
+		if (share === null || share === 0) return 'Start';
+		return share >= 1 ? 'Review' : 'Continue';
+	}
 
 	const MODE_KEY = 'rt-learn-mode';
 	const MODES = [
@@ -104,6 +119,8 @@
 	}
 
 	onMount(() => {
+		hydrateProgress();
+		ready = true;
 		reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		sound = soundOn();
 		try {
@@ -131,13 +148,6 @@
 		}
 	}
 
-	function pickTab(id) {
-		if (id === active.id) return;
-		const url = new URL(page.url);
-		url.searchParams.set('tab', id);
-		goto(url, { replaceState: true, noScroll: true, keepFocus: true });
-	}
-
 	function pick(event, id) {
 		event.preventDefault();
 		if (id === active.id) return;
@@ -158,9 +168,8 @@
 	description="Learn real estate investing: where to start, construction, markets, strategies, deal analysis, the fundamentals and the services that support your rentals."
 />
 
-{#snippet modeSwitch(dark)}
-	<div class="mode-pick" class:mode-pick--dark={dark}>
-		<p class="mode-pick__ask">How do you want to learn? Tap to switch.</p>
+{#snippet modeSwitch()}
+	<div class="mode-pick" role="group" aria-label="How do you want to learn?">
 		<div class="mode-pick__row">
 			<button
 				type="button"
@@ -189,30 +198,37 @@
 	</div>
 {/snippet}
 
-<PageSheet title="Learn" intro="Pick a section, then a subject to dig into.">
+<PageSheet
+	title="Learn"
+	intro={mode === 'learning'
+		? 'Pick a path: David’s books, investing strategies, financing, negotiating, how houses are built, or where to invest.'
+		: 'Pick a section, then a subject to dig into.'}
+>
 	{#snippet action()}
 		<Button href="/learn/training" variant="secondary" size="small">Start training</Button>
 	{/snippet}
 
+	{@render modeSwitch()}
+
 	{#if mode === 'learning'}
-		{@render modeSwitch(false)}
-		<div class="plain">
-			<div class="plain__tabs">
-				<FeedTabs
-					tabs={GROUPS.map((g) => ({ id: g.id, label: g.label }))}
-					active={active.id}
-					onchange={pickTab}
-					label="Learn sections"
-				/>
-			</div>
-			<p class="plain__intro">{active.intro}</p>
-			<ul class="plain__subjects">
-				{#each active.items as s (s.id)}
-					<li>
-						<CategoryTile icon={s.icon} label={s.name} count={s.note} href={s.href} />
-					</li>
-				{/each}
-			</ul>
+		<div class="paths">
+			{#each PATHS as path (path.id)}
+				<CourseGroup title={path.name} note={path.note}>
+					{#snippet mark()}<LessonArt icon={path.icon} size={64} still />{/snippet}
+					{#each path.subjects as subject (subject.id)}
+						{@const share = shareOf(subject)}
+						<CourseRow
+							name={subject.name}
+							detail={subject.note}
+							href={subject.href}
+							progress={share}
+							action={actionFor(share)}
+						>
+							{#snippet mark()}<LessonArt icon={subject.icon} size={48} still />{/snippet}
+						</CourseRow>
+					{/each}
+				</CourseGroup>
+			{/each}
 		</div>
 	{:else}
 	<div class="hud">
@@ -224,8 +240,6 @@
 			<span class="hud__rule"></span>
 			<span>{pad(GROUPS.length)} SECTIONS</span>
 		</div>
-
-		{@render modeSwitch(true)}
 
 		<div class="host" class:host--speaking={speaking}>
 			<div class="host__orb" aria-hidden="true">
@@ -380,15 +394,19 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 0.75rem;
-		margin: 0 auto var(--rt-space-6, 1.5rem);
+		margin: 0 auto var(--rt-space-5, 1.25rem);
 		font-family: var(--rt-font-family);
 	}
-	.mode-pick__ask {
-		margin: 0;
-		font-size: 1.0625rem;
-		font-weight: 600;
-		color: var(--rt-ink);
-		text-align: center;
+	.paths {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--rt-space-5);
+		height: fit-content;
+	}
+	@media (min-width: 1024px) {
+		.paths {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 	.mode-pick__row {
 		display: flex;
@@ -451,33 +469,6 @@
 	.mode-pill--right .mode-pill__knob {
 		transform: translateX(0.9375rem);
 	}
-	/* Inside the dark Training panel */
-	.mode-pick--dark {
-		position: relative;
-		z-index: 1;
-		margin: 0.25rem auto 1.5rem;
-		padding-bottom: 1.25rem;
-		border-bottom: 1px solid var(--hud-cyan-dim);
-		width: 100%;
-	}
-	.mode-pick--dark .mode-pick__ask {
-		font-family: var(--hud-mono);
-		font-size: 0.8125rem;
-		font-weight: 600;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
-		color: var(--hud-text-2);
-	}
-	.mode-pick--dark .mode-pick__side {
-		color: var(--hud-text-2);
-	}
-	.mode-pick--dark .mode-pick__side--on {
-		color: var(--pill-bright);
-		text-shadow: 0 0 12px rgba(111, 211, 238, 0.6);
-	}
-	.mode-pick--dark .mode-pill:focus-visible {
-		outline-color: var(--pill-bright);
-	}
 	@media (max-width: 480px) {
 		.mode-pick__side {
 			font-size: 1rem;
@@ -485,34 +476,6 @@
 		.mode-pick__row {
 			gap: 0.75rem;
 		}
-	}
-	.plain__tabs {
-		overflow-x: auto;
-		scrollbar-width: none;
-		margin-bottom: var(--rt-space-4);
-	}
-	.plain__tabs::-webkit-scrollbar {
-		display: none;
-	}
-	.plain__tabs :global(.rt-feed-tabs) {
-		min-width: 46rem;
-	}
-	.plain__intro {
-		margin: 0 0 var(--rt-space-4);
-		color: var(--rt-ink-2);
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-	}
-	.plain__subjects {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-		gap: var(--rt-space-4);
-	}
-	.plain__subjects :global(.rt-category-tile) {
-		height: 100%;
 	}
 
 	/* Host */
