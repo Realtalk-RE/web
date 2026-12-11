@@ -56,6 +56,13 @@
 	<span class="rt-audio-pill__thumb">
 		<Logo kind="mark" size={16} />
 	</span>
+	<img
+		class="rt-audio-pill__show"
+		src="/brand/david-greene-show.jpg"
+		alt="The David Greene Show"
+		width="28"
+		height="28"
+	/>
 {/snippet}
 
 {#snippet text()}
@@ -238,6 +245,14 @@
 		border-radius: 50%;
 		background: var(--rt-paper);
 		color: var(--rt-ink);
+	}
+
+	.rt-audio-pill__show {
+		flex: none;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 0.375rem;
+		object-fit: cover;
 	}
 
 	.rt-audio-pill__wash {
