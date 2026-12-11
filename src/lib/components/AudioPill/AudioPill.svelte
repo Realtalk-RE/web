@@ -1,5 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
+	import Logo from '../Logo/Logo.svelte';
 
 	let {
 		title = '',
@@ -25,7 +26,6 @@
 	const fraction = $derived(duration > 0 ? Math.min(time / duration, 1) : 0);
 	const remaining = $derived(Math.max(duration - time, 0));
 	const showSeek = $derived(!live && duration > 0);
-	const subtitle = $derived(live ? 'Live now' : 'RealTalk');
 
 	function clock(seconds) {
 		const whole = Math.floor(seconds);
@@ -54,15 +54,14 @@
 
 {#snippet thumb()}
 	<span class="rt-audio-pill__thumb">
-		{#if image}<img src={image} alt="" loading="lazy" />{/if}
+		<Logo kind="mark" size={16} />
 	</span>
 {/snippet}
 
 {#snippet text()}
 	<span class="rt-audio-pill__text">
-		<span class="rt-audio-pill__title">{title}</span>
-		<span class="rt-audio-pill__subtitle">
-			{#if live}<span class="rt-audio-pill__dot"></span>{/if}{subtitle}
+		<span class="rt-audio-pill__title">
+			{#if live}<span class="rt-audio-pill__dot"></span>{/if}{title}
 		</span>
 	</span>
 {/snippet}
@@ -143,6 +142,7 @@
 		class:rt-audio-pill--playing={playing}
 		class:rt-audio-pill--loading={loading}
 	>
+		{#if image}<img class="rt-audio-pill__wash" src={image} alt="" />{/if}
 		<button
 			type="button"
 			class="rt-audio-pill__open"
@@ -160,19 +160,19 @@
 			aria-pressed={active}
 			onclick={() => ontoggle?.()}
 		>
-			{@render glyph(24)}
+			{@render glyph(18)}
 		</button>
 		{#if hasNext}
 			<button type="button" class="rt-audio-pill__round" aria-label="Next video" onclick={() => onnext?.()}>
 				<span class="rt-audio-pill__next-icon">
-					<Icon name="play" weight="fill" size={18} />
+					<Icon name="play" weight="fill" size={15} />
 					<span class="rt-audio-pill__next-bar"></span>
 				</span>
 			</button>
 		{/if}
 		{#if ondismiss}
 			<button type="button" class="rt-audio-pill__round rt-audio-pill__close" aria-label="Close player" onclick={() => ondismiss()}>
-				<Icon name="x" size={16} />
+				<Icon name="x" size={10} stroke={2.5} />
 			</button>
 		{/if}
 		{#if showSeek}
@@ -199,8 +199,9 @@
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-1);
-		height: 3.5rem;
-		padding-right: var(--rt-space-2);
+		height: 100%;
+		min-height: 2.25rem;
+		padding-right: var(--rt-space-1);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 	}
@@ -212,7 +213,7 @@
 		align-items: center;
 		gap: var(--rt-space-3);
 		height: 100%;
-		padding: 0 0 0 var(--rt-space-2);
+		padding: 0 0 0 var(--rt-space-1);
 		border: 0;
 		background: none;
 		color: inherit;
@@ -229,43 +230,45 @@
 
 	.rt-audio-pill__thumb {
 		flex: none;
-		width: 2.5rem;
-		height: 2.5rem;
+		display: grid;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
 		overflow: hidden;
-		border-radius: var(--rt-space-2);
-		background: color-mix(in srgb, var(--rt-paper) 14%, var(--rt-ink));
+		border-radius: 50%;
+		background: var(--rt-paper);
+		color: var(--rt-ink);
 	}
-	.rt-audio-pill__thumb img {
-		display: block;
+
+	.rt-audio-pill__wash {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		opacity: 0.6;
+		filter: blur(22px) saturate(1.6);
+		scale: 1.5;
+		mask-image: linear-gradient(90deg, #000, transparent 95%);
+		pointer-events: none;
 	}
 
 	.rt-audio-pill__text {
 		flex: 1;
 		min-width: 0;
 		display: grid;
-		gap: 0.125rem;
-	}
-	.rt-audio-pill__title,
-	.rt-audio-pill__subtitle {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 	.rt-audio-pill__title {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		font-weight: 600;
-	}
-	.rt-audio-pill__subtitle {
 		display: flex;
 		align-items: center;
 		gap: 0.375rem;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: color-mix(in srgb, var(--rt-paper) 70%, var(--rt-ink));
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.875rem;
+		line-height: 1.125rem;
+		font-weight: 600;
 	}
 	.rt-audio-pill__dot {
 		flex: none;
@@ -279,8 +282,8 @@
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 2.5rem;
-		height: 2.5rem;
+		width: 2rem;
+		height: 2rem;
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
@@ -302,7 +305,16 @@
 		height: 3rem;
 	}
 	.rt-audio-pill__close {
-		color: color-mix(in srgb, var(--rt-paper) 70%, var(--rt-ink));
+		width: 1.25rem;
+		height: 1.25rem;
+		margin-left: var(--rt-space-1);
+		box-shadow: inset 0 0 0 1.5px currentColor;
+		color: color-mix(in srgb, var(--rt-paper) 78%, var(--rt-ink));
+		opacity: 0;
+	}
+	.rt-audio-pill--bar:hover .rt-audio-pill__close,
+	.rt-audio-pill__close:focus-visible {
+		opacity: 1;
 	}
 
 	.rt-audio-pill__next-icon {
@@ -346,8 +358,8 @@
 
 	.rt-audio-pill__line {
 		position: absolute;
-		left: var(--rt-space-2);
-		right: var(--rt-space-2);
+		left: var(--rt-space-3);
+		right: var(--rt-space-3);
 		bottom: 0;
 		height: 0.1875rem;
 		border-radius: var(--rt-radius-pill);

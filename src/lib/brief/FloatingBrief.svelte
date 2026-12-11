@@ -13,7 +13,7 @@
 	let el = $state();
 	let dock = $state('top-right');
 	let dragPoint = $state(null);
-	let box = $state({ left: EDGE, top: EDGE, width: FLOAT_WIDTH });
+	let box = $state({ left: EDGE, top: EDGE, width: FLOAT_WIDTH, height: 0 });
 	let moved = false;
 	let settling = $state(false);
 	let settleTimer;
@@ -40,8 +40,13 @@
 		if (name === 'bottom-right') return { left: window.innerWidth - EDGE - width, top: bottom, width };
 		if (name === 'top-right' && anchors.slot) {
 			const rect = anchors.slot.getBoundingClientRect();
-			const top = brief.preview ? rect.top : rect.top + (rect.height - height) / 2;
-			return { left: rect.left, top, width: rect.width };
+			const fill = !brief.preview;
+			return {
+				left: rect.left,
+				top: rect.top,
+				width: rect.width,
+				height: fill ? rect.height : 0
+			};
 		}
 		return { left: EDGE, top: bottom, width };
 	}
@@ -50,8 +55,14 @@
 		if (!el) return;
 		const next = dragPoint ?? dockBox(dock);
 		const width = dragPoint ? box.width : next.width;
-		if (next.left !== box.left || next.top !== box.top || width !== box.width) {
-			box = { left: next.left, top: next.top, width };
+		const fillHeight = dragPoint ? 0 : (next.height ?? 0);
+		if (
+			next.left !== box.left ||
+			next.top !== box.top ||
+			width !== box.width ||
+			fillHeight !== box.height
+		) {
+			box = { left: next.left, top: next.top, width, height: fillHeight };
 		}
 		const video = brief.preview ? el.querySelector('.rt-audio-pill__video') : null;
 		placePreview(video ? video.getBoundingClientRect() : null);
@@ -136,6 +147,7 @@
 	style:left="{box.left}px"
 	style:top="{box.top}px"
 	style:width="{box.width}px"
+	style:height={box.height ? `${box.height}px` : undefined}
 	onpointerdown={startDrag}
 	onclickcapture={swallowClickAfterDrag}
 	role="presentation"

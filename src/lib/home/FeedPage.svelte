@@ -1,10 +1,11 @@
 <script>
-	import { untrack } from 'svelte';
+	import { untrack, tick } from 'svelte';
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import HomeTools from '#lib/HomeTools.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
 	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
@@ -13,8 +14,12 @@
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import ChoiceList from '#lib/components/ChoiceList/ChoiceList.svelte';
+	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
+	import { viewportVariant } from '#lib/viewport.svelte.js';
+	import { feedsFor } from './feedLayout.js';
 	import { bandsOf } from './feedBands.js';
 	import { FEEDS, prefs, loadPrefs, togglePref } from './feedPrefs.svelte.js';
+	import { COLUMNS, board, loadBoard, addColumn, removeColumn, resetBoard } from './feedBoard.svelte.js';
 	import { listArticles, withLoadedPictures } from '#lib/articles.js';
 	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
 	import { listTopPosts, relativeTime } from '#lib/forums/api.js';
@@ -41,6 +46,8 @@
 	const FORUM_POSTS_SHOWN = 4;
 	const RENT_ROWS = 6;
 	const POST_PREVIEW_CHARS = 140;
+	const TOPIC_STORIES = 40;
+	const CUSTOMIZABLE = ['news', 'tools', 'details'];
 
 	let { title = 'Feed', topic = undefined, top = undefined } = $props();
 
@@ -56,7 +63,32 @@
 	let profiles = $state({});
 	let editing = $state(null);
 	let sentinel = $state(null);
+	let boardEl = $state(null);
 	let batch = 0;
+
+	const desktop = viewportVariant(1024);
+	const wide = viewportVariant(1440);
+	const feedCount = $derived(
+		wide.variant === 'desktop' ? 3 : desktop.variant === 'desktop' ? 2 : 1
+	);
+	const feedGroups = $derived(feedsFor(feedCount));
+	const columnLabel = (id) => COLUMNS.find((c) => c.id === id)?.label ?? id;
+	const boardMode = $derived(desktop.variant === 'desktop' && !topic);
+	const available = $derived(COLUMNS.filter((c) => c.id !== 'foryou' || top));
+	const defaultColumns = $derived(available.filter((c) => !c.id.startsWith('topic:')).map((c) => c.id));
+	const columns = $derived(board.columns ?? defaultColumns);
+	const spare = $derived(available.filter((c) => !columns.includes(c.id)));
+	const newsStories = $derived(boardMode ? shown : shown.slice(0, FIRST_SCREEN_STORIES));
+	const topicStories = (id) => {
+		const label = topics.find((t) => `topic:${t.id}` === id)?.label;
+		return allArticles.filter((a) => a.topicLabel === label && a.image).slice(0, TOPIC_STORIES);
+	};
+
+	async function add(id) {
+		addColumn(id, columns);
+		await tick();
+		boardEl?.scrollTo({ left: boardEl.scrollWidth, behavior: 'smooth' });
+	}
 
 	const newsLabels = $derived(topics.filter((t) => prefs.news.includes(t.id)).map((t) => t.label));
 	const pool = $derived(
@@ -66,7 +98,6 @@
 		).filter((a) => a.image)
 	);
 	const hasMore = $derived(cursor < pool.length);
-	const columnStories = $derived(shown.slice(0, FIRST_SCREEN_STORIES));
 	const bands = $derived(bandsOf(shown.slice(FIRST_SCREEN_STORIES)));
 	const showsTool = (id) => prefs.tools.includes(id);
 	const showsDetail = (id) => prefs.details.includes(id);
@@ -136,6 +167,7 @@
 
 	$effect(() => {
 		loadPrefs();
+		untrack(() => loadBoard(available.map((c) => c.id)));
 		loadArticles();
 		listEpisodes(ALL_EPISODES, EPISODES_SHOWN)
 			.then((found) => (episodes = found.filter((episode) => episode.image)))
@@ -146,7 +178,7 @@
 </script>
 
 {#snippet customize(feedId)}
-	{#if feedId !== 'news' || !topic}
+	{#if CUSTOMIZABLE.includes(feedId) && (feedId !== 'news' || !topic)}
 		<Button
 			variant="ghost"
 			size="compact"
@@ -171,10 +203,110 @@
 	{/if}
 {/snippet}
 
+{#snippet widgets(feedId)}
+	{#if feedId === 'news'}
+		{#if newsStories.length}
+			{#each newsStories as story (story.id)}
+				<Story
+					variant="row"
+					href={story.href}
+					headline={story.headline}
+					image={story.image}
+					imageAlt={story.imageAlt}
+					time={story.time}
+				/>
+			{/each}
+		{:else if error}
+			<NewsPlaceholder label="Stories didn’t load" note="Check your connection and try again.">
+				{#snippet action()}
+					<Button variant="outline" size="compact" onclick={loadArticles}>Try again</Button>
+				{/snippet}
+			</NewsPlaceholder>
+		{:else if !loaded}
+			<NewsPlaceholder kind="standard" />
+		{:else}
+			<NewsPlaceholder label="No stories yet" note="Check back soon." />
+		{/if}
+		{#if boardMode}
+			{#if loadingMore && loaded}<NewsPlaceholder kind="standard" />{/if}
+			<div class="feed__sentinel" bind:this={sentinel}></div>
+		{/if}
+	{:else if feedId === 'foryou'}
+		{@render top?.()}
+	{:else if feedId.startsWith('topic:')}
+		{@const stories = topicStories(feedId)}
+		{#if stories.length}
+			{#each stories as story (story.id)}
+				<Story
+					variant="row"
+					href={story.href}
+					headline={story.headline}
+					image={story.image}
+					imageAlt={story.imageAlt}
+					time={story.time}
+				/>
+			{/each}
+		{:else if !fetched}
+			<NewsPlaceholder kind="standard" />
+		{:else}
+			<NewsPlaceholder label="No stories yet" note="Check back soon." />
+		{/if}
+	{:else if feedId === 'tools'}
+		<HomeTools show={prefs.tools} />
+		{#if showsTool('newcomer')}
+			<section class="feed__block" aria-label="New to real estate investing?">
+				<SectionHead title="New to real estate investing?" level={3} />
+				<div class="feed__tiles">
+					{#each newcomer as tile (tile.href)}<CalculatorTile {...tile} />{/each}
+				</div>
+			</section>
+		{/if}
+	{:else}
+		{#if showsDetail('rents') && rentFigures.length}
+			<section class="feed__block" aria-label="Median rent by market">
+				<SectionHead title="Median rent by market" level={3} href="/markets" />
+				<FigureList figures={rentFigures} />
+			</section>
+		{/if}
+		{#if showsDetail('forums') && forumPosts.length}
+			<section class="feed__block" aria-label="Top in forums">
+				<SectionHead title="Top in forums" level={3} href="/forums" />
+				{#each forumPosts as post (post.id)}
+					<a class="feed__post" href="/forums">
+						<ActivityRow
+							avatarSrc={post.avatarSrc}
+							handle={post.handle}
+							time={relativeTime(post.createdAt)}
+							cityLabel={post.cityLabel}
+							text={preview(post.body)}
+							meta={postMeta(post)}
+						/>
+					</a>
+				{/each}
+			</section>
+		{/if}
+		{#if showsDetail('podcast') && episodes.length}
+			<section class="feed__block" aria-label="Latest podcast">
+				<SectionHead title="Latest podcast" level={3} href="/podcasts" />
+				{#each episodes as episode (episode.id)}
+					<VideoCard
+						variant="tile"
+						image={episode.image}
+						title={episode.title}
+						duration={episode.duration}
+						meta={episode.date ?? ''}
+						href={`/podcasts/${episode.id}`}
+					/>
+				{/each}
+			</section>
+		{/if}
+	{/if}
+{/snippet}
+
 <main class="feed">
 	<div class="feed__frame">
 		{#if !topic}<BreakingBar />{/if}
-		{#if top}{@render top()}{/if}
+		{#if top && !boardMode}{@render top()}{/if}
 		{#if topic}
 			<header class="feed__head">
 				<SectionHead {title} level={1} size="display" />
@@ -184,100 +316,59 @@
 			<h1 class="feed__sr-title">{title}</h1>
 		{/if}
 
-		<div class="feed__columns">
-			<section class="feed__column" aria-label="News">
-				<SectionHead title="News" level={2}>
-					{#snippet action()}{@render customize('news')}{/snippet}
-				</SectionHead>
-				{@render choices('news')}
-				{#if columnStories.length}
-					{#each columnStories as story (story.id)}
-						<Story
-							variant="row"
-							href={story.href}
-							headline={story.headline}
-							image={story.image}
-							imageAlt={story.imageAlt}
-							time={story.time}
-						/>
-					{/each}
-				{:else if error}
-					<NewsPlaceholder label="Stories didn’t load" note="Check your connection and try again.">
-						{#snippet action()}
-							<Button variant="outline" size="compact" onclick={loadArticles}>Try again</Button>
-						{/snippet}
-					</NewsPlaceholder>
-				{:else if !loaded}
-					<NewsPlaceholder kind="standard" />
-				{:else}
-					<NewsPlaceholder label="No stories yet" note="Check back soon." />
-				{/if}
+		{#if showsDetail('rates')}
+			<section class="feed__span" aria-label="Across all feeds">
+				<RatesBand />
 			</section>
+		{/if}
 
-			<section class="feed__column" aria-label="Tools">
-				<SectionHead title="Tools" level={2}>
-					{#snippet action()}{@render customize('tools')}{/snippet}
-				</SectionHead>
-				{@render choices('tools')}
-				<HomeTools show={prefs.tools} />
-				{#if showsTool('newcomer')}
-					<section class="feed__block" aria-label="New to real estate investing?">
-						<SectionHead title="New to real estate investing?" level={3} />
-						<div class="feed__tiles">
-							{#each newcomer as tile (tile.href)}<CalculatorTile {...tile} />{/each}
+		{#if boardMode}
+			<div class="feed__board" bind:this={boardEl}>
+				{#each columns as id (id)}
+					<div class="feed__col">
+						<FeedColumn title={columnLabel(id)} scrollable onclose={() => removeColumn(id, columns)}>
+							{#snippet filter()}{@render customize(id)}{/snippet}
+							<div class="feed__widgets">
+								{@render choices(id)}
+								{@render widgets(id)}
+							</div>
+						</FeedColumn>
+					</div>
+				{/each}
+				<div class="feed__col feed__col--add">
+					<FeedColumn title="Add column" scrollable>
+						<div class="feed__widgets">
+							{#each spare as column (column.id)}
+								<Button variant="outline" size="compact" onclick={() => add(column.id)}>
+									<Icon name="plus" size={16} />{column.label}
+								</Button>
+							{/each}
+							{#if board.columns}
+								<Button variant="ghost" size="compact" onclick={resetBoard}>Reset layout</Button>
+							{/if}
 						</div>
-					</section>
-				{/if}
-			</section>
-
-			<section class="feed__column" aria-label="Details">
-				<SectionHead title="Details" level={2}>
-					{#snippet action()}{@render customize('details')}{/snippet}
-				</SectionHead>
-				{@render choices('details')}
-				{#if showsDetail('rates')}<RatesBand />{/if}
-				{#if showsDetail('rents') && rentFigures.length}
-					<section class="feed__block" aria-label="Median rent by market">
-						<SectionHead title="Median rent by market" level={3} href="/markets" />
-						<FigureList figures={rentFigures} />
-					</section>
-				{/if}
-				{#if showsDetail('forums') && forumPosts.length}
-					<section class="feed__block" aria-label="Top in forums">
-						<SectionHead title="Top in forums" level={3} href="/forums" />
-						{#each forumPosts as post (post.id)}
-							<a class="feed__post" href="/forums">
-								<ActivityRow
-									avatarSrc={post.avatarSrc}
-									handle={post.handle}
-									time={relativeTime(post.createdAt)}
-									cityLabel={post.cityLabel}
-									text={preview(post.body)}
-									meta={postMeta(post)}
-								/>
-							</a>
+					</FeedColumn>
+				</div>
+			</div>
+		{:else}
+			<div class="feed__columns" data-feeds={feedCount} style:--feed-count={feedCount}>
+				{#each feedGroups as group, index (index)}
+					<div class="feed__group">
+						{#each group as feedId (feedId)}
+							<FeedColumn title={columnLabel(feedId)}>
+								{#snippet filter()}{@render customize(feedId)}{/snippet}
+								<div class="feed__widgets">
+									{@render choices(feedId)}
+									{@render widgets(feedId)}
+								</div>
+							</FeedColumn>
 						{/each}
-					</section>
-				{/if}
-				{#if showsDetail('podcast') && episodes.length}
-					<section class="feed__block" aria-label="Latest podcast">
-						<SectionHead title="Latest podcast" level={3} href="/podcasts" />
-						{#each episodes as episode (episode.id)}
-							<VideoCard
-								variant="tile"
-								image={episode.image}
-								title={episode.title}
-								duration={episode.duration}
-								meta={episode.date ?? ''}
-								href={`/podcasts/${episode.id}`}
-							/>
-						{/each}
-					</section>
-				{/if}
-			</section>
-		</div>
+					</div>
+				{/each}
+			</div>
+		{/if}
 
-		{#if bands.length}
+		{#if bands.length && !boardMode}
 			<section class="feed__stream" aria-label="More stories">
 				{#each bands as band, i (i)}
 					<div class="feed__band" style:--feed-cols={band.length}>
@@ -297,10 +388,12 @@
 				{/each}
 			</section>
 		{/if}
-		{#if loadingMore && loaded}
-			<div class="feed__cell"><NewsPlaceholder kind="standard" /></div>
+		{#if !boardMode}
+			{#if loadingMore && loaded}
+				<div class="feed__cell"><NewsPlaceholder kind="standard" /></div>
+			{/if}
+			<div class="feed__sentinel" bind:this={sentinel}></div>
 		{/if}
-		<div class="feed__sentinel" bind:this={sentinel}></div>
 	</div>
 </main>
 
@@ -336,21 +429,54 @@
 	.feed__head :global(.rt-section-head) {
 		padding-bottom: var(--rt-space-2);
 	}
+	.feed__span {
+		padding: var(--rt-space-3);
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed__span:not(:has(*)) {
+		display: none;
+	}
 	.feed__columns {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
 		height: fit-content;
 	}
-	.feed__column {
+	.feed__board {
+		display: flex;
+		height: calc(100dvh - 14rem);
+		min-height: 32rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x proximity;
+		scrollbar-width: thin;
+	}
+	.feed__col {
+		flex: none;
+		box-sizing: border-box;
+		width: 26rem;
+		height: 100%;
+		scroll-snap-align: start;
+	}
+	.feed__col + .feed__col {
+		border-left: 1px solid var(--rt-line);
+	}
+	.feed__col--add {
+		width: 20rem;
+	}
+	.feed__group {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		height: 100%;
+	}
+	.feed__group + .feed__group {
+		border-left: 1px solid var(--rt-line);
+	}
+	.feed__widgets {
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-3);
-		min-width: 0;
-		height: 100%;
 		padding: var(--rt-space-3);
-	}
-	.feed__column + .feed__column {
-		border-left: 1px solid var(--rt-line);
 	}
 	.feed__block {
 		display: flex;
@@ -395,13 +521,6 @@
 	}
 
 	@media (max-width: 1023px) {
-		.feed__columns {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.feed__column + .feed__column {
-			border-left: 0;
-			border-top: 1px solid var(--rt-line);
-		}
 		.feed__band {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -419,7 +538,8 @@
 		.feed__head {
 			padding: var(--rt-space-4) 0 0;
 		}
-		.feed__column,
+		.feed__widgets,
+		.feed__span,
 		.feed__cell {
 			padding: var(--rt-space-3) 0;
 		}

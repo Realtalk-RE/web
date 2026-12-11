@@ -5,6 +5,7 @@
 	import Ticker from '../Ticker/Ticker.svelte';
 	import Pager from '../Pager/Pager.svelte';
 	import MastheadAccount from './MastheadAccount.svelte';
+	import { fly, slide } from 'svelte/transition';
 
 	let {
 		variant = 'desktop',
@@ -43,6 +44,8 @@
 	let strip = $state();
 	let mscroll = $state();
 	let moreOpen = $state(false);
+	let bannerClosed = $state(false);
+	let bannerGone = $state(false);
 	let moreRoot = $state();
 	let moreTrigger = $state();
 
@@ -104,16 +107,30 @@
 {/snippet}
 
 {#snippet bannerRow()}
-	{#if banner}
-		<p class="rt-masthead__banner" role="status">
-			{banner}
-			{#if bannerLink}<a class="rt-masthead__banner-link" href={bannerLink.href}>{bannerLink.label}</a>{/if}
-		</p>
+	{#if banner && !bannerClosed}
+		<div
+			class="rt-masthead__banner-wrap"
+			transition:slide={{ duration: 260 }}
+			onoutroend={() => (bannerGone = true)}
+		>
+			<p class="rt-masthead__banner" role="status">
+				{banner}
+				{#if bannerLink}<a class="rt-masthead__banner-link" href={bannerLink.href}>{bannerLink.label}</a>{/if}
+			</p>
+			<button
+				type="button"
+				class="rt-masthead__banner-close"
+				aria-label="Close banner"
+				onclick={() => (bannerClosed = true)}
+			>
+				<Icon name="x" size={12} />
+			</button>
+		</div>
 	{/if}
 {/snippet}
 
 {#if variant === 'mobile'}
-	<header class="rt-masthead rt-masthead--mobile" class:rt-masthead--bannered={banner}>
+	<header class="rt-masthead rt-masthead--mobile" class:rt-masthead--bannered={banner && !bannerGone}>
 		{@render bannerRow()}
 		<div class="rt-masthead__mbar">{@render lockup('mobile')}</div>
 		<nav class="rt-masthead__mnav" aria-label="Sections">
@@ -152,7 +169,7 @@
 		{/if}
 	</header>
 {:else}
-	<header class="rt-masthead rt-masthead--desktop" class:rt-masthead--bannered={banner}>
+	<header class="rt-masthead rt-masthead--desktop" class:rt-masthead--bannered={banner && !bannerGone}>
 		{@render bannerRow()}
 		<div class="rt-masthead__sheet">
 		<div class="rt-masthead__bar">
@@ -206,7 +223,13 @@
 						<Icon name="menu" size={20} />
 					</button>
 					{#if moreOpen}
-						<ul class="rt-masthead__more-list" role="menu" aria-label="More" onkeydown={onMoreKeydown}>
+						<ul
+							class="rt-masthead__more-list"
+							role="menu"
+							aria-label="More"
+							transition:fly={{ y: -8, duration: 160 }}
+							onkeydown={onMoreKeydown}
+						>
 							{#each moreLinks as link (link.href)}
 								<li role="none">
 									<a
@@ -442,21 +465,23 @@
 		z-index: 30;
 		top: calc(100% + 0.75rem);
 		right: 0;
-		min-width: 15rem;
+		min-width: 11rem;
 		margin: 0;
-		padding: 0.5rem;
+		padding: 0.25rem;
 		list-style: none;
 		background: var(--rt-paper);
 		color: var(--rt-ink);
-		border-radius: var(--rt-radius-squircle-24);
+		border-radius: 1rem;
 		corner-shape: var(--rt-corner-shape);
 		box-shadow: var(--rt-shadow-lift);
 	}
 
 	.rt-masthead__more-item {
-		height: 2.75rem;
-		padding: 0 0.75rem;
-		border-radius: 1rem;
+		height: 2.25rem;
+		padding: 0 0.625rem;
+		border-radius: 0.75rem;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
 		corner-shape: var(--rt-corner-shape);
 		display: flex;
 		align-items: center;
@@ -546,7 +571,7 @@
 		flex: none;
 		display: flex;
 		align-items: center;
-		width: min(26rem, 40%);
+		width: min(22rem, 40%);
 		margin-left: auto;
 	}
 	.rt-masthead__sections-end :global(.rt-audio-pill-wrap) {
@@ -618,9 +643,40 @@
 		text-decoration: underline;
 	}
 
+	.rt-masthead__banner-wrap {
+		position: relative;
+	}
+
+	.rt-masthead__banner-close {
+		position: absolute;
+		top: 50%;
+		right: var(--rt-space-3);
+		translate: 0 -50%;
+		display: grid;
+		place-items: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--rt-on-cta) 20%, transparent);
+		color: var(--rt-on-cta);
+		cursor: pointer;
+		transition: background-color 120ms ease-out;
+	}
+
+	.rt-masthead__banner-close:hover {
+		background: color-mix(in srgb, var(--rt-on-cta) 32%, transparent);
+	}
+
+	.rt-masthead__banner-close:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+
 	.rt-masthead__banner {
 		margin: 0;
-		padding: calc(env(safe-area-inset-top, 0px) + var(--rt-space-3)) var(--rt-space-4)
+		padding: calc(env(safe-area-inset-top, 0px) + var(--rt-space-3)) var(--rt-space-8)
 			var(--rt-space-3);
 		color: var(--rt-on-cta);
 		font-size: var(--rt-meta-size);

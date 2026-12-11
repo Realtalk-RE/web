@@ -347,6 +347,10 @@
 		transition: transform 220ms ease-out;
 	}
 
+	.site-header:has(.rt-masthead__more-list) {
+		z-index: 46;
+	}
+
 	.site-header--hidden {
 		transform: translateY(-100%);
 	}
@@ -405,7 +409,7 @@
 	}
 	.site-header__slot {
 		width: 100%;
-		height: 3.5rem;
+		height: 3.25rem;
 	}
 
 	.site-header__drop,

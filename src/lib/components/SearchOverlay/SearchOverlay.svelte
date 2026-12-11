@@ -1,7 +1,6 @@
 <script>
 	import { cubicOut } from 'svelte/easing';
 	import Icon from '../Icon/Icon.svelte';
-	import Button from '../Button/Button.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import { cities } from '../Tag/cities.js';
 
@@ -187,18 +186,6 @@
 	</div>
 {/snippet}
 
-{#snippet closeButton()}
-	<Button
-		variant="tertiary"
-		shape="circle"
-		size="small"
-		aria-label="Close search"
-		onclick={onclose}
-	>
-		<Icon name="x" size={18} stroke={2.5} />
-	</Button>
-{/snippet}
-
 {#snippet scopeChips(role)}
 	<div class="rt-search__scopes" role={role === 'tabs' ? 'tablist' : 'group'} aria-label="Filter results">
 		{#each SCOPES as item (item.id)}
@@ -325,10 +312,6 @@
 			transition:rise
 		>
 			{#if desktop}
-				<div class="rt-search__head">
-					<h1 class="rt-search__title">Search</h1>
-					{@render closeButton()}
-				</div>
 				<div class="rt-search__bar">{@render searchField()}</div>
 			{/if}
 			{#if !desktop && phoneField}
@@ -440,11 +423,11 @@
 	}
 
 	.rt-search--desktop {
-		--rt-search-bar-block: 5.5rem;
+		--rt-search-bar-block: 3.5rem;
 		display: flex;
 		justify-content: center;
 		align-items: flex-start;
-		padding-top: 1rem;
+		padding-top: 0.75rem;
 	}
 
 	.rt-search__scrim {
@@ -452,9 +435,7 @@
 		inset: 0;
 		padding: 0;
 		border: 0;
-		background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
+		background: color-mix(in srgb, var(--rt-ink) 20%, transparent);
 		cursor: default;
 	}
 
@@ -478,9 +459,9 @@
 	}
 
 	.rt-search--desktop .rt-search__dialog {
-		width: min(72.5rem, calc(100% - 2rem));
+		width: min(35rem, calc(100% - 2rem));
 		max-height: calc(100vh - 2rem);
-		border-radius: var(--rt-radius-squircle-40);
+		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		box-shadow: var(--rt-shadow-lift);
 	}
@@ -515,8 +496,8 @@
 		z-index: 1;
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
-		padding: 1rem 2rem;
+		gap: 0.5rem;
+		padding: 0.5rem 0.75rem;
 		background: inherit;
 	}
 
@@ -532,22 +513,18 @@
 	.rt-search__top {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 0 2rem 1.75rem;
+		gap: 0.5rem;
+		padding: 0 0.75rem 0.75rem;
 	}
 
 
 
-	.rt-search__title,
 	.rt-search__section h2 {
 		margin: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		font-weight: 600;
 	}
-
-
 
 	.rt-search__field {
 		position: relative;
@@ -555,7 +532,7 @@
 
 	.rt-search__glass {
 		position: absolute;
-		left: 1.125rem;
+		left: 0.875rem;
 		top: 0;
 		bottom: 0;
 		display: flex;
@@ -565,15 +542,15 @@
 
 	.rt-search__field input {
 		width: 100%;
-		height: 3.5rem;
+		height: 2.5rem;
 		box-sizing: border-box;
-		padding: 0 1.25rem 0 3.125rem;
+		padding: 0 1rem 0 2.5rem;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		outline: 0;
 		background: var(--rt-wash);
 		font: inherit;
-		font-size: var(--rt-search-lead);
+		font-size: 0.875rem;
 		color: var(--rt-ink);
 		appearance: none;
 	}
@@ -604,8 +581,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
-		height: 2.25rem;
-		padding: 0 0.875rem;
+		height: 2rem;
+		padding: 0 0.75rem;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: none;
@@ -629,8 +606,8 @@
 	}
 
 	.rt-search__scope {
-		height: 2.25rem;
-		padding: 0 0.875rem;
+		height: 2rem;
+		padding: 0 0.75rem;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
@@ -650,15 +627,17 @@
 	.rt-search__hits {
 		display: flex;
 		flex-direction: column;
-		margin: 0 -2rem;
+		margin: 0 -0.75rem;
 	}
 
 	.rt-search__hit {
 		scroll-margin-top: var(--rt-search-bar-block);
 		display: flex;
 		align-items: center;
-		gap: 0.875rem;
-		padding: 0.625rem 2rem;
+		gap: 0.625rem;
+		padding: 0.5rem 0.75rem;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
 		color: var(--rt-ink);
 		text-decoration: none;
 	}
@@ -674,9 +653,9 @@
 
 	.rt-search__thumb {
 		flex: none;
-		width: 3rem;
-		height: 3rem;
-		border-radius: 14px;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 10px;
 		corner-shape: var(--rt-corner-shape);
 		object-fit: cover;
 	}
@@ -715,8 +694,9 @@
 	}
 
 	.rt-search__none {
-		padding: 1rem 2rem;
+		padding: 0.75rem;
 		color: var(--rt-ink-2);
+		font-size: 0.875rem;
 	}
 
 	.rt-search__all {
@@ -733,8 +713,8 @@
 	.rt-search__section {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 1.75rem 2rem;
+		gap: 0.5rem;
+		padding: 0.75rem;
 		border-top: 1px solid var(--rt-line);
 	}
 
@@ -756,7 +736,7 @@
 		flex: none;
 		flex-direction: column;
 		gap: 0.625rem;
-		width: 11rem;
+		width: 9rem;
 		min-width: 0;
 		scroll-snap-align: start;
 	}
@@ -868,11 +848,12 @@
 	.rt-search__topic {
 		display: inline-flex;
 		align-items: center;
-		height: 2.5rem;
-		padding: 0 1rem;
+		height: 2rem;
+		padding: 0 0.75rem;
 		border-radius: var(--rt-radius-pill);
 		background: color-mix(in srgb, var(--tone) 12%, transparent);
 		color: color-mix(in srgb, var(--tone) 75%, var(--rt-ink));
+		font-size: 0.875rem;
 		font-weight: 600;
 		text-decoration: none;
 	}
@@ -880,13 +861,13 @@
 	.rt-search__stories {
 		display: flex;
 		flex-direction: column;
-		margin-top: -1rem;
+		margin-top: -0.5rem;
 	}
 
 	.rt-search__story {
 		display: flex;
-		gap: 1rem;
-		padding: 1rem 0;
+		gap: 0.75rem;
+		padding: 0.625rem 0;
 		border-top: 1px solid var(--rt-line);
 		color: var(--rt-ink);
 		text-decoration: none;
@@ -914,10 +895,9 @@
 	}
 
 	.rt-search__story-words b {
-		font-size: var(--rt-search-lead);
-		line-height: 1.5625rem;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
 		font-weight: 600;
-		letter-spacing: -0.014em;
 	}
 
 	.rt-search__story-words span {
@@ -928,18 +908,18 @@
 
 	.rt-search__story img {
 		flex: none;
-		width: 8.75rem;
-		height: 6.5625rem;
-		border-radius: 18px;
+		width: 4.5rem;
+		height: 3.5rem;
+		border-radius: 10px;
 		corner-shape: var(--rt-corner-shape);
 		object-fit: cover;
 	}
 
 	.rt-search__foot {
 		display: flex;
-		gap: 1.25rem;
+		gap: 1rem;
 		margin-top: auto;
-		padding: 1rem 2rem;
+		padding: 0.5rem 0.75rem;
 		border-top: 1px solid var(--rt-line);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
