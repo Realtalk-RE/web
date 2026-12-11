@@ -9,14 +9,14 @@ const short = (n) => {
 
 export const FIGURES = {
 	price: {
-		label: 'Home prices',
-		chip: 'Prices',
+		label: 'Sales price',
+		chip: 'Sales price',
 		format: (n) => `$${short(n)}`,
 		long: (n) => `$${Math.round(n).toLocaleString('en-US')}`
 	},
 	rent: {
-		label: 'Rent',
-		chip: 'Rent',
+		label: 'Rents',
+		chip: 'Rents',
 		format: (n) => `$${Math.round(n).toLocaleString('en-US')}`,
 		long: (n) => `$${Math.round(n).toLocaleString('en-US')} a month`
 	},
@@ -31,10 +31,68 @@ export const FIGURES = {
 		chip: 'Inventory',
 		format: (n) => short(n),
 		long: (n) => Math.round(n).toLocaleString('en-US')
+	},
+	supply: {
+		label: 'New supply',
+		chip: 'New supply',
+		format: (n) => `${short(n)}/mo`,
+		long: (n) => `${Math.round(n).toLocaleString('en-US')} new listings`
 	}
 };
 
 export const FIGURE_ORDER = ['price', 'rent', 'dom', 'inventory'];
+
+/** The four tabs on Your market, in order, each with its line color (validated, see MarketChart). */
+export const TABS = [
+	{ id: 'price', color: '#257de0' },
+	{ id: 'rent', color: '#f47230' },
+	{ id: 'dom', color: '#00b894' },
+	{ id: 'supply', color: '#f2a600' }
+];
+
+/** One tab: its name, today's number and how it moved in a year. */
+export function tabsFor(market) {
+	return TABS.map((t) => {
+		const f = market.figures.find((x) => x.id === t.id);
+		return {
+			...t,
+			label: FIGURES[t.id].label,
+			value: f ? FIGURES[t.id].format(f.value) : '—',
+			change: f?.change_1y ?? null,
+			changeLabel: f ? changeLabel(f.change_1y).replace(' in a year', ' 1y') : '',
+			hasLine: Boolean(f?.line?.values?.length > 1)
+		};
+	});
+}
+
+/**
+ * All four lines on one axis: each is the percent change from its first month, so prices in
+ * dollars, days and listing counts can share a chart without a second scale.
+ */
+export function combined(market) {
+	const lines = TABS.map((t) => ({ tab: t, f: market.figures.find((x) => x.id === t.id) })).filter(
+		({ f }) => f?.line?.values?.length > 1
+	);
+	if (!lines.length) return null;
+	const months = [...new Set(lines.flatMap(({ f }) => f.line.months))].sort();
+	const series = lines.map(({ tab, f }) => {
+		const at = new Map(f.line.months.map((m, i) => [m, f.line.values[i]]));
+		const base = f.line.values[0];
+		return {
+			id: tab.id,
+			color: tab.color,
+			label: FIGURES[tab.id].label,
+			raw: months.map((m) => at.get(m) ?? null),
+			pct: months.map((m) => (at.has(m) && base ? ((at.get(m) - base) / base) * 100 : null)),
+			long: FIGURES[tab.id].long
+		};
+	});
+	return {
+		months,
+		series,
+		labels: months.map((m) => monthName(monthOf(m), { month: 'short', year: 'numeric' }))
+	};
+}
 
 const arrow = (pct) => (pct > 0 ? '↑' : pct < 0 ? '↓' : '→');
 

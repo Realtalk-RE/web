@@ -1,7 +1,6 @@
 import { env } from '$env/dynamic/private';
 
-const trendFiles = import.meta.glob('./trends.json', { eager: true, import: 'default' });
-const trends = trendFiles['./trends.json'] ?? null;
+import { trendsNow } from './live.js';
 
 const MAX_CITIES = 5;
 const NEAR_MILES = 75;
@@ -13,14 +12,16 @@ const FIGURES = [
 	{ id: 'price', value: 'typical_value', change: 'price_growth_1y' },
 	{ id: 'rent', value: 'asking_rent', change: 'rent_growth_1y' },
 	{ id: 'dom', value: 'days_on_market', change: null },
-	{ id: 'inventory', value: 'listings_for_sale', change: 'listings_change_1y' }
+	{ id: 'inventory', value: 'listings_for_sale', change: 'listings_change_1y' },
+	{ id: 'supply', value: 'new_listings', change: null }
 ];
 
 const FIGURE_SOURCES = {
 	price: 'Zillow Home Value Index',
 	rent: 'Zillow Observed Rent Index',
 	dom: 'Realtor.com Economic Research',
-	inventory: 'Realtor.com Economic Research'
+	inventory: 'Realtor.com Economic Research',
+	supply: 'Realtor.com Economic Research'
 };
 
 function milesBetween(a, b) {
@@ -112,7 +113,7 @@ function monthsFrom(start, count) {
 	});
 }
 
-function lineFor(id, figure) {
+function lineFor(trends, id, figure) {
 	const line = trends?.markets?.[id]?.[figure];
 	if (!line?.values?.length) return null;
 	return { months: monthsFrom(line.start, line.values.length), values: line.values };
@@ -125,9 +126,9 @@ function yearChange(values) {
 	return Math.round(((now - before) / before) * 1000) / 10;
 }
 
-function figuresFor(market, asOf) {
+function figuresFor(trends, market, asOf) {
 	return FIGURES.map((f) => {
-		const line = lineFor(market.id, f.id);
+		const line = lineFor(trends, market.id, f.id);
 		const value = line?.values.at(-1) ?? market.metrics?.[f.value];
 		const change = line ? yearChange(line.values) : f.change ? market.metrics?.[f.change] : null;
 		const source = trends?.sources?.[f.id];
@@ -145,7 +146,8 @@ function figuresFor(market, asOf) {
 	}).filter((f) => f.value !== null);
 }
 
-export function snapshot(byId, sources, url) {
+export function snapshot(byId, sources, url, markets) {
+	const trends = trendsNow(markets);
 	const ids = (url.searchParams.get('ids') ?? '')
 		.split(',')
 		.map((s) => s.trim())
@@ -162,6 +164,6 @@ export function snapshot(byId, sources, url) {
 		markets: ids
 			.map((id) => byId.get(id))
 			.filter(Boolean)
-			.map((m) => ({ ...brief(m), figures: figuresFor(m, asOf) }))
+			.map((m) => ({ ...brief(m), figures: figuresFor(trends, m, asOf) }))
 	};
 }

@@ -742,7 +742,7 @@
 			<h1 class="feed__sr-title">{title}</h1>
 		{/if}
 
-		{#if signedIn && !topic}
+		{#if !topic}
 			<div class="feed__span">
 				<YourMarket />
 			</div>
@@ -756,66 +756,76 @@
 
 		{#if boardMode}
 			<div class="feed__board-wrap">
-			{#if canLeft}
-				<button type="button" class="feed__pager feed__pager--left" aria-label="Scroll the feed left" onclick={() => page(-1)}>
-					<Icon name="chevron-left" size={22} />
-				</button>
-			{/if}
-			{#if canRight}
-				<button type="button" class="feed__pager feed__pager--right" aria-label="Scroll the feed right" onclick={() => page(1)}>
-					<Icon name="chevron-right" size={22} />
-				</button>
-			{/if}
-			<div
-				class="feed__board"
-				style:height={boardHeight ? `${boardHeight}px` : undefined}
-				bind:this={boardEl}
-				use:shiftWheel
-			>
-				{#if drag}
-					{#key drag.to}
-						<div class="feed__slot" style={slotStyle()} aria-hidden="true"></div>
-					{/key}
+				{#if canLeft}
+					<button
+						type="button"
+						class="feed__pager feed__pager--left"
+						aria-label="Scroll the feed left"
+						onclick={() => page(-1)}
+					>
+						<Icon name="chevron-left" size={22} />
+					</button>
 				{/if}
-				{#each columns as id, index (id)}
-					<div class="feed__col {colClass(index)}" style={colStyle(index)} data-column={id}>
-						<FeedColumn
-							variant="panel"
-							scrollable
-							title={id === 'chat' && openThreadId ? threadTitle : columnLabel(id)}
-							onback={id === 'chat' && openThreadId ? closeThread : undefined}
-							dragging={drag?.from === index}
-							onhandledown={(event) => startDrag(event, index)}
-							onreorder={(delta) => nudge(index, delta)}
-							onclose={() => removeColumn(id, columns)}
-							autoUpdate={isAutoUpdating(id)}
-							onautoupdatechange={(on) => setAutoUpdate(id, on)}
-							tabs={id === 'chat' && !openThreadId ? chatTabStrip : undefined}
-						>
-							{#snippet filter()}{#if !(id === 'chat' && openThreadId)}{@render feedFilter(
-										id
-									)}{/if}{/snippet}
+				{#if canRight}
+					<button
+						type="button"
+						class="feed__pager feed__pager--right"
+						aria-label="Scroll the feed right"
+						onclick={() => page(1)}
+					>
+						<Icon name="chevron-right" size={22} />
+					</button>
+				{/if}
+				<div
+					class="feed__board"
+					style:height={boardHeight ? `${boardHeight}px` : undefined}
+					bind:this={boardEl}
+					use:shiftWheel
+				>
+					{#if drag}
+						{#key drag.to}
+							<div class="feed__slot" style={slotStyle()} aria-hidden="true"></div>
+						{/key}
+					{/if}
+					{#each columns as id, index (id)}
+						<div class="feed__col {colClass(index)}" style={colStyle(index)} data-column={id}>
+							<FeedColumn
+								variant="panel"
+								scrollable
+								title={id === 'chat' && openThreadId ? threadTitle : columnLabel(id)}
+								onback={id === 'chat' && openThreadId ? closeThread : undefined}
+								dragging={drag?.from === index}
+								onhandledown={(event) => startDrag(event, index)}
+								onreorder={(delta) => nudge(index, delta)}
+								onclose={() => removeColumn(id, columns)}
+								autoUpdate={isAutoUpdating(id)}
+								onautoupdatechange={(on) => setAutoUpdate(id, on)}
+								tabs={id === 'chat' && !openThreadId ? chatTabStrip : undefined}
+							>
+								{#snippet filter()}{#if !(id === 'chat' && openThreadId)}{@render feedFilter(
+											id
+										)}{/if}{/snippet}
+								<div class="feed__widgets">
+									{@render widgets(id)}
+								</div>
+							</FeedColumn>
+						</div>
+					{/each}
+					<div class="feed__col feed__col--add">
+						<FeedColumn variant="panel" scrollable title="Add column">
 							<div class="feed__widgets">
-								{@render widgets(id)}
+								{#each spare as column (column.id)}
+									<Button variant="outline" size="compact" onclick={() => add(column.id)}>
+										<Icon name="plus" size={16} />{column.label}
+									</Button>
+								{/each}
+								{#if board.columns}
+									<Button variant="ghost" size="compact" onclick={resetBoard}>Reset layout</Button>
+								{/if}
 							</div>
 						</FeedColumn>
 					</div>
-				{/each}
-				<div class="feed__col feed__col--add">
-					<FeedColumn variant="panel" scrollable title="Add column">
-						<div class="feed__widgets">
-							{#each spare as column (column.id)}
-								<Button variant="outline" size="compact" onclick={() => add(column.id)}>
-									<Icon name="plus" size={16} />{column.label}
-								</Button>
-							{/each}
-							{#if board.columns}
-								<Button variant="ghost" size="compact" onclick={resetBoard}>Reset layout</Button>
-							{/if}
-						</div>
-					</FeedColumn>
 				</div>
-			</div>
 			</div>
 		{:else}
 			<div class="feed__columns" data-feeds={feedCount} style:--feed-count={feedCount}>

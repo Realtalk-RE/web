@@ -29,7 +29,7 @@
 		{
 			id: 'cities',
 			title: 'Which cities are you watching?',
-			sub: 'Pick up to 5. The top of your feed shows what prices, rent, days on market and homes for sale are doing there.'
+			sub: 'Pick up to 5. The top of your feed shows sales prices, rents, days on market and new supply there. Skip it and we’ll use the city you’re in.'
 		},
 		{ id: 'role', title: 'What describes you?', sub: 'Pick one. You can change it later.' },
 		{

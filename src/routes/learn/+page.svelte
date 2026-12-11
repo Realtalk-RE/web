@@ -25,8 +25,10 @@
 	/** Old tab names that still work in links. */
 	const TAB_ALIASES = { markets: 'economy' };
 	const active = $derived(
-		GROUPS.find((g) => g.id === (TAB_ALIASES[page.url.searchParams.get('tab')] ?? page.url.searchParams.get('tab'))) ??
-			GROUPS[0]
+		GROUPS.find(
+			(g) =>
+				g.id === (TAB_ALIASES[page.url.searchParams.get('tab')] ?? page.url.searchParams.get('tab'))
+		) ?? GROUPS[0]
 	);
 	const activeIndex = $derived(GROUPS.indexOf(active));
 	const topicCount = $derived(
@@ -56,20 +58,6 @@
 	}
 
 	const MODE_KEY = 'rt-learn-mode';
-	const MODES = [
-		{
-			id: 'training',
-			label: 'Training mode',
-			icon: 'navigation',
-			note: 'Guided by ATLAS, with voice and missions'
-		},
-		{
-			id: 'learning',
-			label: 'Learning mode',
-			icon: 'book',
-			note: 'A simple, quiet page to read at your pace'
-		}
-	];
 	let mode = $state('training');
 
 	function setMode(next) {
@@ -231,96 +219,100 @@
 			{/each}
 		</div>
 	{:else}
-	<div class="hud">
-		<div class="hud__grid" aria-hidden="true"></div>
+		<div class="hud">
+			<div class="hud__grid" aria-hidden="true"></div>
 
-		<div class="hud__status" aria-hidden="true">
-			<span class="hud__dot"></span>
-			<span>TRAINING SYSTEM ONLINE</span>
-			<span class="hud__rule"></span>
-			<span>{pad(GROUPS.length)} SECTIONS</span>
-		</div>
-
-		<div class="host" class:host--speaking={speaking}>
-			<div class="host__orb" aria-hidden="true">
-				<span class="host__core"></span>
-				<span class="host__wave">
-					{#each [0, 1, 2, 3, 4] as b (b)}<i style:--b={b}></i>{/each}
-				</span>
+			<div class="hud__status" aria-hidden="true">
+				<span class="hud__dot"></span>
+				<span>TRAINING SYSTEM ONLINE</span>
+				<span class="hud__rule"></span>
+				<span>{pad(GROUPS.length)} SECTIONS</span>
 			</div>
-			<div class="host__body">
-				<p class="host__name">{HOST_NAME} <span>· TRAINING CO-PILOT</span></p>
-				<p class="host__line" aria-live="polite">{typed}<span class="host__caret" aria-hidden="true"></span></p>
-			</div>
-			<button
-				type="button"
-				class="host__sound"
-				aria-pressed={sound}
-				onclick={toggleSound}
-				title={sound ? 'Turn sound off' : 'Turn sound on'}
-			>
-				<Icon name={sound ? 'waves' : 'mute'} size={18} />
-				<span>{sound ? 'Sound on' : 'Sound off'}</span>
-			</button>
-		</div>
 
-		<nav class="hud-tabs" aria-label="Learn sections">
-			{#each GROUPS as g, i (g.id)}
-				<a
-					href="?tab={g.id}"
-					class="hud-tab"
-					aria-current={g.id === active.id ? 'page' : undefined}
-					onclick={(e) => pick(e, g.id)}
-					onpointerenter={hover}
+			<div class="host" class:host--speaking={speaking}>
+				<div class="host__orb" aria-hidden="true">
+					<span class="host__core"></span>
+					<span class="host__wave">
+						{#each [0, 1, 2, 3, 4] as b (b)}<i style:--b={b}></i>{/each}
+					</span>
+				</div>
+				<div class="host__body">
+					<p class="host__name">{HOST_NAME} <span>· TRAINING CO-PILOT</span></p>
+					<p class="host__line" aria-live="polite">
+						{typed}<span class="host__caret" aria-hidden="true"></span>
+					</p>
+				</div>
+				<button
+					type="button"
+					class="host__sound"
+					aria-pressed={sound}
+					onclick={toggleSound}
+					title={sound ? 'Turn sound off' : 'Turn sound on'}
 				>
-					<span class="hud-tab__index">{pad(i + 1)}</span>
-					<span class="hud-tab__icon"><Icon name={g.icon} size={18} /></span>
-					<span class="hud-tab__label">{g.label}</span>
-				</a>
-			{/each}
-		</nav>
+					<Icon name={sound ? 'waves' : 'mute'} size={18} />
+					<span>{sound ? 'Sound on' : 'Sound off'}</span>
+				</button>
+			</div>
 
-		<section class="hud-panel" aria-label={active.label}>
-			<header class="hud-panel__head">
-				<div class="hud-reticle" aria-hidden="true">
-					<span class="hud-reticle__ring"></span>
-					<span class="hud-reticle__ring hud-reticle__ring--inner"></span>
-					<span class="hud-reticle__icon"><Icon name={active.icon} size={26} /></span>
-				</div>
-				<div class="hud-panel__text">
-					<p class="hud-panel__kicker">SECTION {pad(activeIndex + 1)} / {pad(GROUPS.length)}</p>
-					<h2 class="hud-panel__title">{active.label}</h2>
-					<p class="hud-panel__intro">{active.intro}</p>
-				</div>
-				<dl class="hud-panel__stats">
-					<div>
-						<dt>Subjects</dt>
-						<dd>{pad(active.items.length)}</dd>
-					</div>
-					{#if topicCount}
-						<div>
-							<dt>Topics</dt>
-							<dd>{pad(topicCount)}</dd>
-						</div>
-					{/if}
-				</dl>
-			</header>
-
-			<ul class="hud-cards">
-				{#each active.items as s, i (s.id)}
-					<li>
-						<a class="hud-card" href={s.href} onpointerenter={hover} onclick={click}>
-							<span class="hud-card__index">MOD {pad(i + 1)}</span>
-							<span class="hud-card__icon"><Icon name={s.icon} size={22} /></span>
-							<span class="hud-card__name">{s.name}</span>
-							<span class="hud-card__note">{s.note}</span>
-							<span class="hud-card__go" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
-						</a>
-					</li>
+			<nav class="hud-tabs" aria-label="Learn sections">
+				{#each GROUPS as g, i (g.id)}
+					<a
+						href="?tab={g.id}"
+						class="hud-tab"
+						aria-current={g.id === active.id ? 'page' : undefined}
+						onclick={(e) => pick(e, g.id)}
+						onpointerenter={hover}
+					>
+						<span class="hud-tab__index">{pad(i + 1)}</span>
+						<span class="hud-tab__icon"><Icon name={g.icon} size={18} /></span>
+						<span class="hud-tab__label">{g.label}</span>
+					</a>
 				{/each}
-			</ul>
-		</section>
-	</div>
+			</nav>
+
+			<section class="hud-panel" aria-label={active.label}>
+				<header class="hud-panel__head">
+					<div class="hud-reticle" aria-hidden="true">
+						<span class="hud-reticle__ring"></span>
+						<span class="hud-reticle__ring hud-reticle__ring--inner"></span>
+						<span class="hud-reticle__icon"><Icon name={active.icon} size={26} /></span>
+					</div>
+					<div class="hud-panel__text">
+						<p class="hud-panel__kicker">SECTION {pad(activeIndex + 1)} / {pad(GROUPS.length)}</p>
+						<h2 class="hud-panel__title">{active.label}</h2>
+						<p class="hud-panel__intro">{active.intro}</p>
+					</div>
+					<dl class="hud-panel__stats">
+						<div>
+							<dt>Subjects</dt>
+							<dd>{pad(active.items.length)}</dd>
+						</div>
+						{#if topicCount}
+							<div>
+								<dt>Topics</dt>
+								<dd>{pad(topicCount)}</dd>
+							</div>
+						{/if}
+					</dl>
+				</header>
+
+				<ul class="hud-cards">
+					{#each active.items as s, i (s.id)}
+						<li>
+							<a class="hud-card" href={s.href} onpointerenter={hover} onclick={click}>
+								<span class="hud-card__index">MOD {pad(i + 1)}</span>
+								<span class="hud-card__icon"><Icon name={s.icon} size={22} /></span>
+								<span class="hud-card__name">{s.name}</span>
+								<span class="hud-card__note">{s.note}</span>
+								<span class="hud-card__go" aria-hidden="true"
+									><Icon name="arrow-right" size={18} /></span
+								>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		</div>
 	{/if}
 </PageSheet>
 
@@ -488,7 +480,14 @@
 		padding: var(--rt-space-3) var(--rt-space-4);
 		border: 1px solid var(--hud-cyan-dim);
 		background: linear-gradient(90deg, rgba(61, 155, 255, 0.12), rgba(5, 11, 22, 0.4) 70%);
-		clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+		clip-path: polygon(
+			14px 0,
+			100% 0,
+			100% calc(100% - 14px),
+			calc(100% - 14px) 100%,
+			0 100%,
+			0 14px
+		);
 	}
 	.host__orb {
 		position: relative;
@@ -617,7 +616,14 @@
 		background: rgba(10, 22, 40, 0.6);
 		color: var(--hud-text-2);
 		text-decoration: none;
-		clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+		clip-path: polygon(
+			10px 0,
+			100% 0,
+			100% calc(100% - 10px),
+			calc(100% - 10px) 100%,
+			0 100%,
+			0 10px
+		);
 		transition:
 			color 0.2s ease,
 			background-color 0.2s ease,
@@ -814,7 +820,14 @@
 		background: linear-gradient(135deg, rgba(61, 155, 255, 0.07), rgba(10, 22, 40, 0.4) 60%);
 		color: var(--hud-text);
 		text-decoration: none;
-		clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+		clip-path: polygon(
+			0 0,
+			calc(100% - 14px) 0,
+			100% 14px,
+			100% 100%,
+			14px 100%,
+			0 calc(100% - 14px)
+		);
 		transition:
 			border-color 0.2s ease,
 			background-color 0.2s ease,

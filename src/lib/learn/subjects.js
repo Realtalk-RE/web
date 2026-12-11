@@ -90,7 +90,13 @@ export const GROUPS = [
 		icon: 'layers',
 		label: 'Strategies',
 		intro: 'Every way to invest, how to build a portfolio, and how to get out.',
-		subjects: ['strategies', 'house-hacking', 'short-and-mid-term', 'portfolio-architecture', 'exit-strategies']
+		subjects: [
+			'strategies',
+			'house-hacking',
+			'short-and-mid-term',
+			'portfolio-architecture',
+			'exit-strategies'
+		]
 	},
 	{
 		id: 'analyzing',
@@ -113,7 +119,11 @@ export const GROUPS = [
 		intro: 'The services that protect and run your properties.',
 		subjects: ['property-management', 'insurance', 'legal-and-protection']
 	}
-].map((g) => ({ ...g, items: g.subjects.map((id) => SUBJECTS.find((s) => s.id === id)).filter(Boolean) }));
+].map((g) => ({
+	...g,
+	items: g.subjects.map((id) => SUBJECTS.find((s) => s.id === id)).filter(Boolean)
+}));
 
 /** The main tab a subject sits under. */
-export const groupOf = (subjectId) => GROUPS.find((g) => g.subjects.includes(subjectId)) ?? GROUPS[0];
+export const groupOf = (subjectId) =>
+	GROUPS.find((g) => g.subjects.includes(subjectId)) ?? GROUPS[0];
