@@ -58,7 +58,7 @@
 	const POST_PREVIEW_CHARS = 140;
 	const CUSTOMIZABLE = ['news', 'chat', 'details'];
 
-	let { title = 'Feed', topic = undefined, top = undefined } = $props();
+	let { title = 'Feed', topic = undefined } = $props();
 
 	let allArticles = $state([]);
 	let fetched = $state(false);
@@ -463,7 +463,6 @@
 				<JumpBack items={jumpShown} ondismiss={(item) => (dismissed = [...dismissed, item.href])} />
 			</div>
 		{/if}
-		{#if top && !boardMode}{@render top()}{/if}
 		{#if topic}
 			<header class="feed__head">
 				<SectionHead {title} level={1} size="display" />
@@ -702,7 +701,7 @@
 		flex-direction: column;
 		gap: var(--rt-space-3);
 		min-width: 0;
-		padding: 0 0 var(--rt-space-3);
+		padding: 0 var(--rt-gutter) var(--rt-space-3);
 		background: var(--rt-paper);
 	}
 	.feed__widgets {
@@ -755,14 +754,8 @@
 		.feed__frame {
 			background: none;
 		}
-		.feed__head {
-			padding: var(--rt-space-4) 0 0;
-		}
 		.feed__jump {
 			padding: 2rem var(--rt-gutter);
-		}
-		.feed__span {
-			padding: var(--rt-space-3) 0;
 		}
 		.feed__tiles {
 			gap: var(--rt-space-2);
