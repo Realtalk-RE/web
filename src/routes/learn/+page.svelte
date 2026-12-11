@@ -406,12 +406,12 @@
 		display: inline-flex;
 	}
 	.hud-tab__label {
-		font-family: var(--hud-mono);
-		font-size: 0.6875rem;
-		font-weight: 600;
-		line-height: 1.3;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		font-family: var(--rt-font-family);
+		font-size: 0.9375rem;
+		font-weight: 700;
+		line-height: 1.25;
+		letter-spacing: 0.02em;
+		color: var(--hud-text);
 	}
 	.hud-tab::after {
 		content: '';
@@ -433,6 +433,10 @@
 	.hud-tab:focus-visible {
 		outline: 2px solid var(--hud-cyan);
 		outline-offset: 2px;
+	}
+	.hud-tab[aria-current='page'] .hud-tab__label {
+		color: #fff;
+		text-shadow: 0 0 10px rgba(61, 155, 255, 0.9);
 	}
 	.hud-tab[aria-current='page'] {
 		color: var(--hud-cyan);
