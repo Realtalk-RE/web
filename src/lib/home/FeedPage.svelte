@@ -19,6 +19,7 @@
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
+	import ThreadView from '#lib/forums/ThreadView.svelte';
 	import FeedStream from './FeedStream.svelte';
 	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
 	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
@@ -86,6 +87,9 @@
 	let chatPosts = $state([]);
 	let chatPending = $state(true);
 	let chatTab = $state('all');
+	let openThreadId = $state(null);
+	let threadTitle = $state('Thread');
+	let chatScroll = 0;
 
 	const desktop = viewportVariant(1024);
 	const wide = viewportVariant(1440);
@@ -397,6 +401,41 @@
 	const signedIn = $derived(!!clerk.auth?.userId);
 	const threadHref = (p) => `/forums/${p.id}`;
 
+	const chatColumn = () =>
+		document.querySelector('.feed__col[data-column="chat"] .rt-feed-column--scrollable');
+
+	function openThread(id, from) {
+		if (openThreadId === null) chatScroll = from?.scrollTop ?? chatColumn()?.scrollTop ?? 0;
+		openThreadId = id;
+		tick().then(() => {
+			const column = chatColumn();
+			if (column) column.scrollTop = 0;
+		});
+	}
+
+	async function closeThread() {
+		openThreadId = null;
+		await tick();
+		const column = chatColumn();
+		if (column) column.scrollTop = chatScroll;
+	}
+
+	function followThreadLinks(node) {
+		const onclick = (event) => {
+			if (event.defaultPrevented || event.button !== 0) return;
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+			const link = event.target.closest('a.rt-post-card__body--link');
+			if (!link || !node.contains(link)) return;
+			event.preventDefault();
+			openThread(
+				new URL(link.href).pathname.split('/').pop(),
+				node.closest('.rt-feed-column--scrollable')
+			);
+		};
+		node.addEventListener('click', onclick);
+		return { destroy: () => node.removeEventListener('click', onclick) };
+	}
+
 	function replaceChat(next) {
 		chatPosts = chatPosts.map((p) => (p.id === next.id ? next : p));
 	}
@@ -536,8 +575,15 @@
 	{#if feedId === 'news'}
 		<FeedStream stories={pool} pending={!fetched} {error} onretry={loadArticles} />
 	{:else if feedId === 'chat'}
-		{#if chatShown.length}
-			<div class="feed__block feed__block--flush">
+		{#if openThreadId}
+			<ThreadView
+				id={openThreadId}
+				bind:title={threadTitle}
+				onopen={(id) => openThread(id)}
+				onback={closeThread}
+			/>
+		{:else if chatShown.length}
+			<div class="feed__block feed__block--flush" use:followThreadLinks>
 				{#each chatShown as post, i (post.id)}
 					<PostCard
 						avatarSrc={post.avatarSrc}
@@ -559,7 +605,7 @@
 						divider={i < chatShown.length - 1}
 						onview={() => recordView(post.id)}
 						onlike={() => toggleLike(post)}
-						onreply={() => goto(`${threadHref(post)}#reply`)}
+						onreply={() => openThread(post.id)}
 						onrepost={() => toggleRepost(post)}
 						onshare={() => sharePost(post)}
 					/>
@@ -657,20 +703,23 @@
 					{/key}
 				{/if}
 				{#each columns as id, index (id)}
-					<div class="feed__col {colClass(index)}" style={colStyle(index)}>
+					<div class="feed__col {colClass(index)}" style={colStyle(index)} data-column={id}>
 						<FeedColumn
 							variant="panel"
 							scrollable
-							title={columnLabel(id)}
+							title={id === 'chat' && openThreadId ? threadTitle : columnLabel(id)}
+							onback={id === 'chat' && openThreadId ? closeThread : undefined}
 							dragging={drag?.from === index}
 							onhandledown={(event) => startDrag(event, index)}
 							onreorder={(delta) => nudge(index, delta)}
 							onclose={() => removeColumn(id, columns)}
 							autoUpdate={isAutoUpdating(id)}
 							onautoupdatechange={(on) => setAutoUpdate(id, on)}
-							tabs={id === 'chat' ? chatTabStrip : undefined}
+							tabs={id === 'chat' && !openThreadId ? chatTabStrip : undefined}
 						>
-							{#snippet filter()}{@render feedFilter(id)}{/snippet}
+							{#snippet filter()}{#if !(id === 'chat' && openThreadId)}{@render feedFilter(
+										id
+									)}{/if}{/snippet}
 							<div class="feed__widgets">
 								{@render widgets(id)}
 							</div>
@@ -699,10 +748,13 @@
 						{#each group as feedId (feedId)}
 							<FeedColumn
 								variant="panel"
-								title={columnLabel(feedId)}
-								tabs={feedId === 'chat' ? chatTabStrip : undefined}
+								title={feedId === 'chat' && openThreadId ? threadTitle : columnLabel(feedId)}
+								onback={feedId === 'chat' && openThreadId ? closeThread : undefined}
+								tabs={feedId === 'chat' && !openThreadId ? chatTabStrip : undefined}
 							>
-								{#snippet filter()}{@render feedFilter(feedId)}{/snippet}
+								{#snippet filter()}{#if !(feedId === 'chat' && openThreadId)}{@render feedFilter(
+											feedId
+										)}{/if}{/snippet}
 								<div class="feed__widgets">
 									{@render widgets(feedId)}
 								</div>

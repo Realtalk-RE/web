@@ -10,6 +10,8 @@
 		scrollable = false,
 		closeLabel = '',
 		onclose,
+		onback,
+		backLabel = 'Back',
 		autoUpdate = $bindable(true),
 		onautoupdatechange,
 		onreorder,
@@ -59,6 +61,11 @@
 	>
 		<header class="rt-feed-column__title-row">
 			<div class="rt-feed-column__heading">
+				{#if onback}
+					<button type="button" class="rt-feed-column__back" aria-label={backLabel} onclick={onback}>
+						<Icon name="arrow-left" size={20} />
+					</button>
+				{/if}
 				<h2 class="rt-feed-column__title">{title}</h2>
 				{#if filter}{@render filter()}{/if}
 			</div>
@@ -221,6 +228,27 @@
 		align-items: center;
 		gap: 0.75rem;
 		min-width: 0;
+	}
+	.rt-feed-column__back {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--rt-radius-pill, 999px);
+		background: transparent;
+		color: var(--rt-ink);
+		cursor: pointer;
+	}
+	.rt-feed-column__back:hover {
+		background: var(--rt-wash);
+	}
+	.rt-feed-column__back:focus-visible {
+		outline: 2px solid var(--rt-blue-text);
+		outline-offset: -2px;
 	}
 	.rt-feed-column__title {
 		margin: 0;
