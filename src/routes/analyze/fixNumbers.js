@@ -5,8 +5,7 @@ export const MIN_CASH_FLOW = 200;
 
 export function evaluateDeal(values) {
 	const price = Number(values.price) || 0;
-	const downPercent =
-		values.down === '' || values.down == null ? 25 : Number(values.down) || 0;
+	const downPercent = values.down === '' || values.down == null ? 25 : Number(values.down) || 0;
 	const rate = Number(values.rate) || 6.75;
 	const r = cashFlow(values);
 	const loan = price * (1 - downPercent / 100);
@@ -66,7 +65,10 @@ export function fixNumbers(values) {
 		rate: before.rate,
 		down: before.downPercent
 	};
-	const priceStep = Math.max(PRICE_ROUND, Math.round((start.price * 0.01) / PRICE_ROUND) * PRICE_ROUND);
+	const priceStep = Math.max(
+		PRICE_ROUND,
+		Math.round((start.price * 0.01) / PRICE_ROUND) * PRICE_ROUND
+	);
 	const levers = [
 		{
 			key: 'price',
@@ -86,8 +88,7 @@ export function fixNumbers(values) {
 		{
 			key: 'down',
 			apply: (n) => ({ ...n, down: n.down + DOWN_STEP }),
-			allowed: (n) =>
-				n.down + DOWN_STEP <= Math.min(start.down + MAX_DOWN_RAISE, MAX_DOWN)
+			allowed: (n) => n.down + DOWN_STEP <= Math.min(start.down + MAX_DOWN_RAISE, MAX_DOWN)
 		}
 	];
 	const asValues = (n) => ({
