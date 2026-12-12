@@ -88,6 +88,8 @@ test('every deal calculator gets a breakdown chart in the same place', async ({ 
 	await page.keyboard.press('Enter');
 	await page.keyboard.type('320000');
 	await page.keyboard.press('Enter');
+	await page.keyboard.type('6');
+	await page.keyboard.press('Enter');
 	await expect(page.locator('.result-chart .bars__row').first()).toBeVisible();
 	await expect(page.locator('.result-chart .bars__row')).toHaveCount(6);
 });
