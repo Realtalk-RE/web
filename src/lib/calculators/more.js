@@ -1,7 +1,8 @@
 import { formatValue, mortgagePayment } from '#lib/components/Calculator/calculators.js';
 import { termStep, termYears } from '#lib/components/Calculator/cashFlow.js';
 
-const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
+const num = (v, fallback = 0) =>
+	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
 const blank = (v) => v === '' || v == null;
 const money = (v) => formatValue(v, 'money');
 

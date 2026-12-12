@@ -3,7 +3,7 @@
 	import Button from '../Button/Button.svelte';
 	import Field from '../Field/Field.svelte';
 	import { artFor } from './art.js';
-	import { cashFlowSteps, cleanNumber } from './cashFlow.js';
+	import { cashFlowSteps, cleanNumber, isBlank } from './cashFlow.js';
 
 	let { steps = cashFlowSteps, step = $bindable(0), values = $bindable({}), onrun } = $props();
 
@@ -12,6 +12,7 @@
 	const uid = $props.id();
 	const current = $derived(steps[step]);
 	const value = $derived(values[current.key] ?? '');
+	const filled = $derived(!isBlank(value));
 	const last = $derived(step === steps.length - 1);
 	let field = $state();
 
@@ -27,7 +28,7 @@
 	}
 
 	function next() {
-		if (value) go();
+		if (filled) go();
 	}
 
 	function skip() {
@@ -64,13 +65,13 @@
 				format={cleanNumber}
 				bind:value={() => value, (next) => (values = { ...values, [current.key]: next })}
 				onkeydown={(event) => {
-					if (event.key !== 'Enter' || !value) return;
+					if (event.key !== 'Enter' || !filled) return;
 					event.preventDefault();
 					go();
 				}}
 			/>
 		</div>
-		<Button variant="primary" size="large" shape="squircle" disabled={!value} onclick={next}>
+		<Button variant="primary" size="large" shape="squircle" disabled={!filled} onclick={next}>
 			{last ? 'Run my numbers' : 'Next'}
 		</Button>
 	</div>

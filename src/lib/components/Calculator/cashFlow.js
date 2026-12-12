@@ -136,8 +136,9 @@ export const estimates = { tax: 150, ins: 120 };
 
 export const expenseDefaults = { hoa: 0, vacancy: 5, maintenance: 5, capex: 5, management: 0 };
 
-const blankOr = (value, fallback) =>
-	value === '' || value == null ? fallback : Number(value) || 0;
+export const isBlank = (value) => value === '' || value == null;
+
+const blankOr = (value, fallback) => (isBlank(value) ? fallback : Number(value) || 0);
 
 export function setAsideShare(values) {
 	return (

@@ -10,7 +10,7 @@
 	import CalculatorReceipt from './CalculatorReceipt.svelte';
 	import CalculatorShare from './CalculatorShare.svelte';
 	import CalculatorNextSteps from './CalculatorNextSteps.svelte';
-	import { cashFlow } from './cashFlow.js';
+	import { cashFlow, isBlank } from './cashFlow.js';
 	import { calculators, formatValue } from './calculators.js';
 
 	let {
@@ -51,7 +51,7 @@
 				calculator.steps.some((s) => String(values[s.key] ?? '') !== String(printed[s.key] ?? '')))
 	);
 	const missing = $derived(
-		calculator.steps.filter((s) => !values[s.key] && !(s.canSkip && printed && !printed[s.key]))
+		calculator.steps.filter((s) => isBlank(values[s.key]) && !(s.canSkip && printed && isBlank(printed[s.key])))
 	);
 	const shown = $derived(!stepping && printed ? printed : values);
 	const result = $derived(cashFlow(shown));
@@ -61,7 +61,7 @@
 		if (!stepping) return printed ? [] : calculator.steps.map((s) => s.key);
 		const lastIndex = calculator.steps.length - 1;
 		return calculator.steps
-			.filter((s, i) => i > step || (i === step && (i === lastIndex || !values[s.key])))
+			.filter((s, i) => i > step || (i === step && (i === lastIndex || isBlank(values[s.key]))))
 			.map((s) => s.key);
 	});
 	const waitingOn = $derived(!stepping && !printed ? missing.length : pending.length);

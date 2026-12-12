@@ -18,7 +18,8 @@ export function formatValue(value, format) {
 	return (value < 0 ? '−$' : '$') + Math.round(Math.abs(value)).toLocaleString('en-US');
 }
 
-const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
+const num = (v, fallback = 0) =>
+	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
 const blank = (v) => v === '' || v == null;
 
 function noteFor(guessed) {
