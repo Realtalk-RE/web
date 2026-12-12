@@ -10,7 +10,7 @@ export function evaluateDeal(values) {
 	const r = cashFlow(values);
 	const loan = price * (1 - downPercent / 100);
 	const cashIn = price * (downPercent / 100);
-	const noi = r.rent - r.tax - r.ins - r.reserves;
+	const noi = r.rent - r.tax - r.ins - r.hoa - r.reserves;
 	const dscr = r.mortgage > 0 ? noi / r.mortgage : 0;
 	const cashOnCash = cashIn > 0 ? ((r.cashFlow * 12) / cashIn) * 100 : 0;
 	const capRate = price > 0 ? ((noi * 12) / price) * 100 : 0;

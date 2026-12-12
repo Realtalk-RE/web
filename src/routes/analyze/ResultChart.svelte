@@ -48,8 +48,6 @@
 </script>
 
 <div class="result-chart">
-	<div class="result-chart__figure">{@render figure?.()}</div>
-
 	{#if ready && banner}
 		<div class="result-chart__banner" class:result-chart__banner--bad={!banner.good} role="status">
 			<span class="result-chart__banner-mark" aria-hidden="true">
@@ -61,6 +59,8 @@
 			</span>
 		</div>
 	{/if}
+
+	<div class="result-chart__figure">{@render figure?.()}</div>
 
 	<div class="result-chart__stage">
 		{#if shown === 'empty'}

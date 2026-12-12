@@ -76,10 +76,82 @@ export const cashFlowSteps = [
 		suffix: '/mo',
 		placeholder: '120',
 		canSkip: true
+	},
+	{
+		key: 'hoa',
+		label: 'HOA',
+		hint: 'Condo or HOA dues. Leave blank if there are none.',
+		question: 'HOA dues each month?',
+		prefix: '$',
+		suffix: '/mo',
+		placeholder: '0',
+		canSkip: true
+	},
+	{
+		key: 'vacancy',
+		label: 'Vacancy',
+		hint: 'Share of rent lost between tenants. 5% is about 2½ weeks a year.',
+		question: 'How much rent do you lose to vacancy?',
+		prefix: '',
+		suffix: '%',
+		placeholder: '5',
+		canSkip: true
+	},
+	{
+		key: 'maintenance',
+		label: 'Maintenance',
+		short: 'Repairs',
+		hint: 'Share of rent for everyday repairs. Older homes need more.',
+		question: 'How much rent goes to repairs?',
+		prefix: '',
+		suffix: '%',
+		placeholder: '5',
+		canSkip: true
+	},
+	{
+		key: 'capex',
+		label: 'Capital expenditures',
+		short: 'CapEx',
+		hint: 'Share of rent saved for big replacements like the roof, HVAC and water heater.',
+		question: 'How much rent do you save for big replacements?',
+		prefix: '',
+		suffix: '%',
+		placeholder: '5',
+		canSkip: true
+	},
+	{
+		key: 'management',
+		label: 'Property management',
+		short: 'Manager',
+		hint: 'Managers charge 8 to 10% of rent. Leave blank if you manage it yourself.',
+		question: 'What does the property manager charge?',
+		prefix: '',
+		suffix: '%',
+		placeholder: '0',
+		canSkip: true
 	}
 ];
 
 export const estimates = { tax: 150, ins: 120 };
+
+export const expenseDefaults = { hoa: 0, vacancy: 5, maintenance: 5, capex: 5, management: 0 };
+
+const blankOr = (value, fallback) =>
+	value === '' || value == null ? fallback : Number(value) || 0;
+
+export function setAsideShare(values) {
+	return (
+		(blankOr(values?.vacancy, expenseDefaults.vacancy) +
+			blankOr(values?.maintenance, expenseDefaults.maintenance) +
+			blankOr(values?.capex, expenseDefaults.capex) +
+			blankOr(values?.management, expenseDefaults.management)) /
+		100
+	);
+}
+
+export function hoaDues(values) {
+	return blankOr(values?.hoa, expenseDefaults.hoa);
+}
 
 export function cleanNumber(text) {
 	return String(text)
@@ -115,14 +187,24 @@ export function cashFlow(values, price) {
 	const insEstimated = values.ins === '';
 	const tax = taxEstimated ? estimates.tax : Number(values.tax);
 	const ins = insEstimated ? estimates.ins : Number(values.ins);
-	const reserves = rent * 0.15;
+	const hoa = hoaDues(values);
+	const vacancy = (rent * blankOr(values.vacancy, expenseDefaults.vacancy)) / 100;
+	const maintenance = (rent * blankOr(values.maintenance, expenseDefaults.maintenance)) / 100;
+	const capex = (rent * blankOr(values.capex, expenseDefaults.capex)) / 100;
+	const management = (rent * blankOr(values.management, expenseDefaults.management)) / 100;
+	const reserves = vacancy + maintenance + capex + management;
 	return {
 		rent,
 		mortgage,
 		tax,
 		ins,
+		hoa,
+		vacancy,
+		maintenance,
+		capex,
+		management,
 		reserves,
-		cashFlow: rent - mortgage - tax - ins - reserves,
+		cashFlow: rent - mortgage - tax - ins - hoa - reserves,
 		taxEstimated,
 		insEstimated
 	};
@@ -134,8 +216,12 @@ export function cashFlowRows(result) {
 		{ label: 'Mortgage', amount: result.mortgage },
 		{ label: 'Property tax', amount: result.tax, estimated: result.taxEstimated },
 		{ label: 'Insurance', amount: result.ins, estimated: result.insEstimated },
-		{ label: 'Repairs and vacancy', amount: result.reserves }
-	];
+		result.hoa > 0 && { label: 'HOA', amount: result.hoa },
+		{ label: 'Vacancy', amount: result.vacancy },
+		{ label: 'Maintenance', amount: result.maintenance },
+		{ label: 'Capital expenditures', amount: result.capex },
+		result.management > 0 && { label: 'Property management', amount: result.management }
+	].filter(Boolean);
 }
 
 export function estimateNote(result) {

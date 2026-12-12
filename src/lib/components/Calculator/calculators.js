@@ -4,6 +4,7 @@ import {
 	cashFlowSteps,
 	estimateNote,
 	estimates,
+	expenseDefaults,
 	monthlyPayment,
 	termStep,
 	termYears
@@ -74,7 +75,10 @@ function rentalReceipt(values, r, rentLabel, fallbackDown) {
 	const price = num(values.price);
 	const downPercent = blank(values.down) ? fallbackDown : num(values.down);
 	const cash = price * (downPercent / 100);
-	const operating = r.rent - r.tax - r.ins - r.reserves;
+	const operating = r.rent - r.tax - r.ins - r.hoa - r.reserves;
+	const share = (key) => num(values[key], expenseDefaults[key]);
+	const setAside = (label, key) =>
+		line(`${label} · ${share(key)}%`, r[key], 'out', ['rent', key]);
 	return {
 		groups: [
 			loanGroup(values, fallbackDown, 6.75),
@@ -85,8 +89,12 @@ function rentalReceipt(values, r, rentLabel, fallbackDown) {
 					line('Mortgage', r.mortgage, 'out', ['price', 'down', 'rate']),
 					line('Property tax', r.tax, 'out', ['tax'], r.taxEstimated),
 					line('Insurance', r.ins, 'out', ['ins'], r.insEstimated),
-					line('Repairs and vacancy · 15%', r.reserves, 'out', ['rent'])
-				]
+					r.hoa > 0 && line('HOA', r.hoa, 'out', ['hoa']),
+					setAside('Vacancy', 'vacancy'),
+					setAside('Maintenance', 'maintenance'),
+					setAside('Capital expenditures', 'capex'),
+					r.management > 0 && setAside('Property management', 'management')
+				].filter(Boolean)
 			}
 		],
 		totalNote: 'per month, after every bill',
@@ -133,7 +141,12 @@ const cashFlowCalculator = {
 	fields: [
 		{ label: 'The loan', loan: true, keys: ['term', 'price', 'down', 'rate'] },
 		{ label: 'Money in', note: 'Per month', keys: ['rent'] },
-		{ label: 'Money out', note: 'Per month', keys: ['tax', 'ins'] }
+		{ label: 'Bills', note: 'Per month', keys: ['tax', 'ins', 'hoa'] },
+		{
+			label: 'Set aside',
+			note: 'Share of rent',
+			keys: ['vacancy', 'maintenance', 'capex', 'management']
+		}
 	],
 	nextSteps: true,
 	run(values) {

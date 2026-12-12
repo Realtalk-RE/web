@@ -64,6 +64,7 @@
 
 	let hidden = $state(false);
 	let scrollAnchor = 0;
+	const onCalculator = $derived(/^\/analyze\/[^/]+/.test(page.url.pathname));
 
 	function trackScroll() {
 		const maxY = document.documentElement.scrollHeight - window.innerHeight;
@@ -154,7 +155,7 @@
 
 <div
 	class="site-header site-header--desktop"
-	class:site-header--hidden={hidden || calcFocus.active}
+	class:site-header--hidden={hidden && !onCalculator}
 	class:site-header--member={subscribeState === 'member'}
 	class:site-header--plan-unknown={subscribeState === 'unknown'}
 >

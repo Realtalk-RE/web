@@ -86,12 +86,23 @@
 			hint: ZERO_OK.includes(s.key) ? 'We put in an estimate. Type 0 if you pay none.' : s.hint,
 			placeholder: s.placeholder,
 			options: s.options,
-			optional: !!s.options || s.key === 'down'
+			optional: !!s.options || s.key === 'down' || (s.canSkip && !ZERO_OK.includes(s.key)),
+			zeroOk: !!s.canSkip
 		}))
 	]);
+	const groupStarts = $derived.by(() => {
+		const starts = {};
+		const seen = new Set();
+		for (const f of FIELDS) {
+			const group = (current.fields ?? []).find((g) => g.keys.includes(f.key));
+			if (!group || seen.has(group.label)) continue;
+			seen.add(group.label);
+			starts[f.key] = group;
+		}
+		return starts;
+	});
 	const has = (key) => values[key] !== '' && values[key] != null;
-	const filled = (f) =>
-		has(f.key) && (!!f.options || ZERO_OK.includes(f.key) || Number(values[f.key]) > 0);
+	const filled = (f) => has(f.key) && (!!f.options || f.zeroOk || Number(values[f.key]) > 0);
 	const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'];
 
 	const firstMissing = () => FIELDS.find((f) => !f.optional && !filled(f))?.key ?? FIELDS[0].key;
@@ -449,6 +460,12 @@
 	const dscr = $derived(deal.dscr);
 	const cashOnCash = $derived(deal.cashOnCash);
 	const capRate = $derived(deal.capRate);
+	const capRateText = $derived.by(() => {
+		const price = Number(values.price) || 0;
+		if (price <= 0 || !(Number(values.rent) > 0)) return '';
+		const allIn = price + (methodId === 'brrrr' ? Number(values.rehab) || 0 : 0);
+		return `${((capRate * price) / allIn).toFixed(1)}% cap rate`;
+	});
 	let history = $state(null);
 	let historyError = $state('');
 	let horizon = $state(10);
@@ -516,6 +533,7 @@
 		}
 	});
 	const chartBars = $derived(breakdownBars(chartSummary));
+	const chartBanner = $derived(verdictBanner(methodId, chartSummary, resultGood));
 	const rentalBest = $derived(ready ? rentalPick(values) : null);
 
 	const equity10 = $derived(deal.equity10);
@@ -661,6 +679,30 @@
 		untrack(() => methodsEl.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }));
 	});
 
+	let quickEl = $state();
+
+	$effect(() => {
+		if (!quickEl) return;
+		const fitPadToViewport = () => {
+			const pad = quickEl.querySelector(':scope > .quick__pad');
+			const header = document.querySelector('.site-header--desktop');
+			if (!pad) return;
+			const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+			const sameRow = quickEl.querySelector(':scope > .quick__top') ?? pad;
+			const padTop = sameRow.getBoundingClientRect().top + window.scrollY;
+			quickEl.style.setProperty('--quick-header-bottom', `${Math.max(0, headerBottom)}px`);
+			quickEl.style.setProperty('--quick-pad-top', `${padTop}px`);
+		};
+		fitPadToViewport();
+		const observer = new ResizeObserver(fitPadToViewport);
+		observer.observe(document.body);
+		window.addEventListener('resize', fitPadToViewport);
+		return () => {
+			observer.disconnect();
+			window.removeEventListener('resize', fitPadToViewport);
+		};
+	});
+
 	function present(id) {
 		if (outcomes[id].state !== 'fails') {
 			sheetId = id;
@@ -719,6 +761,18 @@
 					detail: formatValue(row.value ?? row.amount, row.format ?? 'money'),
 					ok: null
 				}))
+				.concat(
+					capRateText
+						? [
+								{
+									key: 'cap',
+									title: 'Cap rate',
+									detail: `${capRateText}, before the loan.`,
+									ok: null
+								}
+							]
+						: []
+				)
 		};
 	});
 
@@ -903,20 +957,28 @@
 				{summaryNow.per ?? ''}</span
 			></span
 		>
-		<span class="quick__change" class:quick__up={summaryNow.up}>
-			<FlipNumber
-				text={summaryNow.note ? `${summaryNow.label} · ${summaryNow.note}` : summaryNow.label}
-			/>
-		</span>
+		{#if !chartBanner}
+			<span class="quick__change" class:quick__up={summaryNow.up}>
+				<FlipNumber
+					text={[summaryNow.label, summaryNow.note, capRateText].filter(Boolean).join(' · ')}
+				/>
+			</span>
+		{/if}
 	{:else if ready}
 		<span class="quick__big"
 			><FlipNumber text="{up ? '' : '−'}{money(Math.abs(r.cashFlow))}" /><span class="quick__per">
 				/mo</span
 			></span
 		>
-		<span class="quick__change" class:quick__up={up}>
-			<FlipNumber text="{up ? '+' : '−'}{money(Math.abs(r.cashFlow * 12))} a year" />
-		</span>
+		{#if !chartBanner}
+			<span class="quick__change" class:quick__up={up}>
+				<FlipNumber
+					text={[`${up ? '+' : '−'}${money(Math.abs(r.cashFlow * 12))} a year`, capRateText]
+						.filter(Boolean)
+						.join(' · ')}
+				/>
+			</span>
+		{/if}
 	{:else}
 		<span class="quick__big"><FlipNumber text="$0" /><span class="quick__per"> /mo</span></span>
 	{/if}
@@ -1049,6 +1111,7 @@
 
 <div
 	class="quick"
+	bind:this={quickEl}
 	class:quick--intro={!working}
 	class:quick--working={working}
 	class:quick--ready={ready}
@@ -1081,7 +1144,7 @@
 			missing={missing.map((f) => f.name)}
 			bars={chartBars}
 			pick={rentalBest}
-			banner={verdictBanner(methodId, chartSummary, resultGood)}
+			banner={chartBanner}
 			{series}
 			years={horizon}
 			{horizons}
@@ -1119,6 +1182,12 @@
 				</button>
 			</li>
 			{#each FIELDS as f (f.key)}
+				{#if groupStarts[f.key]}
+					<li class="quick__group">
+						<h3>{groupStarts[f.key].label}</h3>
+						{#if groupStarts[f.key].note}<span>{groupStarts[f.key].note}</span>{/if}
+					</li>
+				{/if}
 				<li class="quick__item">
 					<button
 						type="button"
@@ -1430,11 +1499,17 @@
 		}
 		.quick__pad {
 			position: sticky;
-			top: var(--rt-space-6);
+			top: calc(var(--quick-header-bottom, 0px) + var(--rt-space-6));
 			box-sizing: border-box;
-			height: calc(100dvh - 2 * var(--rt-space-6));
-			min-height: 40rem;
+			height: calc(100dvh - var(--quick-pad-top, 0px) - var(--rt-space-6));
+			min-height: 24rem;
 			overflow-y: auto;
+		}
+		.quick__pad .quick__keys {
+			grid-auto-rows: minmax(2.75rem, 1fr);
+		}
+		.quick__pad .quick__key {
+			min-height: 2.75rem;
 		}
 	}
 	.quick__top {
@@ -1777,6 +1852,28 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+	.quick__group {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--rt-space-3);
+		padding-top: var(--rt-space-4);
+	}
+	.quick__group h3 {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		letter-spacing: var(--rt-meta-tracking);
+		font-weight: var(--rt-title-weight);
+		color: var(--rt-ink-2);
+		text-transform: uppercase;
+	}
+	.quick__group span {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		letter-spacing: var(--rt-meta-tracking);
+		color: var(--rt-ink-2);
+	}
 	.quick__ideas {
 		display: grid;
 		gap: var(--rt-space-3);
@@ -1826,9 +1923,7 @@
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
-		box-shadow:
-			inset 0 0 0 1px var(--rt-line),
-			0 0.1875rem 0 var(--rt-line);
+		box-shadow: var(--rt-shadow-raise);
 		color: inherit;
 		font: inherit;
 		text-align: center;
@@ -1842,8 +1937,7 @@
 		background: color-mix(in srgb, var(--rt-ink) 10%, var(--rt-paper));
 	}
 	.quick__choice:active {
-		translate: 0 0.1875rem;
-		box-shadow: inset 0 0 0 1px var(--rt-line);
+		translate: 0 0.125rem;
 	}
 	.quick__methods {
 		grid-area: methods;
@@ -2094,9 +2188,7 @@
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
-		box-shadow:
-			inset 0 0 0 1px var(--rt-line),
-			0 0.1875rem 0 var(--rt-line);
+		box-shadow: var(--rt-shadow-raise);
 		color: inherit;
 		font: inherit;
 		font-size: var(--rt-display-size);
@@ -2112,9 +2204,8 @@
 		background: color-mix(in srgb, var(--rt-ink) 10%, var(--rt-paper));
 	}
 	.quick__key:active:not(:disabled) {
-		translate: 0 0.1875rem;
+		translate: 0 0.125rem;
 		background: color-mix(in srgb, var(--rt-ink) 16%, var(--rt-paper));
-		box-shadow: inset 0 0 0 1px var(--rt-line);
 	}
 	.quick__key:disabled {
 		opacity: var(--rt-disabled-opacity);
@@ -2477,7 +2568,7 @@
 			flex: 1;
 		}
 		.quick__pad--in-sheet .quick__keys {
-			grid-auto-rows: 3.75rem;
+			grid-auto-rows: minmax(3.75rem, 1fr);
 		}
 		.quick__pad--in-sheet .quick__key {
 			min-height: 0;
@@ -2579,8 +2670,7 @@
 			--rt-bleed: var(--rt-gutter);
 		}
 		.quick :global(.rt-sheet--docked) {
-			z-index: 44;
-			padding-bottom: var(--app-tab-bar-space, var(--rt-space-4));
+			z-index: 46;
 		}
 		.quick__live {
 			bottom: calc(var(--app-tab-bar-space, 0rem) + var(--rt-space-3));

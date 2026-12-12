@@ -1,21 +1,25 @@
 import { calculators, defaults } from '#lib/components/Calculator/calculators.js';
-import { estimates, monthlyPayment, termYears } from '#lib/components/Calculator/cashFlow.js';
+import {
+	estimates,
+	hoaDues,
+	monthlyPayment,
+	setAsideShare,
+	termYears
+} from '#lib/components/Calculator/cashFlow.js';
 import { loanBalance } from '#lib/calculators/dealScore.js';
 
 export const horizons = [5, 10, 20, 30];
 
 const HISTORY_URL = '/data/market-history.json';
-const RESERVES_SHARE = 0.15;
 const LOW_PERCENTILE = 0.1;
 const HIGH_PERCENTILE = 0.9;
 
 const LENDER_MINIMUM = 1.25;
 
-const strategyOrder = ['cash-flow', 'cap-rate', 'brrrr', 'dscr', 'house-hack', 'flip'];
+const strategyOrder = ['cash-flow', 'brrrr', 'dscr', 'house-hack', 'flip'];
 
 const requiredKeys = {
 	'cash-flow': ['price', 'rent'],
-	'cap-rate': ['price', 'rent'],
 	brrrr: ['price', 'rehab', 'arv'],
 	dscr: ['price', 'rent'],
 	'house-hack': ['price', 'rent'],
@@ -95,24 +99,9 @@ function rentalInputs(id, values, history, start) {
 		rent: num(values.rent),
 		tax: blank(values.tax) ? estimates.tax : num(values.tax),
 		ins: blank(values.ins) ? estimates.ins : num(values.ins),
+		hoa: hoaDues(values),
+		reserveShare: setAsideShare(values),
 		amortizes: true,
-		history,
-		start
-	};
-}
-
-function allCashInputs(values, history, start) {
-	const price = num(values.price);
-	return {
-		startValue: price,
-		loan: 0,
-		rate: 0,
-		term: 30,
-		outOfPocket: price,
-		rent: num(values.rent),
-		tax: blank(values.tax) ? estimates.tax : num(values.tax),
-		ins: blank(values.ins) ? estimates.ins : num(values.ins),
-		amortizes: false,
 		history,
 		start
 	};
@@ -135,6 +124,8 @@ function brrrrInputs(values, history, start) {
 		rent,
 		tax: blank(values.tax) ? estimates.tax : num(values.tax),
 		ins: blank(values.ins) ? estimates.ins : num(values.ins),
+		hoa: hoaDues(values),
+		reserveShare: setAsideShare(values),
 		amortizes: rent > 0,
 		history,
 		start
@@ -142,18 +133,33 @@ function brrrrInputs(values, history, start) {
 }
 
 function rentalPath(inputs, years) {
-	const { startValue, loan, rate, term, outOfPocket, rent, tax, ins, amortizes, history, start } =
-		inputs;
+	const {
+		startValue,
+		loan,
+		rate,
+		term,
+		outOfPocket,
+		rent,
+		tax,
+		ins,
+		hoa,
+		reserveShare,
+		amortizes,
+		history,
+		start
+	} = inputs;
 	const payment = loan > 0 ? monthlyPayment(loan, rate, term) : 0;
 	const points = [startValue - loan - outOfPocket];
 	let value = startValue;
 	let monthlyRent = rent;
 	let monthlyTax = tax;
 	let monthlyIns = ins;
+	let monthlyHoa = hoa;
 	let cumulative = 0;
 	for (let year = 1; year <= years; year++) {
 		const paidMonths = Math.min(12, Math.max(0, term * 12 - (year - 1) * 12));
-		const operating = monthlyRent * (1 - RESERVES_SHARE) * 12 - (monthlyTax + monthlyIns) * 12;
+		const operating =
+			monthlyRent * (1 - reserveShare) * 12 - (monthlyTax + monthlyIns + monthlyHoa) * 12;
 		const hasIncome = rent > 0;
 		cumulative += hasIncome ? operating - (amortizes ? payment * paidMonths : 0) : 0;
 		const growth = year - 1;
@@ -162,6 +168,7 @@ function rentalPath(inputs, years) {
 		const inflation = 1 + growthAt(history.inflation, start, growth) / 100;
 		monthlyTax *= inflation;
 		monthlyIns *= inflation;
+		monthlyHoa *= inflation;
 		const balance = amortizes
 			? loanBalance(loan, rate, payment, Math.min(year * 12, term * 12))
 			: loan;
@@ -191,7 +198,6 @@ function worksFor(id, values, calculator) {
 
 function pathFor(id, values, history, start, years) {
 	if (id === 'flip') return flipPath(values, years);
-	if (id === 'cap-rate') return rentalPath(allCashInputs(values, history, start), years);
 	if (id === 'brrrr') return rentalPath(brrrrInputs(values, history, start), years);
 	return rentalPath(rentalInputs(id, values, history, start), years);
 }
@@ -215,7 +221,6 @@ function noteFor(id, values, years, startYear, windowCount) {
 		return `Equity and cash back only. Add rent to include cash flow. ${base}`;
 	}
 	if (id === 'brrrr') return `Refinanced at the ${startYear} 30-year average. ${base}`;
-	if (id === 'cap-rate') return `All cash, no loan. ${base}`;
 	if (id === 'house-hack')
 		return `Rent from the other units only; your own housing cost is not credited. ${base}`;
 	return base;

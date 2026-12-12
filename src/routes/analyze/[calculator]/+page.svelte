@@ -226,16 +226,7 @@
 	});
 
 	const base = $derived(findCalculator(data.id));
-	const TAB_IDS = [
-		'cash-flow',
-		'cap-rate',
-		'brrrr',
-		'dscr',
-		'house-hack',
-		'flip',
-		'short-term',
-		'mid-term'
-	];
+	const TAB_IDS = ['cash-flow', 'brrrr', 'dscr', 'house-hack', 'flip', 'short-term', 'mid-term'];
 	const dealTabs = TAB_IDS.map((id) => findCalculator(id))
 		.filter(Boolean)
 		.map((c) => ({ id: c.id, label: c.name, icon: c.icon }));

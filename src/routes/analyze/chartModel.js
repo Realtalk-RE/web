@@ -1,11 +1,18 @@
 import { findCalculator } from '#lib/calculators/index.js';
 import { defaults, formatValue } from '#lib/components/Calculator/calculators.js';
+import { hoaDues, setAsideShare } from '#lib/components/Calculator/cashFlow.js';
 import { MIN_CASH_FLOW } from './fixNumbers.js';
 
 const blank = (value) => value === '' || value == null;
 const num = (value) => (blank(value) ? 0 : Number(value) || 0);
 
-const SHORT_LABELS = { 'Repairs and vacancy': 'Repairs' };
+const SHORT_LABELS = {
+	'Repairs and vacancy': 'Repairs',
+	Maintenance: 'Repairs',
+	'Capital expenditures': 'CapEx',
+	'Property management': 'Manager'
+};
+const DEBT_LABELS = new Set(['Mortgage', 'Loan payments']);
 
 export function breakdownBars(summary) {
 	const rows = summary?.rows ?? [];
@@ -21,7 +28,7 @@ export function breakdownBars(summary) {
 		...costs.map((row) => ({
 			label: SHORT_LABELS[row.label] ?? row.label,
 			amount: row.amount,
-			kind: 'cost'
+			kind: DEBT_LABELS.has(row.label) ? 'debt' : 'cost'
 		})),
 		{
 			label: left >= 0 ? 'Left over' : 'Short',
@@ -36,7 +43,7 @@ function longTermExpenses(values) {
 	const tax = blank(values.tax) ? defaults.tax : num(values.tax);
 	const ins = blank(values.ins) ? defaults.ins : num(values.ins);
 	const rent = num(values.ltrRent) || num(values.rent);
-	return tax + ins + rent * 0.15;
+	return tax + ins + hoaDues(values) + rent * setAsideShare(values);
 }
 
 export function rentalPick(values = {}) {
@@ -65,10 +72,6 @@ const MONEY_LINES = {
 						`Only ${v} a month after every bill. Aim for ${formatValue(MIN_CASH_FLOW, 'money')} or more.`
 					]
 				: ['This won’t cash flow', `You’d pay ${v} a month out of your own pocket.`],
-	'cap-rate': (v, good) =>
-		good
-			? [`It earns ${v} a year on the price`, 'That’s before any loan. Higher is better.']
-			: ['It loses money before the loan', 'The rent doesn’t cover the running costs.'],
 	brrrr: (v, good) =>
 		good
 			? [
