@@ -161,27 +161,13 @@
 		else hideRail(drop);
 	}
 
-	function canScrollVertically(target, board, deltaY) {
-		for (let el = target; el && el !== board; el = el.parentElement) {
-			if (el.scrollHeight <= el.clientHeight) continue;
-			const overflowY = getComputedStyle(el).overflowY;
-			if (overflowY !== 'auto' && overflowY !== 'scroll') continue;
-			if (deltaY < 0 && el.scrollTop > 0) return true;
-			if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
-		}
-		return false;
-	}
-
-	function wheelToHorizontal(node) {
+	function shiftWheel(node) {
 		const onWheel = (e) => {
-			const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-			if (horizontal && !e.shiftKey) return;
-			const delta = horizontal ? e.deltaX : e.deltaY;
+			if (!e.shiftKey) return;
+			const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
 			if (!delta) return;
-			if (!e.shiftKey && canScrollVertically(e.target, node, delta)) return;
-			const before = node.scrollLeft;
+			e.preventDefault();
 			node.scrollLeft += delta;
-			if (node.scrollLeft !== before) e.preventDefault();
 		};
 		node.addEventListener('wheel', onWheel, { passive: false });
 		return { destroy: () => node.removeEventListener('wheel', onWheel) };
@@ -740,7 +726,7 @@
 				class="feed__board"
 				style:height={boardHeight ? `${boardHeight}px` : undefined}
 				bind:this={boardEl}
-				use:wheelToHorizontal
+				use:shiftWheel
 			>
 				{#if drag}
 					{#key drag.to}
