@@ -14,9 +14,8 @@
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import { userPlace } from '#lib/place.svelte.js';
 	import FlipNumber from './FlipNumber.svelte';
-	import CashflowBars from './CashflowBars.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
-	import StrategyChart from './StrategyChart.svelte';
+	import ResultChart from './ResultChart.svelte';
+	import { breakdownBars, rentalPick } from './chartModel.js';
 	import { compareStrategies, horizons, loadHistory } from './projections.js';
 	import { onMount, tick, untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -110,7 +109,6 @@
 	let shareBusy = $state(false);
 	let shareError = $state('');
 	let saved = $state(false);
-	let cashView = $state('bars');
 	let naming = $state(false);
 	let title = $state('');
 	let draftName = $state('');
@@ -477,13 +475,26 @@
 
 	const series = $derived(history ? compareStrategies({ values, history, years: horizon }) : []);
 
+	let seeded = false;
 	$effect(() => {
-		if (compared.length || !series.length) return;
+		if (seeded || !series.length) return;
 		const working = series.filter((item) => item.works === true).slice(0, 3);
 		const fallback = series.filter((item) => item.works !== null).slice(0, 1);
 		const ids = (working.length ? working : fallback).map((item) => item.id);
-		if (ids.length) compared = ids;
+		if (!ids.length) return;
+		seeded = true;
+		compared = ids;
 	});
+
+	const chartBars = $derived.by(() => {
+		if (!ready) return [];
+		try {
+			return breakdownBars(current.run(values));
+		} catch {
+			return [];
+		}
+	});
+	const rentalBest = $derived(ready ? rentalPick(values) : null);
 
 	const equity10 = $derived(deal.equity10);
 	const score = $derived(deal.score);
@@ -862,7 +873,7 @@
 
 <svelte:window {onkeydown} />
 
-{#snippet figure()}
+{#snippet resultFigure()}
 	{#if ready && !isCash && summaryNow}
 		<span class="quick__big"
 			><FlipNumber text={summaryFigure} /><span class="quick__per">
@@ -1041,44 +1052,23 @@
 				</span>
 			{/if}
 		</div>
-		{#if !(isCash || !ready)}
-			{@render figure()}
-		{/if}
-		{#if isCash && ready}
-			{#if cashView === 'bars'}
-				{@render figure()}
-				<CashflowBars result={r} />
-			{/if}
-		{/if}
-		{#if !(isCash && ready && cashView === 'bars') && (isCash || !ready)}
-			<StrategyChart
-				{series}
-				years={horizon}
-				{horizons}
-				onhorizon={(next) => (horizon = next)}
-				bind:selected={compared}
-				loading={!history && !historyError}
-				error={historyError}
-			>
-				{#snippet lead()}
-					{@render figure()}
-				{/snippet}
-			</StrategyChart>
-		{/if}
-		{#if isCash && ready}
-			<div class="quick__view">
-				<SegmentedControl
-					size="small"
-					label="Chart style"
-					options={[
-						{ id: 'bars', label: 'Bars' },
-						{ id: 'lines', label: 'Lines' }
-					]}
-					active={cashView}
-					onchange={(next) => (cashView = next)}
-				/>
-			</div>
-		{/if}
+		<ResultChart
+			{ready}
+			missing={missing.map((f) => f.name)}
+			bars={chartBars}
+			pick={rentalBest}
+			{series}
+			years={horizon}
+			{horizons}
+			onhorizon={(next) => (horizon = next)}
+			bind:selected={compared}
+			loading={!history && !historyError}
+			error={historyError}
+		>
+			{#snippet figure()}
+				{@render resultFigure()}
+			{/snippet}
+		</ResultChart>
 	</section>
 
 	<section class="quick__numbers" aria-label="Your numbers">
@@ -2174,10 +2164,6 @@
 		line-height: 1.75rem;
 		font-weight: 600;
 		color: var(--rt-ink);
-	}
-	.quick__view {
-		align-self: flex-start;
-		margin-top: var(--rt-space-4);
 	}
 	.quick__sub {
 		font-size: var(--rt-meta-size);

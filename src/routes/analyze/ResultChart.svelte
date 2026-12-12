@@ -1,0 +1,207 @@
+<script>
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
+	import { formatValue } from '#lib/components/Calculator/calculators.js';
+	import BreakdownBars from './BreakdownBars.svelte';
+	import StrategyChart from './StrategyChart.svelte';
+
+	let {
+		ready = false,
+		missing = [],
+		bars = [],
+		pick = null,
+		series = [],
+		years = 10,
+		horizons = [],
+		onhorizon = () => {},
+		selected = $bindable([]),
+		loading = false,
+		error = '',
+		figure
+	} = $props();
+
+	let view = $state('bars');
+
+	const hasBars = $derived(bars.length > 0);
+	const hasLines = $derived(series.some((s) => s.works !== null) || loading || !!error);
+	const shown = $derived(
+		!ready
+			? 'empty'
+			: view === 'lines' && hasLines
+				? 'lines'
+				: hasBars
+					? 'bars'
+					: hasLines
+						? 'lines'
+						: 'empty'
+	);
+	const canSwitch = $derived(ready && hasBars && hasLines);
+	const waitingFor = $derived(
+		missing.length > 2
+			? `${missing.slice(0, 2).join(', ')} and ${missing.length - 2} more`
+			: missing.join(' and ')
+	);
+	const pickPeak = $derived(
+		pick ? Math.max(...pick.rows.map((row) => Math.abs(row.cashFlow)), 1) : 1
+	);
+</script>
+
+<div class="result-chart">
+	<div class="result-chart__figure">{@render figure?.()}</div>
+
+	<div class="result-chart__stage">
+		{#if shown === 'empty'}
+			<div class="result-chart__empty" role="status">
+				<Icon name="chart" size={20} />
+				<span>
+					{waitingFor ? `Add ${waitingFor} to see the chart` : 'Add your numbers to see the chart'}
+				</span>
+			</div>
+		{:else if shown === 'bars'}
+			<BreakdownBars {bars} />
+		{:else}
+			<StrategyChart {series} {years} {horizons} {onhorizon} bind:selected {loading} {error} />
+		{/if}
+	</div>
+
+	{#if ready && pick}
+		<div class="result-chart__pick" role="group" aria-label="Best way to rent it">
+			<span class="result-chart__pick-head">Best way to rent it</span>
+			{#each pick.rows as row (row.key)}
+				{@const best = row.key === pick.best.key}
+				<div class="result-chart__pick-row" class:result-chart__pick-row--best={best}>
+					<span class="result-chart__pick-name">
+						{row.name}
+						{#if best}
+							<span class="result-chart__best"
+								><Icon name="star" size={12} weight="fill" />Best</span
+							>
+						{/if}
+					</span>
+					<span class="result-chart__pick-value">
+						{formatValue(row.cashFlow, 'money')}/mo · {formatValue(row.cashOnCash, 'percent')} cash-on-cash
+					</span>
+					<span class="result-chart__pick-track">
+						<span
+							class="result-chart__pick-bar"
+							class:result-chart__pick-bar--loss={row.cashFlow < 0}
+							style:width="{Math.max((Math.abs(row.cashFlow) / pickPeak) * 100, 2)}%"
+						></span>
+					</span>
+				</div>
+			{/each}
+		</div>
+	{/if}
+
+	{#if canSwitch}
+		<div class="result-chart__switch">
+			<SegmentedControl
+				size="small"
+				label="Chart style"
+				options={[
+					{ id: 'bars', label: 'Breakdown' },
+					{ id: 'lines', label: 'Over time' }
+				]}
+				active={shown}
+				onchange={(next) => (view = next)}
+			/>
+		</div>
+	{/if}
+</div>
+
+<style>
+	.result-chart {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-5);
+		font-variant-numeric: tabular-nums;
+	}
+	.result-chart__figure {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-1);
+	}
+	.result-chart__empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--rt-space-2);
+		min-height: 14rem;
+		border-radius: 1rem;
+		corner-shape: superellipse(1.6);
+		background: var(--rt-wash);
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		text-align: center;
+	}
+	.result-chart__pick {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-3);
+	}
+	.result-chart__pick-head {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+	}
+	.result-chart__pick-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--rt-space-1) var(--rt-space-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+	}
+	.result-chart__pick-name {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		color: var(--rt-ink);
+		font-weight: 600;
+	}
+	.result-chart__pick-value {
+		color: var(--rt-ink-2);
+		text-align: right;
+		white-space: nowrap;
+	}
+	.result-chart__best {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-1);
+		padding: 0 var(--rt-space-2);
+		border-radius: var(--rt-radius-pill);
+		background: color-mix(in srgb, var(--rt-up) 14%, transparent);
+		color: var(--rt-up);
+		font-weight: 600;
+	}
+	.result-chart__pick-track {
+		grid-column: 1 / -1;
+		height: var(--rt-space-3);
+		overflow: hidden;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-wash);
+	}
+	.result-chart__pick-bar {
+		display: block;
+		height: 100%;
+		border-radius: var(--rt-radius-pill);
+		background: color-mix(in srgb, var(--rt-ink) 22%, transparent);
+		transition: width 520ms cubic-bezier(0.22, 1.1, 0.36, 1);
+	}
+	.result-chart__pick-row--best .result-chart__pick-bar {
+		background: var(--rt-up);
+	}
+	.result-chart__pick-bar--loss {
+		background: var(--rt-error);
+	}
+	.result-chart__switch {
+		align-self: flex-start;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.result-chart__pick-bar {
+			transition: none;
+		}
+	}
+</style>
