@@ -145,7 +145,11 @@
 		{#if choices}
 			<SortMenu
 				{options}
-				value={picked == null ? (spec.kind === 'bars' ? String(spec.hi ?? choices.length - 1) : '') : String(picked)}
+				value={picked == null
+					? spec.kind === 'bars'
+						? String(spec.hi ?? choices.length - 1)
+						: ''
+					: String(picked)}
 				summary={spec.chip}
 				label={spec.chip}
 				onchange={(id) => (picked = Number(id))}

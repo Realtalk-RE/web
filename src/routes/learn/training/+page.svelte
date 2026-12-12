@@ -22,9 +22,7 @@
 		stopVoice
 	} from '#lib/learn/host.js';
 
-	const active = $derived(
-		PATHS.find((p) => p.id === page.url.searchParams.get('tab')) ?? PATHS[0]
-	);
+	const active = $derived(PATHS.find((p) => p.id === page.url.searchParams.get('tab')) ?? PATHS[0]);
 	const activeIndex = $derived(PATHS.indexOf(active));
 
 	let sound = $state(false);
@@ -57,7 +55,8 @@
 	onMount(() => {
 		reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		sound = soundOn();
-		if (page.url.searchParams.get('tab')) brief(briefing(active, activeIndex, PATHS.length), active.id);
+		if (page.url.searchParams.get('tab'))
+			brief(briefing(active, activeIndex, PATHS.length), active.id);
 		else brief(greeting(), 'greeting');
 		return () => {
 			clearInterval(typer);

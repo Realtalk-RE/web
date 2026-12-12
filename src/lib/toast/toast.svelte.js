@@ -30,7 +30,10 @@ export const toasts = {
 	}
 };
 
-export function notify(message, { icon = 'check', href = '', record = true, actionLabel = '' } = {}) {
+export function notify(
+	message,
+	{ icon = 'check', href = '', record = true, actionLabel = '' } = {}
+) {
 	const entry = {
 		id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
 		message,

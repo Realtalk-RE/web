@@ -10,10 +10,22 @@ const outFile = path.join(
 );
 
 const series = {
-	appreciation: { id: 'USSTHPI', kind: 'growth', name: 'FHFA House Price Index, US, all transactions' },
-	rentGrowth: { id: 'CUSR0000SEHA', kind: 'growth', name: 'CPI rent of primary residence, US city average' },
+	appreciation: {
+		id: 'USSTHPI',
+		kind: 'growth',
+		name: 'FHFA House Price Index, US, all transactions'
+	},
+	rentGrowth: {
+		id: 'CUSR0000SEHA',
+		kind: 'growth',
+		name: 'CPI rent of primary residence, US city average'
+	},
 	inflation: { id: 'CPIAUCSL', kind: 'growth', name: 'CPI all items, US city average' },
-	mortgageRate: { id: 'MORTGAGE30US', kind: 'level', name: 'Freddie Mac 30-year fixed mortgage rate' }
+	mortgageRate: {
+		id: 'MORTGAGE30US',
+		kind: 'level',
+		name: 'Freddie Mac 30-year fixed mortgage rate'
+	}
 };
 
 const ATTEMPTS = 4;
@@ -25,7 +37,12 @@ async function fetchText(id) {
 		try {
 			const { stdout } = await execFileAsync(
 				'curl',
-				['-sfS', '-m', String(TIMEOUT_SECONDS), `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`],
+				[
+					'-sfS',
+					'-m',
+					String(TIMEOUT_SECONDS),
+					`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`
+				],
 				{ maxBuffer: 64 * 1024 * 1024 }
 			);
 			return stdout;
@@ -78,7 +95,10 @@ const asOfDates = [];
 for (const [key, spec] of Object.entries(series)) {
 	const rows = await fetchCsv(spec.id);
 	const averages = annualAverages(rows, minimumCount[spec.id]);
-	byKey[key] = spec.kind === 'growth' ? toGrowth(averages) : new Map([...averages].map(([y, v]) => [y, round(v)]));
+	byKey[key] =
+		spec.kind === 'growth'
+			? toGrowth(averages)
+			: new Map([...averages].map(([y, v]) => [y, round(v)]));
 	asOfDates.push(rows.at(-1).date);
 }
 

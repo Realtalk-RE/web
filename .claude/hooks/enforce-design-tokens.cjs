@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-"use strict";
-const fs = require("fs");
-const path = require("path");
+'use strict';
+const fs = require('fs');
+const path = require('path');
 
-const WEB_SOURCE = "/apps/web/src/";
-const STYLED_EXTENSIONS = [".svelte", ".css"];
+const WEB_SOURCE = '/apps/web/src/';
+const STYLED_EXTENSIONS = ['.svelte', '.css'];
 const EXEMPT_DIR_SEGMENTS = [
-	"/node_modules/",
-	"/.svelte-kit/",
-	"/build/",
-	"/dist/",
-	"/.git/",
-	"/src/lib/components/",
-	"/src/lib/styles/"
+	'/node_modules/',
+	'/.svelte-kit/',
+	'/build/',
+	'/dist/',
+	'/.git/',
+	'/src/lib/components/',
+	'/src/lib/styles/'
 ];
 
 function readStdin() {
 	try {
-		return fs.readFileSync(0, "utf8");
+		return fs.readFileSync(0, 'utf8');
 	} catch {
-		return "";
+		return '';
 	}
 }
 
@@ -33,8 +33,8 @@ function deny(reason) {
 		JSON.stringify({
 			continue: true,
 			hookSpecificOutput: {
-				hookEventName: "PreToolUse",
-				permissionDecision: "deny",
+				hookEventName: 'PreToolUse',
+				permissionDecision: 'deny',
 				permissionDecisionReason: reason
 			}
 		})
@@ -61,39 +61,39 @@ try {
 	allow();
 }
 
-const toolName = input.tool_name || "";
+const toolName = input.tool_name || '';
 if (!/^(Write|Edit|MultiEdit)$/.test(toolName)) allow();
 
 const toolInput = input.tool_input || {};
-const filePath = toolInput.file_path || "";
+const filePath = toolInput.file_path || '';
 if (!filePath) allow();
 
 const ext = path.extname(filePath).toLowerCase();
 if (!STYLED_EXTENSIONS.includes(ext)) allow();
 
-const normalized = filePath.replace(/\\/g, "/");
+const normalized = filePath.replace(/\\/g, '/');
 if (EXEMPT_DIR_SEGMENTS.some((segment) => normalized.includes(segment))) allow();
 
-const real = resolvedPath(filePath).replace(/\\/g, "/");
-if (real.includes("/systems/design/")) allow();
+const real = resolvedPath(filePath).replace(/\\/g, '/');
+if (real.includes('/systems/design/')) allow();
 
 if (!normalized.includes(WEB_SOURCE)) allow();
 
 function newContent() {
-	if (toolName === "Write") return toolInput.content || "";
-	if (toolName === "Edit") return toolInput.new_string || "";
-	if (toolName === "MultiEdit" && Array.isArray(toolInput.edits)) {
-		return toolInput.edits.map((e) => e.new_string || "").join("\n");
+	if (toolName === 'Write') return toolInput.content || '';
+	if (toolName === 'Edit') return toolInput.new_string || '';
+	if (toolName === 'MultiEdit' && Array.isArray(toolInput.edits)) {
+		return toolInput.edits.map((e) => e.new_string || '').join('\n');
 	}
-	return "";
+	return '';
 }
 const content = newContent();
 if (!content.trim()) allow();
 
 const TOKEN_DOCS =
-	"See systems/design/tokens/colors.md, typography.md, shape-elevation.md, and README.md " +
-	"for the token to use instead. Rule 05: no new tokens. If the design system truly lacks " +
-	"what you need, add it to systems/design/ first (see ../../AGENTS.md), do not hand-roll it here.";
+	'See systems/design/tokens/colors.md, typography.md, shape-elevation.md, and README.md ' +
+	'for the token to use instead. Rule 05: no new tokens. If the design system truly lacks ' +
+	'what you need, add it to systems/design/ first (see ../../AGENTS.md), do not hand-roll it here.';
 
 const findings = [];
 
@@ -102,12 +102,15 @@ function check(regex, label) {
 	if (m) findings.push(`${label} (found: "${m[0].trim().slice(0, 60)}")`);
 }
 
-check(/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{4}\b|#[0-9a-fA-F]{3}\b/, "raw hex color literal");
-check(/\b(rgba?|hsla?)\s*\(/i, "raw rgb()/hsl() color literal");
+check(
+	/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{4}\b|#[0-9a-fA-F]{3}\b/,
+	'raw hex color literal'
+);
+check(/\b(rgba?|hsla?)\s*\(/i, 'raw rgb()/hsl() color literal');
 
 const fontDecls = content.match(/font-family\s*:\s*[^;]+;/g) || [];
 for (const decl of fontDecls) {
-	if (!decl.includes("var(--rt-font-family)")) {
+	if (!decl.includes('var(--rt-font-family)')) {
 		findings.push(`font-family not using var(--rt-font-family) (found: "${decl.trim()}")`);
 	}
 }
@@ -115,7 +118,9 @@ for (const decl of fontDecls) {
 const shadowDecls = content.match(/box-shadow\s*:\s*[^;]+;/g) || [];
 for (const decl of shadowDecls) {
 	if (!/var\(--rt-shadow-(lift|raise)\)/.test(decl)) {
-		findings.push(`box-shadow not using var(--rt-shadow-lift)/var(--rt-shadow-raise) (found: "${decl.trim()}")`);
+		findings.push(
+			`box-shadow not using var(--rt-shadow-lift)/var(--rt-shadow-raise) (found: "${decl.trim()}")`
+		);
 	}
 }
 
@@ -130,5 +135,5 @@ if (findings.length === 0) allow();
 
 deny(
 	`Blocked: ${path.basename(filePath)} hand-rolls a design value instead of a systems/design/ ` +
-		`token.\n\n- ${findings.join("\n- ")}\n\n${TOKEN_DOCS}`
+		`token.\n\n- ${findings.join('\n- ')}\n\n${TOKEN_DOCS}`
 );
