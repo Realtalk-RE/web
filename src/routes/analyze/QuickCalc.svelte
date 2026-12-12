@@ -888,9 +888,9 @@
 			return;
 		}
 		if (by > 0) {
+			keyClick();
 			await tick();
 			if (ready) {
-				keyClick();
 				finished = true;
 				showResult();
 			} else edit(missing[0].key);
@@ -992,7 +992,10 @@
 						role="radio"
 						class="quick__option"
 						aria-checked={String(values[field.key]) === o.value}
-						onclick={() => (values = { ...values, [field.key]: o.value })}>{o.label}</button
+						onclick={() => {
+							keyClick();
+							values = { ...values, [field.key]: o.value };
+						}}>{o.label}</button
 					>
 				{/each}
 			</div>

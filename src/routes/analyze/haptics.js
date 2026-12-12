@@ -91,7 +91,8 @@ function play(name) {
 					at += step;
 					return;
 				}
-				setTimeout(toggleSwitch, at);
+				if (at === 0) toggleSwitch();
+				else setTimeout(toggleSwitch, at);
 				at += step;
 			});
 			return;
