@@ -205,6 +205,14 @@
 	.rt-calc-share::backdrop {
 		background: color-mix(in srgb, var(--rt-ink) 22%, transparent);
 	}
+	:global([data-theme='dark']) .rt-calc-share::backdrop {
+		background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .rt-calc-share::backdrop {
+			background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
+		}
+	}
 
 	.rt-calc-share__panel {
 		display: flex;

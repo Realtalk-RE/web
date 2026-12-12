@@ -438,6 +438,14 @@
 		background: color-mix(in srgb, var(--rt-ink) 20%, transparent);
 		cursor: default;
 	}
+	:global([data-theme='dark']) .rt-search__scrim {
+		background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .rt-search__scrim {
+			background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
+		}
+	}
 
 	.rt-search__dialog {
 		position: relative;

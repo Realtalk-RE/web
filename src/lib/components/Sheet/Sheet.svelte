@@ -77,7 +77,7 @@
 		color: var(--rt-ink);
 		overflow: auto;
 		overscroll-behavior: contain;
-		box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--rt-ink) 25%, transparent);
+		box-shadow: var(--rt-shadow-lift);
 		font-family: var(--rt-font-family);
 	}
 	.rt-sheet--wash {
@@ -88,6 +88,14 @@
 	}
 	.rt-sheet::backdrop {
 		background: color-mix(in srgb, var(--rt-ink) 32%, transparent);
+	}
+	:global([data-theme='dark']) .rt-sheet::backdrop {
+		background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .rt-sheet::backdrop {
+			background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
+		}
 	}
 
 	.rt-sheet__grab {
@@ -127,7 +135,7 @@
 		border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
 		box-shadow:
 			0 -1px 0 var(--rt-line),
-			0 -1.5rem 3rem color-mix(in srgb, var(--rt-ink) 18%, transparent);
+			var(--rt-shadow-lift);
 		padding-bottom: calc(var(--rt-space-4) + env(safe-area-inset-bottom));
 		transform: translateY(105%);
 		visibility: hidden;

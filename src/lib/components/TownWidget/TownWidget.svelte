@@ -176,6 +176,14 @@
 	.rt-town-dialog::backdrop {
 		background: color-mix(in srgb, var(--rt-ink) 45%, transparent);
 	}
+	:global([data-theme='dark']) .rt-town-dialog::backdrop {
+		background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .rt-town-dialog::backdrop {
+			background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
+		}
+	}
 	.rt-town-dialog__body {
 		display: flex;
 		flex-direction: column;

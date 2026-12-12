@@ -381,6 +381,23 @@
 		morph.finished.finally(() => from.style.removeProperty('view-transition-name'));
 	}
 
+	let fading = $state(false);
+
+	function closeResult() {
+		if (fading) return;
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			sheetId = '';
+			naming = false;
+			return;
+		}
+		fading = true;
+		setTimeout(() => {
+			fading = false;
+			sheetId = '';
+			naming = false;
+		}, 220);
+	}
+
 	function seeSaved() {
 		sheetId = '';
 		goto('/portfolio');
@@ -1235,7 +1252,10 @@
 	}
 >
 	{#if view && naming}
-		<div class="quick__sheet-body quick__sheet-body--good">
+		<div
+			class="quick__sheet-body quick__sheet-body--full quick__sheet-body--good"
+			class:quick__sheet-body--fading={fading}
+		>
 			<h2>Name it</h2>
 			<p class="quick__sheet-lead">It will be kept in Saved, under Past results, like this.</p>
 			<div class="quick__preview">
@@ -1260,22 +1280,20 @@
 			</div>
 		</div>
 	{:else if view}
-		<span class="quick__close">
+		<span class="quick__close quick__close--result">
 			<Button
 				variant="tertiary"
 				size="compact"
 				shape="circle"
 				aria-label="Close"
-				onclick={() => {
-					sheetId = '';
-					naming = false;
-				}}><Icon name="x" size={20} /></Button
+				onclick={closeResult}><Icon name="x" size={20} /></Button
 			>
 		</span>
 		<div
-			class="quick__sheet-body quick__sheet-body--result quick__sheet-body--{view.good
+			class="quick__sheet-body quick__sheet-body--full quick__sheet-body--result quick__sheet-body--{view.good
 				? 'good'
 				: 'bad'}"
+			class:quick__sheet-body--fading={fading}
 		>
 			<span class="quick__sheet-badge" aria-hidden="true">
 				<Icon name={view.good ? 'check' : 'shield-warning'} size={28} stroke={2.4} />
@@ -1821,7 +1839,7 @@
 		background: var(--rt-paper);
 		box-shadow:
 			inset 0 0 0 1px var(--rt-line),
-			0 0.1875rem 0 color-mix(in srgb, var(--rt-ink) 14%, transparent);
+			0 0.1875rem 0 var(--rt-line);
 		color: inherit;
 		font: inherit;
 		text-align: center;
@@ -2089,7 +2107,7 @@
 		background: var(--rt-paper);
 		box-shadow:
 			inset 0 0 0 1px var(--rt-line),
-			0 0.1875rem 0 color-mix(in srgb, var(--rt-ink) 14%, transparent);
+			0 0.1875rem 0 var(--rt-line);
 		color: inherit;
 		font: inherit;
 		font-size: var(--rt-display-size);
@@ -2368,6 +2386,50 @@
 		.quick__sheet-body--result .quick__sheet-lead,
 		.quick__sheet-body--result .quick__reason-text .quick__meta {
 			display: none;
+		}
+	}
+	@media (max-width: 47.99rem) {
+		:global(dialog.rt-sheet[open]:has(.quick__sheet-body--full)) {
+			width: 100%;
+			height: 100dvh;
+			max-height: none;
+			margin: 0;
+			padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+			border-radius: 0;
+			box-shadow: none;
+			animation-name: quick-fade-in;
+			animation-duration: 240ms;
+		}
+		:global(dialog.rt-sheet[open]:has(.quick__sheet-body--full) > .rt-sheet__grab) {
+			display: none;
+		}
+		.quick__sheet-body--full {
+			box-sizing: border-box;
+			min-height: 100%;
+			justify-content: center;
+		}
+		.quick__close--result {
+			top: calc(var(--rt-space-3) + env(safe-area-inset-top));
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(dialog.rt-sheet[open]:has(.quick__sheet-body--full)) {
+			animation: none;
+		}
+	}
+	:global(dialog.rt-sheet[open]:has(.quick__sheet-body--fading)),
+	:global(dialog.rt-sheet[open]:has(.quick__sheet-body--fading))::backdrop {
+		animation: quick-fade-out 220ms ease-in forwards;
+	}
+	@keyframes quick-fade-in {
+		from {
+			opacity: 0;
+			transform: scale(0.98);
+		}
+	}
+	@keyframes quick-fade-out {
+		to {
+			opacity: 0;
 		}
 	}
 	.quick__sheet-actions--stack > :global(:first-child) {
