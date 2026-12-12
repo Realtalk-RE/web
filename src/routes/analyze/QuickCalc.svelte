@@ -77,6 +77,7 @@
 		...current.steps.map((s) => ({
 			key: s.key,
 			name: s.label,
+			short: s.short,
 			prefix: s.prefix,
 			suffix: /^[A-Za-z]/.test(s.suffix ?? '') ? `\u00a0${s.suffix}` : s.suffix,
 			decimal: s.suffix === '%',
@@ -644,6 +645,11 @@
 	const methodIcon = $derived(
 		methods.find((m) => m.id === methodId)?.icon ?? current.icon ?? 'calculator'
 	);
+	const liveFields = $derived(
+		FIELDS.filter((f) => f.key !== field.key && filled(f))
+			.map((f) => `${f.short ?? f.name} ${display(f)}`.replaceAll(' ', '\u00a0'))
+			.join(' · ')
+	);
 	const liveUp = $derived(isCash ? up : !!summaryNow?.up);
 	const liveFigure = $derived(
 		isCash
@@ -1189,7 +1195,7 @@
 		</section>
 	{/if}
 	{#if working && !padOpen}
-		<button type="button" class="quick__live" data-theme="dark" onclick={() => (padOpen = true)}>
+		<button type="button" class="quick__live" onclick={() => (padOpen = true)}>
 			<span class="quick__live-icon" aria-hidden="true"><Icon name={methodIcon} size={20} /></span>
 			<span class="quick__live-text">
 				<span class="quick__live-label"
@@ -1206,6 +1212,7 @@
 					<span class="quick__live-label">to see the result</span>
 				{/if}
 			</span>
+			{#if liveFields}<span class="quick__live-fields">{liveFields}</span>{/if}
 		</button>
 	{/if}
 </div>
@@ -2500,13 +2507,15 @@
 			inset: auto var(--rt-gutter) calc(var(--rt-space-4) + env(safe-area-inset-bottom));
 			z-index: 100;
 			display: flex;
+			flex-wrap: wrap;
 			align-items: center;
-			gap: var(--rt-space-3);
-			padding: var(--rt-space-2) var(--rt-space-5) var(--rt-space-2) var(--rt-space-2);
+			gap: var(--rt-space-2) var(--rt-space-3);
+			padding: var(--rt-space-3) var(--rt-space-5) var(--rt-space-3) var(--rt-space-3);
 			border: 0;
-			border-radius: var(--rt-radius-pill);
-			background: var(--rt-paper);
-			color: var(--rt-ink);
+			border-radius: var(--rt-radius-squircle-24);
+			corner-shape: var(--rt-corner-shape);
+			background: var(--rt-cta);
+			color: var(--rt-on-cta);
 			font: inherit;
 			text-align: left;
 			cursor: pointer;
@@ -2524,8 +2533,8 @@
 			width: 2.75rem;
 			height: 2.75rem;
 			border-radius: var(--rt-radius-pill);
-			background: var(--rt-wash);
-			color: var(--rt-ink);
+			background: color-mix(in srgb, var(--rt-on-cta) 18%, transparent);
+			color: var(--rt-on-cta);
 		}
 		.quick__live-text,
 		.quick__live-end {
@@ -2557,16 +2566,33 @@
 			overflow: hidden;
 			font-size: var(--rt-meta-size);
 			line-height: var(--rt-meta-line);
-			color: var(--rt-ink-2);
+			color: color-mix(in srgb, var(--rt-on-cta) 80%, transparent);
 			white-space: nowrap;
 			text-overflow: ellipsis;
+		}
+		.quick__live .quick__up {
+			color: var(--rt-on-cta);
+		}
+		.quick__live-fields {
+			flex: 1 0 100%;
+			min-width: 0;
+			overflow: hidden;
+			padding-top: var(--rt-space-2);
+			border-top: 1px solid color-mix(in srgb, var(--rt-on-cta) 24%, transparent);
+			color: color-mix(in srgb, var(--rt-on-cta) 80%, transparent);
+			font-size: var(--rt-meta-size);
+			line-height: var(--rt-meta-line);
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
 		}
 		.quick__live-dot {
 			flex: none;
 			width: 0.5rem;
 			height: 0.5rem;
 			border-radius: var(--rt-radius-pill);
-			background: var(--rt-up);
+			background: var(--rt-on-cta);
 			animation: quick-pulse 1.6s ease-in-out infinite;
 		}
 	}
