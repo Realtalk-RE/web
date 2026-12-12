@@ -144,14 +144,16 @@
 	<meta property="og:image:alt" content="Real deals. Real people. Real talk. — realtalk" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:image" content="{page.url.origin}/og-image.png" />
-	<script async src="https://www.googletagmanager.com/gtm.js?id=G-GZN6WQEXPS"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-   	</script>
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-GZN6WQEXPS"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag() {
+			dataLayer.push(arguments);
+		}
+		gtag('js', new Date());
+		gtag('config', 'G-GZN6WQEXPS');
+	</script>
 </svelte:head>
-
 
 <ClerkProvider>
 	<GuestDoorsSync />
