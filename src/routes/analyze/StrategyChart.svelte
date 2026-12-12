@@ -50,7 +50,8 @@
 	function niceStep(raw) {
 		const power = 10 ** Math.floor(Math.log10(raw));
 		const fraction = raw / power;
-		const nice = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 2.5 ? 2.5 : fraction <= 5 ? 5 : 10;
+		const nice =
+			fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 2.5 ? 2.5 : fraction <= 5 ? 5 : 10;
 		return nice * power;
 	}
 
@@ -83,9 +84,7 @@
 	);
 	const ranked = $derived([...drawn].sort((a, b) => finalValue(b) - finalValue(a)));
 	const best = $derived(ranked[0] ?? null);
-	const count = $derived(
-		Math.max(years + 1, ...drawn.map((s) => s.points.length), 2)
-	);
+	const count = $derived(Math.max(years + 1, ...drawn.map((s) => s.points.length), 2));
 	const lastIndex = $derived(count - 1);
 
 	const scale = $derived.by(() => {
@@ -123,7 +122,9 @@
 
 	function bandPath(s) {
 		if (!s?.low?.length || s.low.length !== s.high?.length) return '';
-		const top = s.high.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+		const top = s.high
+			.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`)
+			.join('');
 		const bottom = s.low
 			.map((v, i) => `L${x(i).toFixed(1)},${y(v).toFixed(1)}`)
 			.reverse()
@@ -171,9 +172,21 @@
 				preserveAspectRatio="none"
 				aria-hidden="true"
 			>
-				<path class="strategy-chart__bone strategy-chart__bone--l1" pathLength="1" d="M0,36 C20,34 35,30 55,24 S85,12 100,8" />
-				<path class="strategy-chart__bone strategy-chart__bone--l2" pathLength="1" d="M0,36 C20,35 40,33 60,29 S88,22 100,19" />
-				<path class="strategy-chart__bone strategy-chart__bone--l3" pathLength="1" d="M0,36 C25,36 45,35 65,34 S90,32 100,31" />
+				<path
+					class="strategy-chart__bone strategy-chart__bone--l1"
+					pathLength="1"
+					d="M0,36 C20,34 35,30 55,24 S85,12 100,8"
+				/>
+				<path
+					class="strategy-chart__bone strategy-chart__bone--l2"
+					pathLength="1"
+					d="M0,36 C20,35 40,33 60,29 S88,22 100,19"
+				/>
+				<path
+					class="strategy-chart__bone strategy-chart__bone--l3"
+					pathLength="1"
+					d="M0,36 C25,36 45,35 65,34 S90,32 100,31"
+				/>
 			</svg>
 		</div>
 	{:else}
@@ -197,13 +210,7 @@
 						</radialGradient>
 						<clipPath id={clipId}>
 							{#key revealKey}
-								<rect
-									class="strategy-chart__reveal"
-									x="0"
-									y="0"
-									width={width}
-									{height}
-								></rect>
+								<rect class="strategy-chart__reveal" x="0" y="0" {width} {height}></rect>
 							{/key}
 						</clipPath>
 					</defs>
@@ -275,6 +282,9 @@
 					></rect>
 				</svg>
 
+				{#if !drawn.length}
+					<p class="strategy-chart__none" role="status">Turn on a strategy below to compare</p>
+				{/if}
 				{#if hoverIndex !== null && tooltipRows.length}
 					<div
 						class="strategy-chart__tip"
@@ -615,6 +625,17 @@
 	.strategy-chart__tip-value {
 		margin-left: auto;
 		font-weight: 600;
+	}
+	.strategy-chart__none {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		margin: 0;
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		pointer-events: none;
 	}
 	.strategy-chart__error {
 		margin: 0;

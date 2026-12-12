@@ -1,28 +1,12 @@
 <script>
-	import { cashFlowRows, money } from '#lib/components/Calculator/cashFlow.js';
+	import { money } from '#lib/components/Calculator/cashFlow.js';
 
-	let { result } = $props();
+	let { bars = [], label = 'Where the money goes' } = $props();
 
-	const rows = $derived(cashFlowRows(result));
-	const bars = $derived([
-		{ label: 'Rent', amount: result.rent, kind: 'income' },
-		...rows
-			.filter((row) => !row.lead)
-			.map((row) => ({
-				label: row.label.replace('Repairs and vacancy', 'Repairs'),
-				amount: row.amount,
-				kind: 'cost'
-			})),
-		{
-			label: 'Profit',
-			amount: Math.abs(result.cashFlow),
-			kind: result.cashFlow >= 0 ? 'profit' : 'loss'
-		}
-	]);
 	const peak = $derived(Math.max(...bars.map((bar) => bar.amount), 1));
 </script>
 
-<div class="bars" role="img" aria-label="Where each month of rent goes">
+<div class="bars" role="img" aria-label={label}>
 	{#each bars as bar, i (bar.label)}
 		<div class="bars__row" style:--i={i}>
 			<span class="bars__label">{bar.label}</span>
@@ -42,7 +26,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-3);
-		margin-top: var(--rt-space-5);
 		font-variant-numeric: tabular-nums;
 	}
 	.bars__row {

@@ -142,7 +142,8 @@ function brrrrInputs(values, history, start) {
 }
 
 function rentalPath(inputs, years) {
-	const { startValue, loan, rate, term, outOfPocket, rent, tax, ins, amortizes, history, start } = inputs;
+	const { startValue, loan, rate, term, outOfPocket, rent, tax, ins, amortizes, history, start } =
+		inputs;
 	const payment = loan > 0 ? monthlyPayment(loan, rate, term) : 0;
 	const points = [startValue - loan - outOfPocket];
 	let value = startValue;
@@ -215,7 +216,8 @@ function noteFor(id, values, years, startYear, windowCount) {
 	}
 	if (id === 'brrrr') return `Refinanced at the ${startYear} 30-year average. ${base}`;
 	if (id === 'cap-rate') return `All cash, no loan. ${base}`;
-	if (id === 'house-hack') return `Rent from the other units only; your own housing cost is not credited. ${base}`;
+	if (id === 'house-hack')
+		return `Rent from the other units only; your own housing cost is not credited. ${base}`;
 	return base;
 }
 
