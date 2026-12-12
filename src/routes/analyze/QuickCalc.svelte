@@ -2,7 +2,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import CalculatorShare from '#lib/components/Calculator/CalculatorShare.svelte';
-	import { money } from '#lib/components/Calculator/cashFlow.js';
+	import { estimates, money } from '#lib/components/Calculator/cashFlow.js';
 	import { recordResult } from '#lib/calculators/pastResults.js';
 	import { evaluateDeal, fixNumbers, MIN_CASH_FLOW } from './fixNumbers.js';
 	import { GROWTH_RATE, LENDER_MINIMUM } from '#lib/calculators/dealScore.js';
@@ -69,6 +69,8 @@
 		}
 	];
 
+	const ZERO_OK = ['tax', 'ins'];
+
 	const FIELDS = $derived([
 		...(address.trim()
 			? PROPERTY_FIELDS.filter((f) => !current.steps.some((s) => s.key === f.key))
@@ -79,16 +81,18 @@
 			prefix: s.prefix,
 			suffix: /^[A-Za-z]/.test(s.suffix ?? '') ? `\u00a0${s.suffix}` : s.suffix,
 			decimal: s.suffix === '%',
-			hint: s.hint,
+			hint: ZERO_OK.includes(s.key) ? 'We put in an estimate. Type 0 if you pay none.' : s.hint,
 			placeholder: s.placeholder,
 			options: s.options,
-			optional: !!s.canSkip || !!s.options || s.key === 'down'
+			optional: !!s.options || s.key === 'down'
 		}))
 	]);
 	const has = (key) => values[key] !== '' && values[key] != null;
+	const filled = (f) =>
+		has(f.key) && (!!f.options || ZERO_OK.includes(f.key) || Number(values[f.key]) > 0);
 	const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'];
 
-	const firstMissing = () => FIELDS.find((f) => !f.optional && !has(f.key))?.key ?? FIELDS[0].key;
+	const firstMissing = () => FIELDS.find((f) => !f.optional && !filled(f))?.key ?? FIELDS[0].key;
 	let active = $state(firstMissing());
 	let mobile = $state(false);
 	let rained = false;
@@ -279,7 +283,35 @@
 		return [...FIELDS.slice(lead), ...FIELDS.slice(0, lead)];
 	});
 	const index = $derived(order.findIndex((f) => f.key === field.key));
-	const missing = $derived(FIELDS.filter((f) => !f.optional && !has(f.key)));
+	const missing = $derived(FIELDS.filter((f) => !f.optional && !filled(f)));
+	const canMove = $derived(filled(field));
+	const zeroBlocked = $derived(has(field.key) && !canMove);
+	let assumed = $state('');
+
+	$effect(() => {
+		const keys = FIELDS.filter((f) => ZERO_OK.includes(f.key) && f.key !== active).map(
+			(f) => f.key
+		);
+		const empty = keys.filter((key) => !has(key));
+		if (!empty.length) return;
+		untrack(() => {
+			const patch = Object.fromEntries(empty.map((key) => [key, String(estimates[key])]));
+			values = { ...values, ...patch };
+		});
+	});
+
+	$effect(() => {
+		const f = field;
+		if (!addressSet || !chosen) return;
+		untrack(() => {
+			assumed = '';
+			if (has(f.key)) return;
+			const guess = guessFor(f);
+			if (!guess) return;
+			values = { ...values, [f.key]: guess };
+			assumed = f.key;
+		});
+	});
 	const ready = $derived(missing.length === 0);
 	const completes = $derived(ready && order.slice(index + 1).every((f) => f.optional));
 
@@ -290,10 +322,10 @@
 
 	let shaking = $state(false);
 
-	function showVerdict() {
-		if (verdictGood) success();
+	function showResult() {
+		if (resultGood) success();
 		else warning();
-		if (verdictGood || shaking) {
+		if (resultGood || shaking) {
 			sheetId = methodId;
 			return;
 		}
@@ -574,10 +606,20 @@
 		active = address.trim() && !has('beds') ? 'beds' : (first ?? calc.steps[0]).key;
 	}
 
-	const verdictGood = $derived(isCash ? good : outcomes[methodId]?.state === 'works');
+	const resultGood = $derived(isCash ? good : outcomes[methodId]?.state === 'works');
 	const summaryNow = $derived(outcomes[methodId]?.summary ?? null);
 	const summaryFigure = $derived(
 		summaryNow ? formatValue(summaryNow.value, summaryNow.format) : ''
+	);
+
+	const methodIcon = $derived(
+		methods.find((m) => m.id === methodId)?.icon ?? current.icon ?? 'calculator'
+	);
+	const liveUp = $derived(isCash ? up : !!summaryNow?.up);
+	const liveFigure = $derived(
+		isCash
+			? `${up ? '' : '−'}${money(Math.abs(r.cashFlow))}/mo`
+			: `${summaryFigure}${summaryNow?.per ?? ''}`
 	);
 
 	let chipShaking = $state('');
@@ -733,11 +775,16 @@
 		}
 		if (field.options) return;
 		keyClick();
-		let next = current;
-		if (key === 'del') next = current.slice(0, -1);
-		else if (key === '.')
-			next = field.decimal && !current.includes('.') ? `${current || '0'}.` : current;
-		else if (current.replace('.', '').length < 8) next = current === '0' ? key : current + key;
+		const fresh = assumed === active;
+		assumed = '';
+		if (fresh && key === 'del') {
+			values = { ...values, [active]: '' };
+			return;
+		}
+		let next = fresh ? '' : current;
+		if (key === 'del') next = next.slice(0, -1);
+		else if (key === '.') next = field.decimal && !next.includes('.') ? `${next || '0'}.` : next;
+		else if (next.replace('.', '').length < 8) next = next === '0' ? key : next + key;
 		values = { ...values, [active]: next };
 	}
 
@@ -748,8 +795,9 @@
 		else if (event.key === '.') press('.');
 		else if (event.key === 'Backspace') press('del');
 		else if (event.key === 'Enter') move(1);
-		else if (event.key === 'ArrowDown') jump(1);
-		else if (event.key === 'ArrowUp') jump(-1);
+		else if (event.key === 'ArrowDown') {
+			if (canMove) jump(1);
+		} else if (event.key === 'ArrowUp') jump(-1);
 		else if (event.key === 'ArrowRight' && chosen && !document.querySelector('dialog[open]'))
 			stepMethod(1);
 		else if (event.key === 'ArrowLeft' && chosen && !document.querySelector('dialog[open]'))
@@ -787,23 +835,24 @@
 	}
 
 	function guessFor(f) {
-		if (f.options || f.key === 'down') return '';
+		if (f.options) return '';
 		if (f.key === 'tax') return String(Math.round(r.tax));
 		if (f.key === 'ins') return String(Math.round(r.ins));
 		return f.optional && f.placeholder ? String(f.placeholder) : '';
 	}
 
 	async function move(by) {
-		if (by > 0 && !has(field.key)) {
-			const guess = guessFor(field);
-			if (guess) values = { ...values, [field.key]: guess };
+		if (by > 0 && !canMove) {
+			pingKey += 1;
+			warning();
+			return;
 		}
 		if (by > 0 && (index === order.length - 1 || completes)) {
 			await tick();
 			if (ready) {
 				keyClick();
 				finished = true;
-				showVerdict();
+				showResult();
 			} else edit(missing[0].key);
 			return;
 		}
@@ -890,7 +939,11 @@
 					aria-hidden="true"
 				></span>{/if}</span
 		>
-		<span class="quick__pad-hint">{field.hint}</span>
+		{#if zeroBlocked}
+			<span class="quick__pad-warn" role="status">{field.name} can’t be 0.</span>
+		{:else}
+			<span class="quick__pad-hint">{field.hint}</span>
+		{/if}
 		{#if field.options}
 			<div class="quick__options" role="radiogroup" aria-label={field.name}>
 				{#each field.options as o (o.value)}
@@ -920,8 +973,8 @@
 		{/if}
 		<div class="quick__pad-actions">
 			<Button variant="outline" disabled={index === 0} onclick={() => move(-1)}>Back</Button>
-			<Button variant="secondary" onclick={() => move(1)}
-				>{completes || (index === order.length - 1 && ready) ? 'See verdict' : 'Next'}</Button
+			<Button variant="secondary" disabled={!canMove} onclick={() => move(1)}
+				>{completes || (index === order.length - 1 && ready) ? 'See result' : 'Next'}</Button
 			>
 		</div>
 		<div class="quick__reset">
@@ -981,10 +1034,10 @@
 			{#if ready}
 				<span
 					class="quick__who-action"
-					class:quick__who-action--bad={!verdictGood}
+					class:quick__who-action--bad={!resultGood}
 					class:quick__who-action--shake={shaking}
 				>
-					<Button variant="primary" size="compact" onclick={showVerdict}>See verdict</Button>
+					<Button variant="primary" size="compact" onclick={showResult}>See result</Button>
 				</span>
 			{/if}
 		</div>
@@ -1124,9 +1177,23 @@
 		</section>
 	{/if}
 	{#if working && !padOpen}
-		<button type="button" class="quick__reopen" onclick={() => (padOpen = true)}>
-			<span class="quick__meta">Editing</span>
-			<b>{field.name}</b>
+		<button type="button" class="quick__live" data-theme="dark" onclick={() => (padOpen = true)}>
+			<span class="quick__live-icon" aria-hidden="true"><Icon name={methodIcon} size={20} /></span>
+			<span class="quick__live-text">
+				<span class="quick__live-label"
+					><span class="quick__live-dot" aria-hidden="true"></span>{field.name}</span
+				>
+				<b>{display(field)}</b>
+			</span>
+			<span class="quick__live-end">
+				{#if ready}
+					<b class:quick__up={liveUp}>{liveFigure}</b>
+					<span class="quick__live-label">{isCash ? 'Cash flow' : current.name}</span>
+				{:else}
+					<b>{missing.length} left</b>
+					<span class="quick__live-label">to see the result</span>
+				{/if}
+			</span>
 		</button>
 	{/if}
 </div>
@@ -1156,7 +1223,7 @@
 </Sheet>
 
 <Sheet
-	label="Deal verdict"
+	label="Deal result"
 	bind:open={
 		() => !!view,
 		(next) => {
@@ -1206,14 +1273,14 @@
 			>
 		</span>
 		<div
-			class="quick__sheet-body quick__sheet-body--verdict quick__sheet-body--{view.good
+			class="quick__sheet-body quick__sheet-body--result quick__sheet-body--{view.good
 				? 'good'
 				: 'bad'}"
 		>
 			<span class="quick__sheet-badge" aria-hidden="true">
 				<Icon name={view.good ? 'check' : 'shield-warning'} size={28} stroke={2.4} />
 			</span>
-			<h2 id="quick-verdict-title">{view.headline}</h2>
+			<h2 id="quick-result-title">{view.headline}</h2>
 			{#if view.lead}<p class="quick__sheet-lead">{view.lead}</p>{/if}
 			<span class="quick__sheet-figure"
 				><FlipNumber text={view.figure} /><span class="quick__per"> {view.per}</span></span
@@ -1233,7 +1300,7 @@
 					</li>
 				{/each}
 			</ul>
-			<div class="quick__verdict-actions">
+			<div class="quick__result-actions">
 				<Button
 					variant="outline"
 					size="large"
@@ -1983,6 +2050,12 @@
 		font-weight: 600;
 		color: var(--rt-ink-2);
 	}
+	.quick__pad-warn {
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: 600;
+		color: var(--rt-error);
+	}
 	.quick__pad-hint {
 		font-weight: 400;
 		padding-bottom: var(--rt-space-3);
@@ -2239,7 +2312,7 @@
 	.quick__sheet-actions :global(.rt-button) {
 		width: 100%;
 	}
-	.quick__verdict-actions {
+	.quick__result-actions {
 		align-self: stretch;
 		display: grid;
 		grid-template-columns: auto 1fr auto;
@@ -2247,11 +2320,11 @@
 		gap: var(--rt-space-3);
 		padding-top: var(--rt-space-4);
 	}
-	.quick__verdict-actions > :global(.rt-button:not(.rt-button--circle)) {
+	.quick__result-actions > :global(.rt-button:not(.rt-button--circle)) {
 		width: 100%;
 		min-width: 0;
 	}
-	.quick__verdict-actions > :global(.rt-button--circle),
+	.quick__result-actions > :global(.rt-button--circle),
 	.quick__close :global(.rt-button--circle) {
 		flex: none;
 		aspect-ratio: 1;
@@ -2261,39 +2334,39 @@
 	.quick__close {
 		position: absolute;
 		top: var(--rt-space-3);
-		left: var(--rt-space-4);
+		right: var(--rt-space-4);
 		z-index: 1;
 	}
-	:global(dialog.rt-sheet:has(.quick__sheet-body--verdict)) {
+	:global(dialog.rt-sheet:has(.quick__sheet-body--result)) {
 		overflow: hidden;
 	}
-	.quick__sheet-body--verdict {
+	.quick__sheet-body--result {
 		gap: var(--rt-space-2);
 		padding-top: var(--rt-space-6);
 	}
-	.quick__sheet-body--verdict .quick__sheet-badge {
+	.quick__sheet-body--result .quick__sheet-badge {
 		width: 3rem;
 		height: 3rem;
 	}
-	.quick__sheet-body--verdict .quick__sheet-figure {
+	.quick__sheet-body--result .quick__sheet-figure {
 		line-height: var(--rt-display-line);
 		padding-top: var(--rt-space-2);
 	}
-	.quick__sheet-body--verdict .quick__reasons {
+	.quick__sheet-body--result .quick__reasons {
 		margin-top: var(--rt-space-2);
 	}
-	.quick__sheet-body--verdict .quick__reason {
+	.quick__sheet-body--result .quick__reason {
 		padding: var(--rt-space-2) 0;
 	}
 	@media (max-height: 39.99rem) {
-		.quick__sheet-body--verdict .quick__sheet-badge,
-		.quick__sheet-body--verdict > .quick__meta:not([role]) {
+		.quick__sheet-body--result .quick__sheet-badge,
+		.quick__sheet-body--result > .quick__meta:not([role]) {
 			display: none;
 		}
 	}
 	@media (max-height: 47.99rem) {
-		.quick__sheet-body--verdict .quick__sheet-lead,
-		.quick__sheet-body--verdict .quick__reason-text .quick__meta {
+		.quick__sheet-body--result .quick__sheet-lead,
+		.quick__sheet-body--result .quick__reason-text .quick__meta {
 			display: none;
 		}
 	}
@@ -2319,7 +2392,7 @@
 			opacity: 0.3;
 		}
 	}
-	.quick__reopen {
+	.quick__live {
 		display: none;
 	}
 	@media (max-width: 63.99rem) {
@@ -2369,26 +2442,79 @@
 		.quick__pad--in-sheet .quick__pad-hint {
 			display: none;
 		}
-		.quick__reopen {
+		.quick__live {
 			position: fixed;
 			inset: auto var(--rt-gutter) calc(var(--rt-space-4) + env(safe-area-inset-bottom));
 			z-index: 100;
 			display: flex;
 			align-items: center;
-			justify-content: space-between;
-			padding: var(--rt-space-3) var(--rt-space-5);
+			gap: var(--rt-space-3);
+			padding: var(--rt-space-2) var(--rt-space-5) var(--rt-space-2) var(--rt-space-2);
 			border: 0;
 			border-radius: var(--rt-radius-pill);
-			background: var(--rt-ink);
-			color: var(--rt-paper);
+			background: var(--rt-paper);
+			color: var(--rt-ink);
 			font: inherit;
+			text-align: left;
 			cursor: pointer;
-			box-shadow: 0 0.5rem 1.5rem rgba(10, 10, 10, 0.25);
+			box-shadow: var(--rt-shadow-lift);
 			animation: quick-sheet-up 320ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
 		}
-		.quick__reopen .quick__meta {
-			color: inherit;
-			opacity: 0.7;
+		.quick__live:focus-visible {
+			outline: var(--rt-focus-ring);
+			outline-offset: var(--rt-focus-offset);
+		}
+		.quick__live-icon {
+			flex: none;
+			display: grid;
+			place-items: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			border-radius: var(--rt-radius-pill);
+			background: var(--rt-wash);
+			color: var(--rt-ink);
+		}
+		.quick__live-text,
+		.quick__live-end {
+			display: flex;
+			flex-direction: column;
+			min-width: 0;
+		}
+		.quick__live-text {
+			flex: 1;
+		}
+		.quick__live-end {
+			flex: none;
+			align-items: flex-end;
+			text-align: right;
+		}
+		.quick__live b {
+			overflow: hidden;
+			font-size: var(--rt-body-size);
+			line-height: var(--rt-body-line);
+			font-weight: 600;
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+		.quick__live-label {
+			display: flex;
+			align-items: center;
+			gap: var(--rt-space-2);
+			overflow: hidden;
+			font-size: var(--rt-meta-size);
+			line-height: var(--rt-meta-line);
+			color: var(--rt-ink-2);
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+		.quick__live-dot {
+			flex: none;
+			width: 0.5rem;
+			height: 0.5rem;
+			border-radius: var(--rt-radius-pill);
+			background: var(--rt-up);
+			animation: quick-pulse 1.6s ease-in-out infinite;
 		}
 	}
 	@media (max-width: 47.99rem) {
@@ -2399,7 +2525,7 @@
 			z-index: 44;
 			padding-bottom: var(--app-tab-bar-space, var(--rt-space-4));
 		}
-		.quick__reopen {
+		.quick__live {
 			bottom: calc(var(--app-tab-bar-space, 0rem) + var(--rt-space-3));
 			z-index: 44;
 		}
@@ -2407,6 +2533,8 @@
 	@media (prefers-reduced-motion: reduce) {
 		.quick__chip--shake,
 		.quick__caret,
+		.quick__live,
+		.quick__live-dot,
 		.quick__editing::before {
 			animation: none;
 		}

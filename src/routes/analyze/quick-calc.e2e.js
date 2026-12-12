@@ -25,11 +25,12 @@ test('mortgage choices do not reveal clear without hover or keyboard focus', asy
 	);
 });
 
-test('estimated expenses still complete the flow and show the result', async ({ page }) => {
+test('estimated expenses fill in and complete the flow', async ({ page }) => {
 	await page.goto(filled);
-	await page.locator('.quick__row').filter({ hasText: 'Insurance' }).click();
+	await page.locator('.quick__row').filter({ hasText: 'Property tax' }).click();
 	await page.keyboard.press('Enter');
-	await expect(page.getByRole('dialog', { name: 'Deal verdict' })).toBeVisible();
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
 	await expect(page.locator('.bars__row')).toHaveCount(6);
 	await expect(page.locator('.bars__track').first()).toBeVisible();
 });
@@ -45,4 +46,23 @@ test('the chart switch stays below both chart views', async ({ page }) => {
 	const lines = await page.locator('.strategy-chart').boundingBox();
 	const belowLines = await chartSwitch.boundingBox();
 	expect(belowLines.y).toBeGreaterThan(lines.y + lines.height);
+});
+
+test('a required field cannot move on empty or at zero', async ({ page }) => {
+	await page.goto(filled);
+	await page.locator('.quick__row').filter({ hasText: 'Rent' }).click();
+	await page.getByRole('button', { name: 'Clear', exact: true }).click();
+	const next = page.locator('.quick__pad-actions').getByRole('button').last();
+	await expect(next).toBeDisabled();
+	await page.keyboard.press('0');
+	await expect(page.getByText('Rent can’t be 0.')).toBeVisible();
+	await expect(next).toBeDisabled();
+});
+
+test('tax and insurance take a typed zero', async ({ page }) => {
+	await page.goto(filled);
+	await page.locator('.quick__row').filter({ hasText: 'Property tax' }).click();
+	await page.keyboard.press('0');
+	const next = page.locator('.quick__pad-actions').getByRole('button').last();
+	await expect(next).toBeEnabled();
 });
