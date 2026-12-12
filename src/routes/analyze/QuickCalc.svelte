@@ -15,7 +15,7 @@
 	import { userPlace } from '#lib/place.svelte.js';
 	import FlipNumber from './FlipNumber.svelte';
 	import ResultChart from './ResultChart.svelte';
-	import { breakdownBars, rentalPick } from './chartModel.js';
+	import { breakdownBars, rentalPick, verdictBanner } from './chartModel.js';
 	import { compareStrategies, horizons, loadHistory } from './projections.js';
 	import { onMount, tick, untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -505,14 +505,15 @@
 		compared = ids;
 	});
 
-	const chartBars = $derived.by(() => {
-		if (!ready) return [];
+	const chartSummary = $derived.by(() => {
+		if (!ready) return null;
 		try {
-			return breakdownBars(current.run(values));
+			return current.run(values);
 		} catch {
-			return [];
+			return null;
 		}
 	});
+	const chartBars = $derived(breakdownBars(chartSummary));
 	const rentalBest = $derived(ready ? rentalPick(values) : null);
 
 	const equity10 = $derived(deal.equity10);
@@ -1085,6 +1086,7 @@
 			missing={missing.map((f) => f.name)}
 			bars={chartBars}
 			pick={rentalBest}
+			banner={verdictBanner(methodId, chartSummary, resultGood)}
 			{series}
 			years={horizon}
 			{horizons}
@@ -2514,13 +2516,41 @@
 			border: 0;
 			border-radius: var(--rt-radius-squircle-24);
 			corner-shape: var(--rt-corner-shape);
-			background: var(--rt-cta);
-			color: var(--rt-on-cta);
+			background: color-mix(in srgb, var(--rt-paper) 68%, transparent);
+			-webkit-backdrop-filter: blur(24px) saturate(180%);
+			backdrop-filter: blur(24px) saturate(180%);
+			color: var(--rt-ink);
 			font: inherit;
 			text-align: left;
 			cursor: pointer;
 			box-shadow: var(--rt-shadow-lift);
 			animation: quick-sheet-up 320ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+		}
+		.quick__live::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			padding: 1px;
+			border-radius: inherit;
+			corner-shape: inherit;
+			background: linear-gradient(
+				to bottom,
+				color-mix(in srgb, var(--rt-ink) 38%, transparent),
+				color-mix(in srgb, var(--rt-ink) 4%, transparent)
+			);
+			-webkit-mask:
+				linear-gradient(#000 0 0) content-box,
+				linear-gradient(#000 0 0);
+			-webkit-mask-composite: xor;
+			mask:
+				linear-gradient(#000 0 0) content-box exclude,
+				linear-gradient(#000 0 0);
+			pointer-events: none;
+		}
+		@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+			.quick__live {
+				background: var(--rt-paper);
+			}
 		}
 		.quick__live:focus-visible {
 			outline: var(--rt-focus-ring);
@@ -2533,8 +2563,8 @@
 			width: 2.75rem;
 			height: 2.75rem;
 			border-radius: var(--rt-radius-pill);
-			background: color-mix(in srgb, var(--rt-on-cta) 18%, transparent);
-			color: var(--rt-on-cta);
+			background: color-mix(in srgb, var(--rt-ink) 8%, transparent);
+			color: var(--rt-ink);
 		}
 		.quick__live-text,
 		.quick__live-end {
@@ -2566,20 +2596,17 @@
 			overflow: hidden;
 			font-size: var(--rt-meta-size);
 			line-height: var(--rt-meta-line);
-			color: color-mix(in srgb, var(--rt-on-cta) 80%, transparent);
+			color: var(--rt-ink-2);
 			white-space: nowrap;
 			text-overflow: ellipsis;
-		}
-		.quick__live .quick__up {
-			color: var(--rt-on-cta);
 		}
 		.quick__live-fields {
 			flex: 1 0 100%;
 			min-width: 0;
 			overflow: hidden;
 			padding-top: var(--rt-space-2);
-			border-top: 1px solid color-mix(in srgb, var(--rt-on-cta) 24%, transparent);
-			color: color-mix(in srgb, var(--rt-on-cta) 80%, transparent);
+			border-top: 1px solid color-mix(in srgb, var(--rt-ink) 10%, transparent);
+			color: var(--rt-ink-2);
 			font-size: var(--rt-meta-size);
 			line-height: var(--rt-meta-line);
 			display: -webkit-box;
@@ -2592,7 +2619,7 @@
 			width: 0.5rem;
 			height: 0.5rem;
 			border-radius: var(--rt-radius-pill);
-			background: var(--rt-on-cta);
+			background: var(--rt-up);
 			animation: quick-pulse 1.6s ease-in-out infinite;
 		}
 	}

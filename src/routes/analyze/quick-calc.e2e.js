@@ -138,3 +138,12 @@ test('next skips fields that are already filled in', async ({ page }) => {
 	await page.keyboard.press('Enter');
 	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
 });
+
+test('a plain verdict banner says whether the deal cash flows', async ({ page }) => {
+	await open(page, filled);
+	await expect(page.locator('.result-chart__banner')).toContainText('This will cash flow');
+	await open(page, filled.replace('rent=3000', 'rent=700'));
+	const bad = page.locator('.result-chart__banner--bad');
+	await expect(bad).toContainText('This won’t cash flow');
+	await expect(bad).toContainText('out of your own pocket');
+});

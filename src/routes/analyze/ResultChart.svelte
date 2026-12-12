@@ -10,6 +10,7 @@
 		missing = [],
 		bars = [],
 		pick = null,
+		banner = null,
 		series = [],
 		years = 10,
 		horizons = [],
@@ -48,6 +49,18 @@
 
 <div class="result-chart">
 	<div class="result-chart__figure">{@render figure?.()}</div>
+
+	{#if ready && banner}
+		<div class="result-chart__banner" class:result-chart__banner--bad={!banner.good} role="status">
+			<span class="result-chart__banner-mark" aria-hidden="true">
+				<Icon name={banner.good ? 'check' : 'x'} size={24} stroke={2.6} />
+			</span>
+			<span class="result-chart__banner-text">
+				<b>{banner.headline}</b>
+				{#if banner.detail}<span>{banner.detail}</span>{/if}
+			</span>
+		</div>
+	{/if}
 
 	<div class="result-chart__stage">
 		{#if shown === 'empty'}
@@ -120,6 +133,52 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-1);
+	}
+	.result-chart__banner {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-4);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: color-mix(in srgb, var(--rt-up) 14%, transparent);
+		color: var(--rt-ink);
+	}
+	.result-chart__banner--bad {
+		background: color-mix(in srgb, var(--rt-error) 14%, transparent);
+	}
+	.result-chart__banner-mark {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 3rem;
+		height: 3rem;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-up);
+		color: var(--rt-on-cta);
+	}
+	.result-chart__banner--bad .result-chart__banner-mark {
+		background: var(--rt-error);
+	}
+	.result-chart__banner-text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-1);
+		min-width: 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+	}
+	.result-chart__banner-text b {
+		font-size: var(--rt-title-size, var(--rt-body-size));
+		line-height: var(--rt-title-line, var(--rt-body-line));
+		font-weight: 700;
+		color: var(--rt-up);
+	}
+	.result-chart__banner--bad .result-chart__banner-text b {
+		color: var(--rt-error);
+	}
+	.result-chart__banner-text span {
+		color: var(--rt-ink-2);
 	}
 	.result-chart__empty {
 		display: flex;
