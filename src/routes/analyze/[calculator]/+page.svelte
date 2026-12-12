@@ -220,10 +220,19 @@
 	});
 
 	const base = $derived(findCalculator(data.id));
-	const TAB_IDS = ['cash-flow', 'cap-rate', 'brrrr', 'dscr', 'house-hack', 'flip'];
+	const TAB_IDS = [
+		'cash-flow',
+		'cap-rate',
+		'brrrr',
+		'dscr',
+		'house-hack',
+		'flip',
+		'short-term',
+		'mid-term'
+	];
 	const dealTabs = TAB_IDS.map((id) => findCalculator(id))
 		.filter(Boolean)
-		.map((c) => ({ id: c.id, label: c.name }));
+		.map((c) => ({ id: c.id, label: c.name, icon: c.icon }));
 	const tabs = $derived(TAB_IDS.includes(data.id) ? dealTabs : []);
 	const pickTab = (id) => goto(`/analyze/${id}`, { noScroll: true });
 	let subTo = $state(false);

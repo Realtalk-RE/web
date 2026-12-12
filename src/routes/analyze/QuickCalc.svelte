@@ -34,6 +34,7 @@
 		tabs.map((t) => ({
 			id: t.id,
 			name: t.label,
+			icon: t.icon ?? findCalculator(t.id)?.icon ?? 'calculator',
 			note: findCalculator(t.id)?.note ?? '',
 			calc: t.id === calculator.id ? calculator : findCalculator(t.id)
 		}))
@@ -580,6 +581,13 @@
 	);
 
 	let chipShaking = $state('');
+	let methodsEl = $state();
+
+	$effect(() => {
+		if (!mobile || !working || !padOpen || !methodsEl) return;
+		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		untrack(() => methodsEl.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }));
+	});
 
 	function present(id) {
 		if (outcomes[id].state !== 'fails') {
@@ -875,27 +883,6 @@
 			{/each}
 		</div>
 	{:else}
-		<div class="quick__chips" role="radiogroup" aria-label="Deal method">
-			{#each methods as m (m.id)}
-				<button
-					type="button"
-					role="radio"
-					aria-checked={m.id === methodId}
-					class="quick__chip quick__chip--{outcomes[m.id].state}"
-					class:quick__chip--on={m.id === methodId}
-					class:quick__chip--shake={chipShaking === m.id}
-					title={outcomes[m.id].state === 'idle' && outcomes[m.id].needs.length
-						? `Needs ${outcomes[m.id].needs.join(', ').toLowerCase()}`
-						: undefined}
-					onclick={() => {
-						pingKey += 1;
-						openMethod(m.id);
-					}}
-				>
-					{m.name}
-				</button>
-			{/each}
-		</div>
 		<span class="quick__pad-label">{field.name}</span>
 		<span class="quick__pad-value" class:quick__pad-value--empty={!has(field.key)}
 			><FlipNumber text={display(field)} />{#if !field.options}<span
@@ -948,12 +935,42 @@
 	{/if}
 {/snippet}
 
+{#snippet methodChips()}
+	<div class="quick__chips rt-bleed" role="radiogroup" aria-label="Deal method">
+		{#each methods as m (m.id)}
+			<button
+				type="button"
+				role="radio"
+				aria-checked={m.id === methodId}
+				class="quick__chip quick__chip--{outcomes[m.id].state}"
+				class:quick__chip--on={m.id === methodId}
+				class:quick__chip--shake={chipShaking === m.id}
+				title={outcomes[m.id].state === 'idle' && outcomes[m.id].needs.length
+					? `Needs ${outcomes[m.id].needs.join(', ').toLowerCase()}`
+					: undefined}
+				onclick={() => {
+					pingKey += 1;
+					openMethod(m.id);
+				}}
+			>
+				<span class="quick__chip-icon" aria-hidden="true"><Icon name={m.icon} size={18} /></span>
+				{m.name}
+			</button>
+		{/each}
+	</div>
+{/snippet}
+
 <div
 	class="quick"
 	class:quick--intro={!working}
 	class:quick--working={working}
 	class:quick--sheet-open={working && padOpen}
 >
+	{#if chosen}
+		<nav class="quick__methods" aria-label="Calculators" bind:this={methodsEl}>
+			{@render methodChips()}
+		</nav>
+	{/if}
 	<section class="quick__top" aria-live="polite">
 		<div class="quick__who">
 			<span class="quick__stack">
@@ -1301,7 +1318,7 @@
 	.quick {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'pad' 'top' 'numbers';
+		grid-template-areas: 'methods' 'pad' 'top' 'numbers';
 		gap: var(--rt-space-6);
 		color: var(--rt-ink);
 		font-variant-numeric: tabular-nums;
@@ -1309,7 +1326,7 @@
 	@media (min-width: 64rem) {
 		.quick {
 			grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-			grid-template-areas: 'pad top' 'pad numbers';
+			grid-template-areas: 'methods methods' 'pad top' 'pad numbers';
 			align-items: start;
 		}
 		.quick__pad {
@@ -1729,28 +1746,33 @@
 		translate: 0 0.1875rem;
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 	}
+	.quick__methods {
+		grid-area: methods;
+		min-width: 0;
+		scroll-margin-top: var(--rt-space-3);
+	}
 	.quick__chips {
+		position: relative;
+		z-index: 1;
 		display: flex;
 		align-items: flex-start;
-		gap: var(--rt-space-3);
-		align-self: stretch;
-		padding: var(--rt-space-6) var(--rt-space-6) var(--rt-space-3);
-		scroll-padding: 0 var(--rt-space-6);
+		gap: var(--rt-space-2);
+		padding-top: var(--rt-space-1);
+		padding-bottom: var(--rt-space-2);
+		scroll-padding: 0 var(--rt-bleed, 0rem);
 		overflow-x: auto;
 		overflow-y: hidden;
-		overscroll-behavior: contain;
-		scrollbar-width: thin;
-		scrollbar-color: color-mix(in srgb, var(--rt-ink) 28%, transparent) transparent;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
 	}
 	.quick__chips::-webkit-scrollbar {
-		height: 0.25rem;
+		display: none;
 	}
-	.quick__chips::-webkit-scrollbar-track {
-		background: transparent;
+	.quick__chip-icon {
+		display: inline-flex;
 	}
-	.quick__chips::-webkit-scrollbar-thumb {
-		border-radius: var(--rt-radius-pill);
-		background: color-mix(in srgb, var(--rt-ink) 28%, transparent);
+	.quick__chip .quick__chip-icon :global(svg) {
+		color: currentColor;
 	}
 	.quick__chip {
 		position: relative;
@@ -2237,8 +2259,21 @@
 			min-height: calc(100dvh - 12rem);
 			justify-content: center;
 		}
+		.quick {
+			--quick-sheet: 80dvh;
+		}
 		.quick--sheet-open {
-			padding-bottom: 24rem;
+			padding-bottom: var(--quick-sheet);
+		}
+		.quick--working {
+			grid-template-areas: 'methods' 'top' 'numbers';
+		}
+		.quick :global(.rt-sheet--docked) {
+			display: flex;
+			flex-direction: column;
+			height: var(--quick-sheet);
+			max-height: none;
+			overflow-y: auto;
 		}
 		.quick__pad--in-sheet {
 			min-height: 0;
@@ -2246,8 +2281,11 @@
 			border-radius: 0;
 			background: transparent;
 		}
+		.quick__pad--in-sheet {
+			flex: 1;
+		}
 		.quick__pad--in-sheet .quick__keys {
-			grid-auto-rows: 2.75rem;
+			grid-auto-rows: 3.75rem;
 		}
 		.quick__pad--in-sheet .quick__key {
 			min-height: 0;
@@ -2279,6 +2317,19 @@
 		.quick__reopen .quick__meta {
 			color: inherit;
 			opacity: 0.7;
+		}
+	}
+	@media (max-width: 47.99rem) {
+		.quick {
+			--rt-bleed: var(--rt-gutter);
+		}
+		.quick :global(.rt-sheet--docked) {
+			z-index: 44;
+			padding-bottom: var(--app-tab-bar-space, var(--rt-space-4));
+		}
+		.quick__reopen {
+			bottom: calc(var(--app-tab-bar-space, 0rem) + var(--rt-space-3));
+			z-index: 44;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
