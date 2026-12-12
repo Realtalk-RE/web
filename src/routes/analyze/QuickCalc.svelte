@@ -15,7 +15,7 @@
 	import { userPlace } from '#lib/place.svelte.js';
 	import FlipNumber from './FlipNumber.svelte';
 	import ResultChart from './ResultChart.svelte';
-	import { breakdownBars, rentalPick } from './chartModel.js';
+	import { breakdownBars, rentalPick, verdictBanner } from './chartModel.js';
 	import { compareStrategies, horizons, loadHistory } from './projections.js';
 	import { onMount, tick, untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -77,6 +77,7 @@
 		...current.steps.map((s) => ({
 			key: s.key,
 			name: s.label,
+			short: s.short,
 			prefix: s.prefix,
 			suffix: /^[A-Za-z]/.test(s.suffix ?? '') ? `\u00a0${s.suffix}` : s.suffix,
 			decimal: s.suffix === '%',
@@ -311,7 +312,8 @@
 		});
 	});
 	const ready = $derived(missing.length === 0);
-	const completes = $derived(ready && order.slice(index + 1).every((f) => f.optional));
+	const nextEmpty = $derived(order.slice(index + 1).find((f) => !f.optional && !filled(f)));
+	const completes = $derived(ready && !nextEmpty);
 
 	$effect(() => {
 		JSON.stringify(values);
@@ -503,14 +505,15 @@
 		compared = ids;
 	});
 
-	const chartBars = $derived.by(() => {
-		if (!ready) return [];
+	const chartSummary = $derived.by(() => {
+		if (!ready) return null;
 		try {
-			return breakdownBars(current.run(values));
+			return current.run(values);
 		} catch {
-			return [];
+			return null;
 		}
 	});
+	const chartBars = $derived(breakdownBars(chartSummary));
 	const rentalBest = $derived(ready ? rentalPick(values) : null);
 
 	const equity10 = $derived(deal.equity10);
@@ -642,6 +645,11 @@
 
 	const methodIcon = $derived(
 		methods.find((m) => m.id === methodId)?.icon ?? current.icon ?? 'calculator'
+	);
+	const liveFields = $derived(
+		FIELDS.filter((f) => f.key !== field.key && filled(f))
+			.map((f) => `${f.short ?? f.name} ${display(f)}`.replaceAll(' ', '\u00a0'))
+			.join(' · ')
 	);
 	const liveUp = $derived(isCash ? up : !!summaryNow?.up);
 	const liveFigure = $derived(
@@ -875,7 +883,11 @@
 			warning();
 			return;
 		}
-		if (by > 0 && (index === order.length - 1 || completes)) {
+		if (by > 0 && nextEmpty) {
+			edit(nextEmpty.key);
+			return;
+		}
+		if (by > 0) {
 			await tick();
 			if (ready) {
 				keyClick();
@@ -1074,6 +1086,7 @@
 			missing={missing.map((f) => f.name)}
 			bars={chartBars}
 			pick={rentalBest}
+			banner={verdictBanner(methodId, chartSummary, resultGood)}
 			{series}
 			years={horizon}
 			{horizons}
@@ -1184,7 +1197,7 @@
 		</section>
 	{/if}
 	{#if working && !padOpen}
-		<button type="button" class="quick__live" data-theme="dark" onclick={() => (padOpen = true)}>
+		<button type="button" class="quick__live" onclick={() => (padOpen = true)}>
 			<span class="quick__live-icon" aria-hidden="true"><Icon name={methodIcon} size={20} /></span>
 			<span class="quick__live-text">
 				<span class="quick__live-label"
@@ -1201,6 +1214,7 @@
 					<span class="quick__live-label">to see the result</span>
 				{/if}
 			</span>
+			{#if liveFields}<span class="quick__live-fields">{liveFields}</span>{/if}
 		</button>
 	{/if}
 </div>
@@ -2495,18 +2509,48 @@
 			inset: auto var(--rt-gutter) calc(var(--rt-space-4) + env(safe-area-inset-bottom));
 			z-index: 100;
 			display: flex;
+			flex-wrap: wrap;
 			align-items: center;
-			gap: var(--rt-space-3);
-			padding: var(--rt-space-2) var(--rt-space-5) var(--rt-space-2) var(--rt-space-2);
+			gap: var(--rt-space-2) var(--rt-space-3);
+			padding: var(--rt-space-3) var(--rt-space-5) var(--rt-space-3) var(--rt-space-3);
 			border: 0;
-			border-radius: var(--rt-radius-pill);
-			background: var(--rt-paper);
+			border-radius: var(--rt-radius-squircle-24);
+			corner-shape: var(--rt-corner-shape);
+			background: color-mix(in srgb, var(--rt-paper) 68%, transparent);
+			-webkit-backdrop-filter: blur(24px) saturate(180%);
+			backdrop-filter: blur(24px) saturate(180%);
 			color: var(--rt-ink);
 			font: inherit;
 			text-align: left;
 			cursor: pointer;
 			box-shadow: var(--rt-shadow-lift);
 			animation: quick-sheet-up 320ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+		}
+		.quick__live::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			padding: 1px;
+			border-radius: inherit;
+			corner-shape: inherit;
+			background: linear-gradient(
+				to bottom,
+				color-mix(in srgb, var(--rt-ink) 38%, transparent),
+				color-mix(in srgb, var(--rt-ink) 4%, transparent)
+			);
+			-webkit-mask:
+				linear-gradient(#000 0 0) content-box,
+				linear-gradient(#000 0 0);
+			-webkit-mask-composite: xor;
+			mask:
+				linear-gradient(#000 0 0) content-box exclude,
+				linear-gradient(#000 0 0);
+			pointer-events: none;
+		}
+		@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+			.quick__live {
+				background: var(--rt-paper);
+			}
 		}
 		.quick__live:focus-visible {
 			outline: var(--rt-focus-ring);
@@ -2519,7 +2563,7 @@
 			width: 2.75rem;
 			height: 2.75rem;
 			border-radius: var(--rt-radius-pill);
-			background: var(--rt-wash);
+			background: color-mix(in srgb, var(--rt-ink) 8%, transparent);
 			color: var(--rt-ink);
 		}
 		.quick__live-text,
@@ -2555,6 +2599,20 @@
 			color: var(--rt-ink-2);
 			white-space: nowrap;
 			text-overflow: ellipsis;
+		}
+		.quick__live-fields {
+			flex: 1 0 100%;
+			min-width: 0;
+			overflow: hidden;
+			padding-top: var(--rt-space-2);
+			border-top: 1px solid color-mix(in srgb, var(--rt-ink) 10%, transparent);
+			color: var(--rt-ink-2);
+			font-size: var(--rt-meta-size);
+			line-height: var(--rt-meta-line);
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
 		}
 		.quick__live-dot {
 			flex: none;

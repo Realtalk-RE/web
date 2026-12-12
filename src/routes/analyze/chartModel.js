@@ -1,5 +1,6 @@
 import { findCalculator } from '#lib/calculators/index.js';
-import { defaults } from '#lib/components/Calculator/calculators.js';
+import { defaults, formatValue } from '#lib/components/Calculator/calculators.js';
+import { MIN_CASH_FLOW } from './fixNumbers.js';
 
 const blank = (value) => value === '' || value == null;
 const num = (value) => (blank(value) ? 0 : Number(value) || 0);
@@ -52,4 +53,69 @@ export function rentalPick(values = {}) {
 		.sort((a, b) => b.cashFlow - a.cashFlow);
 	if (rows.length < 2) return null;
 	return { best: rows[0], rows };
+}
+
+const MONEY_LINES = {
+	'cash-flow': (v, good, value) =>
+		good
+			? ['This will cash flow', `You keep ${v} a month after every bill.`]
+			: value >= 0
+				? [
+						'This barely cash flows',
+						`Only ${v} a month after every bill. Aim for ${formatValue(MIN_CASH_FLOW, 'money')} or more.`
+					]
+				: ['This won’t cash flow', `You’d pay ${v} a month out of your own pocket.`],
+	'cap-rate': (v, good) =>
+		good
+			? [`It earns ${v} a year on the price`, 'That’s before any loan. Higher is better.']
+			: ['It loses money before the loan', 'The rent doesn’t cover the running costs.'],
+	brrrr: (v, good) =>
+		good
+			? [
+					`You get ${v} back after the refi`,
+					'All the cash you put in comes back out, and then some.'
+				]
+			: [`${v} stays stuck in the deal`, 'The refi doesn’t pay back everything you put in.'],
+	dscr: (v, good) =>
+		good
+			? [
+					'A lender will likely say yes',
+					`Rent covers the payment ${v}. Lenders want 1.25× or more.`
+				]
+			: [
+					'A lender will likely say no',
+					`Rent covers the payment ${v}. Lenders want 1.25× or more.`
+				],
+	'house-hack': (v, good) =>
+		good
+			? [
+					`You live there free, plus ${v} a month`,
+					'The other units pay the whole mortgage and bills.'
+				]
+			: [`Living there costs you ${v} a month`, 'That’s what you pay after the other units’ rent.'],
+	flip: (v, good) =>
+		good
+			? [`This flip makes ${v}`, 'Profit after the rehab, closing on both ends and holding costs.']
+			: [`This flip loses ${v}`, 'Costs eat more than the sale brings in.']
+};
+
+const RENTAL_TERMS = { 'short-term': 'short-term', 'mid-term': 'mid-term' };
+
+export function verdictBanner(id, summary, good) {
+	if (!summary) return null;
+	const v = formatValue(Math.abs(summary.value), summary.format);
+	let lines = MONEY_LINES[id]?.(v, good, summary.value);
+	if (!lines && RENTAL_TERMS[id]) {
+		lines = good
+			? [
+					`This will cash flow as a ${RENTAL_TERMS[id]} rental`,
+					`You keep ${v} a month after expenses, management and the mortgage.`
+				]
+			: [
+					`This won’t cash flow as a ${RENTAL_TERMS[id]} rental`,
+					`You’d pay ${v} a month out of your own pocket.`
+				];
+	}
+	if (!lines) lines = [summary.label, summary.note ?? ''];
+	return { good, headline: lines[0], detail: lines[1] };
 }
