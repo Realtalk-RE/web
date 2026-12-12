@@ -311,7 +311,8 @@
 		});
 	});
 	const ready = $derived(missing.length === 0);
-	const completes = $derived(ready && order.slice(index + 1).every((f) => f.optional));
+	const nextEmpty = $derived(order.slice(index + 1).find((f) => !f.optional && !filled(f)));
+	const completes = $derived(ready && !nextEmpty);
 
 	$effect(() => {
 		JSON.stringify(values);
@@ -875,7 +876,11 @@
 			warning();
 			return;
 		}
-		if (by > 0 && (index === order.length - 1 || completes)) {
+		if (by > 0 && nextEmpty) {
+			edit(nextEmpty.key);
+			return;
+		}
+		if (by > 0) {
 			await tick();
 			if (ready) {
 				keyClick();

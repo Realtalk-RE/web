@@ -126,3 +126,15 @@ test('short-term and long-term rents name the better one', async ({ page }) => {
 	await expect(pickBox.locator('.result-chart__best')).toHaveCount(1);
 	await expect(pickBox).toContainText('cash-on-cash');
 });
+
+test('next skips fields that are already filled in', async ({ page }) => {
+	await open(page, '/analyze/cash-flow?address=12+Elm+St&price=100000&down=25&rent=3000&picked=1');
+	await page.locator('.quick__row').filter({ hasText: 'Purchase price' }).click();
+	await page.keyboard.press('Enter');
+	await expect(
+		page.locator('.quick__row').filter({ hasText: 'Interest rate' }).locator('.quick__editing')
+	).toBeVisible();
+	await page.keyboard.type('7');
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
+});
