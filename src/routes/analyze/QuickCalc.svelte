@@ -1104,7 +1104,16 @@
 	</section>
 
 	{#if mobile && working}
-		<Sheet modal={false} tone="wash" label="Edit numbers" closeLabel="Done" bind:open={padOpen}>
+		<Sheet modal={false} tone="wash" label="Edit numbers" bind:open={padOpen}>
+			<span class="quick__close">
+				<Button
+					variant="outline"
+					size="compact"
+					shape="circle"
+					aria-label="Close"
+					onclick={() => (padOpen = false)}><Icon name="x" size={20} /></Button
+				>
+			</span>
 			<div class="quick__pad quick__pad--in-sheet">
 				{@render padBody()}
 			</div>
@@ -1184,7 +1193,23 @@
 			</div>
 		</div>
 	{:else if view}
-		<div class="quick__sheet-body quick__sheet-body--{view.good ? 'good' : 'bad'}">
+		<span class="quick__close">
+			<Button
+				variant="tertiary"
+				size="compact"
+				shape="circle"
+				aria-label="Close"
+				onclick={() => {
+					sheetId = '';
+					naming = false;
+				}}><Icon name="x" size={20} /></Button
+			>
+		</span>
+		<div
+			class="quick__sheet-body quick__sheet-body--verdict quick__sheet-body--{view.good
+				? 'good'
+				: 'bad'}"
+		>
 			<span class="quick__sheet-badge" aria-hidden="true">
 				<Icon name={view.good ? 'check' : 'shield-warning'} size={28} stroke={2.4} />
 			</span>
@@ -2224,6 +2249,53 @@
 	}
 	.quick__verdict-actions > :global(.rt-button:not(.rt-button--circle)) {
 		width: 100%;
+		min-width: 0;
+	}
+	.quick__verdict-actions > :global(.rt-button--circle),
+	.quick__close :global(.rt-button--circle) {
+		flex: none;
+		aspect-ratio: 1;
+		width: auto;
+		min-width: max-content;
+	}
+	.quick__close {
+		position: absolute;
+		top: var(--rt-space-3);
+		left: var(--rt-space-4);
+		z-index: 1;
+	}
+	:global(dialog.rt-sheet:has(.quick__sheet-body--verdict)) {
+		overflow: hidden;
+	}
+	.quick__sheet-body--verdict {
+		gap: var(--rt-space-2);
+		padding-top: var(--rt-space-6);
+	}
+	.quick__sheet-body--verdict .quick__sheet-badge {
+		width: 3rem;
+		height: 3rem;
+	}
+	.quick__sheet-body--verdict .quick__sheet-figure {
+		line-height: var(--rt-display-line);
+		padding-top: var(--rt-space-2);
+	}
+	.quick__sheet-body--verdict .quick__reasons {
+		margin-top: var(--rt-space-2);
+	}
+	.quick__sheet-body--verdict .quick__reason {
+		padding: var(--rt-space-2) 0;
+	}
+	@media (max-height: 39.99rem) {
+		.quick__sheet-body--verdict .quick__sheet-badge,
+		.quick__sheet-body--verdict > .quick__meta:not([role]) {
+			display: none;
+		}
+	}
+	@media (max-height: 47.99rem) {
+		.quick__sheet-body--verdict .quick__sheet-lead,
+		.quick__sheet-body--verdict .quick__reason-text .quick__meta {
+			display: none;
+		}
 	}
 	.quick__sheet-actions--stack > :global(:first-child) {
 		grid-column: 1 / -1;
