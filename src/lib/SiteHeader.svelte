@@ -14,6 +14,7 @@
 	import BriefPill from '#lib/brief/BriefPill.svelte';
 	import { registerSlot } from '#lib/brief/dock.svelte.js';
 	import { brief, setLive } from '#lib/brief/player.svelte.js';
+	import { calcFocus, quietBrief } from '#lib/calcFocus.svelte.js';
 
 	const ctx = useClerkContext();
 
@@ -36,7 +37,7 @@
 	const tabBarSections = ['feed', 'analyze'];
 	const mobileSections = sections.filter((section) => !tabBarSections.includes(section.id));
 
-	const hasBrief = $derived(brief.available && !brief.dismissed);
+	const hasBrief = $derived(brief.available && !brief.dismissed && !quietBrief(page.url.pathname));
 	const showBriefRow = $derived(hasBrief);
 	let briefRowMounted = $state(false);
 
@@ -153,7 +154,7 @@
 
 <div
 	class="site-header site-header--desktop"
-	class:site-header--hidden={hidden}
+	class:site-header--hidden={hidden || calcFocus.active}
 	class:site-header--member={subscribeState === 'member'}
 	class:site-header--plan-unknown={subscribeState === 'unknown'}
 >
@@ -180,7 +181,7 @@
 		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>
 </div>
-<div class="site-header site-header--mobile" class:site-header--hidden={hidden}>
+<div class="site-header site-header--mobile" class:site-header--hidden={hidden || calcFocus.active}>
 	<div class="site-header__bar">
 		<Masthead
 			variant="mobile"

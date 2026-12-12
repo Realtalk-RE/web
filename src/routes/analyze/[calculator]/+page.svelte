@@ -73,6 +73,7 @@
 	import TaxPicture from '../TaxPicture.svelte';
 	import { taxPicture, rentalFromProperties } from '#lib/calculators/taxes.js';
 	import { listSaved } from '#lib/calculators/savedProperties.js';
+	import { calcFocus } from '#lib/calcFocus.svelte.js';
 
 	const SKIP_LABEL = 'I don’t know, estimate it';
 	let shownStep = -1;
@@ -157,6 +158,11 @@
 	});
 
 	let { data } = $props();
+
+	$effect(() => {
+		calcFocus.active = stepping && !quick && !gate;
+		return () => (calcFocus.active = false);
+	});
 
 	let hud = $state(null);
 	let hudFilled = {};

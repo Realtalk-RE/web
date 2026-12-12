@@ -3,6 +3,8 @@
 	import BriefPill from '#lib/brief/BriefPill.svelte';
 	import { anchors } from '#lib/brief/dock.svelte.js';
 	import { brief, placePreview } from '#lib/brief/player.svelte.js';
+	import { quietBrief } from '#lib/calcFocus.svelte.js';
+	import { page } from '$app/state';
 
 	const STORAGE_KEY = 'rt-brief-dock';
 	const DOCKS = ['top-right', 'bottom-left', 'bottom-center', 'bottom-right'];
@@ -166,21 +168,23 @@
 	</div>
 {/if}
 
-<div
-	class="floating-brief"
-	class:floating-brief--dragging={dragging}
-	class:floating-brief--settling={settling}
-	bind:this={el}
-	style:left="{box.left}px"
-	style:top="{box.top}px"
-	style:width="{box.width}px"
-	style:height={box.height ? `${box.height}px` : undefined}
-	onpointerdown={startDrag}
-	onclickcapture={swallowClickAfterDrag}
-	role="presentation"
->
-	<BriefPill previewable />
-</div>
+{#if !quietBrief(page.url.pathname)}
+	<div
+		class="floating-brief"
+		class:floating-brief--dragging={dragging}
+		class:floating-brief--settling={settling}
+		bind:this={el}
+		style:left="{box.left}px"
+		style:top="{box.top}px"
+		style:width="{box.width}px"
+		style:height={box.height ? `${box.height}px` : undefined}
+		onpointerdown={startDrag}
+		onclickcapture={swallowClickAfterDrag}
+		role="presentation"
+	>
+		<BriefPill previewable />
+	</div>
+{/if}
 
 <style>
 	.floating-brief {

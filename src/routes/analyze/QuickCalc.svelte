@@ -25,6 +25,8 @@
 	import { success, warning } from './haptics.js';
 	import { fetchHudRent, rentFor, zipFrom } from '#lib/calculators/hudRent.js';
 	import TodaysRate from './TodaysRate.svelte';
+	import { fade } from 'svelte/transition';
+	import { calcFocus } from '#lib/calcFocus.svelte.js';
 
 	let { calculator, values = $bindable(), forumName = '', onpost, tabs = [] } = $props();
 
@@ -643,20 +645,12 @@
 		summaryNow ? formatValue(summaryNow.value, summaryNow.format) : ''
 	);
 
-	const methodIcon = $derived(
-		methods.find((m) => m.id === methodId)?.icon ?? current.icon ?? 'calculator'
-	);
-	const liveFields = $derived(
-		FIELDS.filter((f) => f.key !== field.key && filled(f))
-			.map((f) => `${f.short ?? f.name} ${display(f)}`.replaceAll(' ', '\u00a0'))
-			.join(' · ')
-	);
-	const liveUp = $derived(isCash ? up : !!summaryNow?.up);
-	const liveFigure = $derived(
-		isCash
-			? `${up ? '' : '−'}${money(Math.abs(r.cashFlow))}/mo`
-			: `${summaryFigure}${summaryNow?.per ?? ''}`
-	);
+	const nextField = $derived(missing[0] ?? null);
+
+	$effect(() => {
+		calcFocus.active = working && (!ready || (mobile && padOpen));
+		return () => (calcFocus.active = false);
+	});
 
 	let chipShaking = $state('');
 	let methodsEl = $state();
@@ -1057,6 +1051,7 @@
 	class="quick"
 	class:quick--intro={!working}
 	class:quick--working={working}
+	class:quick--ready={ready}
 	class:quick--sheet-open={working && padOpen}
 >
 	{#if chosen}
@@ -1196,25 +1191,15 @@
 			{@render padBody()}
 		</section>
 	{/if}
-	{#if working && !padOpen}
-		<button type="button" class="quick__live" onclick={() => (padOpen = true)}>
-			<span class="quick__live-icon" aria-hidden="true"><Icon name={methodIcon} size={20} /></span>
-			<span class="quick__live-text">
-				<span class="quick__live-label"
-					><span class="quick__live-dot" aria-hidden="true"></span>{field.name}</span
-				>
-				<b>{display(field)}</b>
-			</span>
-			<span class="quick__live-end">
-				{#if ready}
-					<b class:quick__up={liveUp}>{liveFigure}</b>
-					<span class="quick__live-label">{isCash ? 'Cash flow' : current.name}</span>
-				{:else}
-					<b>{missing.length} left</b>
-					<span class="quick__live-label">to see the result</span>
-				{/if}
-			</span>
-			{#if liveFields}<span class="quick__live-fields">{liveFields}</span>{/if}
+	{#if working && !padOpen && nextField}
+		<button
+			type="button"
+			class="quick__live"
+			onclick={() => pick(nextField.key)}
+			out:fade={{ duration: 240 }}
+		>
+			<span class="quick__live-label">Add {nextField.name.toLowerCase()}</span>
+			<b>{display(nextField)}</b>
 		</button>
 	{/if}
 </div>
@@ -2509,10 +2494,10 @@
 			inset: auto var(--rt-gutter) calc(var(--rt-space-4) + env(safe-area-inset-bottom));
 			z-index: 100;
 			display: flex;
-			flex-wrap: wrap;
 			align-items: center;
-			gap: var(--rt-space-2) var(--rt-space-3);
-			padding: var(--rt-space-3) var(--rt-space-5) var(--rt-space-3) var(--rt-space-3);
+			justify-content: space-between;
+			gap: var(--rt-space-4);
+			padding: var(--rt-space-4) var(--rt-space-5);
 			border: 0;
 			border-radius: var(--rt-radius-squircle-24);
 			corner-shape: var(--rt-corner-shape);
@@ -2556,71 +2541,37 @@
 			outline: var(--rt-focus-ring);
 			outline-offset: var(--rt-focus-offset);
 		}
-		.quick__live-icon {
-			flex: none;
-			display: grid;
-			place-items: center;
-			width: 2.75rem;
-			height: 2.75rem;
-			border-radius: var(--rt-radius-pill);
-			background: color-mix(in srgb, var(--rt-ink) 8%, transparent);
-			color: var(--rt-ink);
-		}
-		.quick__live-text,
-		.quick__live-end {
-			display: flex;
-			flex-direction: column;
-			min-width: 0;
-		}
-		.quick__live-text {
-			flex: 1;
-		}
-		.quick__live-end {
-			flex: none;
-			align-items: flex-end;
-			text-align: right;
-		}
 		.quick__live b {
-			overflow: hidden;
+			flex: none;
 			font-size: var(--rt-body-size);
 			line-height: var(--rt-body-line);
 			font-weight: 600;
 			font-variant-numeric: tabular-nums;
 			white-space: nowrap;
-			text-overflow: ellipsis;
 		}
 		.quick__live-label {
-			display: flex;
-			align-items: center;
-			gap: var(--rt-space-2);
+			min-width: 0;
 			overflow: hidden;
-			font-size: var(--rt-meta-size);
-			line-height: var(--rt-meta-line);
-			color: var(--rt-ink-2);
+			font-size: var(--rt-body-size);
+			line-height: var(--rt-body-line);
 			white-space: nowrap;
 			text-overflow: ellipsis;
 		}
-		.quick__live-fields {
-			flex: 1 0 100%;
-			min-width: 0;
-			overflow: hidden;
-			padding-top: var(--rt-space-2);
-			border-top: 1px solid color-mix(in srgb, var(--rt-ink) 10%, transparent);
-			color: var(--rt-ink-2);
-			font-size: var(--rt-meta-size);
-			line-height: var(--rt-meta-line);
-			display: -webkit-box;
-			-webkit-box-orient: vertical;
-			-webkit-line-clamp: 2;
-			line-clamp: 2;
+		.quick {
+			gap: var(--rt-space-8);
 		}
-		.quick__live-dot {
-			flex: none;
-			width: 0.5rem;
-			height: 0.5rem;
-			border-radius: var(--rt-radius-pill);
-			background: var(--rt-up);
-			animation: quick-pulse 1.6s ease-in-out infinite;
+		.quick__top {
+			gap: var(--rt-space-3);
+		}
+		.quick__who {
+			padding-bottom: var(--rt-space-6);
+		}
+		.quick__rows {
+			gap: var(--rt-space-3);
+		}
+		.quick--working:not(.quick--ready) .quick__ideas,
+		.quick--working:not(.quick--ready) .quick__numbers :global(.today-rate) {
+			display: none;
 		}
 	}
 	@media (max-width: 47.99rem) {
@@ -2640,7 +2591,6 @@
 		.quick__chip--shake,
 		.quick__caret,
 		.quick__live,
-		.quick__live-dot,
 		.quick__editing::before {
 			animation: none;
 		}
