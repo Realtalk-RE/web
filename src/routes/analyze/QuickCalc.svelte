@@ -30,7 +30,11 @@
 
 	let { calculator, values = $bindable(), forumName = '', onpost, tabs = [] } = $props();
 
-	let methodId = $state(untrack(() => calculator.id));
+	const linkedMethod = untrack(() => {
+		const id = page.url.searchParams.get('method');
+		return tabs.some((t) => t.id === id) ? id : '';
+	});
+	let methodId = $state(untrack(() => linkedMethod || calculator.id));
 	const methods = $derived(
 		tabs.map((t) => ({
 			id: t.id,
@@ -478,7 +482,7 @@
 		try {
 			const kept = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null');
 			if (kept && !page.url.searchParams.has('picked') && !page.url.searchParams.has('address')) {
-				if (methods.some((m) => m.id === kept.methodId)) methodId = kept.methodId;
+				if (!linkedMethod && methods.some((m) => m.id === kept.methodId)) methodId = kept.methodId;
 				values = { ...values, ...kept.values };
 				address = kept.address ?? '';
 				title = kept.title ?? '';

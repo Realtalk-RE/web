@@ -616,8 +616,7 @@
 	}
 	.me-profile__layout {
 		display: grid;
-		grid-template-columns: minmax(0, 37.5rem);
-		justify-content: center;
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.me-profile__rail {
 		padding-top: var(--rt-space-4);
@@ -629,7 +628,7 @@
 	}
 	@media (min-width: 1024px) {
 		.me-profile__layout {
-			grid-template-columns: minmax(0, 37.5rem) 22rem;
+			grid-template-columns: minmax(0, 1fr) 22rem;
 			gap: var(--rt-space-6);
 			padding: 0 var(--rt-gutter);
 		}

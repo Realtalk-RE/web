@@ -1,8 +1,6 @@
 <script>
 	import RailCard from '#lib/components/RailCard/RailCard.svelte';
 	import FollowRow from '#lib/components/FollowRow/FollowRow.svelte';
-	import CalculatorTile from '#lib/components/Calculator/CalculatorTile.svelte';
-	import { calculators } from '#lib/calculators/index.js';
 	import * as forum from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
 
@@ -51,19 +49,6 @@
 			</div>
 		</RailCard>
 	{/if}
-
-	<RailCard title="Run the numbers" href="/analyze" padded>
-		<div class="profile-rail__calculators">
-			{#each calculators as calculator (calculator.id)}
-				<CalculatorTile
-					href="/analyze/{calculator.id}"
-					name={calculator.name}
-					note={calculator.note}
-					icon={calculator.icon}
-				/>
-			{/each}
-		</div>
-	</RailCard>
 </aside>
 
 <style>
@@ -76,10 +61,5 @@
 	}
 	.profile-rail__people {
 		padding-bottom: var(--rt-space-2);
-	}
-	.profile-rail__calculators {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--rt-space-2);
 	}
 </style>
