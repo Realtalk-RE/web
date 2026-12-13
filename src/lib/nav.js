@@ -4,6 +4,7 @@ export const SECTIONS = [
 	{ id: 'map', label: 'Map', href: '/map' },
 	{ id: 'analyze', label: 'Analyze', href: '/analyze' },
 	{ id: 'doors', label: 'My doors', href: '/portfolio' },
+	{ id: 'deals', label: 'Deals', href: '/deals' },
 	{ id: 'learn', label: 'Learn', href: '/learn' }
 ];
 

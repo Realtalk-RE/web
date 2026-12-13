@@ -421,7 +421,7 @@
 		if (!name) return;
 		const [entry] = recordResult(current, values, name);
 		if (entry) trackResult(entry);
-		notify(`Saved “${name}”`, { href: '/portfolio', actionLabel: 'View', record: false });
+		notify(`Saved “${name}”`, { href: '/deals', actionLabel: 'View', record: false });
 		title = name;
 		saved = true;
 		naming = false;

@@ -3,9 +3,12 @@
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
 	import Button from '#lib/components/Button/Button.svelte';
+	import DealCard from '#lib/components/DealCard/DealCard.svelte';
 	import Field from '#lib/components/Field/Field.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Tray from '#lib/components/Tray/Tray.svelte';
+	import { assigneesOf, roleLabel, toggleAssignment } from '#lib/squad/squad.js';
 	import { cleanNumber } from '#lib/components/Calculator/cashFlow.js';
 	import { canSave, saveProperty, SIGN_UP_HREF } from '#lib/calculators/savedProperties.js';
 	import Checklist from './Checklist.svelte';
@@ -29,6 +32,8 @@
 		escrow: { to: 'vault', label: 'Closed: it’s mine' }
 	};
 
+	let { squad, onsquad } = $props();
+
 	const ctx = useClerkContext();
 	let deals = $state([]);
 	let recent = $state([]);
@@ -48,6 +53,14 @@
 	const plural = (n) => `${n} ${n === 1 ? 'deal' : 'deals'}`;
 	const labelOf = (id) => BOARD.find((s) => s.id === id)?.label ?? '';
 	const doneCount = (deal, step) => CHECKLISTS[step].filter((item) => deal.checks?.[item]).length;
+	const squadOptions = $derived(
+		squad.members.map((m) => ({ id: m.id, label: `${m.name} · ${roleLabel(m.role)}` }))
+	);
+	const assignedIds = (deal) => squad.assignments[deal.id] ?? [];
+
+	function assignTo(deal, memberId) {
+		onsquad?.(toggleAssignment(deal.id, memberId));
+	}
 
 	function refresh() {
 		deals = listDeals();
@@ -105,7 +118,6 @@
 </script>
 
 <section class="board" aria-label="Deal board">
-	<SectionHead title="Deals" level={2} size="title" />
 	<div class="board__columns">
 		{#each columns as column (column.id)}
 			<div
@@ -120,7 +132,7 @@
 				ondragleave={() => (over = '')}
 				ondrop={(event) => drop(event, column.id)}
 			>
-				<Tray title={column.label} note={column.note}>
+				<Tray title="{column.label} · {column.deals.length}" note={column.note}>
 					{#if column.id === 'watch'}
 						{#if adding}
 							<form class="board__add" onsubmit={addProperty}>
@@ -152,9 +164,17 @@
 					{/if}
 
 					{#each column.deals as deal (deal.id)}
-						<article
-							class="deal"
-							class:deal--dragging={dragging === deal.id}
+						<DealCard
+							title={deal.title}
+							href={deal.href}
+							sub={deal.sub}
+							value={deal.value}
+							progress={CHECKLISTS[column.id]
+								? { done: doneCount(deal, column.id), total: CHECKLISTS[column.id].length }
+								: null}
+							onprogress={() => (open = { id: deal.id, step: column.id })}
+							assignees={assigneesOf(squad, deal.id)}
+							dragging={dragging === deal.id}
 							draggable="true"
 							ondragstart={(event) => startDrag(event, deal)}
 							ondragend={() => {
@@ -162,19 +182,20 @@
 								over = '';
 							}}
 						>
-							<a class="deal__title" href={deal.href}>{deal.title}</a>
-							{#if deal.sub}<span class="deal__sub">{deal.sub}</span>{/if}
-							{#if deal.value}<span class="deal__value">{deal.value}</span>{/if}
-							{#if CHECKLISTS[column.id]}
-								<button
-									type="button"
-									class="deal__progress"
-									onclick={() => (open = { id: deal.id, step: column.id })}
-								>
-									{doneCount(deal, column.id)} of {CHECKLISTS[column.id].length} done
-								</button>
-							{/if}
-							<span class="board__row">
+							{#snippet assign()}
+								{#if squadOptions.length}
+									<SortMenu
+										label="Assign"
+										summary="Assign"
+										options={squadOptions}
+										selected={assignedIds(deal)}
+										onchange={(id) => assignTo(deal, id)}
+									/>
+								{:else}
+									<a class="board__link" href="#squad">Add your squad</a>
+								{/if}
+							{/snippet}
+							{#snippet actions()}
 								{#if NEXT[column.id]}
 									<Button
 										variant="primary"
@@ -200,8 +221,8 @@
 										Pass
 									</Button>
 								{/if}
-							</span>
-						</article>
+							{/snippet}
+						</DealCard>
 					{/each}
 
 					{#if !column.deals.length && column.id !== 'watch'}
@@ -301,54 +322,10 @@
 		gap: var(--rt-space-2);
 	}
 
-	.deal {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-1);
-		padding: var(--rt-space-3);
-		border-radius: 1rem;
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-wash);
-		cursor: grab;
-		transition:
-			transform 160ms cubic-bezier(0.34, 1.5, 0.5, 1),
-			opacity 160ms ease-out;
-	}
-	@media (hover: hover) {
-		.deal:hover {
-			transform: translateY(-2px);
-		}
-	}
-	.deal--dragging {
-		opacity: 0.4;
-		transform: rotate(-1.5deg);
-	}
-	.deal__title {
-		font-weight: 600;
-		color: var(--rt-ink);
-		text-decoration: none;
-		overflow-wrap: anywhere;
-	}
-	.deal__sub,
-	.deal__progress {
+	.board__link {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
-	}
-	.deal__value {
-		font-weight: 600;
-		color: var(--rt-up);
-	}
-	.deal__progress {
-		align-self: flex-start;
-		padding: 0;
-		border: 0;
-		background: none;
-		text-decoration: underline;
-		cursor: pointer;
-	}
-	.deal .board__row {
-		padding-top: var(--rt-space-2);
 	}
 
 	.board__empty {
@@ -389,13 +366,8 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.deal,
 		.board__column {
 			transition: none;
-		}
-		.deal:hover,
-		.deal--dragging {
-			transform: none;
 		}
 	}
 </style>

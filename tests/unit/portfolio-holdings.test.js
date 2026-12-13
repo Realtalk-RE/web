@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-	DEFAULT_PHONE_METRIC,
-	PHONE_METRICS,
 	RANGES,
 	cellOf,
 	chartCoverage,
@@ -10,6 +8,7 @@ import {
 	coverageNote,
 	exclusionNotes,
 	headlineOf,
+	homeImageOf,
 	metricsOf,
 	money,
 	phoneListOf,
@@ -282,9 +281,8 @@ const list = [
 	holding('Underwater', { monthly_rent: 2_000, value: 100_000, loan_balance: 150_000 })
 ];
 
-test('the phone list defaults to cash flow, highest first', () => {
-	assert.equal(DEFAULT_PHONE_METRIC, 'cashFlow');
-	const phone = phoneListOf(list, DEFAULT_PHONE_METRIC);
+test('the phone list shows cash flow, highest first', () => {
+	const phone = phoneListOf(list);
 	assert.deepEqual(
 		phone.rows.map((r) => r.title),
 		['Unknown', 'Underwater', 'Low']
@@ -294,28 +292,10 @@ test('the phone list defaults to cash flow, highest first', () => {
 	assert.equal(phone.rows[0].value, '—');
 });
 
-test('the phone list sorts by the metric it shows, unknowns last', () => {
-	const phone = phoneListOf(list, 'equity');
-	assert.deepEqual(
-		phone.rows.map((r) => r.title),
-		['Low', 'Underwater', 'Unknown']
-	);
-	assert.deepEqual(
-		phone.rows.map((r) => r.detail),
-		['$800,000', '−$50,000', '—']
-	);
-	assert.equal(phone.note, 'Sorted by equity, high to low');
-});
-
-test('every phone metric has a note that names it', () => {
-	assert.deepEqual(
-		PHONE_METRICS.map((m) => phoneListOf(list, m.id).note),
-		[
-			'Sorted by 1Y change, high to low',
-			'Sorted by cash flow, high to low',
-			'Sorted by equity, high to low'
-		]
-	);
+test('multi-door homes get the duplex picture, the rest the ranch', () => {
+	assert.equal(homeImageOf('duplex'), '/design/homes/indy-duplex.svg');
+	assert.equal(homeImageOf('multifamily'), '/design/homes/indy-duplex.svg');
+	assert.equal(homeImageOf('single-family'), '/design/homes/mesa-ranch.svg');
 });
 
 test('ties and unknowns sort by name whatever the input order', () => {
@@ -329,13 +309,10 @@ test('ties and unknowns sort by name whatever the input order', () => {
 });
 
 test('the table note names the sorted column and direction', () => {
-	assert.equal(sortNote('overview', { key: 'value', dir: 'desc' }), 'Sorted by Value, high to low');
-	assert.equal(
-		sortNote('cashflow', { key: 'rent', dir: 'asc' }),
-		'Sorted by Rent / mo, low to high'
-	);
-	assert.equal(sortNote('overview', { key: 'title', dir: 'asc' }), 'Sorted by property, A to Z');
-	assert.equal(sortNote('overview', { key: 'title', dir: 'desc' }), 'Sorted by property, Z to A');
+	assert.equal(sortNote({ key: 'value', dir: 'desc' }), 'Sorted by Value, high to low');
+	assert.equal(sortNote({ key: 'cashFlow', dir: 'asc' }), 'Sorted by Cash flow / mo, low to high');
+	assert.equal(sortNote({ key: 'title', dir: 'asc' }), 'Sorted by property, A to Z');
+	assert.equal(sortNote({ key: 'title', dir: 'desc' }), 'Sorted by property, Z to A');
 });
 
 test('a single property headline needs no coverage counts', () => {

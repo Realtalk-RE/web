@@ -3,37 +3,19 @@ const MAX_ALLOCATION_PARTS = 4;
 const OTHER_LABEL = 'Other';
 const MINUS = '−';
 
-export const VIEWS = [
-	{ id: 'overview', label: 'Overview' },
-	{ id: 'performance', label: 'Performance' },
-	{ id: 'cashflow', label: 'Cash flow' }
+export const HOLDING_COLUMNS = [
+	{ key: 'value', label: 'Value', kind: 'money' },
+	{ key: 'cashFlow', label: 'Cash flow / mo', kind: 'signed' },
+	{ key: 'equity', label: 'Equity', kind: 'money' }
 ];
 
-export const COLUMN_SETS = {
-	overview: [
-		{ key: 'value', label: 'Value', kind: 'money' },
-		{ key: 'yr', label: 'Change · 1Y', kind: 'signed' },
-		{ key: 'yrPct', label: '% change', kind: 'pct' },
-		{ key: 'cashFlow', label: 'Cash flow / mo', kind: 'signed' },
-		{ key: 'equity', label: 'Equity', kind: 'money' }
-	],
-	performance: [
-		{ key: 'paid', label: 'You paid', kind: 'money' },
-		{ key: 'value', label: 'Value', kind: 'money' },
-		{ key: 'gain', label: 'Gain', kind: 'signed' },
-		{ key: 'gainPct', label: 'Gain %', kind: 'pct' },
-		{ key: 'yr', label: 'Change · 1Y', kind: 'signed' },
-		{ key: 'yrPct', label: '1Y %', kind: 'pct' }
-	],
-	cashflow: [
-		{ key: 'rent', label: 'Rent / mo', kind: 'money' },
-		{ key: 'mortgage', label: 'Mortgage', kind: 'money' },
-		{ key: 'costs', label: 'Other costs', kind: 'money' },
-		{ key: 'cashFlow', label: 'Cash flow / mo', kind: 'signed' },
-		{ key: 'cap', label: 'Cap rate', kind: 'plain' },
-		{ key: 'coc', label: 'Cash-on-cash', kind: 'plain' }
-	]
-};
+const MULTI_DOOR_TYPES = new Set(['multifamily', 'duplex']);
+
+export function homeImageOf(type) {
+	return MULTI_DOOR_TYPES.has(type)
+		? '/design/homes/indy-duplex.svg'
+		: '/design/homes/mesa-ranch.svg';
+}
 
 export function money(n) {
 	const rounded = Math.round(n);
@@ -226,33 +208,26 @@ const directionWords = (sort) => {
 	return sort.dir === 'asc' ? 'low to high' : 'high to low';
 };
 
-export function sortNote(view, sort) {
+export function sortNote(sort) {
 	const label =
-		sort.key === 'title' ? 'property' : COLUMN_SETS[view].find((c) => c.key === sort.key).label;
+		sort.key === 'title' ? 'property' : HOLDING_COLUMNS.find((c) => c.key === sort.key).label;
 	return `Sorted by ${label}, ${directionWords(sort)}`;
 }
 
-export const PHONE_METRICS = [
-	{ id: 'yr', label: '1Y', key: 'yrPct', kind: 'pct', name: '1Y change' },
-	{ id: 'cashFlow', label: 'Cash flow', key: 'cashFlow', kind: 'signed', name: 'cash flow' },
-	{ id: 'equity', label: 'Equity', key: 'equity', kind: 'money', name: 'equity' }
-];
-export const DEFAULT_PHONE_METRIC = 'cashFlow';
-const PER_MONTH = new Set(['cashFlow']);
+const PHONE_METRIC = { key: 'cashFlow', kind: 'signed', name: 'cash flow' };
 
-export function phoneListOf(holdings, metricId) {
-	const metric = PHONE_METRICS.find((m) => m.id === metricId);
+export function phoneListOf(holdings) {
+	const metric = PHONE_METRIC;
 	const sort = { key: metric.key, dir: 'desc' };
 	const rows = sortHoldings(holdings, sort).map((h) => {
 		const detail = cellOf(metric.kind, h.metrics[metric.key]);
-		const suffix = PER_MONTH.has(metric.id) ? '/mo' : '';
 		return {
 			id: h.id,
 			image: h.image,
 			title: h.title,
 			city: h.sub,
 			value: cellOf('money', h.metrics.value).text,
-			detail: `${detail.text}${suffix}`,
+			detail: `${detail.text}/mo`,
 			tone: detail.tone,
 			points: h.metrics.trend ?? undefined,
 			href: h.href

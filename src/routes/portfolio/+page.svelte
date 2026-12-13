@@ -6,7 +6,6 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
 	import PageSheet from '#lib/PageSheet.svelte';
-	import DealBoard from '#lib/vault/DealBoard.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import HoldingsTable from '#lib/components/HoldingsTable/HoldingsTable.svelte';
@@ -49,12 +48,9 @@
 	} from '#lib/portfolio/guest.js';
 	import { VALUE_FIELD, editStep, returnPath } from '#lib/portfolio/edit.js';
 	import {
-		COLUMN_SETS,
-		DEFAULT_PHONE_METRIC,
+		HOLDING_COLUMNS,
 		PORTFOLIO_GROUPS,
-		PHONE_METRICS,
 		RANGES,
-		VIEWS,
 		allocationOf,
 		cellsFor,
 		chartCoverage,
@@ -64,6 +60,7 @@
 		coverageNote,
 		exclusionNotes,
 		figureGroups,
+		homeImageOf,
 		metricsOf,
 		money,
 		nextSort,
@@ -89,10 +86,6 @@
 	const NO_MARKET = 'Somewhere else';
 	const marketLabels = [...markets.map((m) => m.name), NO_MARKET];
 	const typeLabels = propertyTypes.map((t) => t.name);
-	const imageFor = (type) =>
-		['multifamily', 'duplex'].includes(type)
-			? '/design/homes/indy-duplex.svg'
-			: '/design/homes/mesa-ranch.svg';
 
 	const MODES = [
 		{ id: 'demo', label: 'Demo portfolio' },
@@ -129,10 +122,9 @@
 	let marketLabel = $state(NO_MARKET);
 	let typeLabel = $state(typeLabels[0]);
 
-	let view = $state('overview');
 	let sortState = $state({ key: 'value', dir: 'desc' });
 
-	const sortable = $derived(COLUMN_SETS[view]);
+	const sortable = HOLDING_COLUMNS;
 	const sort = $derived(resolveSort(sortable, sortState));
 	const totals = $derived(totalsOf(properties));
 	const holdings = $derived(
@@ -142,12 +134,12 @@
 			sub: [p.city, p.units > 1 ? `${p.units} doors` : '1 door', p.value > 0 ? '' : 'No value']
 				.filter(Boolean)
 				.join(' · '),
-			image: imageFor(p.type),
+			image: homeImageOf(p.type),
 			href: `/doors/${p.id}`,
 			metrics: metricsOf(p)
 		}))
 	);
-	const hasTrend = $derived(view === 'overview' && holdings.some((h) => h.metrics.trend));
+	const hasTrend = $derived(holdings.some((h) => h.metrics.trend));
 	const columns = $derived(
 		hasTrend ? [...sortable, { key: 'trend', label: 'Past year', sortable: false }] : sortable
 	);
@@ -219,8 +211,7 @@
 	const cityHomes = $derived(cityOf(properties));
 	const cityTotals = $derived(citySummary(properties, totals));
 
-	let phoneMetric = $state(DEFAULT_PHONE_METRIC);
-	const phoneList = $derived(phoneListOf(holdings, phoneMetric));
+	const phoneList = $derived(phoneListOf(holdings));
 
 	async function load() {
 		loading = true;
@@ -612,8 +603,6 @@
 		{/if}
 	{/snippet}
 
-	<DealBoard />
-
 	{#if !authKnown || !mode}
 		{@render skeleton()}
 	{:else}
@@ -664,6 +653,7 @@
 										label="Value of {pageTitle.toLowerCase()}, {range}"
 									/>
 									<SegmentedControl
+										fit
 										label="Period"
 										size="small"
 										options={RANGES}
@@ -685,19 +675,11 @@
 											<div class="portfolio__holdings-title">
 												<h2 class="portfolio__head">Properties</h2>
 												<span class="portfolio__eyebrow portfolio__wide" aria-live="polite">
-													{sortNote(view, sort)}
+													{sortNote(sort)}
 												</span>
 												<span class="portfolio__eyebrow portfolio__narrow" aria-live="polite">
 													{phoneList.note}
 												</span>
-											</div>
-											<div class="portfolio__views portfolio__wide">
-												<SegmentedControl
-													label="Columns"
-													options={VIEWS}
-													active={view}
-													onchange={(id) => (view = id)}
-												/>
 											</div>
 										</div>
 										<div class="portfolio__table portfolio__wide">
@@ -715,13 +697,6 @@
 											{/each}
 										</div>
 										<div class="portfolio__list portfolio__narrow">
-											<SegmentedControl
-												label="Show and sort by"
-												size="small"
-												options={PHONE_METRICS}
-												active={phoneMetric}
-												onchange={(id) => (phoneMetric = id)}
-											/>
 											<PortfolioList size={48} properties={phoneList.rows} addLabel="" />
 										</div>
 									</div>
@@ -747,7 +722,7 @@
 							</TownWidget>
 							<div class="portfolio__cards">
 								{#each cards as card (card.title)}
-									<Card padding={CARD_PADDING} plainOnPhone flat>
+									<Card fill padding={CARD_PADDING} plainOnPhone flat>
 										<div class="portfolio__card">
 											<h2 class="portfolio__head">{card.title}</h2>
 											<FigureList figures={card.figures} />
@@ -988,9 +963,6 @@
 		display: flex;
 		flex-direction: column;
 	}
-	.portfolio__views {
-		width: min(26rem, 100%);
-	}
 	.portfolio__table,
 	.portfolio__list {
 		display: flex;
@@ -1095,7 +1067,6 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--rt-space-4);
-		align-items: start;
 	}
 	@media (min-width: 768px) {
 		.portfolio__cards:not(.portfolio__town .portfolio__cards) {

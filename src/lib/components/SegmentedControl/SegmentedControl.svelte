@@ -15,7 +15,8 @@
 		onchange,
 		label = undefined,
 		size = 'default',
-		tone = 'wash'
+		tone = 'wash',
+		fit = false
 	} = $props();
 
 	let root = $state();
@@ -52,6 +53,7 @@
 <div
 	bind:this={root}
 	class="rt-segmented rt-segmented--{size} rt-segmented--{tone}"
+	class:rt-segmented--fit={fit}
 	class:rt-segmented--ready={ready}
 	class:rt-segmented--gliding={gliding}
 	role="group"
@@ -86,6 +88,10 @@
 		padding: 0.25rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
+	}
+
+	.rt-segmented--fit {
+		width: fit-content;
 	}
 
 	.rt-segmented__pill {

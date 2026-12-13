@@ -28,6 +28,7 @@
 		sliceRange,
 		snapshotFigures,
 		figureGroups,
+		homeImageOf,
 		DOOR_GROUPS
 	} from '#lib/portfolio/holdings.js';
 
@@ -188,34 +189,44 @@
 				<div class="door__stats">
 					<StatStrip {stats} />
 				</div>
-				{#if chart}
-					<div class="door__card door__chart">
-						<TrendChart
-							bleed
-							title={shown.name}
-							value={money(chart.last)}
-							change={chart.change}
-							up={chart.up}
-							points={chart.points}
-							min={chart.min}
-							max={chart.max}
-							tips={chart.tips}
-							yTicks={chart.yTicks}
-							xTicks={chart.xTicks}
-							label="Value of {shown.name}, {range}"
-						/>
-						<SegmentedControl
-							label="Period"
-							size="small"
-							options={RANGES}
-							active={range}
-							onchange={(id) => (range = id)}
-						/>
-					</div>
-				{/if}
+				<div class="door__overview">
+					<figure class="door__preview">
+						<img src={homeImageOf(shown.type)} alt="" />
+						<figcaption>
+							<b>{shown.name}</b>
+							<span>{[shown.city, typeName].filter(Boolean).join(' · ')}</span>
+						</figcaption>
+					</figure>
+					{#if chart}
+						<div class="door__card door__chart">
+							<TrendChart
+								bleed
+								title={shown.name}
+								value={money(chart.last)}
+								change={chart.change}
+								up={chart.up}
+								points={chart.points}
+								min={chart.min}
+								max={chart.max}
+								tips={chart.tips}
+								yTicks={chart.yTicks}
+								xTicks={chart.xTicks}
+								label="Value of {shown.name}, {range}"
+							/>
+							<SegmentedControl
+								fit
+								label="Period"
+								size="small"
+								options={RANGES}
+								active={range}
+								onchange={(id) => (range = id)}
+							/>
+						</div>
+					{/if}
+				</div>
 				<div class="door__cards">
 					{#each figureGroups(figures, DOOR_GROUPS) as card (card.title)}
-						<Card padding={CARD_PADDING} plainOnPhone>
+						<Card fill padding={CARD_PADDING} plainOnPhone>
 							<div class="door__card">
 								<h2 class="door__head">{card.title}</h2>
 								<FigureList figures={card.figures} />
@@ -233,7 +244,62 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--rt-space-4);
-		align-items: start;
+	}
+	.door__overview {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--rt-space-5);
+	}
+	@media (min-width: 1024px) {
+		.door__overview {
+			grid-template-columns: 16rem minmax(0, 1fr);
+			gap: var(--rt-space-6);
+		}
+		.door__chart :global(.rt-trend-chart--bleed) {
+			margin-inline: 0;
+		}
+		.door__chart {
+			min-width: 0;
+		}
+	}
+	.door__preview {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-3);
+		margin: 0;
+		min-width: 0;
+	}
+	.door__preview img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+	}
+	.door__preview figcaption {
+		display: flex;
+		flex-direction: column;
+		overflow-wrap: anywhere;
+	}
+	.door__preview b {
+		font-weight: 600;
+	}
+	.door__preview span {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	@media (max-width: 1023px) {
+		.door__preview {
+			flex-direction: row;
+			align-items: center;
+		}
+		.door__preview img {
+			width: 5rem;
+			flex: none;
+		}
 	}
 	@media (min-width: 768px) {
 		.door__cards {
@@ -279,8 +345,8 @@
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
-	.door__chart :global(.rt-trend-chart__value) {
-		flex-wrap: wrap;
+	.door__chart :global(.rt-trend-chart__head) {
+		display: none;
 	}
 	.door-page__actions {
 		display: flex;

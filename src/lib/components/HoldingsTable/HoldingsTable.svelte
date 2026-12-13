@@ -169,13 +169,6 @@
 		white-space: nowrap;
 		text-align: start;
 	}
-	thead th:first-child {
-		border-radius: var(--rt-radius-squircle-24) 0 0 var(--rt-radius-squircle-24);
-	}
-	thead th:last-child {
-		border-radius: 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0;
-	}
-
 	.rt-holdings__sort {
 		display: inline-flex;
 		align-items: center;

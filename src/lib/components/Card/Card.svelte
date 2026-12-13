@@ -1,8 +1,20 @@
 <script>
-	let { padding = '1.25rem', plainOnPhone = false, flat = false, media, children } = $props();
+	let {
+		padding = '1.25rem',
+		plainOnPhone = false,
+		flat = false,
+		fill = false,
+		media,
+		children
+	} = $props();
 </script>
 
-<div class="rt-card" class:rt-card--plain={plainOnPhone} class:rt-card--flat={flat}>
+<div
+	class="rt-card"
+	class:rt-card--plain={plainOnPhone}
+	class:rt-card--flat={flat}
+	class:rt-card--fill={fill}
+>
 	{#if media}
 		<div class="rt-card__media">
 			{@render media()}
@@ -20,6 +32,11 @@
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-lift);
 		overflow: hidden;
+	}
+
+	.rt-card--fill {
+		height: 100%;
+		box-sizing: border-box;
 	}
 
 	.rt-card--flat {
