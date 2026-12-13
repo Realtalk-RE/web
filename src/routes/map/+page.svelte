@@ -3,8 +3,16 @@
 	import MapTools from '#lib/components/MapTools/MapTools.svelte';
 	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
 	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
+	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
+	import Sheet from '#lib/components/Sheet/Sheet.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import { notify } from '#lib/toast/toast.svelte.js';
 	import {
+		createListing,
 		getListing,
+		lookupProperty,
+		uploadListingPhoto,
 		listInfoViews,
 		listListings,
 		loadViewportInfoViews
@@ -402,6 +410,47 @@
 		else cityOther = id;
 	}
 
+	let listOpen = $state(false);
+	let mapEl = $state();
+
+	$effect(() => {
+		if (!mapEl) return;
+		const measure = () =>
+			mapEl.style.setProperty(
+				'--map-top',
+				`${mapEl.getBoundingClientRect().top + window.scrollY}px`
+			);
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(document.documentElement);
+		window.addEventListener('resize', measure);
+		return () => {
+			observer.disconnect();
+			window.removeEventListener('resize', measure);
+		};
+	});
+
+	function startListing() {
+		if (!ctx.auth?.userId) {
+			goto('/auth?next=/map');
+			return;
+		}
+		listOpen = true;
+	}
+
+	async function saveListing(draft) {
+		const market = nearestMarket({
+			north: draft.latitude,
+			south: draft.latitude,
+			east: draft.longitude,
+			west: draft.longitude
+		});
+		await createListing({ ...draft, market: draft.market || market.code });
+		listOpen = false;
+		if (lastBounds) searchArea(lastBounds);
+		notify('Your home is on the map.');
+	}
+
 	function clearFilters() {
 		priceLow = priceMin;
 		priceHigh = priceMax;
@@ -490,7 +539,18 @@
 	/>
 {/snippet}
 
-<main class="map" class:map--full={isDesktop || !selectedListing}>
+<Sheet bind:open={listOpen} label="List a home" closeLabel="Close">
+	{#if listOpen}
+		<AddPropertyForm
+			onlookup={lookupProperty}
+			onuploadphoto={uploadListingPhoto}
+			onsave={saveListing}
+			oncancel={() => (listOpen = false)}
+		/>
+	{/if}
+</Sheet>
+
+<main class="map" bind:this={mapEl} class:map--full={isDesktop || !selectedListing}>
 	{#if selectedListing && !isDesktop}
 		{@render listingDetail(selectedListing, 'mobile')}
 	{:else}
@@ -522,6 +582,11 @@
 				/>
 			</div>
 		</div>
+		<div class="map__list">
+			<Button variant="primary" onclick={startListing}
+				><Icon name="plus" size={18} />List a home</Button
+			>
+		</div>
 		{#if filterOpen}
 			<div class="map__scrim"></div>
 			<div class="map__filter-overlay">
@@ -545,7 +610,7 @@
 	}
 	.map__canvas {
 		position: relative;
-		height: calc(100vh - 8rem);
+		height: calc(100dvh - var(--map-top, 8rem) - var(--map-peek-height));
 		overflow: hidden;
 		isolation: isolate;
 	}
@@ -563,8 +628,20 @@
 			display: none;
 		}
 		.map--full .map__canvas {
-			height: calc(100dvh - var(--map-masthead-height));
+			height: calc(100dvh - var(--map-top, var(--map-masthead-height)));
 			min-height: 30rem;
+		}
+	}
+	.map__list {
+		position: absolute;
+		left: 50%;
+		bottom: calc(var(--app-tab-bar-space, 5rem) + var(--map-peek-height) + var(--rt-space-4));
+		transform: translateX(-50%);
+		z-index: calc(var(--rt-z-raised) + 4);
+	}
+	@media (min-width: 768px) {
+		.map__list {
+			bottom: var(--rt-space-6);
 		}
 	}
 	.map__scrim {
