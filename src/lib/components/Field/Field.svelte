@@ -115,7 +115,7 @@
 		box-sizing: border-box;
 		height: 3rem;
 		padding: 0.25rem 1rem;
-		border-radius: 1rem;
+		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
 		box-shadow:
@@ -135,7 +135,7 @@
 		animation: rt-field-shake 280ms ease-in-out;
 	}
 	.rt-field__box--disabled {
-		opacity: 0.4;
+		opacity: var(--rt-disabled-opacity);
 	}
 
 	.rt-field__label {
@@ -216,7 +216,7 @@
 		top: 0.5rem;
 		right: 1rem;
 		padding: 0 0.5rem;
-		border-radius: 999px;
+		border-radius: var(--rt-radius-pill);
 		background: color-mix(in srgb, var(--rt-blue) 12%, transparent);
 		font-size: var(--rt-meta-size);
 		line-height: 1.5rem;

@@ -1,10 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk Select — canvas artboard 03 "Property type". A 56px Squircle 24 field: meta label
-	 * over the value, a chevron that turns when open. The list opens below on a Lift menu;
-	 * the chosen option is Wash and 600 with a check. Escape closes, arrows move.
-	 */
+
 	let { label = '', options = [], value = $bindable(''), onchange, id = undefined } = $props();
 
 	const uid = $props.id();
@@ -46,7 +42,13 @@
 	function onfocusout(event) {
 		if (!root.contains(event.relatedTarget)) open = false;
 	}
+
+	function onoutsidepointerdown(event) {
+		if (open && !root.contains(event.target)) open = false;
+	}
 </script>
+
+<svelte:window onpointerdown={onoutsidepointerdown} />
 
 <div class="rt-select" bind:this={root} {onfocusout}>
 	<button
@@ -75,7 +77,7 @@
 	{#if open}
 		<ul class="rt-select__menu" role="listbox" aria-label={label} {onkeydown}>
 			{#each items as item (item.label)}
-				<li>
+				<li role="none">
 					<button
 						type="button"
 						role="option"
@@ -91,7 +93,7 @@
 							{/if}
 							{item.label}
 						</span>
-						{#if item.label === value}<Icon name="check" size={18} />{/if}
+						{#if item.label === value}<Icon name="check" size={16} />{/if}
 					</button>
 				</li>
 			{/each}
@@ -111,9 +113,9 @@
 	.rt-select__field {
 		position: relative;
 		width: 100%;
-		height: 3.5rem;
+		height: 3rem;
 		box-sizing: border-box;
-		padding: 0 3.25rem 0 1rem;
+		padding: 0 3rem 0 1rem;
 		border: 1px solid var(--rt-line);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -139,7 +141,7 @@
 	.rt-select__value {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: 0.5rem;
 	}
 
 	.rt-select__icon {
@@ -158,9 +160,11 @@
 
 	.rt-select__chevron {
 		position: absolute;
-		right: 1.125rem;
-		top: 1.125rem;
+		right: 1rem;
+		top: 0;
+		bottom: 0;
 		display: flex;
+		align-items: center;
 		transition: transform 0.12s ease-out;
 	}
 	.rt-select__field--open .rt-select__chevron {
@@ -170,7 +174,7 @@
 	.rt-select__menu {
 		position: absolute;
 		z-index: calc(var(--rt-z-raised) + 4);
-		top: 4rem;
+		top: 3.5rem;
 		left: 0;
 		right: 0;
 		margin: 0;
@@ -184,10 +188,10 @@
 
 	.rt-select__option {
 		width: 100%;
-		height: 2.75rem;
+		height: 2.5rem;
 		padding: 0 0.75rem;
 		border: 0;
-		border-radius: 1rem;
+		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: transparent;
 		color: inherit;

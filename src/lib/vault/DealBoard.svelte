@@ -4,12 +4,15 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import Button from '#lib/components/Button/Button.svelte';
 	import DealCard from '#lib/components/DealCard/DealCard.svelte';
-	import Field from '#lib/components/Field/Field.svelte';
+	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Tray from '#lib/components/Tray/Tray.svelte';
-	import { assigneesOf, roleLabel, toggleAssignment } from '#lib/squad/squad.js';
-	import { cleanNumber } from '#lib/components/Calculator/cashFlow.js';
+	import { assigneesOf, readAssignments, roleLabel, toggleAssignment } from '#lib/squad/squad.js';
+	import { squad } from '#lib/squad/squad.svelte.js';
+	import { lookupProperty } from '#lib/listings/data.js';
 	import { canSave, saveProperty, SIGN_UP_HREF } from '#lib/calculators/savedProperties.js';
 	import Checklist from './Checklist.svelte';
 	import {
@@ -32,8 +35,6 @@
 		escrow: { to: 'vault', label: 'Closed: it’s mine' }
 	};
 
-	let { squad, onsquad } = $props();
-
 	const ctx = useClerkContext();
 	let deals = $state([]);
 	let recent = $state([]);
@@ -41,8 +42,8 @@
 	let dragging = $state('');
 	let over = $state('');
 	let adding = $state(false);
-	let draft = $state({ address: '', price: '', rent: '' });
 	let mounted = $state(false);
+	let assignments = $state({});
 
 	const member = $derived(mounted && canSave(!!ctx.auth.userId));
 	const columns = $derived(
@@ -54,12 +55,15 @@
 	const labelOf = (id) => BOARD.find((s) => s.id === id)?.label ?? '';
 	const doneCount = (deal, step) => CHECKLISTS[step].filter((item) => deal.checks?.[item]).length;
 	const squadOptions = $derived(
-		squad.members.map((m) => ({ id: m.id, label: `${m.name} · ${roleLabel(m.role)}` }))
+		squad.members.map((m) => ({
+			id: m.person.id,
+			label: `${m.person.name} · ${roleLabel(m.person.role)}`
+		}))
 	);
-	const assignedIds = (deal) => squad.assignments[deal.id] ?? [];
+	const assignedIds = (deal) => assigneesOf(squad.data, assignments, deal.id).map((a) => a.id);
 
 	function assignTo(deal, memberId) {
-		onsquad?.(toggleAssignment(deal.id, memberId));
+		assignments = toggleAssignment(deal.id, memberId, squad.data);
 	}
 
 	function refresh() {
@@ -69,6 +73,7 @@
 
 	onMount(() => {
 		refresh();
+		assignments = readAssignments();
 		mounted = true;
 	});
 
@@ -107,15 +112,40 @@
 		refresh();
 	}
 
-	function addProperty(event) {
-		event.preventDefault();
-		if (!draft.address.trim()) return;
-		saveProperty({ address: draft.address.trim(), price: draft.price, rent: draft.rent });
-		draft = { address: '', price: '', rent: '' };
+	function fullAddress(found) {
+		const region = [found.state, found.zipCode].filter(Boolean).join(' ');
+		return [found.address || found.title, found.city, region].filter(Boolean).join(', ');
+	}
+
+	function addProperty(found) {
+		saveProperty({
+			address: fullAddress(found),
+			price: found.price ? String(found.price) : '',
+			rent: found.rentEstimate ? String(found.rentEstimate) : '',
+			details: {
+				bedrooms: found.bedrooms,
+				bathrooms: found.bathrooms,
+				squareFeet: found.squareFeet,
+				propertyType: found.propertyType
+			}
+		});
 		adding = false;
 		refresh();
 	}
 </script>
+
+{#snippet addAction()}
+	<Button
+		variant="ghost"
+		shape="circle"
+		size="compact"
+		aria-label={member ? 'Add a property' : 'Sign up free to save a property'}
+		href={member ? undefined : SIGN_UP_HREF}
+		onclick={member ? () => (adding = true) : undefined}
+	>
+		<Icon name="plus" size={20} />
+	</Button>
+{/snippet}
 
 <section class="board" aria-label="Deal board">
 	<div class="board__columns">
@@ -132,37 +162,11 @@
 				ondragleave={() => (over = '')}
 				ondrop={(event) => drop(event, column.id)}
 			>
-				<Tray title="{column.label} · {column.deals.length}" note={column.note}>
-					{#if column.id === 'watch'}
-						{#if adding}
-							<form class="board__add" onsubmit={addProperty}>
-								<Field label="Address" inputmode="text" bind:value={draft.address} />
-								<Field label="Price" prefix="$" format={cleanNumber} bind:value={draft.price} />
-								<Field
-									label="Rent"
-									prefix="$"
-									suffix="/mo"
-									format={cleanNumber}
-									bind:value={draft.rent}
-								/>
-								<span class="board__row">
-									<Button variant="primary" size="compact" type="submit">Add to watchlist</Button>
-									<Button variant="tertiary" size="compact" onclick={() => (adding = false)}>
-										Cancel
-									</Button>
-								</span>
-							</form>
-						{:else if member}
-							<Button variant="outline" size="compact" onclick={() => (adding = true)}>
-								Add a property
-							</Button>
-						{:else}
-							<Button variant="outline" size="compact" href={SIGN_UP_HREF}>
-								Sign up free to save
-							</Button>
-						{/if}
-					{/if}
-
+				<Tray
+					title="{column.label} · {column.deals.length}"
+					size="label"
+					action={column.id === 'watch' ? addAction : undefined}
+				>
 					{#each column.deals as deal (deal.id)}
 						<DealCard
 							title={deal.title}
@@ -173,7 +177,7 @@
 								? { done: doneCount(deal, column.id), total: CHECKLISTS[column.id].length }
 								: null}
 							onprogress={() => (open = { id: deal.id, step: column.id })}
-							assignees={assigneesOf(squad, deal.id)}
+							assignees={assigneesOf(squad.data, assignments, deal.id)}
 							dragging={dragging === deal.id}
 							draggable="true"
 							ondragstart={(event) => startDrag(event, deal)}
@@ -225,8 +229,10 @@
 						</DealCard>
 					{/each}
 
-					{#if !column.deals.length && column.id !== 'watch'}
-						<p class="board__empty">Drag a deal here.</p>
+					{#if !column.deals.length}
+						<p class="board__empty">
+							{column.id === 'watch' ? 'Tap + to add a property.' : 'Drag a deal here.'}
+						</p>
 					{/if}
 				</Tray>
 			</div>
@@ -266,6 +272,30 @@
 		</section>
 	{/if}
 </section>
+
+<Sheet bind:open={adding} placement="center" label="Add a property">
+	<div class="board__dialog">
+		<header class="board__dialog-head">
+			<h2>Add a property</h2>
+			<Button
+				variant="ghost"
+				shape="circle"
+				size="compact"
+				aria-label="Close"
+				onclick={() => (adding = false)}
+			>
+				<Icon name="x" size={20} />
+			</Button>
+		</header>
+		<AddPropertyForm
+			plain
+			cancelLabel="Cancel"
+			onlookup={lookupProperty}
+			onsave={addProperty}
+			oncancel={() => (adding = false)}
+		/>
+	</div>
+</Sheet>
 
 {#if openDeal}
 	<Checklist
@@ -309,10 +339,24 @@
 		box-shadow: 0 0 0 2px var(--rt-blue);
 	}
 
-	.board__add {
+	.board__dialog {
 		display: flex;
 		flex-direction: column;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-5);
+	}
+	.board__dialog-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 		gap: var(--rt-space-3);
+	}
+	.board__dialog-head h2 {
+		margin: 0;
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-title-weight);
+		letter-spacing: var(--rt-title-tracking);
 	}
 
 	.board__row {

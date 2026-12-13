@@ -69,7 +69,7 @@
 	}
 
 	.rt-avatar-picker__option--on {
-		outline: 2px solid var(--rt-blue);
-		outline-offset: 3px;
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 </style>

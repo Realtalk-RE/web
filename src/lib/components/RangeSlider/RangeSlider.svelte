@@ -1,9 +1,4 @@
 <script>
-	/**
-	 * RealTalk RangeSlider — canvas artboard 03 "Sliders". A 104px histogram (bars in range turn
-	 * Blue), a 2px Line track with the chosen span in Blue, two 32px Paper thumbs on Raise, and
-	 * Minimum / Maximum read-outs in outlined 48px pills.
-	 */
 	let {
 		bars = [],
 		min = 0,
@@ -11,6 +6,7 @@
 		low = $bindable(0),
 		high = $bindable(100),
 		step = 1,
+		label = '',
 		format = (n) => `${n}`
 	} = $props();
 
@@ -35,7 +31,7 @@
 	}
 </script>
 
-<div class="rt-range-slider">
+<div class="rt-range-slider" role="group" aria-label={label || undefined}>
 	<div>
 		<div class="rt-range-slider__histogram" aria-hidden="true">
 			{#each bars as bar, i (i)}
@@ -56,7 +52,8 @@
 				{step}
 				value={low}
 				oninput={onLowInput}
-				aria-label="Minimum"
+				style:z-index={lowAt > 0.5 ? 1 : undefined}
+				aria-label={label ? `${label} minimum` : 'Minimum'}
 				aria-valuetext={format(low)}
 			/>
 			<input
@@ -66,7 +63,7 @@
 				{step}
 				value={high}
 				oninput={onHighInput}
-				aria-label="Maximum"
+				aria-label={label ? `${label} maximum` : 'Maximum'}
 				aria-valuetext={format(high)}
 			/>
 		</div>
@@ -97,20 +94,19 @@
 	.rt-range-slider__histogram {
 		display: flex;
 		align-items: flex-end;
-		gap: 3px;
-		height: 6.5rem;
+		gap: 0.25rem;
+		height: 6rem;
 		padding: 0 1rem;
 	}
 	.rt-range-slider__bar {
 		flex: 1;
 		background: var(--rt-line);
-		border-radius: 3px 3px 0 0;
+		border-radius: 0.25rem 0.25rem 0 0;
 	}
 	.rt-range-slider__bar--active {
 		background: var(--rt-blue);
 	}
 
-	/* The track overlaps the histogram's base by half its height, like the canvas. */
 	.rt-range-slider__track {
 		position: relative;
 		height: 2.75rem;
@@ -176,11 +172,11 @@
 	}
 	.rt-range-slider__track input[type='range']:focus-visible::-webkit-slider-thumb {
 		outline: var(--rt-focus-ring);
-		outline-offset: 2px;
+		outline-offset: var(--rt-focus-offset);
 	}
 	.rt-range-slider__track input[type='range']:focus-visible::-moz-range-thumb {
 		outline: var(--rt-focus-ring);
-		outline-offset: 2px;
+		outline-offset: var(--rt-focus-offset);
 	}
 
 	.rt-range-slider__values {
@@ -192,7 +188,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.375rem;
+		gap: 0.25rem;
 	}
 	.rt-range-slider__value--end {
 		align-items: flex-end;
@@ -204,9 +200,9 @@
 	}
 	.rt-range-slider__pill {
 		min-width: 7.5rem;
-		height: 3rem;
+		height: 2.75rem;
 		box-sizing: border-box;
-		padding: 0 1.25rem;
+		padding: 0 1rem;
 		border-radius: var(--rt-radius-pill);
 		border: 1px solid var(--rt-line);
 		display: flex;

@@ -15,9 +15,9 @@
 		>
 			<span>{option.label}</span>
 			{#if on}
-				<Icon name="check" size={18} stroke={2.4} />
+				<Icon name="check" size={16} stroke={2.4} />
 			{:else if multiple}
-				<Icon name="plus" size={18} />
+				<Icon name="plus" size={16} />
 			{/if}
 		</button>
 	{/each}
@@ -28,7 +28,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-content: flex-start;
-		gap: 0.625rem;
+		gap: 0.5rem;
 	}
 	.rt-choices--column {
 		flex-direction: column;
@@ -39,9 +39,9 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.5rem;
-		min-height: 3rem;
+		min-height: 2.75rem;
 		box-sizing: border-box;
-		padding: 0.75rem 1.125rem;
+		padding: 0.75rem 1rem;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);

@@ -1,11 +1,11 @@
 <script>
-	let { title = '', note = '', action, children, span = 1 } = $props();
+	let { title = '', note = '', action, children, span = 1, size = 'title' } = $props();
 </script>
 
 <section class="rt-tray" class:rt-tray--wide={span === 2} aria-label={title || undefined}>
 	{#if title || note || action}
 		<header class="rt-tray__head">
-			<span class="rt-tray__words">
+			<span class="rt-tray__words" class:rt-tray__words--label={size === 'label'}>
 				{#if title}<b>{title}</b>{/if}
 				{#if note}<span>{note}</span>{/if}
 			</span>
@@ -53,6 +53,10 @@
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
+	}
+	.rt-tray__words--label b {
+		font-size: 1rem;
+		line-height: 1.5rem;
 	}
 	.rt-tray__words span {
 		font-size: var(--rt-meta-size);

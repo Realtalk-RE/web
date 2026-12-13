@@ -1,22 +1,25 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk RadioCard — icon + title + subtitle, selectable row (radio semantics, card
-	 * look). Used by the Filters sheet for Strategy (Cash flow / Appreciation / Fix and
-	 * refinance), but generic enough for any single-select list of a few rich options.
-	 */
-	let { icon = '', title = '', subtitle = '', selected = false, onselect } = $props();
+
+	let {
+		icon = '',
+		title = '',
+		subtitle = '',
+		selected = false,
+		multiple = false,
+		onselect
+	} = $props();
 </script>
 
 <button
 	type="button"
 	class="rt-radio-card"
 	class:rt-radio-card--selected={selected}
-	role="radio"
+	role={multiple ? 'checkbox' : 'radio'}
 	aria-checked={selected}
 	onclick={onselect}
 >
-	<span class="rt-radio-card__icon" aria-hidden="true"><Icon name={icon} /></span>
+	<span class="rt-radio-card__icon" aria-hidden="true"><Icon name={icon} size={20} /></span>
 	<span class="rt-radio-card__text">
 		<span class="rt-radio-card__title">{title}</span>
 		<span class="rt-radio-card__subtitle">{subtitle}</span>
@@ -27,9 +30,9 @@
 	.rt-radio-card {
 		display: flex;
 		align-items: center;
-		gap: 0.875rem;
+		gap: 0.75rem;
 		width: 100%;
-		padding: 0.875rem 1rem;
+		padding: 0.75rem 1rem;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		border: 1px solid var(--rt-line);
@@ -43,7 +46,7 @@
 	}
 
 	.rt-radio-card__icon {
-		font-size: 1.25rem;
+		display: flex;
 		color: var(--rt-ink);
 	}
 

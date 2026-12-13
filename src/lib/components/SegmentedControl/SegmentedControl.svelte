@@ -1,14 +1,4 @@
 <script>
-	/**
-	 * RealTalk SegmentedControl — canvas artboard 03 (Price / Cash flow, Dates / Flexible) and
-	 * 14 (Monthly / Yearly). A Wash track, options share its width; the picked one is a Paper
-	 * pill with Raise. 44px tall, body 600. The parent sets the width.
-	 * size 'compact' (inside a card, artboard 12): 40px, meta 600.
-	 * size 'small' (a section head's filter, canvas N0 / N1): 32px, meta 600, options sized to
-	 * their labels.
-	 * tone 'outlined' (the mobile paywall, artboard 14): a Paper track with a Line edge, the
-	 * picked option filled Ink.
-	 */
 	let {
 		options = [],
 		active = '',
@@ -126,7 +116,7 @@
 		position: relative;
 		flex: 1 0 0;
 		min-width: max-content;
-		height: 2.75rem;
+		height: 2.5rem;
 		padding: 0 0.75rem;
 		border: none;
 		border-radius: var(--rt-radius-pill);
@@ -142,7 +132,7 @@
 	}
 
 	.rt-segmented--compact .rt-segmented__option {
-		height: 2.5rem;
+		height: 2rem;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}

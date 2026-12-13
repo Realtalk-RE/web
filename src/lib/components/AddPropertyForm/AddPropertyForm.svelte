@@ -3,7 +3,7 @@
 	import Input from '../Input/Input.svelte';
 	import Select from '../Select/Select.svelte';
 
-	let { onlookup, onsave, oncancel, onuploadphoto } = $props();
+	let { onlookup, onsave, oncancel, onuploadphoto, cancelLabel = 'Back to listings', plain = false } = $props();
 
 	const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 	const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
@@ -128,7 +128,7 @@
 	}
 </script>
 
-<section class="rt-add-property" aria-label="Add a property">
+<section class="rt-add-property" class:rt-add-property--plain={plain} aria-label="Add a property">
 	<div class="rt-add-property__find">
 		<div class="rt-add-property__query" onkeydowncapture={onQueryKeydown}>
 			<Input label="Listing link or address" bind:value={query} />
@@ -196,7 +196,7 @@
 	{#if error}<p class="rt-add-property__error" role="alert">{error}</p>{/if}
 
 	<div class="rt-add-property__actions">
-		<Button variant="link" onclick={() => oncancel?.()}>Back to listings</Button>
+		<Button variant="link" onclick={() => oncancel?.()}>{cancelLabel}</Button>
 		{#if found}
 			<Button variant="secondary" size="compact" disabled={!canSave} onclick={save}>
 				{step === 'saving' ? 'Adding…' : 'Add property'}
@@ -215,6 +215,11 @@
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
+	}
+	.rt-add-property--plain {
+		padding: 0;
+		border: 0;
+		background: transparent;
 	}
 	.rt-add-property__find {
 		display: flex;

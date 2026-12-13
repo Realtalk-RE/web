@@ -1,10 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk Checkbox — canvas artboard 03, the sub-items under a Toggle ("Price cuts of 5%
-	 * or more"). A 20px squircle: off is Paper with an Ink 2 edge, on is Blue with a heavy
-	 * white check. 44px hit area.
-	 */
+
 	let { label = '', checked = $bindable(false), disabled = false, onchange } = $props();
 </script>
 

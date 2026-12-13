@@ -1,4 +1,4 @@
-const STORE = 'rt_squad';
+const STORE = 'rt_squad_assignments';
 
 export const ROLES = [
 	{ id: 'agent', label: 'Agent', job: 'Finds deals and is your eyes on the ground' },
@@ -7,83 +7,119 @@ export const ROLES = [
 	{ id: 'manager', label: 'Property manager', job: 'Places and keeps tenants' }
 ];
 
-export const SAMPLE_PROS = [
-	{ id: 'agent:sample-1', role: 'agent', name: 'Sample agent A', market: 'PHX' },
-	{ id: 'agent:sample-2', role: 'agent', name: 'Sample agent B', market: 'AUS' },
-	{ id: 'agent:sample-3', role: 'agent', name: 'Sample agent C', market: 'IND' },
-	{ id: 'lender:sample-1', role: 'lender', name: 'Sample lender A', market: 'PHX' },
-	{ id: 'lender:sample-2', role: 'lender', name: 'Sample lender B', market: 'DFW' },
-	{ id: 'contractor:sample-1', role: 'contractor', name: 'Sample contractor A', market: 'PHX' },
-	{ id: 'contractor:sample-2', role: 'contractor', name: 'Sample contractor B', market: 'IND' },
-	{ id: 'manager:sample-1', role: 'manager', name: 'Sample manager A', market: 'PHX' },
-	{ id: 'manager:sample-2', role: 'manager', name: 'Sample manager B', market: 'AUS' }
+export const MARKETS = [
+	{ id: 'PHX', label: 'Phoenix' },
+	{ id: 'AUS', label: 'Austin' },
+	{ id: 'DFW', label: 'Dallas' },
+	{ id: 'IND', label: 'Indy' },
+	{ id: 'LAS', label: 'Vegas' }
 ];
 
+export const SIGN_UP_HREF = '/auth?next=%2Fdeals%23squad';
+
 export const roleLabel = (id) => ROLES.find((r) => r.id === id)?.label ?? '';
+export const marketLabel = (id) => MARKETS.find((m) => m.id === id)?.label ?? id ?? '';
 
-export function searchPros(pros, { role = '', query = '' } = {}) {
-	const words = query.trim().toLowerCase();
-	return pros.filter(
-		(p) =>
-			(!role || p.role === role) &&
-			(!words || `${p.name} ${p.market}`.toLowerCase().includes(words))
-	);
+export const emptySquad = () => ({ members: [], sent: [], received: [], joined: [] });
+
+function toPerson(person) {
+	return {
+		id: String(person?.id ?? ''),
+		name: String(person?.name ?? ''),
+		role: String(person?.role ?? ''),
+		market: String(person?.market ?? ''),
+		avatar: String(person?.avatar_url ?? '')
+	};
 }
 
-function emptySquad() {
-	return { members: [], assignments: {} };
+function toInvite(invite) {
+	return {
+		id: String(invite?.id ?? ''),
+		status: String(invite?.status ?? 'pending'),
+		person: toPerson(invite?.person)
+	};
 }
 
-export function readSquad(storage = globalThis.localStorage) {
+const invites = (list) => (Array.isArray(list) ? list.map(toInvite) : []);
+
+export function toSquad(data) {
+	return {
+		members: invites(data?.members),
+		sent: invites(data?.sent),
+		received: invites(data?.received),
+		joined: invites(data?.joined)
+	};
+}
+
+export function toPros(data) {
+	return (Array.isArray(data?.pros) ? data.pros : []).map((pro) => ({
+		...toPerson(pro),
+		invite: pro.invite ? { id: String(pro.invite.id), status: String(pro.invite.status) } : null
+	}));
+}
+
+export function toPro(data) {
+	const pro = data?.pro;
+	return pro ? { role: pro.role, name: pro.name, market: pro.market } : null;
+}
+
+export function inviteFor(squad, personId) {
+	return [...squad.members, ...squad.sent].find((i) => i.person.id === personId) ?? null;
+}
+
+export function peopleByRole(squad, role) {
+	return [...squad.members, ...squad.sent].filter((i) => i.person.role === role);
+}
+
+export const STATE_LABEL = {
+	pending: 'Invited',
+	accepted: 'In your squad',
+	declined: 'Declined'
+};
+
+export function errorMessage(status, detail = '') {
+	if (status === 0) return 'Couldn’t reach RealTalk. Check your connection and try again.';
+	if (status === 401) return 'Your session ended. Sign in again.';
+	if (status === 404) return 'That invite is gone. It may have been answered or removed.';
+	if ((status === 400 || status === 409) && detail) {
+		return `${detail.charAt(0).toUpperCase()}${detail.slice(1)}.`;
+	}
+	return `Something went wrong (error ${status}). Try again.`;
+}
+
+export function readAssignments(storage = globalThis.localStorage) {
 	try {
 		const saved = JSON.parse(storage?.getItem(STORE) ?? 'null');
-		if (!saved || typeof saved !== 'object') return emptySquad();
-		return {
-			members: Array.isArray(saved.members) ? saved.members : [],
-			assignments:
-				saved.assignments && typeof saved.assignments === 'object' ? saved.assignments : {}
-		};
+		return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
 	} catch {
-		return emptySquad();
+		return {};
 	}
 }
 
-function writeSquad(squad, storage) {
+function writeAssignments(assignments, storage) {
 	try {
-		storage?.setItem(STORE, JSON.stringify(squad));
+		storage?.setItem(STORE, JSON.stringify(assignments));
 	} catch {
-		return squad;
+		return assignments;
 	}
-	return squad;
+	return assignments;
 }
 
-export function addMember(pro, storage = globalThis.localStorage) {
-	const squad = readSquad(storage);
-	if (squad.members.some((m) => m.id === pro.id)) return squad;
-	const member = { id: pro.id, role: pro.role, name: pro.name, market: pro.market ?? '' };
-	return writeSquad({ ...squad, members: [...squad.members, member] }, storage);
-}
-
-export function removeMember(id, storage = globalThis.localStorage) {
-	const squad = readSquad(storage);
-	const assignments = Object.fromEntries(
-		Object.entries(squad.assignments).map(([deal, ids]) => [deal, ids.filter((m) => m !== id)])
-	);
-	return writeSquad({ members: squad.members.filter((m) => m.id !== id), assignments }, storage);
-}
-
-export function toggleAssignment(dealId, memberId, storage = globalThis.localStorage) {
-	const squad = readSquad(storage);
-	const current = squad.assignments[dealId] ?? [];
+export function toggleAssignment(dealId, memberId, squad, storage = globalThis.localStorage) {
+	const allowed = new Set(squad.members.map((m) => m.person.id));
+	const assignments = readAssignments(storage);
+	const current = (assignments[dealId] ?? []).filter((id) => allowed.has(id));
 	const next = current.includes(memberId)
 		? current.filter((id) => id !== memberId)
-		: [...current, memberId];
-	return writeSquad({ ...squad, assignments: { ...squad.assignments, [dealId]: next } }, storage);
+		: allowed.has(memberId)
+			? [...current, memberId]
+			: current;
+	return writeAssignments({ ...assignments, [dealId]: next }, storage);
 }
 
-export function assigneesOf(squad, dealId) {
-	const ids = squad.assignments[dealId] ?? [];
+export function assigneesOf(squad, assignments, dealId) {
+	const ids = assignments[dealId] ?? [];
 	return squad.members
-		.filter((m) => ids.includes(m.id))
-		.map((m) => ({ id: m.id, name: m.name, role: roleLabel(m.role) }));
+		.filter((m) => ids.includes(m.person.id))
+		.map((m) => ({ id: m.person.id, name: m.person.name, role: roleLabel(m.person.role) }));
 }

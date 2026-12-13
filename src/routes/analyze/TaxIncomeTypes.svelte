@@ -1,9 +1,7 @@
 <script>
 	import Button from '#lib/components/Button/Button.svelte';
-	import Icon from '#lib/components/Icon/Icon.svelte';
+	import ChoiceList from '#lib/components/ChoiceList/ChoiceList.svelte';
 
-	// Used by every calculator with a picker (Income taxes, Rehab); the title and note
-	// default to the tax wording.
 	let {
 		types = [],
 		selected = [],
@@ -20,22 +18,13 @@
 <section class="types" aria-labelledby="types-title">
 	<h2 id="types-title">{title || 'What do you have?'}</h2>
 	<p>{note || 'Pick everything that applies and we’ll only ask about those.'}</p>
-	<ul>
-		{#each types as t (t.id)}
-			{@const on = selected.includes(t.id)}
-			<li>
-				<Button
-					variant={on ? 'primary' : 'outline'}
-					size="compact"
-					aria-pressed={on}
-					onclick={() => ontoggle?.(t.id)}
-				>
-					{#if on}<Icon name="check" size={16} />{/if}
-					{t.label}
-				</Button>
-			</li>
-		{/each}
-	</ul>
+	<ChoiceList
+		options={types}
+		{selected}
+		multiple
+		label={title || 'What do you have?'}
+		onpick={(id) => ontoggle?.(id)}
+	/>
 	{#if rentalFill && selected.includes('rentals')}
 		<div class="types__fill">
 			<span>
@@ -80,14 +69,6 @@
 		line-height: var(--rt-meta-line);
 		letter-spacing: var(--rt-meta-tracking);
 		color: var(--rt-ink-2);
-	}
-	.types ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin: 0.25rem 0 0;
-		padding: 0;
-		list-style: none;
 	}
 	.types__fill {
 		display: flex;

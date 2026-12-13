@@ -141,7 +141,9 @@
 					<Input
 						label="Email"
 						placeholder="you@example.com"
+						type="email"
 						inputmode="email"
+						autocomplete="email"
 						bind:value={email}
 						{error}
 					/>
@@ -162,7 +164,13 @@
 				</div>
 
 				<form class="auth__form" onsubmit={verifyCode}>
-					<Input label="6-digit code" inputmode="numeric" bind:value={code} {error} />
+					<Input
+						label="6-digit code"
+						inputmode="numeric"
+						autocomplete="one-time-code"
+						bind:value={code}
+						{error}
+					/>
 					<Button variant="primary" size="large" type="submit" disabled={!codeReady || busy}>
 						Sign in
 					</Button>

@@ -1,38 +1,15 @@
 <script>
-	/**
-	 * RealTalk Button — variants: primary (cta blue, rule 01: only one per screen), secondary
-	 * (ink), tertiary (wash), icon (circular, raised). 48px tall, pill. States: rest, focus
-	 * (2px blue ring, 3px out), disabled (40%). Matches canvas artboard 02.
-	 *
-	 * `celebrate` fires a Confetti burst from the button on click — save it for real wins
-	 * (payment done, first post), not routine actions.
-	 *
-	 * The N4–N7 screens add: outline (Paper with a Line edge — Back, Edit numbers, answer
-	 * chips), tint (a 10% Blue wash in Blue Text, meta — "I don't know, estimate it"), ghost
-	 * (no fill, Ink — icon actions in a top bar), link (Ink 2 underlined meta — "Start over")
-	 * and inverse (on-cta white with cta text, on a dark clip card).
-	 * shape 'squircle' is for a button beside or inside a squircle field or card (shape rule);
-	 * 'circle' is an icon-only button as wide as it is tall.
-	 */
-	import { burst } from '../Confetti/Confetti.svelte';
-
 	let {
 		variant = 'primary',
-		size = 'default', // 'large' (56, beside a 56px field) | 'default' (48) | 'compact' (44, in rows and bars) | 'small' (36, in the masthead)
-		shape = 'pill', // 'pill' | 'squircle' | 'circle'
+		size = 'default',
+		shape = 'pill',
 		disabled = false,
 		type = 'button',
-		celebrate = false,
 		href = undefined,
 		children,
 		onclick,
 		...rest
 	} = $props();
-
-	function handleClick(event) {
-		if (celebrate) burst(event.currentTarget);
-		onclick?.(event);
-	}
 </script>
 
 {#snippet content()}
@@ -43,7 +20,7 @@
 	<a
 		class="rt-button rt-button--{variant} rt-button--{size} rt-button--{shape}"
 		{href}
-		onclick={handleClick}
+		{onclick}
 		{...rest}
 	>
 		{@render content()}
@@ -53,7 +30,7 @@
 		class="rt-button rt-button--{variant} rt-button--{size} rt-button--{shape}"
 		{type}
 		{disabled}
-		onclick={handleClick}
+		{onclick}
 		{...rest}
 	>
 		{@render content()}
@@ -63,7 +40,6 @@
 <style>
 	.rt-button {
 		white-space: nowrap;
-		/* Springs generated from stiffness/damping/mass; durations are their settle times. */
 		--rt-button-spring: cubic-bezier(0.22, 1, 0.36, 1);
 		--rt-button-spring-time: 600ms;
 
@@ -72,18 +48,17 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		height: 3rem;
-		padding: 0 1.5rem;
+		height: 2.75rem;
+		padding: 0 1.25rem;
 		border: 0;
 		text-decoration: none;
 		border-radius: var(--rt-radius-pill);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
-		font-weight: 500;
+		font-weight: 600;
 		letter-spacing: var(--rt-body-tracking);
 		cursor: pointer;
-		/* Exit (pointer leaves): slower, no overshoot. */
 		transition:
 			background-color 0.15s ease,
 			opacity 0.15s ease,
@@ -93,7 +68,6 @@
 
 	@supports (transition-timing-function: linear(0, 1)) {
 		.rt-button {
-			/* stiffness 300 · damping 16 · mass 1 */
 			--rt-button-spring: linear(
 				0,
 				0.077,
@@ -141,7 +115,6 @@
 		}
 	}
 
-	/* data-focus shows the ring without focus — for style guides only. */
 	.rt-button:focus-visible,
 	.rt-button[data-focus] {
 		outline: var(--rt-focus-ring);
@@ -175,20 +148,28 @@
 		}
 	}
 
-	/* Sizes — compact rows (composer) and the masthead use shorter buttons, same pill. */
 	.rt-button--compact {
-		height: 2.75rem;
-		padding: 0 1.25rem;
-	}
-	.rt-button--small {
-		height: 2.25rem;
+		height: 2.5rem;
 		padding: 0 1rem;
 	}
+	.rt-button--small {
+		height: 2rem;
+		padding: 0 0.75rem;
+	}
 	.rt-button--large {
-		height: 3.5rem;
+		height: 3rem;
+		padding: 0 1.5rem;
+	}
+	.rt-button--compact::after,
+	.rt-button--small::after {
+		content: '';
+		position: absolute;
+		inset: -0.125rem 0;
+	}
+	.rt-button--small::after {
+		inset: -0.375rem 0;
 	}
 
-	/* Shapes — a squircle beside a squircle field; a circle for icon-only buttons. */
 	.rt-button--squircle {
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -199,26 +180,9 @@
 		border-radius: 50%;
 	}
 
-	/* Primary — the one blue action per screen (rule 01). Filled with cta so white passes. */
 	.rt-button--primary {
-		background: var(--rt-cta);
-		color: var(--rt-on-cta);
-	}
-	@media (hover: hover) {
-		.rt-button--primary:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--rt-cta) 86%, black);
-		}
-	}
-	.rt-button--primary {
-		overflow: hidden;
-		isolation: isolate;
-	}
-	.rt-button--primary::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		background: linear-gradient(
+		background-color: var(--rt-cta);
+		background-image: linear-gradient(
 			115deg,
 			transparent 0 38%,
 			color-mix(in srgb, var(--rt-on-cta) 30%, transparent) 38% 47%,
@@ -226,36 +190,41 @@
 			color-mix(in srgb, var(--rt-on-cta) 30%, transparent) 50% 55%,
 			transparent 55%
 		);
-		translate: -110% 0;
+		background-repeat: no-repeat;
+		background-size: 220% 100%;
+		background-position: 101% 0;
+		color: var(--rt-on-cta);
+	}
+	@media (hover: hover) {
+		.rt-button--primary:hover:not(:disabled) {
+			background-color: var(--rt-blue);
+		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.rt-button--primary:hover:not(:disabled)::before,
-		.rt-button--primary:focus-visible:not(:disabled)::before {
+		.rt-button--primary:hover:not(:disabled),
+		.rt-button--primary:focus-visible:not(:disabled) {
 			animation: rt-button-glint 650ms ease-in-out 40ms both;
 		}
 	}
 	@keyframes rt-button-glint {
 		from {
-			translate: -110% 0;
+			background-position: 101% 0;
 		}
 		to {
-			translate: 110% 0;
+			background-position: -14% 0;
 		}
 	}
 
-	/* Secondary — ink fill. */
 	.rt-button--secondary {
 		background: var(--rt-ink);
 		color: var(--rt-paper);
 	}
 
-	/* Tertiary — wash fill, ink text. */
 	.rt-button--tertiary {
 		background: var(--rt-wash);
 		color: var(--rt-ink);
 	}
 
-	/* Outline — Paper with a 1px Line edge, Ink text. The edge stays under the hover Raise. */
 	.rt-button--outline {
 		background: var(--rt-paper);
 		box-shadow: inset 0 0 0 1px var(--rt-line);
@@ -269,7 +238,6 @@
 		}
 	}
 
-	/* Tint — a 10% Blue wash, Blue Text, meta size. A quiet blue suggestion, not the cta. */
 	.rt-button--tint {
 		background: color-mix(in srgb, var(--rt-blue) 10%, transparent);
 		color: var(--rt-blue-text);
@@ -277,7 +245,6 @@
 		line-height: var(--rt-meta-line);
 	}
 
-	/* Ghost — no fill, Ink. */
 	.rt-button--ghost {
 		background: none;
 		color: var(--rt-ink);
@@ -297,7 +264,6 @@
 		}
 	}
 
-	/* Link — no fill, Ink 2, underlined meta. Text doesn't lift. */
 	.rt-button--link {
 		padding: 0 0.5rem;
 		background: none;
@@ -312,7 +278,6 @@
 		}
 	}
 
-	/* Inverse — on a dark surface: on-cta fill, cta text. */
 	.rt-button--inverse {
 		background: var(--rt-on-cta);
 		color: var(--rt-cta);
@@ -328,10 +293,9 @@
 		}
 	}
 
-	/* Icon — circular, paper, raised. No label (pass aria-label). */
 	.rt-button--icon {
-		width: 3rem;
-		height: 3rem;
+		width: 2.75rem;
+		height: 2.75rem;
 		padding: 0;
 		border-radius: 50%;
 		background: var(--rt-paper);

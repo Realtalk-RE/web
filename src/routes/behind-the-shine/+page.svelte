@@ -66,7 +66,9 @@
 				<form class="shine__form" onsubmit={signUp}>
 					<Input
 						label="Mobile number"
+						type="tel"
 						inputmode="tel"
+						autocomplete="tel"
 						placeholder="+1 555 555 5555"
 						bind:value={phone}
 						{error}

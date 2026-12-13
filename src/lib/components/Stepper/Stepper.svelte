@@ -1,27 +1,27 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk Stepper — canvas artboard 03 (Bedrooms / Bathrooms / Units). A label, then
-	 * 44px Wash circles with line − and + around the value ("Any", "2+"). A button at its
-	 * limit drops to 40%.
-	 */
+
 	let { label = '', value = 'Any', onchange, min = 0, max = 8 } = $props();
 
 	const current = $derived(typeof value === 'number' ? value : 0);
+	const atMin = $derived(current <= min);
+	const atMax = $derived(current >= max);
 
 	function step(delta) {
-		onchange?.(Math.min(max, Math.max(min, current + delta)));
+		const next = Math.min(max, Math.max(min, current + delta));
+		if (next === current) return;
+		onchange?.(next);
 	}
 </script>
 
-<div class="rt-stepper">
+<div class="rt-stepper" role="group" aria-label={label}>
 	<span class="rt-stepper__label">{label}</span>
 	<div class="rt-stepper__controls">
 		<button
 			type="button"
 			class="rt-stepper__button"
 			onclick={() => step(-1)}
-			disabled={current <= min}
+			aria-disabled={atMin}
 			aria-label="Fewer {label}"
 		>
 			<Icon name="minus" size={16} />
@@ -31,7 +31,7 @@
 			type="button"
 			class="rt-stepper__button"
 			onclick={() => step(1)}
-			disabled={current >= max}
+			aria-disabled={atMax}
 			aria-label="More {label}"
 		>
 			<Icon name="plus" size={16} />
@@ -58,8 +58,9 @@
 	}
 
 	.rt-stepper__button {
-		width: 2.75rem;
-		height: 2.75rem;
+		position: relative;
+		width: 2.5rem;
+		height: 2.5rem;
 		padding: 0;
 		border-radius: 50%;
 		border: none;
@@ -70,7 +71,12 @@
 		justify-content: center;
 		cursor: pointer;
 	}
-	.rt-stepper__button:disabled {
+	.rt-stepper__button::after {
+		content: '';
+		position: absolute;
+		inset: -0.125rem;
+	}
+	.rt-stepper__button[aria-disabled='true'] {
 		opacity: var(--rt-disabled-opacity);
 		cursor: default;
 	}

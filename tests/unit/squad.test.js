@@ -2,14 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
 	ROLES,
-	SAMPLE_PROS,
-	addMember,
 	assigneesOf,
-	readSquad,
-	removeMember,
-	searchPros,
+	emptySquad,
+	errorMessage,
+	inviteFor,
+	peopleByRole,
+	readAssignments,
+	toPros,
+	toSquad,
 	toggleAssignment
 } from '../../src/lib/squad/squad.js';
+import { withInviteCount, SECTIONS } from '../../src/lib/nav.js';
 
 const memoryStorage = () => {
 	const items = new Map();
@@ -19,8 +22,17 @@ const memoryStorage = () => {
 	};
 };
 
-const agent = SAMPLE_PROS.find((p) => p.role === 'agent');
-const lender = SAMPLE_PROS.find((p) => p.role === 'lender');
+const person = (id, role, name) => ({ id, role, name, market: 'PHX', avatar_url: '' });
+
+const server = {
+	members: [{ id: 'i1', status: 'accepted', person: person('dana', 'lender', 'Dana Ruiz') }],
+	sent: [
+		{ id: 'i2', status: 'pending', person: person('lee', 'agent', 'Lee Park') },
+		{ id: 'i3', status: 'declined', person: person('kim', 'contractor', 'Kim Hale') }
+	],
+	received: [{ id: 'i4', status: 'pending', person: person('sam', '', '@sam') }],
+	joined: []
+};
 
 test('the squad has the core four roles', () => {
 	assert.deepEqual(
@@ -29,52 +41,75 @@ test('the squad has the core four roles', () => {
 	);
 });
 
-test('search filters by role and by name or market', () => {
-	assert.ok(searchPros(SAMPLE_PROS, { role: 'lender' }).every((p) => p.role === 'lender'));
+test('the server squad reads into members, sent, received and joined', () => {
+	const squad = toSquad(server);
+	assert.equal(squad.members[0].person.name, 'Dana Ruiz');
 	assert.deepEqual(
-		searchPros(SAMPLE_PROS, { role: 'agent', query: 'aus' }).map((p) => p.market),
-		['AUS']
+		squad.sent.map((i) => i.status),
+		['pending', 'declined']
 	);
-	assert.deepEqual(searchPros(SAMPLE_PROS, { query: 'nobody' }), []);
+	assert.equal(squad.received[0].id, 'i4');
+	assert.deepEqual(toSquad(null), emptySquad());
 });
 
-test('a broken store reads as an empty squad', () => {
-	const storage = memoryStorage();
-	storage.setItem('rt_squad', '{oops');
-	assert.deepEqual(readSquad(storage), { members: [], assignments: {} });
-});
-
-test('adding the same pro twice keeps one', () => {
-	const storage = memoryStorage();
-	addMember(agent, storage);
-	const squad = addMember(agent, storage);
-	assert.equal(squad.members.length, 1);
-});
-
-test('assigning toggles and shows the member with their role', () => {
-	const storage = memoryStorage();
-	addMember(agent, storage);
-	addMember(lender, storage);
-	toggleAssignment('deal-1', agent.id, storage);
-	const squad = toggleAssignment('deal-1', lender.id, storage);
+test('each role lists accepted, invited and declined people', () => {
+	const squad = toSquad(server);
 	assert.deepEqual(
-		assigneesOf(squad, 'deal-1').map((a) => a.role),
-		['Agent', 'Lender']
+		peopleByRole(squad, 'agent').map((i) => i.status),
+		['pending']
 	);
-	const off = toggleAssignment('deal-1', agent.id, storage);
+	assert.equal(inviteFor(squad, 'kim').status, 'declined');
+	assert.equal(inviteFor(squad, 'nobody'), null);
+});
+
+test('search results carry the invite state', () => {
+	const pros = toPros({
+		pros: [
+			{ ...person('lee', 'agent', 'Lee Park'), invite: { id: 'i2', status: 'pending' } },
+			{ ...person('ana', 'agent', 'Ana Cruz'), invite: null }
+		]
+	});
 	assert.deepEqual(
-		assigneesOf(off, 'deal-1').map((a) => a.id),
-		[lender.id]
+		pros.map((p) => p.invite?.status ?? ''),
+		['pending', '']
 	);
 });
 
-test('removing a member takes them off every deal', () => {
+test('only accepted members can be assigned to a deal', () => {
 	const storage = memoryStorage();
-	addMember(agent, storage);
-	toggleAssignment('deal-1', agent.id, storage);
-	toggleAssignment('deal-2', agent.id, storage);
-	const squad = removeMember(agent.id, storage);
-	assert.deepEqual(squad.members, []);
-	assert.deepEqual(assigneesOf(squad, 'deal-1'), []);
-	assert.deepEqual(squad.assignments['deal-2'], []);
+	const squad = toSquad(server);
+	toggleAssignment('deal-1', 'lee', squad, storage);
+	const assignments = toggleAssignment('deal-1', 'dana', squad, storage);
+	assert.deepEqual(
+		assigneesOf(squad, assignments, 'deal-1').map((a) => [a.name, a.role]),
+		[['Dana Ruiz', 'Lender']]
+	);
+	const off = toggleAssignment('deal-1', 'dana', squad, storage);
+	assert.deepEqual(assigneesOf(squad, off, 'deal-1'), []);
+});
+
+test('someone who leaves the squad drops off every deal', () => {
+	const storage = memoryStorage();
+	const before = toSquad(server);
+	toggleAssignment('deal-1', 'dana', before, storage);
+	const after = toSquad({ ...server, members: [] });
+	assert.deepEqual(assigneesOf(after, readAssignments(storage), 'deal-1'), []);
+});
+
+test('a broken assignment store reads as empty', () => {
+	const storage = memoryStorage();
+	storage.setItem('rt_squad_assignments', '{oops');
+	assert.deepEqual(readAssignments(storage), {});
+});
+
+test('errors read as plain sentences', () => {
+	assert.equal(errorMessage(409, 'you already invited them'), 'You already invited them.');
+	assert.match(errorMessage(0), /connection/);
+	assert.match(errorMessage(401), /Sign in/);
+});
+
+test('the Deals link shows how many invites wait', () => {
+	assert.equal(withInviteCount(SECTIONS, 0), SECTIONS);
+	const deals = withInviteCount(SECTIONS, 2).find((s) => s.id === 'deals');
+	assert.equal(deals.label, 'Deals · 2');
 });

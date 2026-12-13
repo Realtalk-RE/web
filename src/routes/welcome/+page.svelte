@@ -97,7 +97,13 @@
 
 	<div class="welcome__body">
 		{#if step === 0}
-			<Input label="Your name" placeholder="First and last" bind:value={displayName} {error} />
+			<Input
+				label="Your name"
+				placeholder="First and last"
+				autocomplete="name"
+				bind:value={displayName}
+				{error}
+			/>
 			<Input label="Town or city" placeholder="Phoenix, AZ" bind:value={location} />
 		{:else if step === 1}
 			<div class="welcome__cards" role="radiogroup" aria-label="What describes you">
@@ -110,6 +116,7 @@
 				{#each STRATEGIES as s (s.id)}
 					<RadioCard
 						{...s}
+						multiple
 						selected={strategies.includes(s.id)}
 						onselect={() => toggleStrategy(s.id)}
 					/>

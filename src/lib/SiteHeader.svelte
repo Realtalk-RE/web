@@ -9,7 +9,8 @@
 	import { clampScroll, nextScrollHide } from '#lib/scrollHide.js';
 	import { getProfile, adoptAccountPhoto, accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
-	import { SECTIONS, moreLinks as navMoreLinks, profilePath } from '#lib/nav.js';
+	import { SECTIONS, moreLinks as navMoreLinks, profilePath, withInviteCount } from '#lib/nav.js';
+	import { squad } from '#lib/squad/squad.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
 	import BriefPill from '#lib/brief/BriefPill.svelte';
@@ -19,7 +20,7 @@
 
 	const ctx = useClerkContext();
 
-	const sections = SECTIONS;
+	const sections = $derived(withInviteCount(SECTIONS, squad.received.length));
 
 	const active = $derived.by(() => {
 		const path = page.url.pathname;
@@ -29,7 +30,9 @@
 	});
 
 	const tabBarSections = ['feed', 'analyze'];
-	const mobileSections = sections.filter((section) => !tabBarSections.includes(section.id));
+	const mobileSections = $derived(
+		sections.filter((section) => !tabBarSections.includes(section.id))
+	);
 
 	const hasBrief = $derived(brief.available && !brief.dismissed && !quietBrief(page.url.pathname));
 	const showBriefRow = $derived(hasBrief);
@@ -88,6 +91,12 @@
 
 	$effect(() => {
 		if (ctx.auth?.userId && !me.handle) getProfile().catch(() => {});
+	});
+
+	$effect(() => {
+		if (!ctx.isLoaded) return;
+		if (userId) squad.load();
+		else squad.reset();
 	});
 
 	let photoAdoptedFor = '';

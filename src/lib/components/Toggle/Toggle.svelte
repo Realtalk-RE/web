@@ -1,12 +1,4 @@
 <script>
-	/**
-	 * RealTalk Toggle — canvas artboard 03 "Toggles". The switch leads, the words follow:
-	 * a 44 × 26 track (Blue on, Line off) with a 20px Paper thumb on Raise, then a 600 title,
-	 * an optional "Recommended" pill and an Ink 2 subtitle. `prominent` sets the title at
-	 * Title size for the master switch of a group. Children render under the words (the
-	 * Checkbox sub-items). `trailing` puts the switch at the end of the row instead — the
-	 * settings rows of artboard 13.
-	 */
 	let {
 		title = '',
 		subtitle = '',
@@ -25,7 +17,12 @@
 	}
 </script>
 
-<div class="rt-toggle" class:rt-toggle--prominent={prominent} class:rt-toggle--trailing={trailing}>
+<div
+	class="rt-toggle"
+	class:rt-toggle--prominent={prominent}
+	class:rt-toggle--trailing={trailing}
+	class:rt-toggle--disabled={disabled}
+>
 	<button
 		type="button"
 		class="rt-toggle__hit"
@@ -60,7 +57,6 @@
 		color: var(--rt-ink);
 	}
 
-	/* 44px hit area around a 26px track, centered on the title's first line. */
 	.rt-toggle--trailing {
 		flex-direction: row-reverse;
 		align-items: center;
@@ -70,6 +66,12 @@
 	}
 	.rt-toggle--trailing .rt-toggle__title {
 		font-weight: 400;
+	}
+
+	.rt-toggle--disabled .rt-toggle__hit,
+	.rt-toggle--disabled .rt-toggle__title,
+	.rt-toggle--disabled .rt-toggle__subtitle {
+		opacity: var(--rt-disabled-opacity);
 	}
 
 	.rt-toggle__hit {
@@ -84,6 +86,9 @@
 		align-items: center;
 		cursor: pointer;
 	}
+	.rt-toggle--prominent .rt-toggle__hit {
+		margin-top: -0.5rem;
+	}
 	.rt-toggle__hit:disabled {
 		cursor: default;
 	}
@@ -96,7 +101,7 @@
 	.rt-toggle__switch {
 		position: relative;
 		width: 2.75rem;
-		height: 1.625rem;
+		height: 1.5rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-line);
 		transition: background-color 0.12s ease-out;
@@ -106,17 +111,17 @@
 	}
 	.rt-toggle__thumb {
 		position: absolute;
-		top: 0.1875rem;
-		left: 0.1875rem;
-		width: 1.25rem;
-		height: 1.25rem;
+		top: 0.125rem;
+		left: 0.125rem;
+		width: 1.375rem;
+		height: 1.375rem;
 		border-radius: 50%;
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-raise);
 		transition: left 0.12s ease-out;
 	}
 	.rt-toggle__switch--on .rt-toggle__thumb {
-		left: 1.3125rem;
+		left: 1.25rem;
 	}
 
 	.rt-toggle__text {
@@ -133,12 +138,12 @@
 	}
 	.rt-toggle--prominent .rt-toggle__title {
 		font-size: var(--rt-title-size);
-		line-height: var(--rt-body-line);
+		line-height: var(--rt-title-line);
 		letter-spacing: var(--rt-title-tracking);
 	}
 	.rt-toggle__badge {
 		height: 1.5rem;
-		padding: 0 0.625rem;
+		padding: 0 0.5rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		color: var(--rt-blue-text);

@@ -1,13 +1,7 @@
 <script>
-	import { onMount } from 'svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import DealBoard from '#lib/vault/DealBoard.svelte';
 	import SquadPanel from '#lib/squad/SquadPanel.svelte';
-	import { readSquad } from '#lib/squad/squad.js';
-
-	let squad = $state({ members: [], assignments: {} });
-
-	onMount(() => (squad = readSquad()));
 </script>
 
 <svelte:head><title>Deal pipeline · RealTalk</title></svelte:head>
@@ -19,10 +13,10 @@
 >
 	<div class="deals">
 		<div class="deals__board">
-			<DealBoard {squad} onsquad={(next) => (squad = next)} />
+			<DealBoard />
 		</div>
 		<aside class="deals__squad" id="squad">
-			<SquadPanel {squad} onchange={(next) => (squad = next)} />
+			<SquadPanel />
 		</aside>
 	</div>
 </PageSheet>

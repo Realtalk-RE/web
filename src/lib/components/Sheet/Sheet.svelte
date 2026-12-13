@@ -5,6 +5,8 @@
 		label = '',
 		closeLabel = '',
 		tone = 'paper',
+		fit = false,
+		placement = 'auto',
 		onclose,
 		children
 	} = $props();
@@ -35,6 +37,8 @@
 	<dialog
 		bind:this={dialog}
 		class="rt-sheet rt-sheet--{tone}"
+		class:rt-sheet--fit={fit}
+		class:rt-sheet--center={placement === 'center'}
 		aria-label={label || undefined}
 		onclose={dismiss}
 		onclick={dismissFromBackdrop}
@@ -83,8 +87,20 @@
 	.rt-sheet--wash {
 		background: var(--rt-wash);
 	}
+	.rt-sheet--fit {
+		width: fit-content;
+		height: fit-content;
+		max-width: calc(100% - 2rem);
+	}
 	.rt-sheet[open] {
 		animation: rt-sheet-in 360ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+	}
+	.rt-sheet--center[open] {
+		transform-origin: center;
+		animation: rt-sheet-pop 280ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+	}
+	.rt-sheet--center[open]::backdrop {
+		animation: rt-sheet-fade 200ms ease-out;
 	}
 	.rt-sheet::backdrop {
 		background: color-mix(in srgb, var(--rt-ink) 32%, transparent);
@@ -160,6 +176,7 @@
 	@media (max-width: 40rem) {
 		dialog.rt-sheet {
 			width: 100%;
+			max-width: none;
 			max-height: 92dvh;
 			margin: auto 0 0;
 			border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
@@ -172,12 +189,36 @@
 			display: block;
 			margin: var(--rt-space-3) auto 0;
 		}
+		dialog.rt-sheet--center {
+			width: calc(100% - 2rem);
+			max-height: calc(100dvh - 2rem);
+			margin: auto;
+			border-radius: var(--rt-radius-squircle-40);
+			padding-bottom: 0;
+		}
+		dialog.rt-sheet--center[open] {
+			animation-name: rt-sheet-pop;
+		}
+		dialog.rt-sheet--center[open] > .rt-sheet__grab {
+			display: none;
+		}
 	}
 
 	@keyframes rt-sheet-in {
 		from {
 			opacity: 0;
 			transform: translateY(1rem) scale(0.96);
+		}
+	}
+	@keyframes rt-sheet-pop {
+		from {
+			opacity: 0;
+			transform: scale(0.9);
+		}
+	}
+	@keyframes rt-sheet-fade {
+		from {
+			opacity: 0;
 		}
 	}
 	@keyframes rt-sheet-up {
@@ -187,7 +228,10 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.rt-sheet[open] {
+		.rt-sheet[open],
+		dialog.rt-sheet[open],
+		dialog.rt-sheet--center[open],
+		.rt-sheet--center[open]::backdrop {
 			animation: none;
 		}
 		.rt-sheet--docked,

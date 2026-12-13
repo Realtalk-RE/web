@@ -24,6 +24,11 @@ export const PAGES = {
 	companies: { label: 'Our companies', href: '/companies' }
 };
 
+export function withInviteCount(sections, count) {
+	if (!count) return sections;
+	return sections.map((s) => (s.id === 'deals' ? { ...s, label: `${s.label} · ${count}` } : s));
+}
+
 const section = (id) => SECTIONS.find((s) => s.id === id);
 
 export function footerColumns({ beta = false } = {}) {

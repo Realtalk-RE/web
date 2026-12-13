@@ -1,15 +1,5 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk FilterSheet — the full-screen Filters sheet: title + close, a price
-	 * RangeSlider, a Strategy RadioCard list, and a Clear all / Show N homes footer.
-	 *
-	 * variant: 'mobile' (default — narrow card, sections stacked) | 'desktop' (a wide card
-	 *          with price and strategy side by side). Same convention as SearchMap /
-	 *          PricingModal / SettingsList / SpacesRoom — the caller picks the variant.
-	 * The body scrolls inside the card when it is taller than the space it is given, so
-	 * the header and footer always stay on screen.
-	 */
 	import RangeSlider from '../RangeSlider/RangeSlider.svelte';
 	import RadioCard from '../RadioCard/RadioCard.svelte';
 	import Button from '../Button/Button.svelte';
@@ -21,7 +11,7 @@
 		priceMax = 1000000,
 		priceLow = $bindable(0),
 		priceHigh = $bindable(1000000),
-		strategies = [], // [{ id, icon, title, subtitle }]
+		strategies = [],
 		selectedStrategy = $bindable(''),
 		homesCount = 0,
 		onclose,
@@ -48,13 +38,15 @@
 			max={priceMax}
 			bind:low={priceLow}
 			bind:high={priceHigh}
+			step={5000}
+			label="Price"
 			format={(n) => `$${n.toLocaleString()}`}
 		/>
 	</section>
 
 	<section class="rt-filter-sheet__section">
 		<h2>Strategy</h2>
-		<div class="rt-filter-sheet__strategies">
+		<div class="rt-filter-sheet__strategies" role="radiogroup" aria-label="Strategy">
 			{#each strategies as strategy (strategy.id)}
 				<RadioCard
 					icon={strategy.icon}
@@ -135,7 +127,6 @@
 		gap: 0.625rem;
 	}
 
-	/* Desktop — a wide card: price on the left, strategy on the right. */
 	.rt-filter-sheet--desktop {
 		max-width: 46rem;
 		max-height: 100%;
