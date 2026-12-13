@@ -62,8 +62,6 @@
 		flex-direction: column;
 		gap: var(--rt-space-7);
 		width: 100%;
-		max-width: var(--rt-width-max);
-		margin: 0 auto;
 	}
 
 	.rt-footer__body {

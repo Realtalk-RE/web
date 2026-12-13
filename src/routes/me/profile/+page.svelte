@@ -444,9 +444,11 @@
 								</EmptyState>
 							{/each}
 							{#if toasts.history.length}
-								<Button variant="ghost" size="compact" onclick={clearActivity}
-									>Clear activity</Button
-								>
+								<div class="me-profile__activity-foot">
+									<Button variant="ghost" size="compact" onclick={clearActivity}
+										>Clear activity</Button
+									>
+								</div>
 							{/if}
 						{:else if tabLoading}
 							<Skeleton kind="post" count={2} label="Loading {tab}" />
@@ -642,5 +644,10 @@
 		.me-profile__pending {
 			padding: var(--rt-space-4);
 		}
+	}
+	.me-profile__activity-foot {
+		display: flex;
+		justify-content: center;
+		padding: var(--rt-space-5) 0;
 	}
 </style>
