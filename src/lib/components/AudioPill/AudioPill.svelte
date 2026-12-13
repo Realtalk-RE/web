@@ -294,8 +294,10 @@
 			background-color var(--rt-motion) var(--rt-motion-ease),
 			scale var(--rt-motion-press) var(--rt-motion-ease);
 	}
-	.rt-audio-pill__round:hover {
-		background: color-mix(in srgb, var(--rt-paper) 16%, var(--rt-ink));
+	@media (hover: hover) {
+		.rt-audio-pill__round:hover {
+			background: color-mix(in srgb, var(--rt-paper) 16%, var(--rt-ink));
+		}
 	}
 	.rt-audio-pill__round:active {
 		scale: 0.88;

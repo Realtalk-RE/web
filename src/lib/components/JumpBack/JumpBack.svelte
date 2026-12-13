@@ -91,8 +91,10 @@
 	.rt-jump__close:focus-visible {
 		opacity: 1;
 	}
-	.rt-jump__close:hover {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.rt-jump__close:hover {
+			background: var(--rt-wash);
+		}
 	}
 	.rt-jump__close:focus-visible {
 		outline: var(--rt-focus-ring);
@@ -139,8 +141,10 @@
 		color: inherit;
 		text-decoration: none;
 	}
-	.rt-jump__card:hover {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.rt-jump__card:hover {
+			background: var(--rt-wash);
+		}
 	}
 	.rt-jump__card:focus-visible {
 		outline: 2px solid var(--rt-ink);
@@ -237,9 +241,11 @@
 	.rt-jump__clear:focus-visible {
 		opacity: 1;
 	}
-	.rt-jump__clear:hover {
-		background: var(--rt-wash);
-		color: var(--rt-ink);
+	@media (hover: hover) {
+		.rt-jump__clear:hover {
+			background: var(--rt-wash);
+			color: var(--rt-ink);
+		}
 	}
 	.rt-jump__clear:focus-visible {
 		outline: var(--rt-focus-ring);

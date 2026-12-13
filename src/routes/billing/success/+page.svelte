@@ -23,7 +23,7 @@
 
 <style>
 	.billing-result {
-		max-width: 28rem;
+		max-width: var(--rt-width-narrow);
 		margin: 0 auto;
 		padding: var(--rt-space-6) var(--rt-gutter);
 	}

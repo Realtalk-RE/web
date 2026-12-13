@@ -1,6 +1,6 @@
 <script>
 	import { shuffle } from '../format.js';
-	import { play } from '../sound.js';
+	import { play } from '#lib/feedback/sound.js';
 
 	let { step, onready, onmistake, seed } = $props();
 
@@ -134,8 +134,10 @@
 		font-weight: 600;
 		color: var(--rt-blue-text);
 	}
-	.match__item:hover:not(:disabled) {
-		background: var(--rt-motion-tint);
+	@media (hover: hover) {
+		.match__item:hover:not(:disabled) {
+			background: var(--rt-motion-tint);
+		}
 	}
 	.match__item:focus-visible {
 		outline: var(--rt-focus-ring);

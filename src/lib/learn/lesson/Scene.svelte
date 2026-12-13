@@ -34,7 +34,7 @@
 		position: absolute;
 		top: 6%;
 		left: 3.75%;
-		z-index: 2;
+		z-index: calc(var(--rt-z-raised) + 1);
 	}
 	.scene__stage {
 		width: 100%;

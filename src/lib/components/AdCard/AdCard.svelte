@@ -56,6 +56,8 @@
 	.rt-ad {
 		display: flex;
 		flex-direction: column;
+		box-sizing: border-box;
+		height: 100%;
 		padding: 0.75rem;
 		background: var(--rt-paper);
 		border: 1px solid var(--rt-line);

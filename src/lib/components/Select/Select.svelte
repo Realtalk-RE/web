@@ -169,7 +169,7 @@
 
 	.rt-select__menu {
 		position: absolute;
-		z-index: 5;
+		z-index: calc(var(--rt-z-raised) + 4);
 		top: 4rem;
 		left: 0;
 		right: 0;

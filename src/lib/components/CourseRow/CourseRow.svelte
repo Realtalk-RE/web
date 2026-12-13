@@ -45,8 +45,10 @@
 		color: var(--rt-ink);
 		text-decoration: none;
 	}
-	a.rt-course-row__link:hover {
-		background: var(--rt-motion-tint);
+	@media (hover: hover) {
+		a.rt-course-row__link:hover {
+			background: var(--rt-motion-tint);
+		}
 	}
 	a.rt-course-row__link:focus-visible {
 		outline: var(--rt-focus-ring);

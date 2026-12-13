@@ -107,7 +107,7 @@
 	.prices {
 		display: grid;
 		gap: var(--rt-space-4);
-		max-width: 32rem;
+		max-width: var(--rt-width-narrow);
 	}
 	.prices__signin {
 		display: grid;

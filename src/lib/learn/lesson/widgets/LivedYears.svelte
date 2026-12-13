@@ -1,6 +1,6 @@
 <script>
 	import Scene from '../Scene.svelte';
-	import { play } from '../sound.js';
+	import { play } from '#lib/feedback/sound.js';
 
 	let { value = $bindable({}), locked = false, married = false } = $props();
 

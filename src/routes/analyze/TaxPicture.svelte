@@ -33,7 +33,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1.5rem;
-		max-width: 40rem;
+		max-width: var(--rt-width-read);
 		margin: 1.5rem auto 0;
 		padding: 1.25rem;
 		box-sizing: border-box;

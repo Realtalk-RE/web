@@ -163,7 +163,7 @@
 
 	.rt-map-comparison__panel {
 		position: absolute;
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 		top: 1.5rem;
 		left: 1.5rem;
 		width: 21rem;
@@ -248,14 +248,14 @@
 
 	.rt-map-comparison__controls {
 		position: absolute;
-		z-index: 2;
+		z-index: calc(var(--rt-z-raised) + 1);
 		top: 1.5rem;
 		right: 1.5rem;
 	}
 
 	.rt-map-comparison__legend-chip {
 		position: absolute;
-		z-index: 2;
+		z-index: calc(var(--rt-z-raised) + 1);
 		bottom: 2.5rem;
 		right: 1.5rem;
 	}
@@ -263,7 +263,7 @@
 	/* A selected home's popup opens beside the Compare card, never on top of it. */
 	.rt-map-comparison__popup {
 		position: absolute;
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 		top: 1.5rem;
 		left: 24rem;
 	}

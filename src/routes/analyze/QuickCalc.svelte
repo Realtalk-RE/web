@@ -22,7 +22,7 @@
 	import { findCalculator } from '#lib/calculators/index.js';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
 	import { keyClick } from './keyClick.js';
-	import { success, warning } from './haptics.js';
+	import { success, warning } from '#lib/feedback/haptics.js';
 	import { fetchHudRent, rentFor, zipFrom } from '#lib/calculators/hudRent.js';
 	import TodaysRate from './TodaysRate.svelte';
 	import { fade } from 'svelte/transition';
@@ -783,7 +783,7 @@
 	});
 
 	onMount(() => {
-		const query = matchMedia('(max-width: 63.99rem)');
+		const query = matchMedia('(max-width: 1023px)');
 		const sync = () => (mobile = query.matches);
 		sync();
 		query.addEventListener('change', sync);
@@ -1491,7 +1491,7 @@
 		color: var(--rt-ink);
 		font-variant-numeric: tabular-nums;
 	}
-	@media (min-width: 64rem) {
+	@media (min-width: 1024px) {
 		.quick {
 			grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
 			grid-template-areas: 'methods methods' 'pad top' 'pad numbers';
@@ -1632,10 +1632,12 @@
 		font-weight: 600;
 		cursor: pointer;
 	}
-	.quick__option:hover:not([aria-checked='true']) {
-		border-color: var(--rt-ink-2);
-		background: var(--rt-motion-tint);
-		transform: translateY(-0.125rem);
+	@media (hover: hover) {
+		.quick__option:hover:not([aria-checked='true']) {
+			border-color: var(--rt-ink-2);
+			background: var(--rt-motion-tint);
+			transform: translateY(-0.125rem);
+		}
 	}
 	.quick__option:active {
 		transform: translateY(0.125rem);
@@ -1692,8 +1694,10 @@
 			box-shadow 200ms ease-out,
 			opacity 160ms ease-out;
 	}
-	.quick__row:hover {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.quick__row:hover {
+			background: var(--rt-wash);
+		}
 	}
 	.quick__row--on,
 	.quick__row--on:hover {
@@ -1712,7 +1716,7 @@
 	:global(::view-transition-group(rt-pad)) {
 		animation-duration: 560ms;
 		animation-timing-function: cubic-bezier(0.22, 1.1, 0.36, 1);
-		z-index: 4;
+		z-index: calc(var(--rt-z-raised) + 3);
 	}
 	:global(::view-transition-old(rt-pad)) {
 		animation: quick-pad-out 200ms ease-in both;
@@ -1768,7 +1772,7 @@
 	:global(::view-transition-group(rt-save-panel)) {
 		animation-duration: 400ms;
 		animation-timing-function: ease-in-out;
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 	}
 	:global(::view-transition-old(rt-save-panel)),
 	:global(::view-transition-new(rt-save-panel)) {
@@ -1933,8 +1937,10 @@
 			translate 90ms ease-out,
 			box-shadow 90ms ease-out;
 	}
-	.quick__choice:hover {
-		background: color-mix(in srgb, var(--rt-ink) 10%, var(--rt-paper));
+	@media (hover: hover) {
+		.quick__choice:hover {
+			background: color-mix(in srgb, var(--rt-ink) 10%, var(--rt-paper));
+		}
 	}
 	.quick__choice:active {
 		translate: 0 0.125rem;
@@ -1946,7 +1952,7 @@
 	}
 	.quick__chips {
 		position: relative;
-		z-index: 1;
+		z-index: var(--rt-z-raised);
 		display: flex;
 		align-items: flex-start;
 		gap: var(--rt-space-2);
@@ -2004,8 +2010,10 @@
 		opacity: 0;
 		pointer-events: none;
 	}
-	.quick__chip:hover:not(.quick__chip--on) {
-		background: var(--rt-motion-tint);
+	@media (hover: hover) {
+		.quick__chip:hover:not(.quick__chip--on) {
+			background: var(--rt-motion-tint);
+		}
 	}
 	.quick__chip :global(svg) {
 		color: var(--rt-up);
@@ -2052,9 +2060,11 @@
 		background: color-mix(in srgb, var(--chip-color) 16%, var(--rt-paper));
 		color: var(--chip-color);
 	}
-	.quick__chip--works:hover:not(.quick__chip--on):not(.quick__chip--shake),
-	.quick__chip--fails:hover:not(.quick__chip--on):not(.quick__chip--shake) {
-		background: color-mix(in srgb, var(--chip-color) 28%, var(--rt-paper));
+	@media (hover: hover) {
+		.quick__chip--works:hover:not(.quick__chip--on):not(.quick__chip--shake),
+		.quick__chip--fails:hover:not(.quick__chip--on):not(.quick__chip--shake) {
+			background: color-mix(in srgb, var(--chip-color) 28%, var(--rt-paper));
+		}
 	}
 	.quick__chip--works {
 		--chip-color: var(--rt-up);
@@ -2200,8 +2210,10 @@
 			box-shadow 90ms ease-out,
 			translate 90ms ease-out;
 	}
-	.quick__key:hover:not(:disabled) {
-		background: color-mix(in srgb, var(--rt-ink) 10%, var(--rt-paper));
+	@media (hover: hover) {
+		.quick__key:hover:not(:disabled) {
+			background: color-mix(in srgb, var(--rt-ink) 10%, var(--rt-paper));
+		}
 	}
 	.quick__key:active:not(:disabled) {
 		translate: 0 0.125rem;
@@ -2429,7 +2441,7 @@
 		position: absolute;
 		top: var(--rt-space-3);
 		right: var(--rt-space-4);
-		z-index: 1;
+		z-index: var(--rt-z-raised);
 	}
 	:global(dialog.rt-sheet:has(.quick__sheet-body--result)) {
 		overflow: hidden;
@@ -2464,7 +2476,7 @@
 			display: none;
 		}
 	}
-	@media (max-width: 47.99rem) {
+	@media (max-width: 767px) {
 		:global(dialog.rt-sheet[open]:has(.quick__sheet-body--full)) {
 			width: 100%;
 			height: 100dvh;
@@ -2533,7 +2545,7 @@
 	.quick__live {
 		display: none;
 	}
-	@media (max-width: 63.99rem) {
+	@media (max-width: 1023px) {
 		.quick--intro .quick__top,
 		.quick--intro .quick__numbers {
 			display: none;
@@ -2583,7 +2595,7 @@
 		.quick__live {
 			position: fixed;
 			inset: auto var(--rt-gutter) calc(var(--rt-space-4) + env(safe-area-inset-bottom));
-			z-index: 100;
+			z-index: var(--rt-z-floating);
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
@@ -2665,16 +2677,16 @@
 			display: none;
 		}
 	}
-	@media (max-width: 47.99rem) {
+	@media (max-width: 767px) {
 		.quick {
 			--rt-bleed: var(--rt-gutter);
 		}
 		.quick :global(.rt-sheet--docked) {
-			z-index: 46;
+			z-index: calc(var(--rt-z-floating) + 1);
 		}
 		.quick__live {
 			bottom: calc(var(--app-tab-bar-space, 0rem) + var(--rt-space-3));
-			z-index: 44;
+			z-index: var(--rt-z-floating);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

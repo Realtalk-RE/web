@@ -153,10 +153,12 @@
 		opacity: var(--rt-disabled-opacity);
 	}
 
-	.rt-button:hover:not(:disabled) {
-		transition:
-			background-color 0.15s ease,
-			opacity 0.15s ease;
+	@media (hover: hover) {
+		.rt-button:hover:not(:disabled) {
+			transition:
+				background-color 0.15s ease,
+				opacity 0.15s ease;
+		}
 	}
 	.rt-button:active:not(:disabled) {
 		box-shadow: none;
@@ -202,8 +204,10 @@
 		background: var(--rt-cta);
 		color: var(--rt-on-cta);
 	}
-	.rt-button--primary:hover:not(:disabled) {
-		background: color-mix(in srgb, var(--rt-cta) 86%, black);
+	@media (hover: hover) {
+		.rt-button--primary:hover:not(:disabled) {
+			background: color-mix(in srgb, var(--rt-cta) 86%, black);
+		}
 	}
 	.rt-button--primary {
 		overflow: hidden;
@@ -257,10 +261,12 @@
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 		color: var(--rt-ink);
 	}
-	.rt-button--outline:hover:not(:disabled) {
-		box-shadow:
-			inset 0 0 0 1px var(--rt-line),
-			var(--rt-shadow-raise);
+	@media (hover: hover) {
+		.rt-button--outline:hover:not(:disabled) {
+			box-shadow:
+				inset 0 0 0 1px var(--rt-line),
+				var(--rt-shadow-raise);
+		}
 	}
 
 	/* Tint — a 10% Blue wash, Blue Text, meta size. A quiet blue suggestion, not the cta. */
@@ -276,15 +282,19 @@
 		background: none;
 		color: var(--rt-ink);
 	}
-	.rt-button--ghost:hover:not(:disabled) {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.rt-button--ghost:hover:not(:disabled) {
+			background: var(--rt-wash);
+		}
 	}
 	.rt-button--ghost-quiet {
 		background: none;
 		color: var(--rt-ink-2);
 	}
-	.rt-button--ghost-quiet:hover:not(:disabled) {
-		color: var(--rt-ink);
+	@media (hover: hover) {
+		.rt-button--ghost-quiet:hover:not(:disabled) {
+			color: var(--rt-ink);
+		}
 	}
 
 	/* Link — no fill, Ink 2, underlined meta. Text doesn't lift. */
@@ -296,8 +306,10 @@
 		line-height: var(--rt-meta-line);
 		text-decoration: underline;
 	}
-	.rt-button--link:hover:not(:disabled) {
-		box-shadow: none;
+	@media (hover: hover) {
+		.rt-button--link:hover:not(:disabled) {
+			box-shadow: none;
+		}
 	}
 
 	/* Inverse — on a dark surface: on-cta fill, cta text. */
@@ -310,8 +322,10 @@
 		background: var(--rt-error);
 		color: var(--rt-paper);
 	}
-	.rt-button--destructive:hover:not(:disabled) {
-		background: color-mix(in srgb, var(--rt-error) 88%, var(--rt-ink));
+	@media (hover: hover) {
+		.rt-button--destructive:hover:not(:disabled) {
+			background: color-mix(in srgb, var(--rt-error) 88%, var(--rt-ink));
+		}
 	}
 
 	/* Icon — circular, paper, raised. No label (pass aria-label). */

@@ -228,7 +228,7 @@
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 	}
-	@media (max-width: 900px) {
+	@media (max-width: 1023px) {
 		.mk__explore {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -284,7 +284,7 @@
 		gap: 1rem;
 	}
 	.mk__how {
-		max-width: 44rem;
+		max-width: var(--rt-width-read);
 	}
 	.mk__controls {
 		display: flex;

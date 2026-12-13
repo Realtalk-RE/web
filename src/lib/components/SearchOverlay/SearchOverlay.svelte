@@ -414,7 +414,7 @@
 		--rt-search-lead: 1.0625rem;
 		position: fixed;
 		inset: 0;
-		z-index: 60;
+		z-index: var(--rt-z-overlay);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -501,7 +501,7 @@
 
 	.rt-search__bar {
 		flex: none;
-		z-index: 1;
+		z-index: var(--rt-z-raised);
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;

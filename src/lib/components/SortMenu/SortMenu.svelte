@@ -199,7 +199,7 @@
 
 	.rt-sort-menu__list {
 		position: absolute;
-		z-index: 5;
+		z-index: calc(var(--rt-z-raised) + 4);
 		top: calc(100% + 0.5rem);
 		left: 0;
 		min-width: 12rem;

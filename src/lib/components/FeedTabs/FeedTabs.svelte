@@ -44,8 +44,10 @@
 		cursor: pointer;
 		transition: background-color 0.2s ease;
 	}
-	.rt-feed-tabs__tab:hover {
-		background: color-mix(in srgb, var(--rt-ink) 6%, transparent);
+	@media (hover: hover) {
+		.rt-feed-tabs__tab:hover {
+			background: color-mix(in srgb, var(--rt-ink) 6%, transparent);
+		}
 	}
 	.rt-feed-tabs__tab[aria-current='page'] {
 		color: var(--rt-ink);

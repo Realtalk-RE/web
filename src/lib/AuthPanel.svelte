@@ -212,7 +212,7 @@
 	}
 	.auth__panel {
 		width: 100%;
-		max-width: 26rem;
+		max-width: var(--rt-width-narrow);
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-4);
@@ -308,7 +308,7 @@
 		.auth {
 			position: fixed;
 			inset: 0;
-			z-index: 60;
+			z-index: var(--rt-z-overlay);
 			min-height: 0;
 			background: none;
 			pointer-events: none;
@@ -330,7 +330,7 @@
 		.auth__panel {
 			position: relative;
 			box-sizing: border-box;
-			max-width: 28rem;
+			max-width: var(--rt-width-narrow);
 			max-height: 100%;
 			overflow-y: auto;
 			padding: 2.5rem var(--rt-space-6) var(--rt-space-6);
@@ -386,7 +386,7 @@
 		.auth--sheet {
 			position: fixed;
 			inset: 0;
-			z-index: 60;
+			z-index: var(--rt-z-overlay);
 			min-height: 0;
 			background: none;
 			pointer-events: none;

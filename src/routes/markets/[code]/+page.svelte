@@ -258,7 +258,7 @@
 		gap: var(--rt-space-6);
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 64rem;
+		max-width: var(--rt-width-wide);
 		margin: 0 auto;
 		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-8);
 		font-family: var(--rt-font-family);
@@ -366,7 +366,7 @@
 	.market__meta a {
 		color: var(--rt-blue-text);
 	}
-	@media (max-width: 60rem) {
+	@media (max-width: 1023px) {
 		.market__columns {
 			grid-template-columns: minmax(0, 1fr);
 			gap: var(--rt-space-6);

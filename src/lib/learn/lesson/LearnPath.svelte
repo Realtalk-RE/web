@@ -3,7 +3,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { hydrateProgress, isDone } from './progress.svelte.js';
-	import { play } from './sound.js';
+	import { play } from '#lib/feedback/sound.js';
 	import LessonArt from './iso/LessonArt.svelte';
 
 	let { subjectId, topics, readHref } = $props();
@@ -125,13 +125,13 @@
 		flex-direction: column;
 		gap: var(--rt-space-6);
 		width: 100%;
-		max-width: 32rem;
+		max-width: var(--rt-width-narrow);
 		margin: 0 auto;
 	}
 	.dock {
 		position: sticky;
 		bottom: calc(var(--app-tab-bar-space, 0px) + var(--rt-space-3));
-		z-index: 2;
+		z-index: calc(var(--rt-z-raised) + 1);
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-3);
@@ -344,12 +344,16 @@
 		filter: saturate(0.35);
 		opacity: 0.7;
 	}
-	.node--later .node__button:hover .node__art {
-		filter: none;
-		opacity: 1;
+	@media (hover: hover) {
+		.node--later .node__button:hover .node__art {
+			filter: none;
+			opacity: 1;
+		}
 	}
-	.node__button:hover {
-		scale: 1.06;
+	@media (hover: hover) {
+		.node__button:hover {
+			scale: 1.06;
+		}
 	}
 	.node__button:active .node__art {
 		translate: -50% 0.25rem;
@@ -407,8 +411,10 @@
 		color: var(--rt-blue-text);
 		text-decoration: none;
 	}
-	.node__read:hover {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.node__read:hover {
+			text-decoration: underline;
+		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.trail {

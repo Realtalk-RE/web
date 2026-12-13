@@ -100,7 +100,7 @@
 
 	@media (max-width: 767px) {
 		.me {
-			max-width: 28rem;
+			max-width: var(--rt-width-narrow);
 			padding: var(--rt-space-6) var(--rt-gutter);
 		}
 	}

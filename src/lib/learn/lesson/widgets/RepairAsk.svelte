@@ -1,7 +1,7 @@
 <script>
 	import Scene from '../Scene.svelte';
 	import { money } from '../format.js';
-	import { play } from '../sound.js';
+	import { play } from '#lib/feedback/sound.js';
 
 	let { value = $bindable({}), locked = false } = $props();
 

@@ -70,7 +70,7 @@
 	}
 	.discover__lede {
 		margin: 0;
-		max-width: 40rem;
+		max-width: var(--rt-width-read);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
@@ -92,12 +92,12 @@
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: var(--rt-space-4);
 	}
-	@media (max-width: 70rem) {
+	@media (max-width: 1023px) {
 		.discover__grid {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
-	@media (max-width: 56rem) {
+	@media (max-width: 767px) {
 		.discover__grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}

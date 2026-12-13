@@ -16,7 +16,7 @@
 			icon: 'mic',
 			name: 'The Greene Room',
 			note: 'Live rooms with David and guests',
-			href: '/spaces'
+			href: '/live'
 		},
 		{ icon: 'book', name: 'Free guides', note: 'PDFs from David’s books', href: '/guides' },
 		{ icon: 'people', name: 'Mentorship', note: 'Coaching with David', href: '/mentorship' }
@@ -91,8 +91,10 @@
 		text-decoration: none;
 		cursor: pointer;
 	}
-	.network__card:hover {
-		box-shadow: var(--rt-shadow-raise);
+	@media (hover: hover) {
+		.network__card:hover {
+			box-shadow: var(--rt-shadow-raise);
+		}
 	}
 	.network__card:focus-visible {
 		outline: var(--rt-focus-ring);

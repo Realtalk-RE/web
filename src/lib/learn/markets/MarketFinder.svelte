@@ -368,8 +368,10 @@
 		text-align: left;
 		cursor: pointer;
 	}
-	.mf__match:hover .mf__match-name {
-		color: var(--rt-blue-text);
+	@media (hover: hover) {
+		.mf__match:hover .mf__match-name {
+			color: var(--rt-blue-text);
+		}
 	}
 	.mf__rank {
 		flex: none;

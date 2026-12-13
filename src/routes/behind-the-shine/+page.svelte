@@ -98,7 +98,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1.5rem;
-		max-width: 40rem;
+		max-width: var(--rt-width-read);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}

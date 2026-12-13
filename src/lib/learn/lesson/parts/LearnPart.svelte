@@ -1,6 +1,6 @@
 <script>
 	import WidgetSlot from './WidgetSlot.svelte';
-	import { play } from '../sound.js';
+	import { play } from '#lib/feedback/sound.js';
 
 	let { step } = $props();
 

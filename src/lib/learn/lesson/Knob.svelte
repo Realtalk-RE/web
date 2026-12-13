@@ -1,5 +1,5 @@
 <script>
-	import { play } from './sound.js';
+	import { play } from '#lib/feedback/sound.js';
 
 	let { label, value = $bindable(0), min = 0, max = 100, step = 1, format = (v) => v } = $props();
 

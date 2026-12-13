@@ -457,7 +457,7 @@
 
 	.rt-search-map__notice {
 		position: absolute;
-		z-index: 4;
+		z-index: calc(var(--rt-z-raised) + 3);
 		left: 1rem;
 		right: 1rem;
 		bottom: 5rem;
@@ -479,7 +479,7 @@
 		top: 1rem;
 		left: 1rem;
 		right: 1rem;
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
@@ -509,7 +509,7 @@
 		position: absolute;
 		top: 5rem;
 		right: 1rem;
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 	}
 
 	.rt-search-map__canvas {
@@ -522,7 +522,7 @@
 		left: 0;
 		right: 0;
 		bottom: var(--rt-search-map-sheet-bottom, 0px);
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
@@ -562,7 +562,7 @@
 
 	.rt-search-map__map-button {
 		position: absolute;
-		z-index: 4;
+		z-index: calc(var(--rt-z-raised) + 3);
 		left: 50%;
 		bottom: calc(var(--rt-search-map-sheet-bottom, 0px) + 1.25rem);
 		transform: translateX(-50%);
@@ -667,7 +667,7 @@
 		top: 4.5rem;
 		left: 1rem;
 		right: 4.5rem;
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 	}
 	.rt-search-map__legend > :global(*) {
 		width: 100%;
@@ -701,7 +701,7 @@
 		top: 1.5rem;
 		left: calc(1.5rem + 22rem + 1rem);
 		right: calc(1.5rem + 22rem + 1rem);
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 		display: flex;
 		justify-content: center;
 		pointer-events: none;
@@ -717,7 +717,7 @@
 		top: 1.5rem;
 		right: 1.5rem;
 		bottom: 1.5rem;
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 		width: 22rem;
 		display: flex;
 		flex-direction: column;
@@ -736,14 +736,14 @@
 		position: absolute;
 		right: 1rem;
 		bottom: 1rem;
-		z-index: 4;
+		z-index: calc(var(--rt-z-raised) + 3);
 	}
 
 	.rt-search-map__panel {
 		position: absolute;
 		top: 5.5rem;
 		left: 1.5rem;
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 		width: 22rem;
 		max-height: calc(100% - 7rem);
 		display: flex;

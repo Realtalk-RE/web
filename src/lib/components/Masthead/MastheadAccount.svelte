@@ -194,7 +194,7 @@
 
 	.rt-masthead-account__list {
 		position: absolute;
-		z-index: 30;
+		z-index: var(--rt-z-menu);
 		top: calc(100% + 0.75rem);
 		right: 0;
 		min-width: 13rem;

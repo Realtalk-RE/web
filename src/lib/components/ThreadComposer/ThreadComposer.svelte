@@ -753,9 +753,11 @@
 		color: var(--rt-ink-2);
 		cursor: pointer;
 	}
-	.rt-thread-composer__tools button:hover:not(:disabled) {
-		background: var(--rt-wash);
-		color: var(--rt-ink);
+	@media (hover: hover) {
+		.rt-thread-composer__tools button:hover:not(:disabled) {
+			background: var(--rt-wash);
+			color: var(--rt-ink);
+		}
 	}
 	.rt-thread-composer__tools button[aria-pressed='true'] {
 		color: var(--rt-blue-text);
@@ -791,8 +793,10 @@
 		text-align: left;
 		cursor: pointer;
 	}
-	.rt-thread-composer__listings button:hover {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.rt-thread-composer__listings button:hover {
+			background: var(--rt-wash);
+		}
 	}
 	.rt-thread-composer__listings button > span:first-child {
 		display: flex;

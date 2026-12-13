@@ -264,8 +264,10 @@
 		text-align: left;
 		cursor: pointer;
 	}
-	.rt-deal-poll__answer:hover {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.rt-deal-poll__answer:hover {
+			background: var(--rt-wash);
+		}
 	}
 
 	.rt-deal-poll__result {

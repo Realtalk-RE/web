@@ -56,8 +56,10 @@
 		transform: rotateY(var(--rt-book-tilt)) rotateX(4deg);
 		transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	.rt-book:hover .rt-book__body {
-		transform: rotateY(-8deg) rotateX(2deg);
+	@media (hover: hover) {
+		.rt-book:hover .rt-book__body {
+			transform: rotateY(-8deg) rotateX(2deg);
+		}
 	}
 	.rt-book__front,
 	.rt-book__back,

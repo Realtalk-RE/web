@@ -132,7 +132,7 @@
 		flex-direction: column;
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 30rem;
+		max-width: var(--rt-width-narrow);
 		min-height: 100dvh;
 		margin: 0 auto;
 		padding: 0.75rem var(--rt-gutter) calc(2.5rem + env(safe-area-inset-bottom, 0px));

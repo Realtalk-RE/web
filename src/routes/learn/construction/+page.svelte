@@ -44,7 +44,7 @@
 	}
 	.learn__note {
 		margin: 0;
-		max-width: 44rem;
+		max-width: var(--rt-width-read);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
@@ -56,7 +56,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		max-width: 44rem;
+		max-width: var(--rt-width-read);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 	}

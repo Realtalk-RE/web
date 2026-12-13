@@ -198,7 +198,7 @@
 	.rt-profile-header__avatar {
 		--rt-profile-avatar: 8.375rem;
 		position: relative;
-		z-index: 1;
+		z-index: var(--rt-z-raised);
 		display: flex;
 		margin-top: calc(var(--rt-profile-avatar) / -2);
 		border-radius: 50%;

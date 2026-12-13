@@ -218,8 +218,10 @@
 	tfoot tr {
 		border-top: 0;
 	}
-	tbody tr:hover {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		tbody tr:hover {
+			background: var(--rt-wash);
+		}
 	}
 	tbody tr:first-child {
 		border-top: 0;

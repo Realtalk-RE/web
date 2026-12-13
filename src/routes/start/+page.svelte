@@ -486,7 +486,7 @@
 		flex-direction: column;
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 30rem;
+		max-width: var(--rt-width-narrow);
 		min-height: 100dvh;
 		margin: 0 auto;
 		padding: calc(1.25rem + env(safe-area-inset-top, 0px)) var(--rt-gutter) 0;
@@ -568,7 +568,7 @@
 	.start__foot {
 		position: sticky;
 		bottom: 0;
-		z-index: 4;
+		z-index: calc(var(--rt-z-raised) + 3);
 		padding: 0.75rem 0 calc(1.5rem + env(safe-area-inset-bottom, 0px));
 		background: var(--rt-screen);
 		display: flex;

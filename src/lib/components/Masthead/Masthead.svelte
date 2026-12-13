@@ -331,7 +331,7 @@
 	}
 
 	.rt-masthead--desktop {
-		z-index: 20;
+		z-index: var(--rt-z-sticky);
 		box-shadow: 0 1px 0 var(--rt-line);
 	}
 
@@ -462,7 +462,7 @@
 
 	.rt-masthead__more-list {
 		position: absolute;
-		z-index: 30;
+		z-index: var(--rt-z-menu);
 		top: calc(100% + 0.75rem);
 		right: 0;
 		min-width: 11rem;
@@ -527,12 +527,16 @@
 		transition: opacity 120ms ease-out;
 	}
 
-	.rt-masthead__section:hover {
-		color: var(--rt-ink);
+	@media (hover: hover) {
+		.rt-masthead__section:hover {
+			color: var(--rt-ink);
+		}
 	}
 
-	.rt-masthead__section:hover::before {
-		opacity: 1;
+	@media (hover: hover) {
+		.rt-masthead__section:hover::before {
+			opacity: 1;
+		}
 	}
 
 	.rt-masthead__section--active {
@@ -615,7 +619,7 @@
 		left: 0;
 		right: 0;
 		top: 7.5rem;
-		z-index: 25;
+		z-index: var(--rt-z-menu);
 	}
 	.rt-masthead__menu--under-live {
 		top: 11.25rem;
@@ -663,8 +667,10 @@
 		transition: background-color 120ms ease-out;
 	}
 
-	.rt-masthead__banner-close:hover {
-		background: color-mix(in srgb, var(--rt-on-cta) 32%, transparent);
+	@media (hover: hover) {
+		.rt-masthead__banner-close:hover {
+			background: color-mix(in srgb, var(--rt-on-cta) 32%, transparent);
+		}
 	}
 
 	.rt-masthead__banner-close:focus-visible {

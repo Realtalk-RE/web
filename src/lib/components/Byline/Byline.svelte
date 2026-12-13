@@ -93,8 +93,10 @@
 		text-decoration: none;
 	}
 
-	.rt-byline__sources:hover {
-		color: var(--rt-ink);
+	@media (hover: hover) {
+		.rt-byline__sources:hover {
+			color: var(--rt-ink);
+		}
 	}
 
 	.rt-byline__sources:focus-visible {

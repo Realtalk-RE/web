@@ -183,8 +183,10 @@
 		color: var(--rt-blue-text);
 		text-decoration: none;
 	}
-	.rt-map-legend-card__source:hover {
-		color: var(--rt-ink);
+	@media (hover: hover) {
+		.rt-map-legend-card__source:hover {
+			color: var(--rt-ink);
+		}
 	}
 	.rt-map-legend-card__source--text {
 		font-weight: 400;
@@ -208,7 +210,9 @@
 		color: var(--rt-ink);
 		cursor: pointer;
 	}
-	.rt-map-legend-card__close:hover {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.rt-map-legend-card__close:hover {
+			background: var(--rt-wash);
+		}
 	}
 </style>

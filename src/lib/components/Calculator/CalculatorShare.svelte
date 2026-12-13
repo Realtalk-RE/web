@@ -276,8 +276,10 @@
 		cursor: pointer;
 		transition: background-color 120ms ease-out;
 	}
-	.rt-calc-share__option:hover {
-		background: color-mix(in srgb, var(--rt-ink) 8%, var(--rt-wash));
+	@media (hover: hover) {
+		.rt-calc-share__option:hover {
+			background: color-mix(in srgb, var(--rt-ink) 8%, var(--rt-wash));
+		}
 	}
 	.rt-calc-share__option:focus-visible {
 		outline: var(--rt-focus-ring);
@@ -287,8 +289,10 @@
 		background: color-mix(in srgb, var(--rt-blue) 10%, transparent);
 		color: var(--rt-blue-text);
 	}
-	.rt-calc-share__option--main:hover {
-		background: color-mix(in srgb, var(--rt-blue) 16%, transparent);
+	@media (hover: hover) {
+		.rt-calc-share__option--main:hover {
+			background: color-mix(in srgb, var(--rt-blue) 16%, transparent);
+		}
 	}
 	.rt-calc-share__badge {
 		flex: none;

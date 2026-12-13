@@ -118,7 +118,7 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 2rem;
-		max-width: 56rem;
+		max-width: var(--rt-width-wide);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}

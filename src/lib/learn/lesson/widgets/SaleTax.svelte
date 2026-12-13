@@ -2,7 +2,7 @@
 	import Knob from '../Knob.svelte';
 	import Scene from '../Scene.svelte';
 	import { money } from '../format.js';
-	import { play } from '../sound.js';
+	import { play } from '#lib/feedback/sound.js';
 
 	let { value = $bindable({}), locked = false, basis = 250000, choose = false } = $props();
 

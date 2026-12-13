@@ -4,7 +4,7 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import { burst } from '#lib/components/Confetti/Confetti.svelte';
-	import { play } from './sound.js';
+	import { play } from '#lib/feedback/sound.js';
 
 	let { lesson, result, exitHref } = $props();
 
@@ -98,7 +98,7 @@
 		justify-content: center;
 		gap: var(--rt-space-4);
 		width: 100%;
-		max-width: 30rem;
+		max-width: var(--rt-width-narrow);
 		margin: 0 auto;
 		padding: var(--rt-space-7) 0;
 		text-align: center;

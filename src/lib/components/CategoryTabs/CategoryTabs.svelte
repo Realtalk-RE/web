@@ -141,9 +141,11 @@
 		font-weight: 500;
 		transition: background-color 0.2s ease;
 	}
-	.rt-category-tabs--bar .rt-category-tabs__tab:hover,
-	.rt-category-tabs--strip .rt-category-tabs__tab:hover {
-		background: color-mix(in srgb, var(--rt-ink) 6%, transparent);
+	@media (hover: hover) {
+		.rt-category-tabs--bar .rt-category-tabs__tab:hover,
+		.rt-category-tabs--strip .rt-category-tabs__tab:hover {
+			background: color-mix(in srgb, var(--rt-ink) 6%, transparent);
+		}
 	}
 	.rt-category-tabs--bar .rt-category-tabs__tab img,
 	.rt-category-tabs--strip .rt-category-tabs__tab img {

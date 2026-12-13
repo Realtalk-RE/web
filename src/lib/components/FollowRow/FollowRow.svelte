@@ -80,8 +80,10 @@
 		inset: 0;
 	}
 
-	.rt-follow-row__name:hover {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.rt-follow-row__name:hover {
+			text-decoration: underline;
+		}
 	}
 
 	.rt-follow-row__name:focus-visible {

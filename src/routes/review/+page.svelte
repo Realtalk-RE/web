@@ -144,7 +144,7 @@
 
 <style>
 	.review {
-		max-width: 48rem;
+		max-width: var(--rt-width-wide);
 		margin: 0 auto;
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-7);
 		box-sizing: border-box;

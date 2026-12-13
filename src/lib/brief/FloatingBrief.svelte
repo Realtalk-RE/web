@@ -194,7 +194,7 @@
 		.floating-brief {
 			display: block;
 			position: fixed;
-			z-index: 44;
+			z-index: var(--rt-z-floating);
 			box-sizing: border-box;
 			touch-action: none;
 			cursor: grab;
@@ -216,7 +216,7 @@
 		.floating-brief-slots {
 			position: fixed;
 			inset: 0;
-			z-index: 43;
+			z-index: calc(var(--rt-z-floating) - 1);
 			pointer-events: none;
 		}
 		.floating-brief-slot {

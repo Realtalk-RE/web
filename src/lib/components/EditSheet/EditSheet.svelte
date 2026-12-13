@@ -131,7 +131,7 @@
 	.rt-edit-sheet-overlay {
 		position: fixed;
 		inset: 0;
-		z-index: 70;
+		z-index: var(--rt-z-modal);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);

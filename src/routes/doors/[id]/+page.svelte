@@ -235,7 +235,7 @@
 		gap: var(--rt-space-4);
 		align-items: start;
 	}
-	@media (min-width: 48rem) {
+	@media (min-width: 768px) {
 		.door__cards {
 			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 		}
@@ -305,7 +305,7 @@
 	.door__stats {
 		overflow-wrap: anywhere;
 	}
-	@media (min-width: 48rem) {
+	@media (min-width: 768px) {
 		.door__stats {
 			width: fit-content;
 			max-width: 100%;

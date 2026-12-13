@@ -23,6 +23,8 @@
 	import { recordVisit } from '#lib/home/recent.svelte.js';
 	import AuthPanel from '#lib/AuthPanel.svelte';
 	import { swipeTabs } from '#lib/swipeTabs.js';
+	import { feedback } from '#lib/feedback/index.js';
+	import { footerColumns as columnsFor, LEGAL_LINKS } from '#lib/nav.js';
 
 	let { children } = $props();
 
@@ -54,44 +56,20 @@
 		!chromeless && !/^\/(map|topics)(\/|$)/.test(page.url.pathname) && page.url.pathname !== '/'
 	);
 
-	const footerColumns = [
-		{
-			title: 'Read',
-			links: [
-				{ label: 'Feed', href: '/' },
-				{ label: 'Videos', href: '/videos' }
-			]
-		},
-		{
-			title: 'Tools',
-			links: [
-				{ label: 'Map', href: '/map' },
-				{ label: 'Analyze', href: '/analyze' },
-				{ label: 'Learn', href: '/learn' },
-				{ label: 'Free guides', href: '/guides' },
-				{ label: 'Ask David', href: '/ask' },
-				{ label: 'What did you pay?', href: '/prices' }
-			]
-		},
-		{
-			title: 'Trust',
-			links: [
-				{ label: 'How we check', href: '/trust' },
-				{ label: 'Manager reviews', href: '/managers' },
-				{ label: 'Get started', href: '/start' },
-				{ label: 'Mentorship', href: '/mentorship' },
-				...(BETA ? [{ label: 'About the beta', href: '/beta' }] : []),
-				{ label: 'RealTalk Plus', href: '/membership' }
-			]
-		}
-	];
+	const footerColumns = columnsFor({ beta: BETA });
+	const legalLinks = LEGAL_LINKS;
 
-	const legalLinks = [
-		{ label: 'Privacy', href: '/privacy' },
-		{ label: 'Terms', href: '/terms' },
-		{ label: 'Our promise', href: '/promise' },
-		{ label: 'Our companies', href: '/companies' }
-	];
+	const TAPPABLE =
+		'button, a[href], [role="tab"], [role="button"], [role="switch"], input[type="checkbox"], label';
+	function tapFeedback(event) {
+		if (event.pointerType !== 'touch') return;
+		if (event.target.closest?.(TAPPABLE)) feedback('tap');
+	}
+
+	$effect(() => {
+		document.addEventListener('pointerdown', tapFeedback, { passive: true });
+		return () => document.removeEventListener('pointerdown', tapFeedback);
+	});
 
 	const baseTabs = [
 		{ id: 'home', icon: 'today', label: 'Feed' },
@@ -297,14 +275,14 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		z-index: 45;
+		z-index: var(--rt-z-tabbar);
 		pointer-events: none;
 	}
 	.app-shell__nav > :global(*) {
 		pointer-events: auto;
 	}
 	.app-shell__content :global(.rt-paywall__scrim:not(.rt-paywall__scrim--contained)) {
-		z-index: 8;
+		z-index: calc(var(--rt-z-sticky) - 1);
 	}
 	.app-shell__content :global(.rt-paywall--sheet:not(.rt-paywall--contained)) {
 		--app-chrome-top: calc(8rem + var(--app-brief-space, 0px));
@@ -313,7 +291,7 @@
 		max-height: calc(100dvh - var(--app-chrome-top) - var(--app-chrome-bottom));
 		overscroll-behavior: contain;
 		overscroll-behavior-x: none;
-		z-index: 9;
+		z-index: var(--rt-z-sticky);
 	}
 	.app-shell:has(:global(.rt-masthead__live))
 		.app-shell__content

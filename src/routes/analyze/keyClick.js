@@ -1,4 +1,4 @@
-import { tap } from './haptics.js';
+import { tap } from '#lib/feedback/haptics.js';
 
 let context;
 

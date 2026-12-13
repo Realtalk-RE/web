@@ -68,12 +68,16 @@
 	.rt-category-tile--flat {
 		box-shadow: none;
 	}
-	a.rt-category-tile:hover {
-		background: var(--rt-motion-tint);
+	@media (hover: hover) {
+		a.rt-category-tile:hover {
+			background: var(--rt-motion-tint);
+		}
 	}
-	a.rt-category-tile--flat:hover {
-		background: var(--rt-paper);
-		box-shadow: inset 0 0 0 1px var(--rt-line);
+	@media (hover: hover) {
+		a.rt-category-tile--flat:hover {
+			background: var(--rt-paper);
+			box-shadow: inset 0 0 0 1px var(--rt-line);
+		}
 	}
 	a.rt-category-tile:focus-visible {
 		outline: var(--rt-focus-ring);

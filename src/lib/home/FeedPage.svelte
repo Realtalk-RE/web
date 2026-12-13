@@ -913,7 +913,7 @@
 	}
 	.feed__col--held {
 		position: relative;
-		z-index: 4;
+		z-index: calc(var(--rt-z-raised) + 3);
 		background: var(--rt-wash);
 		box-shadow: var(--rt-shadow-raise);
 		border-radius: var(--rt-radius-squircle-40);
@@ -925,7 +925,7 @@
 	}
 	.feed__col--settling {
 		position: relative;
-		z-index: 4;
+		z-index: calc(var(--rt-z-raised) + 3);
 		background: var(--rt-wash);
 		border-radius: var(--rt-radius-squircle-40);
 		corner-shape: var(--rt-corner-shape);

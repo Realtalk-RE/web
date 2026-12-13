@@ -283,7 +283,7 @@
 	::view-transition-group(rt-morph-panel) {
 		animation-duration: 520ms;
 		animation-timing-function: var(--rt-motion-ease);
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 	}
 	::view-transition-old(rt-morph-panel),
 	::view-transition-new(rt-morph-panel) {
@@ -313,7 +313,7 @@
 	::view-transition-group(rt-header-mobile),
 	::view-transition-group(rt-header-desktop) {
 		animation: none;
-		z-index: 2;
+		z-index: calc(var(--rt-z-raised) + 1);
 	}
 	::view-transition-old(rt-feed-indicator),
 	::view-transition-new(rt-feed-indicator) {

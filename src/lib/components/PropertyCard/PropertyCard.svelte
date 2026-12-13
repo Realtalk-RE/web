@@ -125,6 +125,8 @@
 	.rt-property-card {
 		display: flex;
 		flex-direction: column;
+		box-sizing: border-box;
+		height: 100%;
 		padding: 0.5rem;
 		background: var(--rt-paper);
 		border-radius: var(--rt-radius-squircle-40);

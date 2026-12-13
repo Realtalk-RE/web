@@ -11,7 +11,7 @@
 	import GoalPart from './parts/GoalPart.svelte';
 	import SortPart from './parts/SortPart.svelte';
 	import LessonDone from './LessonDone.svelte';
-	import { isMuted, play, setMuted } from './sound.js';
+	import { isMuted, play, setMuted } from '#lib/feedback/sound.js';
 	import { finishLesson, hydrateProgress, progress, saveStep } from './progress.svelte.js';
 
 	let { lesson, exitHref } = $props();
@@ -253,7 +253,7 @@
 	.player {
 		position: fixed;
 		inset: 0;
-		z-index: 50;
+		z-index: var(--rt-z-overlay);
 		display: flex;
 		flex-direction: column;
 		background: var(--rt-screen);
@@ -325,7 +325,7 @@
 		display: flex;
 		flex-direction: column;
 		width: 100%;
-		max-width: 76rem;
+		max-width: var(--rt-width-max);
 		margin: 0 auto;
 		box-sizing: border-box;
 		padding: 0 var(--rt-gutter) var(--rt-gutter);
@@ -336,7 +336,7 @@
 		flex-direction: column;
 		gap: var(--rt-space-5);
 		width: 100%;
-		max-width: 36rem;
+		max-width: var(--rt-width-read);
 		margin: 0 auto;
 		padding: var(--rt-space-6) 0;
 	}
@@ -375,7 +375,7 @@
 		flex-direction: column;
 		gap: var(--rt-space-3);
 		width: 100%;
-		max-width: 36rem;
+		max-width: var(--rt-width-read);
 		margin: 0 auto;
 		box-sizing: border-box;
 		padding: var(--rt-space-4);

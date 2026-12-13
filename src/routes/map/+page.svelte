@@ -182,7 +182,7 @@
 			.map((v) => v.toFixed(4))
 			.join(',');
 		const search = ++areaSearch;
-		listListings(home, bbox).then((loaded) => {
+		listListings(nearestMarket(bounds).code, bbox).then((loaded) => {
 			if (search !== areaSearch) return;
 			listings = loaded;
 			selectedIndex = null;
@@ -249,7 +249,7 @@
 			goto('/auth');
 			return;
 		}
-		await wishlist.set(home, listing, saved);
+		await wishlist.set(mapMarket.code, listing, saved);
 		notice = wishlist.error;
 	}
 
@@ -572,7 +572,7 @@
 		inset: 0;
 		background: var(--rt-ink);
 		opacity: 0.4;
-		z-index: 50;
+		z-index: calc(var(--rt-z-overlay) - 1);
 	}
 	.map__filter-overlay {
 		position: fixed;
@@ -580,7 +580,7 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		z-index: 51;
+		z-index: var(--rt-z-overlay);
 	}
 
 	@media (min-width: 768px) {
@@ -589,10 +589,10 @@
 			position: absolute;
 		}
 		.map--full .map__scrim {
-			z-index: 9;
+			z-index: calc(var(--rt-z-raised) + 8);
 		}
 		.map--full .map__filter-overlay {
-			z-index: 10;
+			z-index: calc(var(--rt-z-raised) + 9);
 			align-items: center;
 			padding: var(--rt-space-6);
 		}

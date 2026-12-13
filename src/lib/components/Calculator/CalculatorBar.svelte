@@ -85,7 +85,7 @@
 	.rt-calc-bar {
 		position: sticky;
 		bottom: 1rem;
-		z-index: 2;
+		z-index: calc(var(--rt-z-raised) + 1);
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;

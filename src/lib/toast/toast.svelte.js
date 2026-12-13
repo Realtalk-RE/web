@@ -1,3 +1,5 @@
+import { feedback } from '#lib/feedback/index.js';
+
 const HISTORY_KEY = 'rt-activity';
 const MAX_HISTORY = 50;
 
@@ -44,6 +46,7 @@ export function notify(
 		at: Date.now()
 	};
 	current = entry;
+	feedback(icon === 'check' ? 'success' : 'select');
 	if (record) {
 		history = [entry, ...history].slice(0, MAX_HISTORY);
 		write(history);

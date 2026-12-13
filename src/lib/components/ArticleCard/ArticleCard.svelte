@@ -54,6 +54,8 @@
 	.rt-article-card {
 		display: flex;
 		flex-direction: column;
+		box-sizing: border-box;
+		height: 100%;
 		gap: 0.5rem;
 		width: 100%;
 		text-align: left;

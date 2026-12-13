@@ -9,6 +9,7 @@
 	import { clampScroll, nextScrollHide } from '#lib/scrollHide.js';
 	import { getProfile, adoptAccountPhoto, accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
+	import { SECTIONS, moreLinks as navMoreLinks, profilePath } from '#lib/nav.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
 	import BriefPill from '#lib/brief/BriefPill.svelte';
@@ -18,14 +19,7 @@
 
 	const ctx = useClerkContext();
 
-	const sections = [
-		{ id: 'feed', label: 'Feed', href: '/' },
-		{ id: 'podcasts', label: 'Podcasts', href: '/podcasts' },
-		{ id: 'map', label: 'Map', href: '/map' },
-		{ id: 'analyze', label: 'Analyze', href: '/analyze' },
-		{ id: 'doors', label: 'My doors', href: '/portfolio' },
-		{ id: 'learn', label: 'Learn', href: '/learn' }
-	];
+	const sections = SECTIONS;
 
 	const active = $derived.by(() => {
 		const path = page.url.pathname;
@@ -50,14 +44,9 @@
 		return () => clearTimeout(timer);
 	});
 
-	const moreLinks = $derived([
-		{ label: 'Free guides', href: '/guides' },
-		{ label: 'Mentorship', href: '/mentorship' },
-		{ label: 'How we check', href: '/trust' },
-		...(BETA ? [{ label: 'Send feedback', href: feedbackHref(page.url.pathname) }] : []),
-		{ label: 'Terms & conditions', href: '/terms' },
-		{ label: 'Privacy', href: '/privacy' }
-	]);
+	const moreLinks = $derived(
+		navMoreLinks({ feedback: BETA ? feedbackHref(page.url.pathname) : null })
+	);
 
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
@@ -175,7 +164,7 @@
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto(signInHref())}
 		onsubscribe={() => (BETA ? goto(ctx.auth?.userId ? '/beta' : signInHref()) : openPlans())}
-		onprofile={() => goto('/me/profile')}
+		onprofile={() => goto(profilePath(me.handle))}
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
 	>
@@ -212,12 +201,15 @@
 	.site-header {
 		position: sticky;
 		top: 0;
-		z-index: 30;
+		z-index: var(--rt-z-header);
 		transition: transform 220ms ease-out;
 	}
 
-	.site-header:has(:global(.rt-masthead__more-list)) {
-		z-index: 46;
+	.site-header:has(:global([aria-expanded='true'])),
+	.site-header:has(:global(.rt-masthead__more-list)),
+	.site-header:has(:global(.rt-masthead-account__list)),
+	.site-header:has(:global(.rt-masthead__menu)) {
+		z-index: var(--rt-z-menu);
 	}
 
 	.site-header--hidden {
@@ -278,7 +270,7 @@
 		.site-header--mobile {
 			position: sticky;
 			top: 0;
-			z-index: 30;
+			z-index: var(--rt-z-header);
 		}
 
 		:global(.rt-search--mobile) {

@@ -523,7 +523,7 @@
 	.rt-pricing-overlay {
 		position: fixed;
 		inset: 0;
-		z-index: 70;
+		z-index: var(--rt-z-modal);
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		overscroll-behavior-x: none;

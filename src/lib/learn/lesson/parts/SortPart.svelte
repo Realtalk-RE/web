@@ -2,7 +2,7 @@
 	import { flip } from 'svelte/animate';
 	import { crossfade } from 'svelte/transition';
 	import { shuffle } from '../format.js';
-	import { play } from '../sound.js';
+	import { play } from '#lib/feedback/sound.js';
 
 	let { step, status, onready, seed } = $props();
 

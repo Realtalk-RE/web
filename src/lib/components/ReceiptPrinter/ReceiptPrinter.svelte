@@ -253,7 +253,7 @@
 	.rt-receipt-printer__slot {
 		position: absolute;
 		inset: auto 1.5rem var(--rt-printer-inset);
-		z-index: 2;
+		z-index: calc(var(--rt-z-raised) + 1);
 		height: 0.5rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
@@ -262,7 +262,7 @@
 
 	.rt-receipt-printer__output {
 		position: relative;
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 		width: calc(100% - 3rem);
 		margin-top: calc(-1 * var(--rt-printer-inset) - 0.25rem);
 		overflow: visible;

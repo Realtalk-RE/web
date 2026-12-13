@@ -87,7 +87,7 @@
 		background: var(--rt-paper);
 		color: var(--rt-ink);
 		cursor: pointer;
-		z-index: 1;
+		z-index: var(--rt-z-raised);
 	}
 
 	.rt-map-popup__media svg {

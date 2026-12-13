@@ -715,7 +715,7 @@
 	.story__editbar {
 		position: sticky;
 		top: 0;
-		z-index: 4;
+		z-index: calc(var(--rt-z-raised) + 3);
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;

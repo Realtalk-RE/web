@@ -839,8 +839,10 @@
 		text-decoration: none;
 	}
 
-	.rt-reader__author-link:hover b {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.rt-reader__author-link:hover b {
+			text-decoration: underline;
+		}
 	}
 
 	.rt-reader__author-link:focus-visible {
@@ -987,7 +989,7 @@
 	.rt-reader__bar {
 		position: sticky;
 		top: 0;
-		z-index: 1;
+		z-index: var(--rt-z-raised);
 		display: flex;
 		align-items: center;
 		gap: 0.25rem;
@@ -1090,8 +1092,10 @@
 		overflow-wrap: anywhere;
 	}
 
-	.rt-reader__edit:hover {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.rt-reader__edit:hover {
+			background: var(--rt-wash);
+		}
 	}
 
 	.rt-reader__edit:empty::before {
@@ -1151,7 +1155,7 @@
 		position: absolute;
 		top: -1.25rem;
 		right: 0;
-		z-index: 1;
+		z-index: var(--rt-z-raised);
 		display: flex;
 		gap: 0.125rem;
 		padding: 0.125rem;

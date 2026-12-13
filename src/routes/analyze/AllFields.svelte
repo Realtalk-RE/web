@@ -299,7 +299,7 @@
 		letter-spacing: var(--rt-meta-tracking);
 		color: var(--rt-ink-2);
 	}
-	@media (max-width: 899px) {
+	@media (max-width: 1023px) {
 		.all__row {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 0.5rem;

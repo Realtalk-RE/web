@@ -59,7 +59,7 @@
 		flex-direction: column;
 		gap: 0.5rem;
 		width: 100%;
-		max-width: 36rem;
+		max-width: var(--rt-width-read);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
@@ -85,8 +85,10 @@
 		color: var(--rt-ink);
 		text-decoration: none;
 	}
-	.ps__hit:hover {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.ps__hit:hover {
+			background: var(--rt-wash);
+		}
 	}
 	.ps__name {
 		font-weight: var(--rt-title-weight);

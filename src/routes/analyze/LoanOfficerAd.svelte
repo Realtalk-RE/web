@@ -118,7 +118,7 @@
 	.loan-ad__action {
 		display: flex;
 	}
-	@media (max-width: 47.99rem) {
+	@media (max-width: 767px) {
 		.loan-ad__action :global(.rt-button) {
 			flex: 1;
 		}

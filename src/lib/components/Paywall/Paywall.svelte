@@ -111,7 +111,7 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		z-index: 30;
+		z-index: var(--rt-z-header);
 		box-sizing: border-box;
 		width: 100%;
 		max-height: 100dvh;
@@ -136,7 +136,7 @@
 	.rt-paywall__scrim {
 		position: fixed;
 		inset: 0;
-		z-index: 29;
+		z-index: calc(var(--rt-z-header) - 1);
 		background: linear-gradient(
 			to bottom,
 			color-mix(in srgb, var(--rt-ink) 8%, transparent),

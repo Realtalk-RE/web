@@ -57,8 +57,10 @@
 		cursor: pointer;
 		transition: background-color 0.15s ease;
 	}
-	.rt-deal-vote__answer:hover:not(:disabled) {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.rt-deal-vote__answer:hover:not(:disabled) {
+			background: var(--rt-wash);
+		}
 	}
 	.rt-deal-vote__answer[aria-pressed='true'] {
 		color: var(--rt-blue-text);

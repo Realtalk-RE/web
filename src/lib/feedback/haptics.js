@@ -78,7 +78,7 @@ function hasGamepadActuator() {
 function play(name) {
 	try {
 		if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
-		if (reducedMotion()) return;
+		if (reducedMotion() || localStorage.getItem('rt-haptics-off') === '1') return;
 		const pattern = PATTERNS[name];
 		if (canVibrate()) {
 			navigator.vibrate(pattern);

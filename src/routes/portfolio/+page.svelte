@@ -852,7 +852,7 @@
 	.portfolio__form-card {
 		min-width: 0;
 		width: 100%;
-		max-width: 44rem;
+		max-width: var(--rt-width-read);
 		scroll-margin-top: 9rem;
 	}
 	@media (max-width: 767px) {
@@ -1002,7 +1002,7 @@
 			display: none;
 		}
 	}
-	@media (max-width: 47.999rem) {
+	@media (max-width: 767px) {
 		.portfolio__allocation {
 			display: none;
 		}
@@ -1074,7 +1074,7 @@
 	.portfolio__town .portfolio__cards {
 		grid-template-columns: minmax(0, 1fr);
 	}
-	@media (min-width: 64rem) {
+	@media (min-width: 1024px) {
 		.portfolio__overview {
 			grid-template-columns: minmax(0, 1fr) 20rem;
 			column-gap: var(--rt-space-6);
@@ -1086,7 +1086,7 @@
 			margin-inline: 0;
 		}
 	}
-	@media (min-width: 48rem) {
+	@media (min-width: 768px) {
 		.portfolio__chart :global(.rt-segmented) {
 			width: fit-content;
 		}
@@ -1097,7 +1097,7 @@
 		gap: var(--rt-space-4);
 		align-items: start;
 	}
-	@media (min-width: 48rem) {
+	@media (min-width: 768px) {
 		.portfolio__cards:not(.portfolio__town .portfolio__cards) {
 			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 		}

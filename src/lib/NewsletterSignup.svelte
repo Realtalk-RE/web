@@ -71,7 +71,7 @@
 	.signup__note,
 	.signup__fine {
 		margin: 0;
-		max-width: 40rem;
+		max-width: var(--rt-width-read);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
@@ -87,6 +87,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-3);
-		max-width: 28rem;
+		max-width: var(--rt-width-narrow);
 	}
 </style>

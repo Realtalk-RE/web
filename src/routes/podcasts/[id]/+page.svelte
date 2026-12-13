@@ -226,7 +226,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-4);
-		max-width: 56rem;
+		max-width: var(--rt-width-wide);
 	}
 	.episode__player {
 		aspect-ratio: 16 / 9;
@@ -245,7 +245,7 @@
 		display: flex;
 	}
 	.episode__discussion {
-		max-width: 56rem;
+		max-width: var(--rt-width-wide);
 		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
 	}
 	.episode__around {
@@ -254,7 +254,7 @@
 		gap: var(--rt-space-6);
 		align-items: start;
 	}
-	@media (max-width: 60rem) {
+	@media (max-width: 1023px) {
 		.episode__around {
 			grid-template-columns: minmax(0, 1fr);
 		}
@@ -290,7 +290,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-4);
-		max-width: 44rem;
+		max-width: var(--rt-width-read);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);

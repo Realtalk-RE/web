@@ -442,8 +442,10 @@
 		color: var(--rt-ink);
 		text-decoration: none;
 	}
-	.mp__hood:hover {
-		background: var(--rt-motion-tint);
+	@media (hover: hover) {
+		.mp__hood:hover {
+			background: var(--rt-motion-tint);
+		}
 	}
 	.mp__hood-name {
 		font-weight: var(--rt-title-weight);

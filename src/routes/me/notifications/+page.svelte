@@ -68,7 +68,7 @@
 
 <style>
 	.alerts {
-		max-width: 40rem;
+		max-width: var(--rt-width-read);
 		margin: 0 auto;
 		padding: 2rem 1.25rem 4rem;
 		font-family: var(--rt-font-family);

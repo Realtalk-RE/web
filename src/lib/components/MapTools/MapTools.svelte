@@ -427,8 +427,10 @@
 		cursor: pointer;
 		transition: box-shadow 120ms ease-out;
 	}
-	.rt-map-tools__tile:hover {
-		box-shadow: inset 0 0 0 1px var(--rt-line);
+	@media (hover: hover) {
+		.rt-map-tools__tile:hover {
+			box-shadow: inset 0 0 0 1px var(--rt-line);
+		}
 	}
 	.rt-map-tools__tile[aria-pressed='true'] {
 		box-shadow: inset 0 0 0 2px var(--rt-ink);
@@ -461,7 +463,7 @@
 	.rt-map-tools__compare-top {
 		flex: none;
 		position: relative;
-		z-index: 3;
+		z-index: calc(var(--rt-z-raised) + 2);
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
@@ -509,7 +511,7 @@
 		left: 0;
 		right: 0;
 		top: calc(100% + 0.5rem);
-		z-index: 4;
+		z-index: calc(var(--rt-z-raised) + 3);
 		padding: 0.5rem;
 		background: var(--rt-paper);
 		border-radius: var(--rt-radius-squircle-24);

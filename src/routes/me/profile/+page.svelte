@@ -635,7 +635,7 @@
 		}
 	}
 	.me-profile__pending {
-		max-width: 48rem;
+		max-width: var(--rt-width-wide);
 		margin: 0 auto;
 		padding: var(--rt-space-6);
 	}

@@ -92,8 +92,10 @@
 		background: var(--rt-paper);
 		font-weight: 600;
 	}
-	.rt-post-poll__option:hover {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.rt-post-poll__option:hover {
+			background: var(--rt-wash);
+		}
 	}
 
 	.rt-post-poll__result {

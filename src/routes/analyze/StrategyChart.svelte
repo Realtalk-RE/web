@@ -425,8 +425,10 @@
 			color 0.15s ease,
 			border-color 0.15s ease;
 	}
-	.strategy-chart__horizon:hover:not(:disabled) {
-		color: var(--rt-ink);
+	@media (hover: hover) {
+		.strategy-chart__horizon:hover:not(:disabled) {
+			color: var(--rt-ink);
+		}
 	}
 	.strategy-chart__horizon--on {
 		border-bottom-color: var(--rt-ink);
@@ -461,8 +463,10 @@
 			color 0.15s ease,
 			box-shadow 0.15s ease;
 	}
-	.strategy-chart__toggle:hover:not(:disabled) {
-		background: var(--rt-wash);
+	@media (hover: hover) {
+		.strategy-chart__toggle:hover:not(:disabled) {
+			background: var(--rt-wash);
+		}
 	}
 	.strategy-chart__box {
 		display: grid;
@@ -577,7 +581,7 @@
 	.strategy-chart__tip {
 		position: absolute;
 		top: 0;
-		z-index: 1;
+		z-index: var(--rt-z-raised);
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-1);

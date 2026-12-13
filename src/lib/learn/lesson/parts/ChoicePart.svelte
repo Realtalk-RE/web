@@ -1,7 +1,7 @@
 <script>
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import WidgetSlot from './WidgetSlot.svelte';
-	import { play } from '../sound.js';
+	import { play } from '#lib/feedback/sound.js';
 
 	let { step, status, onready } = $props();
 
@@ -88,8 +88,10 @@
 			background-color var(--rt-motion) ease,
 			translate var(--rt-motion-press) ease;
 	}
-	.choice__option:hover:not(:disabled) {
-		background: var(--rt-motion-tint);
+	@media (hover: hover) {
+		.choice__option:hover:not(:disabled) {
+			background: var(--rt-motion-tint);
+		}
 	}
 	.choice__option:active:not(:disabled) {
 		translate: 0 2px;

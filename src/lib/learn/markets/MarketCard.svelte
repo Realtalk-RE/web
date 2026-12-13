@@ -71,8 +71,10 @@
 		color: var(--rt-ink);
 		text-decoration: none;
 	}
-	.mc__name:hover {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.mc__name:hover {
+			text-decoration: underline;
+		}
 	}
 	.mc__meta {
 		margin: 0;

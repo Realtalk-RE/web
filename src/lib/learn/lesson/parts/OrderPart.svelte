@@ -4,7 +4,7 @@
 	import HouseBuild from '../widgets/HouseBuild.svelte';
 	import Loop from '../widgets/Loop.svelte';
 	import { shuffle } from '../format.js';
-	import { play } from '../sound.js';
+	import { play } from '#lib/feedback/sound.js';
 
 	let { step, status, onready, seed } = $props();
 
@@ -215,7 +215,7 @@
 		color: var(--rt-ink-2);
 	}
 	.lifted {
-		z-index: 2;
+		z-index: calc(var(--rt-z-raised) + 1);
 	}
 	.lifted .order__chip {
 		cursor: grabbing;

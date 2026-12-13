@@ -314,8 +314,10 @@
 			transform 160ms cubic-bezier(0.34, 1.5, 0.5, 1),
 			opacity 160ms ease-out;
 	}
-	.deal:hover {
-		transform: translateY(-2px);
+	@media (hover: hover) {
+		.deal:hover {
+			transform: translateY(-2px);
+		}
 	}
 	.deal--dragging {
 		opacity: 0.4;

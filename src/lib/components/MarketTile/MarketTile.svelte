@@ -23,6 +23,8 @@
 	.rt-market-tile {
 		display: flex;
 		flex-direction: column;
+		box-sizing: border-box;
+		height: 100%;
 		overflow: hidden;
 		border-radius: calc(var(--rt-radius-squircle-24) + 0.25rem);
 		corner-shape: var(--rt-corner-shape);
@@ -38,8 +40,10 @@
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
 	}
-	.rt-market-tile:hover {
-		background: var(--rt-motion-tint);
+	@media (hover: hover) {
+		.rt-market-tile:hover {
+			background: var(--rt-motion-tint);
+		}
 	}
 	.rt-market-tile__cover {
 		display: block;

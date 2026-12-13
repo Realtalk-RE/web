@@ -128,7 +128,7 @@
 	.rt-sheet--docked {
 		position: fixed;
 		inset: auto 0 0;
-		z-index: 100;
+		z-index: var(--rt-z-modal);
 		width: 100%;
 		max-height: 88dvh;
 		margin: 0;

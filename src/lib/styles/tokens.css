@@ -100,6 +100,21 @@
 	--rt-space-7: 3rem;
 	--rt-space-8: 4rem;
 	--rt-gutter: 1rem;
+
+	--rt-width-narrow: 30rem;
+	--rt-width-read: 40rem;
+	--rt-width-wide: 64rem;
+	--rt-width-max: 76rem;
+
+	--rt-z-raised: 1;
+	--rt-z-sticky: 20;
+	--rt-z-header: 30;
+	--rt-z-tabbar: 40;
+	--rt-z-floating: 44;
+	--rt-z-menu: 50;
+	--rt-z-overlay: 60;
+	--rt-z-modal: 70;
+	--rt-z-toast: 80;
 }
 
 @media (min-width: 1024px) {

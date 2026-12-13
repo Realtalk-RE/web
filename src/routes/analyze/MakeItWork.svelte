@@ -254,7 +254,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		max-width: 40rem;
+		max-width: var(--rt-width-read);
 		margin: 1.5rem auto 0;
 		padding: 1.25rem;
 		border-radius: var(--rt-radius-squircle-40);
@@ -387,7 +387,7 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 0.5rem;
-		max-width: 40rem;
+		max-width: var(--rt-width-read);
 		margin: 1.5rem auto 0;
 	}
 	.miw__change {

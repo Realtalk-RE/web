@@ -9,6 +9,13 @@
 	import Card from '#lib/components/Card/Card.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import * as forum from '#lib/forums/api.js';
+	import {
+		feedback,
+		hapticsOn,
+		setHapticsOn,
+		soundsMuted,
+		setSoundsMuted
+	} from '#lib/feedback/index.js';
 	import SettingsList from '#lib/components/SettingsList/SettingsList.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
@@ -162,6 +169,21 @@
 		];
 	}
 
+	let soundsOn = $state(!soundsMuted());
+	let vibrationOn = $state(hapticsOn());
+
+	function setSounds(on) {
+		soundsOn = on;
+		setSoundsMuted(!on);
+		if (on) feedback('success');
+	}
+
+	function setVibration(on) {
+		vibrationOn = on;
+		setHapticsOn(on);
+		if (on) feedback('select');
+	}
+
 	let saving = $state(false);
 	let notifyError = $state('');
 	let articleEmails = $state(false);
@@ -296,7 +318,7 @@
 			rows: billingRows(billing)
 		},
 		notify: {
-			label: 'Notifications',
+			label: 'Notifications and sounds',
 			icon: 'bell',
 			note: notifyError,
 			rows: [
@@ -308,6 +330,24 @@
 					sub: 'Each new RealTalk article, the day it’s published',
 					checked: articleEmails,
 					onchange: setArticleEmails
+				},
+				{
+					id: 'sounds',
+					kind: 'toggle',
+					icon: 'mute',
+					label: 'Sounds',
+					sub: 'A short sound when you save, post, vote or finish a lesson',
+					checked: soundsOn,
+					onchange: setSounds
+				},
+				{
+					id: 'vibration',
+					kind: 'toggle',
+					icon: 'sliders',
+					label: 'Vibration',
+					sub: 'A light tap on your phone when you press buttons',
+					checked: vibrationOn,
+					onchange: setVibration
 				}
 			]
 		}
