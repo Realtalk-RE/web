@@ -1382,7 +1382,7 @@
 					size="large"
 					shape="circle"
 					aria-label="Reset"
-					onclick={resetFromSheet}><Icon name="rewind" size={24} /></Button
+					onclick={resetFromSheet}><Icon name="back-10" size={24} /></Button
 				>
 				{#if view.good || !view.current}
 					<Button variant="primary" size="large" onclick={saved ? seeSaved : save}

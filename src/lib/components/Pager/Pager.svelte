@@ -1,14 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk Pager — the previous / next pair from canvas N1. 36px circles; each one's hit
-	 * area reaches 44px.
-	 *  - strip (the markets strip): Previous is bare Ink 2, Next is Paper on Raise.
-	 *  - rail (Today’s videos):     Previous is Paper with a Line edge, Next is Paper on Raise.
-	 */
 	let { tone = 'strip', prevLabel = 'Previous', nextLabel = 'Next', onprev, onnext } = $props();
-
-	const icon = $derived(tone === 'strip' ? 18 : 16);
 </script>
 
 <div class="rt-pager rt-pager--{tone}">
@@ -18,7 +10,7 @@
 		aria-label={prevLabel}
 		onclick={onprev}
 	>
-		<Icon name="chevron-left" size={icon} />
+		<Icon name="chevron-left" size={16} />
 	</button>
 	<button
 		type="button"
@@ -26,7 +18,7 @@
 		aria-label={nextLabel}
 		onclick={onnext}
 	>
-		<Icon name="chevron-right" size={icon} />
+		<Icon name="chevron-right" size={16} />
 	</button>
 </div>
 
@@ -43,8 +35,8 @@
 
 	.rt-pager__btn {
 		position: relative;
-		width: 2.25rem;
-		height: 2.25rem;
+		width: 2rem;
+		height: 2rem;
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
@@ -59,7 +51,7 @@
 	.rt-pager__btn::after {
 		content: '';
 		position: absolute;
-		inset: -0.25rem;
+		inset: -0.375rem;
 	}
 
 	.rt-pager__btn:focus-visible {

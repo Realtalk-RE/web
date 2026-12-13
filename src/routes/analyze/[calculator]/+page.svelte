@@ -134,12 +134,10 @@
 	});
 
 	const next = $derived(base ? tryNextFor(calculator, values) : null);
-	// Opened from a podcast's "Run this deal" button.
 	const episodeId = $derived(
 		page.url.searchParams.get('from') === 'episode' ? page.url.searchParams.get('ep') : ''
 	);
 	const episode = $derived(episodeId ? dealForEpisode(episodeId) : null);
-	// An agent or lender who sent this link (?partner=), kept for the visit.
 	const partner = $derived(currentPartner(page.url));
 
 	async function runAll() {
@@ -249,8 +247,6 @@
 	onMount(() => {
 		saved = listSaved();
 	});
-	// A calculator with a `picker` (Income taxes' "What do you have?", Rehab's "What's in the
-	// rehab?") gets a row of buttons above its questions; what's picked decides what's asked.
 	const picker = $derived(base?.picker ?? null);
 	const hasTypes = $derived(!!picker);
 	const isTaxes = $derived(base?.id === 'taxes');
@@ -486,16 +482,12 @@
 		return true;
 	}
 
-	// Every calculator is free to run, as often as you like (no monthly limit). What a free
-	// account adds is keeping things: saved properties and past results.
 	async function meterRun() {
 		gate = null;
 		recordResult(calculator, values);
 		return true;
 	}
 
-	// Numbers from the address, plus a choice's answer when it's one of its options and a
-	// picker's list when every item is one of its types (so a past result reopens as it ran).
 	const fromUrl = (s, v) =>
 		/^\d+(\.\d+)?$/.test(v) || (s.options?.some((o) => o.value === v) ?? false);
 	const prefill = (c) => {
@@ -532,8 +524,6 @@
 			...prefill(opened),
 			...(count && rent && /^\d+(\.\d+)?$/.test(rent) ? splitRent(rent, count) : {})
 		};
-		// A past result (from=result) or a podcast's deal (from=episode) reruns as it was,
-		// blanks estimated the same way.
 		autoRun =
 			['result', 'episode'].includes(page.url.searchParams.get('from')) ||
 			(page.url.searchParams.get('from') === 'property' &&
@@ -595,7 +585,12 @@
 			>
 				{#snippet upsell()}
 					<Paywall
-						progress={{ used: gate.used, limit: gate.limit, noun: 'deal checks' }}
+						progress={{
+							used: gate.used,
+							limit: gate.limit,
+							noun: 'deal checks',
+							one: 'deal check'
+						}}
 						title={pitchFor(intent, 'See every line behind your number', userPlace.place)}
 						{locateLabel}
 						onlocate={() => userPlace.request()}

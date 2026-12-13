@@ -226,7 +226,7 @@
 				</div>
 				<div class="door__cards">
 					{#each figureGroups(figures, DOOR_GROUPS) as card (card.title)}
-						<Card fill padding={CARD_PADDING} plainOnPhone>
+						<Card padding={CARD_PADDING} plainOnPhone>
 							<div class="door__card">
 								<h2 class="door__head">{card.title}</h2>
 								<FigureList figures={card.figures} />

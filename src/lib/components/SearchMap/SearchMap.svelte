@@ -268,11 +268,9 @@
 		</ImmersiveMap>
 	</div>
 
-	{#if notice}
-		<div class="rt-search-map__notice">
-			<Toast message={notice} onclose={onnoticeclose} />
-		</div>
-	{/if}
+	<div class="rt-search-map__notice">
+		<Toast message={notice ?? ''} onclose={onnoticeclose} />
+	</div>
 
 	<div class="rt-search-map__bar">
 		<div class="rt-search-map__input"><Input kind="search" {placeholder} bind:value={searchValue} /></div>

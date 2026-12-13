@@ -1,23 +1,17 @@
 <script>
-	/**
-	 * RealTalk StatStrip — canvas artboards 04 / 09. Numbers side by side in an outlined
-	 * Squircle 24, split by Line. size 'title' centers big numbers over meta labels (a
-	 * profile's Doors / Cash flow / Markets); 'body' puts the meta label over the value
-	 * (Rent / Costs / Cash flow). tone 'up' turns a value Up green (rule 02).
-	 *
-	 * stats: [{ label, value, tone?: 'up' }]
-	 */
 	let { stats = [], size = 'title' } = $props();
 </script>
 
-<dl class="rt-stat-strip rt-stat-strip--{size}" style:--rt-stat-count={stats.length}>
-	{#each stats as stat (stat.label)}
-		<div class="rt-stat-strip__stat">
-			<dd class:rt-stat-strip__value--up={stat.tone === 'up'}>{stat.value}</dd>
-			<dt>{stat.label}</dt>
-		</div>
-	{/each}
-</dl>
+{#if stats.length}
+	<dl class="rt-stat-strip rt-stat-strip--{size}" style:--rt-stat-count={stats.length}>
+		{#each stats as stat (stat.label)}
+			<div class="rt-stat-strip__stat">
+				<dt>{stat.label}</dt>
+				<dd class:rt-stat-strip__value--up={stat.tone === 'up'}>{stat.value}</dd>
+			</div>
+		{/each}
+	</dl>
+{/if}
 
 <style>
 	.rt-stat-strip {
@@ -43,7 +37,7 @@
 	.rt-stat-strip__stat + .rt-stat-strip__stat {
 		border-left: 1px solid var(--rt-line);
 	}
-	.rt-stat-strip--body .rt-stat-strip__stat {
+	.rt-stat-strip--title .rt-stat-strip__stat {
 		flex-direction: column-reverse;
 		justify-content: flex-end;
 	}
@@ -66,5 +60,4 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
-
 </style>

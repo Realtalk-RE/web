@@ -1,11 +1,7 @@
 <script>
-	/**
-	 * RealTalk AvatarGroup — overlapping avatar stack with a "+N" overflow pill.
-	 * Imports Avatar from the same component folder (not a separately reused atom elsewhere).
-	 */
 	import Avatar from './Avatar.svelte';
 
-	let { people = [], max = 4, size = 32 } = $props();
+	let { people = [], max = 3, size = 24 } = $props();
 
 	let visible = $derived(people.slice(0, max));
 	let overflow = $derived(Math.max(0, people.length - max));
@@ -14,7 +10,7 @@
 <span class="rt-avatar-group">
 	{#each visible as person, i (i)}
 		<span class="rt-avatar-group__item" style:z-index={visible.length - i}>
-			<Avatar src={person.src} alt={person.alt} seed={person.seed ?? person.alt} {size} />
+			<Avatar src={person.src} alt={person.alt} seed={person.seed ?? String(i)} {size} />
 		</span>
 	{/each}
 	{#if overflow > 0}

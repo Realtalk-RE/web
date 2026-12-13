@@ -1,13 +1,5 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk Ticker — canvas N0 "Tickers · green up, ink down" (rule 02: up is Up green, down
-	 * is Ink, never red). A market number on a pill: name (600), value, change (600).
-	 *  - strip:   the desktop markets strip (N1): 36px on Wash, a trend arrow before the change.
-	 *  - chip:    on its own (N0): 36px on Wash, a +/− sign before the change.
-	 *  - compact: the mobile bar (N6): 32px on Paper with a Line edge, Meta, a +/− sign.
-	 * With `href` the ticker links to its source (rule 03); without it, it is plain text.
-	 */
 	let { name = '', value = '', change = '', up = true, href, variant = 'chip' } = $props();
 </script>
 
@@ -28,8 +20,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		height: 2.25rem;
-		padding: 0 0.875rem;
+		height: 2rem;
+		padding: 0 0.75rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		color: var(--rt-ink);
@@ -53,7 +45,7 @@
 	}
 
 	.rt-ticker--compact {
-		gap: 0.375rem;
+		gap: 0.25rem;
 		height: 2rem;
 		padding: 0 0.75rem;
 		background: var(--rt-paper);
@@ -64,7 +56,7 @@
 	.rt-ticker__chg {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.1875rem;
+		gap: 0.25rem;
 		color: var(--rt-ink);
 	}
 

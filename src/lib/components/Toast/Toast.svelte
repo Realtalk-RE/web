@@ -1,14 +1,6 @@
 <script>
-	import Icon from '../Icon/Icon.svelte';
 	import { fade } from 'svelte/transition';
-	let {
-		message = '',
-		duration = 7000,
-		onclose,
-		closeLabel = 'Dismiss',
-		actionLabel = '',
-		onaction
-	} = $props();
+	let { message = '', duration = 7000, onclose, actionLabel = '', onaction } = $props();
 
 	$effect(() => {
 		if (!message || !duration || !onclose) return;
@@ -17,25 +9,23 @@
 	});
 </script>
 
-{#if message}
-	<p class="rt-toast" role="status" transition:fade={{ duration: 200 }}>
-		<span class="rt-toast__message">{message}</span>
-		{#if actionLabel && onaction}
-			<button type="button" class="rt-toast__close" onclick={onaction}>{actionLabel}</button>
-			{#if onclose}
-				<button type="button" class="rt-toast__x" onclick={onclose} aria-label={closeLabel}>
-					<Icon name="x" size={12} stroke={2.6} />
-				</button>
+<div class="rt-toast-region" role="status">
+	{#if message}
+		<p class="rt-toast" transition:fade={{ duration: 200 }}>
+			<span class="rt-toast__message">{message}</span>
+			{#if actionLabel && onaction}
+				<button type="button" class="rt-toast__close" onclick={onaction}>{actionLabel}</button>
+			{:else if onclose}
+				<button type="button" class="rt-toast__close" onclick={onclose}>Got it</button>
 			{/if}
-		{:else if onclose}
-			<button type="button" class="rt-toast__close" onclick={onclose} aria-label={closeLabel}>
-				Got it
-			</button>
-		{/if}
-	</p>
-{/if}
+		</p>
+	{/if}
+</div>
 
 <style>
+	.rt-toast-region {
+		display: contents;
+	}
 	.rt-toast {
 		display: inline-flex;
 		align-items: center;
@@ -43,7 +33,7 @@
 		max-width: min(32rem, 100%);
 		box-sizing: border-box;
 		margin: 0;
-		padding: 0.625rem 0.625rem 0.625rem 1rem;
+		padding: 0.5rem 0.5rem 0.5rem 1rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);
 		color: var(--rt-paper);
@@ -51,13 +41,13 @@
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		position: relative;
 	}
 	.rt-toast__message {
 		flex: 1;
 		min-width: 0;
 	}
 	.rt-toast__close {
+		position: relative;
 		flex: none;
 		padding: 0.25rem 0.75rem;
 		border: none;
@@ -69,21 +59,13 @@
 		font-weight: 600;
 		cursor: pointer;
 	}
-	.rt-toast__x {
+	.rt-toast__close::after {
+		content: '';
 		position: absolute;
-		top: 0;
-		right: 0;
-		translate: 50% -50%;
-		display: grid;
-		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
-		padding: 0;
-		border: 0;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-paper);
-		color: var(--rt-ink);
-		box-shadow: var(--rt-shadow-lift);
-		cursor: pointer;
+		top: 50%;
+		left: 50%;
+		width: max(100%, 2.75rem);
+		height: 2.75rem;
+		translate: -50% -50%;
 	}
 </style>

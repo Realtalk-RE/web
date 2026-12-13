@@ -397,7 +397,12 @@
 	<aside class="story__deal" aria-label="Check a deal">
 		{#if dealGate}
 			<Paywall
-				progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
+				progress={{
+					used: dealGate.used,
+					limit: dealGate.limit,
+					noun: 'deal checks',
+					one: 'deal check'
+				}}
 				title={pitchFor(intent, 'Check every deal with RealTalk Plus', userPlace.place)}
 				{locateLabel}
 				onlocate={() => userPlace.request()}
@@ -619,7 +624,12 @@
 	>
 		{#snippet upsell()}
 			<Paywall
-				progress={{ used: dealGate.used, limit: dealGate.limit, noun: 'deal checks' }}
+				progress={{
+					used: dealGate.used,
+					limit: dealGate.limit,
+					noun: 'deal checks',
+					one: 'deal check'
+				}}
 				title={pitchFor(intent, 'See every way this deal could work', userPlace.place)}
 				{locateLabel}
 				onlocate={() => userPlace.request()}

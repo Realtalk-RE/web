@@ -1,13 +1,8 @@
 <script>
-	/**
-	 * RealTalk BadgeNote — canvas artboard 11, what a badge means and where the proof came
-	 * from (rule 03: every claim has a source and a date). A Lift Squircle 24 tooltip:
-	 * the badge name, a plain-words line, and the source in meta.
-	 */
 	let { title = '', body = '', source = '' } = $props();
 </script>
 
-<div class="rt-badge-note" role="tooltip">
+<div class="rt-badge-note" aria-live="polite">
 	<b>{title}</b>
 	<span class="rt-badge-note__body">{body}</span>
 	{#if source}<span class="rt-badge-note__source">{source}</span>{/if}
@@ -18,7 +13,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		padding: 1.25rem;
+		padding: 1rem;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);

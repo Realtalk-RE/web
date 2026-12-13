@@ -12,6 +12,12 @@
 
 	const ownAction = $derived(toast?.actionLabel && toast?.href ? toast : null);
 
+	$effect(() => {
+		if (!toast) return;
+		const timer = setTimeout(dismiss, DURATION_MS);
+		return () => clearTimeout(timer);
+	});
+
 	function openActivity() {
 		dismiss();
 		goto(ownAction ? ownAction.href : ACTIVITY_HREF);
@@ -19,15 +25,13 @@
 </script>
 
 <div class="toast-host">
-	{#key toast?.id}
-		<Toast
-			message={toast?.message ?? ''}
-			duration={DURATION_MS}
-			onclose={dismiss}
-			actionLabel={ownAction ? ownAction.actionLabel : canOpenActivity ? 'Activity' : ''}
-			onaction={ownAction || canOpenActivity ? openActivity : undefined}
-		/>
-	{/key}
+	<Toast
+		message={toast?.message ?? ''}
+		duration={0}
+		onclose={dismiss}
+		actionLabel={ownAction ? ownAction.actionLabel : canOpenActivity ? 'Activity' : ''}
+		onaction={ownAction || canOpenActivity ? openActivity : undefined}
+	/>
 </div>
 
 <style>

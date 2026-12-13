@@ -1,8 +1,8 @@
 <script>
-	let { kind = 'tile', tone = 'blue', size = 48, label = 'realtalk', tiled = false, animated = false } = $props();
+	let { kind = 'tile', tone = 'blue', size = 48, label = 'realtalk', animated = false } = $props();
 
 	const radius = $derived(Math.round(size >= 96 ? size * 0.25 : size * 0.3));
-	const markSize = $derived(size === 48 ? 24 : Math.round(size >= 96 ? size * 0.55 : size * 0.6));
+	const markSize = $derived(Math.round(size * 0.6));
 	const theme = $derived(tone === 'zinc' ? 'dark' : 'light');
 </script>
 
@@ -52,22 +52,6 @@
 	>
 		{@render mark(markSize)}
 	</span>
-{:else if tiled}
-	<span
-		class="rt-logo rt-logo--lockup rt-logo--tiled rt-logo--{tone}"
-		class:rt-logo--animated={animated}
-		style:font-size="{size}px"
-	>
-		<span
-			class="rt-logo rt-logo--tile rt-logo--blue"
-			style:width="{size * 1.6}px"
-			style:height="{size * 1.6}px"
-			style:border-radius="{Math.round(size * 0.4)}px"
-		>
-			{@render mark(Math.round(size * 1.1))}
-		</span>
-		<span class="rt-logo__word">{label}</span>
-	</span>
 {:else}
 	<span
 		class="rt-logo rt-logo--lockup rt-logo--{tone}"
@@ -75,7 +59,7 @@
 		style:font-size="{size}px"
 	>
 		<span class="rt-logo__set">{@render mark(size)}</span><span class="rt-logo__word"
-			>{label}</span
+			>realtalk</span
 		>
 	</span>
 {/if}
@@ -152,7 +136,7 @@
 		corner-shape: var(--rt-corner-shape);
 	}
 
-	.rt-logo--lockup:not(.rt-logo--tiled) {
+	.rt-logo--lockup {
 		display: inline-flex;
 		align-items: center;
 		white-space: nowrap;
@@ -170,19 +154,11 @@
 		top: -0.09em;
 	}
 
-	.rt-logo--tiled {
-		gap: 0.6em;
-	}
-
-	.rt-logo--tiled .rt-logo__word {
-		font-weight: 600;
-	}
-
 	.rt-logo__word {
 		font-family: var(--rt-font-family);
 		font-size: 1em;
 		line-height: 1;
-		font-weight: 500;
+		font-weight: 600;
 		letter-spacing: -0.045em;
 		color: var(--rt-ink);
 	}

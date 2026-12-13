@@ -722,7 +722,7 @@
 							</TownWidget>
 							<div class="portfolio__cards">
 								{#each cards as card (card.title)}
-									<Card fill padding={CARD_PADDING} plainOnPhone flat>
+									<Card padding={CARD_PADDING} plainOnPhone flat>
 										<div class="portfolio__card">
 											<h2 class="portfolio__head">{card.title}</h2>
 											<FigureList figures={card.figures} />

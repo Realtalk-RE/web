@@ -4,7 +4,7 @@
 	import Landmark from '#lib/components/Landmark/Landmark.svelte';
 	import { allMarkets } from '#lib/market/markets.js';
 
-	const LANDMARK_SIZE = 28;
+	const LANDMARK_SIZE = 20;
 	const COUNTRIES = ['United States', 'Canada'];
 	const byName = (a, b) => a.name.localeCompare(b.name);
 	const groups = COUNTRIES.map((country) => ({

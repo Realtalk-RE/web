@@ -1,9 +1,8 @@
 <script>
 	let {
-		padding = '1.25rem',
+		padding = '1rem',
 		plainOnPhone = false,
 		flat = false,
-		fill = false,
 		media,
 		children
 	} = $props();
@@ -13,7 +12,6 @@
 	class="rt-card"
 	class:rt-card--plain={plainOnPhone}
 	class:rt-card--flat={flat}
-	class:rt-card--fill={fill}
 >
 	{#if media}
 		<div class="rt-card__media">
@@ -27,16 +25,15 @@
 
 <style>
 	.rt-card {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		box-sizing: border-box;
 		border-radius: var(--rt-radius-squircle-40);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-lift);
 		overflow: hidden;
-	}
-
-	.rt-card--fill {
-		height: 100%;
-		box-sizing: border-box;
 	}
 
 	.rt-card--flat {
@@ -46,13 +43,11 @@
 	}
 
 	.rt-card__content {
+		flex: 1;
 		padding: var(--rt-card-padding);
 	}
 
 	@media (max-width: 767px) {
-		.rt-card {
-			border-radius: var(--rt-radius-squircle-24);
-		}
 		.rt-card__content {
 			padding: min(var(--rt-card-padding), var(--rt-space-4));
 		}

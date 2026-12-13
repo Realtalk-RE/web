@@ -57,7 +57,7 @@
 			<span class="rt-story__meta">{[author, time].filter(Boolean).join(' · ')}</span>
 		{:else if faces.length}
 			<span class="rt-story__meta rt-story__meta--faces">
-				<AvatarGroup people={faces} size={22} />{time}
+				<AvatarGroup people={faces} />{time}
 			</span>
 		{:else if author || time || sourcesHref}
 			<span class="rt-story__foot">

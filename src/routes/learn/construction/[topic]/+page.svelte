@@ -199,9 +199,6 @@
 		gap: 1rem;
 		width: 100%;
 	}
-	.topic__repairs :global(.rt-card) {
-		height: 100%;
-	}
 	.repair {
 		display: flex;
 		flex-direction: column;

@@ -1,17 +1,9 @@
 <script>
-	/**
-	 * RealTalk SectionHead — canvas N0 "Section heads". A Title heading with one control at the
-	 * right: a "See all" link (36px pill, Line edge, Ink 600) or any `action` snippet (e.g. a
-	 * small SegmentedControl filter). tone 'blue' is the Latest head (Blue Text).
-	 * `rule` adds the 12px gap and Line under it, for a head that stands alone.
-	 * size 'display' sets the title in Display (32/40) — a page's own name over its topic nav,
-	 * like the news home's "Today".
-	 */
 	let {
 		title = '',
-		tone = 'ink', // 'ink' | 'blue'
+		tone = 'ink',
 		level = 2,
-		size = 'title', // 'title' | 'display'
+		size = 'title',
 		rule = false,
 		href = '',
 		linkLabel = 'See all',
@@ -75,14 +67,14 @@
 	.rt-section-head__link {
 		position: relative;
 		flex: none;
-		height: 2.25rem;
-		padding: 0 0.875rem;
+		height: 2rem;
+		padding: 0 0.75rem;
 		border-radius: var(--rt-radius-pill);
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 		color: var(--rt-ink);
-		font-size: var(--rt-body-size);
-		line-height: 2.25rem;
-		letter-spacing: var(--rt-body-tracking);
+		font-size: var(--rt-meta-size);
+		line-height: 2rem;
+		letter-spacing: var(--rt-meta-tracking);
 		font-weight: 600;
 		text-decoration: none;
 	}
@@ -90,7 +82,7 @@
 	.rt-section-head__link::after {
 		content: '';
 		position: absolute;
-		inset: -0.25rem 0;
+		inset: -0.375rem 0;
 	}
 
 	.rt-section-head__link:focus-visible {

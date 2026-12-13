@@ -71,9 +71,6 @@
 		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
 		gap: var(--rt-space-4);
 	}
-	.trending__list :global(.rt-card) {
-		height: 100%;
-	}
 	.topic {
 		display: flex;
 		flex-direction: column;

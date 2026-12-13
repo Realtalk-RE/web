@@ -3,28 +3,14 @@
 	import Icon from '../Icon/Icon.svelte';
 	import CityMark from './CityMark.svelte';
 
-	/**
-	 * RealTalk Tag — canvas artboards 02 "Tags" and 11 "City tags".
-	 *  - sentiment: a 16px trend line + label, meta 600. Rule 02: up is Up green, down is Ink —
-	 *    never Error red. Used for Bull / Bear and +/- figures ("+$150/mo").
-	 *  - price: the old price struck through in Ink 2, then the new price with a down line.
-	 *  - city: a market's skyline + code on a 10% tint of its ink. size 'pill' = 32 (cards and
-	 *    menus), 'plain' = 24 (post headers). Known markets (PHX, AUS, DFW, IND, LAS) come from
-	 *    ./cities.js; `tone` is only a fallback for a market not listed there yet.
-	 *    Children render after the code — a market's change (canvas N0/N3: "PHX ↗3.1%").
-	 *  - plain: a neutral wash pill for a topic or anything else.
-	 *  - accent: the same pill on a 12% Blue wash in Blue Text — a flag on a number, like
-	 *    "Estimated" in the calculator (canvas N4).
-	 */
 	let {
 		kind = 'plain',
-		direction = 'up', // sentiment only: 'up' | 'down'
-		size = 'pill', // city only: 'pill' (32) | 'plain' (24)
-		tone = '', // city only: fallback ink for an unlisted market
+		direction = 'up',
+		size = 'pill',
+		tone = '',
 		label = '',
-		was = '', // price only: the old price
+		was = '',
 		href,
-		icon,
 		children
 	} = $props();
 
@@ -52,9 +38,7 @@
 		class="rt-tag rt-tag--city rt-tag--city-{size}"
 		style:--rt-tag-city={cityInk}
 	>
-		{#if icon}
-			<span class="rt-tag__icon">{@render icon()}</span>
-		{:else if market}
+		{#if market}
 			<span class="rt-tag__skyline"><CityMark code={label} strokeWidth={size === 'pill' ? 1.75 : 2} /></span>
 		{/if}
 		{label}{@render children?.()}
@@ -69,7 +53,7 @@
 	.rt-tag {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: 0.25rem;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
@@ -86,7 +70,7 @@
 	.rt-tag--sentiment {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: 0.25rem;
 		color: var(--rt-ink);
 	}
 	.rt-tag--sentiment.rt-tag--up {
@@ -115,12 +99,12 @@
 	}
 	.rt-tag--city-pill {
 		height: 2rem;
-		padding: 0 0.875rem 0 0.625rem;
+		padding: 0 0.75rem 0 0.5rem;
 	}
 	.rt-tag--city-plain {
 		height: 1.5rem;
 		gap: 0.25rem;
-		padding: 0 0.625rem 0 0.375rem;
+		padding: 0 0.5rem 0 0.25rem;
 	}
 	.rt-tag__skyline {
 		display: inline-flex;
@@ -132,13 +116,26 @@
 		width: 0.875rem;
 		height: 0.875rem;
 	}
+	a.rt-tag--city {
+		position: relative;
+	}
+	a.rt-tag--city::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: max(100%, 2.75rem);
+		height: 2.75rem;
+		translate: -50% -50%;
+	}
 	a.rt-tag--city:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
 	}
 
 	.rt-tag--plain {
-		padding: 0.1875rem 0.625rem;
+		height: 1.5rem;
+		padding: 0 0.5rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		color: var(--rt-ink);

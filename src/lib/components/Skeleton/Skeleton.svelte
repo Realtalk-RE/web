@@ -19,7 +19,7 @@
 			<div class="rt-skeleton__card">
 				<span class="rt-skeleton__shape rt-skeleton__shape--block" style:height={height || '10rem'}
 				></span>
-				<span class="rt-skeleton__shape rt-skeleton__shape--title" style:width="72%"></span>
+				<span class="rt-skeleton__shape rt-skeleton__shape--line" style:width="72%"></span>
 				<span class="rt-skeleton__shape rt-skeleton__shape--line" style:width="48%"></span>
 			</div>
 		{:else if kind === 'text'}

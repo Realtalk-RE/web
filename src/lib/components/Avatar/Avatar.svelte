@@ -9,9 +9,11 @@
 
 	let { src = '', alt = '', size = 40, initials = '', seed = '' } = $props();
 
+	let failedSrc = $state('');
+
 	const chosenIndex = $derived(defaultAvatarIndexFromSrc(src));
 	const photo = $derived(
-		src && chosenIndex === null && !isPlaceholderPhoto(src) ? src : ''
+		src && src !== failedSrc && chosenIndex === null && !isPlaceholderPhoto(src) ? src : ''
 	);
 	const generated = $derived(
 		chosenIndex === null
@@ -22,7 +24,7 @@
 
 <span class="rt-avatar" style:width="{size}px" style:height="{size}px">
 	{#if photo}
-		<img src={photo} {alt} width={size} height={size} />
+		<img src={photo} {alt} width={size} height={size} onerror={() => (failedSrc = src)} />
 	{:else if initials && chosenIndex === null}
 		<span
 			class="rt-avatar__initials"

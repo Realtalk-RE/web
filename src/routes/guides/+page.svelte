@@ -44,9 +44,6 @@
 		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
 		gap: 1rem;
 	}
-	.guides :global(.rt-card) {
-		height: 100%;
-	}
 	.guide {
 		height: 100%;
 		display: flex;

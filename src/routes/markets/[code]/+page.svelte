@@ -106,7 +106,7 @@
 		{/if}
 	{/snippet}
 	{#snippet mark()}
-		<Landmark name={market.landmark} size={28} />
+		<Landmark name={market.landmark} size={20} />
 	{/snippet}
 	{#snippet action()}
 		<Button
@@ -203,7 +203,7 @@
 
 		<aside class="market__side" aria-label="About {market.name}">
 			<span class="market__avatar">
-				<Landmark name={market.landmark} size={24} />
+				<Landmark name={market.landmark} size={18} />
 			</span>
 			<h2 class="market__title">{market.name}</h2>
 			<p class="market__blurb">

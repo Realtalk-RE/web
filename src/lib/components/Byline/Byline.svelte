@@ -1,12 +1,4 @@
 <script>
-	/**
-	 * RealTalk Byline — canvas N0 "Bylines and sources · rule 03". One Meta line in Ink 2:
-	 *  - staff:  the realtalk mark (never an avatar), then the name — "RealTalk · Nov 10 · 6 min".
-	 *  - member: an 18px avatar, the handle, the Verified owner seal if earned, then the time.
-	 * The name is Ink 600; everything after it follows a "·".
-	 * Source line (rule 03, under every chart and number): "Sources · Zillow, Redfin · data
-	 * through Oct 31, 2026" — Sources is a Blue Text link when `sourcesHref` is set.
-	 */
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Badge from '../Badge/Badge.svelte';
 	import Logo from '../Logo/Logo.svelte';
@@ -27,26 +19,26 @@
 	const cited = $derived([sources, date].filter(Boolean));
 </script>
 
-<div class="rt-byline">
+<span class="rt-byline">
 	{#if author || meta.length}
-		<p class="rt-byline__line">
+		<span class="rt-byline__line">
 			{#if staff}
 				<span class="rt-byline__mark" aria-hidden="true"><Logo kind="mark" size={16} /></span>
 			{:else if avatarSrc}
-				<Avatar src={avatarSrc} seed={author} alt="" size={18} />
+				<Avatar src={avatarSrc} seed={author} alt="" size={16} />
 			{/if}
 			{#if author}<b class="rt-byline__author">{author}</b>{/if}
 			{#if verified}<Badge kind="verified-owner" />{/if}
 			{#each meta as part, i (i)}<span>{author || i ? '· ' : ''}{part}</span>{/each}
-		</p>
+		</span>
 	{/if}
 	{#if sourcesHref || cited.length}
-		<p class="rt-byline__line rt-byline__line--sources">
+		<span class="rt-byline__line rt-byline__line--sources">
 			{#if sourcesHref}<a class="rt-byline__sources" href={sourcesHref}>Sources</a>{/if}
 			{#each cited as part, i (i)}<span>{sourcesHref || i ? ' · ' : ''}{part}</span>{/each}
-		</p>
+		</span>
 	{/if}
-</div>
+</span>
 
 <style>
 	.rt-byline {
@@ -60,7 +52,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.375rem;
+		gap: 0.25rem;
 		margin: 0;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
@@ -88,9 +80,20 @@
 	}
 
 	.rt-byline__sources {
+		position: relative;
 		font-weight: 600;
 		color: var(--rt-blue-text);
 		text-decoration: none;
+	}
+
+	.rt-byline__sources::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: max(100%, 2.75rem);
+		height: 2.75rem;
+		translate: -50% -50%;
 	}
 
 	@media (hover: hover) {

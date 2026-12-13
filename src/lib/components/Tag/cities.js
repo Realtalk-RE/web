@@ -1,9 +1,3 @@
-/**
- * Market identity for city tags — canvas artboard 11 "City tags". Each market has one ink
- * color (its tag tint is that ink at 10%) and a small line skyline. This is the documented
- * carve-out from rule 05, same as the illustrated category icons: city colors live here,
- * never in app code.
- */
 export const cities = {
   PHX: {
     ink: "#C2621B",

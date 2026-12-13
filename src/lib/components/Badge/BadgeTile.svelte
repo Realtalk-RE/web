@@ -1,9 +1,4 @@
 <script>
-	/**
-	 * RealTalk BadgeTile — canvas artboard 11, one badge explained: a Wash tile (radius 40 − 8)
-	 * with the 32px badge, its name and how it's earned. Pressed shows a 2px Ink ring; pair
-	 * with BadgeNote to show the proof for the picked one.
-	 */
 	import Badge from './Badge.svelte';
 
 	let { kind = 'verified-owner', title = '', how = '', pressed = false, onclick } = $props();
@@ -21,7 +16,7 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 0.75rem;
-		padding: 1.25rem;
+		padding: 1rem;
 		border: 0;
 		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
 		corner-shape: var(--rt-corner-shape);
