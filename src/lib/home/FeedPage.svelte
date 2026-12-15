@@ -55,6 +55,7 @@
 	} from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { topics } from '#lib/topics.js';
+	import { storiesInMarket } from '#lib/market/feed.js';
 	import { markets, listProfiles } from '#lib/market/markets.js';
 	import { money } from '#lib/market/figures.js';
 
@@ -77,7 +78,7 @@
 	const POST_PREVIEW_CHARS = 140;
 	const CUSTOMIZABLE = ['news', 'chat', 'details'];
 
-	let { title = 'Feed', topic = undefined } = $props();
+	let { title = 'Feed', topic = undefined, market = null } = $props();
 
 	let allArticles = $state([]);
 	let fetched = $state(false);
@@ -433,7 +434,10 @@
 	const newsLabels = $derived(topics.filter((t) => prefs.news.includes(t.id)).map((t) => t.label));
 	const pool = $derived(
 		(topic
-			? allArticles.filter((a) => a.topicLabel === topic.label)
+			? storiesInMarket(
+					allArticles.filter((a) => a.topicLabel === topic.label),
+					market
+				)
 			: allArticles.filter((a) => newsLabels.includes(a.topicLabel))
 		).filter((a) => a.image)
 	);

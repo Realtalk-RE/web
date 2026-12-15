@@ -2,12 +2,23 @@ import { listArticles } from '#lib/articles.js';
 import { listListings } from '#lib/listings/data.js';
 import { pinPrice } from '#lib/listings/pinPrice.js';
 import { toHomeCard } from '#lib/market/markets.js';
+import { coveredPlaces, placeFor } from '#lib/places/places.js';
+import { mentionsWholeWord } from '#lib/places/resolve.js';
 
 const MAX_HOMES = 12;
 
 export function mentionsMarket(article, market) {
-	const text = `${article.headline} ${article.dek} ${article.topicLabel}`.toLowerCase();
-	return market.mentions.some((term) => text.includes(term.toLowerCase()));
+	const text = `${article.headline} ${article.dek} ${article.topicLabel}`;
+	return mentionsWholeWord(text, market.mentions);
+}
+
+export function coveredMarketFor(code) {
+	const place = placeFor(code);
+	return place && coveredPlaces.includes(place) ? place : null;
+}
+
+export function storiesInMarket(articles, market) {
+	return market ? articles.filter((a) => mentionsMarket(a, market)) : articles;
 }
 
 export async function marketFeed(market) {

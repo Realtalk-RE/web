@@ -7,6 +7,7 @@
 	import Select from '#lib/components/Select/Select.svelte';
 	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
 	import { markets as covered } from '#lib/market/markets.js';
+	import { placeFor } from '#lib/places/places.js';
 	import { propertyTypes } from '#lib/properties/types.js';
 	import { lookupProperty } from '#lib/listings/data.js';
 	import { addProperty } from '#lib/portfolio/api.js';
@@ -53,13 +54,17 @@
 			subtitle: 'Buy a worn home, repair it, pull cash back out'
 		}
 	];
-	const firstMarkets = [
-		{ code: 'IND', name: 'Indianapolis, IN', note: 'Rent most often covers the mortgage' },
-		{ code: 'PHX', name: 'Phoenix, AZ', note: 'Prices cut, rents flat' },
-		{ code: 'DFW', name: 'Dallas, TX', note: 'Jobs growing, taxes high' },
-		{ code: 'AUS', name: 'Austin, TX', note: 'Cheap to rent, hard to cash flow' },
-		{ code: 'LAS', name: 'Las Vegas, NV', note: 'Watch HOA fees' }
-	];
+	const firstMarketNotes = {
+		IND: 'Rent most often covers the mortgage',
+		PHX: 'Prices cut, rents flat',
+		DFW: 'Jobs growing, taxes high',
+		AUS: 'Cheap to rent, hard to cash flow',
+		LAS: 'Watch HOA fees'
+	};
+	const firstMarkets = Object.entries(firstMarketNotes).map(([code, note]) => {
+		const place = placeFor(code);
+		return { code, name: `${place.city}, ${place.state}`, note };
+	});
 	const questions = {
 		doors: { title: 'How many doors do you have?', sub: 'Pick the one that fits.' },
 		goal: {

@@ -19,6 +19,8 @@
 	import { getMarketTrend } from '#lib/market/data.js';
 	import { getProfile, photoSrc } from '#lib/market/markets.js';
 	import { activity, localTimeLabel, marketFeed } from '#lib/market/feed.js';
+	import { neighbouringMarkets } from '#lib/places/neighbours.js';
+	import { placeLinks } from '#lib/places/links.js';
 	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
 
 	const MAP_SPAN_METERS = 24000;
@@ -36,6 +38,7 @@
 	let now = $state(new Date());
 
 	const related = $derived(relatedLinks({ kind: 'market', market }));
+	const neighbours = $derived(neighbouringMarkets(market).map((p) => placeLinks(p).storefront));
 	const subscribed = $derived(isSubscribed(market.code));
 	const figures = $derived(keyFigures(profile));
 	const source = $derived(figuresSource([profile]));
@@ -242,6 +245,7 @@
 			</div>
 			<Button variant="outline" href="/map?market={market.code}">See homes on the map</Button>
 			<RelatedLinks links={related.filter((l) => !l.href.startsWith('/map'))} />
+			<RelatedLinks links={neighbours} title="Other markets" />
 		</aside>
 	</div>
 </div>

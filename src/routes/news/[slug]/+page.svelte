@@ -16,8 +16,7 @@
 	import ArticleDiscussion from './ArticleDiscussion.svelte';
 	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
 	import { relatedLinks } from '#lib/related.js';
-	import { markets } from '#lib/market/markets.js';
-	import { mentionsMarket } from '#lib/market/feed.js';
+	import { placeOfContent } from '#lib/places/resolve.js';
 	import ArticleReader from '#lib/components/ArticleReader/ArticleReader.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
@@ -289,7 +288,7 @@
 		article
 			? relatedLinks({
 					kind: 'article',
-					markets: markets.filter((m) => mentionsMarket(article, m)),
+					markets: placeOfContent(article),
 					topicLabel: article.topicLabel
 				})
 			: []

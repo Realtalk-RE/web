@@ -2,10 +2,13 @@
 	import FeedPage from '#lib/home/FeedPage.svelte';
 
 	let { data } = $props();
+	const pageTitle = $derived(
+		data.market ? `${data.topic.label} · ${data.market.name}` : data.topic.label
+	);
 </script>
 
-<svelte:head><title>{data.topic.label} · RealTalk</title></svelte:head>
+<svelte:head><title>{pageTitle} · RealTalk</title></svelte:head>
 
 {#key data.topic.id}
-	<FeedPage title={data.topic.label} topic={data.topic} />
+	<FeedPage title={pageTitle} topic={data.topic} market={data.market} />
 {/key}

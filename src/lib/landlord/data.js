@@ -1,15 +1,7 @@
-// Landlord tools (canvas artboard 12) from apps/server: manager reviews (/api/v1/managers),
-// what members paid (/api/v1/prices) and deals shared by link (/api/v1/shared-deals). Mapped
-// onto ManagerReview, PriceReport and SpouseLink props.
 import { getToken } from 'svelte-clerk';
+import { coveredPlaces } from '#lib/places/places.js';
 
-export const markets = [
-	{ id: 'PHX', label: 'Phoenix' },
-	{ id: 'AUS', label: 'Austin' },
-	{ id: 'DFW', label: 'Dallas' },
-	{ id: 'IND', label: 'Indy' },
-	{ id: 'LAS', label: 'Vegas' }
-];
+export const markets = coveredPlaces.map((place) => ({ id: place.code, label: place.short }));
 
 async function get(path, { auth = false } = {}) {
 	const headers = {};
@@ -22,11 +14,8 @@ async function get(path, { auth = false } = {}) {
 	return res.json();
 }
 
-// ---- managers ----------------------------------------------------------------------------
-
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-/** "1 in 3" months paid late, "0 in 12" when never. */
 function lateLabel(late, months) {
 	if (!months) return '—';
 	if (!late) return `0 in ${months}`;
@@ -82,7 +71,6 @@ export function toManager(m) {
 	};
 }
 
-/** One market's managers, most-reviewed first, or [] when they can't load. */
 export async function listManagers(market = 'PHX') {
 	try {
 		const body = await get(`/managers?market=${encodeURIComponent(market)}`, { auth: true });
@@ -92,9 +80,6 @@ export async function listManagers(market = 'PHX') {
 	}
 }
 
-// ---- prices ------------------------------------------------------------------------------
-
-/** Zips with at least one service to show ([{ id, label }]), or []. */
 export async function listZips() {
 	try {
 		const body = await get('/prices');
@@ -104,7 +89,6 @@ export async function listZips() {
 	}
 }
 
-/** One zip's prices for PriceReport, plus the source line (rule 03). */
 export async function listPrices(zip) {
 	try {
 		const body = await get(`/prices/${encodeURIComponent(zip)}`);
@@ -129,9 +113,6 @@ export async function listPrices(zip) {
 	}
 }
 
-// ---- shared deals ------------------------------------------------------------------------
-
-/** A shared deal by its link token → SpouseLink's props, or null (missing or expired). */
 export async function sharedDeal(token, fetcher = fetch) {
 	try {
 		const res = await fetcher(`/api/v1/shared-deals/${encodeURIComponent(token)}`);

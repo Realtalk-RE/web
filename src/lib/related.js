@@ -1,8 +1,6 @@
 import { topics } from './topics.js';
+import { CALCULATORS, LOCAL_NEWS, MAP, MARKETS, placeLinks } from './places/links.js';
 
-const CALCULATORS = { label: 'Run the numbers', href: '/analyze/cash-flow' };
-const MARKETS = { label: 'All markets', href: '/markets' };
-const MAP = { label: 'Search the map', href: '/map' };
 const DEALS = { label: 'Your deals', href: '/deals' };
 
 export function topicIdFor(label) {
@@ -10,33 +8,25 @@ export function topicIdFor(label) {
 	return topics.find((t) => t.label.toLowerCase() === wanted)?.id ?? '';
 }
 
-const marketLink = (m) => ({ label: m.code, name: m.name, href: `/markets/${m.code}`, city: true });
-
 const topicLink = (label) => {
 	const id = topicIdFor(label);
 	return id ? [{ label: `More ${label}`, href: `/topics/${id}` }] : [];
 };
 
-const mapFor = (code) => (code ? { ...MAP, href: `/map?market=${code}` } : MAP);
-
 export function relatedLinks({ kind, market, markets = [], topicLabel = '' } = {}) {
 	if (kind === 'article') {
+		const links = markets.map(placeLinks).filter(Boolean);
 		return [
-			...markets.map(marketLink),
+			...links.map((l) => l.storefront),
 			...topicLink(topicLabel),
 			CALCULATORS,
-			mapFor(markets.length === 1 ? markets[0].code : ''),
+			links.length === 1 ? links[0].map : MAP,
 			DEALS
 		];
 	}
 	if (kind === 'market') {
-		return [
-			mapFor(market?.code),
-			CALCULATORS,
-			{ label: 'Local news', href: '/topics/local' },
-			DEALS,
-			MARKETS
-		];
+		const links = placeLinks(market);
+		return [links?.map ?? MAP, CALCULATORS, links?.news ?? LOCAL_NEWS, DEALS, MARKETS];
 	}
 	if (kind === 'calculator') return [MARKETS, MAP, DEALS];
 	if (kind === 'thread') return [CALCULATORS, MARKETS, MAP, DEALS];

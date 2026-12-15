@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { relatedLinks, topicIdFor } from '../../src/lib/related.js';
 
-const austin = { code: 'AUS', name: 'Austin' };
+const austin = { code: 'AUS', name: 'Austin', covered: true };
 const dallas = { code: 'DFW', name: 'Dallas' };
 
 test('topic labels map to their topic page ids', () => {
@@ -37,7 +37,7 @@ test('a market page links its map, calculator, local news, deals and the market 
 	assert.deepEqual(hrefs, [
 		'/map?market=AUS',
 		'/analyze/cash-flow',
-		'/topics/local',
+		'/topics/local?market=AUS',
 		'/deals',
 		'/markets'
 	]);
