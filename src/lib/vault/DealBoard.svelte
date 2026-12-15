@@ -21,6 +21,9 @@
 		SIGN_UP_HREF,
 		tidyAddress
 	} from '#lib/calculators/savedProperties.js';
+	import { addProperty as addToAccount, emptyDraft } from '#lib/portfolio/api.js';
+	import { addGuest, setPortfolioMode } from '#lib/portfolio/guest.js';
+	import { hasErrors, validateDraft } from '#lib/portfolio/validate.js';
 	import Checklist from './Checklist.svelte';
 	import { dragCard } from './dragCard.js';
 	import {
@@ -106,11 +109,26 @@
 		}
 	}
 
-	function move(deal, stage) {
+	async function addDoor(deal) {
+		const draft = { ...emptyDraft(), ...doorDraftFrom(deal) };
+		if (hasErrors(validateDraft(draft))) {
+			holdVaultDraft(draft);
+			return;
+		}
+		try {
+			if (ctx.auth.userId) await addToAccount(draft);
+			else addGuest(draft);
+			setPortfolioMode('mine');
+		} catch {
+			holdVaultDraft(draft);
+		}
+	}
+
+	async function move(deal, stage) {
 		if (!deal || deal.stage === stage) return;
 		setStage(deal.id, stage);
 		if (stage === 'vault') {
-			holdVaultDraft(doorDraftFrom(deal));
+			await addDoor(deal);
 			goto('/portfolio');
 		}
 		refresh();

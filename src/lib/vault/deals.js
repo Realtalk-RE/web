@@ -202,6 +202,11 @@ export function tidySavedAddresses() {
 	}
 }
 
+function cityFrom(address) {
+	const parts = address.split(',').map((part) => part.trim());
+	return parts.length > 2 ? parts[1] : '';
+}
+
 export function doorDraftFrom(deal) {
 	const price = Number(deal.numbers.price) || 0;
 	const down = Number(deal.numbers.down);
@@ -213,6 +218,7 @@ export function doorDraftFrom(deal) {
 	return {
 		name: deal.kind === 'property' ? deal.title.split(',')[0] : '',
 		address: deal.kind === 'property' ? deal.title : '',
+		city: deal.kind === 'property' ? cityFrom(deal.title) : '',
 		purchase_price: price ? String(price) : '',
 		current_value: price ? String(price) : '',
 		loan_balance: loan ? String(loan) : '',

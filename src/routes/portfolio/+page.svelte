@@ -131,7 +131,12 @@
 		properties.map((p) => ({
 			id: p.id,
 			title: p.name,
-			sub: [p.city, p.units > 1 ? `${p.units} doors` : '1 door', p.value > 0 ? '' : 'No value']
+			sub: [
+				p.city,
+				p.units > 1 ? `${p.units} doors` : '1 door',
+				p.value > 0 ? '' : 'No value',
+				p.is_public ? 'Public' : ''
+			]
 				.filter(Boolean)
 				.join(' · '),
 			image: homeImageOf(p.type),

@@ -21,6 +21,9 @@
 	import * as api from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
+	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
+	import { listPublicDoors } from '#lib/portfolio/api.js';
+	import { publicDoorRow } from '#lib/portfolio/holdings.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	const ctx = useClerkContext();
@@ -35,10 +38,12 @@
 	let tab = $state('posts');
 	let tabLoading = $state(false);
 	let mine = $state(false);
+	let doors = $state([]);
 
 	async function load(h) {
 		status = 'loading';
 		tab = 'posts';
+		doors = [];
 		try {
 			const result = await api.getPublicProfile(h);
 			if (!result) {
@@ -66,6 +71,16 @@
 		tab = id;
 		if (id === 'doors') {
 			posts = [];
+			tabLoading = true;
+			try {
+				const found = await listPublicDoors(handle);
+				if (tab === id) doors = found.map(publicDoorRow);
+			} catch (err) {
+				if (tab === id) doors = [];
+				flash(err instanceof Error ? err.message : 'Could not load this tab.');
+			} finally {
+				if (tab === id) tabLoading = false;
+			}
 			return;
 		}
 		tabLoading = true;
@@ -96,7 +111,7 @@
 			title: 'No takes on stories yet',
 			note: (h) => `When @${h} weighs in on a story, it shows up here.`
 		},
-		doors: { icon: 'lock', title: 'Doors are private', note: (h) => `@${h} hasn’t shared any.` }
+		doors: { icon: 'home', title: 'No public doors', note: (h) => `@${h} hasn’t shared any.` }
 	};
 
 	function flash(message) {
@@ -286,6 +301,8 @@
 					<FeedColumn title="">
 						{#if tabLoading}
 							<Skeleton kind="post" count={2} label="Loading {tab}" />
+						{:else if tab === 'doors' && doors.length}
+							<PortfolioList properties={doors} addLabel="" />
 						{:else}
 							{#each posts as p, i (p.id)}
 								{#if p.poll || p.embed}

@@ -120,3 +120,20 @@ export async function editProperty(id, draft) {
 export async function removeProperty(id) {
 	await request('delete', 'DELETE', `/portfolio/${encodeURIComponent(id)}`);
 }
+
+/**
+ * @param {string} id
+ * @param {boolean} isPublic
+ */
+export async function setDoorPublic(id, isPublic) {
+	await request('save', 'PUT', `/portfolio/${encodeURIComponent(id)}/public`, { public: isPublic });
+}
+
+/** @param {string} id */
+export const getPublicDoor = (id) => request('property', 'GET', `/doors/${encodeURIComponent(id)}`);
+
+/** @param {string} handle */
+export async function listPublicDoors(handle) {
+	const body = await request('list', 'GET', `/profiles/${encodeURIComponent(handle)}/doors`);
+	return Array.isArray(body?.doors) ? body.doors : [];
+}

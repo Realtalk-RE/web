@@ -29,6 +29,9 @@
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { inferHomeMarket } from '#lib/intent.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
+	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
+	import { listPublicDoors } from '#lib/portfolio/api.js';
+	import { publicDoorRow } from '#lib/portfolio/holdings.js';
 
 	const ctx = useClerkContext();
 	const wide = viewportVariant(1024);
@@ -43,6 +46,7 @@
 	let posts = $state([]);
 	let tab = $state(page.url.searchParams.get('tab') === 'activity' ? 'activity' : 'posts');
 	let tabLoading = $state(false);
+	let doors = $state([]);
 
 	let sheet = $state('');
 	let saving = $state(false);
@@ -95,8 +99,22 @@
 	async function selectTab(id) {
 		if (id === tab) return;
 		tab = id;
-		if (id === 'doors' || id === 'activity') {
+		if (id === 'activity') {
 			posts = [];
+			return;
+		}
+		if (id === 'doors') {
+			posts = [];
+			tabLoading = true;
+			try {
+				const found = await listPublicDoors(profile.handle);
+				if (tab === id) doors = found.map(publicDoorRow);
+			} catch (err) {
+				if (tab === id) doors = [];
+				flash(err instanceof Error ? err.message : 'We couldn’t load this tab.');
+			} finally {
+				if (tab === id) tabLoading = false;
+			}
 			return;
 		}
 		tabLoading = true;
@@ -135,8 +153,8 @@
 		},
 		doors: {
 			icon: 'home',
-			title: 'Your doors stay private',
-			note: 'Only you see them until you choose to share.',
+			title: 'No public doors yet',
+			note: 'Switch a door to Public in My doors and it shows here.',
 			action: 'Open My doors',
 			href: '/portfolio'
 		}
@@ -419,6 +437,8 @@
 							{/if}
 						{:else if tabLoading}
 							<Skeleton kind="post" count={2} label="Loading {tab}" />
+						{:else if tab === 'doors' && doors.length}
+							<PortfolioList properties={doors} addLabel="" />
 						{:else}
 							{#each posts as p, i (p.id)}
 								<PostCard {...cardProps(p, i)} />
