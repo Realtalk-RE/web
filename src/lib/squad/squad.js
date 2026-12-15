@@ -1,5 +1,3 @@
-const STORE = 'rt_squad_assignments';
-
 export const ROLES = [
 	{ id: 'agent', label: 'Agent', job: 'Finds deals and is your eyes on the ground' },
 	{ id: 'lender', label: 'Lender', job: 'Gets you pre-approved before you shop' },
@@ -85,41 +83,4 @@ export function errorMessage(status, detail = '') {
 		return `${detail.charAt(0).toUpperCase()}${detail.slice(1)}.`;
 	}
 	return `Something went wrong (error ${status}). Try again.`;
-}
-
-export function readAssignments(storage = globalThis.localStorage) {
-	try {
-		const saved = JSON.parse(storage?.getItem(STORE) ?? 'null');
-		return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
-	} catch {
-		return {};
-	}
-}
-
-function writeAssignments(assignments, storage) {
-	try {
-		storage?.setItem(STORE, JSON.stringify(assignments));
-	} catch {
-		return assignments;
-	}
-	return assignments;
-}
-
-export function toggleAssignment(dealId, memberId, squad, storage = globalThis.localStorage) {
-	const allowed = new Set(squad.members.map((m) => m.person.id));
-	const assignments = readAssignments(storage);
-	const current = (assignments[dealId] ?? []).filter((id) => allowed.has(id));
-	const next = current.includes(memberId)
-		? current.filter((id) => id !== memberId)
-		: allowed.has(memberId)
-			? [...current, memberId]
-			: current;
-	return writeAssignments({ ...assignments, [dealId]: next }, storage);
-}
-
-export function assigneesOf(squad, assignments, dealId) {
-	const ids = assignments[dealId] ?? [];
-	return squad.members
-		.filter((m) => ids.includes(m.person.id))
-		.map((m) => ({ id: m.person.id, name: m.person.name, role: roleLabel(m.person.role) }));
 }

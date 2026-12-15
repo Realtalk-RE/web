@@ -1,5 +1,5 @@
 import { findCalculator, prefillHref } from '#lib/calculators/index.js';
-import { addressKey, listSaved } from '#lib/calculators/savedProperties.js';
+import { addressKey, listSaved, removeSaved } from '#lib/calculators/savedProperties.js';
 import { listResults, resultHref } from '#lib/calculators/pastResults.js';
 import { monthlyPayment } from '#lib/components/Calculator/cashFlow.js';
 
@@ -39,8 +39,6 @@ export const VAULT_STEP = {
 };
 export const BOARD = [WATCH_STEP, ...STEPS, VAULT_STEP];
 
-export const STAGES = [...BOARD, { id: 'passed', label: 'Passed', note: 'Not this one' }];
-
 const OLD_STAGES = {
 	analyzed: 'analyze',
 	pursuing: 'offer',
@@ -53,7 +51,7 @@ export const CHECKLISTS = {
 	escrow: ['inspection', 'appraisal', 'loan', 'insurance', 'walkthrough']
 };
 
-const stageIds = new Set(STAGES.map((s) => s.id));
+const stageIds = new Set(BOARD.map((s) => s.id));
 
 function readRecords() {
 	try {
@@ -81,16 +79,27 @@ function update(id, change) {
 
 const money = (n) => `$${Math.round(Number(n)).toLocaleString('en-US')}`;
 
-function fromProperty(p) {
+function calcHref(p) {
 	const cashFlow = findCalculator('cash-flow');
+	if (!cashFlow) return '/analyze';
+	const [path, query] = prefillHref(cashFlow, p).split('?');
+	const params = new URLSearchParams(query);
+	params.set('address', p.address);
+	params.set('picked', '1');
+	return `${path}?${params}`;
+}
+
+function fromProperty(p) {
 	const bits = [p.price && money(p.price), p.rent && `${money(p.rent)}/mo rent`].filter(Boolean);
 	return {
 		id: `property:${addressKey(p.address)}`,
 		kind: 'property',
+		image: p.image ?? '',
+		needsPhoto: p.image === undefined,
 		title: p.address,
 		sub: bits.join(' · '),
 		value: '',
-		href: cashFlow ? prefillHref(cashFlow, p) : '/analyze',
+		href: calcHref(p),
 		numbers: { price: p.price, rent: p.rent, down: p.down, rate: p.rate, term: p.term },
 		addedAt: p.savedAt ?? ''
 	};
@@ -161,7 +170,19 @@ export function previousStage(stage) {
 	return i > 0 ? BOARD[i - 1].id : '';
 }
 
-export const removeDeal = (id) => update(id, { hidden: true });
+export function removeDeal(id) {
+	if (!id.startsWith('property:')) return update(id, { hidden: true });
+	removeSaved(id.slice('property:'.length));
+	const records = readRecords();
+	delete records[id];
+	return writeRecords(records);
+}
+
+export function clearPassedDeals() {
+	for (const [id, record] of Object.entries(readRecords())) {
+		if (record?.stage === 'passed' || record?.hidden) removeDeal(id);
+	}
+}
 
 export function doorDraftFrom(deal) {
 	const price = Number(deal.numbers.price) || 0;

@@ -1,26 +1,42 @@
 <script>
-	import Avatar from '../Avatar/Avatar.svelte';
 	import Icon from '../Icon/Icon.svelte';
-	import Tag from '../Tag/Tag.svelte';
 
 	let {
 		title = '',
 		href = '',
 		sub = '',
 		value = '',
+		showImage = false,
+		image = '',
+		imageAlt = '',
 		progress = null,
 		onprogress,
-		assignees = [],
-		assign,
 		actions,
 		dragging = false,
 		...rest
 	} = $props();
 
+	let brokenImage = $state('');
 	const complete = $derived(progress && progress.total > 0 && progress.done === progress.total);
 </script>
 
 <article class="rt-deal-card" class:rt-deal-card--dragging={dragging} {...rest}>
+	{#if showImage}
+		<div class="rt-deal-card__photo">
+			{#if image && image !== brokenImage}
+				<img
+					src={image}
+					alt={imageAlt}
+					loading="lazy"
+					draggable="false"
+					referrerpolicy="no-referrer"
+					onerror={() => (brokenImage = image)}
+				/>
+			{:else}
+				<Icon name="home" size={24} />
+			{/if}
+		</div>
+	{/if}
 	<header class="rt-deal-card__head">
 		{#if href}
 			<a class="rt-deal-card__title" {href}>{title}</a>
@@ -43,28 +59,6 @@
 	{#if sub}<span class="rt-deal-card__sub">{sub}</span>{/if}
 	{#if value}<span class="rt-deal-card__value">{value}</span>{/if}
 
-	<div class="rt-deal-card__squad">
-		<div class="rt-deal-card__rule">
-			<span class="rt-deal-card__label"><Icon name="people" size={14} />Squad</span>
-			{#if assign}{@render assign()}{/if}
-		</div>
-		{#if assignees.length}
-			<ul class="rt-deal-card__people">
-				{#each assignees as person (person.id)}
-					<li>
-						<span class="rt-deal-card__person">
-							<Avatar size={20} src={person.src} seed={person.name} alt="" />
-							{person.name}
-						</span>
-						<Tag label={person.role} />
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<span class="rt-deal-card__empty">No one assigned</span>
-		{/if}
-	</div>
-
 	{#if actions}<div class="rt-deal-card__actions">{@render actions()}</div>{/if}
 </article>
 
@@ -86,6 +80,25 @@
 	}
 	.rt-deal-card--dragging {
 		opacity: 0.4;
+	}
+
+	.rt-deal-card__photo {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 4 / 3;
+		margin-bottom: var(--rt-space-2);
+		overflow: hidden;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+		color: var(--rt-ink-2);
+	}
+	.rt-deal-card__photo img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		min-height: 0;
+		object-fit: cover;
 	}
 
 	.rt-deal-card__head {
@@ -126,8 +139,7 @@
 	.rt-deal-card__progress--done {
 		color: var(--rt-up);
 	}
-	.rt-deal-card__sub,
-	.rt-deal-card__empty {
+	.rt-deal-card__sub {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
@@ -138,57 +150,9 @@
 		color: var(--rt-up);
 	}
 
-	.rt-deal-card__squad {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-2);
-		padding-top: var(--rt-space-2);
-	}
-	.rt-deal-card__rule {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--rt-space-2);
-		padding-bottom: var(--rt-space-1);
-		border-bottom: 1px dashed var(--rt-line);
-	}
-	.rt-deal-card__label {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--rt-space-1);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: 600;
-		color: var(--rt-ink-2);
-	}
-	.rt-deal-card__people {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-1);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.rt-deal-card__people li {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--rt-space-2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-	}
-	.rt-deal-card__person {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--rt-space-2);
-		min-width: 0;
-		overflow-wrap: anywhere;
-	}
-
 	.rt-deal-card__actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--rt-space-2);
 		padding-top: var(--rt-space-2);
 	}

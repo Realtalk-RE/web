@@ -13,6 +13,7 @@ export const PROPERTY_FIELDS = [
 	'term',
 	'tax',
 	'ins',
+	'image',
 	'details'
 ];
 
@@ -49,10 +50,17 @@ export function saveProperty(property) {
 	return list;
 }
 
-// "Try a sample deal" on /analyze fills the property form with these: the same numbers the
-// form's boxes suggest, so the sample and the suggestions never disagree. No street
-// number, so it can't be mistaken for a real listing; the ZIP lets HUD rent and
-// contractor pay look it up.
+export function setSavedImage(address, image) {
+	const key = addressKey(address);
+	const list = listSaved().map((p) => (addressKey(p.address) === key ? { ...p, image } : p));
+	try {
+		localStorage.setItem(STORE, JSON.stringify(list));
+	} catch {
+		return list;
+	}
+	return list;
+}
+
 export const SAMPLE_DEAL = {
 	address: 'Sample house, Cleveland, OH 44102',
 	price: '180000',
@@ -72,11 +80,6 @@ export const PLUS_PREVIEW_PARAM = 'plus';
 export const ACCOUNT_PREVIEW_PARAM = 'account';
 export const SIGN_UP_HREF = '/auth?next=%2Fanalyze';
 
-/**
- * Running calculators is free for everyone. Saving (properties, past results, side by side)
- * takes a free account. On the local dev site everyone counts as signed in; add ?locked=1 to
- * see the signed-out page, or ?account=1 on the live site to preview the signed-in one.
- */
 export function canSave(signedIn) {
 	if (signedIn || devUnlocked()) return true;
 	try {
@@ -110,7 +113,6 @@ export function removeSaved(address) {
 	return list;
 }
 
-/** "Phoenix, AZ" from "123 Main St, Phoenix, AZ 85001": the town and state, never the street. */
 export function cityOf(address) {
 	const parts = String(address ?? '')
 		.split(',')
@@ -121,7 +123,6 @@ export function cityOf(address) {
 	return state ? `${parts[1]}, ${state}` : parts[1];
 }
 
-/** The city of the saved property these calculator numbers came from, if one matches. */
 export function cityForValues(values) {
 	const match = listSaved().find(
 		(p) => p.price && p.price === values?.price && (!p.rent || p.rent === values?.rent)

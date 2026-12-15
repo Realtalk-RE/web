@@ -102,12 +102,11 @@
 		<p class="squad__intro">Loading your squad…</p>
 	{:else if !signedIn}
 		<p class="squad__intro">
-			Your core four: agent, lender, contractor and property manager. Invite real RealTalk pros and
-			put them on your deals.
+			Your core four: agent, lender, contractor and property manager. Invite real RealTalk pros.
 		</p>
 		<Button variant="primary" href={SIGN_UP_HREF}>Sign up free to build your squad</Button>
 	{:else}
-		<p class="squad__intro">Your core four. Invite them once, then assign them to deals.</p>
+		<p class="squad__intro">Your core four. Invite them once and keep them in one place.</p>
 
 		{#if squad.error}
 			<p class="squad__error" role="alert">{squad.error}</p>

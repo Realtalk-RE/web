@@ -8,16 +8,19 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
-	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Tray from '#lib/components/Tray/Tray.svelte';
-	import { assigneesOf, readAssignments, roleLabel, toggleAssignment } from '#lib/squad/squad.js';
-	import { squad } from '#lib/squad/squad.svelte.js';
 	import { lookupProperty } from '#lib/listings/data.js';
-	import { canSave, saveProperty, SIGN_UP_HREF } from '#lib/calculators/savedProperties.js';
+	import {
+		canSave,
+		saveProperty,
+		setSavedImage,
+		SIGN_UP_HREF
+	} from '#lib/calculators/savedProperties.js';
 	import Checklist from './Checklist.svelte';
 	import {
 		BOARD,
 		CHECKLISTS,
+		clearPassedDeals,
 		doorDraftFrom,
 		holdVaultDraft,
 		listDeals,
@@ -43,28 +46,15 @@
 	let over = $state('');
 	let adding = $state(false);
 	let mounted = $state(false);
-	let assignments = $state({});
 
 	const member = $derived(mounted && canSave(!!ctx.auth.userId));
 	const columns = $derived(
 		BOARD.map((stage) => ({ ...stage, deals: deals.filter((d) => d.stage === stage.id) }))
 	);
-	const passed = $derived(deals.filter((d) => d.stage === 'passed'));
 	const openDeal = $derived(open ? deals.find((d) => d.id === open.id) : null);
 	const plural = (n) => `${n} ${n === 1 ? 'deal' : 'deals'}`;
 	const labelOf = (id) => BOARD.find((s) => s.id === id)?.label ?? '';
 	const doneCount = (deal, step) => CHECKLISTS[step].filter((item) => deal.checks?.[item]).length;
-	const squadOptions = $derived(
-		squad.members.map((m) => ({
-			id: m.person.id,
-			label: `${m.person.name} · ${roleLabel(m.person.role)}`
-		}))
-	);
-	const assignedIds = (deal) => assigneesOf(squad.data, assignments, deal.id).map((a) => a.id);
-
-	function assignTo(deal, memberId) {
-		assignments = toggleAssignment(deal.id, memberId, squad.data);
-	}
 
 	function refresh() {
 		deals = listDeals();
@@ -72,10 +62,28 @@
 	}
 
 	onMount(() => {
+		clearPassedDeals();
 		refresh();
-		assignments = readAssignments();
 		mounted = true;
 	});
+
+	$effect(() => {
+		if (!member) return;
+		let active = true;
+		findMissingPhotos(() => active);
+		return () => (active = false);
+	});
+
+	async function findMissingPhotos(isActive) {
+		for (const deal of listDeals().filter((d) => d.needsPhoto)) {
+			if (!isActive()) return;
+			setSavedImage(deal.title, '');
+			const found = await lookupProperty(deal.title).catch(() => null);
+			if (!found?.imageUrl) continue;
+			setSavedImage(deal.title, found.imageUrl);
+			if (isActive()) refresh();
+		}
+	}
 
 	function move(deal, stage) {
 		if (!deal || deal.stage === stage) return;
@@ -122,6 +130,7 @@
 			address: fullAddress(found),
 			price: found.price ? String(found.price) : '',
 			rent: found.rentEstimate ? String(found.rentEstimate) : '',
+			image: found.imageUrl ?? '',
 			details: {
 				bedrooms: found.bedrooms,
 				bathrooms: found.bathrooms,
@@ -173,11 +182,13 @@
 							href={deal.href}
 							sub={deal.sub}
 							value={deal.value}
+							showImage={deal.kind === 'property'}
+							image={deal.image}
+							imageAlt="Photo of {deal.title}"
 							progress={CHECKLISTS[column.id]
 								? { done: doneCount(deal, column.id), total: CHECKLISTS[column.id].length }
 								: null}
 							onprogress={() => (open = { id: deal.id, step: column.id })}
-							assignees={assigneesOf(squad.data, assignments, deal.id)}
 							dragging={dragging === deal.id}
 							draggable="true"
 							ondragstart={(event) => startDrag(event, deal)}
@@ -186,19 +197,6 @@
 								over = '';
 							}}
 						>
-							{#snippet assign()}
-								{#if squadOptions.length}
-									<SortMenu
-										label="Assign"
-										summary="Assign"
-										options={squadOptions}
-										selected={assignedIds(deal)}
-										onchange={(id) => assignTo(deal, id)}
-									/>
-								{:else}
-									<a class="board__link" href="#squad">Add your squad</a>
-								{/if}
-							{/snippet}
 							{#snippet actions()}
 								{#if NEXT[column.id]}
 									<Button
@@ -209,6 +207,9 @@
 										{NEXT[column.id].label}
 									</Button>
 								{/if}
+								<Button variant="outline" size="compact" onclick={() => remove(deal)}>
+									{column.id === 'vault' ? 'Remove' : 'Pass'}
+								</Button>
 								{#if previousStage(column.id) && column.id !== 'vault' && column.id !== 'watch'}
 									<Button
 										variant="link"
@@ -216,13 +217,6 @@
 										onclick={() => move(deal, previousStage(column.id))}
 									>
 										Back to {labelOf(previousStage(column.id))}
-									</Button>
-								{/if}
-								{#if column.id === 'vault'}
-									<Button variant="link" size="compact" onclick={() => remove(deal)}>Remove</Button>
-								{:else}
-									<Button variant="link" size="compact" onclick={() => move(deal, 'passed')}>
-										Pass
 									</Button>
 								{/if}
 							{/snippet}
@@ -247,25 +241,6 @@
 					<li>
 						<span><b>{r.name}</b> · {r.label}: {r.value}</span>
 						<Button variant="tint" size="compact" onclick={() => track(r)}>Add to watchlist</Button>
-					</li>
-				{/each}
-			</ul>
-		</section>
-	{/if}
-
-	{#if passed.length}
-		<section class="board__group" aria-label="Passed">
-			<SectionHead title="Passed · {passed.length}" level={3} size="title" />
-			<ul class="board__rows">
-				{#each passed as deal (deal.id)}
-					<li>
-						<a href={deal.href}>{deal.title}</a>
-						<span class="board__row">
-							<Button variant="tint" size="compact" onclick={() => move(deal, 'watch')}>
-								Bring back
-							</Button>
-							<Button variant="link" size="compact" onclick={() => remove(deal)}>Remove</Button>
-						</span>
 					</li>
 				{/each}
 			</ul>
@@ -357,19 +332,6 @@
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
-	}
-
-	.board__row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--rt-space-2);
-	}
-
-	.board__link {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
 	}
 
 	.board__empty {

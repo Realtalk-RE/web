@@ -141,7 +141,9 @@ Clear to start your own.” Typing a real address brings Save back.
 - Saved properties are **deals being analyzed**, not homes the user owns. Keep
   them separate from “My doors” (`/api/v1/portfolio`).
 - Store exactly the fields in `PROPERTY_FIELDS` (`savedProperties.js`), plus
-  when it was saved (`savedAt`).
+  when it was saved (`savedAt`). `image` is the home's photo link, empty when a
+  lookup found none and missing when it was never looked up. The Deals page looks
+  up a missing photo once.
 - Someone who isn’t signed in can still fill in the property and run every
   calculator. Ask them to sign in when they press **Save it**.
 

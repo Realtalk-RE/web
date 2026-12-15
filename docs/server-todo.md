@@ -115,13 +115,13 @@ Then:
 
 **Website:**
 
-- `/funnel` (its own tab in the top bar) is the Deal Funnel. Saved properties (always) and tracked calculator results move through four steps: `analyze` → `offer` → `escrow` → `vault` (moved to My Vault), or `passed`.
+- `/funnel` (its own tab in the top bar) is the Deal Funnel. Saved properties (always) and tracked calculator results move through four steps: `analyze` → `offer` → `escrow` → `vault` (moved to My Vault). Pass deletes the deal: a property is removed from the saved list, and a calculator result stays hidden.
 - Four dashes at the top of the page and on each deal fill in as the deal moves along.
 - Offer and Escrow each have a checklist, kept per deal in `checks`:
   - offer: `preapproval`, `agent`, `offer`
   - escrow: `inspection`, `appraisal`, `loan`, `insurance`, `walkthrough`
 - "Closed: move to My Vault" sets the stage to `vault` and opens `/vault` (owned properties, under the member's account) with the add form filled in from the deal.
-- Older browser data used `analyzed`, `pursuing`, `contract` and `closed`. `deals.js` maps them to the new steps on read; the server import should do the same.
+- Older browser data used `analyzed`, `pursuing`, `contract` and `closed`. `deals.js` maps them to the new steps on read; the server import should do the same. Deals marked `passed` are deleted when the board opens.
 - Everything is stored in the browser:
   - `rt_vault_deals` holds stages, checks, hidden and tracked results
   - `rt_analyze_properties` and `rt_analyze_results` already existed

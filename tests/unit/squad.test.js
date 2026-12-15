@@ -2,25 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
 	ROLES,
-	assigneesOf,
 	emptySquad,
 	errorMessage,
 	inviteFor,
 	peopleByRole,
-	readAssignments,
 	toPros,
-	toSquad,
-	toggleAssignment
+	toSquad
 } from '../../src/lib/squad/squad.js';
 import { withInviteCount, SECTIONS } from '../../src/lib/nav.js';
-
-const memoryStorage = () => {
-	const items = new Map();
-	return {
-		getItem: (key) => items.get(key) ?? null,
-		setItem: (key, value) => items.set(key, String(value))
-	};
-};
 
 const person = (id, role, name) => ({ id, role, name, market: 'PHX', avatar_url: '' });
 
@@ -73,33 +62,6 @@ test('search results carry the invite state', () => {
 		pros.map((p) => p.invite?.status ?? ''),
 		['pending', '']
 	);
-});
-
-test('only accepted members can be assigned to a deal', () => {
-	const storage = memoryStorage();
-	const squad = toSquad(server);
-	toggleAssignment('deal-1', 'lee', squad, storage);
-	const assignments = toggleAssignment('deal-1', 'dana', squad, storage);
-	assert.deepEqual(
-		assigneesOf(squad, assignments, 'deal-1').map((a) => [a.name, a.role]),
-		[['Dana Ruiz', 'Lender']]
-	);
-	const off = toggleAssignment('deal-1', 'dana', squad, storage);
-	assert.deepEqual(assigneesOf(squad, off, 'deal-1'), []);
-});
-
-test('someone who leaves the squad drops off every deal', () => {
-	const storage = memoryStorage();
-	const before = toSquad(server);
-	toggleAssignment('deal-1', 'dana', before, storage);
-	const after = toSquad({ ...server, members: [] });
-	assert.deepEqual(assigneesOf(after, readAssignments(storage), 'deal-1'), []);
-});
-
-test('a broken assignment store reads as empty', () => {
-	const storage = memoryStorage();
-	storage.setItem('rt_squad_assignments', '{oops');
-	assert.deepEqual(readAssignments(storage), {});
 });
 
 test('errors read as plain sentences', () => {

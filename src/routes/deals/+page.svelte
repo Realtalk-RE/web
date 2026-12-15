@@ -6,11 +6,7 @@
 
 <svelte:head><title>Deal pipeline · RealTalk</title></svelte:head>
 
-<PageSheet
-	title="Deal pipeline"
-	intro="Move each deal from watchlist to owned, with your squad on it."
-	ruled={false}
->
+<PageSheet title="Deal pipeline" intro="Move each deal from watchlist to owned." ruled={false}>
 	<div class="deals">
 		<div class="deals__board">
 			<DealBoard />
