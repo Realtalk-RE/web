@@ -600,7 +600,7 @@
 		line-height: var(--rt-meta-line);
 	}
 	.me-profile__feed {
-		--rt-container-inset: 2rem;
+		--rt-container-inset: var(--rt-gutter);
 	}
 	.me-profile__count {
 		align-self: flex-end;

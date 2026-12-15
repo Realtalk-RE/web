@@ -197,6 +197,23 @@ for (const path of ['/me/profile', `/profile/${HANDLE}`]) {
 	});
 }
 
+for (const path of ['/me/profile', `/profile/${HANDLE}`]) {
+	for (const width of [390, 1280]) {
+		test(`${path}: posts line up with the name at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 844 });
+			await mockProfile(page);
+			await page.goto(path);
+			await expect(card(page, 'First sample post')).toBeVisible();
+			const nameBox = await page.getByRole('heading', { level: 1 }).boundingBox();
+			const avatarBox = await card(page, 'First sample post')
+				.locator('.rt-avatar')
+				.first()
+				.boundingBox();
+			expect(Math.abs(avatarBox.x - nameBox.x)).toBeLessThanOrEqual(1);
+		});
+	}
+}
+
 test('empty or overlong words are never sent', async ({ page }) => {
 	const writes = await mockProfile(page);
 	await page.goto('/me/profile');
