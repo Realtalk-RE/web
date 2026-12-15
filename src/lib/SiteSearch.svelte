@@ -7,6 +7,7 @@
 	import { allMarkets, listProfiles } from '#lib/market/markets.js';
 	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
 	import { listFeed } from '#lib/forums/api.js';
+	import { ALL_EPISODES, listEpisodes, listShows } from '#lib/podcasts/data.js';
 	import { topics } from '#lib/topics.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
@@ -33,6 +34,8 @@
 	let listings = $state([]);
 	let posts = $state([]);
 	let profiles = $state({});
+	let shows = $state([]);
+	let episodes = $state([]);
 	let loaded = false;
 
 	const dollars = (value) => `$${Math.round(value).toLocaleString('en-US')}`;
@@ -124,6 +127,22 @@
 		}));
 	});
 
+	const podcastItems = $derived.by(() => {
+		const names = new Map(shows.map((show) => [show.id, show.name]));
+		return episodes.map((e) => {
+			const show = names.get(e.showId) ?? e.show;
+			return {
+				id: `podcast:${e.id}`,
+				kind: 'Podcast',
+				title: e.title,
+				meta: [show, e.date].filter(Boolean).join(' · '),
+				img: e.image || '',
+				href: `/podcasts/${e.id}`,
+				haystack: normalize(`${e.title} ${show} ${e.summary ?? ''}`)
+			};
+		});
+	});
+
 	const results = $derived(
 		terms.length
 			? [
@@ -131,7 +150,8 @@
 					...ranked(articleItems),
 					...ranked(forumItems),
 					...ranked(marketItems),
-					...ranked(peopleItems)
+					...ranked(peopleItems),
+					...ranked(podcastItems)
 				]
 			: []
 	);
@@ -219,6 +239,14 @@
 		);
 		listFeed({ category: 'all', limit: FEED_LIMIT }).then(
 			(list) => (posts = list),
+			() => {}
+		);
+		listShows().then(
+			(list) => (shows = list),
+			() => {}
+		);
+		listEpisodes(ALL_EPISODES).then(
+			(list) => (episodes = list),
 			() => {}
 		);
 	}

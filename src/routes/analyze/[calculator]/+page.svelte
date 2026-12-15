@@ -34,6 +34,7 @@
 
 	import HelpPrompt from '../HelpPrompt.svelte';
 	import LoanOfficerAd from '../LoanOfficerAd.svelte';
+	import BetterGuestsAd from '#lib/ads/BetterGuestsAd.svelte';
 	import {
 		LOAN_KEYS,
 		PM_CALCULATORS,
@@ -58,6 +59,7 @@
 		VERDICT_OPTIONS
 	} from '#lib/calculators/reviewDeal.js';
 	import ReviewDeal from '../ReviewDeal.svelte';
+	import RehabBid from '../RehabBid.svelte';
 	import { cityForValues } from '#lib/calculators/savedProperties.js';
 	import DealCardButton from '../DealCardButton.svelte';
 	import TodaysRate from '../TodaysRate.svelte';
@@ -651,6 +653,9 @@
 	{/if}
 	{#if !stepping && !gate}
 		<ReviewDeal forum={forumName(calculator.id)} onpost={postReceipt} />
+	{#if !stepping && !gate && base?.id === 'rehab'}
+		<RehabBid {calculator} {values} />
+	{/if}
 		<DealCardButton {calculator} {values} />
 		{@const guide = guideFor(calculator.id)}
 		{#if guide}
@@ -743,7 +748,7 @@
 		<div class="calculator__help">
 			{#if showCpaHelp}<HelpPrompt {...cpa} />{/if}
 			{#if showPmHelp}<HelpPrompt {...propertyManager} />{/if}
-			{#if showGuests}<HelpPrompt {...betterGuests} />{/if}
+			{#if showGuests}<BetterGuestsAd />{/if}
 			{#if podcast}<HelpPrompt {...podcast} />{/if}
 		</div>
 	{/if}

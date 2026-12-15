@@ -14,12 +14,16 @@ export const PROPERTY_FIELDS = [
 	'tax',
 	'ins',
 	'image',
-	'details'
+	'details',
+	'bid'
 ];
 
 export const toSavedProperty = (property) =>
 	Object.fromEntries(
-		PROPERTY_FIELDS.map((key) => [key, property?.[key] ?? (key === 'details' ? null : '')])
+		PROPERTY_FIELDS.map((key) => [
+			key,
+			property?.[key] ?? (key === 'details' || key === 'bid' ? null : '')
+		])
 	);
 
 export const addressKey = (address) =>
@@ -78,6 +82,17 @@ export function saveProperty(property) {
 export function setSavedImage(address, image) {
 	const key = addressKey(address);
 	const list = listSaved().map((p) => (addressKey(p.address) === key ? { ...p, image } : p));
+	try {
+		localStorage.setItem(STORE, JSON.stringify(list));
+	} catch {
+		return list;
+	}
+	return list;
+}
+
+export function setSavedBid(address, bid) {
+	const key = addressKey(address);
+	const list = listSaved().map((p) => (addressKey(p.address) === key ? { ...p, bid } : p));
 	try {
 		localStorage.setItem(STORE, JSON.stringify(list));
 	} catch {

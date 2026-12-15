@@ -31,7 +31,8 @@
 		{ id: 'articles', label: 'Articles', kind: 'Article' },
 		{ id: 'properties', label: 'Properties', kind: 'Property' },
 		{ id: 'people', label: 'People', kind: 'Person' },
-		{ id: 'forums', label: 'Forums', kind: 'Forum post' }
+		{ id: 'forums', label: 'Forums', kind: 'Forum post' },
+		{ id: 'podcasts', label: 'Podcasts', kind: 'Podcast' }
 	];
 
 	const KINDS = {
@@ -39,7 +40,8 @@
 		Property: { icon: 'home', tone: 'var(--rt-ink)', tint: 0 },
 		'Forum post': { icon: 'reply', tone: cities.LAS.ink, tint: 12 },
 		Market: { icon: 'pin', tone: cities.PHX.ink, tint: 12 },
-		Person: { icon: 'account', tone: 'var(--rt-ink)', tint: 0 }
+		Person: { icon: 'account', tone: 'var(--rt-ink)', tint: 0 },
+		Podcast: { icon: 'podcasts', tone: cities.DFW.ink, tint: 12 }
 	};
 
 	let field = $state();

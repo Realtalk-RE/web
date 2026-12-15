@@ -5,6 +5,7 @@
 // anything in the request body.
 import { getToken } from 'svelte-clerk';
 import { me } from './me.svelte.js';
+import { SOCIAL_LINK_LIMIT, SOCIAL_NETWORKS } from './socials.js';
 
 /** A request failed; `status` is the HTTP status (0 for a network error). */
 export class ForumError extends Error {
@@ -268,6 +269,9 @@ export async function saveProfile({ handle, avatarUrl = '', ...details }) {
 	if (details.displayName !== undefined) body.display_name = details.displayName;
 	if (details.bio !== undefined) body.bio = details.bio;
 	if (details.location !== undefined) body.location = details.location;
+	for (const { id } of SOCIAL_NETWORKS) {
+		if (details[id] !== undefined) body[id] = details[id];
+	}
 	const data = await request('PUT', '/me/profile', body);
 	me.handle = data.profile?.handle ?? me.handle;
 	me.avatarUrl = data.profile?.avatar_url ?? me.avatarUrl;
@@ -284,7 +288,12 @@ export async function adoptAccountPhoto(user) {
 	return saveProfile({ handle: profile.handle, avatarUrl: photo });
 }
 
-export const PROFILE_LIMITS = { displayName: 50, bio: 160, location: 40 };
+export const PROFILE_LIMITS = {
+	displayName: 50,
+	bio: 160,
+	location: 40,
+	social: SOCIAL_LINK_LIMIT
+};
 export const POST_BODY_LIMIT = 2000;
 
 export function postKind(post) {
@@ -427,6 +436,11 @@ export async function getPublicProfile(handle, { limit = 30, tab = 'posts' } = {
 				displayName: data.profile.display_name ?? '',
 				bio: data.profile.bio ?? '',
 				location: data.profile.location ?? '',
+				instagram: data.profile.instagram ?? '',
+				linkedin: data.profile.linkedin ?? '',
+				x: data.profile.x ?? '',
+				youtube: data.profile.youtube ?? '',
+				website: data.profile.website ?? '',
 				joinedAt: data.profile.joined_at,
 				posts: data.profile.posts
 			},

@@ -24,6 +24,8 @@
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as forum from '#lib/forums/api.js';
 	import PostManager from '#lib/forums/PostManager.svelte';
+	import SocialLinks from '#lib/forums/SocialLinks.svelte';
+	import { SOCIAL_NETWORKS, normaliseSocialLink, socialLinkProblem } from '#lib/forums/socials.js';
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { inferHomeMarket } from '#lib/intent.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
@@ -45,7 +47,16 @@
 	let sheet = $state('');
 	let saving = $state(false);
 	let sheetError = $state('');
-	let draft = $state({ displayName: '', handle: '', bio: '' });
+	let draft = $state({
+		displayName: '',
+		handle: '',
+		bio: '',
+		instagram: '',
+		linkedin: '',
+		x: '',
+		youtube: '',
+		website: ''
+	});
 	let photoFile = $state(null);
 	let photoPreview = $state('');
 	let photoPicker = $state(null);
@@ -155,7 +166,8 @@
 		draft = {
 			displayName: profile.display_name || clerkName,
 			handle: profile.handle,
-			bio: profile.bio
+			bio: profile.bio,
+			...Object.fromEntries(SOCIAL_NETWORKS.map(({ id }) => [id, profile[id] ?? '']))
 		};
 		sheetError = '';
 		sheet = 'details';
@@ -206,11 +218,16 @@
 
 	async function saveDetails() {
 		const handle = draft.handle.trim().replace(/^@/, '').toLowerCase();
+		const socials = Object.fromEntries(
+			SOCIAL_NETWORKS.map(({ id }) => [id, normaliseSocialLink(draft[id])])
+		);
 		sheetError =
 			(!forum.HANDLE_PATTERN.test(handle) &&
 				'Handles use 2–30 lowercase letters, numbers or underscores.') ||
 			tooLong('displayName', 'Your name') ||
-			tooLong('bio', 'Your bio');
+			tooLong('bio', 'Your bio') ||
+			SOCIAL_NETWORKS.map(({ id }) => socialLinkProblem(id, socials[id])).find(Boolean) ||
+			'';
 		if (sheetError) return;
 		saving = true;
 		try {
@@ -219,7 +236,8 @@
 				avatarUrl: profile.avatar_url,
 				displayName: draft.displayName.trim(),
 				bio: draft.bio.trim(),
-				location: inferHomeMarket()?.place ?? profile.location
+				location: inferHomeMarket()?.place ?? profile.location,
+				...socials
 			});
 			sheet = '';
 			record('Profile saved.', 'account');
@@ -366,6 +384,7 @@
 					onsettings={() => goto('/me/settings/account')}
 					onphoto={openPhoto}
 				/>
+				<SocialLinks {profile} />
 				<div class="me-profile__tabs">
 					<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
 				</div>
@@ -437,6 +456,15 @@
 	<Input label="Handle" bind:value={draft.handle} />
 	<Input kind="multiline" rows={3} label="Bio" bind:value={draft.bio} />
 	<span class="me-profile__count">{[...draft.bio].length}/{forum.PROFILE_LIMITS.bio}</span>
+	{#each SOCIAL_NETWORKS as network (network.id)}
+		<Input
+			label={network.label}
+			placeholder={network.placeholder}
+			type="url"
+			inputmode="url"
+			bind:value={draft[network.id]}
+		/>
+	{/each}
 </EditSheet>
 
 <EditSheet

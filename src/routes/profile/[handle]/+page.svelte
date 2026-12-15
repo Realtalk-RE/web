@@ -17,6 +17,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import PostManager from '#lib/forums/PostManager.svelte';
+	import SocialLinks from '#lib/forums/SocialLinks.svelte';
 	import * as api from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
@@ -267,6 +268,7 @@
 					]}
 					actions={false}
 				/>
+				<SocialLinks {profile} />
 				{#if me.handle !== profile.handle}
 					<div class="profile__report">
 						<ReportButton
