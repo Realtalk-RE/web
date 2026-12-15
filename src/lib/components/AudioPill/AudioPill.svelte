@@ -20,11 +20,14 @@
 
 	const SEEK_STEPS = 1000;
 	const SKIP_BACK_SECONDS = 10;
+	const TICKER_SECONDS_PER_CHARACTER = 0.45;
+	const TICKER_MIN_SECONDS = 14;
 
 	const active = $derived(playing || loading);
 	const fraction = $derived(duration > 0 ? Math.min(time / duration, 1) : 0);
 	const remaining = $derived(Math.max(duration - time, 0));
 	const showSeek = $derived(!live && duration > 0);
+	const tickerSeconds = $derived(Math.max(title.length * TICKER_SECONDS_PER_CHARACTER, TICKER_MIN_SECONDS));
 
 	function clock(seconds) {
 		const whole = Math.floor(seconds);
@@ -71,7 +74,7 @@
 
 {#snippet ticker()}
 	<span class="rt-audio-pill__text rt-audio-pill__ticker">
-		<span class="rt-audio-pill__ticker-track">
+		<span class="rt-audio-pill__ticker-track" style:--ticker-seconds="{tickerSeconds}s">
 			{#each [0, 1] as copy (copy)}
 				<span class="rt-audio-pill__ticker-item" aria-hidden={copy === 1 ? 'true' : undefined}>
 					{#if live}<span class="rt-audio-pill__dot"></span>{/if}{title}
@@ -497,7 +500,7 @@
 			animation: rt-audio-pill-pop var(--rt-motion) var(--rt-motion-ease) backwards;
 		}
 		.rt-audio-pill__ticker-track {
-			animation: rt-audio-pill-ticker var(--rt-motion-slow) linear infinite;
+			animation: rt-audio-pill-ticker var(--ticker-seconds) linear infinite;
 		}
 		.rt-audio-pill--bar:hover .rt-audio-pill__ticker-track {
 			animation-play-state: paused;
