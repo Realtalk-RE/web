@@ -7,6 +7,8 @@
 	import StoryRow from '#lib/components/StoryRow/StoryRow.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
+	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
+	import { relatedLinks } from '#lib/related.js';
 	import MarketHero from '#lib/components/MarketHero/MarketHero.svelte';
 	import Landmark from '#lib/components/Landmark/Landmark.svelte';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
@@ -33,6 +35,7 @@
 	let feedLoaded = $state(false);
 	let now = $state(new Date());
 
+	const related = $derived(relatedLinks({ kind: 'market', market }));
 	const subscribed = $derived(isSubscribed(market.code));
 	const figures = $derived(keyFigures(profile));
 	const source = $derived(figuresSource([profile]));
@@ -238,6 +241,7 @@
 				</ImmersiveMap>
 			</div>
 			<Button variant="outline" href="/map?market={market.code}">See homes on the map</Button>
+			<RelatedLinks links={related.filter((l) => !l.href.startsWith('/map'))} />
 		</aside>
 	</div>
 </div>

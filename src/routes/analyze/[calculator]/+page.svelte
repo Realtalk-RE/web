@@ -75,6 +75,8 @@
 	import TaxPicture from '../TaxPicture.svelte';
 	import { taxPicture, rentalFromProperties } from '#lib/calculators/taxes.js';
 	import { listSaved } from '#lib/calculators/savedProperties.js';
+	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
+	import { relatedLinks } from '#lib/related.js';
 
 	const SKIP_LABEL = 'I don’t know, estimate it';
 	let shownStep = -1;
@@ -752,6 +754,11 @@
 			{#if podcast}<HelpPrompt {...podcast} />{/if}
 		</div>
 	{/if}
+	{#if !quick}
+		<div class="calculator__related">
+			<RelatedLinks links={relatedLinks({ kind: 'calculator' })} />
+		</div>
+	{/if}
 	{#if !quick && calculator.disclaimer}
 		<p class="calculator__disclaimer">{calculator.disclaimer}</p>
 	{/if}
@@ -904,6 +911,10 @@
 	}
 	.calculator {
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
+	}
+	.calculator__related {
+		max-width: var(--rt-width-max);
+		margin: var(--rt-space-7) auto 0;
 	}
 	.calculator__loan {
 		max-width: var(--rt-width-max);

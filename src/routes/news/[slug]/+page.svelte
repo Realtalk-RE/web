@@ -14,6 +14,10 @@
 	import RailCard from '#lib/components/RailCard/RailCard.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import ArticleDiscussion from './ArticleDiscussion.svelte';
+	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
+	import { relatedLinks } from '#lib/related.js';
+	import { markets } from '#lib/market/markets.js';
+	import { mentionsMarket } from '#lib/market/feed.js';
 	import ArticleReader from '#lib/components/ArticleReader/ArticleReader.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
@@ -280,6 +284,15 @@
 	const topic = $derived(topics.find((t) => t.label === article?.topicLabel));
 	const sponsor = $derived(
 		meterStatus && !meterStatus.member && !gate && !editing ? sponsorFor(topic?.id) : null
+	);
+	const related = $derived(
+		article
+			? relatedLinks({
+					kind: 'article',
+					markets: markets.filter((m) => mentionsMarket(article, m)),
+					topicLabel: article.topicLabel
+				})
+			: []
 	);
 	const sameTopic = $derived(
 		others.filter((a) => a.topicLabel === article?.topicLabel).slice(0, RAIL_STORIES)
@@ -561,6 +574,7 @@
 				/>
 			{:else}
 				{#if phone}{@render dealPrompt()}{/if}
+				<RelatedLinks links={related} />
 				<ArticleDiscussion {article} />
 			{/if}
 		{:else}

@@ -2,6 +2,8 @@
 	import PageSheet from '#lib/PageSheet.svelte';
 	import DealBoard from '#lib/vault/DealBoard.svelte';
 	import SquadPanel from '#lib/squad/SquadPanel.svelte';
+	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
+	import { relatedLinks } from '#lib/related.js';
 </script>
 
 <svelte:head><title>Deal pipeline · RealTalk</title></svelte:head>
@@ -14,6 +16,7 @@
 		<aside class="deals__squad" id="squad">
 			<SquadPanel />
 		</aside>
+		<RelatedLinks links={relatedLinks({ kind: 'deals' })} />
 	</div>
 </PageSheet>
 
