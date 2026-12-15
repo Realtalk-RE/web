@@ -1,5 +1,8 @@
 <script>
 	import { onMount } from 'svelte';
+	import { flip } from 'svelte/animate';
+	import { cubicOut } from 'svelte/easing';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -19,6 +22,7 @@
 		tidyAddress
 	} from '#lib/calculators/savedProperties.js';
 	import Checklist from './Checklist.svelte';
+	import { dragCard } from './dragCard.js';
 	import {
 		BOARD,
 		CHECKLISTS,
@@ -39,16 +43,38 @@
 	let open = $state(null);
 	let dragging = $state('');
 	let over = $state('');
+	let slotHeight = $state(0);
+	let columnsTop = $state(0);
 	let adding = $state(false);
 	let mounted = $state(false);
 
 	const member = $derived(mounted && canSave(!!ctx.auth.userId));
 	const columns = $derived(
-		BOARD.map((stage) => ({ ...stage, deals: deals.filter((d) => d.stage === stage.id) }))
+		BOARD.map((stage) => {
+			const own = deals.filter((d) => d.stage === stage.id);
+			return { ...stage, deals: own, rows: rowsFor(stage.id, own) };
+		})
 	);
 	const openDeal = $derived(open ? deals.find((d) => d.id === open.id) : null);
 	const plural = (n) => `${n} ${n === 1 ? 'deal' : 'deals'}`;
 	const doneCount = (deal, step) => CHECKLISTS[step].filter((item) => deal.checks?.[item]).length;
+
+	function measureTop(node) {
+		const measure = () => (columnsTop = node.getBoundingClientRect().top + window.scrollY);
+		const observer = new ResizeObserver(measure);
+		observer.observe(document.body);
+		measure();
+		return { destroy: () => observer.disconnect() };
+	}
+
+	function rowsFor(stageId, own) {
+		const held = deals.find((d) => d.id === dragging);
+		if (!held) return own;
+		const rows = own.filter((d) => d.id !== held.id);
+		if (stageId !== (over || held.stage)) return rows;
+		const before = deals.slice(0, deals.indexOf(held)).filter((d) => d.stage === stageId);
+		return rows.toSpliced(before.length, 0, { id: 'slot', slot: true });
+	}
 
 	function refresh() {
 		deals = listDeals();
@@ -91,18 +117,20 @@
 		if (stage === 'offer' || stage === 'escrow') open = { id: deal.id, step: stage };
 	}
 
-	function drop(event, stage) {
-		event.preventDefault();
-		const deal = deals.find((d) => d.id === dragging);
-		dragging = '';
-		over = '';
-		move(deal, stage);
-	}
-
-	function startDrag(event, deal) {
-		dragging = deal.id;
-		event.dataTransfer.effectAllowed = 'move';
-		event.dataTransfer.setData('text/plain', deal.id);
+	function dragOptions(deal) {
+		return {
+			onstart: (height) => {
+				slotHeight = height;
+				dragging = deal.id;
+			},
+			onover: (stage) => (over = stage),
+			onend: (stage) => {
+				const held = deals.find((d) => d.id === deal.id);
+				dragging = '';
+				over = '';
+				if (stage) move(held, stage);
+			}
+		};
 	}
 
 	function remove(deal) {
@@ -154,19 +182,14 @@
 {/snippet}
 
 <section class="board" aria-label="Deal board">
-	<div class="board__columns">
+	<div class="board__columns" style:--board-top="{columnsTop}px" use:measureTop data-scroller>
 		{#each columns as column (column.id)}
 			<div
 				class="board__column"
 				class:board__column--over={over === column.id}
 				role="group"
 				aria-label="{column.label}, {plural(column.deals.length)}"
-				ondragover={(event) => {
-					event.preventDefault();
-					over = column.id;
-				}}
-				ondragleave={() => (over = '')}
-				ondrop={(event) => drop(event, column.id)}
+				data-stage={column.id}
 			>
 				<header class="board__head">
 					<StageMark stage={column.id} />
@@ -177,52 +200,55 @@
 					{/if}
 				</header>
 
-				{#each column.deals as deal (deal.id)}
-					<DealCard
-						title={deal.title}
-						href={deal.href}
-						sub={deal.sub}
-						value={deal.value}
-						showImage={deal.kind === 'property'}
-						image={deal.image}
-						imageAlt="Photo of {deal.title}"
-						progress={CHECKLISTS[column.id]
-							? { done: doneCount(deal, column.id), total: CHECKLISTS[column.id].length }
-							: null}
-						onprogress={() => (open = { id: deal.id, step: column.id })}
-						dragging={dragging === deal.id}
-						draggable="true"
-						ondragstart={(event) => startDrag(event, deal)}
-						ondragend={() => {
-							dragging = '';
-							over = '';
-						}}
+				{#each column.rows as deal (deal.id)}
+					<div
+						animate:flip={{ duration: prefersReducedMotion.current ? 0 : 200, easing: cubicOut }}
 					>
-						{#snippet status()}
-							<StageMenu
-								stages={BOARD}
-								value={column.id}
-								onchange={(stage) => move(deal, stage)}
-								removeLabel={column.id === 'vault' ? 'Remove' : 'Pass'}
-								onremove={() => remove(deal)}
-							/>
-						{/snippet}
-						{#snippet action()}
-							<Button
-								variant="ghost-quiet"
-								shape="circle"
-								size="glyph"
-								aria-label="Run numbers"
-								title="Run numbers"
-								href={deal.href}
-							>
-								<Icon name="calculator" size={16} />
-							</Button>
-						{/snippet}
-					</DealCard>
+						{#if deal.slot}
+							<div class="board__slot" style:height="{slotHeight}px" data-slot></div>
+						{:else}
+							<div class="board__card" use:dragCard={dragOptions(deal)}>
+								<DealCard
+									title={deal.title}
+									href={deal.href}
+									sub={deal.sub}
+									value={deal.value}
+									showImage={deal.kind === 'property'}
+									image={deal.image}
+									imageAlt="Photo of {deal.title}"
+									progress={CHECKLISTS[column.id]
+										? { done: doneCount(deal, column.id), total: CHECKLISTS[column.id].length }
+										: null}
+									onprogress={() => (open = { id: deal.id, step: column.id })}
+								>
+									{#snippet status()}
+										<StageMenu
+											stages={BOARD}
+											value={column.id}
+											onchange={(stage) => move(deal, stage)}
+											removeLabel={column.id === 'vault' ? 'Remove' : 'Pass'}
+											onremove={() => remove(deal)}
+										/>
+									{/snippet}
+									{#snippet action()}
+										<Button
+											variant="ghost-quiet"
+											shape="circle"
+											size="glyph"
+											aria-label="Run numbers"
+											title="Run numbers"
+											href={deal.href}
+										>
+											<Icon name="calculator" size={16} />
+										</Button>
+									{/snippet}
+								</DealCard>
+							</div>
+						{/if}
+					</div>
 				{/each}
 
-				{#if !column.deals.length}
+				{#if !column.rows.length}
 					<p class="board__empty">
 						{column.id === 'watch' ? 'Tap + to add a property.' : 'Drag a deal here.'}
 					</p>
@@ -294,6 +320,7 @@
 		grid-auto-flow: column;
 		grid-auto-columns: 19rem;
 		align-items: stretch;
+		min-height: max(20rem, calc(100dvh - var(--board-top) - var(--rt-space-4)));
 		gap: var(--rt-space-3);
 		overflow-x: auto;
 		scroll-snap-type: x proximity;
@@ -312,10 +339,42 @@
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: color-mix(in srgb, var(--rt-wash) 40%, var(--rt-screen));
-		transition: box-shadow 160ms ease-out;
+		transition: background-color 160ms ease-out;
 	}
 	.board__column--over {
-		box-shadow: 0 0 0 2px var(--rt-blue);
+		background: color-mix(in srgb, var(--rt-wash) 80%, var(--rt-screen));
+	}
+
+	.board__card {
+		user-select: none;
+		-webkit-user-select: none;
+	}
+	.board__slot {
+		box-sizing: border-box;
+		border: 1px solid var(--rt-line);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+		opacity: 0.6;
+	}
+	:global(.board__ghost) {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 1000;
+		box-sizing: border-box;
+		margin: 0;
+		pointer-events: none;
+		box-shadow: var(--rt-shadow-lift);
+		rotate: 1.5deg;
+		scale: 1.02;
+		will-change: translate;
+	}
+	:global(html.board-dragging),
+	:global(html.board-dragging *) {
+		cursor: grabbing !important;
+		user-select: none;
+		-webkit-user-select: none;
 	}
 
 	.board__head {
@@ -402,6 +461,10 @@
 	@media (prefers-reduced-motion: reduce) {
 		.board__column {
 			transition: none;
+		}
+		:global(.board__ghost) {
+			rotate: none;
+			scale: none;
 		}
 	}
 </style>

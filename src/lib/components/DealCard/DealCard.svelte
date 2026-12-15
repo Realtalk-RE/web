@@ -81,6 +81,17 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink);
 		cursor: grab;
+		transition: background-color 120ms ease-out;
+	}
+	@media (hover: hover) {
+		.rt-deal-card:hover {
+			background: color-mix(in srgb, var(--rt-wash), var(--rt-ink) 6%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.rt-deal-card {
+			transition: none;
+		}
 	}
 	.rt-deal-card--dragging {
 		opacity: 0.4;
