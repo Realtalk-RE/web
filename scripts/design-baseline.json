@@ -136,12 +136,6 @@
 	"src/lib/learn/lesson/LessonPlayer.svelte": {
 		"overlay": 1
 	},
-	"src/lib/learn/lesson/parts/ChoicePart.svelte": {
-		"raw-element": 1
-	},
-	"src/lib/learn/lesson/parts/MatchPart.svelte": {
-		"raw-element": 2
-	},
 	"src/lib/learn/lesson/parts/OrderPart.svelte": {
 		"raw-element": 2
 	},
@@ -176,7 +170,6 @@
 		"overlay": 1
 	},
 	"src/lib/vault/DealBoard.svelte": {
-		"motion": 1,
 		"overlay": 1,
 		"z-index": 1
 	},
