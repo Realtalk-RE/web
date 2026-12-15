@@ -5,8 +5,6 @@
 	import Logo from '../Logo/Logo.svelte';
 
 	let {
-		coverSrc = '',
-		coverAlt = '',
 		avatarSrc = '',
 		staff = false,
 		name = '',
@@ -22,7 +20,6 @@
 		onshare,
 		onsettings,
 		onphoto,
-		onbanner,
 		onfollow,
 		onmessage,
 		onmore,
@@ -31,28 +28,6 @@
 </script>
 
 <div class="rt-profile-header">
-	{#if onbanner}
-		<button
-			type="button"
-			class="rt-profile-header__cover-button"
-			aria-label="Change your banner"
-			onclick={onbanner}
-		>
-			{#if coverSrc}
-				<img class="rt-profile-header__cover" src={coverSrc} alt={coverAlt} />
-			{:else}
-				<span class="rt-profile-header__cover"></span>
-			{/if}
-			<span class="rt-profile-header__photo-badge rt-profile-header__cover-badge">
-				<Icon name="photo" size={16} />
-			</span>
-		</button>
-	{:else if coverSrc}
-		<img class="rt-profile-header__cover" src={coverSrc} alt={coverAlt} />
-	{:else}
-		<div class="rt-profile-header__cover"></div>
-	{/if}
-
 	<div class="rt-profile-header__body">
 		<div class="rt-profile-header__top">
 			{#if onphoto}
@@ -155,54 +130,24 @@
 		color: var(--rt-ink);
 	}
 
-	.rt-profile-header__cover {
-		display: block;
-		width: 100%;
-		aspect-ratio: 3 / 1;
-		object-fit: cover;
-		background: linear-gradient(
-			135deg,
-			color-mix(in srgb, var(--rt-blue) 65%, white),
-			var(--rt-blue) 55%,
-			color-mix(in srgb, var(--rt-blue) 72%, black)
-		);
-	}
-
-	.rt-profile-header__cover-button {
-		position: relative;
-		display: block;
-		width: 100%;
-		padding: 0;
-		border: 0;
-		background: none;
-		cursor: pointer;
-	}
-	.rt-profile-header__cover-badge {
-		right: 1rem;
-		bottom: 1rem;
-	}
-
 	.rt-profile-header__body {
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		padding: 0 1.5rem;
+		padding: var(--rt-space-5) var(--rt-gutter) 0;
 	}
 
 	.rt-profile-header__top {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem;
 	}
 	.rt-profile-header__avatar {
 		--rt-profile-avatar: 8.375rem;
 		position: relative;
-		z-index: var(--rt-z-raised);
 		display: flex;
-		margin-top: calc(var(--rt-profile-avatar) / -2);
 		border-radius: 50%;
-		box-shadow: 0 0 0 4px var(--rt-paper);
 	}
 
 	.rt-profile-header__avatar :global(.rt-avatar),
@@ -246,7 +191,6 @@
 	.rt-profile-header__tools {
 		display: flex;
 		gap: 0.5rem;
-		padding-top: 0.75rem;
 	}
 	.rt-profile-header__tools button,
 	.rt-profile-header__message {
@@ -350,9 +294,6 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 	@media (max-width: 767px) {
-		.rt-profile-header__body {
-			padding: 0 1rem;
-		}
 		.rt-profile-header__avatar {
 			--rt-profile-avatar: 5rem;
 		}

@@ -284,30 +284,6 @@ export async function adoptAccountPhoto(user) {
 	return saveProfile({ handle: profile.handle, avatarUrl: photo });
 }
 
-export async function uploadBanner(image) {
-	const token = await getToken().catch(() => null);
-	let res;
-	try {
-		res = await fetch('/api/v1/me/profile/banner', {
-			method: 'PUT',
-			headers: {
-				'Content-Type': image.type,
-				...(token ? { Authorization: `Bearer ${token}` } : {})
-			},
-			body: image
-		});
-	} catch {
-		throw new ForumError('Can’t reach RealTalk right now. Check your connection.', 0);
-	}
-	const data = await res.json().catch(() => ({}));
-	if (!res.ok) throw new ForumError(data?.error ?? 'We couldn’t save that banner.', res.status);
-	return data.profile;
-}
-
-export async function removeBanner() {
-	await request('DELETE', '/me/profile/banner');
-}
-
 export const PROFILE_LIMITS = { displayName: 50, bio: 160, location: 40 };
 export const POST_BODY_LIMIT = 2000;
 
@@ -451,7 +427,6 @@ export async function getPublicProfile(handle, { limit = 30, tab = 'posts' } = {
 				displayName: data.profile.display_name ?? '',
 				bio: data.profile.bio ?? '',
 				location: data.profile.location ?? '',
-				bannerSrc: data.profile.banner_url ?? '',
 				joinedAt: data.profile.joined_at,
 				posts: data.profile.posts
 			},

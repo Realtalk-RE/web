@@ -256,7 +256,6 @@
 		<div class="profile__layout">
 			<div class="profile__page">
 				<ProfileHeader
-					coverSrc={profile.bannerSrc}
 					avatarSrc={profile.avatarSrc}
 					name={profile.displayName || profile.handle}
 					handle="@{profile.handle}"

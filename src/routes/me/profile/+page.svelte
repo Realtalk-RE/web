@@ -27,7 +27,6 @@
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { inferHomeMarket } from '#lib/intent.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
-	import { resizeBanner, MAX_BANNER_SOURCE_BYTES } from '#lib/forums/banner.js';
 
 	const ctx = useClerkContext();
 	const wide = viewportVariant(1024);
@@ -52,11 +51,7 @@
 	let photoPicker = $state(null);
 	let chosenAvatar = $state(null);
 	let avatarOptions = $state([]);
-	let bannerFile = $state(null);
-	let bannerPreview = $state('');
-	let bannerPicker = $state(null);
 
-	const bannerSrc = $derived(profile?.banner_url ?? '');
 	const clerkName = $derived([ctx.user?.firstName, ctx.user?.lastName].filter(Boolean).join(' '));
 	const avatarSrc = $derived(profile?.avatar_url || ctx.user?.imageUrl || '');
 	const shownName = $derived(profile?.display_name || clerkName || profile?.handle || '');
@@ -195,74 +190,11 @@
 		sheet = 'photo';
 	}
 
-	function openBanner() {
-		bannerFile = null;
-		bannerPreview = '';
-		sheetError = '';
-		sheet = 'banner';
-	}
-
 	function closeSheet() {
 		if (saving) return;
 		sheet = '';
 		if (photoPreview) URL.revokeObjectURL(photoPreview);
-		if (bannerPreview) URL.revokeObjectURL(bannerPreview);
 		photoPreview = '';
-		bannerPreview = '';
-	}
-
-	async function pickBanner(event) {
-		const file = event.currentTarget.files?.[0];
-		event.currentTarget.value = '';
-		if (!file) return;
-		if (!file.type.startsWith('image/')) {
-			sheetError = 'Pick an image: JPG, PNG or WebP.';
-			return;
-		}
-		if (file.size > MAX_BANNER_SOURCE_BYTES) {
-			sheetError = 'That image is over 15 MB. Pick a smaller one.';
-			return;
-		}
-		try {
-			const resized = await resizeBanner(file);
-			if (bannerPreview) URL.revokeObjectURL(bannerPreview);
-			bannerFile = resized;
-			bannerPreview = URL.createObjectURL(resized);
-			sheetError = '';
-		} catch (err) {
-			sheetError = err instanceof Error ? err.message : 'We couldn’t read that image.';
-		}
-	}
-
-	async function saveBanner() {
-		if (!bannerFile) {
-			sheetError = 'Choose an image first.';
-			return;
-		}
-		saving = true;
-		try {
-			profile = await forum.uploadBanner(bannerFile);
-			saving = false;
-			closeSheet();
-			record('Banner updated.', 'photo');
-		} catch (err) {
-			sheetError = err instanceof Error ? err.message : 'We couldn’t save that banner.';
-			saving = false;
-		}
-	}
-
-	async function removeBanner() {
-		saving = true;
-		try {
-			await forum.removeBanner();
-			profile = { ...profile, banner_url: '' };
-			saving = false;
-			closeSheet();
-			record('Banner removed.', 'trash');
-		} catch (err) {
-			sheetError = err instanceof Error ? err.message : 'We couldn’t remove that banner.';
-			saving = false;
-		}
 	}
 
 	function tooLong(field, label) {
@@ -423,8 +355,6 @@
 		<div class="me-profile__layout">
 			<div class="me-profile__page">
 				<ProfileHeader
-					coverSrc={bannerSrc}
-					onbanner={openBanner}
 					{avatarSrc}
 					name={shownName}
 					handle="@{profile.handle}"
@@ -547,41 +477,6 @@
 	</div>
 </EditSheet>
 
-<EditSheet
-	open={sheet === 'banner'}
-	title="Banner"
-	variant={viewport.variant}
-	{saving}
-	error={sheetError}
-	saveLabel="Save banner"
-	onclose={closeSheet}
-	onsave={saveBanner}
->
-	<div class="me-profile__banner">
-		{#if bannerPreview || bannerSrc}
-			<img class="me-profile__banner-preview" src={bannerPreview || bannerSrc} alt="" />
-		{:else}
-			<div class="me-profile__banner-preview"></div>
-		{/if}
-		<input
-			class="me-profile__file"
-			type="file"
-			accept="image/jpeg,image/png,image/webp"
-			bind:this={bannerPicker}
-			onchange={pickBanner}
-		/>
-		<Button variant="outline" size="compact" onclick={() => bannerPicker?.click()}>
-			{bannerFile ? 'Choose another' : 'Choose an image'}
-		</Button>
-		{#if bannerSrc && !bannerFile}
-			<Button variant="ghost" size="compact" onclick={removeBanner}>Remove banner</Button>
-		{/if}
-		<span class="me-profile__soft me-profile__meta">
-			JPG, PNG or WebP. It is cropped to a 3:1 banner.
-		</span>
-	</div>
-</EditSheet>
-
 <style>
 	.me-profile {
 		padding: 0 0 var(--rt-space-8);
@@ -616,22 +511,6 @@
 		gap: var(--rt-space-4);
 		padding: var(--rt-space-2) 0;
 		text-align: center;
-	}
-	.me-profile__banner {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--rt-space-4);
-		padding: var(--rt-space-2) 0;
-		text-align: center;
-	}
-	.me-profile__banner-preview {
-		display: block;
-		width: 100%;
-		aspect-ratio: 3 / 1;
-		object-fit: cover;
-		border-radius: var(--rt-radius-squircle-24);
-		background: var(--rt-wash);
 	}
 	.me-profile__file {
 		display: none;
