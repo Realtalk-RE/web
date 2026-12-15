@@ -68,7 +68,7 @@
 	let avatarOptions = $state([]);
 
 	const clerkName = $derived([ctx.user?.firstName, ctx.user?.lastName].filter(Boolean).join(' '));
-	const avatarSrc = $derived(profile?.avatar_url || ctx.user?.imageUrl || '');
+	const avatarSrc = $derived(profile?.avatar_url || forum.myAvatar(ctx.user));
 	const shownName = $derived(profile?.display_name || clerkName || profile?.handle || '');
 
 	async function load() {

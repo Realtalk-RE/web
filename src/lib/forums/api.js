@@ -280,6 +280,10 @@ export async function saveProfile({ handle, avatarUrl = '', ...details }) {
 
 export const accountPhoto = (user) => (user?.hasImage ? user.imageUrl : '');
 
+export const myAvatar = (user) => me.avatarUrl || accountPhoto(user);
+
+export const myAvatarSeed = (user) => me.handle || user?.id || '';
+
 export async function adoptAccountPhoto(user) {
 	const photo = accountPhoto(user);
 	if (!photo) return null;

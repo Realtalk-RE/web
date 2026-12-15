@@ -261,7 +261,8 @@
 		<SignInPrompt />
 	{:else}
 		<PostComposer
-			avatarSrc={ctx.user?.imageUrl ?? ''}
+			avatarSrc={forum.myAvatar(ctx.user)}
+			avatarSeed={forum.myAvatarSeed(ctx.user)}
 			{placeholder}
 			bind:value={draft}
 			onpost={postTake}
@@ -306,7 +307,8 @@
 						<SignInPrompt text="Sign in to reply to {p.handle}." />
 					{:else}
 						<PostComposer
-							avatarSrc={ctx.user?.imageUrl ?? ''}
+							avatarSrc={forum.myAvatar(ctx.user)}
+							avatarSeed={forum.myAvatarSeed(ctx.user)}
 							placeholder="Reply to {p.handle}…"
 							bind:value={threadDraft}
 							onpost={() => sendReply(p)}
