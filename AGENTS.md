@@ -30,7 +30,7 @@ rows own their padding.
 
 `pnpm design:check` (part of `pnpm lint`) fails on any hand-rolled color, shadow, font size,
 weight, line height, letter spacing, spacing off the `--rt-space-*` scale, radius, motion duration
-or easing, or z-index in a `.svelte` style block or `style` attribute. Legacy counts live in
+or easing, or z-index in a `.svelte` style block or `style` attribute. It also fails a raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>` outside `src/lib/components/`, and a hand-built `position: fixed` overlay, because a component already does that job. Legacy counts live in
 `scripts/design-baseline.json` and can only go down. `pnpm design:check -- --all` lists every
 violation. Run `pnpm design:baseline` after fixing violations to lock the lower counts in; never to
 accept new ones.

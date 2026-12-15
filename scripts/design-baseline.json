@@ -1,6 +1,15 @@
 {
 	"src/lib/AuthPanel.svelte": {
+		"raw-element": 2,
+		"overlay": 2,
 		"color": 2
+	},
+	"src/lib/RailHost.svelte": {
+		"raw-element": 1,
+		"overlay": 2
+	},
+	"src/lib/brief/FloatingBrief.svelte": {
+		"overlay": 3
 	},
 	"src/lib/components/AddPropertyForm/AddPropertyForm.svelte": {
 		"color": 2
@@ -9,12 +18,7 @@
 		"radius": 3
 	},
 	"src/lib/components/AudioPill/AudioPill.svelte": {
-		"radius": 1,
-		"spacing": 3,
-		"font-size": 2,
-		"line-height": 2,
 		"shadow": 1,
-		"motion": 5,
 		"color": 1
 	},
 	"src/lib/components/Book/Book.svelte": {
@@ -107,9 +111,7 @@
 		"radius": 2
 	},
 	"src/lib/components/TrendChart/TrendChart.svelte": {
-		"spacing": 5,
-		"motion": 2,
-		"shadow": 1
+		"spacing": 1
 	},
 	"src/lib/components/VideoPlayer/VideoCard.svelte": {
 		"color": 2,
@@ -119,35 +121,87 @@
 		"spacing": 1,
 		"radius": 1
 	},
+	"src/lib/forums/ThreadView.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/forums/Verdict.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/home/FeedPage.svelte": {
+		"raw-element": 2
+	},
+	"src/lib/learn/lesson/Knob.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/learn/lesson/LessonPlayer.svelte": {
+		"overlay": 1
+	},
+	"src/lib/learn/lesson/parts/ChoicePart.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/learn/lesson/parts/MatchPart.svelte": {
+		"raw-element": 2
+	},
+	"src/lib/learn/lesson/parts/OrderPart.svelte": {
+		"raw-element": 2
+	},
+	"src/lib/learn/lesson/parts/SortPart.svelte": {
+		"raw-element": 3
+	},
+	"src/lib/learn/lesson/widgets/LivedYears.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/learn/lesson/widgets/RepairAsk.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/learn/lesson/widgets/SaleTax.svelte": {
+		"raw-element": 2
+	},
+	"src/lib/learn/lesson/widgets/Shield.svelte": {
+		"raw-element": 1
+	},
 	"src/lib/learn/lesson/widgets/TopicDash.svelte": {
 		"letter-spacing": 1
+	},
+	"src/lib/learn/markets/MarketFinder.svelte": {
+		"raw-element": 2
 	},
 	"src/lib/learn/markets/MarketResearch.svelte": {
 		"line-height": 1
 	},
+	"src/lib/podcasts/ShowsGrid.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/toast/ToastHost.svelte": {
+		"overlay": 1
+	},
 	"src/lib/vault/DealBoard.svelte": {
 		"motion": 1,
+		"overlay": 1,
 		"z-index": 1
 	},
 	"src/routes/analyze/AllFields.svelte": {
 		"radius": 2
 	},
 	"src/routes/analyze/QuickCalc.svelte": {
+		"raw-element": 11,
 		"letter-spacing": 3,
 		"radius": 1,
-		"line-height": 1
+		"line-height": 1,
+		"overlay": 1
 	},
 	"src/routes/analyze/ResultChart.svelte": {
 		"radius": 1
 	},
 	"src/routes/analyze/StrategyChart.svelte": {
+		"raw-element": 2,
 		"radius": 4
 	},
 	"src/routes/analyze/[calculator]/+page.svelte": {
-		"spacing": 2,
-		"shadow": 2
+		"spacing": 2
 	},
 	"src/routes/learn/+page.svelte": {
+		"raw-element": 4,
 		"radius": 2,
 		"letter-spacing": 9,
 		"color": 14,
@@ -155,17 +209,20 @@
 		"line-height": 4
 	},
 	"src/routes/map/+page.svelte": {
-		"z-index": 5,
-		"shadow": 1
+		"z-index": 1,
+		"shadow": 1,
+		"overlay": 2
+	},
+	"src/routes/me/profile/+page.svelte": {
+		"raw-element": 1
+	},
+	"src/routes/profile/[handle]/+page.svelte": {
+		"overlay": 1
 	},
 	"src/routes/start/+page.svelte": {
 		"spacing": 1
 	},
 	"src/routes/welcome/+page.svelte": {
 		"spacing": 1
-	},
-	"src/routes/+layout.svelte": {
-		"motion": 1,
-		"z-index": 1
 	}
 }

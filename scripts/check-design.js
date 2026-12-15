@@ -101,6 +101,7 @@ function violationsFor(property, rawValue) {
 		const hasDuration = firstDuration && Number(firstDuration[1]) !== 0;
 		if (hasDuration || /cubic-bezier\(/.test(stripped)) found.push('motion');
 	}
+	if (property === 'position' && value === 'fixed') found.push('overlay');
 	if (property === 'z-index') {
 		if (!value.includes('var(') && !/^(0|-1|auto)$/.test(value)) found.push('z-index');
 	}
@@ -118,9 +119,21 @@ function declarationsIn(text, firstLine) {
 	return results;
 }
 
+const RAW_ELEMENT = /<(button|input|select|textarea|dialog)\b/g;
+
 function scanFile(file) {
 	const source = fs.readFileSync(file, 'utf8');
 	const hits = [];
+	const isComponent = file.includes(`${path.sep}src${path.sep}lib${path.sep}components${path.sep}`);
+	if (!isComponent) {
+		const markup = source.replace(/<(style|script)[\s\S]*?<\/\1>/g, (block) =>
+			block.replace(/[^\n]/g, ' ')
+		);
+		for (const match of markup.matchAll(RAW_ELEMENT)) {
+			const line = markup.slice(0, match.index).split('\n').length;
+			hits.push({ rule: 'raw-element', line, text: `<${match[1]}> instead of a design component` });
+		}
+	}
 	for (const block of source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) {
 		const before = source.slice(0, block.index + block[0].indexOf(block[1]));
 		const firstLine = before.split('\n').length;
@@ -138,7 +151,7 @@ function scanFile(file) {
 			}
 		}
 	}
-	return hits;
+	return isComponent ? hits.filter((hit) => hit.rule !== 'overlay') : hits;
 }
 
 function svelteFiles(dir) {
