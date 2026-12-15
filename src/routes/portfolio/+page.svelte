@@ -20,7 +20,7 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import PortfolioCity from '#lib/components/PortfolioCity/PortfolioCity.svelte';
-	import TownWidget from '#lib/components/TownWidget/TownWidget.svelte';
+	import HomesWorld from '#lib/portfolio/HomesWorld.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
@@ -709,14 +709,13 @@
 							</section>
 						</div>
 						<div class="portfolio__town">
-							<TownWidget
+							<HomesWorld
 								bind:expanded={townExpanded}
 								properties={cityHomes}
+								holdings={properties}
 								summary={cityTotals}
 								source={sourceDate ? `Your entries · ${sourceDate}` : ''}
 								canAdd={!formOpen || planning}
-								plan={plannedBuilding}
-								{celebrate}
 								onadd={() => (planning ? revealForm(false) : openForm())}
 								onopen={(id) => goto(`/doors/${id}`)}
 								onclose={() => planning && closeForm()}
@@ -724,7 +723,7 @@
 								{#snippet dock()}
 									{@render propertyForm()}
 								{/snippet}
-							</TownWidget>
+							</HomesWorld>
 							<div class="portfolio__cards">
 								{#each cards as card (card.title)}
 									<Card padding={CARD_PADDING} plainOnPhone flat>

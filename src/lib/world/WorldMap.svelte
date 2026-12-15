@@ -9,16 +9,20 @@
 	import { makeFrame } from './geo.js';
 	import { DEFAULT_WORLD_LAYERS, WORLD_LAYERS, YIELD_HIGH, YIELD_LOW } from './layers.js';
 
+	const WORLD_SPAN_METERS = 3000;
+
 	let {
 		listings = [],
 		center,
 		selectedIndex = null,
 		ownedIds = new Set(),
+		layerIds = WORLD_LAYERS.map((layer) => layer.id),
+		showLayers = true,
+		spanMeters = WORLD_SPAN_METERS,
 		onselect,
 		detail
 	} = $props();
 
-	const WORLD_SPAN_METERS = 3000;
 	const GRID_SIZE = 192;
 
 	let container = $state();
@@ -64,7 +68,7 @@
 
 	$effect(() => {
 		void centerKey;
-		const frame = makeFrame({ lat: center.lat, lon: center.lon }, WORLD_SPAN_METERS);
+		const frame = makeFrame({ lat: center.lat, lon: center.lon }, spanMeters);
 		const abort = new AbortController();
 		status = 'loading';
 		import('./tiles.js')
@@ -134,26 +138,28 @@
 		</section>
 	{/if}
 
-	<div class="world__layers">
-		<Surface tone="paper">
-			<p class="world__layers-title">World layers</p>
-			<div class="world__layers-list">
-				{#each WORLD_LAYERS as layer (layer.id)}
-					<Toggle title={layer.label} trailing bind:checked={layers[layer.id]} />
-				{/each}
-			</div>
-		</Surface>
-		{#if layers.heat}
-			<MapLegendChip
-				variant="card"
-				label="Rent yield"
-				unit="gross, per year"
-				low="{Math.round(YIELD_LOW * 100)}%"
-				high="{Math.round(YIELD_HIGH * 100)}%"
-				stops={INFO_RAMPS.growth}
-			/>
-		{/if}
-	</div>
+	{#if showLayers}
+		<div class="world__layers">
+			<Surface tone="paper">
+				<p class="world__layers-title">World layers</p>
+				<div class="world__layers-list">
+					{#each WORLD_LAYERS.filter((layer) => layerIds.includes(layer.id)) as layer (layer.id)}
+						<Toggle title={layer.label} trailing bind:checked={layers[layer.id]} />
+					{/each}
+				</div>
+			</Surface>
+			{#if layers.heat}
+				<MapLegendChip
+					variant="card"
+					label="Rent yield"
+					unit="gross, per year"
+					low="{Math.round(YIELD_LOW * 100)}%"
+					high="{Math.round(YIELD_HIGH * 100)}%"
+					stops={INFO_RAMPS.growth}
+				/>
+			{/if}
+		</div>
+	{/if}
 </div>
 
 <style>

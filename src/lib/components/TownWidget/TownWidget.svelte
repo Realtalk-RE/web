@@ -15,6 +15,8 @@
 		plan = null,
 		celebrate = 0,
 		expanded = $bindable(false),
+		world,
+		footer,
 		dock,
 		onadd,
 		onopen,
@@ -59,25 +61,32 @@
 				Expand
 			</Button>
 		</header>
-		<PortfolioCity
-			compact
-			{properties}
-			{summary}
-			{source}
-			{scene}
-			{canAdd}
-			onadd={onadd ? addFromWidget : undefined}
-			{onopen}
-		/>
-		<ul class="rt-town__districts" aria-label="Districts">
-			{#each scene.districts as district (district.code)}
-				<li>
-					<Tag kind="city" label={district.code} tone="var(--rt-ink-2)">
-						<span class="rt-town__count">{district.count}</span>
-					</Tag>
-				</li>
-			{/each}
-		</ul>
+		{#if world}
+			{#if !expanded}
+				<div class="rt-town__world">{@render world(false)}</div>
+			{/if}
+			{@render footer?.(addFromWidget)}
+		{:else}
+			<PortfolioCity
+				compact
+				{properties}
+				{summary}
+				{source}
+				{scene}
+				{canAdd}
+				onadd={onadd ? addFromWidget : undefined}
+				{onopen}
+			/>
+			<ul class="rt-town__districts" aria-label="Districts">
+				{#each scene.districts as district (district.code)}
+					<li>
+						<Tag kind="city" label={district.code} tone="var(--rt-ink-2)">
+							<span class="rt-town__count">{district.count}</span>
+						</Tag>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	</section>
 </Card>
 
@@ -100,18 +109,26 @@
 					Close
 				</Button>
 			</header>
-			<PortfolioCity
-				{properties}
-				{summary}
-				{source}
-				{scene}
-				{canAdd}
-				{plan}
-				{celebrate}
-				{dock}
-				{onadd}
-				{onopen}
-			/>
+			{#if world}
+				<div class="rt-town__world rt-town__world--full">{@render world(true)}</div>
+				{@render footer?.(addFromWidget)}
+				{#if dock}
+					<div class="rt-town__dock">{@render dock()}</div>
+				{/if}
+			{:else}
+				<PortfolioCity
+					{properties}
+					{summary}
+					{source}
+					{scene}
+					{canAdd}
+					{plan}
+					{celebrate}
+					{dock}
+					{onadd}
+					{onopen}
+				/>
+			{/if}
 		</div>
 	{/if}
 </dialog>
@@ -146,6 +163,21 @@
 	}
 	.rt-town :global(.rt-city) {
 		margin-inline: 0;
+	}
+	.rt-town__world {
+		position: relative;
+		aspect-ratio: 4 / 3;
+		min-height: 18rem;
+		overflow: hidden;
+		border-radius: var(--rt-radius-card);
+	}
+	.rt-town__world--full {
+		flex: 1;
+		aspect-ratio: auto;
+		min-height: 60dvh;
+	}
+	.rt-town__dock {
+		min-width: 0;
 	}
 	.rt-town__districts {
 		display: flex;

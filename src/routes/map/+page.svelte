@@ -7,8 +7,6 @@
 	import DealCalc from '#lib/calculators/DealCalc.svelte';
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
-	import WorldMap from '#lib/world/WorldMap.svelte';
 	import MapTarget from '#lib/components/MapTarget/MapTarget.svelte';
 	import {
 		areaStatRows,
@@ -56,12 +54,6 @@
 	let listings = $state([]);
 	let filterOpen = $state(false);
 	let selectedIndex = $state(null);
-	let viewMode = $state('map');
-	let worldCenter = $state(null);
-	const viewModes = [
-		{ id: 'map', label: 'Map' },
-		{ id: 'world', label: '3D world' }
-	];
 
 	let priceLow = $state(priceMin);
 	let priceHigh = $state(priceMax);
@@ -151,10 +143,6 @@
 	});
 	function selectSearchResult(result) {
 		searchValue = '';
-		if (viewMode === 'world') {
-			worldCenter = { lat: result.lat, lon: result.lon };
-			return;
-		}
 		searchMap?.flyTo(result, SEARCH_FLY_SPAN);
 	}
 	const toggleTarget = () => {
@@ -368,13 +356,6 @@
 			calloutDirection: listing.priceCut ? 'down' : undefined
 		}))
 	);
-
-	let ownedIds = $derived(new Set(wishlist.items.map((item) => item.id)));
-
-	function setViewMode(next) {
-		if (next === 'world') worldCenter = searchMap?.cameraCenter?.() ?? START_CENTER;
-		viewMode = next;
-	}
 
 	let selectedListing = $derived(selectedIndex === null ? null : listings[selectedIndex]);
 	let isDesktop = $derived(viewport.variant === 'desktop');
@@ -752,38 +733,17 @@
 					onmapclick={placeTarget}
 					bind:toolsOpen
 				/>
-				{#if viewMode === 'world' && worldCenter}
-					<div class="map__world">
-						<WorldMap
-							center={worldCenter}
-							{listings}
-							{selectedIndex}
-							{ownedIds}
-							onselect={(i) => (selectedIndex = i)}
-							detail={isDesktop && selectedListing ? desktopDetail : undefined}
-						/>
-					</div>
-				{:else}
-					<span class="map__target-toggle">
-						<Button variant="tint" size="compact" onclick={toggleTarget}>
-							<Icon name="pin" size={18} />
-							{targetCenter ? 'Remove target' : 'Set target'}
-						</Button>
-					</span>
-					<span class="map__research">
-						<Button variant="tint" size="compact" onclick={() => (marketsOpen = true)}>
-							<Icon name="chart" size={18} />
-							Research markets
-						</Button>
-					</span>
-				{/if}
-				<span class="map__mode">
-					<SegmentedControl
-						label="Map view"
-						options={viewModes}
-						active={viewMode}
-						onchange={setViewMode}
-					/>
+				<span class="map__target-toggle">
+					<Button variant="tint" size="compact" onclick={toggleTarget}>
+						<Icon name="pin" size={18} />
+						{targetCenter ? 'Remove target' : 'Set target'}
+					</Button>
+				</span>
+				<span class="map__research">
+					<Button variant="tint" size="compact" onclick={() => (marketsOpen = true)}>
+						<Icon name="chart" size={18} />
+						Research markets
+					</Button>
 				</span>
 			</div>
 		</div>
@@ -829,19 +789,6 @@
 		right: var(--rt-gutter);
 		bottom: var(--rt-space-4);
 		z-index: var(--rt-z-raised);
-	}
-
-	.map__world {
-		position: absolute;
-		inset: 0;
-		z-index: calc(var(--rt-z-raised) + 6);
-	}
-
-	.map__mode {
-		position: absolute;
-		top: var(--rt-space-4);
-		right: var(--rt-gutter);
-		z-index: calc(var(--rt-z-raised) + 7);
 	}
 
 	.map__target-toggle {
