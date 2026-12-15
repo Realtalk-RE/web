@@ -8,9 +8,11 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import DealCard from '#lib/components/DealCard/DealCard.svelte';
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
+	import BoardColumn from '#lib/components/BoardColumn/BoardColumn.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
+	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
 	import StageMark from '#lib/components/StageMenu/StageMark.svelte';
 	import StageMenu from '#lib/components/StageMenu/StageMenu.svelte';
 	import { lookupProperty } from '#lib/listings/data.js';
@@ -202,21 +204,22 @@
 <section class="board" aria-label="Deal board">
 	<div class="board__columns" style:--board-top="{columnsTop}px" use:measureTop data-scroller>
 		{#each columns as column (column.id)}
-			<div
-				class="board__column"
-				class:board__column--over={over === column.id}
-				role="group"
-				aria-label="{column.label}, {plural(column.deals.length)}"
-				data-stage={column.id}
+			<BoardColumn
+				id={column.id}
+				title={column.label}
+				count={column.deals.length}
+				over={over === column.id}
+				label="{column.label}, {plural(column.deals.length)}"
+				empty={column.rows.length
+					? ''
+					: column.id === 'watch'
+						? 'Tap + to add a property.'
+						: 'Drag a deal here.'}
 			>
-				<header class="board__head">
-					<StageMark stage={column.id} />
-					<h3>{column.label}</h3>
-					<span class="board__count">{column.deals.length}</span>
-					{#if column.id === 'watch'}
-						<span class="board__add">{@render addAction()}</span>
-					{/if}
-				</header>
+				{#snippet mark()}<StageMark stage={column.id} />{/snippet}
+				{#snippet action()}
+					{#if column.id === 'watch'}{@render addAction()}{/if}
+				{/snippet}
 
 				{#each column.rows as deal (deal.id)}
 					<div
@@ -265,13 +268,7 @@
 						{/if}
 					</div>
 				{/each}
-
-				{#if !column.rows.length}
-					<p class="board__empty">
-						{column.id === 'watch' ? 'Tap + to add a property.' : 'Drag a deal here.'}
-					</p>
-				{/if}
-			</div>
+			</BoardColumn>
 		{/each}
 	</div>
 
@@ -292,18 +289,7 @@
 
 <Sheet bind:open={adding} placement="center" label="Add a property">
 	<div class="board__dialog">
-		<header class="board__dialog-head">
-			<h2>Add a property</h2>
-			<Button
-				variant="ghost"
-				shape="circle"
-				size="compact"
-				aria-label="Close"
-				onclick={() => (adding = false)}
-			>
-				<Icon name="x" size={20} />
-			</Button>
-		</header>
+		<SheetHeader title="Add a property" onclose={() => (adding = false)} />
 		<AddPropertyForm
 			plain
 			cancelLabel="Cancel"
@@ -348,21 +334,6 @@
 		display: none;
 	}
 
-	.board__column {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-2);
-		padding: var(--rt-space-2);
-		scroll-snap-align: start;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: color-mix(in srgb, var(--rt-wash) 40%, var(--rt-screen));
-		transition: background-color 160ms ease-out;
-	}
-	.board__column--over {
-		background: color-mix(in srgb, var(--rt-wash) 80%, var(--rt-screen));
-	}
-
 	.board__card {
 		user-select: none;
 		-webkit-user-select: none;
@@ -395,57 +366,11 @@
 		-webkit-user-select: none;
 	}
 
-	.board__head {
-		display: flex;
-		align-items: center;
-		gap: var(--rt-space-2);
-		min-height: 2rem;
-		padding-inline-start: var(--rt-space-1);
-	}
-	.board__head h3 {
-		margin: 0;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: 600;
-	}
-	.board__count {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-variant-numeric: tabular-nums;
-		color: var(--rt-ink-2);
-	}
-	.board__add {
-		display: flex;
-		margin-inline-start: auto;
-	}
-
 	.board__dialog {
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		padding: var(--rt-space-5);
-	}
-	.board__dialog-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--rt-space-3);
-	}
-	.board__dialog-head h2 {
-		margin: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
-	}
-
-	.board__empty {
-		margin: 0;
-		padding: var(--rt-space-4) 0;
-		text-align: center;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
 	}
 
 	.board__group {
@@ -477,9 +402,6 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.board__column {
-			transition: none;
-		}
 		:global(.board__ghost) {
 			rotate: none;
 			scale: none;
