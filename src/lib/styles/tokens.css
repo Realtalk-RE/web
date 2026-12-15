@@ -75,6 +75,9 @@
 	--rt-meta-weight: 400;
 	--rt-meta-tracking: -0.011em;
 
+	--rt-weight-medium: 500;
+	--rt-weight-semibold: 600;
+
 	--rt-value-size: 2.75rem;
 	--rt-value-line: 3rem;
 	--rt-value-tracking: -0.03em;

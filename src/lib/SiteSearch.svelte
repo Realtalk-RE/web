@@ -338,6 +338,7 @@
 	bind:scope
 	variant={viewport.variant}
 	phoneField={standalone && viewport.variant === 'mobile'}
+	origin={() => document.getElementById('rt-masthead-q')}
 	{recents}
 	markets={marketCards}
 	topics={topicChips}
