@@ -108,30 +108,32 @@
 	<GuestDoorsSync />
 	<MemberSync />
 	{#if page.state.auth}<AuthPanel sheet />{/if}
-	<div class="app-shell" class:app-shell--rail-open={rail.open}>
-		{#if !chromeless}<RailHost />{/if}
-		<div class="app-shell__main">
-			{#if !chromeless}<SiteHeader />{/if}
-			<div
-				class="app-shell__content"
-				class:app-shell__content--tabbed={!chromeless && !showFooter}
-				use:swipeTabs={{
-					ids: swipeable ? SECTIONS.map((section) => section.id) : [],
-					active: activeSection(page.url.pathname),
-					onswipe: (id) => goto(SECTIONS.find((section) => section.id === id).href)
-				}}
-			>
-				{@render children()}
-			</div>
-			{#if showFooter}
-				<div class="app-shell__footer">
-					<NewsletterSignup />
-					<InstallApp />
-					<Footer columns={footerColumns} legal={legalLinks} />
-					<SiteDisclosure />
+	<div class="app-frame">
+		<div class="app-shell" class:app-shell--rail-open={rail.open}>
+			{#if !chromeless}<RailHost />{/if}
+			<div class="app-shell__main">
+				{#if !chromeless}<SiteHeader />{/if}
+				<div
+					class="app-shell__content"
+					class:app-shell__content--tabbed={!chromeless && !showFooter}
+					use:swipeTabs={{
+						ids: swipeable ? SECTIONS.map((section) => section.id) : [],
+						active: activeSection(page.url.pathname),
+						onswipe: (id) => goto(SECTIONS.find((section) => section.id === id).href)
+					}}
+				>
+					{@render children()}
 				</div>
-			{/if}
+			</div>
 		</div>
+		{#if showFooter}
+			<div class="app-frame__footer">
+				<NewsletterSignup />
+				<InstallApp />
+				<Footer columns={footerColumns} legal={legalLinks} />
+				<SiteDisclosure />
+			</div>
+		{/if}
 	</div>
 	{#if !chromeless}
 		<SneakyRentalPopup />
@@ -185,13 +187,21 @@
 		}
 	}
 
-	.app-shell {
-		--rail-width: 15rem;
+	.app-frame {
 		--app-bottom-space: env(safe-area-inset-bottom, 0px);
 		display: flex;
-		flex-direction: row;
+		flex-direction: column;
 		min-height: 100vh;
 		min-height: 100dvh;
+		width: 100%;
+		max-width: 100%;
+		overflow-x: clip;
+	}
+	.app-shell {
+		--rail-width: 15rem;
+		display: flex;
+		flex-direction: row;
+		flex: 1 0 auto;
 		width: 100%;
 		max-width: 100%;
 		overflow-x: clip;
@@ -244,12 +254,18 @@
 	.app-shell__content--tabbed {
 		padding-bottom: var(--app-bottom-space);
 	}
-	.app-shell__footer {
+	.app-frame__footer {
+		background: var(--rt-screen);
 		padding-bottom: var(--app-bottom-space);
+	}
+	@media (max-width: 767px) {
+		.app-frame:has(.app-shell--rail-open) .app-frame__footer {
+			display: none;
+		}
 	}
 	@media (min-width: 768px) {
 		.app-shell__content--tabbed,
-		.app-shell__footer {
+		.app-frame__footer {
 			padding-bottom: 0;
 		}
 	}
