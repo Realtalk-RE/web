@@ -3,7 +3,7 @@
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import HomeTools from '#lib/HomeTools.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
-	import YourMarket from '#lib/market/YourMarket.svelte';
+	import CityRent from '#lib/market/CityRent.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import CategoryTabs, { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
@@ -732,7 +732,7 @@
 		{#if !topic}
 			<h1 class="feed__sr-title">{title}</h1>
 			<div class="feed__market">
-				<YourMarket />
+				<CityRent />
 			</div>
 			<BreakingBar />
 		{/if}

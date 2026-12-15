@@ -16,7 +16,6 @@ export const FEEDS = [
 		id: 'tools',
 		label: 'Tools',
 		options: [
-			{ id: 'rent', label: 'Rent in your city' },
 			{ id: 'numbers', label: 'Run the numbers' },
 			{ id: 'portfolio', label: 'Your portfolio' }
 		]

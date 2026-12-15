@@ -13,6 +13,7 @@
 		label = '',
 		tips = [],
 		tone = '',
+		size = 'default',
 		versus = null,
 		legend = []
 	} = $props();
@@ -113,6 +114,7 @@
 <div
 	class="rt-trend-chart"
 	class:rt-trend-chart--up={up}
+	class:rt-trend-chart--large={size === 'large'}
 	style:--rt-chart-tone={tone || undefined}
 >
 	<div class="rt-trend-chart__head">
@@ -228,6 +230,7 @@
 <style>
 	.rt-trend-chart {
 		--rt-chart-ink: var(--rt-chart-tone, var(--rt-error));
+		--rt-chart-height: 13.75rem;
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
@@ -242,6 +245,16 @@
 
 	.rt-trend-chart--up {
 		--rt-chart-ink: var(--rt-chart-tone, var(--rt-up));
+	}
+
+	.rt-trend-chart--large {
+		--rt-chart-height: 16rem;
+	}
+
+	@media (min-width: 768px) {
+		.rt-trend-chart--large {
+			--rt-chart-height: 26rem;
+		}
 	}
 
 	.rt-trend-chart__head {
@@ -296,7 +309,7 @@
 
 	.rt-trend-chart__plot {
 		position: relative;
-		height: 13.75rem;
+		height: var(--rt-chart-height);
 	}
 
 	.rt-trend-chart__rules {
@@ -317,7 +330,7 @@
 		left: 0;
 		top: 0;
 		width: 100%;
-		height: 12.25rem;
+		height: calc(var(--rt-chart-height) - 1.5rem);
 	}
 
 	.rt-trend-chart__line {

@@ -1,94 +1,72 @@
 import { expect, test } from '@playwright/test';
 
 const SIZES = [
-	{ name: 'phone', width: 390, height: 844 },
-	{ name: 'desktop', width: 1440, height: 900 }
+	{ name: 'phone', width: 390, height: 844, minChartHeight: 220 },
+	{ name: 'desktop', width: 1440, height: 900, minChartHeight: 380 }
 ];
+const CITY_NAMES = { PHX: 'Phoenix', AUS: 'Austin', LAS: 'Las Vegas' };
+const POINTS = [1693, 1690, 1695, 1706, 1712, 1716, 1717].map((value, i) => ({
+	month: `2026-${String(i + 4).padStart(2, '0')}`,
+	value
+}));
 
 const topOf = async (locator) => (await locator.boundingBox()).y;
+const rentOf = (page) => page.getByRole('region', { name: 'Rent in your city' });
 
-for (const { name, width, height } of SIZES) {
-	test.describe(`your market on ${name}`, () => {
+test.beforeEach(async ({ page }) => {
+	await page.route(/\/api\/v1\/markets\/[A-Z]+\/rent\?/, (route) => {
+		const code = route.request().url().split('/markets/')[1].split('/')[0];
+		return route.fulfill({
+			json: { market: code, name: CITY_NAMES[code] ?? code, metric: 'Rent', points: POINTS }
+		});
+	});
+});
+
+for (const { name, width, height, minChartHeight } of SIZES) {
+	test.describe(`rent in your city on ${name}`, () => {
 		test.use({ viewport: { width, height } });
 
-		test('sits above Start here and the news', async ({ page }) => {
-			await page.addInitScript(() => {
-				localStorage.setItem('rt-member-cities', JSON.stringify(['phoenix-az', 'milwaukee-wi']));
-			});
+		test('is a large chart above the news and not in Tools', async ({ page }) => {
 			await page.goto('/');
-			const market = page.getByRole('region', { name: 'Your market' });
-			const jump = page.getByRole('heading', { name: /^(Start here|Jump back in)$/ });
-			const news = page.getByRole('heading', { name: 'News', exact: true }).first();
-			const figures = market.getByRole('tablist', { name: 'What to chart' });
-			await expect(figures.getByRole('tab')).toHaveCount(4);
-			await expect(market.getByRole('slider')).toBeVisible();
-			await expect(jump).toBeVisible();
-			const marketTop = await topOf(market);
-			const jumpTop = await topOf(jump);
-			expect(marketTop).toBeLessThan(jumpTop);
-			expect(jumpTop).toBeLessThan(await topOf(news));
-		});
-
-		test('charts the tab and the city that are picked', async ({ page }) => {
-			await page.addInitScript(() => {
-				localStorage.setItem('rt-member-cities', JSON.stringify(['phoenix-az', 'milwaukee-wi']));
-			});
-			await page.goto('/');
-			const market = page.getByRole('region', { name: 'Your market' });
-			await market.getByRole('tab', { name: /Rents/ }).click();
-			await expect(market.getByRole('slider', { name: 'Rents by month' })).toBeVisible();
-			await market.getByRole('tab', { name: 'Milwaukee' }).click();
-			await expect(market.getByRole('heading', { name: 'Your market · Milwaukee' })).toBeVisible();
-			const box = await market.boundingBox();
+			const rent = rentOf(page);
+			const chart = rent.getByRole('slider');
+			await expect(chart).toBeVisible();
+			await expect(rent).toHaveCount(1);
+			await expect(page.getByRole('region', { name: 'Your market' })).toHaveCount(0);
+			const box = await chart.boundingBox();
+			expect(box.height).toBeGreaterThan(minChartHeight);
+			expect(box.width).toBeGreaterThan(width * 0.85);
 			expect(box.x + box.width).toBeLessThanOrEqual(width);
+			const news = page.getByRole('heading', { name: 'News', exact: true }).first();
+			expect(await topOf(rent)).toBeLessThan(await topOf(news));
 		});
 
-		test('asks for a city when it cannot tell where you are', async ({ page }) => {
+		test('switches city from a chip and from the search', async ({ page }) => {
 			await page.goto('/');
-			const market = page.getByRole('region', { name: 'Your market' });
-			await expect(market.getByRole('link', { name: 'Pick your cities' })).toBeVisible();
-			await expect(market.getByRole('button', { name: 'Use my location' })).toBeVisible();
+			const rent = rentOf(page);
+			await expect(rent.getByText('Phoenix rent', { exact: true })).toBeVisible();
+			await rent.getByRole('tab', { name: /Las Vegas|LAS/ }).click();
+			await expect(rent.getByText('Las Vegas rent', { exact: true })).toBeVisible();
+			await rent.getByRole('searchbox').fill('Austin');
+			await expect(rent.getByText('Austin rent', { exact: true })).toBeVisible();
 		});
 	});
 }
 
-test.describe('with location allowed', () => {
-	test.use({
-		geolocation: { latitude: 33.4484, longitude: -112.074 },
-		permissions: ['geolocation']
+test('opens on the first saved city', async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem('rt-member-cities', JSON.stringify(['las-vegas-nv', 'phoenix-az']));
 	});
-
-	test('shows the nearest market by itself and sends a rounded position', async ({ page }) => {
-		const lookup = page.waitForRequest((r) => r.url().includes('/near-me?'));
-		await page.goto('/');
-		const market = page.getByRole('region', { name: 'Your market' });
-		expect(new URL((await lookup).url()).search).toBe('?lat=33.4&lon=-112.1');
-		await expect(market.getByRole('heading', { name: 'Your market · Phoenix' })).toBeVisible();
-		await expect(market.getByRole('link', { name: 'maxmind.com' })).toHaveCount(0);
-	});
-});
-
-test('use my location saves the nearest market', async ({ page, context }) => {
 	await page.goto('/');
-	const market = page.getByRole('region', { name: 'Your market' });
-	const useMyLocation = market.getByRole('button', { name: 'Use my location' });
-	await expect(useMyLocation).toBeVisible();
-	await context.grantPermissions(['geolocation']);
-	await context.setGeolocation({ latitude: 33.4484, longitude: -112.074 });
-	await useMyLocation.click();
-	await expect(market.getByRole('heading', { name: 'Your market · Phoenix' })).toBeVisible();
-	await expect(market.getByRole('link', { name: 'Change cities' })).toBeVisible();
+	await expect(rentOf(page).getByText('Las Vegas rent', { exact: true })).toBeVisible();
 });
 
 test('scrolling on desktop does not skip past the chart', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
-	await page.addInitScript(() => {
-		localStorage.setItem('rt-member-cities', JSON.stringify(['phoenix-az']));
-	});
 	await page.goto('/');
-	const market = page.getByRole('region', { name: 'Your market' });
-	await expect(market.getByRole('slider')).toBeVisible();
-	await market.hover();
+	const rent = rentOf(page);
+	await expect(rent.getByRole('slider')).toBeVisible();
+	await rent.hover();
 	await page.mouse.wheel(0, 80);
 	await page.waitForTimeout(1000);
 	const scrolled = await page.evaluate(() => scrollY);
