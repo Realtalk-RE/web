@@ -28,6 +28,13 @@ Read `../../systems/design/tokens/layout.md` before any UI change. Short version
 `.claude/hooks/enforce-layout.cjs` blocks the mechanical cases. This replaces the old rule that
 rows own their padding.
 
+`pnpm design:check` (part of `pnpm lint`) fails on any hand-rolled color, shadow, font size,
+weight, line height, letter spacing, spacing off the `--rt-space-*` scale, radius, motion duration
+or easing, or z-index in a `.svelte` style block or `style` attribute. Legacy counts live in
+`scripts/design-baseline.json` and can only go down. `pnpm design:check -- --all` lists every
+violation. Run `pnpm design:baseline` after fixing violations to lock the lower counts in; never to
+accept new ones.
+
 ## Engineering rules
 
 - Write no code comments in any language or file type, including config and markdown code blocks.
