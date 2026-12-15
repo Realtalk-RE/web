@@ -311,7 +311,8 @@
 	.market__cell {
 		padding: var(--rt-space-5);
 	}
-	.market__feed > .market__meta {
+	.market__feed > .market__meta,
+	.market__feed > :global(.rt-story-row) {
 		padding: var(--rt-space-5);
 	}
 	.market__side {
@@ -384,6 +385,9 @@
 		.market__cell,
 		.market__feed > .market__meta {
 			padding-inline: 0;
+		}
+		.market__feed > :global(.rt-story-row) {
+			padding: var(--rt-space-5) 0;
 		}
 		.market__side {
 			display: none;

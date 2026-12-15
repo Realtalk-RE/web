@@ -11,6 +11,7 @@
 	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
 	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -156,6 +157,33 @@
 		}
 	}
 
+	let deleteTarget = $state(null);
+	let deleteOpen = $state(false);
+	let deleteError = $state('');
+
+	function askDelete(p) {
+		deleteTarget = p;
+		deleteError = '';
+		deleteOpen = true;
+	}
+
+	async function confirmDelete() {
+		const target = deleteTarget;
+		deleteError = '';
+		try {
+			await api.deletePost(target.id);
+		} catch (err) {
+			deleteError = err.message;
+			return false;
+		}
+		if (post?.id === target.id) {
+			onback?.();
+			return;
+		}
+		replies = replies.filter((r) => r.id !== target.id);
+		if (post) post = { ...post, comments: Math.max(0, post.comments - 1) };
+	}
+
 	const cardProps = (p) => ({
 		avatarSrc: p.avatarSrc,
 		handle: p.handle,
@@ -178,7 +206,8 @@
 		onlike: () => toggleLike(p),
 		onreply: () => document.getElementById('reply')?.scrollIntoView({ block: 'center' }),
 		onrepost: () => toggleRepost(p),
-		onshare: () => sharePost(p)
+		onshare: () => sharePost(p),
+		ondelete: () => askDelete(p)
 	});
 </script>
 
@@ -303,6 +332,16 @@
 	</div>
 {/if}
 
+<ConfirmDialog
+	bind:open={deleteOpen}
+	title={deleteTarget?.parentId ? 'Delete this reply?' : 'Delete this post?'}
+	message="Replies to it go too. This can’t be undone."
+	confirmLabel="Delete"
+	pendingLabel="Deleting…"
+	error={deleteError}
+	onconfirm={confirmDelete}
+/>
+
 <style>
 	.thread__parent {
 		display: inline-block;
@@ -331,7 +370,11 @@
 		padding: 0 var(--rt-gutter);
 	}
 	.thread__reply {
-		padding: var(--rt-space-4) var(--rt-gutter) 0;
 		border-top: 1px solid var(--rt-line);
+	}
+	@media (max-width: 767px) {
+		.thread__reply :global(.rt-post-composer) {
+			padding: var(--rt-space-5) var(--rt-gutter);
+		}
 	}
 </style>

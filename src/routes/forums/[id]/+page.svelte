@@ -24,7 +24,7 @@
 		background: var(--rt-screen);
 		font-family: var(--rt-font-family);
 	}
-	.thread :global(.rt-feed) {
+	.thread :global(.rt-feed-column) {
 		width: min(100%, 40rem);
 	}
 	.thread__back {

@@ -22,5 +22,5 @@ export async function GET({ params, fetch }) {
 	}
 	if (!link) error(503, 'Guide downloads are not available right now. Try again in a minute.');
 
-	redirect(302, link);
+	redirect(302, link, { external: true });
 }

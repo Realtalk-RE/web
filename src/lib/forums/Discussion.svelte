@@ -8,6 +8,7 @@
 	import SignInPrompt from '#lib/forums/SignInPrompt.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import * as forum from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { useClerkContext } from 'svelte-clerk';
@@ -187,6 +188,37 @@
 		}
 	}
 
+	let deleteTarget = $state(null);
+	let deleteOpen = $state(false);
+	let deleteError = $state('');
+
+	function askDelete(p) {
+		deleteTarget = p;
+		deleteError = '';
+		deleteOpen = true;
+	}
+
+	async function confirmDelete() {
+		const target = deleteTarget;
+		deleteError = '';
+		try {
+			await forum.deletePost(target.id);
+		} catch (err) {
+			deleteError = err.message;
+			return false;
+		}
+		if (openThread === target.id) openThread = '';
+		takes = takes
+			.filter((t) => t.id !== target.id)
+			.map((t) => (t.id === target.parentId ? { ...t, comments: Math.max(0, t.comments - 1) } : t));
+		threadReplies = Object.fromEntries(
+			Object.entries(threadReplies).map(([id, list]) => [
+				id,
+				list.filter((r) => r.id !== target.id)
+			])
+		);
+	}
+
 	const cardProps = (p) => ({
 		avatarSrc: p.avatarSrc,
 		handle: p.handle,
@@ -204,9 +236,11 @@
 		onview: () => forum.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
+		mine: p.mine,
 		onlike: () => toggleLike(p),
 		onrepost: () => toggleRepost(p),
-		onshare: () => sharePost(p)
+		onshare: () => sharePost(p),
+		ondelete: () => askDelete(p)
 	});
 </script>
 
@@ -294,6 +328,16 @@
 	{/if}
 	<p class="discussion__notice" role="status">{notice}</p>
 </section>
+
+<ConfirmDialog
+	bind:open={deleteOpen}
+	title="Delete this comment?"
+	message="Replies to it go too. This can’t be undone."
+	confirmLabel="Delete"
+	pendingLabel="Deleting…"
+	error={deleteError}
+	onconfirm={confirmDelete}
+/>
 
 <style>
 	.discussion__tabs {
