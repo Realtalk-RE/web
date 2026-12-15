@@ -24,7 +24,7 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 | Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
 | Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
 | Home Feed                             | none, works in browser     | `src/lib/home/Feed.svelte`, `src/lib/home/feed.js`                                                                        |
-| Your Market (sync)                    | none, works in browser     | `src/lib/market/CityRent.svelte`, `src/lib/market/CityPicker.svelte`, `src/lib/member.js`                                 |
+| Your Market (sync)                    | done, needs deploy         | `src/lib/market/CityRent.svelte`, `src/lib/market/CityPicker.svelte`, `src/lib/member.js`                                 |
 
 ---
 
@@ -99,17 +99,9 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 
 ## 4. Welcome answers
 
-**Website:** new members see `/welcome`.
+**Done.** `GET` and `PUT /api/v1/me/member` keep `role`, `strategies` and `market_ids` (chosen cities) in their own private table, `app.member_answers`, so they never show on the public profile. Web keeps the browser copy as a cache. `src/lib/memberApi.js` pulls the server answers after sign-in, sends browser answers up once if the server has none, and the welcome page pushes on save.
 
-- Name and town are saved with `PUT /api/v1/me/profile` (`display_name`, `location`), which already exists.
-- "What describes you" and strategies are kept in the browser (`rt-member`).
-
-**Server:** add `role` (`new` | `investor` | `agent` | `lender` | `contractor` | `manager`) and `strategies` (array of `long-term`, `house-hack`, `brrrr`, `short-term`, `mid-term`, `flip`, `section-8`) to the profile. Return them from `GET /me/profile`.
-
-Then:
-
-- change `src/lib/member.js` to read and write the server, and send any browser answers up once
-- pros (agent, lender, contractor, manager) get the "pro disclosure" label on their profile and posts, per Our promise
+**Still to do:** pros (agent, lender, contractor, manager) get the "pro disclosure" label on their profile and posts, per Our promise. That needs the role on the public profile, which is a separate decision from the private answers.
 
 ## 5. Deal Funnel and My Vault
 
@@ -756,7 +748,7 @@ turns on the "Read the recap" button.
 
 1. **Charts: done.** `trends.json` is committed (built December 11, 2026: Zillow through October, Realtor.com through November). The live service also rebuilds the lines itself from Zillow and Realtor.com at start-up and every 24 hours (`src/lib/server/research/live.js`, sharing `trendBuild.js` with `pnpm research:trends`), so the live site stays current without a deploy. A failed download keeps the last good lines and retries in an hour. `RESEARCH_LIVE=off` turns it off; local dev uses the committed file. Re-running `pnpm research:trends --refresh` monthly just keeps the shipped copy fresh for cold starts.
 2. **IP location.** Create a free MaxMind GeoLite account and set `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` on `Web | realtalk`. Free up to 1,000 lookups a day; each IP is looked up at most once a day and the address is never stored. GeoLite's license asks for credit: the rent chart shows MaxMind's credit line whenever the city was guessed from an IP address. Railway must pass the visitor's address in `X-Real-IP` or `X-Forwarded-For`.
-3. **Account sync.** Add `market_ids` (array of research market ids, at most 5) to the profile: return it from `GET /me/profile` and accept it in `PUT /me/profile`. Then change `readMemberCities` / `saveMemberCities` to use the server and send any browser answers up once, same as the welcome answers in §4.
+3. **Account sync.** Done: `market_ids` is saved with the welcome answers (§4).
 
 **Check:** sign in on a phone, pick Phoenix and Milwaukee on `/welcome?step=cities`, and open the feed. "Rent in your city" opens on Phoenix, and tapping AUS or typing Austin switches the chart.
 

@@ -1,7 +1,3 @@
-// What a member told us in the welcome steps: what describes them, and the strategies they
-// care about. Kept in the browser until the server stores it on the profile
-// (docs/server-todo.md, "Welcome answers").
-
 const STORAGE_KEY = 'rt-member';
 
 export const ROLES = [

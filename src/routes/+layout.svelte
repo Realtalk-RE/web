@@ -10,6 +10,7 @@
 	import { BETA } from '#lib/beta.js';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
+	import MemberSync from '#lib/MemberSync.svelte';
 	import { load as loadBrief } from '#lib/brief/player.svelte.js';
 	import FloatingBrief from '#lib/brief/FloatingBrief.svelte';
 	import ToastHost from '#lib/toast/ToastHost.svelte';
@@ -101,6 +102,7 @@
 
 <ClerkProvider>
 	<GuestDoorsSync />
+	<MemberSync />
 	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<div class="app-shell">
 		<div class="app-shell__main">
