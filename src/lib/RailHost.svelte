@@ -154,7 +154,7 @@
 			display: block;
 			position: sticky;
 			top: var(--rail-top, 0px);
-			z-index: calc(var(--rt-z-header) + 1);
+			z-index: calc(var(--rt-z-menu) + 1);
 			flex: none;
 			align-self: flex-start;
 			width: var(--rail-width);
