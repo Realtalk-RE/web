@@ -28,6 +28,31 @@ export const addressKey = (address) =>
 		.replace(/[^a-z0-9]+/g, ' ')
 		.trim();
 
+const REPEATED_PLACE =
+	/^(.+?),\s*([^,]+),\s*([a-z]{2})(?:,?\s+(\d{5})(?:-\d{4})?)?,\s*(\2),\s*(\3(?:\s+\d{5}(?:-\d{4})?)?)$/i;
+
+export function tidyAddress(address) {
+	const match = REPEATED_PLACE.exec(String(address ?? '').trim());
+	if (!match) return String(address ?? '').trim();
+	const [, street, , , firstZip, city, region] = match;
+	const lastZip = region.match(/\d{5}/)?.[0];
+	if (firstZip && lastZip && firstZip !== lastZip) return String(address).trim();
+	return `${street}, ${city}, ${region}${lastZip || !firstZip ? '' : ` ${firstZip}`}`;
+}
+
+export function renameSaved(from, to) {
+	const key = addressKey(from);
+	const list = listSaved().map((p) =>
+		addressKey(p.address) === key ? { ...p, address: to, image: p.image || undefined } : p
+	);
+	try {
+		localStorage.setItem(STORE, JSON.stringify(list));
+	} catch {
+		return list;
+	}
+	return list;
+}
+
 export function listSaved() {
 	try {
 		const list = JSON.parse(localStorage.getItem(STORE) ?? '[]');

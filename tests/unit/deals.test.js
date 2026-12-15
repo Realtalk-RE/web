@@ -9,9 +9,9 @@ registerHooks({
 			: next(specifier, context)
 });
 
-const { clearPassedDeals, listDeals, removeDeal, setStage, trackResult } =
+const { clearPassedDeals, listDeals, removeDeal, setStage, tidySavedAddresses, trackResult } =
 	await import('../../src/lib/vault/deals.js');
-const { listSaved, saveProperty, setSavedImage } =
+const { listSaved, saveProperty, setSavedImage, tidyAddress } =
 	await import('../../src/lib/calculators/savedProperties.js');
 
 const ELM = '12 Elm St, Mesa, AZ 85201';
@@ -94,4 +94,42 @@ test('a photo is saved without changing dates or order', () => {
 	assert.equal(listSaved()[1].savedAt, '2026-01-01');
 	setSavedImage(OAK, '');
 	assert.equal(dealFor(OAK).needsPhoto, false);
+});
+
+test('an address names its city, state and ZIP once', () => {
+	for (const [address, tidy] of [
+		[
+			'1777 W OCOTILLO RD, CHANDLER, AZ, 85248, Chandler, AZ 85248',
+			'1777 W OCOTILLO RD, Chandler, AZ 85248'
+		],
+		['12 Main St, Mesa, AZ 85201, Mesa, AZ 85201', '12 Main St, Mesa, AZ 85201'],
+		['12 Main St, Apt 4, Mesa, AZ 85201, Mesa, AZ 85201', '12 Main St, Apt 4, Mesa, AZ 85201'],
+		['12 Main St, Mesa, AZ 85201, Mesa, AZ', '12 Main St, Mesa, AZ 85201'],
+		['12 Mesa St, Mesa, AZ 85201', '12 Mesa St, Mesa, AZ 85201'],
+		['12 Main St, Mesa, AZ 85201, Mesa, AZ 85202', '12 Main St, Mesa, AZ 85201, Mesa, AZ 85202'],
+		['', '']
+	])
+		assert.equal(tidyAddress(address), tidy);
+});
+
+test('a saved home with a repeated address is tidied and keeps its stage', () => {
+	const repeated = '12 ELM ST, MESA, AZ, 85201, Mesa, AZ 85201';
+	saveProperty({ address: repeated, price: '300000' });
+	setStage(dealFor(repeated).id, 'offer');
+	tidySavedAddresses();
+	const deal = dealFor('12 ELM ST, Mesa, AZ 85201');
+	assert.equal(listDeals().length, 1);
+	assert.equal(deal.stage, 'offer');
+	assert.equal(deal.numbers.price, '300000');
+	assert.equal(deal.needsPhoto, true);
+});
+
+test('tidying never replaces a home that is already saved', () => {
+	saveProperty({ address: ELM, price: '1' });
+	saveProperty({ address: `${ELM}, Mesa, AZ 85201`, price: '2' });
+	tidySavedAddresses();
+	assert.deepEqual(
+		listSaved().map((saved) => saved.price),
+		['2', '1']
+	);
 });

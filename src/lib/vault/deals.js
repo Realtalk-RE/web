@@ -1,5 +1,11 @@
 import { findCalculator, prefillHref } from '#lib/calculators/index.js';
-import { addressKey, listSaved, removeSaved } from '#lib/calculators/savedProperties.js';
+import {
+	addressKey,
+	listSaved,
+	removeSaved,
+	renameSaved,
+	tidyAddress
+} from '#lib/calculators/savedProperties.js';
 import { listResults, resultHref } from '#lib/calculators/pastResults.js';
 import { monthlyPayment } from '#lib/components/Calculator/cashFlow.js';
 
@@ -181,6 +187,23 @@ export function removeDeal(id) {
 export function clearPassedDeals() {
 	for (const [id, record] of Object.entries(readRecords())) {
 		if (record?.stage === 'passed' || record?.hidden) removeDeal(id);
+	}
+}
+
+export function tidySavedAddresses() {
+	const taken = new Set(listSaved().map((p) => addressKey(p.address)));
+	for (const { address } of listSaved()) {
+		const tidy = tidyAddress(address);
+		const oldKey = addressKey(address);
+		const newKey = addressKey(tidy);
+		if (oldKey === newKey || taken.has(newKey)) continue;
+		taken.add(newKey);
+		renameSaved(address, tidy);
+		const records = readRecords();
+		const record = records[`property:${oldKey}`];
+		if (!record) continue;
+		delete records[`property:${oldKey}`];
+		writeRecords({ ...records, [`property:${newKey}`]: record });
 	}
 }
 

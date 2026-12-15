@@ -14,7 +14,8 @@
 		canSave,
 		saveProperty,
 		setSavedImage,
-		SIGN_UP_HREF
+		SIGN_UP_HREF,
+		tidyAddress
 	} from '#lib/calculators/savedProperties.js';
 	import Checklist from './Checklist.svelte';
 	import {
@@ -27,6 +28,7 @@
 		previousStage,
 		removeDeal,
 		setStage,
+		tidySavedAddresses,
 		trackResult,
 		untrackedResults
 	} from './deals.js';
@@ -63,6 +65,7 @@
 
 	onMount(() => {
 		clearPassedDeals();
+		tidySavedAddresses();
 		refresh();
 		mounted = true;
 	});
@@ -122,7 +125,9 @@
 
 	function fullAddress(found) {
 		const region = [found.state, found.zipCode].filter(Boolean).join(' ');
-		return [found.address || found.title, found.city, region].filter(Boolean).join(', ');
+		return tidyAddress(
+			[found.address || found.title, found.city, region].filter(Boolean).join(', ')
+		);
 	}
 
 	function addProperty(found) {
