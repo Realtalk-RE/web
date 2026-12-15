@@ -23,6 +23,10 @@
 	   screens flat on Screen and uses this wash on accent panels (a result card, the Plus
 	   column), laid over Paper: `background: var(--rt-screen-tint), var(--rt-paper)`. */
 	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.08), rgba(0, 119, 255, 0.02));
+	--rt-card-ground: #f5f5f5;
+	--rt-card-edge: #e5e5e5;
+	--rt-card-up: #067647;
+	--rt-bar-muted: #d4d4d4;
 
 	--rt-cta: #0077ff;
 	--rt-on-cta: #ffffff;
@@ -71,10 +75,18 @@
 	--rt-meta-weight: 400;
 	--rt-meta-tracking: -0.011em;
 
+	--rt-value-size: 2.75rem;
+	--rt-value-line: 3rem;
+	--rt-value-tracking: -0.03em;
+	--rt-hero-size: 3.5rem;
+	--rt-hero-line: 3.75rem;
+
 	/* Shape */
 	--rt-radius-squircle-24: 1.5rem;
 	--rt-radius-squircle-40: 2.5rem;
 	--rt-radius-pill: 9999px;
+	--rt-radius-card: 1.75rem;
+	--rt-radius-well: 1.25rem;
 
 	/* Shape — the canvas draws squircles with `corner-shape: squircle` on top of these radii.
 	   Browsers without it fall back to the plain radius. */
@@ -154,6 +166,10 @@
 	--rt-error: #ff6b5e;
 	--rt-screen: #171717;
 	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.04), rgba(0, 119, 255, 0));
+	--rt-card-ground: #0a0a0a;
+	--rt-card-edge: rgba(255, 255, 255, 0.06);
+	--rt-card-up: #067647;
+	--rt-bar-muted: #525252;
 	--rt-cta: #0077ff;
 
 	--rt-shadow-lift:
@@ -174,6 +190,10 @@
 		--rt-error: #ff6b5e;
 		--rt-screen: #171717;
 		--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.04), rgba(0, 119, 255, 0));
+		--rt-card-ground: #0a0a0a;
+		--rt-card-edge: rgba(255, 255, 255, 0.06);
+		--rt-card-up: #067647;
+		--rt-bar-muted: #525252;
 		--rt-cta: #0077ff;
 
 		--rt-shadow-lift:
