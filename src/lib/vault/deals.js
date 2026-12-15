@@ -171,11 +171,6 @@ export function setCheck(id, item, done) {
 	return update(id, { checks: { ...current, [item]: done } });
 }
 
-export function previousStage(stage) {
-	const i = BOARD.findIndex((s) => s.id === stage);
-	return i > 0 ? BOARD[i - 1].id : '';
-}
-
 export function removeDeal(id) {
 	if (!id.startsWith('property:')) return update(id, { hidden: true });
 	removeSaved(id.slice('property:'.length));

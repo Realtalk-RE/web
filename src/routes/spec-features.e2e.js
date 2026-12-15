@@ -55,14 +55,20 @@ test('the My doors board moves a deal from Watchlist to Owned', async ({ page })
 			])
 		);
 	});
-	await page.goto('/portfolio');
+	await page.goto('/deals');
 	const board = page.getByRole('region', { name: 'Deal board' });
 	const column = (name) => board.getByRole('group', { name });
+	const moveTo = async (from, to) => {
+		await column(from)
+			.getByRole('button', { name: /^Stage:/ })
+			.click();
+		await page.getByRole('menuitemradio', { name: to }).click();
+	};
 	await expect(
 		column('Watchlist, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
 	).toBeVisible();
-	await column('Watchlist, 1 deal').getByRole('button', { name: 'Start analyzing' }).click();
-	await column('Analyze, 1 deal').getByRole('button', { name: 'Make an offer' }).click();
+	await moveTo('Watchlist, 1 deal', 'Analyze');
+	await moveTo('Analyze, 1 deal', 'Offer');
 
 	const offerSheet = page.getByRole('dialog', { name: 'Offer checklist' });
 	await expect(offerSheet.getByRole('link', { name: 'Email The One Brokerage' })).toHaveAttribute(
@@ -72,12 +78,12 @@ test('the My doors board moves a deal from Watchlist to Owned', async ({ page })
 	await expect(offerSheet.getByText('NMLS #2142653')).toBeVisible();
 	await offerSheet.getByRole('button', { name: 'Done' }).last().click();
 
-	await column('Offer, 1 deal').getByRole('button', { name: 'Offer accepted' }).click();
+	await moveTo('Offer, 1 deal', 'Escrow');
 	const escrowSheet = page.getByRole('dialog', { name: 'Escrow checklist' });
 	await expect(escrowSheet.getByRole('heading', { name: 'Get it inspected' })).toBeVisible();
 	await escrowSheet.getByRole('button', { name: 'Done' }).last().click();
 
-	await column('Escrow, 1 deal').getByRole('button', { name: 'Closed: it’s mine' }).click();
+	await moveTo('Escrow, 1 deal', 'Owned');
 	await expect(page).toHaveURL(/\/portfolio$/);
 	const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('rt_vault_deals')));
 	expect(Object.values(stored)[0].stage).toBe('vault');

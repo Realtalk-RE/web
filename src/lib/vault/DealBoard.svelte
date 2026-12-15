@@ -8,7 +8,8 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
-	import Tray from '#lib/components/Tray/Tray.svelte';
+	import StageMark from '#lib/components/StageMenu/StageMark.svelte';
+	import StageMenu from '#lib/components/StageMenu/StageMenu.svelte';
 	import { lookupProperty } from '#lib/listings/data.js';
 	import {
 		canSave,
@@ -25,20 +26,12 @@
 		doorDraftFrom,
 		holdVaultDraft,
 		listDeals,
-		previousStage,
 		removeDeal,
 		setStage,
 		tidySavedAddresses,
 		trackResult,
 		untrackedResults
 	} from './deals.js';
-
-	const NEXT = {
-		watch: { to: 'analyze', label: 'Start analyzing' },
-		analyze: { to: 'offer', label: 'Make an offer' },
-		offer: { to: 'escrow', label: 'Offer accepted' },
-		escrow: { to: 'vault', label: 'Closed: it’s mine' }
-	};
 
 	const ctx = useClerkContext();
 	let deals = $state([]);
@@ -55,7 +48,6 @@
 	);
 	const openDeal = $derived(open ? deals.find((d) => d.id === open.id) : null);
 	const plural = (n) => `${n} ${n === 1 ? 'deal' : 'deals'}`;
-	const labelOf = (id) => BOARD.find((s) => s.id === id)?.label ?? '';
 	const doneCount = (deal, step) => CHECKLISTS[step].filter((item) => deal.checks?.[item]).length;
 
 	function refresh() {
@@ -176,68 +168,65 @@
 				ondragleave={() => (over = '')}
 				ondrop={(event) => drop(event, column.id)}
 			>
-				<Tray
-					title="{column.label} · {column.deals.length}"
-					size="label"
-					action={column.id === 'watch' ? addAction : undefined}
-				>
-					{#each column.deals as deal (deal.id)}
-						<DealCard
-							title={deal.title}
-							href={deal.href}
-							sub={deal.sub}
-							value={deal.value}
-							showImage={deal.kind === 'property'}
-							image={deal.image}
-							imageAlt="Photo of {deal.title}"
-							progress={CHECKLISTS[column.id]
-								? { done: doneCount(deal, column.id), total: CHECKLISTS[column.id].length }
-								: null}
-							onprogress={() => (open = { id: deal.id, step: column.id })}
-							dragging={dragging === deal.id}
-							draggable="true"
-							ondragstart={(event) => startDrag(event, deal)}
-							ondragend={() => {
-								dragging = '';
-								over = '';
-							}}
-						>
-							{#snippet actions()}
-								<Button variant="tint" size="compact" href={deal.href}>
-									<Icon name="calculator" size={16} />
-									Run numbers
-								</Button>
-								{#if NEXT[column.id]}
-									<Button
-										variant="primary"
-										size="compact"
-										onclick={() => move(deal, NEXT[column.id].to)}
-									>
-										{NEXT[column.id].label}
-									</Button>
-								{/if}
-								<Button variant="outline" size="compact" onclick={() => remove(deal)}>
-									{column.id === 'vault' ? 'Remove' : 'Pass'}
-								</Button>
-								{#if previousStage(column.id) && column.id !== 'vault' && column.id !== 'watch'}
-									<Button
-										variant="link"
-										size="compact"
-										onclick={() => move(deal, previousStage(column.id))}
-									>
-										Back to {labelOf(previousStage(column.id))}
-									</Button>
-								{/if}
-							{/snippet}
-						</DealCard>
-					{/each}
-
-					{#if !column.deals.length}
-						<p class="board__empty">
-							{column.id === 'watch' ? 'Tap + to add a property.' : 'Drag a deal here.'}
-						</p>
+				<header class="board__head">
+					<StageMark stage={column.id} />
+					<h3>{column.label}</h3>
+					<span class="board__count">{column.deals.length}</span>
+					{#if column.id === 'watch'}
+						<span class="board__add">{@render addAction()}</span>
 					{/if}
-				</Tray>
+				</header>
+
+				{#each column.deals as deal (deal.id)}
+					<DealCard
+						title={deal.title}
+						href={deal.href}
+						sub={deal.sub}
+						value={deal.value}
+						showImage={deal.kind === 'property'}
+						image={deal.image}
+						imageAlt="Photo of {deal.title}"
+						progress={CHECKLISTS[column.id]
+							? { done: doneCount(deal, column.id), total: CHECKLISTS[column.id].length }
+							: null}
+						onprogress={() => (open = { id: deal.id, step: column.id })}
+						dragging={dragging === deal.id}
+						draggable="true"
+						ondragstart={(event) => startDrag(event, deal)}
+						ondragend={() => {
+							dragging = '';
+							over = '';
+						}}
+					>
+						{#snippet status()}
+							<StageMenu
+								stages={BOARD}
+								value={column.id}
+								onchange={(stage) => move(deal, stage)}
+								removeLabel={column.id === 'vault' ? 'Remove' : 'Pass'}
+								onremove={() => remove(deal)}
+							/>
+						{/snippet}
+						{#snippet action()}
+							<Button
+								variant="ghost-quiet"
+								shape="circle"
+								size="glyph"
+								aria-label="Run numbers"
+								title="Run numbers"
+								href={deal.href}
+							>
+								<Icon name="calculator" size={16} />
+							</Button>
+						{/snippet}
+					</DealCard>
+				{/each}
+
+				{#if !column.deals.length}
+					<p class="board__empty">
+						{column.id === 'watch' ? 'Tap + to add a property.' : 'Drag a deal here.'}
+					</p>
+				{/if}
 			</div>
 		{/each}
 	</div>
@@ -303,7 +292,7 @@
 	.board__columns {
 		display: grid;
 		grid-auto-flow: column;
-		grid-auto-columns: 17rem;
+		grid-auto-columns: 19rem;
 		align-items: stretch;
 		gap: var(--rt-space-3);
 		overflow-x: auto;
@@ -315,12 +304,42 @@
 	}
 
 	.board__column {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-2);
 		scroll-snap-align: start;
-		border-radius: 1.75rem;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: color-mix(in srgb, var(--rt-wash) 40%, var(--rt-screen));
 		transition: box-shadow 160ms ease-out;
 	}
 	.board__column--over {
 		box-shadow: 0 0 0 2px var(--rt-blue);
+	}
+
+	.board__head {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		min-height: 2rem;
+		padding-inline-start: var(--rt-space-1);
+	}
+	.board__head h3 {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+	}
+	.board__count {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-variant-numeric: tabular-nums;
+		color: var(--rt-ink-2);
+	}
+	.board__add {
+		display: flex;
+		margin-inline-start: auto;
 	}
 
 	.board__dialog {
