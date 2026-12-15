@@ -1,4 +1,5 @@
 <script>
+	import Surface from '../Surface/Surface.svelte';
 	/**
 	 * RealTalk ManagerReview — canvas artboard 12 "Property manager reviews". A Lift card: the
 	 * company in Title and where / what it charges, the headline numbers (StatStrip), a
@@ -13,6 +14,7 @@
 
 	let { name = '', meta = '', stats = [], ratings = [], review = null } = $props();
 </script>
+<Surface padded={false} fill>
 
 <article class="rt-manager-review">
 	<div class="rt-manager-review__who">
@@ -51,16 +53,14 @@
 	{/if}
 </article>
 
+</Surface>
 <style>
 	.rt-manager-review {
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-5);
 		padding: 1.5rem;
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-lift);
+		border-radius: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);

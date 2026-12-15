@@ -12,6 +12,7 @@
 </script>
 
 <script>
+	import Surface from '../Surface/Surface.svelte';
 	/**
 	 * RealTalk DealPoll — canvas artboard 11 "Deal poll". A post that asks "Would you buy
 	 * this?": the author row (Verified owner seal, time, market), the question, the linked
@@ -64,6 +65,7 @@
 		draft = '';
 	}
 </script>
+<Surface padded={false} fill>
 
 <article class="rt-deal-poll">
 	<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
@@ -169,15 +171,13 @@
 	</div>
 </article>
 
+</Surface>
 <style>
 	.rt-deal-poll {
 		display: flex;
 		gap: 0.75rem;
 		padding: var(--rt-space-5) 1.5rem;
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-lift);
+		border-radius: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);

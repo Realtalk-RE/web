@@ -1,8 +1,10 @@
 <script>
+	import Surface from '../Surface/Surface.svelte';
 	import Icon from '../Icon/Icon.svelte';
 
 	let { icon = 'tag', label = '', count = '', href, mark, tone = 'blue', flat = false } = $props();
 </script>
+<Surface padded={false} fill>
 
 <svelte:element this={href ? 'a' : 'div'} {href} class="rt-category-tile rt-category-tile--tone-{tone}"
 	class:rt-category-tile--flat={flat}>
@@ -15,6 +17,7 @@
 	</span>
 </svelte:element>
 
+</Surface>
 <style>
 	.rt-category-tile {
 		display: flex;
@@ -22,10 +25,7 @@
 		align-items: center;
 		box-sizing: border-box;
 		padding: 1rem;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-lift);
+		border-radius: inherit;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 		text-decoration: none;

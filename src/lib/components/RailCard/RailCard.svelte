@@ -1,4 +1,5 @@
 <script>
+	import Surface from '../Surface/Surface.svelte';
 	import SectionHead from '../SectionHead/SectionHead.svelte';
 	/**
 	 * RealTalk RailCard — canvas N3b's right rail ("People in this story", "Today in PHX", "The
@@ -8,6 +9,7 @@
 	 */
 	let { title = '', href = '', linkLabel = 'See all', padded = false, children } = $props();
 </script>
+<Surface padded={false} fill>
 
 <section class="rt-rail-card" class:rt-rail-card--padded={padded} aria-label={title}>
 	<div class="rt-rail-card__head">
@@ -20,12 +22,11 @@
 	{@render children?.()}
 </section>
 
+</Surface>
 <style>
 	.rt-rail-card {
 		overflow: hidden;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		box-shadow: inset 0 0 0 1px var(--rt-line);
+		border-radius: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -66,11 +67,5 @@
 	.rt-rail-card__link:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
-	}
-
-	@media (max-width: 767px) {
-		.rt-rail-card {
-			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
-		}
 	}
 </style>
