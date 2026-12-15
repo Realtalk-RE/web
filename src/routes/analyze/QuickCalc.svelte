@@ -51,36 +51,10 @@
 	let address = $state(untrack(() => page.url.searchParams.get('address') ?? ''));
 	let hud = $state(null);
 
-	const PROPERTY_FIELDS = [
-		{
-			key: 'beds',
-			name: 'Bedrooms',
-			prefix: '',
-			suffix: '\u00a0bd',
-			decimal: false,
-			hint: 'Legal bedrooms only. We use it to price the rent and spot what you could change.',
-			placeholder: '3',
-			optional: true
-		},
-		{
-			key: 'baths',
-			name: 'Bathrooms',
-			prefix: '',
-			suffix: '\u00a0ba',
-			decimal: true,
-			hint: 'Half baths count as .5.',
-			placeholder: '2',
-			optional: true
-		}
-	];
-
 	const ZERO_OK = ['tax', 'ins'];
 
-	const FIELDS = $derived([
-		...(address.trim()
-			? PROPERTY_FIELDS.filter((f) => !current.steps.some((s) => s.key === f.key))
-			: []),
-		...current.steps.map((s) => ({
+	const FIELDS = $derived(
+		current.steps.map((s) => ({
 			key: s.key,
 			name: s.label,
 			short: s.short,
@@ -93,7 +67,7 @@
 			optional: !!s.options || s.key === 'down' || (s.canSkip && !ZERO_OK.includes(s.key)),
 			zeroOk: !!s.canSkip
 		}))
-	]);
+	);
 	const groupStarts = $derived.by(() => {
 		const starts = {};
 		const seen = new Set();
@@ -117,12 +91,13 @@
 	let sheetId = $state('');
 	let pingKey = $state(0);
 	let fix = $state(null);
-	let chosen = $state(
-		page.url.searchParams.has('picked') || FIELDS.some((f) => !f.options && has(f.key))
+	let addressSet = $state(
+		untrack(
+			() => page.url.searchParams.has('picked') || FIELDS.some((f) => !f.options && has(f.key))
+		)
 	);
-	let addressSet = $state(untrack(() => chosen));
 	let padOpen = $state(true);
-	const working = $derived(chosen && addressSet);
+	const working = $derived(addressSet);
 	let note = $state('');
 	let shareBusy = $state(false);
 	let shareError = $state('');
@@ -169,10 +144,7 @@
 	}
 
 	function continueFromAddress() {
-		morphPad(() => {
-			addressSet = true;
-			if (address.trim() && chosen) active = 'beds';
-		});
+		morphPad(() => (addressSet = true));
 		keyClick();
 	}
 
@@ -318,7 +290,7 @@
 
 	$effect(() => {
 		const f = field;
-		if (!addressSet || !chosen) return;
+		if (!addressSet) return;
 		untrack(() => {
 			assumed = '';
 			if (has(f.key)) return;
@@ -486,7 +458,6 @@
 				values = { ...values, ...kept.values };
 				address = kept.address ?? '';
 				title = kept.title ?? '';
-				chosen = !!kept.chosen;
 				addressSet = !!kept.addressSet;
 				if (kept.active) active = kept.active;
 			}
@@ -501,7 +472,7 @@
 		try {
 			sessionStorage.setItem(
 				SESSION_KEY,
-				JSON.stringify({ methodId, values, address, title, chosen, addressSet, active })
+				JSON.stringify({ methodId, values, address, title, addressSet, active })
 			);
 		} catch {
 			return;
@@ -643,8 +614,7 @@
 	const outcomes = $derived(Object.fromEntries(methods.map((m) => [m.id, outcomeFor(m)])));
 
 	function selectMethod(id) {
-		if (chosen) applyMethod(id);
-		else morphPad(() => applyMethod(id));
+		applyMethod(id);
 		keyClick();
 		const state = outcomes[id]?.state;
 		if (state === 'works') success();
@@ -653,12 +623,11 @@
 
 	function applyMethod(id) {
 		methodId = id;
-		chosen = true;
 		const calc = methods.find((m) => m.id === id)?.calc ?? calculator;
 		const first = calc.steps.find(
 			(st) => !st.canSkip && !st.options && st.key !== 'down' && !has(st.key)
 		);
-		active = address.trim() && !has('beds') ? 'beds' : (first ?? calc.steps[0]).key;
+		active = (first ?? calc.steps[0]).key;
 	}
 
 	const resultGood = $derived(isCash ? good : outcomes[methodId]?.state === 'works');
@@ -886,9 +855,9 @@
 		else if (event.key === 'ArrowDown') {
 			if (canMove) jump(1);
 		} else if (event.key === 'ArrowUp') jump(-1);
-		else if (event.key === 'ArrowRight' && chosen && !document.querySelector('dialog[open]'))
+		else if (event.key === 'ArrowRight' && addressSet && !document.querySelector('dialog[open]'))
 			stepMethod(1);
-		else if (event.key === 'ArrowLeft' && chosen && !document.querySelector('dialog[open]'))
+		else if (event.key === 'ArrowLeft' && addressSet && !document.querySelector('dialog[open]'))
 			stepMethod(-1);
 		else return;
 		event.preventDefault();
@@ -1020,17 +989,6 @@
 				>Continue</Button
 			>
 		</div>
-	{:else if !chosen}
-		<span class="quick__pad-label">What do you want to do?</span>
-		<h2 class="quick__ask">Pick a method</h2>
-		<div class="quick__choices">
-			{#each methods as m (m.id)}
-				<button type="button" class="quick__choice" onclick={() => selectMethod(m.id)}>
-					<b>{m.name}</b>
-					<span class="quick__meta">{m.note}</span>
-				</button>
-			{/each}
-		</div>
 	{:else}
 		<span class="quick__pad-label">{field.name}</span>
 		<span class="quick__pad-value" class:quick__pad-value--empty={!has(field.key)}
@@ -1121,11 +1079,9 @@
 	class:quick--ready={ready}
 	class:quick--sheet-open={working && padOpen}
 >
-	{#if chosen}
-		<nav class="quick__methods" aria-label="Calculators" bind:this={methodsEl}>
-			{@render methodChips()}
-		</nav>
-	{/if}
+	<nav class="quick__methods" aria-label="Calculators" bind:this={methodsEl}>
+		{@render methodChips()}
+	</nav>
 	<section class="quick__top" aria-live="polite">
 		<div class="quick__who">
 			<span class="quick__stack">
@@ -1260,7 +1216,7 @@
 			</div>
 		</Sheet>
 	{:else}
-		<section class="quick__pad" aria-label={chosen ? `Edit ${field.name}` : 'Choose a method'}>
+		<section class="quick__pad" aria-label={addressSet ? `Edit ${field.name}` : 'Where is it'}>
 			{@render padBody()}
 		</section>
 	{/if}
@@ -1916,38 +1872,6 @@
 		line-height: var(--rt-display-line);
 		font-weight: var(--rt-display-weight);
 		letter-spacing: var(--rt-display-tracking);
-	}
-	.quick__choices {
-		display: grid;
-		gap: var(--rt-space-3);
-		padding-top: var(--rt-space-3);
-	}
-	.quick__choice {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-1);
-		padding: var(--rt-space-3) var(--rt-space-4);
-		border: 0;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-raise);
-		color: inherit;
-		font: inherit;
-		text-align: center;
-		cursor: pointer;
-		transition:
-			background-color 120ms ease-out,
-			translate 90ms ease-out,
-			box-shadow 90ms ease-out;
-	}
-	@media (hover: hover) {
-		.quick__choice:hover {
-			background: color-mix(in srgb, var(--rt-ink) 10%, var(--rt-paper));
-		}
-	}
-	.quick__choice:active {
-		translate: 0 0.125rem;
 	}
 	.quick__methods {
 		grid-area: methods;

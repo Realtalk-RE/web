@@ -198,6 +198,10 @@
 							}}
 						>
 							{#snippet actions()}
+								<Button variant="tint" size="compact" href={deal.href}>
+									<Icon name="calculator" size={16} />
+									Run numbers
+								</Button>
 								{#if NEXT[column.id]}
 									<Button
 										variant="primary"

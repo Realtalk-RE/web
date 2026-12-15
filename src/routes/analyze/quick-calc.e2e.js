@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 
 test('arrow navigation can return to the address field', async ({ page }) => {
 	await open(page, filled);
-	await page.locator('.quick__row').filter({ hasText: 'Bedrooms' }).click();
+	await page.locator('.quick__row').filter({ hasText: 'Purchase price' }).click();
 	await page.keyboard.press('ArrowUp');
 	await expect(page.getByLabel('Property address')).toBeFocused();
 });
