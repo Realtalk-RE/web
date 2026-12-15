@@ -39,7 +39,7 @@
 		position: relative;
 		display: flex;
 		gap: 0.75rem;
-		padding: 0.75rem 1.25rem;
+		padding: 0.5rem 0.75rem;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);

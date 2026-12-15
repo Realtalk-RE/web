@@ -34,14 +34,14 @@
 	}
 
 	.rt-rail-card__head {
-		padding: 1.25rem 1.25rem 0.5rem;
+		padding: 0.75rem 0.75rem 0.5rem;
 	}
 
 	.rt-rail-card--padded {
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		padding: 1.25rem;
+		padding: 0.75rem;
 	}
 
 	.rt-rail-card--padded .rt-rail-card__head {

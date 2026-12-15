@@ -60,7 +60,7 @@
 	.rt-activity {
 		display: flex;
 		gap: 0.75rem;
-		padding: 1.25rem 0;
+		padding: 0.75rem 0;
 		border-bottom: 1px solid var(--rt-line);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);

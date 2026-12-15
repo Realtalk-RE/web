@@ -1,6 +1,6 @@
 <script>
 	let {
-		padding = '1rem',
+		padding = '0.75rem',
 		plainOnPhone = false,
 		flat = false,
 		media,

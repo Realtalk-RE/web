@@ -35,6 +35,7 @@
 		sectionsEnd,
 		onsection,
 		onmenu,
+		onrail,
 		onsearchopen,
 		onsignin,
 		onsubscribe,
@@ -168,6 +169,16 @@
 		<div class="rt-masthead__mbar">
 			{@render lockup('mobile')}
 			<div class="rt-masthead__mactions">
+				{#if onrail}
+					<button
+						type="button"
+						class="rt-masthead__maction"
+						aria-label="Menu"
+						onclick={() => onrail()}
+					>
+						<Icon name="menu" size={20} />
+					</button>
+				{/if}
 				{#if search}
 					<a
 						class="rt-masthead__maction"
@@ -795,6 +806,8 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 50%;
+		padding: 0;
+		border: 0;
 		background: var(--rt-wash);
 		color: var(--rt-ink);
 		text-decoration: none;

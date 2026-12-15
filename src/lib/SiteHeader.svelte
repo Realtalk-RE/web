@@ -23,6 +23,7 @@
 	import { registerSlot } from '#lib/brief/dock.svelte.js';
 	import { brief, setLive } from '#lib/brief/player.svelte.js';
 	import { calcFocus, quietBrief } from '#lib/calcFocus.svelte.js';
+	import { openRail } from '#lib/rail.svelte.js';
 
 	const ctx = useClerkContext();
 
@@ -166,7 +167,7 @@
 		variant="desktop"
 		banner={BETA ? 'Every feature is free while we test.' : ''}
 		bannerLink={BETA ? { label: 'Send feedback', href: feedbackHref(page.url.pathname) } : null}
-		{sections}
+		sections={[]}
 		{active}
 		{account}
 		freeLeft={null}
@@ -205,6 +206,7 @@
 			{sections}
 			{active}
 			{live}
+			onrail={openRail}
 			onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		/>
 	</div>

@@ -9,6 +9,8 @@
 	import SiteDisclosure from '#lib/SiteDisclosure.svelte';
 	import { BETA } from '#lib/beta.js';
 	import SiteHeader from '#lib/SiteHeader.svelte';
+	import RailHost from '#lib/RailHost.svelte';
+	import { rail } from '#lib/rail.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import MemberSync from '#lib/MemberSync.svelte';
 	import { load as loadBrief } from '#lib/brief/player.svelte.js';
@@ -17,13 +19,12 @@
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
 	import { page } from '$app/state';
-	import { afterNavigate, beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, onNavigate, pushState } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { recordVisit } from '#lib/home/recent.svelte.js';
 	import AuthPanel from '#lib/AuthPanel.svelte';
-	import { swipeTabs } from '#lib/swipeTabs.js';
 	import { feedback } from '#lib/feedback/index.js';
-	import { SECTIONS, activeSection, footerColumns as columnsFor, LEGAL_LINKS } from '#lib/nav.js';
+	import { footerColumns as columnsFor, LEGAL_LINKS } from '#lib/nav.js';
 
 	let { children } = $props();
 
@@ -50,7 +51,6 @@
 	const chromeless = $derived(
 		/^\/(auth|share|start|welcome|learn\/play)(\/|$)/.test(page.url.pathname)
 	);
-	const swipeable = $derived(!chromeless && !/^\/membership(\/|$)/.test(page.url.pathname));
 	const showFooter = $derived(
 		!chromeless && !/^\/(map|topics)(\/|$)/.test(page.url.pathname) && page.url.pathname !== '/'
 	);
@@ -104,18 +104,11 @@
 	<GuestDoorsSync />
 	<MemberSync />
 	{#if page.state.auth}<AuthPanel sheet />{/if}
-	<div class="app-shell">
+	<div class="app-shell" class:app-shell--rail-open={rail.open}>
+		{#if !chromeless}<RailHost />{/if}
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}
-			<div
-				class="app-shell__content"
-				class:app-shell__content--tabbed={!chromeless && !showFooter}
-				use:swipeTabs={{
-					ids: swipeable ? SECTIONS.map((section) => section.id) : [],
-					active: activeSection(page.url.pathname),
-					onswipe: (id) => goto(SECTIONS.find((section) => section.id === id).href)
-				}}
-			>
+			<div class="app-shell__content" class:app-shell__content--tabbed={!chromeless && !showFooter}>
 				{@render children()}
 			</div>
 			{#if showFooter}
@@ -183,7 +176,7 @@
 	.app-shell {
 		--app-bottom-space: env(safe-area-inset-bottom, 0px);
 		display: flex;
-		flex-direction: column;
+		flex-direction: row;
 		min-height: 100vh;
 		min-height: 100dvh;
 		width: 100%;
@@ -212,6 +205,23 @@
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
+		background: var(--rt-screen);
+		transition: transform 260ms var(--rt-motion-ease-out);
+	}
+	@media (max-width: 767px) {
+		.app-shell--rail-open .app-shell__main {
+			height: 100dvh;
+			overflow: hidden;
+			transform: translateX(min(20rem, 82vw));
+			border-start-start-radius: var(--rt-radius-squircle-40);
+			border-end-start-radius: var(--rt-radius-squircle-40);
+			box-shadow: var(--rt-shadow-lift);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.app-shell__main {
+			transition: none;
+		}
 	}
 	.app-shell__content {
 		flex: 1;
