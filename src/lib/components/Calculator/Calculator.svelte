@@ -15,7 +15,7 @@
 
 	let {
 		calculator = calculators[0],
-		section = 'Analyze',
+		section = 'Calculators',
 		sectionHref = '#',
 		name = 'Cash flow',
 		image = '',

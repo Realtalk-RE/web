@@ -731,7 +731,7 @@
 	<div class="feed__frame">
 		{#if !topic}
 			<h1 class="feed__sr-title">{title}</h1>
-			<div class="feed__span">
+			<div class="feed__market">
 				<YourMarket />
 			</div>
 			<BreakingBar />
@@ -924,6 +924,10 @@
 		.feed__jump {
 			padding-block: 2.5rem;
 		}
+	}
+	.feed__market {
+		padding: var(--rt-space-5) var(--rt-gutter);
+		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__span {
 		padding: var(--rt-space-3) var(--rt-gutter);

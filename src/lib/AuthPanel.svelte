@@ -441,14 +441,14 @@
 		.auth--sheet .auth__logo {
 			display: flex;
 			align-items: center;
-			justify-content: center;
 			min-height: 2.75rem;
+			margin-bottom: var(--rt-space-4);
 			color: var(--rt-ink);
 		}
 		.auth--sheet .auth__close {
 			position: absolute;
 			top: 1.5rem;
-			right: 1rem;
+			right: var(--rt-space-3);
 			width: 2.75rem;
 			height: 2.75rem;
 			padding: 0;

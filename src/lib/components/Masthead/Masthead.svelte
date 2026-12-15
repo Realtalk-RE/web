@@ -1,6 +1,7 @@
 <script>
 	import Logo from '../Logo/Logo.svelte';
 	import Icon from '../Icon/Icon.svelte';
+	import Avatar from '../Avatar/Avatar.svelte';
 	import LiveRoom from '../LiveRoom/LiveRoom.svelte';
 	import Ticker from '../Ticker/Ticker.svelte';
 	import Pager from '../Pager/Pager.svelte';
@@ -23,6 +24,8 @@
 		paged = false,
 		banner = '',
 		bannerLink = null,
+		search = null,
+		profile = null,
 		moreLinks = [],
 		menu,
 		audio,
@@ -132,7 +135,35 @@
 {#if variant === 'mobile'}
 	<header class="rt-masthead rt-masthead--mobile" class:rt-masthead--bannered={banner && !bannerGone}>
 		{@render bannerRow()}
-		<div class="rt-masthead__mbar">{@render lockup('mobile')}</div>
+		<div class="rt-masthead__mbar">
+			{@render lockup('mobile')}
+			<div class="rt-masthead__mactions">
+				{#if search}
+					<a
+						class="rt-masthead__maction"
+						href={search.href}
+						aria-label="Search"
+						aria-current={search.current ? 'page' : undefined}
+					>
+						<Icon name="search" size={20} />
+					</a>
+				{/if}
+				{#if profile}
+					<a
+						class="rt-masthead__maction"
+						href={profile.href}
+						aria-label="Your profile"
+						aria-current={profile.current ? 'page' : undefined}
+					>
+						{#if profile.signedIn}
+							<Avatar src={profile.avatar} seed={profile.seed} size={32} />
+						{:else}
+							<Icon name="account" size={20} />
+						{/if}
+					</a>
+				{/if}
+			</div>
+		</div>
 		<nav class="rt-masthead__mnav" aria-label="Sections">
 			<div class="rt-masthead__mscroll" bind:this={mscroll}>
 				{#each phoneSections as s (s.id)}
@@ -142,6 +173,7 @@
 						aria-current={s.id === active ? 'page' : undefined}
 						onclick={() => onsection?.(s.id)}
 					>
+						{#if s.icon && s.id === active}<Icon name={s.icon} size={16} weight="fill" />{/if}
 						{s.label}
 					</button>
 				{/each}
@@ -265,6 +297,7 @@
 					aria-expanded={s.menu ? menuOpen : undefined}
 					onclick={() => (s.menu ? onmenu?.() : onsection?.(s.id))}
 				>
+					{#if s.icon && s.id === active}<Icon name={s.icon} size={16} weight="fill" />{/if}
 					{s.label}
 					{#if s.menu}
 						<span class="rt-masthead__caret" class:rt-masthead__caret--open={menuOpen}
@@ -692,10 +725,50 @@
 	.rt-masthead__mbar {
 		display: flex;
 		align-items: center;
-		padding: var(--rt-space-5) var(--rt-gutter) var(--rt-space-4);
+		justify-content: space-between;
+		min-height: 2rem;
+		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-3);
 		border-radius: var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0 0;
 		background: var(--rt-screen);
 		color: var(--rt-ink);
+	}
+
+	.rt-masthead__mactions {
+		flex: none;
+		display: flex;
+		gap: var(--rt-space-3);
+	}
+
+	.rt-masthead__maction {
+		position: relative;
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: var(--rt-wash);
+		color: var(--rt-ink);
+		text-decoration: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.rt-masthead__maction::after {
+		content: '';
+		position: absolute;
+		inset: -0.375rem;
+	}
+
+	.rt-masthead__maction[aria-current='page'] {
+		box-shadow:
+			0 0 0 2px var(--rt-screen),
+			0 0 0 4px var(--rt-ink);
+	}
+
+	.rt-masthead__maction:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 
 	.rt-masthead__mnav {
@@ -708,7 +781,7 @@
 	.rt-masthead__mscroll {
 		display: flex;
 		gap: var(--rt-space-5);
-		padding: 0 var(--rt-gutter);
+		padding: 0 var(--rt-space-6) 0 var(--rt-gutter);
 		overflow-x: auto;
 		scrollbar-width: none;
 		mask-image: linear-gradient(to right, black calc(100% - var(--rt-space-6)), transparent);
@@ -720,6 +793,9 @@
 
 	.rt-masthead__mlink {
 		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-1);
 		height: 2.75rem;
 		padding: 0;
 		border: 0;
@@ -779,10 +855,6 @@
 	}
 
 	@media (min-width: 768px) and (max-width: 1199px) {
-		.rt-masthead__top {
-			gap: 0.75rem;
-		}
-
 		.rt-masthead__search {
 			margin: 0;
 			max-width: none;

@@ -2,7 +2,6 @@
 	import '#lib/styles/tokens.css';
 	import '#lib/styles/motion.css';
 	import { ClerkProvider } from 'svelte-clerk';
-	import TabBar from '#lib/components/TabBar/TabBar.svelte';
 	import Footer from '#lib/components/Footer/Footer.svelte';
 	import NewsletterSignup from '#lib/NewsletterSignup.svelte';
 	import InstallApp from '#lib/InstallApp.svelte';
@@ -16,7 +15,6 @@
 	import ToastHost from '#lib/toast/ToastHost.svelte';
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
-	import { me } from '#lib/forums/me.svelte.js';
 	import { page } from '$app/state';
 	import { afterNavigate, beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
 	import { tick } from 'svelte';
@@ -24,7 +22,7 @@
 	import AuthPanel from '#lib/AuthPanel.svelte';
 	import { swipeTabs } from '#lib/swipeTabs.js';
 	import { feedback } from '#lib/feedback/index.js';
-	import { footerColumns as columnsFor, LEGAL_LINKS } from '#lib/nav.js';
+	import { SECTIONS, activeSection, footerColumns as columnsFor, LEGAL_LINKS } from '#lib/nav.js';
 
 	let { children } = $props();
 
@@ -51,7 +49,7 @@
 	const chromeless = $derived(
 		/^\/(auth|share|start|welcome|learn\/play)(\/|$)/.test(page.url.pathname)
 	);
-	const showTabBar = $derived(!chromeless && !/^\/membership(\/|$)/.test(page.url.pathname));
+	const swipeable = $derived(!chromeless && !/^\/membership(\/|$)/.test(page.url.pathname));
 	const showFooter = $derived(
 		!chromeless && !/^\/(map|topics)(\/|$)/.test(page.url.pathname) && page.url.pathname !== '/'
 	);
@@ -71,41 +69,9 @@
 		return () => document.removeEventListener('pointerdown', tapFeedback);
 	});
 
-	const baseTabs = [
-		{ id: 'home', icon: 'today', label: 'Feed' },
-		{ id: 'analyze', icon: 'analyze', label: 'Analyze' },
-		{ id: 'search', icon: 'search', label: 'Search' },
-		{ id: 'profile', icon: 'account', label: 'You' }
-	];
-	const tabs = $derived(
-		baseTabs.map((tab) =>
-			tab.id === 'profile' && me.handle
-				? { ...tab, avatar: { src: me.avatarUrl, seed: me.handle } }
-				: tab
-		)
-	);
-	const routeFor = {
-		home: '/',
-		analyze: '/analyze',
-		search: '/search',
-		profile: '/me/profile'
-	};
-
 	$effect(() => {
 		loadBrief();
 	});
-
-	let activeTab = $derived(
-		/^\/analyze(\/|$)/.test(page.url.pathname)
-			? 'analyze'
-			: page.url.pathname.startsWith('/search')
-				? 'search'
-				: page.url.pathname.startsWith('/me')
-					? 'profile'
-					: /^\/($|(news|topics|podcasts)(\/|$))/.test(page.url.pathname)
-						? 'home'
-						: ''
-	);
 </script>
 
 <svelte:head>
@@ -143,9 +109,9 @@
 				class="app-shell__content"
 				class:app-shell__content--tabbed={!chromeless && !showFooter}
 				use:swipeTabs={{
-					ids: showTabBar ? baseTabs.map((tab) => tab.id) : [],
-					active: activeTab,
-					onswipe: (id) => goto(routeFor[id])
+					ids: swipeable ? SECTIONS.map((section) => section.id) : [],
+					active: activeSection(page.url.pathname),
+					onswipe: (id) => goto(SECTIONS.find((section) => section.id === id).href)
 				}}
 			>
 				{@render children()}
@@ -159,11 +125,6 @@
 				</div>
 			{/if}
 		</div>
-		{#if showTabBar}
-			<div class="app-shell__nav">
-				<TabBar size="full" {tabs} active={activeTab} onchange={(id) => goto(routeFor[id])} />
-			</div>
-		{/if}
 	</div>
 	{#if !chromeless}
 		<SneakyRentalPopup />
@@ -218,7 +179,7 @@
 	}
 
 	.app-shell {
-		--app-tab-bar-space: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+		--app-bottom-space: env(safe-area-inset-bottom, 0px);
 		display: flex;
 		flex-direction: column;
 		min-height: 100vh;
@@ -256,30 +217,16 @@
 		min-width: 0;
 	}
 	.app-shell__content--tabbed {
-		padding-bottom: var(--app-tab-bar-space);
+		padding-bottom: var(--app-bottom-space);
 	}
 	.app-shell__footer {
-		padding-bottom: var(--app-tab-bar-space);
+		padding-bottom: var(--app-bottom-space);
 	}
 	@media (min-width: 768px) {
-		.app-shell__nav {
-			display: none;
-		}
 		.app-shell__content--tabbed,
 		.app-shell__footer {
 			padding-bottom: 0;
 		}
-	}
-	.app-shell__nav {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: var(--rt-z-tabbar);
-		pointer-events: none;
-	}
-	.app-shell__nav > :global(*) {
-		pointer-events: auto;
 	}
 	.app-shell__content :global(.rt-paywall__scrim:not(.rt-paywall__scrim--contained)) {
 		z-index: calc(var(--rt-z-sticky) - 1);
@@ -304,7 +251,7 @@
 			.app-shell__content
 			:global(.rt-paywall--sheet:not(.rt-paywall--contained)) {
 			--app-chrome-top: calc(3.75rem + var(--app-brief-space, 0px));
-			--app-chrome-bottom: var(--app-tab-bar-space);
+			--app-chrome-bottom: var(--app-bottom-space);
 		}
 	}
 	.app-shell__content {

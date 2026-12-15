@@ -17,7 +17,7 @@
 <div class="calculator">
 	<Calculator
 		{calculator}
-		section="Analyze"
+		section="Calculators"
 		sectionHref="/analyze"
 		name={calculator.name}
 		title={calculator.title}

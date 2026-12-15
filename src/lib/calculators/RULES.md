@@ -1,6 +1,6 @@
-# Analyze page rules
+# Calculators page rules
 
-How the Analyze page (`/analyze`) should behave. The code in this folder and in
+How the Calculators page (`/analyze`) should behave. The code in this folder and in
 `src/routes/analyze/` follows these rules today. Where it can't yet (no data
 server or profile storage on the local build), the rule says what the real
 version must do when this is connected to the main site.
@@ -28,7 +28,7 @@ quote): it also gives a typical figure to start from.
 There should be two paid memberships, **Pro** and **Elite**. Elite includes
 everything in Pro.
 
-| Tier         | What it unlocks on Analyze                                                       |
+| Tier         | What it unlocks on Calculators                                                   |
 | ------------ | -------------------------------------------------------------------------------- |
 | Signed out   | Every calculator, as often as you like, with the full receipt                    |
 | Free account | Saving: your properties, past results, side by side, update emails               |

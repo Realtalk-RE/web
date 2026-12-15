@@ -130,7 +130,7 @@
 	}
 	.dock {
 		position: sticky;
-		bottom: calc(var(--app-tab-bar-space, 0px) + var(--rt-space-3));
+		bottom: calc(var(--app-bottom-space, 0px) + var(--rt-space-3));
 		z-index: calc(var(--rt-z-raised) + 1);
 		display: flex;
 		flex-direction: column;

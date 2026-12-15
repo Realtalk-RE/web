@@ -670,7 +670,7 @@
 	const nextField = $derived(missing[0] ?? null);
 
 	$effect(() => {
-		calcFocus.active = working && (!ready || (mobile && padOpen));
+		calcFocus.active = working && mobile && padOpen;
 		return () => (calcFocus.active = false);
 	});
 
@@ -2689,7 +2689,7 @@
 			z-index: calc(var(--rt-z-floating) + 1);
 		}
 		.quick__live {
-			bottom: calc(var(--app-tab-bar-space, 0rem) + var(--rt-space-3));
+			bottom: calc(var(--app-bottom-space, 0px) + var(--rt-space-3));
 			z-index: var(--rt-z-floating);
 		}
 	}

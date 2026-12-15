@@ -9,7 +9,13 @@
 	import { clampScroll, nextScrollHide } from '#lib/scrollHide.js';
 	import { getProfile, adoptAccountPhoto, accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
-	import { SECTIONS, moreLinks as navMoreLinks, profilePath, withInviteCount } from '#lib/nav.js';
+	import {
+		SECTIONS,
+		activeSection,
+		moreLinks as navMoreLinks,
+		profilePath,
+		withInviteCount
+	} from '#lib/nav.js';
 	import { squad } from '#lib/squad/squad.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
@@ -22,17 +28,7 @@
 
 	const sections = $derived(withInviteCount(SECTIONS, squad.received.length));
 
-	const active = $derived.by(() => {
-		const path = page.url.pathname;
-		if (path === '/' || /^\/(news|topics)(\/|$)/.test(path)) return 'feed';
-		if (path.startsWith('/doors')) return 'doors';
-		return sections.find((s) => s.href && s.href !== '/' && path.startsWith(s.href))?.id ?? '';
-	});
-
-	const tabBarSections = ['feed', 'analyze'];
-	const mobileSections = $derived(
-		sections.filter((section) => !tabBarSections.includes(section.id))
-	);
+	const active = $derived(activeSection(page.url.pathname));
 
 	const hasBrief = $derived(brief.available && !brief.dismissed && !quietBrief(page.url.pathname));
 	const showBriefRow = $derived(hasBrief);
@@ -56,6 +52,13 @@
 
 	let hidden = $state(false);
 	let scrollAnchor = 0;
+	let phoneHeaderHeight = $state(0);
+
+	$effect(() => {
+		if (!phoneHeaderHeight) return;
+		document.documentElement.style.setProperty('--site-header-height', `${phoneHeaderHeight}px`);
+	});
+
 	const onCalculator = $derived(/^\/analyze\/[^/]+/.test(page.url.pathname));
 
 	function trackScroll() {
@@ -71,6 +74,8 @@
 
 	const account = $derived(ctx.auth?.userId ? 'metered' : 'signedOut');
 	const userId = $derived(ctx.auth?.userId);
+	const avatar = $derived(me.avatarUrl || accountPhoto(ctx.user));
+	const avatarSeed = $derived(me.handle || (userId ?? ''));
 	let membership = $state(null);
 
 	$effect(() => {
@@ -165,8 +170,8 @@
 		{active}
 		{account}
 		freeLeft={null}
-		avatar={me.avatarUrl || accountPhoto(ctx.user)}
-		avatarSeed={me.handle || (ctx.auth?.userId ?? '')}
+		{avatar}
+		{avatarSeed}
 		{live}
 		{moreLinks}
 		onsearchopen={() => (searchOpen = true)}
@@ -180,12 +185,24 @@
 		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>
 </div>
-<div class="site-header site-header--mobile" class:site-header--hidden={hidden || calcFocus.active}>
+<div
+	class="site-header site-header--mobile"
+	class:site-header--hidden={hidden || calcFocus.active}
+	bind:offsetHeight={phoneHeaderHeight}
+>
 	<div class="site-header__bar">
 		<Masthead
 			variant="mobile"
 			banner={BETA ? 'Beta: every feature is free while we test.' : ''}
-			sections={mobileSections}
+			search={{ href: '/search', current: page.url.pathname === '/search' }}
+			profile={{
+				href: '/me/profile',
+				signedIn: !!userId,
+				avatar,
+				seed: avatarSeed,
+				current: /^\/me(\/|$)/.test(page.url.pathname)
+			}}
+			{sections}
 			{active}
 			{live}
 			onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
@@ -283,8 +300,8 @@
 		}
 
 		:global(.rt-search--mobile) {
-			--rt-search-top: 5.75rem;
-			--rt-search-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+			--rt-search-top: var(--site-header-height, 7.5rem);
+			--rt-search-bottom: env(safe-area-inset-bottom, 0px);
 		}
 	}
 

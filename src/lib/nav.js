@@ -1,12 +1,20 @@
 export const SECTIONS = [
-	{ id: 'feed', label: 'Feed', href: '/' },
-	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts' },
-	{ id: 'map', label: 'Map', href: '/map' },
-	{ id: 'analyze', label: 'Analyze', href: '/analyze' },
-	{ id: 'doors', label: 'My doors', href: '/portfolio' },
-	{ id: 'deals', label: 'Deals', href: '/deals' },
-	{ id: 'learn', label: 'Learn', href: '/learn' }
+	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
+	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'podcasts' },
+	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
+	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
+	{ id: 'doors', label: 'My doors', href: '/portfolio', icon: 'key' },
+	{ id: 'deals', label: 'Deals', href: '/deals', icon: 'briefcase' },
+	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' }
 ];
+
+const within = (path, root) => path === root || path.startsWith(`${root}/`);
+
+export function activeSection(path) {
+	if (path === '/' || within(path, '/news') || within(path, '/topics')) return 'feed';
+	if (within(path, '/doors')) return 'doors';
+	return SECTIONS.find((s) => s.href !== '/' && within(path, s.href))?.id ?? '';
+}
 
 export const PAGES = {
 	guides: { label: 'Free guides', href: '/guides' },

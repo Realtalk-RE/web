@@ -694,7 +694,7 @@
 	.map__list {
 		position: absolute;
 		left: 50%;
-		bottom: calc(var(--app-tab-bar-space, 5rem) + var(--map-peek-height) + var(--rt-space-4));
+		bottom: calc(var(--app-bottom-space, 0px) + var(--map-peek-height) + var(--rt-space-4));
 		transform: translateX(-50%);
 		z-index: calc(var(--rt-z-raised) + 4);
 	}

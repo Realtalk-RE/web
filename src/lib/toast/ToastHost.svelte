@@ -39,7 +39,7 @@
 		position: fixed;
 		left: 0;
 		right: 0;
-		bottom: calc(var(--app-tab-bar-space, 0px) + var(--rt-space-4));
+		bottom: calc(var(--app-bottom-space, 0px) + var(--rt-space-4));
 		z-index: var(--rt-z-toast);
 		display: flex;
 		justify-content: center;
