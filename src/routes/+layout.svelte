@@ -22,7 +22,9 @@
 	import { afterNavigate, beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { recordVisit } from '#lib/home/recent.svelte.js';
+	import { trackVisit } from '#lib/traffic.js';
 	import AuthPanel from '#lib/AuthPanel.svelte';
+	import GuestGate from '#lib/GuestGate.svelte';
 	import { swipeTabs } from '#lib/swipeTabs.js';
 	import { feedback } from '#lib/feedback/index.js';
 	import { SECTIONS, activeSection, footerColumns as columnsFor, LEGAL_LINKS } from '#lib/nav.js';
@@ -43,6 +45,7 @@
 		const url = navigation.to.url;
 		await tick();
 		recordVisit(url, document.title);
+		trackVisit(url.pathname);
 	});
 
 	onNavigate(() => {
@@ -108,6 +111,7 @@
 	<GuestDoorsSync />
 	<MemberSync />
 	{#if page.state.auth}<AuthPanel sheet />{/if}
+	<GuestGate />
 	<div class="app-frame">
 		<div class="app-shell" class:app-shell--rail-open={rail.open}>
 			{#if !chromeless}<RailHost />{/if}

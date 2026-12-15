@@ -17,7 +17,7 @@
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
 	import { goto } from '$app/navigation';
 
-	let { sheet = false } = $props();
+	let { sheet = false, locked = false } = $props();
 
 	const ctx = useClerkContext();
 
@@ -75,6 +75,7 @@
 	}
 
 	function close() {
+		if (locked) return;
 		if (history.length > 1) history.back();
 		else goto('/');
 	}
@@ -91,7 +92,7 @@
 <svelte:head><title>Sign in · RealTalk</title></svelte:head>
 <svelte:window onkeydown={closeOnEscape} />
 
-<div class="auth" class:auth--sheet={sheet}>
+<div class="auth" class:auth--sheet={sheet} class:auth--locked={locked}>
 	<header class="auth__top">
 		<a href="/" aria-label="RealTalk home" class="auth__brand">
 			<Logo kind="lockup" tone="blue" size={28} />
@@ -99,12 +100,19 @@
 	</header>
 
 	<main class="auth__main">
-		<button type="button" class="auth__scrim" aria-label="Close" tabindex="-1" onclick={close}
+		<button
+			type="button"
+			class="auth__scrim"
+			aria-label={locked ? 'Sign in required' : 'Close'}
+			tabindex="-1"
+			onclick={close}
 		></button>
 		<div class="auth__panel" role="dialog" aria-label="Sign in" aria-modal="true">
-			<button type="button" class="auth__close" onclick={close} aria-label="Close">
-				<Icon name="x" size={20} />
-			</button>
+			{#if !locked}
+				<button type="button" class="auth__close" onclick={close} aria-label="Close">
+					<Icon name="x" size={20} />
+				</button>
+			{/if}
 			{#if sheet}
 				<div class="auth__logo"><Logo kind="lockup" tone="ink" size={28} /></div>
 			{/if}
@@ -369,6 +377,13 @@
 		.auth__close:focus-visible {
 			outline: var(--rt-focus-ring);
 			outline-offset: var(--rt-focus-offset);
+		}
+	}
+	@media (min-width: 768px) {
+		.auth--locked .auth__scrim {
+			background: color-mix(in srgb, var(--rt-ink) 48%, transparent);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
 		}
 	}
 	@keyframes auth-panel-in {
