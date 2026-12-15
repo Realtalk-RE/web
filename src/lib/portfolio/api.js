@@ -137,3 +137,34 @@ export async function listPublicDoors(handle) {
 	const body = await request('list', 'GET', `/profiles/${encodeURIComponent(handle)}/doors`);
 	return Array.isArray(body?.doors) ? body.doors : [];
 }
+
+/**
+ * @param {string} id
+ * @param {{ lat: number, lon: number } | null} spot
+ */
+export async function setPropertyLocation(id, spot) {
+	await request('save', 'PUT', `/portfolio/${encodeURIComponent(id)}/location`, {
+		latitude: spot ? spot.lat : null,
+		longitude: spot ? spot.lon : null
+	});
+}
+
+export async function getTownShare() {
+	const body = await request('list', 'GET', '/portfolio/town');
+	return body?.visibility ?? null;
+}
+
+/** @param {'area' | 'exact' | null} visibility */
+export async function setTownShare(visibility) {
+	await request('save', 'PUT', '/portfolio/town', { visibility });
+}
+
+/** @param {string} handle */
+export async function getPublicTown(handle) {
+	try {
+		return await request('list', 'GET', `/profiles/${encodeURIComponent(handle)}/town`);
+	} catch (error) {
+		if (error instanceof PortfolioError && error.status === 404) return null;
+		throw error;
+	}
+}

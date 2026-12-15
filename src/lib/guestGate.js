@@ -1,7 +1,7 @@
 export const GUEST_LIMIT_SECONDS = 60;
 
 const STORAGE_KEY = 'rt-guest-seconds';
-const OPEN_PATHS = /^\/(auth|share|start|welcome|learn\/play|terms|privacy|promise)(\/|$)/;
+const OPEN_PATHS = /^\/(auth|share|start|welcome|learn\/play|town|terms|privacy|promise)(\/|$)/;
 
 export const gateApplies = (pathname) => !OPEN_PATHS.test(pathname);
 

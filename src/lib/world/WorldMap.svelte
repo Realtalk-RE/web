@@ -32,6 +32,10 @@
 	let layers = $state({ ...DEFAULT_WORLD_LAYERS });
 	let label = $state(null);
 
+	export function snapshot() {
+		return scene ? scene.snapshot() : Promise.resolve(null);
+	}
+
 	const centerKey = $derived(`${center.lat.toFixed(2)},${center.lon.toFixed(2)}`);
 	const selectedListing = $derived(selectedIndex === null ? null : listings[selectedIndex]);
 

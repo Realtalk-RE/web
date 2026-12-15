@@ -5,7 +5,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ProfileHeader from '#lib/components/ProfileHeader/ProfileHeader.svelte';
-	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
+	import ProfileTabs, { profileTabIcons } from '#lib/components/ProfileHeader/ProfileTabs.svelte';
+	import TownView from '#lib/portfolio/TownView.svelte';
 	import ReportButton from '#lib/forums/ReportButton.svelte';
 	import { me } from '#lib/forums/me.svelte.js';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
@@ -42,6 +43,10 @@
 	let listOpen = $state(false);
 	let listKind = $state('followers');
 	let doors = $state([]);
+	const profileTabs = [
+		...api.PROFILE_TABS,
+		{ id: 'town', label: 'Town', icon: profileTabIcons.doors }
+	];
 
 	async function load(h) {
 		status = 'loading';
@@ -106,6 +111,10 @@
 	async function selectTab(id) {
 		if (id === tab) return;
 		tab = id;
+		if (id === 'town') {
+			posts = [];
+			return;
+		}
 		if (id === 'doors') {
 			posts = [];
 			tabLoading = true;
@@ -347,12 +356,14 @@
 					</div>
 				{/if}
 				<div class="profile__tabs">
-					<ProfileTabs tabs={api.PROFILE_TABS} active={tab} onchange={selectTab} />
+					<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
 				</div>
 				<div class="profile__feed">
 					<FeedColumn title="">
 						{#if tabLoading}
 							<Skeleton kind="post" count={2} label="Loading {tab}" />
+						{:else if tab === 'town'}
+							<TownView {handle} />
 						{:else if tab === 'doors' && doors.length}
 							<PortfolioList properties={doors} addLabel="" />
 						{:else}

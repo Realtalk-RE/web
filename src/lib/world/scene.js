@@ -294,6 +294,11 @@ export function createWorldScene(container, handlers) {
 	frameId = requestAnimationFrame(frame);
 
 	return {
+		snapshot() {
+			controls.update();
+			renderer.render(scene, camera);
+			return new Promise((resolve) => renderer.domElement.toBlob(resolve, 'image/png'));
+		},
 		build,
 		applyLayers,
 		select,

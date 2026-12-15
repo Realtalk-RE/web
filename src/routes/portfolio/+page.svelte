@@ -716,6 +716,7 @@
 								summary={cityTotals}
 								source={sourceDate ? `Your entries · ${sourceDate}` : ''}
 								canAdd={!formOpen || planning}
+								shareable={mode === 'mine'}
 								onadd={() => (planning ? revealForm(false) : openForm())}
 								onopen={(id) => goto(`/doors/${id}`)}
 								onclose={() => planning && closeForm()}
