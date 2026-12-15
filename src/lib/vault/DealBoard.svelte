@@ -345,6 +345,7 @@
 	.board__card {
 		user-select: none;
 		-webkit-user-select: none;
+		-webkit-touch-callout: none;
 	}
 	.board__slot {
 		box-sizing: border-box;
@@ -366,6 +367,10 @@
 		rotate: 1.5deg;
 		scale: 1.02;
 		will-change: translate;
+	}
+	:global(html.board-dragging) {
+		overflow: hidden;
+		overscroll-behavior: none;
 	}
 	:global(html.board-dragging),
 	:global(html.board-dragging *) {
