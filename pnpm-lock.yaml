@@ -14,9 +14,15 @@ importers:
       '@coet/map':
         specifier: link:./vendor/coet-map/web
         version: link:vendor/coet-map/web
+      '@mapbox/vector-tile':
+        specifier: 3.0.0
+        version: 3.0.0
       maplibre-gl:
         specifier: 6.15.0
         version: 6.15.0
+      pbf:
+        specifier: 5.1.2
+        version: 5.1.2
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -26,6 +32,9 @@ importers:
       svelte-clerk:
         specifier: ^1.3.0
         version: 1.3.0(@sveltejs/kit@3.1.1(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.3)(vite@8.3.7(@types/node@24.19.2)))(svelte@5.57.3)(vite@8.3.7(@types/node@24.19.2)))(svelte@5.57.3)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -1079,6 +1088,9 @@ packages:
     resolution: {integrity: sha512-5mAftM3SoDV9X0zdF386F9p2pv8iKOwi/KfBS1XnBAkVCKFzVOLHUoa8iGWAt4buoicLmyWVRpuuD5wplXOQsg==}
     engines: {node: '>=18'}
 
+  three@0.187.0:
+    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
+
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
@@ -2106,6 +2118,8 @@ snapshots:
       zimmerframe: 1.1.5
     transitivePeerDependencies:
       - '@typescript-eslint/types'
+
+  three@0.187.0: {}
 
   tinyglobby@0.2.17:
     dependencies:
