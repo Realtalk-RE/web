@@ -138,7 +138,6 @@
 			goto('/portfolio');
 		}
 		refresh();
-		if (stage === 'offer' || stage === 'escrow') goto(dealHref(deal));
 	}
 
 	function dragOptions(deal) {

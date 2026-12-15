@@ -573,7 +573,7 @@
 				/>
 			{:else}
 				{#if phone}{@render dealPrompt()}{/if}
-				<RelatedLinks links={related} />
+				<div class="story__related"><RelatedLinks links={related} /></div>
 				<ArticleDiscussion {article} />
 			{/if}
 		{:else}
@@ -705,6 +705,10 @@
 		background: var(--rt-paper);
 	}
 
+	.story__related {
+		padding: var(--rt-space-4) var(--rt-gutter);
+	}
+
 	.story__sheet {
 		--rt-container-inset: var(--rt-gutter);
 		overflow-wrap: anywhere;
@@ -731,6 +735,9 @@
 			padding-inline: 1rem;
 		}
 		.story__editbar {
+			padding-inline: 1rem;
+		}
+		.story__related {
 			padding-inline: 1rem;
 		}
 	}

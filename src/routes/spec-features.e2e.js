@@ -69,6 +69,8 @@ test('the My doors board moves a deal from Watchlist to Owned', async ({ page })
 	).toBeVisible();
 	await moveTo('Watchlist, 1 deal', 'Analyze');
 	await moveTo('Analyze, 1 deal', 'Offer');
+	await expect(page).toHaveURL(/\/deals$/);
+	await column('Offer, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
 
 	await expect(page).toHaveURL(/\/deals\/property/);
 	await expect(
@@ -87,6 +89,10 @@ test('the My doors board moves a deal from Watchlist to Owned', async ({ page })
 
 	await page.goto('/deals');
 	await moveTo('Offer, 1 deal', 'Escrow');
+	await expect(page).toHaveURL(/\/deals$/);
+	await column('Escrow, 1 deal')
+		.getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
+		.click();
 	await expect(page).toHaveURL(/\/deals\/property/);
 	await expect(page.getByText('Get it inspected')).toBeVisible();
 
