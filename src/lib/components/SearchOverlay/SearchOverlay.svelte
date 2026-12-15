@@ -247,28 +247,26 @@
 			<span class="rt-search__market-top">
 				<span class="rt-search__dot" style:background={market.color}></span>
 				<b>{market.code}</b>
-				<span>{market.metric}</span>
 			</span>
-			<span class="rt-search__market-value">
-				{#if market.value}
-					<b>{market.value}</b>
-					<span class="rt-search__chg" class:rt-search__chg--up={market.up}>
-						<Icon name={market.up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{market.change}
-					</span>
-				{:else}
-					<b class="rt-search__market-name">{market.name}</b>
-				{/if}
-			</span>
+			{#if market.value}
+				<span class="rt-search__market-metric">{market.metric}</span>
+				<span class="rt-search__market-value">{market.value}</span>
+				<span class="rt-search__chg" class:rt-search__chg--up={market.up}>
+					<Icon name={market.up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{market.change}
+				</span>
+			{:else}
+				<span class="rt-search__market-value rt-search__market-name">{market.name}</span>
+			{/if}
 		</a>
 		<button
 			type="button"
 			class="rt-search__follow"
 			class:rt-search__follow--on={market.following}
 			aria-pressed={market.following}
+			aria-label={market.following ? `Unfollow ${market.name ?? market.code}` : `Follow ${market.name ?? market.code}`}
 			onclick={() => onfollow?.(market.code)}
 		>
 			<Icon name={market.following ? 'check' : 'plus'} size={16} stroke={2.5} />
-			{market.following ? 'Following' : 'Follow'}
 		</button>
 	</div>
 {/snippet}
@@ -742,10 +740,9 @@
 	}
 
 	.rt-search__market {
+		position: relative;
 		display: flex;
 		flex: none;
-		flex-direction: column;
-		gap: var(--rt-space-3);
 		width: 10.5rem;
 		min-width: 0;
 		scroll-snap-align: start;
@@ -755,41 +752,39 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: var(--rt-space-2);
+		gap: var(--rt-space-1);
 		min-width: 0;
-		padding: var(--rt-space-4) 1rem;
+		padding: var(--rt-space-4);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-paper);
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 		color: var(--rt-ink);
 		text-decoration: none;
+		transition: background var(--rt-motion-press) var(--rt-motion-ease);
 	}
 
-	.rt-search__market-top,
-	.rt-search__market-value {
+	.rt-search__market-card:hover {
+		background: var(--rt-wash);
+	}
+
+	.rt-search__market-top {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.rt-search__market-value {
-		flex-wrap: wrap;
-		align-items: baseline;
-		column-gap: var(--rt-space-2);
-		row-gap: 0;
+		gap: var(--rt-space-2);
+		height: 2rem;
+		padding-right: 2rem;
+		margin-bottom: var(--rt-space-2);
 	}
 
 	.rt-search__market-top b {
 		font-weight: 600;
 	}
 
-	.rt-search__market-top span:last-child {
-		min-width: 0;
-		overflow: hidden;
+	.rt-search__market-metric {
 		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
 	.rt-search__dot {
@@ -800,11 +795,12 @@
 		border-radius: var(--rt-radius-pill);
 	}
 
-	.rt-search__market-value b {
+	.rt-search__market-value {
 		font-size: var(--rt-title-size);
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.rt-search__market-name {
@@ -814,9 +810,16 @@
 	}
 
 	.rt-search__chg {
+		align-self: flex-start;
 		display: inline-flex;
 		align-items: center;
 		gap: 2px;
+		margin-top: var(--rt-space-2);
+		padding: 0 var(--rt-space-2);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-wash);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 		font-weight: 600;
 		color: var(--rt-ink);
 	}
@@ -826,25 +829,30 @@
 	}
 
 	.rt-search__follow {
-		align-self: flex-start;
+		position: absolute;
+		top: var(--rt-space-3);
+		right: var(--rt-space-3);
 		display: inline-flex;
 		align-items: center;
-		gap: var(--rt-space-2);
+		justify-content: center;
+		width: 2rem;
 		height: 2rem;
-		padding: 0 var(--rt-space-3) 0 var(--rt-space-4);
+		padding: 0;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
-		background: none;
+		background: var(--rt-wash);
 		color: var(--rt-ink);
-		font: inherit;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: 600;
 		cursor: pointer;
+		transition: transform var(--rt-motion-press) var(--rt-motion-ease);
+	}
+
+	.rt-search__follow:active {
+		transform: scale(0.92);
 	}
 
 	.rt-search__follow--on {
-		background: var(--rt-wash);
+		background: var(--rt-blue);
+		color: var(--rt-on-cta);
 	}
 
 	.rt-search__sentinel {
