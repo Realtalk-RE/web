@@ -1,4 +1,5 @@
 <script>
+	import Surface from '../Surface/Surface.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import ImmersiveMap from '../ImmersiveMap/ImmersiveMap.svelte';
 
@@ -56,6 +57,7 @@
 	{/if}
 {/snippet}
 
+<Surface padded={false} fill>
 <article class="rt-property-card rt-property-card--{size}">
 	<div class="rt-property-card__media">
 		{#if showMap}
@@ -146,6 +148,7 @@
 		</a>
 	</div>
 </article>
+</Surface>
 
 <style>
 	.rt-property-card {
@@ -154,10 +157,6 @@
 		box-sizing: border-box;
 		height: 100%;
 		padding: 0.5rem;
-		background: var(--rt-paper);
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
-		box-shadow: var(--rt-shadow-lift);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -172,7 +171,7 @@
 		display: block;
 		width: 100%;
 		aspect-ratio: 4 / 3;
-		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
+		border-radius: calc(var(--rt-radius-card) - 0.5rem);
 		corner-shape: var(--rt-corner-shape);
 		object-fit: cover;
 	}

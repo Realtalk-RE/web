@@ -1,5 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
+	import Surface from '../Surface/Surface.svelte';
 
 	let {
 		title = '',
@@ -21,7 +22,8 @@
 	const complete = $derived(progress && progress.total > 0 && progress.done === progress.total);
 </script>
 
-<article class="rt-deal-card" class:rt-deal-card--dragging={dragging} {...rest}>
+<Surface tone="well" padded={false} style={dragging ? 'opacity: 0.4' : undefined}>
+<article class="rt-deal-card" {...rest}>
 	{#if showImage}
 		<div class="rt-deal-card__photo">
 			{#if image && image !== brokenImage}
@@ -66,6 +68,7 @@
 		</div>
 	{/if}
 </article>
+</Surface>
 
 <style>
 	.rt-deal-card {
@@ -73,9 +76,7 @@
 		align-items: flex-start;
 		gap: var(--rt-space-2);
 		padding: var(--rt-space-2);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-wash);
+		border-radius: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
@@ -85,7 +86,7 @@
 	}
 	@media (hover: hover) {
 		.rt-deal-card:hover {
-			background: color-mix(in srgb, var(--rt-wash), var(--rt-ink) 6%);
+			background: color-mix(in srgb, var(--rt-ink) 6%, transparent);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -93,10 +94,6 @@
 			transition: none;
 		}
 	}
-	.rt-deal-card--dragging {
-		opacity: 0.4;
-	}
-
 	.rt-deal-card__photo {
 		display: grid;
 		flex: none;
