@@ -1,18 +1,17 @@
 <script>
-	import Icon from '../Icon/Icon.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Button from '../Button/Button.svelte';
 
 	let {
 		variant = 'rail',
-		sections = [],
-		active = '',
 		resources = [],
 		markets = [],
 		member = null,
 		footer = [],
+		subscribe = null,
 		onnavigate,
-		onsignin
+		onsignin,
+		onsubscribe
 	} = $props();
 
 	const percent = (value) => `${value >= 0 ? '+' : '−'}${Math.abs(value).toFixed(1)}%`;
@@ -38,21 +37,11 @@
 		</div>
 	{/if}
 
-	<ul class="rt-side-rail__list">
-		{#each sections as s (s.id)}
-			<li>
-				<a
-					class="rt-side-rail__row"
-					href={s.href}
-					aria-current={s.id === active ? 'page' : undefined}
-					onclick={() => onnavigate?.()}
-				>
-					<Icon name={s.icon} size={20} weight={s.id === active ? 'fill' : 'regular'} />
-					<span>{s.label}</span>
-				</a>
-			</li>
-		{/each}
-	</ul>
+	{#if subscribe}
+		<div class="rt-side-rail__subscribe">
+			<Button variant="primary" onclick={() => (onsubscribe?.(), onnavigate?.())}>{subscribe}</Button>
+		</div>
+	{/if}
 
 	{#if markets.length}
 		<section class="rt-side-rail__block" aria-label="Markets">
@@ -76,8 +65,7 @@
 	{/if}
 
 	{#if resources.length}
-		<section class="rt-side-rail__block" aria-label="Resources">
-			<h3 class="rt-side-rail__title">Resources</h3>
+		<section class="rt-side-rail__block" aria-label="Quick access">
 			<ul class="rt-side-rail__list">
 				{#each resources as r (r.href)}
 					<li>
@@ -146,12 +134,6 @@
 		color: var(--rt-ink);
 	}
 
-	.rt-side-rail__row[aria-current='page'] {
-		background: var(--rt-wash);
-		color: var(--rt-ink);
-		font-weight: 600;
-	}
-
 	.rt-side-rail__row:focus-visible,
 	.rt-side-rail__market:focus-visible,
 	.rt-side-rail__who:focus-visible {
@@ -162,6 +144,14 @@
 	.rt-side-rail__row--quiet {
 		min-height: 2rem;
 		font-weight: 400;
+	}
+
+	.rt-side-rail__subscribe {
+		padding: 0 var(--rt-space-3);
+	}
+
+	.rt-side-rail__subscribe :global(.rt-button) {
+		width: 100%;
 	}
 
 	.rt-side-rail__block {
@@ -192,11 +182,6 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		color: var(--rt-ink);
-	}
-
-	.rt-side-rail__rent {
-		font-size: var(--rt-meta-size);
-		color: var(--rt-ink-2);
 	}
 
 	.rt-side-rail__change {

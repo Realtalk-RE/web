@@ -10,9 +10,10 @@
 	import { me } from '#lib/forums/me.svelte.js';
 	import { listProfiles } from '#lib/market/markets.js';
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
-	import { PAGES, SECTIONS, activeSection, profilePath, withInviteCount } from '#lib/nav.js';
+	import { PAGES, profilePath } from '#lib/nav.js';
 	import { rail, closeRail, openRail } from '#lib/rail.svelte.js';
-	import { squad } from '#lib/squad/squad.svelte.js';
+	import { openPlans } from '#lib/membership/plans.svelte.js';
+	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
 
 	const SWIPE_EDGE = 32;
 	const SWIPE_DISTANCE = 56;
@@ -21,9 +22,23 @@
 
 	let profiles = $state({});
 
-	const sections = $derived(withInviteCount(SECTIONS, squad.received.length));
-	const active = $derived(activeSection(page.url.pathname));
 	const userId = $derived(ctx.auth?.userId);
+
+	let subscribed = $state({ userId: '', value: false });
+
+	$effect(() => {
+		const id = userId;
+		if (!id) return;
+		loadPlan().then(
+			(plan) => (subscribed = { userId: id, value: hasOpenPlan(plan) }),
+			() => {}
+		);
+	});
+
+	const canSubscribe = $derived(!(userId && subscribed.userId === userId && subscribed.value));
+	const subscribe = $derived(canSubscribe ? 'Subscribe' : null);
+
+	const subscribeNow = () => (BETA ? goto(userId ? '/beta' : signInHref()) : openPlans());
 
 	const marketRows = $derived(
 		watchedMarkets()
@@ -55,11 +70,9 @@
 			: null
 	);
 
-	const resources = [PAGES.guides, PAGES.ask, PAGES.mentorship, PAGES.trust, PAGES.membership];
+	const resources = [PAGES.guides, PAGES.ask, PAGES.mentorship];
 	const footer = $derived([
-		...(BETA ? [{ label: 'Send feedback', href: feedbackHref(page.url.pathname) }] : []),
-		PAGES.privacy,
-		PAGES.terms
+		...(BETA ? [{ label: 'Send feedback', href: feedbackHref(page.url.pathname) }] : [])
 	]);
 
 	onMount(async () => {
@@ -106,20 +119,20 @@
 </script>
 
 <aside class="rail-desktop" aria-label="Site">
-	<SideRail {sections} {active} {resources} {footer} markets={marketRows} />
+	<SideRail {resources} {footer} {subscribe} markets={marketRows} onsubscribe={subscribeNow} />
 </aside>
 
 <aside class="rail-drawer" class:rail-drawer--open={rail.open} inert={!rail.open} aria-label="Menu">
 	<SideRail
 		variant="drawer"
-		{sections}
-		{active}
 		{resources}
 		{footer}
+		{subscribe}
 		{member}
 		markets={marketRows}
 		onnavigate={closeRail}
 		onsignin={() => goto(signInHref())}
+		onsubscribe={subscribeNow}
 	/>
 </aside>
 
@@ -140,11 +153,13 @@
 		.rail-desktop {
 			display: block;
 			position: sticky;
-			top: 0;
+			top: var(--rail-top, 0px);
+			z-index: calc(var(--rt-z-header) + 1);
 			flex: none;
 			align-self: flex-start;
-			width: 15rem;
-			height: 100dvh;
+			width: var(--rail-width);
+			height: calc(100dvh - var(--rail-top, 0px));
+			margin-top: var(--rail-top, 0px);
 			box-sizing: border-box;
 			border-right: 1px solid var(--rt-line);
 			background: var(--rt-screen);

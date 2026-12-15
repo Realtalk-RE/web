@@ -174,6 +174,7 @@
 	}
 
 	.app-shell {
+		--rail-width: 15rem;
 		--app-bottom-space: env(safe-area-inset-bottom, 0px);
 		display: flex;
 		flex-direction: row;

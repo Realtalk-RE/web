@@ -25,6 +25,8 @@
 	import { calcFocus, quietBrief } from '#lib/calcFocus.svelte.js';
 	import { openRail } from '#lib/rail.svelte.js';
 
+	const TABS_ROW = 52;
+
 	const ctx = useClerkContext();
 
 	const sections = $derived(withInviteCount(SECTIONS, squad.received.length));
@@ -54,6 +56,7 @@
 	let hidden = $state(false);
 	let scrollAnchor = 0;
 	let phoneHeaderHeight = $state(0);
+	let deskHeaderHeight = $state(0);
 
 	$effect(() => {
 		if (!phoneHeaderHeight) return;
@@ -61,6 +64,12 @@
 	});
 
 	const onCalculator = $derived(/^\/analyze\/[^/]+/.test(page.url.pathname));
+
+	$effect(() => {
+		const hiding = hidden && !onCalculator;
+		const top = hiding || !deskHeaderHeight ? 0 : Math.max(deskHeaderHeight - TABS_ROW, 0);
+		document.documentElement.style.setProperty('--rail-top', `${top}px`);
+	});
 
 	function trackScroll() {
 		const maxY = document.documentElement.scrollHeight - window.innerHeight;
@@ -159,6 +168,7 @@
 
 <div
 	class="site-header site-header--desktop"
+	bind:offsetHeight={deskHeaderHeight}
 	class:site-header--hidden={hidden && !onCalculator}
 	class:site-header--member={subscribeState === 'member'}
 	class:site-header--plan-unknown={subscribeState === 'unknown'}
@@ -167,7 +177,7 @@
 		variant="desktop"
 		banner={BETA ? 'Every feature is free while we test.' : ''}
 		bannerLink={BETA ? { label: 'Send feedback', href: feedbackHref(page.url.pathname) } : null}
-		sections={[]}
+		{sections}
 		{active}
 		{account}
 		freeLeft={null}
@@ -260,6 +270,16 @@
 
 	.site-header--mobile {
 		display: none;
+	}
+
+	@media (min-width: 768px) {
+		.site-header--desktop {
+			margin-left: calc(var(--rail-width) * -1);
+			width: calc(100% + var(--rail-width));
+		}
+		.site-header--desktop :global(.rt-masthead__sections) {
+			padding-left: calc(var(--rail-width) + var(--rt-gutter));
+		}
 	}
 
 	.site-header__brief {

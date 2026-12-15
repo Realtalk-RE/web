@@ -1132,7 +1132,7 @@
 			background: none;
 		}
 		.feed__jump {
-			padding: 2rem var(--rt-gutter);
+			display: none;
 		}
 	}
 </style>
