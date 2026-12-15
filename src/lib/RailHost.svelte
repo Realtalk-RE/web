@@ -119,7 +119,7 @@
 </script>
 
 <aside class="rail-desktop" aria-label="Site">
-	<SideRail {resources} {footer} {subscribe} markets={marketRows} onsubscribe={subscribeNow} />
+	<SideRail {resources} {footer} markets={marketRows} />
 </aside>
 
 <aside class="rail-drawer" class:rail-drawer--open={rail.open} inert={!rail.open} aria-label="Menu">
