@@ -31,6 +31,17 @@
 		order: -1;
 		scroll-margin-top: 6rem;
 	}
+	@media (prefers-reduced-motion: no-preference) {
+		.deals__squad {
+			animation: squad-enter var(--rt-motion-slow) var(--rt-motion-ease-out) 80ms backwards;
+		}
+	}
+	@keyframes squad-enter {
+		from {
+			opacity: 0;
+			translate: var(--rt-space-8) 0;
+		}
+	}
 	@media (min-width: 1024px) {
 		.deals {
 			grid-template-columns: minmax(0, 1fr) 20rem;
