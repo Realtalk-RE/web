@@ -83,7 +83,7 @@
 	intro="Put up to three markets side by side. The best number in each row is marked, where it’s clear which way is better for an investor."
 >
 	<div class="cp">
-		<Button variant="link" size="compact" href="/learn/markets">← All markets</Button>
+		<Button variant="link" size="compact" href="/map#research">← All markets</Button>
 
 		<MarketGate>
 			{#if result?.viewerTier === 'free'}
@@ -122,7 +122,7 @@
 										<th scope="col"><span class="cp__sr">Market</span></th>
 										{#each picked as m (m.id)}
 											<th scope="col">
-												<a class="cp__name" href="/learn/markets/{m.id}">{placeName(m)}</a>
+												<a class="cp__name" href="/map/markets/{m.id}">{placeName(m)}</a>
 												<span class="cp__tier">{TIERS[m.tier]?.label ?? m.tier}</span>
 											</th>
 										{/each}

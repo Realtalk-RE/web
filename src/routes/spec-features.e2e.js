@@ -190,7 +190,7 @@ test('Learn tab opens Construction and its topics', async ({ page }) => {
 
 test('Learn › Markets says coming soon when the data can’t load', async ({ page }) => {
 	await page.route('**/api/v1/research/**', (route) => route.fulfill({ status: 502, body: '' }));
-	await page.goto('/learn/markets');
+	await page.goto('/map/markets');
 	await expect(page.getByText('Market research is coming soon')).toBeVisible();
 });
 
@@ -262,7 +262,7 @@ test('Market research API serves Census data, with full numbers only per market'
 	).toBe(404);
 });
 
-test('Learn › Markets walks from a metro to a secondary market and a neighborhood', async ({
+test('Market research walks from a metro to a secondary market and a neighborhood', async ({
 	page
 }) => {
 	const metrics = (over = {}) => ({
@@ -333,9 +333,8 @@ test('Learn › Markets walks from a metro to a secondary market and a neighborh
 		})
 	);
 
-	await page.goto('/learn');
-	await page.getByRole('link', { name: /Markets/ }).click();
-	await expect(page).toHaveURL(/\/learn\/markets$/);
+	await page.goto('/learn/markets');
+	await expect(page).toHaveURL(/\/map#research$/);
 	await expect(page.getByRole('meter', { name: 'Big City, ZZ cash flow score' })).toBeVisible();
 	await expect(page.getByRole('meter', { name: 'Big City, ZZ growth score' })).toBeVisible();
 	await expect(page.getByText('1 smaller market nearby')).toBeVisible();
@@ -361,7 +360,7 @@ test('Learn › Markets walks from a metro to a secondary market and a neighborh
 	await expect(page.getByText('Sources: Test source · Data as of Oct 2026')).toBeVisible();
 
 	await page.getByRole('link', { name: /Old Town/ }).click();
-	await expect(page).toHaveURL(/\/learn\/markets\/big-city-zz\/old-town$/);
+	await expect(page).toHaveURL(/\/map\/markets\/big-city-zz\/old-town$/);
 	await expect(page.getByText('71 years')).toBeVisible();
 	await expect(page.getByText('Sample data, not real')).toHaveCount(0);
 });
@@ -394,7 +393,7 @@ test('Compare markets puts picks side by side and marks the best number', async 
 		const month = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 		localStorage.setItem(`rt-meter:${month}:market`, JSON.stringify(['aa-zz', 'bb-zz']));
 	});
-	await page.goto('/learn/markets');
+	await page.goto('/map/markets');
 	await page.getByRole('link', { name: 'Compare markets' }).click();
 	await page.getByRole('button', { name: /Market 1/ }).click();
 	await page.getByRole('option', { name: /^Aa, ZZ/ }).click();
@@ -429,14 +428,14 @@ test('Free members see the top of a market; neighborhoods and Compare are for Pl
 			json: { ...market, viewer: { tier: 'free' }, preview: true, hood_count: 12, sources: [] }
 		})
 	);
-	await page.goto('/learn/markets/aa-zz');
+	await page.goto('/map/markets/aa-zz');
 	await expect(page.getByRole('meter', { name: 'AA, ZZ cash flow score' })).toBeVisible();
 	await expect(page.getByText('Price-to-rent ratio')).toBeVisible();
 	await expect(page.getByText('See all of AA with RealTalk Plus')).toBeVisible();
 	await expect(page.getByText(/all 12 zip-code neighborhoods/)).toBeVisible();
 	await expect(page.getByRole('heading', { name: /Neighborhoods in AA/ })).toHaveCount(0);
 
-	await page.goto('/learn/markets/compare?ids=aa-zz');
+	await page.goto('/map/markets/compare?ids=aa-zz');
 	await expect(page.getByText('Compare markets with RealTalk Plus')).toBeVisible();
 });
 
@@ -466,7 +465,7 @@ test('Find your market asks first beside the globe, then ranks markets and offer
 	await page.route('**/api/v1/research/markets', (route) =>
 		route.fulfill({ json: { viewer: { tier: 'free' }, sources: [], markets } })
 	);
-	await page.goto('/learn/markets');
+	await page.goto('/map/markets');
 	await expect(
 		page.getByRole('heading', {
 			name: 'Can we ask you a few quick questions to help determine what you’re looking for?'
@@ -500,10 +499,7 @@ test('Find your market asks first beside the globe, then ranks markets and offer
 
 test('the beta bar stays off while paid plans are live', async ({ page }) => {
 	await page.goto('/learn');
-	await expect(page.getByRole('link', { name: 'Markets' })).toHaveAttribute(
-		'href',
-		'/learn/markets'
-	);
+	await expect(page.getByRole('link', { name: 'Markets' })).toHaveAttribute('href', '/map/markets');
 	await expect(page.getByText('Every feature is free while we test.')).toHaveCount(0);
 });
 

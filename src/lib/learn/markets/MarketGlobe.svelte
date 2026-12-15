@@ -150,7 +150,7 @@
 						</p>
 					{/if}
 					<div class="mg__card-buttons">
-						<Button variant="primary" size="compact" href="/learn/markets/{picked.id}"
+						<Button variant="primary" size="compact" href="/map/markets/{picked.id}"
 							>Open {picked.name}</Button
 						>
 						<Button variant="tint" size="compact" onclick={() => toggleSaved(picked.id)}

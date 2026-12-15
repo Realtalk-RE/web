@@ -945,6 +945,129 @@ export const TOPICS = [
 			'Decide who handles yard care in the lease. Tenants rarely maintain landscaping well, and many cities fine owners for overgrown yards.',
 			'In dry markets, low-water landscaping cuts the water bill you might be paying.'
 		]
+	},
+	{
+		id: 'planning-a-rehab',
+		name: 'Planning a rehab',
+		icon: 'sheet',
+		note: 'Scope of work, budget and what’s worth doing',
+		summary:
+			'A rehab is won or lost before the first swing of a hammer. Decide what to do, write it down, and budget for the surprises every old house hides.',
+		lifespanTitle: 'How long it takes',
+		lifespanNote:
+			'Typical ranges once work starts. Permits, crew schedules, materials and what you find behind the walls move them.',
+		flagsTitle: 'Red flags when planning',
+		repairsTitle: 'Projects that usually pay',
+		how: [
+			'Start with the end: who will rent or buy this property, and what do they expect? Spend money where it raises the rent or the value, and skip what doesn’t.',
+			'Write a scope of work: a room-by-room list of exactly what will be done, with materials and finishes. Contractors bid on the scope, so the clearer it is, the closer the bids will be.',
+			'Fix the bones first. Roof, foundation, plumbing, electrical and HVAC come before finishes. A pretty kitchen in a house with a bad roof is money lost.',
+			'Add a contingency of 10–20% to the budget. Older homes almost always hide something.'
+		],
+		parts: [
+			['Scope of work (SOW)', 'The written list of every job in the rehab, room by room.'],
+			['Contingency', 'Extra money in the budget for surprises.'],
+			['ARV', 'After-repair value: what the property is worth once the work is done.'],
+			[
+				'Holding costs',
+				'Mortgage, taxes, insurance and utilities you pay while the work is happening.'
+			],
+			['Permit', 'City approval for structural, electrical, plumbing and mechanical work.'],
+			[
+				'Rentable finishes',
+				'Durable, easy-to-replace materials chosen for rentals rather than luxury.'
+			]
+		],
+		lifespans: [
+			{ label: 'Paint, flooring and fixtures', value: '2–6 weeks' },
+			{ label: 'Kitchen or bathroom remodel', value: '4–10 weeks' },
+			{ label: 'Full gut renovation', value: '3–6+ months' },
+			{ label: 'Permit approval', value: 'Days to months, by city' }
+		],
+		redFlags: [
+			'No written scope, just a list of ideas',
+			'A budget with no contingency',
+			'Finishes nicer than the neighborhood will pay for',
+			'Skipping permits on structural, electrical or plumbing work',
+			'Planning finishes before the roof, foundation and systems are checked'
+		],
+		repairs: [
+			{
+				name: 'Paint inside and out',
+				note: 'The cheapest way to make a property look new. Use one neutral color throughout a rental.',
+				who: 'diy',
+				cost: 2
+			},
+			{
+				name: 'Durable flooring',
+				note: 'Luxury vinyl plank stands up to tenants and pets and looks good in photos.',
+				who: 'handy',
+				cost: 2
+			},
+			{
+				name: 'Kitchen refresh',
+				note: 'Paint or reface cabinets, new counters, hardware, sink and lighting instead of a full remodel.',
+				who: 'pro',
+				cost: 3
+			},
+			{
+				name: 'Curb appeal',
+				note: 'Fresh paint on the front door, clean landscaping, new house numbers and lighting.',
+				who: 'diy',
+				cost: 1
+			},
+			{
+				name: 'Add a bedroom or bathroom',
+				note: 'Often the biggest jump in rent and value, if the layout and local rules allow it.',
+				who: 'pro',
+				cost: 4
+			}
+		],
+		tips: [
+			'Run the numbers with the Rehab calculator before you make an offer, not after you close.',
+			'Get the inspection report and at least one contractor walkthrough before your inspection period ends.',
+			'Keep finishes the same across your rentals so repairs and replacements are fast and cheap.'
+		]
+	},
+	{
+		id: 'hiring-contractors',
+		name: 'Hiring and managing contractors',
+		icon: 'people',
+		note: 'Bids, payments and keeping the job on track',
+		summary:
+			'A good contractor is one of the most valuable people on your team. Find them carefully, pay them for work that’s done, and keep everything in writing.',
+		flagsTitle: 'Red flags with a contractor',
+		how: [
+			'Find contractors through other investors, property managers, your agent and local investor groups. Ask who they’ve used more than once.',
+			'Get at least three bids on the same written scope of work, so you’re comparing the same job. The lowest bid isn’t always the best one.',
+			'Check that each contractor is licensed and insured for the work, and call recent references. Ask to see a job in progress.',
+			'Sign a written contract with the scope, price, timeline and a payment schedule. Pay in draws as work is finished and inspected, never far ahead of the work.',
+			'Collect a lien waiver with each payment, so subcontractors and suppliers can’t put a lien on your property later.'
+		],
+		parts: [
+			['Bid', 'A contractor’s price for the work in your scope.'],
+			['Draw', 'A payment released when a stage of the work is done.'],
+			[
+				'Lien waiver',
+				'A signed form saying the contractor or supplier has been paid and won’t file a lien.'
+			],
+			['Change order', 'A written, signed change to the scope or price after work starts.'],
+			['General contractor (GC)', 'Runs the whole job and hires the subcontractors.'],
+			['Subcontractor', 'A specialist, like a plumber or electrician, hired for part of the job.']
+		],
+		redFlags: [
+			'Asks for most of the money up front',
+			'No license, no insurance or no written contract',
+			'Won’t pull permits for work that needs them',
+			'Bid far below the others with no explanation',
+			'Slow to answer before the job starts. It only gets worse once they have your money',
+			'Verbal changes to the price or scope with no change order'
+		],
+		tips: [
+			'Visit the job often, or ask for photos and video at each stage if you invest long-distance.',
+			'Keep a running list of good contractors even when you’re not rehabbing. You’ll need them fast when a deal comes.',
+			'Read Contractor bids under Negotiating before you sign.'
+		]
 	}
 ];
 

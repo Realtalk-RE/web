@@ -55,3 +55,31 @@ export function hasMemberAnswers() {
 	const { role, strategies } = readMemberAnswers();
 	return Boolean(role || strategies.length);
 }
+
+const CITIES_KEY = 'rt-member-cities';
+export const MAX_CITIES = 5;
+const CITY_ID = /^[a-z0-9-]{2,80}$/;
+
+const cleanCities = (list) =>
+	[...new Set((Array.isArray(list) ? list : []).filter((c) => CITY_ID.test(c)))].slice(
+		0,
+		MAX_CITIES
+	);
+
+export function readMemberCities() {
+	try {
+		return cleanCities(JSON.parse(localStorage.getItem(CITIES_KEY) ?? '[]'));
+	} catch {
+		return [];
+	}
+}
+
+export function saveMemberCities(cities) {
+	const clean = cleanCities(cities);
+	try {
+		localStorage.setItem(CITIES_KEY, JSON.stringify(clean));
+	} catch {
+		return clean;
+	}
+	return clean;
+}

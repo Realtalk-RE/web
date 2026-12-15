@@ -34,7 +34,7 @@ for (const size of SIZES) {
 
 		test('the spanning widget crosses the feeds', async ({ page }) => {
 			await page.goto('/');
-			const span = page.locator('.feed__span');
+			const span = page.locator('.feed__span').first();
 			if (!(await span.isVisible())) test.skip(true, 'rates are not published');
 			const spanBox = await span.boundingBox();
 			const feedsBox = await page.locator('.feed__board, .feed__columns').boundingBox();

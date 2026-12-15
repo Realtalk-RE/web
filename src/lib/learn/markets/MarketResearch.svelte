@@ -1,6 +1,5 @@
 <script>
-	import PageSheet from '#lib/PageSheet.svelte';
-	import Seo from '#lib/Seo.svelte';
+	// Everything on the market research page: globe and quiz, search, our picks, every market by size.
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
@@ -81,138 +80,132 @@
 	);
 </script>
 
-<Seo
-	title="Markets"
-	description="Find where to invest in real estate: every U.S. metro with a cash flow score and a growth score, the smaller markets around them and their neighborhoods."
-/>
+<div class="mk">
+	<header class="mk__head">
+		<h2>Research markets</h2>
+		<p>
+			Where should you buy? Spin the globe, search any city or zip code, take a two-minute quiz for
+			markets that fit you, or browse every market with its cash flow and growth scores.
+		</p>
+	</header>
 
-<PageSheet
-	title="Markets"
-	intro="Where should you buy? Spin the globe, search any city or zip code, take a two-minute quiz for markets that fit you, or browse every market with its cash flow and growth scores."
->
-	<div class="mk">
-		<Button variant="link" size="compact" href="/learn">← All subjects</Button>
-
-		<MarketGate>
-			{#if result?.markets.length}
-				<div class="mk__explore">
-					<div class="mk__globe" bind:this={globeEl}>
-						<MarketGlobe bind:this={globe} markets={result.markets} {byId} {answers} />
-					</div>
-					<div class="mk__finder">
-						<Card>
-							<MarketFinder
-								markets={result.markets}
-								{byId}
-								bind:answers
-								{startAsking}
-								onfocus={focus}
-							/>
-						</Card>
-					</div>
+	<MarketGate>
+		{#if result?.markets.length}
+			<div class="mk__explore">
+				<div class="mk__globe" bind:this={globeEl}>
+					<MarketGlobe bind:this={globe} markets={result.markets} {byId} {answers} />
 				</div>
-			{:else if !result}
-				<Skeleton kind="card" count={1} label="Loading the map" />
-			{/if}
-			<SectionHead title="Or search a city or zip code" level={2} size="title" />
-			<PlaceSearch />
-			<div class="mk__start">
-				<Card>
-					<div class="mk__tier">
-						<h2>RealTalk Recommends</h2>
-						<p>
-							The markets we’d look at now: a mix of cash flow, growth and safety, where people are
-							moving.
-						</p>
-						<div>
-							<Button variant="tint" href="/learn/markets/recommended">See our picks</Button>
-						</div>
-					</div>
-				</Card>
+				<div class="mk__finder">
+					<Card>
+						<MarketFinder
+							markets={result.markets}
+							{byId}
+							bind:answers
+							{startAsking}
+							onfocus={focus}
+						/>
+					</Card>
+				</div>
 			</div>
-		</MarketGate>
-
-		<section aria-label="How markets are grouped" class="mk__tiers">
-			{#each Object.entries(TIERS) as [id, t] (id)}
-				<Card>
-					<div class="mk__tier">
-						<h2>{t.plural}</h2>
-						<p>{t.note}</p>
-					</div>
-				</Card>
-			{/each}
-		</section>
-
-		<section aria-label="Markets" class="mk__list">
-			<MarketGate>
-				<div class="mk__controls">
-					<div class="mk__tabs">
-						<SegmentedControl
-							options={tierOptions}
-							active={tier}
-							onchange={(id) => (tier = id)}
-							label="Market size"
-							size="small"
-						/>
-					</div>
-					<div class="mk__actions">
-						<SortMenu
-							options={SORTS}
-							value={sort}
-							onchange={(id) => (sort = id)}
-							label="Sort markets"
-						/>
-						<Button variant="tint" size="compact" href="/learn/markets/compare"
-							>Compare markets</Button
-						>
+		{:else if !result}
+			<Skeleton kind="card" count={1} label="Loading the map" />
+		{/if}
+		<SectionHead title="Or search a city or zip code" level={2} size="title" />
+		<PlaceSearch />
+		<div class="mk__start">
+			<Card>
+				<div class="mk__tier">
+					<h2>RealTalk Recommends</h2>
+					<p>
+						The markets we’d look at now: a mix of cash flow, growth and safety, where people are
+						moving.
+					</p>
+					<div>
+						<Button variant="tint" href="/map/markets/recommended">See our picks</Button>
 					</div>
 				</div>
+			</Card>
+		</div>
+	</MarketGate>
 
-				{#if !result}
-					<Skeleton kind="card" count={3} label="Loading markets" />
-				{:else if !result.markets.length}
-					<EmptyState
-						icon="map"
-						title="Market research is coming soon"
-						note="We’re connecting the data on jobs, rents, supply and more. Check back soon."
+	<section aria-label="How markets are grouped" class="mk__tiers">
+		{#each Object.entries(TIERS) as [id, t] (id)}
+			<Card>
+				<div class="mk__tier">
+					<h2>{t.plural}</h2>
+					<p>{t.note}</p>
+				</div>
+			</Card>
+		{/each}
+	</section>
+
+	<section aria-label="Markets" class="mk__list">
+		<MarketGate>
+			<div class="mk__controls">
+				<div class="mk__tabs">
+					<SegmentedControl
+						options={tierOptions}
+						active={tier}
+						onchange={(id) => (tier = id)}
+						label="Market size"
+						size="small"
 					/>
-				{:else}
-					<ul class="mk__grid">
-						{#each shown as m (m.id)}
-							<li>
-								<MarketCard
-									market={m}
-									near={byId[m.parent] ? placeName(byId[m.parent]) : ''}
-									nearby={childrenOf(result.markets, m.id).length}
-								/>
-							</li>
-						{/each}
-					</ul>
-					<SourceLine sources={result.sources} asOf={result.asOf} />
-				{/if}
-			</MarketGate>
-		</section>
+				</div>
+				<div class="mk__actions">
+					<SortMenu
+						options={SORTS}
+						value={sort}
+						onchange={(id) => (sort = id)}
+						label="Sort markets"
+					/>
+					<Button variant="tint" size="compact" href="/map/markets/compare">Compare markets</Button>
+				</div>
+			</div>
 
-		<section aria-label="How the scores work" class="mk__how">
-			<SectionHead title="How the scores work" level={2} size="title" />
+			{#if !result}
+				<Skeleton kind="card" count={3} label="Loading markets" />
+			{:else if !result.markets.length}
+				<EmptyState
+					icon="map"
+					title="Market research is coming soon"
+					note="We’re connecting the data on jobs, rents, supply and more. Check back soon."
+				/>
+			{:else}
+				<ul class="mk__grid">
+					{#each shown as m (m.id)}
+						<li>
+							<MarketCard
+								market={m}
+								near={byId[m.parent] ? placeName(byId[m.parent]) : ''}
+								nearby={childrenOf(result.markets, m.id).length}
+							/>
+						</li>
+					{/each}
+				</ul>
+				<SourceLine sources={result.sources} asOf={result.asOf} />
+			{/if}
+		</MarketGate>
+	</section>
+
+	<section aria-label="How the scores work" class="mk__how">
+		<SectionHead title="How the scores work" level={2} size="title" />
+		<p>
+			Every market gets two scores from 1 to 10. They say how a market looks right now; they aren’t
+			predictions. A factor only counts when we have the number.
+		</p>
+		{#each ['cashflow', 'growth'] as kind (kind)}
 			<p>
-				Every market gets two scores from 1 to 10. They say how a market looks right now; they
-				aren’t predictions. A factor only counts when we have the number.
+				<b>{SCORES[kind].title}:</b>
+				{SCORES[kind].factors.map((f) => f.label.toLowerCase()).join(', ')}.
 			</p>
-			{#each ['cashflow', 'growth'] as kind (kind)}
-				<p>
-					<b>{SCORES[kind].title}:</b>
-					{SCORES[kind].factors.map((f) => f.label.toLowerCase()).join(', ')}.
-				</p>
-			{/each}
-			<p>
-				Cash flow leans hardest on the price-to-rent ratio, the price of a home against a year of
-				rent, and marks a market down for high crime and empty rentals. Every market page shows how
-				it scored on each one.
-			</p>
-		</section>
-	</div>
-</PageSheet>
+		{/each}
+		<p>
+			Cash flow leans hardest on the price-to-rent ratio, the price of a home against a year of
+			rent, and marks a market down for high crime and empty rentals. Every market page shows how it
+			scored on each one.
+		</p>
+	</section>
+</div>
 
 <style>
 	.mk__explore {
@@ -246,6 +239,19 @@
 		grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
 		gap: 1rem;
 		width: 100%;
+	}
+	.mk__head h2 {
+		margin: 0 0 var(--rt-space-2);
+		font-size: var(--rt-display-size, 2rem);
+		line-height: 1.15;
+		font-weight: var(--rt-title-weight);
+	}
+	.mk__head p {
+		margin: 0;
+		max-width: 44rem;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink-2);
 	}
 	.mk {
 		display: flex;

@@ -3,6 +3,7 @@
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import HomeTools from '#lib/HomeTools.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
+	import YourMarket from '#lib/market/YourMarket.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import CategoryTabs, { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
@@ -173,6 +174,31 @@
 		return { destroy: () => node.removeEventListener('wheel', onWheel) };
 	}
 
+	let canLeft = $state(false);
+	let canRight = $state(false);
+	function syncPager() {
+		if (!boardEl) return;
+		canLeft = boardEl.scrollLeft > 4;
+		canRight = boardEl.scrollLeft + boardEl.clientWidth < boardEl.scrollWidth - 4;
+	}
+	function page(dir) {
+		const col = boardEl?.querySelector('.feed__col');
+		const gap = Number.parseFloat(getComputedStyle(boardEl).columnGap) || 0;
+		const step = col ? col.offsetWidth + gap : boardEl.clientWidth * 0.8;
+		boardEl.scrollBy({ left: dir * step, behavior: reducedMotion() ? 'auto' : 'smooth' });
+	}
+	$effect(() => {
+		if (!boardEl) return;
+		syncPager();
+		const observer = new ResizeObserver(syncPager);
+		observer.observe(boardEl);
+		boardEl.addEventListener('scroll', syncPager, { passive: true });
+		return () => {
+			observer.disconnect();
+			boardEl?.removeEventListener('scroll', syncPager);
+		};
+	});
+
 	const AUTOSCROLL_EDGE = 96;
 	const AUTOSCROLL_SPEED = 14;
 	const MAX_TILT = 2.5;
@@ -182,6 +208,7 @@
 	const SWIPE_PX = 12;
 	const GLIDE_MAX_MS = 900;
 	const MOMENTUM_MS = 450;
+	const SNAP_REACH = 0.35;
 	let boardHeight = $state(null);
 	let columnMovedAt = 0;
 
@@ -220,6 +247,10 @@
 		boardEl.addEventListener('click', onHeaderClick);
 		let settleTimer = 0;
 		const boardTop = () => boardEl.getBoundingClientRect().top + scrollY;
+		const scrollsFreely = (goingDown, top, scroller) => {
+			if (scroller) return false;
+			return goingDown ? top - scrollY > innerHeight * SNAP_REACH : scrollY < top - 1;
+		};
 		const settle = () => {
 			clearTimeout(settleTimer);
 			snapping = false;
@@ -238,6 +269,7 @@
 			}
 			const top = boardTop();
 			const scroller = scrollerOf(e.target.closest?.('.rt-feed-column--scrollable'));
+			if (scrollsFreely(e.deltaY > 0, top, scroller)) return;
 			if (e.deltaY > 0 && scrollY < top - 1) {
 				e.preventDefault();
 				glide(top);
@@ -259,6 +291,10 @@
 			}
 			const top = boardTop();
 			const scroller = scrollerOf(e.target.closest?.('.rt-feed-column--scrollable'));
+			if (scrollsFreely(swipe > 0, top, scroller)) {
+				touchY = null;
+				return;
+			}
 			if (swipe > 0 && scrollY < top - 1) {
 				e.preventDefault();
 				touchY = null;
@@ -693,7 +729,13 @@
 
 <main class="feed">
 	<div class="feed__frame">
-		{#if !topic}<BreakingBar />{/if}
+		{#if !topic}
+			<h1 class="feed__sr-title">{title}</h1>
+			<div class="feed__span">
+				<YourMarket />
+			</div>
+			<BreakingBar />
+		{/if}
 		{#if !topic && jumpItems.length}
 			<div class="feed__jump" class:feed__jump--leaving={leaving} ontransitionend={onRailHidden}>
 				<div class="feed__jump-body">
@@ -711,8 +753,6 @@
 				<SectionHead {title} level={1} size="display" />
 				<TopicRail variant="nav" {topics} active={topic.id} label="" />
 			</header>
-		{:else}
-			<h1 class="feed__sr-title">{title}</h1>
 		{/if}
 
 		{#if showsDetail('rates')}
@@ -722,54 +762,76 @@
 		{/if}
 
 		{#if boardMode}
-			<div
-				class="feed__board"
-				style:height={boardHeight ? `${boardHeight}px` : undefined}
-				bind:this={boardEl}
-				use:shiftWheel
-			>
-				{#if drag}
-					{#key drag.to}
-						<div class="feed__slot" style={slotStyle()} aria-hidden="true"></div>
-					{/key}
+			<div class="feed__board-wrap">
+				{#if canLeft}
+					<button
+						type="button"
+						class="feed__pager feed__pager--left"
+						aria-label="Scroll the feed left"
+						onclick={() => page(-1)}
+					>
+						<Icon name="chevron-left" size={22} />
+					</button>
 				{/if}
-				{#each columns as id, index (id)}
-					<div class="feed__col {colClass(index)}" style={colStyle(index)} data-column={id}>
-						<FeedColumn
-							variant="panel"
-							scrollable
-							title={id === 'chat' && openThreadId ? threadTitle : columnLabel(id)}
-							onback={id === 'chat' && openThreadId ? closeThread : undefined}
-							dragging={drag?.from === index}
-							onhandledown={(event) => startDrag(event, index)}
-							onreorder={(delta) => nudge(index, delta)}
-							onclose={() => removeColumn(id, columns)}
-							autoUpdate={isAutoUpdating(id)}
-							onautoupdatechange={(on) => setAutoUpdate(id, on)}
-							tabs={id === 'chat' && !openThreadId ? chatTabStrip : undefined}
-						>
-							{#snippet filter()}{#if !(id === 'chat' && openThreadId)}{@render feedFilter(
-										id
-									)}{/if}{/snippet}
+				{#if canRight}
+					<button
+						type="button"
+						class="feed__pager feed__pager--right"
+						aria-label="Scroll the feed right"
+						onclick={() => page(1)}
+					>
+						<Icon name="chevron-right" size={22} />
+					</button>
+				{/if}
+				<div
+					class="feed__board"
+					style:height={boardHeight ? `${boardHeight}px` : undefined}
+					bind:this={boardEl}
+					use:shiftWheel
+				>
+					{#if drag}
+						{#key drag.to}
+							<div class="feed__slot" style={slotStyle()} aria-hidden="true"></div>
+						{/key}
+					{/if}
+					{#each columns as id, index (id)}
+						<div class="feed__col {colClass(index)}" style={colStyle(index)} data-column={id}>
+							<FeedColumn
+								variant="panel"
+								scrollable
+								title={id === 'chat' && openThreadId ? threadTitle : columnLabel(id)}
+								onback={id === 'chat' && openThreadId ? closeThread : undefined}
+								dragging={drag?.from === index}
+								onhandledown={(event) => startDrag(event, index)}
+								onreorder={(delta) => nudge(index, delta)}
+								onclose={() => removeColumn(id, columns)}
+								autoUpdate={isAutoUpdating(id)}
+								onautoupdatechange={(on) => setAutoUpdate(id, on)}
+								tabs={id === 'chat' && !openThreadId ? chatTabStrip : undefined}
+							>
+								{#snippet filter()}{#if !(id === 'chat' && openThreadId)}{@render feedFilter(
+											id
+										)}{/if}{/snippet}
+								<div class="feed__widgets">
+									{@render widgets(id)}
+								</div>
+							</FeedColumn>
+						</div>
+					{/each}
+					<div class="feed__col feed__col--add">
+						<FeedColumn variant="panel" scrollable title="Add column">
 							<div class="feed__widgets">
-								{@render widgets(id)}
+								{#each spare as column (column.id)}
+									<Button variant="outline" size="compact" onclick={() => add(column.id)}>
+										<Icon name="plus" size={16} />{column.label}
+									</Button>
+								{/each}
+								{#if board.columns}
+									<Button variant="ghost" size="compact" onclick={resetBoard}>Reset layout</Button>
+								{/if}
 							</div>
 						</FeedColumn>
 					</div>
-				{/each}
-				<div class="feed__col feed__col--add">
-					<FeedColumn variant="panel" scrollable title="Add column">
-						<div class="feed__widgets">
-							{#each spare as column (column.id)}
-								<Button variant="outline" size="compact" onclick={() => add(column.id)}>
-									<Icon name="plus" size={16} />{column.label}
-								</Button>
-							{/each}
-							{#if board.columns}
-								<Button variant="ghost" size="compact" onclick={resetBoard}>Reset layout</Button>
-							{/if}
-						</div>
-					</FeedColumn>
 				</div>
 			</div>
 		{:else}
@@ -874,6 +936,51 @@
 		display: grid;
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
 		height: fit-content;
+	}
+	.feed__board-wrap {
+		display: grid;
+		grid-template: minmax(0, auto) / minmax(0, 1fr);
+		flex: none;
+		min-width: 0;
+	}
+	.feed__board-wrap > :global(*) {
+		grid-area: 1 / 1;
+	}
+	.feed__pager {
+		z-index: calc(var(--rt-z-raised) + 4);
+		align-self: center;
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 1px solid var(--rt-line);
+		border-radius: 50%;
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		box-shadow: var(--rt-shadow-raise);
+		cursor: pointer;
+		transition: scale var(--rt-motion-press) var(--rt-motion-ease);
+	}
+	.feed__pager:hover {
+		scale: 1.06;
+	}
+	.feed__pager:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+	.feed__pager--left {
+		justify-self: start;
+		margin-left: var(--rt-space-2);
+	}
+	.feed__pager--right {
+		justify-self: end;
+		margin-right: var(--rt-space-2);
+	}
+	@media (hover: none) {
+		.feed__pager {
+			display: none;
+		}
 	}
 	.feed__board {
 		position: relative;

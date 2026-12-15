@@ -24,6 +24,7 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 | Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
 | Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
 | Home Feed                             | none, works in browser     | `src/lib/home/Feed.svelte`, `src/lib/home/feed.js`                                                                        |
+| Your Market (sync)                    | none, works in browser     | `src/lib/market/YourMarket.svelte`, `src/lib/market/CityPicker.svelte`, `src/lib/member.js`                               |
 
 ---
 
@@ -178,6 +179,8 @@ Then:
 **Turn on:** `rates: true`.
 
 ## 7. Behind the Shine textletter
+
+**Now (David, December 11, 2026):** `/behind-the-shine` takes an email and mobile number and posts to `/behind-the-shine/subscribe` in the web app, which saves both to Kit (phone in the `phone_number` field), adds the person to the Kit form "Behind the Shine – Textletter" and tags them "BehindTheShine Newsletter", "SMS – Behind the Shine opt-in", "Newsletter – Seeing Greene" and "Source – Website/Podcast". Needs `KIT_API_KEY` (Kit v4 API key) on the web service. The API endpoint below can replace it later.
 
 **Website:** `/behind-the-shine` with the mobile number signup and a consent checkbox. It posts to the endpoint below.
 
@@ -732,6 +735,30 @@ the recap post for David's approval. Once the post is published, its slug goes i
 turns on the "Read the recap" button.
 
 **Later (optional):** serve both from `GET /api/v1/fed` so updates don't need a deploy.
+
+## 17. Your Market (home feed and welcome, December 11, 2026)
+
+**Website (works now, no server change needed to show it):**
+
+- `/welcome` has a new step, "Which cities are you watching?" (up to 5). `/welcome?step=cities&next=/` opens that step alone; the feed's "Change cities" link uses it.
+- The step suggests the city nearest the member: from their IP address when MaxMind is set up, otherwise nothing until they search or tap "Use my location" on the feed.
+- Everyone sees "Your market" first on the feed (signed in or not), above the breaking news bar, "Jump back in" and the news, on phone and desktop: one chip per city, a plain-English line, and four tabs (Sales price, Rents, Days on market, New supply), each with today's number and its 1-year change. The chart draws the picked tab's line as percent change over two years; hovering or touching it shows all four numbers for that month.
+- "Use my location" sends the browser's position rounded to one decimal (about 7 miles), never the exact spot.
+- Cities come from the welcome step at sign-up. A visitor who didn't pick any sees the city their IP address is in (not saved, so it follows them), with a "Pick your cities" link.
+- Chosen cities are research market ids (e.g. `phoenix-az`), kept in the browser under `rt-member-cities` (`readMemberCities` / `saveMemberCities` in `src/lib/member.js`).
+
+**Served by this web service (like Learn › Markets, §11), open to everyone:**
+
+- `GET /api/v1/research/snapshot?ids=phoenix-az,chicago-il` (up to 5) returns `{ lines, markets: [{ id, name, state, figures: [{ id: price | rent | dom | inventory | supply, value, change_1y, line: { months, values } | null, source: { name, url }, as_of }] }] }`.
+- `GET /api/v1/research/near-me` guesses from the IP address; `?lat=&lon=` uses the browser's location instead. Returns `{ via: ip | browser | null, place, market: { id, name, state, miles } | null }`. Picks the nearest metro within 75 miles that has price data, otherwise the nearest market.
+
+**To finish:**
+
+1. **Charts: done.** `trends.json` is committed (built December 11, 2026: Zillow through October, Realtor.com through November). The live service also rebuilds the lines itself from Zillow and Realtor.com at start-up and every 24 hours (`src/lib/server/research/live.js`, sharing `trendBuild.js` with `pnpm research:trends`), so the live site stays current without a deploy. A failed download keeps the last good lines and retries in an hour. `RESEARCH_LIVE=off` turns it off; local dev uses the committed file. Re-running `pnpm research:trends --refresh` monthly just keeps the shipped copy fresh for cold starts.
+2. **IP location.** Create a free MaxMind GeoLite account and set `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` on `Web | realtalk`. Free up to 1,000 lookups a day; each IP is looked up at most once a day and the address is never stored. GeoLite's license asks for credit: "Your market" shows MaxMind's credit line whenever the city was guessed from an IP address. A visitor who has already allowed location gets the city from their rounded position instead, with no IP lookup. Railway must pass the visitor's address in `X-Real-IP` or `X-Forwarded-For`.
+3. **Account sync.** Add `market_ids` (array of research market ids, at most 5) to the profile: return it from `GET /me/profile` and accept it in `PUT /me/profile`. Then change `readMemberCities` / `saveMemberCities` to use the server and send any browser answers up once, same as the welcome answers in §4.
+
+**Check:** sign in on a phone, pick Phoenix and Milwaukee on `/welcome?step=cities`, and open the feed. "Your market · Phoenix" shows four numbers with arrows, tapping Milwaukee switches city, and tapping Rents shows a 2-year rent chart.
 
 ## Design system changes (Jason's `systems/design`)
 

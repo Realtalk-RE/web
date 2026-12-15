@@ -34,7 +34,15 @@
 				<section aria-label={s.title}>
 					<SectionHead title={s.title} level={2} size="title" />
 					<ul class="topic__points">
-						{#each s.points as p (p)}<li>{p}</li>{/each}
+						{#each s.points as p, i (i)}
+							<li>
+								{#if typeof p === 'string'}{p}{:else if p.href.startsWith('http')}<a
+										href={p.href}
+										target="_blank"
+										rel="noopener">{p.label}</a
+									>{:else}<a href={p.href}>{p.label}</a>{/if}
+							</li>
+						{/each}
 					</ul>
 				</section>
 			{/each}
@@ -52,6 +60,13 @@
 						</li>
 					{/each}
 				</ul>
+			</section>
+		{/if}
+
+		{#if topic.tool}
+			<section aria-label="Try it">
+				<SectionHead title="Try it" level={2} size="title" />
+				<Button variant="primary" href={topic.tool.href}>{topic.tool.label} →</Button>
 			</section>
 		{/if}
 

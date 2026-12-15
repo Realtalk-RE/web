@@ -56,12 +56,31 @@
 	<span class="rt-audio-pill__thumb">
 		<Logo kind="mark" size={16} />
 	</span>
+	<img
+		class="rt-audio-pill__show"
+		src="/brand/david-greene-show.jpg"
+		alt="The David Greene Show"
+		width="28"
+		height="28"
+	/>
 {/snippet}
 
 {#snippet text()}
 	<span class="rt-audio-pill__text">
 		<span class="rt-audio-pill__title">
 			{#if live}<span class="rt-audio-pill__dot"></span>{/if}{title}
+		</span>
+	</span>
+{/snippet}
+
+{#snippet ticker()}
+	<span class="rt-audio-pill__text rt-audio-pill__ticker">
+		<span class="rt-audio-pill__ticker-track">
+			{#each [0, 1] as copy (copy)}
+				<span class="rt-audio-pill__ticker-item" aria-hidden={copy === 1 ? 'true' : undefined}>
+					{#if live}<span class="rt-audio-pill__dot"></span>{/if}{title}
+				</span>
+			{/each}
 		</span>
 	</span>
 {/snippet}
@@ -151,7 +170,7 @@
 			onclick={() => (onopen ?? ontoggle)?.()}
 		>
 			{@render thumb()}
-			{@render text()}
+			{@render ticker()}
 		</button>
 		<button
 			type="button"
@@ -240,6 +259,14 @@
 		color: var(--rt-ink);
 	}
 
+	.rt-audio-pill__show {
+		flex: none;
+		width: 2.45rem;
+		height: 2.45rem;
+		border-radius: calc(var(--rt-radius-squircle-24) / 4);
+		object-fit: cover;
+	}
+
 	.rt-audio-pill__wash {
 		position: absolute;
 		inset: 0;
@@ -265,6 +292,24 @@
 		gap: 0.375rem;
 		overflow: hidden;
 		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.875rem;
+		line-height: 1.125rem;
+		font-weight: 600;
+	}
+	.rt-audio-pill__ticker {
+		overflow: hidden;
+		mask-image: linear-gradient(90deg, transparent, #000 0.75rem, #000 calc(100% - 1.5rem), transparent);
+	}
+	.rt-audio-pill__ticker-track {
+		display: flex;
+		width: max-content;
+	}
+	.rt-audio-pill__ticker-item {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		padding-right: 2.5rem;
 		white-space: nowrap;
 		font-size: 0.875rem;
 		line-height: 1.125rem;
@@ -469,6 +514,12 @@
 		.rt-audio-pill {
 			animation: rt-audio-pill-pop 280ms var(--rt-motion-ease) backwards;
 		}
+		.rt-audio-pill__ticker-track {
+			animation: rt-audio-pill-ticker 14s linear infinite;
+		}
+		.rt-audio-pill--bar:hover .rt-audio-pill__ticker-track {
+			animation-play-state: paused;
+		}
 		.rt-audio-pill__dot {
 			animation: rt-audio-pill-blink 1.4s ease-in-out infinite;
 		}
@@ -486,6 +537,11 @@
 	@keyframes rt-audio-pill-loading {
 		50% {
 			opacity: 0.5;
+		}
+	}
+	@keyframes rt-audio-pill-ticker {
+		to {
+			transform: translateX(-50%);
 		}
 	}
 	@keyframes rt-audio-pill-blink {

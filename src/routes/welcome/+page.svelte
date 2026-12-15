@@ -8,15 +8,41 @@
 	import { safeNext } from '#lib/auth';
 	import * as forum from '#lib/forums/api.js';
 	import { useClerkContext } from 'svelte-clerk';
-	import { ROLES, STRATEGIES, readMemberAnswers, saveMemberAnswers } from '#lib/member.js';
+	import CityPicker from '#lib/market/CityPicker.svelte';
+	import {
+		ROLES,
+		STRATEGIES,
+		readMemberAnswers,
+		readMemberCities,
+		saveMemberAnswers,
+		saveMemberCities
+	} from '#lib/member.js';
 
 	const ctx = useClerkContext();
 
-	const questions = [
-		{ title: 'What should we call you?', sub: 'Your name and town show on your posts.' },
-		{ title: 'What describes you?', sub: 'Pick one. You can change it later.' },
-		{ title: 'What do you invest in?', sub: 'Pick any. We’ll show you more of it.' }
+	const allQuestions = [
+		{
+			id: 'name',
+			title: 'What should we call you?',
+			sub: 'Your name and town show on your posts.'
+		},
+		{
+			id: 'cities',
+			title: 'Which cities are you watching?',
+			sub: 'Pick up to 5. The top of your feed shows sales prices, rents, days on market and new supply there. Skip it and we’ll use the city you’re in.'
+		},
+		{ id: 'role', title: 'What describes you?', sub: 'Pick one. You can change it later.' },
+		{
+			id: 'strategies',
+			title: 'What do you invest in?',
+			sub: 'Pick any. We’ll show you more of it.'
+		}
 	];
+
+	const only = page.url.searchParams.get('step');
+	const questions = allQuestions.some((q) => q.id === only)
+		? allQuestions.filter((q) => q.id === only)
+		: allQuestions;
 
 	const back = $derived(safeNext(page.url.searchParams.get('next') ?? '') || '/');
 
@@ -25,6 +51,7 @@
 	let location = $state('');
 	let role = $state(readMemberAnswers().role);
 	let strategies = $state(readMemberAnswers().strategies);
+	let cities = $state(readMemberCities());
 	let saving = $state(false);
 	let error = $state('');
 	let heading = $state();
@@ -62,15 +89,20 @@
 		}
 	}
 
-	async function next() {
-		if (step === 0 && !(await saveName())) return;
+	function saveAll() {
 		saveMemberAnswers({ role, strategies });
+		saveMemberCities(cities);
+	}
+
+	async function next() {
+		if (current.id === 'name' && !(await saveName())) return;
+		saveAll();
 		if (last) goto(back);
 		else step += 1;
 	}
 
 	function skip() {
-		saveMemberAnswers({ role, strategies });
+		saveAll();
 		if (last) goto(back);
 		else step += 1;
 	}
@@ -96,7 +128,7 @@
 	</div>
 
 	<div class="welcome__body">
-		{#if step === 0}
+		{#if current.id === 'name'}
 			<Input
 				label="Your name"
 				placeholder="First and last"
@@ -105,7 +137,9 @@
 				{error}
 			/>
 			<Input label="Town or city" placeholder="Phoenix, AZ" bind:value={location} />
-		{:else if step === 1}
+		{:else if current.id === 'cities'}
+			<CityPicker bind:ids={cities} />
+		{:else if current.id === 'role'}
 			<div class="welcome__cards" role="radiogroup" aria-label="What describes you">
 				{#each ROLES as r (r.id)}
 					<RadioCard {...r} selected={role === r.id} onselect={() => (role = r.id)} />

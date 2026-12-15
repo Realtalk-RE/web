@@ -16,6 +16,13 @@ export const variables = defineEnvVars({
 		public: true,
 		...optional('Stripe Price ID for the yearly membership. Read at runtime, not at build.')
 	},
+	KIT_API_KEY: optional(
+		'Kit v4 API key. The Behind the Shine signup (/behind-the-shine/subscribe) saves subscribers to Kit with it.'
+	),
+	MAXMIND_ACCOUNT_ID: optional(
+		'MaxMind GeoLite account ID. With the license key, /api/v1/research/near-me guesses a member’s city from their IP address. Free, 1,000 lookups a day.'
+	),
+	MAXMIND_LICENSE_KEY: optional('MaxMind GeoLite license key, paired with MAXMIND_ACCOUNT_ID.'),
 	API_ORIGIN: optional(
 		'Origin of the Go API that /api/* is forwarded to, e.g. http://server-realtalk.railway.internal:8080. Defaults to http://localhost:8080 in dev.'
 	)

@@ -28,7 +28,7 @@
 	});
 
 	const hrefOf = (r) =>
-		r.kind === 'market' ? `/learn/markets/${r.id}` : `/learn/markets/${r.market.id}/${r.id}`;
+		r.kind === 'market' ? `/map/markets/${r.id}` : `/map/markets/${r.market.id}/${r.id}`;
 	const metaOf = (r) =>
 		r.kind === 'market'
 			? (TIERS[r.tier]?.label ?? '')

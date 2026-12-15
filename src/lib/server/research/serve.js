@@ -10,7 +10,7 @@
  *   GET /api/v1/research/search?q=                   cities and zip codes
  *   GET /api/v1/research/recommended                 RealTalk Recommends (see recommended.js)
  *
- * Signed-in members only. Every answer says who's asking: `viewer: { tier }`, one of free, plus
+ * Signed-in members only, except near-me and snapshot (Your market on the public feed). Every answer says who's asking: `viewer: { tier }`, one of free, plus
  * or elite, from apps/server (GET /api/v1/me/membership → { tier }). Until apps/server answers
  * that, everyone is free. On a build with no Clerk key (local dev, the test build) nobody can
  * sign in, so it answers as Elite; the header x-preview-tier: free|plus previews the others.
@@ -25,8 +25,13 @@ import data from './markets.json';
 import hoodData from './hoods.json';
 import { RECOMMENDED } from './recommended.js';
 import { BETA } from '#lib/beta.js';
+import { nearMe, snapshot } from './snapshot.js';
+import { trendsNow } from './live.js';
 
 const PREFIX = '/api/v1/research';
+
+// Start the live market lines as soon as the service is up, not on the first visit.
+trendsNow(data.markets);
 const TIERS = ['free', 'plus', 'elite'];
 
 /** The numbers the market list shows (and Find my market uses). */
@@ -255,6 +260,10 @@ const newestEmployers = data.markets
 export async function serveResearch({ request, url }, apiOrigin) {
 	if (request.method !== 'GET') return json({ error: 'Not allowed.' }, 405);
 	if (url.pathname === `${PREFIX}/employers`) return json({ employers: newestEmployers });
+	// Your market sits on the public feed: anyone gets their city's snapshot, signed in or not.
+	if (url.pathname === `${PREFIX}/near-me`) return json(await nearMe(data.markets, request, url));
+	if (url.pathname === `${PREFIX}/snapshot`)
+		return json(snapshot(byId, data.sources, url, data.markets));
 
 	const open = !publicEnv.PUBLIC_CLERK_PUBLISHABLE_KEY;
 	const token = open ? null : await signedIn(request);

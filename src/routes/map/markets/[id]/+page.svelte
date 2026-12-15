@@ -139,10 +139,10 @@
 <PageSheet title={place || 'Market'} intro={market?.summary || tier?.note || ''}>
 	<div class="mp">
 		<nav class="mp__crumbs" aria-label="Breadcrumb">
-			<a href="/learn">Learn</a> ›
-			<a href="/learn/markets">Markets</a>
+			<a href="/map">Map</a> ›
+			<a href="/map#research">Markets</a>
 			{#each chain as c (c.id)}
-				› <a href="/learn/markets/{c.id}">{c.name}</a>
+				› <a href="/map/markets/{c.id}">{c.name}</a>
 			{/each}
 		</nav>
 
@@ -155,17 +155,17 @@
 				note="Market research is coming soon. Browse the markets we have."
 			>
 				{#snippet action()}
-					<Button variant="primary" href="/learn/markets">All markets</Button>
+					<Button variant="primary" href="/map#research">All markets</Button>
 				{/snippet}
 			</EmptyState>
 		{:else}
 			<p class="mp__tier">
-				{tier?.label ?? market.tier}{#if parent}&nbsp;near <a href="/learn/markets/{parent.id}"
+				{tier?.label ?? market.tier}{#if parent}&nbsp;near <a href="/map/markets/{parent.id}"
 						>{placeName(parent)}</a
 					>{/if}
 			</p>
 
-			<Button variant="tint" size="compact" href="/learn/markets/compare?ids={market.id}">
+			<Button variant="tint" size="compact" href="/map/markets/compare?ids={market.id}">
 				Compare {market.name} with other markets
 			</Button>
 
@@ -297,7 +297,7 @@
 							<ul class="mp__hoods">
 								{#each showAllHoods ? hoods : hoods.slice(0, HOOD_PAGE) as h (h.id)}
 									<li>
-										<a class="mp__hood" href="/learn/markets/{market.id}/{h.id}">
+										<a class="mp__hood" href="/map/markets/{market.id}/{h.id}">
 											<span class="mp__hood-name">{h.name}</span>
 											{#if h.scores?.cashflow}
 												<span class="mp__hood-heat"

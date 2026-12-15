@@ -1,5 +1,6 @@
 <script>
 	import SearchMap from '#lib/components/SearchMap/SearchMap.svelte';
+	import MarketResearch from '#lib/learn/markets/MarketResearch.svelte';
 	import MapTools from '#lib/components/MapTools/MapTools.svelte';
 	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
 	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
@@ -580,6 +581,11 @@
 					tools={mapTools}
 					bind:toolsOpen
 				/>
+				<a class="map__research" href="#research">
+					<Icon name="chart" size={18} />
+					Research markets
+					<Icon name="chevron-down" size={16} />
+				</a>
 			</div>
 		</div>
 		<div class="map__list">
@@ -594,6 +600,9 @@
 			</div>
 		{/if}
 		<div class="map__peek-placeholder" aria-hidden="true"></div>
+		<section id="research" class="map__more" aria-label="Research markets">
+			<MarketResearch />
+		</section>
 	{/if}
 </main>
 
@@ -617,6 +626,56 @@
 
 	.map__stage {
 		position: relative;
+	}
+
+	/* Market research, under the map: scroll down from the map to reach it. */
+	.map__more {
+		max-width: 100rem;
+		margin: 0 auto;
+		padding: var(--rt-space-7) var(--rt-gutter) var(--rt-space-8);
+		box-sizing: border-box;
+		scroll-margin-top: var(--map-masthead-height);
+	}
+	:global(html:has(#research)) {
+		scroll-behavior: smooth;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(html:has(#research)) {
+			scroll-behavior: auto;
+		}
+	}
+
+	/* Link to the market research tool, floating over the map on larger screens. */
+	.map__research {
+		position: absolute;
+		left: 50%;
+		bottom: var(--rt-space-5);
+		transform: translateX(-50%);
+		z-index: 5;
+		display: none;
+		align-items: center;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-2) var(--rt-space-4);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-body-size);
+		font-weight: var(--rt-title-weight);
+		text-decoration: none;
+		box-shadow: 0 4px 16px rgba(11, 18, 32, 0.18);
+	}
+	.map__research:hover {
+		color: var(--rt-blue-text);
+	}
+	.map__research:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: 2px;
+	}
+	@media (min-width: 768px) {
+		.map__research {
+			display: inline-flex;
+		}
 	}
 
 	.map__peek-placeholder {

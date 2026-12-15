@@ -41,20 +41,26 @@
 				</dl>
 			</section>
 
-			<section aria-label="How long it lasts">
-				<SectionHead title="How long it lasts" level={2} size="title" />
-				<Card>
-					<FigureList figures={topic.lifespans} />
-				</Card>
-				<p class="topic__fine">
-					Typical ranges. Climate, install quality and upkeep move them. Ask the seller for ages and
-					receipts.
-				</p>
-			</section>
+			{#if topic.lifespans?.length}
+				<section aria-label={topic.lifespanTitle ?? 'How long it lasts'}>
+					<SectionHead title={topic.lifespanTitle ?? 'How long it lasts'} level={2} size="title" />
+					<Card>
+						<FigureList figures={topic.lifespans} />
+					</Card>
+					<p class="topic__fine">
+						{topic.lifespanNote ??
+							'Typical ranges. Climate, install quality and upkeep move them. Ask the seller for ages and receipts.'}
+					</p>
+				</section>
+			{/if}
 		</div>
 
-		<section aria-label="Red flags on a walkthrough">
-			<SectionHead title="Red flags on a walkthrough" level={2} size="title" />
+		<section aria-label={topic.flagsTitle ?? 'Red flags on a walkthrough'}>
+			<SectionHead
+				title={topic.flagsTitle ?? 'Red flags on a walkthrough'}
+				level={2}
+				size="title"
+			/>
 			<ul class="topic__flags">
 				{#each topic.redFlags as flag (flag)}
 					<li><span class="topic__flag-icon"><Icon name="eye" size={18} /></span>{flag}</li>
@@ -62,27 +68,29 @@
 			</ul>
 		</section>
 
-		<section aria-label="Common repairs">
-			<SectionHead title="Common repairs" level={2} size="title" />
-			<ul class="topic__repairs">
-				{#each topic.repairs as r (r.name)}
-					<li>
-						<Card>
-							<div class="repair">
-								<h3 class="repair__name">{r.name}</h3>
-								<p class="repair__note">{r.note}</p>
-								<div class="repair__tags">
-									<Tag label={WHO[r.who]} kind={r.who === 'pro' ? 'accent' : 'plain'} />
-									<span class="repair__cost" title={COST[r.cost].note}>
-										<b>{COST[r.cost].mark}</b> · {COST[r.cost].note}
-									</span>
+		{#if topic.repairs?.length}
+			<section aria-label={topic.repairsTitle ?? 'Common repairs'}>
+				<SectionHead title={topic.repairsTitle ?? 'Common repairs'} level={2} size="title" />
+				<ul class="topic__repairs">
+					{#each topic.repairs as r (r.name)}
+						<li>
+							<Card>
+								<div class="repair">
+									<h3 class="repair__name">{r.name}</h3>
+									<p class="repair__note">{r.note}</p>
+									<div class="repair__tags">
+										<Tag label={WHO[r.who]} kind={r.who === 'pro' ? 'accent' : 'plain'} />
+										<span class="repair__cost" title={COST[r.cost].note}>
+											<b>{COST[r.cost].mark}</b> · {COST[r.cost].note}
+										</span>
+									</div>
 								</div>
-							</div>
-						</Card>
-					</li>
-				{/each}
-			</ul>
-		</section>
+							</Card>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
 		<section aria-label="For your deal">
 			<SectionHead title="For your deal" level={2} size="title" />

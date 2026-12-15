@@ -149,3 +149,20 @@ export function lineage(markets, market) {
 }
 
 export const placeName = (m) => (m?.state ? `${m.name}, ${m.state}` : (m?.name ?? ''));
+
+export async function getSnapshot(ids) {
+	if (!ids?.length) return null;
+	return get(`/snapshot?ids=${ids.map(encodeURIComponent).join(',')}`);
+}
+
+const COARSE_DEGREES = 1;
+
+export async function findNearMe(coords) {
+	const query = coords
+		? `?${new URLSearchParams({
+				lat: coords.latitude.toFixed(COARSE_DEGREES),
+				lon: coords.longitude.toFixed(COARSE_DEGREES)
+			})}`
+		: '';
+	return get(`/near-me${query}`);
+}
