@@ -1,8 +1,11 @@
 <script>
+	import Surface from '../Surface/Surface.svelte';
+
 	let { title = '', note = '', mark, children } = $props();
 </script>
 
-<section class="rt-course-group" aria-label={title}>
+<Surface as="section" padded={false} fill aria-label={title}>
+<div class="rt-course-group">
 	<header class="rt-course-group__head">
 		{#if mark}<span class="rt-course-group__mark">{@render mark()}</span>{/if}
 		<div class="rt-course-group__text">
@@ -13,7 +16,8 @@
 	<ul class="rt-course-group__rows">
 		{@render children?.()}
 	</ul>
-</section>
+</div>
+</Surface>
 
 <style>
 	.rt-course-group {
@@ -23,10 +27,7 @@
 		box-sizing: border-box;
 		height: 100%;
 		padding: var(--rt-space-5);
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-lift);
+		border-radius: inherit;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}

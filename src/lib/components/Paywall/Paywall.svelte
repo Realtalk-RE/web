@@ -101,9 +101,9 @@
 	}
 
 	.rt-paywall--card {
-		border-radius: var(--rt-radius-squircle-40);
+		border-radius: var(--rt-radius-card);
 		corner-shape: var(--rt-corner-shape);
-		box-shadow: var(--rt-shadow-lift);
+		box-shadow: inset 0 0 0 1px var(--rt-card-edge);
 	}
 
 	.rt-paywall--sheet {
