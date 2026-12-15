@@ -104,7 +104,7 @@
 	.coin-mark {
 		fill: var(--rt-gold-5);
 		font-family: var(--rt-font-family);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.station {
 		cursor: pointer;

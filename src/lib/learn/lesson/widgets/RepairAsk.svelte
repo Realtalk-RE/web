@@ -123,7 +123,7 @@
 	}
 	.verdict {
 		fill: var(--rt-ink);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.tick {
 		fill: none;
@@ -164,7 +164,7 @@
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 700;
+		font-weight: 600;
 		text-align: left;
 		cursor: pointer;
 		transition:
@@ -185,7 +185,7 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.tick {
 			stroke-dasharray: 12;
-			animation: draw 260ms var(--rt-motion-ease-out) backwards;
+			animation: draw var(--rt-motion) var(--rt-motion-ease-out) backwards;
 		}
 	}
 	@keyframes draw {

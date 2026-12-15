@@ -104,7 +104,7 @@
 		gap: 0.25rem;
 		min-width: 0;
 		font-family: var(--rt-font-family);
-		animation: rt-field-in 320ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+		animation: rt-field-in var(--rt-motion-slow) var(--rt-motion-ease) both;
 		animation-delay: calc(min(var(--rt-field-index), 6) * 40ms);
 	}
 
@@ -121,7 +121,7 @@
 		box-shadow:
 			inset 0 0 0 1px var(--rt-line),
 			0 0 0 0 transparent;
-		transition: box-shadow 160ms ease-out;
+		transition: box-shadow var(--rt-motion) ease-out;
 	}
 	.rt-field__box--focused {
 		box-shadow:
@@ -132,7 +132,7 @@
 		box-shadow:
 			inset 0 0 0 1px var(--rt-error),
 			0 0 0 1px var(--rt-error);
-		animation: rt-field-shake 280ms ease-in-out;
+		animation: rt-field-shake var(--rt-motion) ease-in-out;
 	}
 	.rt-field__box--disabled {
 		opacity: var(--rt-disabled-opacity);
@@ -144,7 +144,7 @@
 		letter-spacing: var(--rt-meta-tracking);
 		color: var(--rt-ink-2);
 		transition:
-			color 160ms ease-out,
+			color var(--rt-motion) ease-out,
 			transform 240ms cubic-bezier(0.22, 1.4, 0.36, 1);
 		transform-origin: left center;
 	}
@@ -197,7 +197,7 @@
 	}
 	select {
 		appearance: none;
-		padding-right: 1.75rem;
+		padding-right: var(--rt-space-6);
 		cursor: pointer;
 	}
 	.rt-field__chevron {
@@ -205,7 +205,7 @@
 		right: 0;
 		color: var(--rt-ink-2);
 		pointer-events: none;
-		transition: transform 240ms cubic-bezier(0.22, 1.4, 0.36, 1);
+		transition: transform var(--rt-motion) var(--rt-motion-ease);
 	}
 	.rt-field__box--focused .rt-field__chevron {
 		transform: rotate(180deg);
@@ -219,11 +219,11 @@
 		border-radius: var(--rt-radius-pill);
 		background: color-mix(in srgb, var(--rt-blue) 12%, transparent);
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		font-weight: 600;
 		color: var(--rt-blue-text);
 		pointer-events: none;
-		animation: rt-field-tag-in 240ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+		animation: rt-field-tag-in var(--rt-motion) var(--rt-motion-ease) both;
 	}
 
 	.rt-field__message {
@@ -235,7 +235,7 @@
 	}
 	.rt-field__message--error {
 		color: var(--rt-error);
-		animation: rt-field-message-in 200ms ease-out both;
+		animation: rt-field-message-in var(--rt-motion) ease-out both;
 	}
 
 	@keyframes rt-field-in {

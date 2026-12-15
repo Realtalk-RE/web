@@ -124,14 +124,14 @@
 
 	.rt-video-rail__len {
 		height: 1.625rem;
-		padding: 0 0.625rem;
+		padding: 0 var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
 		background: color-mix(in srgb, var(--rt-ink) 62%, transparent);
-		line-height: 1.625rem;
+		line-height: var(--rt-title-line);
 	}
 
 	.rt-video-rail__title {
-		padding: 0.875rem 0.625rem 0.625rem;
+		padding: var(--rt-space-4) var(--rt-space-3) var(--rt-space-3);
 		font-weight: 600;
 	}
 
@@ -143,7 +143,7 @@
 
 	.rt-video-rail__dots {
 		display: flex;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 
 	.rt-video-rail__dot {
@@ -154,7 +154,7 @@
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-line);
 		cursor: pointer;
-		transition: width 120ms ease-out;
+		transition: width var(--rt-motion-press) ease-out;
 	}
 
 	.rt-video-rail__dot[aria-selected='true'] {

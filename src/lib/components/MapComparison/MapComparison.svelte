@@ -168,7 +168,7 @@
 		left: 1.5rem;
 		width: 21rem;
 		max-height: calc(100% - 3rem);
-		padding: 1.25rem;
+		padding: var(--rt-space-5);
 		background: var(--rt-paper);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -200,7 +200,7 @@
 		width: 0.5rem;
 		height: 0.5rem;
 		border-radius: 50%;
-		margin-right: 0.375rem;
+		margin-right: var(--rt-space-2);
 	}
 	.rt-map-comparison__dot--this {
 		background: var(--rt-ink);
@@ -231,7 +231,7 @@
 		cursor: pointer;
 	}
 	.rt-map-comparison__save {
-		padding: 0.625rem 1.25rem;
+		padding: var(--rt-space-3) var(--rt-space-5);
 		border: none;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);

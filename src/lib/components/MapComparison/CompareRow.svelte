@@ -67,7 +67,7 @@
 	}
 
 	.rt-compare-row__label {
-		margin: 0 0 0.375rem;
+		margin: 0 0 var(--rt-space-2);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		color: var(--rt-ink-2);
@@ -76,7 +76,7 @@
 	.rt-compare-row__values {
 		display: flex;
 		justify-content: space-between;
-		margin-bottom: 0.375rem;
+		margin-bottom: var(--rt-space-2);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		font-weight: 600;
@@ -110,7 +110,7 @@
 	.rt-compare-row--split {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 	.rt-compare-row--split .rt-compare-row__label {
 		margin: 0;
@@ -127,7 +127,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		min-width: 0;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);

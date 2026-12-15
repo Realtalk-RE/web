@@ -68,7 +68,7 @@
 		display: grid;
 		grid-template-columns: 4rem minmax(0, 1fr);
 		gap: 0.75rem;
-		padding: 0.875rem 0;
+		padding: var(--rt-space-4) 0;
 		border-top: 1px solid var(--rt-line);
 		color: var(--rt-ink);
 		text-decoration: none;

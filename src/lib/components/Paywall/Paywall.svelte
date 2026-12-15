@@ -81,7 +81,7 @@
 	.rt-paywall {
 		display: flex;
 		justify-content: center;
-		padding: 2.5rem 2rem 1.5rem;
+		padding: var(--rt-space-7) 2rem 1.5rem;
 		background: var(--rt-paper);
 		color: var(--rt-ink);
 		font-family: var(--rt-font-family);
@@ -171,7 +171,7 @@
 	.rt-paywall__benefits li {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 	}
 
 	.rt-paywall__benefits :global(svg) {
@@ -212,7 +212,7 @@
 
 	@media (max-width: 767px) {
 		.rt-paywall {
-			padding: 2rem 1.25rem 1.25rem;
+			padding: 2rem var(--rt-space-5) var(--rt-space-5);
 		}
 	}
 </style>

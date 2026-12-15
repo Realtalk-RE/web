@@ -97,7 +97,7 @@
 	}
 
 	.rt-map-popup__body {
-		padding: 1rem 1.25rem 1.25rem;
+		padding: 1rem var(--rt-space-5) var(--rt-space-5);
 	}
 
 	.rt-map-popup__price {
@@ -170,7 +170,7 @@
 
 	.rt-map-popup__cta {
 		width: 100%;
-		padding: 0.875rem;
+		padding: var(--rt-space-4);
 		border: none;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);

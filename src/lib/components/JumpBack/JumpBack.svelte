@@ -85,7 +85,7 @@
 		color: var(--rt-ink);
 		cursor: pointer;
 		opacity: 0;
-		transition: opacity 150ms ease;
+		transition: opacity var(--rt-motion-press) ease;
 	}
 	.rt-jump__item:hover .rt-jump__close,
 	.rt-jump__close:focus-visible {

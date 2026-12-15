@@ -1491,10 +1491,10 @@
 	.quick__who-action--bad :global(.rt-button) {
 		background: var(--rt-error);
 		color: var(--rt-paper);
-		transition: background-color 200ms ease-out;
+		transition: background-color var(--rt-motion) ease-out;
 	}
 	.quick__who-action--shake {
-		animation: quick-shake 520ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+		animation: quick-shake var(--rt-motion-slow) var(--rt-motion-ease) both;
 	}
 	@keyframes quick-shake {
 		10%,
@@ -1548,7 +1548,7 @@
 	.quick__big {
 		font-size: calc(var(--rt-display-size) * 1.5);
 		line-height: calc(var(--rt-display-line) * 1.4);
-		font-weight: 500;
+		font-weight: 600;
 		letter-spacing: -0.035em;
 	}
 	.quick__per {
@@ -1581,7 +1581,7 @@
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
 		transition:
-			background-color 200ms ease-out,
+			background-color var(--rt-motion) ease-out,
 			border-color 200ms ease-out,
 			color 200ms ease-out,
 			transform 200ms ease-out;
@@ -1650,7 +1650,7 @@
 		text-align: left;
 		cursor: pointer;
 		transition:
-			background-color 160ms ease-out,
+			background-color var(--rt-motion) ease-out,
 			box-shadow 200ms ease-out,
 			opacity 160ms ease-out;
 	}
@@ -1674,15 +1674,15 @@
 		pointer-events: none;
 	}
 	:global(::view-transition-group(rt-pad)) {
-		animation-duration: 560ms;
-		animation-timing-function: cubic-bezier(0.22, 1.1, 0.36, 1);
+		animation-duration: var(--rt-motion-slow);
+		animation-timing-function: var(--rt-motion-ease);
 		z-index: calc(var(--rt-z-raised) + 3);
 	}
 	:global(::view-transition-old(rt-pad)) {
-		animation: quick-pad-out 200ms ease-in both;
+		animation: quick-pad-out var(--rt-motion) ease-in both;
 	}
 	:global(::view-transition-new(rt-pad)) {
-		animation: quick-pad-in 460ms cubic-bezier(0.22, 1.1, 0.36, 1) 120ms both;
+		animation: quick-pad-in var(--rt-motion-slow) var(--rt-motion-ease) var(--rt-motion-press) both;
 	}
 	@keyframes quick-pad-out {
 		to {
@@ -1700,7 +1700,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-3);
-		transition: transform 240ms cubic-bezier(0.22, 1.1, 0.36, 1);
+		transition: transform var(--rt-motion) var(--rt-motion-ease);
 	}
 	.quick__item {
 		display: flex;
@@ -1721,7 +1721,7 @@
 	.quick__item:hover .quick__chip.quick__clear,
 	.quick__row:focus-visible + .quick__chip.quick__clear {
 		display: inline-flex;
-		animation: quick-clear-in 280ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+		animation: quick-clear-in var(--rt-motion) var(--rt-motion-ease) both;
 	}
 	@keyframes quick-clear-in {
 		from {
@@ -1730,7 +1730,7 @@
 		}
 	}
 	:global(::view-transition-group(rt-save-panel)) {
-		animation-duration: 400ms;
+		animation-duration: var(--rt-motion-slow);
 		animation-timing-function: ease-in-out;
 		z-index: calc(var(--rt-z-raised) + 2);
 	}
@@ -1741,7 +1741,7 @@
 		object-fit: none;
 		object-position: top center;
 		overflow: clip;
-		animation: quick-save-fade 400ms ease-in-out both;
+		animation: quick-save-fade var(--rt-motion-slow) ease-in-out both;
 	}
 	:global(::view-transition-old(rt-save-panel)) {
 		animation-direction: reverse;
@@ -1765,7 +1765,7 @@
 		background: var(--rt-blue);
 		color: var(--rt-paper);
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		font-weight: 600;
 	}
 	.quick__editing::before {
@@ -1784,7 +1784,7 @@
 		vertical-align: -0.05em;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-blue);
-		animation: quick-blink 1s steps(1) infinite;
+		animation: quick-blink var(--rt-motion-slow) steps(1) infinite;
 	}
 	.quick__address {
 		box-sizing: border-box;
@@ -1801,7 +1801,7 @@
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		text-align: left;
-		transition: box-shadow 160ms ease-out;
+		transition: box-shadow var(--rt-motion) ease-out;
 	}
 	.quick__address:focus {
 		outline: none;
@@ -1863,7 +1863,7 @@
 		background: var(--rt-ink);
 		color: var(--rt-paper);
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		font-weight: 600;
 	}
 	.quick__ask {
@@ -1924,7 +1924,7 @@
 		white-space: nowrap;
 		cursor: pointer;
 		transition:
-			background-color 200ms ease-out,
+			background-color var(--rt-motion) ease-out,
 			border-color 200ms ease-out,
 			color 200ms ease-out;
 	}
@@ -2007,7 +2007,7 @@
 		background: var(--rt-error);
 		color: var(--rt-paper);
 		box-shadow: none;
-		animation: quick-chip-shake 520ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+		animation: quick-chip-shake var(--rt-motion-slow) var(--rt-motion-ease) both;
 	}
 	.quick__chip.quick__chip--shake :global(svg) {
 		color: var(--rt-paper);
@@ -2041,13 +2041,13 @@
 		background: var(--rt-wash);
 	}
 	.quick__row-name {
-		font-size: 1.25rem;
+		font-size: var(--rt-title-size);
 		line-height: 1.75rem;
 		font-weight: 600;
 		color: var(--rt-ink);
 	}
 	.quick__row-value {
-		font-size: 1.25rem;
+		font-size: var(--rt-title-size);
 		line-height: 1.75rem;
 		font-weight: 600;
 		color: var(--rt-ink);
@@ -2101,7 +2101,7 @@
 	}
 	.quick__pad-value {
 		line-height: 1.2;
-		font-weight: 500;
+		font-weight: 600;
 		letter-spacing: -0.04em;
 		padding: var(--rt-space-5) 0 var(--rt-space-2);
 		display: flex;
@@ -2131,10 +2131,10 @@
 		font: inherit;
 		font-size: var(--rt-display-size);
 		line-height: var(--rt-display-line);
-		font-weight: 500;
+		font-weight: 600;
 		cursor: pointer;
 		transition:
-			background-color 120ms ease-out,
+			background-color var(--rt-motion-press) ease-out,
 			box-shadow 90ms ease-out,
 			translate 90ms ease-out;
 	}
@@ -2208,7 +2208,7 @@
 		padding-top: var(--rt-space-2);
 	}
 	.quick__heading {
-		font-size: 1.25rem;
+		font-size: var(--rt-title-size);
 		line-height: 1.75rem;
 		font-weight: 600;
 		color: var(--rt-ink);
@@ -2216,7 +2216,7 @@
 	.quick__sub {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 500;
+		font-weight: 600;
 		color: var(--rt-ink);
 	}
 	.quick__stack {
@@ -2259,7 +2259,7 @@
 	.quick__sheet-figure {
 		font-size: calc(var(--rt-display-size) * 1.5);
 		line-height: calc(var(--rt-display-line) * 1.3);
-		font-weight: 500;
+		font-weight: 600;
 		letter-spacing: -0.035em;
 		color: var(--rt-up);
 	}
@@ -2414,7 +2414,7 @@
 			border-radius: 0;
 			box-shadow: none;
 			animation-name: quick-fade-in;
-			animation-duration: 240ms;
+			animation-duration: var(--rt-motion);
 		}
 		:global(dialog.rt-sheet[open]:has(.quick__sheet-body--full) > .rt-sheet__grab) {
 			display: none;
@@ -2435,7 +2435,7 @@
 	}
 	:global(dialog.rt-sheet[open]:has(.quick__sheet-body--fading)),
 	:global(dialog.rt-sheet[open]:has(.quick__sheet-body--fading))::backdrop {
-		animation: quick-fade-out 220ms ease-in forwards;
+		animation: quick-fade-out var(--rt-motion) ease-in forwards;
 	}
 	@keyframes quick-fade-in {
 		from {
@@ -2540,7 +2540,7 @@
 			text-align: left;
 			cursor: pointer;
 			box-shadow: var(--rt-shadow-lift);
-			animation: quick-sheet-up 320ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+			animation: quick-sheet-up var(--rt-motion-slow) var(--rt-motion-ease) both;
 		}
 		.quick__live::before {
 			content: '';

@@ -149,7 +149,7 @@
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
 		transition:
 			border-color var(--rt-motion) ease,

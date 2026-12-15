@@ -75,7 +75,7 @@
 		color: var(--rt-ink-2);
 	}
 	.portfolio__steps {
-		padding-left: 1.25rem;
+		padding-left: var(--rt-space-5);
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;

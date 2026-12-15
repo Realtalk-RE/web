@@ -62,10 +62,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		padding: 0.875rem;
+		padding: var(--rt-space-4);
 	}
 	.rt-market-tile__mark ~ .rt-market-tile__words {
-		padding-top: 0.625rem;
+		padding-top: var(--rt-space-3);
 	}
 	.rt-market-tile__mark {
 		position: absolute;

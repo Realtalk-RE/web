@@ -40,7 +40,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		padding: 1.25rem;
+		padding: var(--rt-space-5);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
@@ -56,12 +56,12 @@
 		top: 1rem;
 		right: 1rem;
 		height: 1.5rem;
-		padding: 0 0.625rem;
+		padding: 0 var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
 		background: color-mix(in srgb, var(--rt-blue) 12%, transparent);
 		color: var(--rt-blue-text);
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		font-weight: 600;
 		white-space: nowrap;
 	}
@@ -83,7 +83,7 @@
 	.rt-price-chart__unit {
 		margin-left: 0.25rem;
 		font-size: var(--rt-body-size);
-		font-weight: 500;
+		font-weight: 600;
 		letter-spacing: var(--rt-body-tracking);
 		color: var(--rt-ink-2);
 	}

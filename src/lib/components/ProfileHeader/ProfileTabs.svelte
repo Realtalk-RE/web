@@ -81,7 +81,7 @@
 
 	@media (max-width: 767px) {
 		.rt-profile-tabs__tab {
-			gap: 0.375rem;
+			gap: var(--rt-space-2);
 			padding: 0 0.5rem;
 		}
 		.rt-profile-tabs__tab img {

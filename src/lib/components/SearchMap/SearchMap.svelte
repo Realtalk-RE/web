@@ -531,11 +531,11 @@
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
-		padding: 0.75rem 1.25rem 1.25rem;
+		padding: 0.75rem var(--rt-space-5) var(--rt-space-5);
 		border-radius: var(--rt-search-map-sheet-radius, var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0);
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-raise);
-		transition: height 0.28s ease;
+		transition: height var(--rt-motion) ease;
 	}
 	.rt-search-map__sheet--dragging {
 		transition: none;
@@ -574,7 +574,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		height: 3rem;
-		padding: 0 1.25rem;
+		padding: 0 var(--rt-space-5);
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);
@@ -616,7 +616,7 @@
 		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding-bottom: 4.5rem;
+		padding-bottom: var(--rt-space-8);
 	}
 
 	/* Layers picker — a small card beside the control stack. */
@@ -632,7 +632,7 @@
 		box-shadow: var(--rt-shadow-lift);
 	}
 	.rt-search-map__layers-title {
-		margin: 0.25rem 0.5rem 0.375rem;
+		margin: 0.25rem 0.5rem var(--rt-space-2);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
@@ -640,7 +640,7 @@
 	.rt-search-map__layer {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 		width: 100%;
 		padding: 0.5rem;
 		border: 0;
@@ -652,7 +652,7 @@
 		line-height: var(--rt-body-line);
 		text-align: left;
 		cursor: pointer;
-		transition: background-color 0.15s ease;
+		transition: background-color var(--rt-motion-press) ease;
 	}
 	.rt-search-map__layer:hover,
 	.rt-search-map__layer--on {
@@ -679,7 +679,7 @@
 	}
 	.rt-search-map__legend :global(.rt-map-legend-card) {
 		gap: 0.75rem;
-		padding-right: 1.25rem;
+		padding-right: var(--rt-space-5);
 	}
 	.rt-search-map__legend :global(.rt-map-legend-card__scale) {
 		flex: 1 1 auto;
@@ -765,7 +765,7 @@
 
 	.rt-search-map__panel-title {
 		margin: 0;
-		padding: 1rem 1.25rem 0.75rem;
+		padding: 1rem var(--rt-space-5) 0.75rem;
 		font-size: var(--rt-title-size);
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);

@@ -99,7 +99,7 @@
 		border: none;
 		background: transparent;
 		color: var(--rt-ink-2);
-		font-size: 1rem;
+		font-size: var(--rt-body-size);
 		cursor: pointer;
 	}
 
@@ -124,7 +124,7 @@
 	.rt-filter-sheet__strategies {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 	}
 
 	.rt-filter-sheet--desktop {
@@ -143,13 +143,13 @@
 		padding: 0 0.5rem;
 	}
 	.rt-filter-sheet--desktop .rt-filter-sheet__footer {
-		padding: 1.25rem 2rem;
+		padding: var(--rt-space-5) 2rem;
 	}
 
 	.rt-filter-sheet__footer {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 1.25rem 1.5rem;
+		padding: var(--rt-space-5) 1.5rem;
 	}
 </style>

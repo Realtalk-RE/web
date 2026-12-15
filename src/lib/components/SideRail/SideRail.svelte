@@ -124,8 +124,8 @@
 		border-radius: var(--rt-radius-pill);
 		color: var(--rt-ink-2);
 		text-decoration: none;
-		font-weight: 500;
-		transition: background-color 120ms ease-out;
+		font-weight: 600;
+		transition: background-color var(--rt-motion-press) ease-out;
 	}
 
 	.rt-side-rail__row:hover,
@@ -165,7 +165,7 @@
 		padding: var(--rt-space-2) var(--rt-space-3) 0;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 500;
+		font-weight: 600;
 		color: var(--rt-ink-2);
 	}
 
@@ -231,7 +231,7 @@
 		min-height: 2.75rem;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
-		font-weight: 500;
+		font-weight: 600;
 		color: var(--rt-ink-2);
 	}
 

@@ -71,7 +71,7 @@
 	.in {
 		fill: var(--rt-paper);
 		font-family: var(--rt-font-family);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.drop {
 		fill: var(--rt-gold-3);
@@ -79,7 +79,7 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.drop {
-			animation: fall 1.4s ease-in infinite;
+			animation: fall var(--rt-motion-slow) ease-in infinite;
 		}
 	}
 	@keyframes fall {

@@ -171,7 +171,7 @@
 	.result-chart__banner-text b {
 		font-size: var(--rt-title-size, var(--rt-body-size));
 		line-height: var(--rt-title-line, var(--rt-body-line));
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--rt-up);
 	}
 	.result-chart__banner--bad .result-chart__banner-text b {
@@ -247,7 +247,7 @@
 		height: 100%;
 		border-radius: var(--rt-radius-pill);
 		background: color-mix(in srgb, var(--rt-ink) 22%, transparent);
-		transition: width 520ms cubic-bezier(0.22, 1.1, 0.36, 1);
+		transition: width var(--rt-motion-slow) var(--rt-motion-ease);
 	}
 	.result-chart__pick-row--best .result-chart__pick-bar {
 		background: var(--rt-up);

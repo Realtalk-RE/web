@@ -159,7 +159,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		padding: 1.75rem 1.75rem 1.25rem;
+		padding: var(--rt-space-6) var(--rt-space-6) var(--rt-space-5);
 		background: var(--rt-paper);
 	}
 
@@ -200,7 +200,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		padding-top: 0.875rem;
+		padding-top: var(--rt-space-4);
 		border-top: 2px dashed var(--rt-line);
 	}
 	.rt-receipt__group-label {
@@ -286,7 +286,7 @@
 	.rt-receipt__ratio {
 		display: flex;
 		flex-direction: column;
-		padding: 0.75rem 0.875rem;
+		padding: 0.75rem var(--rt-space-4);
 		border-radius: calc(var(--rt-radius-squircle-24) - 0.25rem);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);
@@ -306,14 +306,14 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 0.5rem;
-		padding-top: 0.875rem;
+		padding-top: var(--rt-space-4);
 		border-top: 2px dashed var(--rt-line);
 		text-align: center;
 	}
 	.rt-receipt__code {
 		display: flex;
 		height: 2.25rem;
-		transition: opacity 200ms ease-out;
+		transition: opacity var(--rt-motion) ease-out;
 	}
 	.rt-receipt__code span {
 		background: var(--rt-ink);
@@ -332,7 +332,7 @@
 	}
 	@container (max-width: 20rem) {
 		.rt-receipt__paper {
-			padding: 1.25rem 1rem 1rem;
+			padding: var(--rt-space-5) 1rem 1rem;
 		}
 		.rt-receipt__line {
 			display: grid;

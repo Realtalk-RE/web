@@ -92,7 +92,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 		text-align: center;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -105,7 +105,7 @@
 		display: grid;
 		grid-auto-flow: column;
 		grid-auto-columns: minmax(0, 1fr);
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		margin: 0;
 		padding: 0;
 		list-style: none;

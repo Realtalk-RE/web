@@ -111,7 +111,7 @@
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 		width: 100%;
 	}
 	.rr__list li {

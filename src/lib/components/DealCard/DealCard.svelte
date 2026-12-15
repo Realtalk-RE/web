@@ -81,7 +81,7 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink);
 		cursor: grab;
-		transition: background-color 120ms ease-out;
+		transition: background-color var(--rt-motion-press) ease-out;
 	}
 	@media (hover: hover) {
 		.rt-deal-card:hover {

@@ -100,7 +100,7 @@
 		flex: none;
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 		height: 2.75rem;
 		box-sizing: border-box;
 		padding: 0 1rem 0 0.25rem;
@@ -159,14 +159,14 @@
 		flex: none;
 		display: flex;
 		align-items: center;
-		gap: 0.3125rem;
+		gap: var(--rt-space-1);
 		height: 1.25rem;
-		padding: 0 0.5rem 0 0.4375rem;
+		padding: 0 0.5rem 0 var(--rt-space-2);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-error);
 		color: var(--rt-on-cta);
-		font-size: 0.6875rem;
-		line-height: 1.25rem;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-body-line);
 		font-weight: 600;
 		letter-spacing: 0.02em;
 	}
@@ -176,7 +176,7 @@
 		height: 0.375rem;
 		border-radius: 50%;
 		background: var(--rt-on-cta);
-		animation: rt-live-room-blink 1.2s ease-in-out infinite;
+		animation: rt-live-room-blink var(--rt-motion-slow) ease-in-out infinite;
 	}
 	@keyframes rt-live-room-blink {
 		0%,

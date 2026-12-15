@@ -55,7 +55,7 @@
 	.rt-manager-review {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 		padding: 1.5rem;
 		border-radius: var(--rt-radius-squircle-40);
 		corner-shape: var(--rt-corner-shape);
@@ -125,6 +125,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 </style>

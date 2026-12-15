@@ -182,13 +182,13 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 	}
 	.topic__flags li {
 		display: flex;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 		align-items: flex-start;
 	}
 	.topic__flag-icon {
@@ -198,7 +198,7 @@
 		color: var(--rt-blue-text);
 	}
 	.topic__tips {
-		padding-left: 1.25rem;
+		padding-left: var(--rt-space-5);
 		list-style: disc;
 	}
 	.topic__repairs {

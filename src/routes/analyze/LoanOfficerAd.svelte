@@ -88,7 +88,7 @@
 		font-size: var(--rt-display-size);
 		line-height: var(--rt-display-line);
 		letter-spacing: var(--rt-display-tracking);
-		font-weight: 500;
+		font-weight: 600;
 	}
 	.loan-ad p {
 		margin: 0;

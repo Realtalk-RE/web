@@ -91,18 +91,18 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-feed-item__media img {
-			transition: transform 450ms cubic-bezier(0.25, 1, 0.5, 1);
+			transition: transform var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 		.rt-feed-item:hover .rt-feed-item__media img,
 		.rt-feed-item:focus-visible .rt-feed-item__media img {
 			transform: scale(1.04);
-			transition-duration: 250ms;
+			transition-duration: var(--rt-motion);
 		}
 	}
 
 	.rt-feed-item__headline {
-		font-size: 1rem;
-		line-height: 1.5rem;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
 	}

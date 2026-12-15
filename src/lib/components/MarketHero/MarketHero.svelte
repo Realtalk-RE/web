@@ -134,7 +134,7 @@
 		width: 100%;
 		max-width: 64rem;
 		margin-inline: auto;
-		padding: 7rem var(--rt-gutter) 3rem;
+		padding: var(--rt-space-8) var(--rt-gutter) 3rem;
 	}
 	.rt-market-hero__mark {
 		display: inline-flex;

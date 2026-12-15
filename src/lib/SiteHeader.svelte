@@ -240,7 +240,7 @@
 		position: sticky;
 		top: 0;
 		z-index: var(--rt-z-header);
-		transition: transform 220ms ease-out;
+		transition: transform var(--rt-motion) ease-out;
 	}
 
 	.site-header:has(:global([aria-expanded='true'])),
@@ -286,11 +286,11 @@
 		display: grid;
 		grid-template-rows: 0fr;
 		background: var(--rt-paper);
-		transition: grid-template-rows 320ms var(--rt-motion-ease-out);
+		transition: grid-template-rows var(--rt-motion-slow) var(--rt-motion-ease-out);
 	}
 	.site-header__brief--open {
 		grid-template-rows: 1fr;
-		animation: site-header-expand 320ms var(--rt-motion-ease-out);
+		animation: site-header-expand var(--rt-motion-slow) var(--rt-motion-ease-out);
 	}
 	.site-header__brief-clip {
 		min-height: 0;

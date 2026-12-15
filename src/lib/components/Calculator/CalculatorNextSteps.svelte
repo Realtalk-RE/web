@@ -148,7 +148,7 @@
 	.rt-next-steps__done {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		padding: 0.75rem 0;
 		border-bottom: 1px solid var(--rt-line);
 	}
@@ -178,7 +178,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		padding: 1.25rem;
+		padding: var(--rt-space-5);
 		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
 		corner-shape: var(--rt-corner-shape);
 	}

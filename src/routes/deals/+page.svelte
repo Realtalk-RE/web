@@ -36,7 +36,8 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.deals__squad {
-			animation: squad-enter var(--rt-motion-slow) var(--rt-motion-ease-out) 80ms backwards;
+			animation: squad-enter var(--rt-motion-slow) var(--rt-motion-ease-out) var(--rt-motion-press)
+				backwards;
 		}
 	}
 	@keyframes squad-enter {

@@ -258,10 +258,10 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.done .order__chip {
-			animation: boop 360ms var(--rt-motion-ease);
+			animation: boop var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 		.bad .order__chip {
-			animation: shake 360ms ease;
+			animation: shake var(--rt-motion-slow) ease;
 		}
 	}
 	@keyframes boop {

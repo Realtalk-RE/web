@@ -158,10 +158,10 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.done {
-			animation: boop 380ms var(--rt-motion-ease);
+			animation: boop var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 		.miss {
-			animation: shake 360ms ease;
+			animation: shake var(--rt-motion-slow) ease;
 		}
 	}
 	@keyframes boop {

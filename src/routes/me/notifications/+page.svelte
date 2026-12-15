@@ -70,12 +70,12 @@
 	.alerts {
 		max-width: var(--rt-width-read);
 		margin: 0 auto;
-		padding: 2rem 1.25rem 4rem;
+		padding: 2rem var(--rt-space-5) 4rem;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
 	.alerts__title {
-		margin: 0 0 1.25rem;
+		margin: 0 0 var(--rt-space-5);
 		font-size: var(--rt-display-size);
 		line-height: var(--rt-display-line);
 		font-weight: var(--rt-display-weight);
@@ -100,7 +100,7 @@
 		display: flex;
 		gap: 0.75rem;
 		align-items: flex-start;
-		padding: 0.875rem 0.5rem;
+		padding: var(--rt-space-4) 0.5rem;
 		color: inherit;
 		text-decoration: none;
 		font-size: var(--rt-body-size);

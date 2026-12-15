@@ -24,8 +24,8 @@
 	.rt-calc-tile {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
-		padding: 0.875rem;
+		gap: var(--rt-space-3);
+		padding: var(--rt-space-4);
 		border-radius: calc(var(--rt-radius-squircle-24) + 0.25rem);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
@@ -44,7 +44,7 @@
 	/* A 16px frame 3px around a 13px tile (nested radius: outer − inset). */
 	.rt-calc-tile__frame {
 		align-self: flex-start;
-		padding: 3px;
+		padding: var(--rt-space-1);
 		border-radius: calc(var(--rt-radius-squircle-24) - 0.5rem);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
@@ -78,8 +78,8 @@
 	@media (max-width: 767px) {
 		.rt-calc-tile {
 			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
-			padding: 1.25rem;
-			gap: 0.875rem;
+			padding: var(--rt-space-5);
+			gap: var(--rt-space-4);
 		}
 		.rt-calc-tile__frame {
 			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);

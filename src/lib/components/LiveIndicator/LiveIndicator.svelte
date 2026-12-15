@@ -27,7 +27,7 @@
 		background: var(--rt-ink);
 		color: var(--rt-paper);
 		font-size: var(--rt-meta-size);
-		line-height: 1.25rem;
+		line-height: var(--rt-body-line);
 		font-weight: 600;
 		letter-spacing: var(--rt-meta-tracking);
 		text-transform: uppercase;

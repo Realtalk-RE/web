@@ -216,7 +216,7 @@
 	}
 	.rt-receipt-printer__light--done {
 		color: var(--rt-up);
-		animation: rt-receipt-printer-pop 160ms cubic-bezier(0.23, 1, 0.32, 1) both;
+		animation: rt-receipt-printer-pop var(--rt-motion) var(--rt-motion-ease) both;
 	}
 	.rt-receipt-printer__spinner {
 		width: 0.875rem;
@@ -224,7 +224,7 @@
 		border: 2px solid color-mix(in oklab, currentColor 30%, transparent);
 		border-top-color: currentColor;
 		border-radius: var(--rt-radius-pill);
-		animation: rt-receipt-printer-spin 800ms linear infinite;
+		animation: rt-receipt-printer-spin var(--rt-motion-slow) linear infinite;
 	}
 	.rt-receipt-printer__spinner--still {
 		animation: none;
@@ -243,8 +243,8 @@
 		white-space: nowrap;
 		font-size: var(--rt-meta-size);
 		line-height: 1;
-		font-weight: 500;
-		animation: rt-receipt-printer-rise 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+		font-weight: 600;
+		animation: rt-receipt-printer-rise var(--rt-motion) var(--rt-motion-ease) both;
 	}
 	.rt-receipt-printer__words--still {
 		animation: none;
@@ -281,7 +281,7 @@
 	}
 	.rt-receipt-printer__paper {
 		position: relative;
-		transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1);
+		transition: opacity var(--rt-motion) var(--rt-motion-ease);
 	}
 	.rt-receipt-printer__paper--hidden {
 		opacity: 0;
@@ -291,7 +291,7 @@
 		animation: rt-receipt-printer-step linear both;
 	}
 	.rt-receipt-printer__paper--smooth {
-		animation: rt-receipt-printer-glide cubic-bezier(0.77, 0, 0.175, 1) both;
+		animation: rt-receipt-printer-glide var(--rt-motion-ease) both;
 	}
 
 	@keyframes rt-receipt-printer-step {

@@ -309,7 +309,7 @@
 	}
 
 	.rt-city__dock {
-		padding: 1rem var(--rt-container-inset, 1.25rem);
+		padding: 1rem var(--rt-container-inset, var(--rt-space-5));
 		box-sizing: border-box;
 		min-width: 0;
 	}
@@ -493,7 +493,7 @@
 		justify-content: space-between;
 		gap: 1rem;
 		min-height: 5.75rem;
-		padding: 0.75rem var(--rt-container-inset, 1.25rem);
+		padding: 0.75rem var(--rt-container-inset, var(--rt-space-5));
 		box-sizing: border-box;
 	}
 	.rt-city__words {
@@ -537,20 +537,20 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-city__build {
-			animation: rt-city-rise 0.6s var(--rt-motion-ease) both;
+			animation: rt-city-rise var(--rt-motion-slow) var(--rt-motion-ease) both;
 			animation-delay: calc(var(--order) * 45ms);
 		}
 		.rt-city__lot--property {
-			transition: transform 0.2s var(--rt-motion-ease);
+			transition: transform var(--rt-motion) var(--rt-motion-ease);
 		}
 		.rt-city__lot--property.is-selected {
 			transform: translateY(-5px);
 		}
 		.rt-city__marker {
-			animation: rt-city-bob 2.4s ease-in-out infinite;
+			animation: rt-city-bob var(--rt-motion-slow) ease-in-out infinite;
 		}
 		.rt-city__car {
-			animation: rt-city-drive var(--seconds, 9s) linear var(--delay, 0s) infinite;
+			animation: rt-city-drive var(--seconds, var(--rt-motion-slow)) linear var(--delay, 0s) infinite;
 		}
 		.rt-city__train {
 			--seconds: 16s;
@@ -560,12 +560,12 @@
 			--delay: -4s;
 		}
 		.rt-city__yacht {
-			animation: rt-city-drift 3.2s ease-in-out infinite;
+			animation: rt-city-drift var(--rt-motion-slow) ease-in-out infinite;
 			animation-delay: calc(var(--order) * -0.9s);
 		}
 		.rt-city--loading .rt-city__lot,
 		.rt-city--loading .rt-city__bar {
-			animation: rt-city-pulse 1.4s var(--rt-motion-ease) infinite;
+			animation: rt-city-pulse var(--rt-motion-slow) var(--rt-motion-ease) infinite;
 		}
 	}
 	@keyframes rt-city-rise {

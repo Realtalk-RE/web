@@ -341,14 +341,14 @@
 			max-width: var(--rt-width-narrow);
 			max-height: 100%;
 			overflow-y: auto;
-			padding: 2.5rem var(--rt-space-6) var(--rt-space-6);
+			padding: var(--rt-space-7) var(--rt-space-6) var(--rt-space-6);
 			background: var(--rt-paper);
 			border-radius: var(--rt-radius-squircle-40);
 			corner-shape: var(--rt-corner-shape);
 			box-shadow: var(--rt-shadow-lift);
 			pointer-events: auto;
 			transform-origin: center;
-			animation: auth-panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+			animation: auth-panel-in var(--rt-motion) var(--rt-motion-ease) both;
 		}
 		.auth__close {
 			position: absolute;
@@ -418,7 +418,7 @@
 			-webkit-backdrop-filter: blur(8px);
 			cursor: default;
 			pointer-events: auto;
-			animation: auth-scrim-in 260ms ease-out both;
+			animation: auth-scrim-in var(--rt-motion) ease-out both;
 		}
 		:global([data-theme='dark']) .auth--sheet .auth__scrim {
 			background: color-mix(in srgb, #000000 62%, transparent);
@@ -436,7 +436,7 @@
 			corner-shape: var(--rt-corner-shape);
 			box-shadow: var(--rt-shadow-lift);
 			pointer-events: auto;
-			animation: auth-sheet-up 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+			animation: auth-sheet-up var(--rt-motion-slow) var(--rt-motion-ease) both;
 		}
 		.auth--sheet .auth__logo {
 			display: flex;

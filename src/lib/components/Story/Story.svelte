@@ -110,7 +110,7 @@
 	.rt-story__words {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		min-width: 0;
 	}
 
@@ -119,7 +119,7 @@
 	}
 
 	.rt-story--standard .rt-story__words {
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 	}
 
 	.rt-story__media {
@@ -170,13 +170,13 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-story__frame img {
-			transition: transform 450ms cubic-bezier(0.25, 1, 0.5, 1);
+			transition: transform var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 
 		.rt-story:hover .rt-story__frame img,
 		.rt-story:focus-visible .rt-story__frame img {
 			transform: scale(1.04);
-			transition-duration: 250ms;
+			transition-duration: var(--rt-motion);
 		}
 	}
 

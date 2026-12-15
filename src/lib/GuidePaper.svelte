@@ -38,7 +38,7 @@
 		transform-style: preserve-3d;
 		transform: rotateY(-24deg) rotateX(6deg);
 		transform-origin: 50% 50%;
-		transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+		transition: transform var(--rt-motion-slow) var(--rt-motion-ease);
 	}
 	:global(.guide-card:hover) .paper__book,
 	:global(.guide-card:focus-within) .paper__book {

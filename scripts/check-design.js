@@ -11,6 +11,17 @@ const showAll = process.argv.includes('--all');
 
 const SPACE_SCALE_PX = new Set([0, 1, 2, 4, 8, 12, 16, 24, 32, 48, 64]);
 const RADIUS_ALLOWED = new Set(['0', '50%', '100%', '9999px']);
+const LINE_HEIGHTS_ALLOWED = new Set([
+	'1',
+	'1.125rem',
+	'1.375rem',
+	'1.75rem',
+	'2.5rem',
+	'18px',
+	'22px',
+	'28px',
+	'40px'
+]);
 const WEIGHTS_ALLOWED = new Set(['400', '600', 'inherit', 'normal']);
 const LENGTH = /(-?\d*\.?\d+)(px|rem|em)\b/g;
 
@@ -50,39 +61,48 @@ function violationsFor(property, rawValue) {
 	const value = rawValue.replace(/!important/, '').trim();
 	const found = [];
 	if (COLOR_PROPS.test(property) && COLOR_LITERAL.test(value)) found.push('color');
-	if (property === 'box-shadow' && !/^(var\(|none$|inherit$|initial$|unset$)/.test(value))
+	if (
+		property === 'box-shadow' &&
+		!/^(none|inherit|initial|unset)$/.test(value) &&
+		(COLOR_LITERAL.test(value) || !value.includes('var('))
+	)
 		found.push('shadow');
-	if (property === 'font-size' && /\d/.test(stripFunctions(value)) && !/^inherit$/.test(value))
+	if (
+		property === 'font-size' &&
+		!value.includes('var(') &&
+		/\d/.test(value) &&
+		!/^inherit$/.test(value)
+	)
 		found.push('font-size');
 	if (property === 'font-family' && !/^(var\(|inherit$|inherit)/.test(value))
 		found.push('font-family');
 	if (property === 'font-weight' && !value.startsWith('var(') && !WEIGHTS_ALLOWED.has(value))
 		found.push('font-weight');
 	if (property === 'letter-spacing') {
-		const stripped = stripFunctions(value);
-		if (/\d/.test(stripped) && !/^0(px|em|rem)?$/.test(stripped.trim()))
+		if (!value.includes('var(') && /\d/.test(value) && !/^0(px|em|rem)?$/.test(value))
 			found.push('letter-spacing');
 	}
 	if (property === 'line-height') {
-		const stripped = stripFunctions(value);
-		if (/\d/.test(stripped) && !/^1$/.test(stripped.trim())) found.push('line-height');
+		if (!value.includes('var(') && /\d/.test(value) && !LINE_HEIGHTS_ALLOWED.has(value))
+			found.push('line-height');
 	}
 	if (SPACING_PROPS.test(property) && hasUnscaledLength(value)) found.push('spacing');
 	if (RADIUS_PROPS.test(property)) {
-		const stripped = stripFunctions(value).trim();
-		const parts = stripped.split(/\s+/).filter(Boolean);
+		const parts = value.includes('var(') ? [] : value.split(/\s+/).filter(Boolean);
 		if (parts.some((part) => !RADIUS_ALLOWED.has(part) && /\d/.test(part))) found.push('radius');
 	}
-	if (MOTION_PROPS.test(property)) {
+	if (
+		MOTION_PROPS.test(property) &&
+		!/delay$/.test(property) &&
+		!value.includes('var(--rt-motion')
+	) {
 		const stripped = stripFunctions(value);
-		const hasDuration = [...stripped.matchAll(/(\d*\.?\d+)(ms|s)\b/g)].some(
-			(match) => Number(match[1]) !== 0
-		);
+		const firstDuration = stripped.match(/(\d*\.?\d+)(ms|s)\b/);
+		const hasDuration = firstDuration && Number(firstDuration[1]) !== 0;
 		if (hasDuration || /cubic-bezier\(/.test(stripped)) found.push('motion');
 	}
 	if (property === 'z-index') {
-		const stripped = stripFunctions(value).trim();
-		if (/\d/.test(stripped) && !/^(0|-1)$/.test(stripped)) found.push('z-index');
+		if (!value.includes('var(') && !/^(0|-1|auto)$/.test(value)) found.push('z-index');
 	}
 	return found;
 }

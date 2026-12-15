@@ -281,7 +281,7 @@
 		gap: 3rem;
 		max-width: 76rem;
 		margin: 0 auto;
-		padding-top: 1.75rem;
+		padding-top: var(--rt-space-6);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -298,7 +298,7 @@
 	.rt-calculator__intro {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 	.rt-calculator__intro h1 {
 		margin: 0;
@@ -340,7 +340,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.875rem;
+		gap: var(--rt-space-4);
 		padding: 0.75rem;
 		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
 		corner-shape: var(--rt-corner-shape);
@@ -401,12 +401,12 @@
 	}
 	.rt-calculator__rail > :global(.rt-button) {
 		width: 100%;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 	}
 	.rt-calculator__done {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 		margin: 0;
 		padding: 0.75rem 1rem;
 		border-radius: var(--rt-radius-squircle-24);
@@ -439,7 +439,7 @@
 			display: none;
 		}
 		.rt-calculator__stepping {
-			padding: 1.25rem;
+			padding: var(--rt-space-5);
 		}
 	}
 

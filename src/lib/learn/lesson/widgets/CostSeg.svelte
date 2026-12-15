@@ -91,7 +91,7 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.tag-group {
-			animation: pop 420ms var(--rt-motion-ease) backwards;
+			animation: pop var(--rt-motion-slow) var(--rt-motion-ease) backwards;
 		}
 	}
 	@keyframes pop {

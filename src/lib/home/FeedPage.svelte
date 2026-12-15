@@ -922,7 +922,7 @@
 	}
 	@media (min-width: 1024px) {
 		.feed__jump {
-			padding-block: 2.5rem;
+			padding-block: var(--rt-space-7);
 		}
 	}
 	.feed__market {
@@ -1094,8 +1094,8 @@
 		padding: var(--rt-space-3);
 	}
 	.feed__widgets :global(.rt-section-head__title) {
-		font-size: 1rem;
-		line-height: 1.5rem;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 	}
 	.feed__block {
 		display: flex;

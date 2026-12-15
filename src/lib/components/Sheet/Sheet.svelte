@@ -93,14 +93,14 @@
 		max-width: calc(100% - 2rem);
 	}
 	.rt-sheet[open] {
-		animation: rt-sheet-in 360ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+		animation: rt-sheet-in var(--rt-motion-slow) var(--rt-motion-ease) both;
 	}
 	.rt-sheet--center[open] {
 		transform-origin: center;
-		animation: rt-sheet-pop 280ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+		animation: rt-sheet-pop var(--rt-motion) var(--rt-motion-ease) both;
 	}
 	.rt-sheet--center[open]::backdrop {
-		animation: rt-sheet-fade 200ms ease-out;
+		animation: rt-sheet-fade var(--rt-motion) ease-out;
 	}
 	.rt-sheet::backdrop {
 		background: color-mix(in srgb, var(--rt-ink) 32%, transparent);
@@ -156,14 +156,14 @@
 		transform: translateY(105%);
 		visibility: hidden;
 		transition:
-			transform 380ms cubic-bezier(0.22, 1.1, 0.36, 1),
+			transform var(--rt-motion-slow) var(--rt-motion-ease),
 			visibility 0s linear 380ms;
 	}
 	.rt-sheet--docked.rt-sheet--open {
 		transform: none;
 		visibility: visible;
 		transition:
-			transform 380ms cubic-bezier(0.22, 1.1, 0.36, 1),
+			transform var(--rt-motion-slow) var(--rt-motion-ease),
 			visibility 0s;
 	}
 	.rt-sheet--docked .rt-sheet__bar {

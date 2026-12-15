@@ -96,7 +96,7 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-skeleton__shape {
-			animation: rt-skeleton-pulse 1.4s var(--rt-motion-ease) infinite;
+			animation: rt-skeleton-pulse var(--rt-motion-slow) var(--rt-motion-ease) infinite;
 		}
 	}
 

@@ -140,10 +140,10 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.right {
-			animation: boop 480ms var(--rt-motion-ease);
+			animation: boop var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 		.wrong {
-			animation: shake 360ms ease;
+			animation: shake var(--rt-motion-slow) ease;
 		}
 	}
 	@keyframes boop {

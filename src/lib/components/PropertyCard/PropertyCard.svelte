@@ -238,7 +238,7 @@
 		background: var(--rt-ink);
 		color: var(--rt-paper);
 		font-size: var(--rt-meta-size);
-		line-height: 2rem;
+		line-height: var(--rt-title-line);
 		font-weight: 600;
 	}
 	.rt-property-card__pin-tip {
@@ -270,7 +270,7 @@
 		top: 0.75rem;
 		right: 0.75rem;
 		display: flex;
-		padding: 3px;
+		padding: var(--rt-space-1);
 	}
 	.rt-property-card__views button {
 		height: 1.625rem;
@@ -292,8 +292,8 @@
 		top: 0.75rem;
 		left: 0.75rem;
 		height: 2rem;
-		padding: 0 0.875rem;
-		line-height: 2rem;
+		padding: 0 var(--rt-space-4);
+		line-height: var(--rt-title-line);
 		font-weight: 600;
 		color: var(--rt-ink);
 		text-decoration: none;
@@ -379,7 +379,7 @@
 	}
 
 	.rt-property-card--compact {
-		padding: 0.375rem;
+		padding: var(--rt-space-2);
 		border-radius: var(--rt-radius-squircle-24);
 	}
 	.rt-property-card--compact .rt-property-card__photo,

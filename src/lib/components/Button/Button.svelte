@@ -49,7 +49,7 @@
 		justify-content: center;
 		gap: 0.5rem;
 		height: 2.75rem;
-		padding: 0 1.25rem;
+		padding: 0 var(--rt-space-5);
 		border: 0;
 		text-decoration: none;
 		border-radius: var(--rt-radius-pill);
@@ -60,7 +60,7 @@
 		letter-spacing: var(--rt-body-tracking);
 		cursor: pointer;
 		transition:
-			background-color 0.15s ease,
+			background-color var(--rt-motion-press) ease,
 			opacity 0.15s ease,
 			box-shadow 400ms ease,
 			transform 400ms ease;
@@ -129,13 +129,13 @@
 	@media (hover: hover) {
 		.rt-button:hover:not(:disabled) {
 			transition:
-				background-color 0.15s ease,
+				background-color var(--rt-motion-press) ease,
 				opacity 0.15s ease;
 		}
 	}
 	.rt-button:active:not(:disabled) {
 		box-shadow: none;
-		transition-duration: 80ms;
+		transition-duration: var(--rt-motion-press);
 		transition-timing-function: ease-out;
 	}
 	.rt-button--icon:active:not(:disabled) {
@@ -211,7 +211,7 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-button--primary:hover:not(:disabled),
 		.rt-button--primary:focus-visible:not(:disabled) {
-			animation: rt-button-glint 650ms ease-in-out 40ms both;
+			animation: rt-button-glint var(--rt-motion-slow) ease-in-out var(--rt-motion-press) both;
 		}
 	}
 	@keyframes rt-button-glint {

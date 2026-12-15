@@ -200,7 +200,7 @@
 	}
 	.rb__signals {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--rt-space-5);
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
@@ -213,7 +213,7 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);

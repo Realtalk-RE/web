@@ -163,7 +163,7 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
@@ -186,7 +186,7 @@
 	.pursue__body {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 	.pursue__title {
 		margin: 0;

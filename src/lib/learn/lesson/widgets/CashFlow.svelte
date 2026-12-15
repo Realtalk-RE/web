@@ -166,7 +166,7 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.coin {
-			animation: drop 520ms var(--rt-motion-ease) backwards;
+			animation: drop var(--rt-motion-slow) var(--rt-motion-ease) backwards;
 		}
 	}
 	@keyframes drop {

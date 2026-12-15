@@ -107,7 +107,7 @@
 	.in {
 		fill: var(--rt-on-cta);
 		font-family: var(--rt-font-family);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.in.on-ink {
 		fill: var(--rt-paper);
@@ -125,7 +125,7 @@
 	.big {
 		fill: var(--rt-ink);
 		font-family: var(--rt-font-family);
-		font-weight: 700;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 	}
 	@media (prefers-reduced-motion: reduce) {

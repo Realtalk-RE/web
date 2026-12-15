@@ -138,7 +138,7 @@
 		display: grid;
 		grid-template-columns: repeat(6, minmax(0, 1fr));
 		gap: 1rem;
-		padding: 1.5rem 1.5rem 1.25rem;
+		padding: 1.5rem 1.5rem var(--rt-space-5);
 		border-bottom: 1px solid var(--rt-line);
 	}
 
@@ -188,7 +188,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.125rem;
-		padding: 2rem 2rem 2.25rem;
+		padding: 2rem 2rem var(--rt-space-6);
 	}
 
 	.rt-news-menu__col + .rt-news-menu__col {
@@ -214,7 +214,7 @@
 	.rt-news-menu__link {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 		height: 2.5rem;
 		/* The hover tint needs room: the row reaches 12px past the text on each side (the
 		   negative margin keeps the text on the column's edge) with Squircle 24 corners. */
@@ -253,7 +253,7 @@
 		gap: 0.25rem;
 		height: 100%;
 		box-sizing: border-box;
-		padding: 0.875rem 1rem;
+		padding: var(--rt-space-4) 1rem;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);

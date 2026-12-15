@@ -75,7 +75,7 @@
 		cursor: pointer;
 		box-shadow: var(--rt-shadow-lift);
 		transition:
-			background-color 120ms ease-out,
+			background-color var(--rt-motion-press) ease-out,
 			color 120ms ease-out;
 	}
 
@@ -115,7 +115,7 @@
 
 	.rt-map-pin--metro {
 		transform: translate(-50%, -50%);
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		padding: 0;
 		background: transparent;
 		color: var(--pin-tone);
@@ -133,7 +133,7 @@
 		background: color-mix(in srgb, var(--pin-tone) 14%, var(--rt-paper));
 		border: 2px solid var(--pin-tone);
 		box-shadow: var(--rt-shadow-lift);
-		transition: transform 320ms cubic-bezier(0.25, 1, 0.5, 1);
+		transition: transform var(--rt-motion-slow) var(--rt-motion-ease);
 	}
 	.rt-map-pin--metro:hover .rt-map-pin__dot,
 	.rt-map-pin--metro:focus-visible .rt-map-pin__dot {
@@ -143,11 +143,11 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-map-pin--metro:hover .rt-map-pin__dot,
 		.rt-map-pin--metro:focus-visible .rt-map-pin__dot {
-			animation: rt-map-pin-boop 420ms ease-out;
+			animation: rt-map-pin-boop var(--rt-motion-slow) ease-out;
 		}
 		.rt-map-pin--metro:hover :global(.rt-landmark__path),
 		.rt-map-pin--metro:focus-visible :global(.rt-landmark__path) {
-			animation: rt-landmark-redraw 600ms cubic-bezier(0.65, 0, 0.35, 1) both;
+			animation: rt-landmark-redraw var(--rt-motion-slow) var(--rt-motion-ease) both;
 			animation-delay: calc(var(--i) * 45ms);
 		}
 	}

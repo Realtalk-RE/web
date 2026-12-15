@@ -82,7 +82,7 @@
 	.mark {
 		fill: var(--rt-up);
 		font-family: var(--rt-font-family);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.axis {
 		stroke: var(--rt-line);

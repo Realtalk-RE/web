@@ -360,7 +360,7 @@
 		font-weight: 600;
 	}
 	.value {
-		font-weight: 500;
+		font-weight: 600;
 		letter-spacing: -0.02em;
 		font-variant-numeric: tabular-nums;
 	}
@@ -446,24 +446,24 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.bar {
 			transform-origin: bottom;
-			animation: grow 700ms var(--rt-motion-ease) backwards;
+			animation: grow var(--rt-motion-slow) var(--rt-motion-ease) backwards;
 		}
 		.bar.neg {
 			transform-origin: top;
 		}
 		.tip {
 			transform-origin: center;
-			animation: pop 500ms var(--rt-motion-ease) 750ms backwards;
+			animation: pop var(--rt-motion-slow) var(--rt-motion-ease) var(--rt-motion-slow) backwards;
 		}
 		.seg {
-			animation: draw 900ms var(--rt-motion-ease-out) backwards;
+			animation: draw var(--rt-motion-slow) var(--rt-motion-ease-out) backwards;
 		}
 		.dot {
 			transform-origin: center;
-			animation: pop 420ms var(--rt-motion-ease) backwards;
+			animation: pop var(--rt-motion-slow) var(--rt-motion-ease) backwards;
 		}
 		.row {
-			animation: rise 480ms var(--rt-motion-ease-out) backwards;
+			animation: rise var(--rt-motion-slow) var(--rt-motion-ease-out) backwards;
 		}
 	}
 	@keyframes grow {

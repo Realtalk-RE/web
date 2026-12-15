@@ -153,7 +153,7 @@
 		margin: 0;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--rt-blue-text);
 	}
 	.host__line {

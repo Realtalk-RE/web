@@ -301,7 +301,7 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.rise {
-			animation: rise 620ms var(--rt-motion-ease) backwards;
+			animation: rise var(--rt-motion-slow) var(--rt-motion-ease) backwards;
 		}
 	}
 	@keyframes rise {

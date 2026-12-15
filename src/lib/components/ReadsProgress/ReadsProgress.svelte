@@ -33,7 +33,7 @@
 		color: var(--rt-ink-2);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		letter-spacing: var(--rt-meta-tracking);
 		font-weight: 600;
 		white-space: nowrap;

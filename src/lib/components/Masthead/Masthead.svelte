@@ -472,7 +472,7 @@
 		width: 100%;
 		height: 2.75rem;
 		box-sizing: border-box;
-		padding: 0 4rem 0 2.75rem;
+		padding: 0 4rem 0 var(--rt-space-7);
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
@@ -503,7 +503,7 @@
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 		font: inherit;
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
 	}
 
@@ -556,10 +556,10 @@
 
 	.rt-masthead__more-item {
 		height: 2.25rem;
-		padding: 0 0.625rem;
+		padding: 0 var(--rt-space-3);
 		border-radius: 0.75rem;
-		font-size: 0.875rem;
-		line-height: 1.25rem;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 		corner-shape: var(--rt-corner-shape);
 		display: flex;
 		align-items: center;
@@ -602,7 +602,7 @@
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		opacity: 0;
-		transition: opacity 120ms ease-out;
+		transition: opacity var(--rt-motion-press) ease-out;
 	}
 
 	@media (hover: hover) {
@@ -649,7 +649,7 @@
 
 	.rt-masthead__caret {
 		display: flex;
-		transition: transform 120ms ease-out;
+		transition: transform var(--rt-motion-press) ease-out;
 	}
 
 	.rt-masthead__caret--open {
@@ -675,7 +675,7 @@
 
 	.rt-masthead__market {
 		margin-left: auto;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 
 	.rt-masthead__live {
@@ -755,7 +755,7 @@
 		background: color-mix(in srgb, var(--rt-on-cta) 20%, transparent);
 		color: var(--rt-on-cta);
 		cursor: pointer;
-		transition: background-color 120ms ease-out;
+		transition: background-color var(--rt-motion-press) ease-out;
 	}
 
 	@media (hover: hover) {
@@ -864,7 +864,7 @@
 		background: none;
 		color: var(--rt-ink-2);
 		font: inherit;
-		font-size: 0.875rem;
+		font-size: var(--rt-body-size);
 		font-weight: 600;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;

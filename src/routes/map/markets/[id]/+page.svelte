@@ -437,7 +437,7 @@
 		grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 12rem) minmax(0, 2fr);
 		gap: 1rem;
 		align-items: center;
-		padding: 0.875rem 0.5rem;
+		padding: var(--rt-space-4) 0.5rem;
 		border-bottom: 1px solid var(--rt-line);
 		color: var(--rt-ink);
 		text-decoration: none;
@@ -458,7 +458,7 @@
 	@media (max-width: 767px) {
 		.mp__hood {
 			grid-template-columns: 1fr;
-			gap: 0.375rem;
+			gap: var(--rt-space-2);
 		}
 	}
 </style>

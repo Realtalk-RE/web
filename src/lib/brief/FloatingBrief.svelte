@@ -202,7 +202,7 @@
 		}
 		.floating-brief--settling {
 			transition:
-				left 320ms var(--rt-motion-ease-out),
+				left var(--rt-motion-slow) var(--rt-motion-ease-out),
 				top 320ms var(--rt-motion-ease-out),
 				width 320ms var(--rt-motion-ease-out);
 		}
@@ -226,9 +226,9 @@
 			border-radius: var(--rt-radius-squircle-24);
 			corner-shape: var(--rt-corner-shape);
 			background: var(--rt-wash);
-			animation: floating-brief-slot-in 160ms var(--rt-motion-ease-out);
+			animation: floating-brief-slot-in var(--rt-motion) var(--rt-motion-ease-out);
 			transition:
-				border-color 160ms var(--rt-motion-ease-out),
+				border-color var(--rt-motion) var(--rt-motion-ease-out),
 				background 160ms var(--rt-motion-ease-out);
 		}
 		.floating-brief-slot--target {

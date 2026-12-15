@@ -173,7 +173,7 @@
 	.rt-deal-poll {
 		display: flex;
 		gap: 0.75rem;
-		padding: 1.25rem 1.5rem;
+		padding: var(--rt-space-5) 1.5rem;
 		border-radius: var(--rt-radius-squircle-40);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
@@ -202,7 +202,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 	.rt-deal-poll__soft {
 		font-size: var(--rt-meta-size);
@@ -215,7 +215,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.375rem;
+		padding: var(--rt-space-2);
 		border-radius: calc(var(--rt-radius-squircle-24) + 0.25rem);
 		corner-shape: var(--rt-corner-shape);
 		box-shadow: inset 0 0 0 1px var(--rt-line);
@@ -253,7 +253,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		height: 3.25rem;
-		padding: 0 1.25rem 0 0.75rem;
+		padding: 0 var(--rt-space-5) 0 0.75rem;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-paper);
@@ -282,7 +282,7 @@
 		inset: 0 auto 0 0;
 		border-radius: var(--rt-radius-pill);
 		background: color-mix(in srgb, var(--rt-ink) 6%, transparent);
-		transition: width 0.5s ease-out;
+		transition: width var(--rt-motion-slow) ease-out;
 	}
 	.rt-deal-poll__result--lead .rt-deal-poll__bar {
 		background: linear-gradient(
@@ -294,7 +294,7 @@
 	.rt-deal-poll__result-row {
 		position: relative;
 		height: 100%;
-		padding: 0 1.25rem 0 0.75rem;
+		padding: 0 var(--rt-space-5) 0 0.75rem;
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
@@ -381,7 +381,7 @@
 	.rt-deal-poll__reason-head {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}

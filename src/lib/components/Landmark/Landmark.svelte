@@ -46,7 +46,7 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-landmark--drawing .rt-landmark__path {
-			animation: rt-landmark-draw 650ms cubic-bezier(0.65, 0, 0.35, 1) both;
+			animation: rt-landmark-draw var(--rt-motion-slow) var(--rt-motion-ease) both;
 			animation-delay: calc(var(--i) * 60ms);
 		}
 	}

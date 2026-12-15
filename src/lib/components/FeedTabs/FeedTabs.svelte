@@ -40,9 +40,9 @@
 		font: inherit;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
-		font-weight: 500;
+		font-weight: 600;
 		cursor: pointer;
-		transition: background-color 0.2s ease;
+		transition: background-color var(--rt-motion) ease;
 	}
 	@media (hover: hover) {
 		.rt-feed-tabs__tab:hover {

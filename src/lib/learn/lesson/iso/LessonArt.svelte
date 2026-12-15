@@ -167,11 +167,11 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.art:not(.still) .art__body {
-			animation: pop 560ms var(--rt-motion-ease) backwards;
+			animation: pop var(--rt-motion-slow) var(--rt-motion-ease) backwards;
 		}
 		.art.float .art__body {
 			animation:
-				pop 560ms var(--rt-motion-ease) backwards,
+				pop var(--rt-motion-slow) var(--rt-motion-ease) backwards,
 				bob 2.6s ease-in-out 600ms infinite;
 		}
 	}

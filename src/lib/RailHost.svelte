@@ -174,7 +174,7 @@
 			width: min(20rem, 82vw);
 			background: var(--rt-screen);
 			visibility: hidden;
-			transition: visibility 0s linear 260ms;
+			transition: visibility 0s linear var(--rt-motion);
 		}
 
 		.rail-drawer--open {

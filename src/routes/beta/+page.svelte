@@ -139,6 +139,6 @@
 		color: var(--rt-ink-2);
 	}
 	.bt__soon {
-		padding-left: 1.25rem;
+		padding-left: var(--rt-space-5);
 	}
 </style>

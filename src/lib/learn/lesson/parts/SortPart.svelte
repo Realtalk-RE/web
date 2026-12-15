@@ -148,7 +148,7 @@
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 700;
+		font-weight: 600;
 		cursor: pointer;
 	}
 	.bin.ready .bin__head {
@@ -197,10 +197,10 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.chip.bad {
-			animation: shake 360ms ease;
+			animation: shake var(--rt-motion-slow) ease;
 		}
 		.chip.good {
-			animation: boop 380ms var(--rt-motion-ease);
+			animation: boop var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 	}
 	@keyframes shake {

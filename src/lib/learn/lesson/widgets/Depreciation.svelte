@@ -89,7 +89,7 @@
 	.in {
 		fill: var(--rt-gold-5);
 		font-family: var(--rt-font-family);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.tag {
 		fill: var(--rt-ink-2);
@@ -98,7 +98,7 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.slice {
-			animation: rise 480ms var(--rt-motion-ease) backwards;
+			animation: rise var(--rt-motion-slow) var(--rt-motion-ease) backwards;
 		}
 	}
 	@keyframes rise {

@@ -264,7 +264,7 @@
 	@media (max-width: 767px) {
 		.rt-post-card {
 			padding: 0 var(--rt-container-inset, 1rem);
-			gap: 0.625rem;
+			gap: var(--rt-space-3);
 		}
 	}
 
@@ -295,7 +295,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
-		padding: 1.25rem 0;
+		padding: var(--rt-space-5) 0;
 	}
 
 	.rt-post-card__header {
@@ -361,7 +361,7 @@
 		display: flex;
 		flex-direction: column;
 		min-width: 9rem;
-		padding: 0.375rem;
+		padding: var(--rt-space-2);
 		background: var(--rt-paper);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -452,7 +452,7 @@
 		--rt-action-tone: var(--rt-ink);
 	}
 	.rt-post-card__actions button {
-		transition: color var(--rt-motion, 220ms) var(--rt-motion-ease-out, ease);
+		transition: color var(--rt-motion, var(--rt-motion)) var(--rt-motion-ease-out, ease);
 	}
 	.rt-post-card__actions button:hover,
 	.rt-post-card__actions .rt-post-card__action--on {
@@ -514,28 +514,28 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-post-card__heart-icon--wham {
-			animation: rt-post-card-wham 520ms
+			animation: rt-post-card-wham var(--rt-motion-slow)
 				linear(0, 0.42 9%, 1.16 22%, 1.28 30%, 1.08 44%, 0.96 58%, 1.02 74%, 1) both;
 		}
 		.rt-post-card__glyph--pop {
-			animation: rt-post-card-pop 380ms var(--rt-motion-ease-out, ease-out) both;
+			animation: rt-post-card-pop var(--rt-motion-slow) var(--rt-motion-ease-out, ease-out) both;
 		}
 		.rt-post-card__glyph--spin {
-			animation: rt-post-card-spin 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+			animation: rt-post-card-spin var(--rt-motion-slow) var(--rt-motion-ease) both;
 		}
 		.rt-post-card__glyph--lift {
-			animation: rt-post-card-lift 420ms var(--rt-motion-ease-out, ease-out) both;
+			animation: rt-post-card-lift var(--rt-motion-slow) var(--rt-motion-ease-out, ease-out) both;
 		}
 		.rt-post-card__actions button:active .rt-post-card__glyph,
 		.rt-post-card__actions button:active .rt-post-card__heart {
 			transform: scale(0.85);
 		}
 		.rt-post-card__ring {
-			animation: rt-post-card-ring 420ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+			animation: rt-post-card-ring var(--rt-motion-slow) var(--rt-motion-ease) forwards;
 		}
 		.rt-post-card__spark {
 			animation-name: rt-post-card-spark;
-			animation-timing-function: cubic-bezier(0.15, 0.8, 0.3, 1);
+			animation-timing-function: var(--rt-motion-ease);
 			animation-fill-mode: forwards;
 		}
 	}

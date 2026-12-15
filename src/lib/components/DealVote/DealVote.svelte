@@ -55,7 +55,7 @@
 		font: inherit;
 		font-weight: 600;
 		cursor: pointer;
-		transition: background-color 0.15s ease;
+		transition: background-color var(--rt-motion-press) ease;
 	}
 	@media (hover: hover) {
 		.rt-deal-vote__answer:hover:not(:disabled) {

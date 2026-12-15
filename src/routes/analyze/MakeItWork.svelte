@@ -256,7 +256,7 @@
 		gap: 1rem;
 		max-width: var(--rt-width-read);
 		margin: 1.5rem auto 0;
-		padding: 1.25rem;
+		padding: var(--rt-space-5);
 		border-radius: var(--rt-radius-squircle-40);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-screen-tint), var(--rt-paper);
@@ -295,7 +295,7 @@
 	}
 	.miw__tier {
 		padding: 0.125rem 0.5rem;
-		border-radius: 999px;
+		border-radius: var(--rt-radius-pill);
 		background: var(--rt-cta);
 		color: var(--rt-on-cta);
 		font-size: var(--rt-meta-size);
@@ -348,7 +348,7 @@
 		grid-template-columns: minmax(0, 1fr) auto auto;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.625rem 0.75rem;
+		padding: var(--rt-space-3) 0.75rem;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
@@ -412,8 +412,8 @@
 	.miw__tips {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
-		padding-left: 1.25rem;
+		gap: var(--rt-space-2);
+		padding-left: var(--rt-space-5);
 		color: var(--rt-ink);
 	}
 	@media (max-width: 40rem) {

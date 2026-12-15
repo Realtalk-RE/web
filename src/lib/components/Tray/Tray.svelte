@@ -62,8 +62,8 @@
 		letter-spacing: var(--rt-title-tracking);
 	}
 	.rt-tray__words--label b {
-		font-size: 1rem;
-		line-height: 1.5rem;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 	}
 	.rt-tray__words span {
 		font-size: var(--rt-meta-size);

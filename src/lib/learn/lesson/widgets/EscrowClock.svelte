@@ -118,7 +118,7 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.stop.past circle {
-			animation: pop 360ms var(--rt-motion-ease);
+			animation: pop var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 	}
 	@keyframes pop {

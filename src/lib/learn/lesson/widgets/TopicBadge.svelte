@@ -79,10 +79,10 @@
 		.disc {
 			transform-box: fill-box;
 			transform-origin: center;
-			animation: pop 520ms var(--rt-motion-ease) backwards;
+			animation: pop var(--rt-motion-slow) var(--rt-motion-ease) backwards;
 		}
 		.spark {
-			animation: twinkle 2.4s ease-in-out infinite;
+			animation: twinkle var(--rt-motion-slow) ease-in-out infinite;
 		}
 	}
 	@keyframes pop {

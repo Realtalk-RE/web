@@ -73,7 +73,7 @@
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 		color: var(--rt-ink);
 		font-size: var(--rt-meta-size);
-		line-height: 2rem;
+		line-height: var(--rt-title-line);
 		letter-spacing: var(--rt-meta-tracking);
 		font-weight: 600;
 		text-decoration: none;

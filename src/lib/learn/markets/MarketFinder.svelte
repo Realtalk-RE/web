@@ -277,7 +277,7 @@
 	.mf {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: var(--rt-space-4);
 		width: 100%;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
@@ -360,7 +360,7 @@
 		gap: 0.75rem;
 		align-items: flex-start;
 		width: 100%;
-		padding: 0.625rem 0;
+		padding: var(--rt-space-3) 0;
 		border: 0;
 		background: none;
 		font: inherit;
@@ -380,7 +380,7 @@
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		font-weight: var(--rt-title-weight);
 		text-align: center;
 	}
@@ -401,7 +401,7 @@
 		justify-content: space-between;
 		align-items: center;
 		gap: 1rem;
-		padding: 0.375rem 0;
+		padding: var(--rt-space-2) 0;
 	}
 	.mf__link {
 		padding: 0;

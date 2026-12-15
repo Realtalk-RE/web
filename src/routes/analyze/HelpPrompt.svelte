@@ -99,10 +99,10 @@
 			flex-wrap: wrap;
 		}
 		.help__link {
-			margin-left: 2.75rem;
+			margin-left: var(--rt-space-7);
 		}
 		.help__logo ~ .help__link {
-			margin-left: 5.25rem;
+			margin-left: var(--rt-space-8);
 		}
 	}
 </style>

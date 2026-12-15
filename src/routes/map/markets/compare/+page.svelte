@@ -214,7 +214,7 @@
 	}
 	.cp__table th,
 	.cp__table td {
-		padding: 0.625rem 0.75rem;
+		padding: var(--rt-space-3) 0.75rem;
 		border-bottom: 1px solid var(--rt-line);
 		text-align: left;
 		vertical-align: middle;

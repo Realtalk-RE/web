@@ -215,7 +215,7 @@
 		justify-content: space-between;
 		gap: 0.5rem;
 		min-height: 3.5rem;
-		padding: 0.375rem 0.75rem 0.375rem 1.5rem;
+		padding: var(--rt-space-2) 0.75rem var(--rt-space-2) 1.5rem;
 		border-bottom: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {

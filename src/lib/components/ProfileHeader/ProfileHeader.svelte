@@ -211,7 +211,7 @@
 	}
 	.rt-profile-header__tools .rt-profile-header__edit {
 		width: auto;
-		padding: 0 1.25rem;
+		padding: 0 var(--rt-space-5);
 		border-radius: var(--rt-radius-pill);
 		font: inherit;
 		font-weight: 600;
@@ -225,7 +225,7 @@
 	}
 	.rt-profile-header__verified {
 		display: inline-flex;
-		margin-left: 0.375rem;
+		margin-left: var(--rt-space-2);
 		vertical-align: middle;
 		color: var(--rt-blue-text);
 	}
@@ -250,13 +250,13 @@
 	.rt-profile-header__meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 1.25rem;
+		gap: 0.5rem var(--rt-space-5);
 		color: var(--rt-ink-2);
 	}
 	.rt-profile-header__meta span {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 
 	.rt-profile-header__counts {

@@ -416,7 +416,7 @@
 		padding: 0.5rem var(--rt-gutter) 0;
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 	}
 	.rt-pricing__hero {
 		display: flex;
@@ -447,11 +447,11 @@
 		display: flex;
 		align-items: center;
 		gap: 1rem;
-		padding: 0.375rem 0.5rem;
+		padding: var(--rt-space-2) 0.5rem;
 	}
 	.rt-pricing__tile-frame {
 		flex: none;
-		padding: 3px;
+		padding: var(--rt-space-1);
 		background: var(--rt-paper);
 		border-radius: 1.1875rem;
 		corner-shape: var(--rt-corner-shape);
@@ -480,19 +480,19 @@
 	}
 	.rt-pricing__soon {
 		height: 1.625rem;
-		padding: 0 0.625rem;
+		padding: 0 var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		color: var(--rt-ink-2);
 		font-size: var(--rt-meta-size);
-		line-height: 1.625rem;
+		line-height: var(--rt-title-line);
 		font-weight: 600;
 	}
 
 	.rt-pricing__sticky {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 		padding: 1rem 1rem 2rem;
 		background: linear-gradient(to bottom, transparent, var(--rt-paper) 30%);
 	}
