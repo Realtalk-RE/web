@@ -16,7 +16,7 @@
 	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
-	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
+	import PostManager from '#lib/forums/PostManager.svelte';
 	import * as api from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
@@ -160,27 +160,11 @@
 		}
 	}
 
-	let deleteTarget = $state(null);
-	let deleteOpen = $state(false);
-	let deleteError = $state('');
+	let manager = $state();
 
-	function askDelete(p) {
-		deleteTarget = p;
-		deleteError = '';
-		deleteOpen = true;
-	}
-
-	async function confirmDelete() {
-		const p = deleteTarget;
-		deleteError = '';
-		try {
-			await api.deletePost(p.id);
-		} catch (err) {
-			deleteError = err instanceof Error ? err.message : 'Could not delete this.';
-			return false;
-		}
+	function dropPost(p) {
 		posts = posts.filter((x) => x.id !== p.id);
-		if (profile && !p.parentId) profile = { ...profile, posts: Math.max(0, profile.posts - 1) };
+		if (profile && tab === 'posts') profile = { ...profile, posts: Math.max(0, profile.posts - 1) };
 	}
 
 	const cardProps = (p, i) => ({
@@ -207,7 +191,8 @@
 		onreply: () => goto(`/forums/${p.id}`),
 		onrepost: () => toggleRepost(p),
 		onshare: () => sharePost(p),
-		ondelete: () => askDelete(p)
+		onedit: () => manager.edit(p),
+		ondelete: () => manager.remove(p)
 	});
 
 	const postsLabel = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'post' : 'posts'}`;
@@ -327,15 +312,7 @@
 	{#if notice}<p class="profile__notice" role="status">{notice}</p>{/if}
 </main>
 
-<ConfirmDialog
-	bind:open={deleteOpen}
-	title={deleteTarget?.parentId ? 'Delete this reply?' : 'Delete this post?'}
-	message="Replies to it go too. This can’t be undone."
-	confirmLabel="Delete"
-	pendingLabel="Deleting…"
-	error={deleteError}
-	onconfirm={confirmDelete}
-/>
+<PostManager bind:this={manager} onupdated={replacePost} ondeleted={dropPost} />
 
 <style>
 	.profile {

@@ -1,7 +1,7 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 
-	let { icon = 'check', message = '', time = '', href = '' } = $props();
+	let { icon = 'check', message = '', time = '', href = '', onremove } = $props();
 </script>
 
 {#snippet body()}
@@ -12,27 +12,71 @@
 	</span>
 {/snippet}
 
-{#if href}
-	<a class="rt-notification" {href}>{@render body()}</a>
-{:else}
-	<div class="rt-notification">{@render body()}</div>
-{/if}
+<div class="rt-notification">
+	{#if href}
+		<a class="rt-notification__main" {href}>{@render body()}</a>
+	{:else}
+		<div class="rt-notification__main">{@render body()}</div>
+	{/if}
+	{#if onremove}
+		<button
+			type="button"
+			class="rt-notification__remove"
+			aria-label="Remove: {message}"
+			onclick={onremove}
+		>
+			<Icon name="x" size={20} />
+		</button>
+	{/if}
+</div>
 
 <style>
 	.rt-notification {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		padding: 0.75rem var(--rt-gutter);
+		gap: var(--rt-space-2);
+		padding: 0 var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 		color: var(--rt-ink);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
+	}
+	.rt-notification:has(a:active) {
+		background: var(--rt-wash);
+	}
+	.rt-notification__main {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: var(--rt-space-3);
+		min-width: 0;
+		padding: var(--rt-space-3) 0;
+		color: inherit;
 		text-decoration: none;
 	}
-	a.rt-notification:active {
-		background: var(--rt-wash);
+	.rt-notification__remove {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: none;
+		color: var(--rt-ink-2);
+		cursor: pointer;
+	}
+	@media (hover: hover) {
+		.rt-notification__remove:hover {
+			background: var(--rt-wash);
+		}
+	}
+	.rt-notification__main:focus-visible,
+	.rt-notification__remove:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
 	}
 	.rt-notification__tile {
 		display: grid;

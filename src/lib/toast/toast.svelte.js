@@ -58,6 +58,11 @@ export function dismiss() {
 	current = null;
 }
 
+export function removeActivity(id) {
+	history = history.filter((entry) => entry.id !== id);
+	write(history);
+}
+
 export function clearActivity() {
 	history = [];
 	write(history);

@@ -309,6 +309,12 @@ export async function removeBanner() {
 }
 
 export const PROFILE_LIMITS = { displayName: 50, bio: 160, location: 40 };
+export const POST_BODY_LIMIT = 2000;
+
+export function postKind(post) {
+	if (post?.parentId) return 'reply';
+	return post?.articleId ? 'comment' : 'post';
+}
 
 export async function createPost(body) {
 	return toPost((await request('POST', '/posts', body)).post);

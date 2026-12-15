@@ -20,9 +20,10 @@
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import NotificationRow from '#lib/components/NotificationRow/NotificationRow.svelte';
-	import { notify, toasts, clearActivity } from '#lib/toast/toast.svelte.js';
+	import { notify, toasts, clearActivity, removeActivity } from '#lib/toast/toast.svelte.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as forum from '#lib/forums/api.js';
+	import PostManager from '#lib/forums/PostManager.svelte';
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { inferHomeMarket } from '#lib/intent.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
@@ -355,6 +356,19 @@
 		}
 	}
 
+	let manager = $state();
+
+	function showEdited(fresh) {
+		posts = posts.map((p) => (p.id === fresh.id ? fresh : p));
+		flash('Changes saved.');
+	}
+
+	function dropPost(target) {
+		posts = posts.filter((p) => p.id !== target.id);
+		if (tab === 'posts') postCount = Math.max(0, postCount - 1);
+		flash(`Your ${forum.postKind(target)} was deleted.`);
+	}
+
 	const cardProps = (p, i) => ({
 		avatarSrc: p.avatarSrc,
 		handle: p.handle,
@@ -374,7 +388,10 @@
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
 		divider: i < posts.length - 1,
-		onreply: () => goto(`/forums/${p.id}`)
+		mine: p.mine,
+		onreply: () => goto(`/forums/${p.id}`),
+		onedit: () => manager.edit(p),
+		ondelete: () => manager.remove(p)
 	});
 </script>
 
@@ -431,6 +448,7 @@
 									message={entry.message}
 									time={activityLabel(entry.at)}
 									href={entry.href}
+									onremove={() => removeActivity(entry.id)}
 								/>
 							{:else}
 								<EmptyState
@@ -473,6 +491,8 @@
 		</div>
 	{/if}
 </main>
+
+<PostManager bind:this={manager} onupdated={showEdited} ondeleted={dropPost} />
 
 <EditSheet
 	open={sheet === 'details'}
