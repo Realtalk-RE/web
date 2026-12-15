@@ -70,18 +70,27 @@ test('the My doors board moves a deal from Watchlist to Owned', async ({ page })
 	await moveTo('Watchlist, 1 deal', 'Analyze');
 	await moveTo('Analyze, 1 deal', 'Offer');
 
-	const offerSheet = page.getByRole('dialog', { name: 'Offer checklist' });
-	await expect(offerSheet.getByRole('link', { name: 'Email The One Brokerage' })).toHaveAttribute(
+	await expect(page).toHaveURL(/\/deals\/property/);
+	await expect(
+		page.getByRole('heading', { name: '12 Elm St, Phoenix, AZ 85001', level: 1 })
+	).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Email The One Brokerage' }).first()).toHaveAttribute(
 		'href',
 		/^mailto:Intake@TheOneBrokerage\.com/
 	);
-	await expect(offerSheet.getByText('NMLS #2142653')).toBeVisible();
-	await offerSheet.getByRole('button', { name: 'Done' }).last().click();
+	await expect(page.getByText('NMLS #2142653').first()).toBeVisible();
+	await page.getByLabel('Add a sub-issue to Offer').fill('Ask about the roof');
+	await page.getByRole('button', { name: 'Add', exact: true }).first().click();
+	await expect(page.getByText('Ask about the roof')).toBeVisible();
+	await page.getByText('Get pre-approved').click();
+	await expect(page.getByText('1 of 9 sub-issues done')).toBeVisible();
 
+	await page.goto('/deals');
 	await moveTo('Offer, 1 deal', 'Escrow');
-	const escrowSheet = page.getByRole('dialog', { name: 'Escrow checklist' });
-	await expect(escrowSheet.getByRole('heading', { name: 'Get it inspected' })).toBeVisible();
-	await escrowSheet.getByRole('button', { name: 'Done' }).last().click();
+	await expect(page).toHaveURL(/\/deals\/property/);
+	await expect(page.getByText('Get it inspected')).toBeVisible();
+
+	await page.goto('/deals');
 
 	await moveTo('Escrow, 1 deal', 'Owned');
 	await expect(page).toHaveURL(/\/portfolio$/);

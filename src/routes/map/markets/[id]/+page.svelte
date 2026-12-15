@@ -11,6 +11,7 @@
 	import MarketGate from '#lib/learn/markets/MarketGate.svelte';
 	import ScoreMeter from '#lib/learn/markets/ScoreMeter.svelte';
 	import MarketCard from '#lib/learn/markets/MarketCard.svelte';
+	import MarketCharts from '#lib/learn/markets/MarketCharts.svelte';
 	import ResearchBody from '#lib/learn/markets/ResearchBody.svelte';
 	import SourceLine from '#lib/learn/markets/SourceLine.svelte';
 	import { TIERS, fmt } from '#lib/learn/markets/metrics.js';
@@ -170,6 +171,8 @@
 			</Button>
 
 			<MarketGate>
+				<MarketCharts id={market.id} {place} />
+
 				<ResearchBody
 					{place}
 					scores={market.scores}

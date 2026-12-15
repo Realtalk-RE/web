@@ -27,7 +27,6 @@
 	import { addProperty as addToAccount, emptyDraft } from '#lib/portfolio/api.js';
 	import { addGuest, setPortfolioMode } from '#lib/portfolio/guest.js';
 	import { hasErrors, validateDraft } from '#lib/portfolio/validate.js';
-	import Checklist from './Checklist.svelte';
 	import { dragCard } from './dragCard.js';
 	import {
 		BOARD,
@@ -46,7 +45,6 @@
 	const ctx = useClerkContext();
 	let deals = $state([]);
 	let recent = $state([]);
-	let open = $state(null);
 	let dragging = $state('');
 	let over = $state('');
 	let slotHeight = $state(0);
@@ -62,9 +60,13 @@
 			return { ...stage, deals: own, rows: rowsFor(stage.id, own) };
 		})
 	);
-	const openDeal = $derived(open ? deals.find((d) => d.id === open.id) : null);
+	const dealHref = (deal) => `/deals/${encodeURIComponent(deal.id)}`;
 	const plural = (n) => `${n} ${n === 1 ? 'deal' : 'deals'}`;
-	const doneCount = (deal, step) => CHECKLISTS[step].filter((item) => deal.checks?.[item]).length;
+	const added = (deal, step) => deal.subs.filter((sub) => sub.stage === step);
+	const doneCount = (deal, step) =>
+		CHECKLISTS[step].filter((item) => deal.checks?.[item]).length +
+		added(deal, step).filter((sub) => sub.done).length;
+	const totalCount = (deal, step) => CHECKLISTS[step].length + added(deal, step).length;
 
 	function measureTop(node) {
 		const measure = () => (columnsTop = node.getBoundingClientRect().top + window.scrollY);
@@ -136,7 +138,7 @@
 			goto('/portfolio');
 		}
 		refresh();
-		if (stage === 'offer' || stage === 'escrow') open = { id: deal.id, step: stage };
+		if (stage === 'offer' || stage === 'escrow') goto(dealHref(deal));
 	}
 
 	function dragOptions(deal) {
@@ -233,16 +235,16 @@
 							<div class="board__card" use:dragCard={dragOptions(deal)}>
 								<DealCard
 									title={deal.title}
-									href={deal.href}
+									href={dealHref(deal)}
 									sub={deal.sub}
 									value={deal.value}
 									showImage={deal.kind === 'property'}
 									image={deal.image}
 									imageAlt="Photo of {deal.title}"
 									progress={CHECKLISTS[column.id]
-										? { done: doneCount(deal, column.id), total: CHECKLISTS[column.id].length }
+										? { done: doneCount(deal, column.id), total: totalCount(deal, column.id) }
 										: null}
-									onprogress={() => (open = { id: deal.id, step: column.id })}
+									onprogress={() => goto(dealHref(deal))}
 								>
 									{#snippet status()}
 										<StageMenu
@@ -316,16 +318,6 @@
 		</div>
 	{/if}
 </Sheet>
-
-{#if openDeal}
-	<Checklist
-		deal={openDeal}
-		step={open.step}
-		open={!!openDeal}
-		onclose={() => (open = null)}
-		onchange={refresh}
-	/>
-{/if}
 
 <style>
 	.board {

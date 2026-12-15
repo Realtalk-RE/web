@@ -36,7 +36,9 @@
 		onnoticeclose,
 		target = null,
 		targetPanel,
-		onmapclick
+		onmapclick,
+		results = [],
+		onselectresult
 	} = $props();
 
 	let isDesktop = $derived(variant === 'desktop');
@@ -205,6 +207,22 @@
 		return here ? { lat: here.lat, lon: here.lon } : null;
 	}
 
+	export function flyTo(place, spanMeters) {
+		map?.fly({ lat: place.lat, lon: place.lon, zoom: zoomToFit(place.lat, spanMeters, overlayViewportPx), bearing: 0, pitch: 0 });
+	}
+
+	let typed = $derived(searchValue.trim());
+	let listShown = $derived(typed.length >= 2);
+
+	function choose(result) {
+		onselectresult?.(result);
+	}
+
+	function submitSearch(event) {
+		event.preventDefault();
+		if (results[0]) choose(results[0]);
+	}
+
 	export function flyToSpan(spanMeters) {
 		const here = map?.currentCameraPosition() ?? startCamera;
 		map?.fly({ ...here, zoom: zoomToFit(here.lat, spanMeters, overlayViewportPx) });
@@ -296,11 +314,28 @@
 	</div>
 
 	<div class="rt-search-map__bar">
-		<div class="rt-search-map__input"><Input kind="search" {placeholder} bind:value={searchValue} /></div>
+		<form class="rt-search-map__input" onsubmit={submitSearch}>
+			<Input kind="search" {placeholder} bind:value={searchValue} />
+		</form>
 		<button type="button" class="rt-search-map__filter" onclick={onfilter} aria-label="Filters">
 			<Icon name="sliders" size={20} />
 		</button>
 	</div>
+
+	{#if listShown}
+		<ul class="rt-search-map__results" aria-label="Search results">
+			{#each results as result (result.id)}
+				<li>
+					<button type="button" class="rt-search-map__hit" onclick={() => choose(result)}>
+						<span class="rt-search-map__hit-name">{result.label}</span>
+						{#if result.meta}<span class="rt-search-map__hit-meta">{result.meta}</span>{/if}
+					</button>
+				</li>
+			{:else}
+				<li class="rt-search-map__none">No place matches “{typed}”.</li>
+			{/each}
+		</ul>
+	{/if}
 
 	{#snippet layerPicker()}
 		{#if layersOpen && !hasTools}
@@ -526,6 +561,64 @@
 	}
 	.rt-search-map__input {
 		flex: 1;
+		margin: 0;
+	}
+	.rt-search-map__results {
+		position: absolute;
+		top: calc(1rem + 3rem + var(--rt-space-2));
+		left: 1rem;
+		right: 1rem;
+		z-index: calc(var(--rt-z-raised) + 5);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		max-height: 50%;
+		overflow-y: auto;
+		background: var(--rt-paper);
+		border: 1px solid var(--rt-line);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		box-shadow: var(--rt-shadow-lift);
+	}
+	.rt-search-map__results li + li {
+		border-top: 1px solid var(--rt-line);
+	}
+	.rt-search-map__hit {
+		width: 100%;
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-3) var(--rt-space-4);
+		border: none;
+		background: none;
+		color: var(--rt-ink);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	@media (hover: hover) {
+		.rt-search-map__hit:hover {
+			background: var(--rt-wash);
+		}
+	}
+	.rt-search-map__hit-name {
+		font-weight: var(--rt-title-weight);
+	}
+	.rt-search-map__hit-meta,
+	.rt-search-map__none {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.rt-search-map__none {
+		padding: var(--rt-space-3) var(--rt-space-4);
+	}
+	.rt-search-map--desktop .rt-search-map__results {
+		top: calc(1.5rem + 3rem + var(--rt-space-2));
+		left: 1.5rem;
+		right: auto;
+		width: 22rem;
 	}
 	.rt-search-map__input :global(.rt-input__field) {
 		box-shadow: var(--rt-shadow-lift);

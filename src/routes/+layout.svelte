@@ -12,6 +12,7 @@
 	import RailHost from '#lib/RailHost.svelte';
 	import { rail } from '#lib/rail.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
+	import DealsSync from '#lib/vault/DealsSync.svelte';
 	import MemberSync from '#lib/MemberSync.svelte';
 	import { load as loadBrief } from '#lib/brief/player.svelte.js';
 	import FloatingBrief from '#lib/brief/FloatingBrief.svelte';
@@ -109,6 +110,7 @@
 
 <ClerkProvider>
 	<GuestDoorsSync />
+	<DealsSync />
 	<MemberSync />
 	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<GuestGate />

@@ -47,7 +47,7 @@
 	class:rt-input--labelled={!!label && kind !== 'search'}
 	class:rt-input--floated={floated}
 >
-	<span class="rt-input__field" data-theme={kind === 'search' ? 'light' : undefined}>
+	<span class="rt-input__field">
 		{#if kind === 'search'}
 			<span class="rt-input__icon"><Icon name="search" size={20} /></span>
 			<label class="rt-input__hidden" for={inputId}>{label || placeholder || 'Search'}</label>

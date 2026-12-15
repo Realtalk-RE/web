@@ -1,4 +1,6 @@
 <script>
+	import Button from '../Button/Button.svelte';
+
 	let {
 		title = '',
 		tone = 'ink',
@@ -26,7 +28,7 @@
 	{#if action}
 		{@render action()}
 	{:else if href}
-		<a class="rt-section-head__link" {href}>{linkLabel}</a>
+		<Button variant="outline" size="small" {href}>{linkLabel}</Button>
 	{/if}
 </div>
 
@@ -62,31 +64,5 @@
 
 	.rt-section-head__title--blue {
 		color: var(--rt-blue-text);
-	}
-
-	.rt-section-head__link {
-		position: relative;
-		flex: none;
-		height: 2rem;
-		padding: 0 0.75rem;
-		border-radius: var(--rt-radius-pill);
-		box-shadow: inset 0 0 0 1px var(--rt-line);
-		color: var(--rt-ink);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-title-line);
-		letter-spacing: var(--rt-meta-tracking);
-		font-weight: 600;
-		text-decoration: none;
-	}
-
-	.rt-section-head__link::after {
-		content: '';
-		position: absolute;
-		inset: -0.375rem 0;
-	}
-
-	.rt-section-head__link:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
 	}
 </style>

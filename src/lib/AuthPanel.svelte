@@ -385,6 +385,9 @@
 			backdrop-filter: blur(8px);
 			-webkit-backdrop-filter: blur(8px);
 		}
+		:global([data-theme='dark']) .auth--locked .auth__scrim {
+			background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
+		}
 	}
 	@keyframes auth-panel-in {
 		from {
@@ -487,6 +490,11 @@
 		}
 		to {
 			transform: translateY(0);
+		}
+	}
+	@media (min-width: 768px) and (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .auth--locked .auth__scrim {
+			background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
 		}
 	}
 	@media (max-width: 767px) and (prefers-color-scheme: dark) {

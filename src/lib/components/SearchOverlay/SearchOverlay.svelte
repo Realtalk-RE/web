@@ -207,7 +207,7 @@
 </script>
 
 {#snippet searchField()}
-	<div class="rt-search__field" data-theme="light">
+	<div class="rt-search__field">
 		<span class="rt-search__glass"><Icon name="search" size={20} /></span>
 		<input
 			bind:this={field}
@@ -618,17 +618,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	:global([data-theme='dark']) .rt-search__field input {
-		background: var(--rt-paper);
-	}
-
-	@media (prefers-color-scheme: dark) {
-		:global(:root:not([data-theme='light'])) .rt-search__field input {
-			background: var(--rt-paper);
-		}
-	}
-
-
 	.rt-search__recents,
 	.rt-search__scopes {
 		display: flex;
@@ -652,6 +641,10 @@
 		line-height: var(--rt-meta-line);
 		font-weight: var(--rt-weight-medium);
 		cursor: pointer;
+		transition:
+			background var(--rt-motion-press) var(--rt-motion-ease),
+			color var(--rt-motion-press) var(--rt-motion-ease),
+			transform var(--rt-motion-press) var(--rt-motion-ease);
 	}
 
 	.rt-search__recent :global(svg) {
@@ -676,6 +669,16 @@
 		line-height: var(--rt-meta-line);
 		font-weight: var(--rt-weight-medium);
 		cursor: pointer;
+		transition:
+			background var(--rt-motion-press) var(--rt-motion-ease),
+			color var(--rt-motion-press) var(--rt-motion-ease),
+			transform var(--rt-motion-press) var(--rt-motion-ease);
+	}
+
+	.rt-search__scope:active,
+	.rt-search__recent:active,
+	.rt-search__topic:active {
+		transform: scale(0.96);
 	}
 
 	.rt-search__scope--on {
@@ -699,6 +702,10 @@
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);
 		text-decoration: none;
+		transition:
+			background var(--rt-motion-press) var(--rt-motion-ease),
+			color var(--rt-motion-press) var(--rt-motion-ease),
+			transform var(--rt-motion-press) var(--rt-motion-ease);
 	}
 
 	.rt-search__hit--on {
@@ -929,6 +936,10 @@
 		font-size: var(--rt-body-size);
 		font-weight: 400;
 		text-decoration: none;
+		transition:
+			background var(--rt-motion-press) var(--rt-motion-ease),
+			color var(--rt-motion-press) var(--rt-motion-ease),
+			transform var(--rt-motion-press) var(--rt-motion-ease);
 	}
 
 	.rt-search__topic::before {

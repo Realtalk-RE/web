@@ -4,6 +4,7 @@ import {
 	listSaved,
 	removeSaved,
 	renameSaved,
+	saveProperty,
 	tidyAddress
 } from '#lib/calculators/savedProperties.js';
 import { listResults, resultHref } from '#lib/calculators/pastResults.js';
@@ -77,10 +78,21 @@ function writeRecords(records) {
 	return records;
 }
 
+const listeners = new Set();
+
+export function onDealChange(listener) {
+	listeners.add(listener);
+	return () => listeners.delete(listener);
+}
+
+const announce = (id) => listeners.forEach((listener) => listener(id));
+
 function update(id, change) {
 	const records = readRecords();
 	records[id] = { ...(records[id] ?? {}), ...change, updatedAt: new Date().toISOString() };
-	return writeRecords(records);
+	const written = writeRecords(records);
+	announce(id);
+	return written;
 }
 
 const money = (n) => `$${Math.round(Number(n)).toLocaleString('en-US')}`;
@@ -146,6 +158,9 @@ export function listDeals() {
 				...deal,
 				stage: stageIds.has(stage) ? stage : 'watch',
 				checks: { ...(rec.pursue ?? {}), ...(rec.checks ?? {}) },
+				subs: Array.isArray(rec.subs) ? rec.subs : [],
+				notes: typeof rec.notes === 'string' ? rec.notes : '',
+				links: Array.isArray(rec.links) ? rec.links : [],
 				hidden: !!rec.hidden,
 				updatedAt: rec.updatedAt ?? deal.addedAt
 			};
@@ -171,12 +186,67 @@ export function setCheck(id, item, done) {
 	return update(id, { checks: { ...current, [item]: done } });
 }
 
+export const getDeal = (id) => listDeals().find((deal) => deal.id === id) ?? null;
+
+const newId = () => Math.random().toString(36).slice(2, 10);
+
+const own = (id) => readRecords()[id] ?? {};
+
+export const LIMITS = { subs: 100, links: 50, subTitle: 200, label: 200, href: 2000, notes: 10000 };
+
+export function addSub(id, stage, title) {
+	const text = title.trim().slice(0, LIMITS.subTitle);
+	if (!text || !CHECKLISTS[stage] || (own(id).subs ?? []).length >= LIMITS.subs) return null;
+	const sub = { id: newId(), stage, title: text, done: false };
+	update(id, { subs: [...(own(id).subs ?? []), sub] });
+	return sub;
+}
+
+export function setSubDone(id, subId, done) {
+	const subs = (own(id).subs ?? []).map((sub) => (sub.id === subId ? { ...sub, done } : sub));
+	return update(id, { subs });
+}
+
+export function removeSub(id, subId) {
+	return update(id, { subs: (own(id).subs ?? []).filter((sub) => sub.id !== subId) });
+}
+
+export const setNotes = (id, notes) => update(id, { notes: notes.slice(0, LIMITS.notes) });
+
+export function linkHref(raw) {
+	const text = raw.trim();
+	if (!text) return '';
+	const candidate = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`;
+	try {
+		const url = new URL(candidate);
+		const allowed = ['http:', 'https:', 'mailto:'].includes(url.protocol);
+		return allowed && url.href.length <= LIMITS.href ? url.href : '';
+	} catch {
+		return '';
+	}
+}
+
+export function addLink(id, label, raw) {
+	const href = linkHref(raw);
+	if (!href || (own(id).links ?? []).length >= LIMITS.links) return null;
+	const named = label.trim() || href.replace(/^https?:\/\//, '');
+	const link = { id: newId(), label: named.slice(0, LIMITS.label), href };
+	update(id, { links: [...(own(id).links ?? []), link] });
+	return link;
+}
+
+export function removeLink(id, linkId) {
+	return update(id, { links: (own(id).links ?? []).filter((link) => link.id !== linkId) });
+}
+
 export function removeDeal(id) {
 	if (!id.startsWith('property:')) return update(id, { hidden: true });
 	removeSaved(id.slice('property:'.length));
 	const records = readRecords();
 	delete records[id];
-	return writeRecords(records);
+	const written = writeRecords(records);
+	announce(id);
+	return written;
 }
 
 export function clearPassedDeals() {
@@ -258,4 +328,76 @@ export function takeVaultDraft() {
 	} catch {
 		return null;
 	}
+}
+
+const SNAPSHOT_BYTES = 7000;
+const KEY_LIMIT = 200;
+
+const onlyBooleans = (checks) =>
+	Object.fromEntries(Object.entries(checks ?? {}).filter(([, done]) => typeof done === 'boolean'));
+
+const trimmed = (snapshot) =>
+	JSON.stringify(snapshot).length > SNAPSHOT_BYTES ? { ...snapshot, details: null } : snapshot;
+
+function snapshotOf(deal, records) {
+	if (deal.kind === 'result') return trimmed(records[deal.id]?.result ?? {});
+	const key = deal.id.slice('property:'.length);
+	return trimmed(listSaved().find((p) => addressKey(p.address) === key) ?? {});
+}
+
+export function exportDeals() {
+	const records = readRecords();
+	return listDeals()
+		.filter((deal) => deal.id.length <= KEY_LIMIT)
+		.map((deal) => ({
+			key: deal.id,
+			kind: deal.kind,
+			stage: deal.stage,
+			title: deal.title,
+			sub: deal.sub ?? '',
+			value: deal.value ?? '',
+			numbers: JSON.parse(JSON.stringify(deal.numbers ?? {})),
+			snapshot: snapshotOf(deal, records),
+			checks: onlyBooleans(deal.checks),
+			notes: deal.notes,
+			subs: deal.subs.map(({ id, stage, title, done }) => ({
+				ref: id,
+				stage,
+				title,
+				done: !!done
+			})),
+			links: deal.links.map(({ id, label, href }) => ({ ref: id, label: label ?? '', href })),
+			updated_at: deal.updatedAt || new Date().toISOString()
+		}));
+}
+
+export const exportDeal = (id) => exportDeals().find((doc) => doc.key === id) ?? null;
+
+export function importDeal(doc) {
+	if (doc.kind === 'property') {
+		const address = doc.snapshot?.address;
+		if (address && !listSaved().some((p) => addressKey(p.address) === addressKey(address)))
+			saveProperty(doc.snapshot);
+	}
+	const records = readRecords();
+	records[doc.key] = {
+		...(records[doc.key] ?? {}),
+		...(doc.kind === 'result' ? { result: doc.snapshot } : {}),
+		stage: doc.stage,
+		pursue: {},
+		checks: doc.checks ?? {},
+		subs: (doc.subs ?? []).map(({ ref, stage, title, done }) => ({ id: ref, stage, title, done })),
+		links: (doc.links ?? []).map(({ ref, label, href }) => ({ id: ref, label, href })),
+		notes: doc.notes ?? '',
+		hidden: false,
+		updatedAt: doc.updated_at
+	};
+	return writeRecords(records);
+}
+
+export function dropDeal(id) {
+	if (id.startsWith('property:')) removeSaved(id.slice('property:'.length));
+	const records = readRecords();
+	delete records[id];
+	return writeRecords(records);
 }

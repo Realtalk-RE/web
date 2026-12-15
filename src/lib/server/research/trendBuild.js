@@ -18,7 +18,8 @@ export const SOURCES = {
 	rent: { ...ZILLOW, name: 'Zillow Observed Rent Index' },
 	dom: REALTOR,
 	inventory: REALTOR,
-	supply: REALTOR
+	supply: REALTOR,
+	sales: REALTOR
 };
 
 export function csvLine(line) {
@@ -97,6 +98,7 @@ export function parseRealtor(text) {
 	const dom = new Map();
 	const inventory = new Map();
 	const supply = new Map();
+	const sales = new Map();
 	let col = null;
 	eachRow(text, (cells, head) => {
 		col ??= Object.fromEntries(head.map((h, i) => [h, i]));
@@ -112,8 +114,9 @@ export function parseRealtor(text) {
 		add(dom, num(cells[col.median_days_on_market]));
 		add(inventory, num(cells[col.active_listing_count]));
 		add(supply, num(cells[col.new_listing_count]));
+		add(sales, num(cells[col.pending_listing_count]));
 	});
-	return { dom, inventory, supply };
+	return { dom, inventory, supply, sales };
 }
 
 function lastMonths(series) {
@@ -137,7 +140,7 @@ export function buildTrends(markets, { zhvi, zori, realtor }) {
 	const rdc = parseRealtor(realtor);
 
 	const out = {};
-	const matched = { price: 0, rent: 0, dom: 0, inventory: 0, supply: 0 };
+	const matched = { price: 0, rent: 0, dom: 0, inventory: 0, supply: 0, sales: 0 };
 	for (const m of markets) {
 		const keys = [
 			zillowKey(m.full_name.split(/,\s*/)[0].split(/--|-/)[0].split('/')[0], m.state),
@@ -149,7 +152,8 @@ export function buildTrends(markets, { zhvi, zori, realtor }) {
 			rent: lastMonths(fromZillow(rent)),
 			dom: lastMonths(rdc.dom.get(m.cbsa)),
 			inventory: lastMonths(rdc.inventory.get(m.cbsa)),
-			supply: lastMonths(rdc.supply.get(m.cbsa))
+			supply: lastMonths(rdc.supply.get(m.cbsa)),
+			sales: lastMonths(rdc.sales.get(m.cbsa))
 		};
 		const kept = Object.fromEntries(Object.entries(lines).filter(([, v]) => v));
 		for (const k of Object.keys(kept)) matched[k]++;

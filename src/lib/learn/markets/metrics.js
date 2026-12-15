@@ -239,6 +239,13 @@ export const GROUPS = [
 				label: 'New listings a month per 1,000 people',
 				format: fmt.ratio
 			},
+			{
+				key: 'pending_listings',
+				label: 'Homes selling a month',
+				format: fmt.int,
+				up: true,
+				help: 'Homes under contract in the latest month (Realtor.com). It counts contracts signed, not closings, so closed sales run a little behind.'
+			},
 			{ key: 'pending_per_1000', label: 'Sales a month per 1,000 people', format: fmt.ratio }
 		]
 	},
@@ -456,6 +463,7 @@ const BETTER = {
 	value_gap: 'high',
 	new_listings_per_1000: 'high',
 	pending_per_1000: 'high',
+	pending_listings: 'high',
 	cash_flow_monthly: 'high',
 	cash_flow_zip_share: 'high',
 	wage_growth_1y: 'high',

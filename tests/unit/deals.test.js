@@ -9,8 +9,28 @@ registerHooks({
 			: next(specifier, context)
 });
 
-const { clearPassedDeals, listDeals, removeDeal, setStage, tidySavedAddresses, trackResult } =
-	await import('../../src/lib/vault/deals.js');
+const {
+	addLink,
+	addSub,
+	clearPassedDeals,
+	dropDeal,
+	exportDeal,
+	exportDeals,
+	getDeal,
+	importDeal,
+	linkHref,
+	listDeals,
+	onDealChange,
+	removeDeal,
+	removeLink,
+	removeSub,
+	setCheck,
+	setNotes,
+	setStage,
+	setSubDone,
+	tidySavedAddresses,
+	trackResult
+} = await import('../../src/lib/vault/deals.js');
 const { listSaved, saveProperty, setSavedImage, tidyAddress } =
 	await import('../../src/lib/calculators/savedProperties.js');
 
@@ -132,4 +152,117 @@ test('tidying never replaces a home that is already saved', () => {
 		listSaved().map((saved) => saved.price),
 		['2', '1']
 	);
+});
+
+test('a deal keeps its own sub-issues, notes and resources and can be found by id', () => {
+	saveProperty({ address: ELM });
+	const { id } = dealFor(ELM);
+	const sub = addSub(id, 'offer', '  Ask about the roof  ');
+	assert.equal(sub.title, 'Ask about the roof');
+	assert.equal(addSub(id, 'offer', '   '), null);
+	assert.equal(addSub(id, 'watch', 'Nope'), null);
+	setSubDone(id, sub.id, true);
+	setNotes(id, 'Seller wants 30 days');
+	addLink(id, 'Listing', 'zillow.com/home/1');
+	const deal = getDeal(id);
+	assert.deepEqual(
+		deal.subs.map((s) => [s.title, s.done, s.stage]),
+		[['Ask about the roof', true, 'offer']]
+	);
+	assert.equal(deal.notes, 'Seller wants 30 days');
+	assert.deepEqual(
+		deal.links.map((l) => [l.label, l.href]),
+		[['Listing', 'https://zillow.com/home/1']]
+	);
+	removeSub(id, sub.id);
+	removeLink(id, deal.links[0].id);
+	assert.deepEqual(getDeal(id).subs, []);
+	assert.deepEqual(getDeal(id).links, []);
+	assert.equal(getDeal('property:missing'), null);
+});
+
+test('resource links accept web and email addresses and refuse anything else', () => {
+	assert.equal(linkHref('example.com'), 'https://example.com/');
+	assert.equal(linkHref('mailto:a@b.co'), 'mailto:a@b.co');
+	assert.equal(linkHref('javascript:alert(1)'), '');
+	assert.equal(linkHref('   '), '');
+});
+
+function freshStorage() {
+	const items = new Map();
+	globalThis.localStorage = {
+		getItem: (key) => items.get(key) ?? null,
+		setItem: (key, value) => items.set(key, String(value))
+	};
+}
+
+test('a deal exports in the server shape and comes back whole on another device', () => {
+	saveProperty({ address: ELM, price: '300000', rent: '2200' });
+	const { id } = dealFor(ELM);
+	setStage(id, 'offer');
+	setCheck(id, 'preapproval', true);
+	const sub = addSub(id, 'offer', 'Ask about the roof');
+	setSubDone(id, sub.id, true);
+	setNotes(id, 'Seller wants 30 days');
+	addLink(id, 'Listing', 'example.com/home');
+
+	const doc = exportDeal(id);
+	assert.equal(doc.key, id);
+	assert.equal(doc.kind, 'property');
+	assert.equal(doc.stage, 'offer');
+	assert.deepEqual(doc.checks, { preapproval: true });
+	assert.deepEqual(doc.subs, [
+		{ ref: sub.id, stage: 'offer', title: 'Ask about the roof', done: true }
+	]);
+	assert.equal(doc.links[0].href, 'https://example.com/home');
+	assert.equal(doc.snapshot.address, ELM);
+	assert.ok(!('created_at' in doc));
+
+	freshStorage();
+	assert.deepEqual(listDeals(), []);
+	importDeal(doc);
+	const back = dealFor(ELM);
+	assert.equal(back.stage, 'offer');
+	assert.equal(back.checks.preapproval, true);
+	assert.equal(back.subs[0].title, 'Ask about the roof');
+	assert.equal(back.notes, 'Seller wants 30 days');
+	assert.equal(back.links[0].label, 'Listing');
+	assert.equal(back.numbers.price, '300000');
+	assert.equal(back.updatedAt, doc.updated_at);
+	assert.equal(exportDeals().length, 1);
+});
+
+test('a calculator result survives the round trip and a dropped deal stays gone', () => {
+	trackResult(RESULT);
+	const doc = exportDeals()[0];
+	assert.equal(doc.kind, 'result');
+	freshStorage();
+	importDeal(doc);
+	assert.equal(listDeals()[0].title, 'Cash flow');
+	dropDeal(doc.key);
+	assert.deepEqual(listDeals(), []);
+});
+
+test('changes are announced to listeners until they stop listening', () => {
+	saveProperty({ address: ELM });
+	const { id } = dealFor(ELM);
+	const heard = [];
+	const stop = onDealChange((key) => heard.push(key));
+	setStage(id, 'analyze');
+	addSub(id, 'offer', 'One');
+	removeDeal(id);
+	stop();
+	setStage(id, 'offer');
+	assert.deepEqual(heard, [id, id, id]);
+});
+
+test('sub-issues, resources and notes are capped to what the server accepts', () => {
+	saveProperty({ address: ELM });
+	const { id } = dealFor(ELM);
+	assert.equal(addSub(id, 'offer', 'x'.repeat(300)).title.length, 200);
+	for (let n = 1; n < 100; n++) addSub(id, 'offer', `step ${n}`);
+	assert.equal(addSub(id, 'offer', 'one too many'), null);
+	setNotes(id, 'n'.repeat(12000));
+	assert.equal(getDeal(id).notes.length, 10000);
+	assert.equal(addLink(id, 'long', `https://example.com/${'a'.repeat(2100)}`), null);
 });

@@ -117,6 +117,46 @@
 	const placeTarget = (hit) => {
 		if (typeof hit?.lat === 'number') targetCenter = { lat: hit.lat, lon: hit.lon };
 	};
+	const SEARCH_RESULT_LIMIT = 6;
+	const SEARCH_FLY_SPAN = 16000;
+	const normalized = (text) =>
+		text
+			.toLowerCase()
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '');
+	let searchResults = $derived.by(() => {
+		const term = normalized(searchValue.trim());
+		if (term.length < 2) return [];
+		const rank = (m) => {
+			const name = normalized(m.name);
+			const place = normalized(m.place ?? m.name);
+			if (m.code.toLowerCase() === term || name === term) return 0;
+			if (name.startsWith(term)) return 1;
+			if (place.startsWith(term) || place.includes(` ${term}`)) return 2;
+			if (place.includes(term)) return 3;
+			return -1;
+		};
+		return allMarkets
+			.map((m) => ({ m, score: rank(m) }))
+			.filter((hit) => hit.score >= 0 && hit.m.center)
+			.sort((a, b) => a.score - b.score)
+			.slice(0, SEARCH_RESULT_LIMIT)
+			.map(({ m }) => ({
+				id: m.code,
+				label: m.name,
+				meta: m.state ?? m.place ?? '',
+				lat: m.center.lat,
+				lon: m.center.lon
+			}));
+	});
+	function selectSearchResult(result) {
+		searchValue = '';
+		if (viewMode === 'world') {
+			worldCenter = { lat: result.lat, lon: result.lon };
+			return;
+		}
+		searchMap?.flyTo(result, SEARCH_FLY_SPAN);
+	}
 	const toggleTarget = () => {
 		if (targetCenter) targetCenter = null;
 		else targetCenter = searchMap?.cameraCenter?.() ?? START_CENTER;
@@ -688,6 +728,8 @@
 					{notice}
 					onnoticeclose={() => (notice = '')}
 					bind:searchValue
+					results={searchResults}
+					onselectresult={selectSearchResult}
 					placeholder="Search Phoenix, Mesa, Gilbert…"
 					{pins}
 					homesCount={listings.length}

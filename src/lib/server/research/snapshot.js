@@ -13,7 +13,8 @@ const FIGURES = [
 	{ id: 'rent', value: 'asking_rent', change: 'rent_growth_1y' },
 	{ id: 'dom', value: 'days_on_market', change: null },
 	{ id: 'inventory', value: 'listings_for_sale', change: 'listings_change_1y' },
-	{ id: 'supply', value: 'new_listings', change: null }
+	{ id: 'supply', value: 'new_listings', change: null },
+	{ id: 'sales', value: 'pending_listings', change: null }
 ];
 
 const FIGURE_SOURCES = {
@@ -21,7 +22,8 @@ const FIGURE_SOURCES = {
 	rent: 'Zillow Observed Rent Index',
 	dom: 'Realtor.com Economic Research',
 	inventory: 'Realtor.com Economic Research',
-	supply: 'Realtor.com Economic Research'
+	supply: 'Realtor.com Economic Research',
+	sales: 'Realtor.com Economic Research'
 };
 
 function milesBetween(a, b) {
