@@ -6,6 +6,9 @@
 	import Ticker from '../Ticker/Ticker.svelte';
 	import Pager from '../Pager/Pager.svelte';
 	import MastheadAccount from './MastheadAccount.svelte';
+	import { measureTabs, slideTabs } from './tabMotion.js';
+	import { untrack } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly, slide } from 'svelte/transition';
 
 	let {
@@ -46,6 +49,9 @@
 
 	let strip = $state();
 	let mscroll = $state();
+	let sectionsNav = $state();
+	let tabsBefore = null;
+	let settled = false;
 	let moreOpen = $state(false);
 	let bannerClosed = $state(false);
 	let bannerGone = $state(false);
@@ -77,11 +83,25 @@
 
 	const phoneSections = $derived(sections.filter((section) => !section.menu));
 
+	$effect.pre(() => {
+		active;
+		tabsBefore = untrack(() => measureTabs(mscroll ?? sectionsNav));
+	});
+
 	$effect(() => {
 		active;
-		mscroll
-			?.querySelector('[aria-current="page"]')
-			?.scrollIntoView({ inline: 'center', block: 'nearest' });
+		const nav = mscroll ?? sectionsNav;
+		const still = prefersReducedMotion.current;
+		if (!still) slideTabs(nav, tabsBefore);
+		tabsBefore = null;
+		const current = mscroll?.querySelector('[aria-current="page"]');
+		if (current) {
+			mscroll.scrollTo({
+				left: current.offsetLeft - (mscroll.clientWidth - current.offsetWidth) / 2,
+				behavior: settled && !still ? 'smooth' : 'instant'
+			});
+		}
+		settled = true;
 	});
 
 	function page(direction) {
@@ -107,6 +127,16 @@
 	<a href="/" class="rt-masthead__lockup rt-masthead__lockup--{size}" aria-label="realtalk home">
 		<Logo kind="lockup" tone="ink" size={24} animated />
 	</a>
+{/snippet}
+
+{#snippet tabFace(section)}
+	{#if section.icon && section.id === active}
+		<span class="rt-masthead__tab-icon" data-tab-icon>
+			<Icon name={section.icon} size={16} weight="fill" />
+		</span>
+	{/if}
+	<span class="rt-masthead__tab-label" data-tab-label>{section.label}</span>
+	{#if section.id === active}<span class="rt-masthead__tab-line" data-tab-line></span>{/if}
 {/snippet}
 
 {#snippet bannerRow()}
@@ -170,11 +200,11 @@
 					<button
 						type="button"
 						class="rt-masthead__mlink"
+						data-tab
 						aria-current={s.id === active ? 'page' : undefined}
 						onclick={() => onsection?.(s.id)}
 					>
-						{#if s.icon && s.id === active}<Icon name={s.icon} size={16} weight="fill" />{/if}
-						{s.label}
+						{@render tabFace(s)}
 					</button>
 				{/each}
 				{#if onmenu}
@@ -287,18 +317,22 @@
 			<div class="rt-masthead__row rt-masthead__live"><LiveRoom {...live} full /></div>
 		{/if}
 
-		<nav class="rt-masthead__row rt-masthead__sections" aria-label="Sections">
+		<nav
+			class="rt-masthead__row rt-masthead__sections"
+			aria-label="Sections"
+			bind:this={sectionsNav}
+		>
 			{#each sections as s (s.id)}
 				<button
 					type="button"
 					class="rt-masthead__section"
+					data-tab
 					class:rt-masthead__section--active={s.id === active || (s.menu && menuOpen)}
 					aria-current={s.id === active ? 'page' : undefined}
 					aria-expanded={s.menu ? menuOpen : undefined}
 					onclick={() => (s.menu ? onmenu?.() : onsection?.(s.id))}
 				>
-					{#if s.icon && s.id === active}<Icon name={s.icon} size={16} weight="fill" />{/if}
-					{s.label}
+					{@render tabFace(s)}
 					{#if s.menu}
 						<span class="rt-masthead__caret" class:rt-masthead__caret--open={menuOpen}
 							><Icon name="chevron-down" size={16} /></span
@@ -576,8 +610,21 @@
 		color: var(--rt-ink);
 	}
 
-	.rt-masthead__section[aria-current='page'] {
-		box-shadow: inset 0 -2px 0 var(--rt-ink);
+	.rt-masthead__tab-icon {
+		display: flex;
+	}
+
+	.rt-masthead__tab-label {
+		display: block;
+	}
+
+	.rt-masthead__tab-line {
+		position: absolute;
+		inset: auto 0 0;
+		height: 2px;
+		background: var(--rt-ink);
+		transform-origin: left;
+		pointer-events: none;
 	}
 
 	.rt-masthead__sections {
@@ -779,6 +826,7 @@
 	}
 
 	.rt-masthead__mscroll {
+		position: relative;
 		display: flex;
 		gap: var(--rt-space-5);
 		padding: 0 var(--rt-space-6) 0 var(--rt-gutter);
@@ -792,6 +840,7 @@
 	}
 
 	.rt-masthead__mlink {
+		position: relative;
 		flex: none;
 		display: inline-flex;
 		align-items: center;
@@ -811,10 +860,6 @@
 	.rt-masthead__mlink[aria-current='page'],
 	.rt-masthead__mlink--open {
 		color: var(--rt-ink);
-	}
-
-	.rt-masthead__mlink[aria-current='page'] {
-		box-shadow: inset 0 -2px 0 var(--rt-ink);
 	}
 
 	.rt-masthead__mlink:focus-visible {
