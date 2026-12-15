@@ -7,6 +7,8 @@
 	import { getTownShare, setPropertyLocation, setTownShare } from './api.js';
 	import { savedSpots, visibilityBody } from './townShare.js';
 	import { me } from '#lib/forums/me.svelte.js';
+	import { listProfiles } from '#lib/market/markets.js';
+	import { placeFor } from '#lib/places/places.js';
 	import { centerOf, districtsOf, worldHomesOf } from './worldHomes.js';
 
 	let {
@@ -23,28 +25,38 @@
 		onclose
 	} = $props();
 
-	const HOME_SPAN_METERS = 1200;
+	const HOME_SPAN_METERS = 800;
 	const WORLD_LAYER_IDS = ['types', 'biomes', 'heat'];
 	const FALLBACK_CENTER = { lat: 39.8283, lon: -98.5795 };
 
 	let spots = $state(new Map());
-	let chosenMarket = $state('');
+	let profiles = $state({});
 	let selectedId = $state('');
 	let worldRef = $state();
 	let shareOpen = $state(false);
 	let visibility = $state(null);
 
-	const districts = $derived(districtsOf(holdings));
-	const activeMarket = $derived(
-		districts.some((d) => d.code === chosenMarket) ? chosenMarket : (districts[0]?.code ?? '')
+	const MAX_DISTRICTS = 6;
+
+	const townDistricts = $derived(
+		districtsOf(holdings)
+			.slice(0, MAX_DISTRICTS)
+			.map((district) => {
+				const listings = worldHomesOf(
+					holdings.filter((p) => String(p.market ?? '').toUpperCase() === district.code),
+					spots
+				);
+				const marketCenter = placeFor(district.code)?.center ?? FALLBACK_CENTER;
+				return {
+					code: district.code,
+					name: district.name,
+					center: centerOf(listings, marketCenter),
+					listings,
+					stats: profiles[district.code] ?? null
+				};
+			})
 	);
-	const homes = $derived(
-		worldHomesOf(
-			holdings.filter((p) => String(p.market ?? '').toUpperCase() === activeMarket),
-			spots
-		)
-	);
-	const worldCenter = $derived(centerOf(homes, FALLBACK_CENTER));
+	const homes = $derived(townDistricts.flatMap((district) => district.listings));
 	const ownedIds = $derived(new Set(homes.map((home) => home.id)));
 	const selectedIndex = $derived.by(() => {
 		const index = homes.findIndex((home) => home.id === selectedId);
@@ -73,6 +85,10 @@
 	});
 
 	$effect(() => {
+		listProfiles().then((found) => (profiles = found));
+	});
+
+	$effect(() => {
 		if (!shareable) return;
 		getTownShare().then(
 			(found) => (visibility = found),
@@ -93,18 +109,12 @@
 	function pick(index) {
 		selectedId = index === null ? '' : (homes[index]?.id ?? '');
 	}
-
-	function chooseMarket(code) {
-		chosenMarket = code;
-		selectedId = '';
-	}
 </script>
 
 {#snippet world(full)}
 	<WorldMap
 		bind:this={worldRef}
-		listings={homes}
-		center={worldCenter}
+		districts={townDistricts}
 		{selectedIndex}
 		{ownedIds}
 		layerIds={WORLD_LAYER_IDS}
@@ -121,23 +131,6 @@
 			{#if summary.detail}<p class="homes-world__detail">{summary.detail}</p>{/if}
 			{#if source}<p class="homes-world__detail">{source}</p>{/if}
 		</div>
-		{#if districts.length > 1}
-			<ul class="homes-world__markets" aria-label="Markets">
-				{#each districts as district (district.code)}
-					<li>
-						<Button
-							variant={district.code === activeMarket ? 'primary' : 'outline'}
-							size="compact"
-							aria-pressed={district.code === activeMarket}
-							onclick={() => chooseMarket(district.code)}
-						>
-							{district.name}
-							{district.count}
-						</Button>
-					</li>
-				{/each}
-			</ul>
-		{/if}
 		<div class="homes-world__actions">
 			{#if selected}
 				<Button variant="outline" size="compact" onclick={() => onopen?.(selected.id)}>
@@ -193,7 +186,6 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
-	.homes-world__markets,
 	.homes-world__actions {
 		display: flex;
 		flex-wrap: wrap;

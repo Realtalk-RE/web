@@ -55,3 +55,78 @@ export function heatColor(listing) {
 	const position = heatPosition(listing);
 	return position === null ? null : rampColor(INFO_RAMPS.growth, position);
 }
+
+const signed = (value) => `${value >= 0 ? '+' : '−'}${Math.abs(value).toFixed(1)}%`;
+const dollars = (value) => `$${Math.round(value).toLocaleString('en-US')}`;
+
+export const MARKET_METRICS = [
+	{
+		id: 'rent_growth_1y',
+		label: 'Rent growth',
+		unit: 'over 1 year',
+		low: -2,
+		high: 8,
+		ramp: 'growth',
+		lowText: '−2%',
+		highText: '+8%',
+		format: signed
+	},
+	{
+		id: 'median_price',
+		label: 'Median price',
+		unit: 'per home',
+		low: 150000,
+		high: 600000,
+		ramp: 'teal-red',
+		lowText: '$150k',
+		highText: '$600k',
+		format: dollars
+	},
+	{
+		id: 'median_rent',
+		label: 'Median rent',
+		unit: 'per month',
+		low: 1000,
+		high: 2800,
+		ramp: 'teal-red',
+		lowText: '$1,000',
+		highText: '$2,800',
+		format: (value) => `${dollars(value)}/mo`
+	},
+	{
+		id: 'crime_per_1000',
+		label: 'Crime',
+		unit: 'per 1,000 residents',
+		low: 10,
+		high: 60,
+		ramp: 'haze-red',
+		lowText: '10',
+		highText: '60',
+		format: (value) => String(value)
+	},
+	{
+		id: 'property_tax_rate',
+		label: 'Property tax',
+		unit: 'rate',
+		low: 0.4,
+		high: 2.5,
+		ramp: 'heat',
+		lowText: '0.4%',
+		highText: '2.5%',
+		format: (value) => `${value}%`
+	}
+];
+
+export function metricPosition(metric, value) {
+	if (!metric || typeof value !== 'number' || !Number.isFinite(value)) return null;
+	return Math.max(0, Math.min(1, (value - metric.low) / (metric.high - metric.low)));
+}
+
+export function metricColor(metric, value) {
+	const position = metricPosition(metric, value);
+	return position === null ? null : rampColor(INFO_RAMPS[metric.ramp], position);
+}
+
+export function metricText(metric, value) {
+	return metricPosition(metric, value) === null ? null : metric.format(value);
+}

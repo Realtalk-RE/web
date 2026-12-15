@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { heatColor, propertyKind } from './layers.js';
+import { districtSlots } from './layout.js';
 import {
 	GROUND_TOP,
 	createCityBuildings,
@@ -16,6 +17,7 @@ import { CLAY, KIND, SCENE } from './palette.js';
 const CLICK_SLOP = 5;
 const RISE = 1.6;
 const MAX_LISTINGS = 300;
+const DISTRICT_GAP_UNITS = 24;
 
 export function createWorldScene(container, handlers) {
 	const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -57,8 +59,7 @@ export function createWorldScene(container, handlers) {
 
 	let content = new THREE.Group();
 	scene.add(content);
-	let ground = null;
-	let trees = null;
+	let districtParts = [];
 	let entries = [];
 	let layers = { types: true, biomes: true, heat: false, portfolio: true };
 	let owned = new Set();
@@ -68,6 +69,7 @@ export function createWorldScene(container, handlers) {
 	let halfUnits = 100;
 	let disposed = false;
 	let lastLabel = null;
+	let lastDistrictLabels = '';
 	let focusGoal = null;
 
 	function fit() {
@@ -116,33 +118,57 @@ export function createWorldScene(container, handlers) {
 		content = new THREE.Group();
 		scene.add(content);
 		entries = [];
+		districtParts = [];
 		selected = null;
 		hovered = null;
 		ring.visible = false;
 	}
 
-	function build({ frame, world, biomeGrid, listings, ownedIds }) {
-		clear();
-		halfUnits = frame.spanUnits / 2;
-		owned = ownedIds;
+	function buildDistrict(district, slot, offset) {
+		const { frame, world, biomeGrid, listings } = district;
+		const half = frame.spanUnits / 2;
+		const group = new THREE.Group();
+		group.position.set(slot.x, 0, slot.z);
 		const placed = [];
-		for (let index = 0; index < listings.length && placed.length < MAX_LISTINGS; index++) {
+		for (
+			let index = 0;
+			index < listings.length && entries.length + placed.length < MAX_LISTINGS;
+			index++
+		) {
 			const listing = listings[index];
 			if (typeof listing.lat !== 'number' || typeof listing.lon !== 'number') continue;
 			const spot = frame.toLocal(listing.lat, listing.lon);
-			if (Math.abs(spot.x) > halfUnits * 0.98 || Math.abs(spot.z) > halfUnits * 0.98) continue;
-			placed.push({ index, listing, spot });
+			if (Math.abs(spot.x) > half * 0.98 || Math.abs(spot.z) > half * 0.98) continue;
+			placed.push({ index: offset + index, listing, spot });
 		}
 		const spots = placed.map((p) => p.spot);
-		const gridInfo = { grid: biomeGrid.grid, size: biomeGrid.size, halfUnits };
-		ground = createGround(gridInfo);
-		trees = createTrees(gridInfo, spots);
-		content.add(createSlab(halfUnits), ground, trees, createRoads(world.roads, halfUnits));
-		const city = createCityBuildings(world.buildings, spots, halfUnits);
-		if (city) content.add(city);
+		const gridInfo = { grid: biomeGrid.grid, size: biomeGrid.size, halfUnits: half };
+		const ground = createGround(gridInfo);
+		const trees = createTrees(gridInfo, spots);
+		const slab = createSlab(half);
+		group.add(slab, ground, trees, createRoads(world.roads, half));
+		const city = createCityBuildings(world.buildings, spots, half);
+		if (city) group.add(city);
+		const tint = new THREE.Mesh(
+			new THREE.PlaneGeometry(half * 2, half * 2).rotateX(-Math.PI / 2),
+			new THREE.MeshBasicMaterial({ color: SCENE.neutral, transparent: true, opacity: 0.5 })
+		);
+		tint.position.y = GROUND_TOP + 0.03;
+		tint.visible = false;
+		group.add(tint);
+		content.add(group);
+		districtParts.push({
+			code: district.code,
+			name: district.name,
+			ground,
+			trees,
+			slab,
+			tint,
+			slot
+		});
 		for (const { index, listing, spot } of placed) {
 			const kind = propertyKind(listing.propertyType);
-			const model = createListingModel(listing, kind, spot);
+			const model = createListingModel(listing, kind, { x: spot.x + slot.x, z: spot.z + slot.z });
 			model.group.traverse((o) => {
 				o.userData.listingIndex = index;
 			});
@@ -153,19 +179,52 @@ export function createWorldScene(container, handlers) {
 			gold.position.y = 0.04;
 			gold.visible = false;
 			model.group.add(gold);
-			entries.push({ index, listing, model, gold, lift: 0 });
+			entries.push({ index, listing, model, gold, lift: 0, kind });
 			content.add(model.group);
 		}
+	}
+
+	function build({ districts, ownedIds }) {
+		clear();
+		owned = ownedIds;
+		const span = districts[0].frame.spanUnits;
+		const layout = districtSlots(districts.length, span, DISTRICT_GAP_UNITS);
+		halfUnits = layout.halfUnits;
+		if (districts.length > 1) {
+			const foundation = createSlab(halfUnits);
+			foundation.position.y = -0.9;
+			content.add(foundation);
+		}
+		let offset = 0;
+		districts.forEach((district, index) => {
+			buildDistrict(district, layout.slots[index], offset);
+			offset += district.listings.length;
+		});
 		fit();
 		aimCamera();
 		applyLayers(layers, owned);
 	}
 
+	function applyMarket(colors) {
+		for (const part of districtParts) {
+			const color = colors?.get(part.code) ?? null;
+			part.tint.visible = Boolean(color);
+			if (color) {
+				part.tint.material.color.set(color);
+				part.slab.material.color.set(color);
+			} else {
+				part.slab.material.color.set(SCENE.slab);
+			}
+		}
+	}
+
 	function applyLayers(next, nextOwned = owned) {
 		layers = next;
 		owned = nextOwned;
-		if (ground) paintGround(ground, layers.biomes);
-		if (trees) trees.visible = layers.biomes;
+		for (const part of districtParts) {
+			paintGround(part.ground, layers.biomes);
+			part.trees.visible = layers.biomes;
+		}
 		for (const entry of entries) {
 			const kind = KIND[entry.model.kind];
 			let body = layers.types ? kind.body : CLAY.building;
@@ -213,6 +272,19 @@ export function createWorldScene(container, handlers) {
 		focusGoal = entry
 			? new THREE.Vector3(entry.model.group.position.x, 0, entry.model.group.position.z)
 			: null;
+	}
+
+	function districtLabelPoints() {
+		const rect = renderer.domElement.getBoundingClientRect();
+		return districtParts.map((part) => {
+			const point = new THREE.Vector3(part.slot.x, GROUND_TOP + 10, part.slot.z).project(camera);
+			return {
+				code: part.code,
+				name: part.name,
+				x: Math.round(((point.x + 1) / 2) * rect.width),
+				y: Math.round(((1 - point.y) / 2) * rect.height)
+			};
+		});
 	}
 
 	function labelPoint() {
@@ -289,6 +361,12 @@ export function createWorldScene(container, handlers) {
 			lastLabel = label;
 			handlers.onlabel?.(label);
 		}
+		const districtLabels = districtLabelPoints();
+		const districtKey = JSON.stringify(districtLabels);
+		if (districtKey !== lastDistrictLabels) {
+			lastDistrictLabels = districtKey;
+			handlers.ondistricts?.(districtLabels);
+		}
 	}
 	fit();
 	frameId = requestAnimationFrame(frame);
@@ -301,6 +379,7 @@ export function createWorldScene(container, handlers) {
 		},
 		build,
 		applyLayers,
+		applyMarket,
 		select,
 		dispose() {
 			disposed = true;

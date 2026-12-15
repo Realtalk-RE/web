@@ -2,42 +2,87 @@
 	import { untrack } from 'svelte';
 	import Surface from '#lib/components/Surface/Surface.svelte';
 	import Toggle from '#lib/components/Toggle/Toggle.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
 	import MapLegendChip from '#lib/components/MapComparison/MapLegendChip.svelte';
 	import { INFO_RAMPS } from '#lib/components/ImmersiveMap/infoRamps.js';
 	import { pinPrice } from '#lib/listings/pinPrice.js';
 	import { buildBiomeGrid } from './biomes.js';
 	import { makeFrame } from './geo.js';
-	import { DEFAULT_WORLD_LAYERS, WORLD_LAYERS, YIELD_HIGH, YIELD_LOW } from './layers.js';
+	import {
+		DEFAULT_WORLD_LAYERS,
+		MARKET_METRICS,
+		WORLD_LAYERS,
+		YIELD_HIGH,
+		YIELD_LOW,
+		metricColor,
+		metricText,
+		propertyKind
+	} from './layers.js';
 
 	const WORLD_SPAN_METERS = 3000;
+	const GRID_SIZE = 192;
 
 	let {
 		listings = [],
 		center,
+		districts = null,
 		selectedIndex = null,
 		ownedIds = new Set(),
 		layerIds = WORLD_LAYERS.map((layer) => layer.id),
 		showLayers = true,
+		showSound = true,
 		spanMeters = WORLD_SPAN_METERS,
 		onselect,
 		detail
 	} = $props();
 
-	const GRID_SIZE = 192;
-
 	let container = $state();
 	let scene = $state();
 	let status = $state('loading');
-	let world = $state(null);
+	let built = $state(null);
 	let layers = $state({ ...DEFAULT_WORLD_LAYERS });
 	let label = $state(null);
+	let districtLabels = $state([]);
+	let soundOn = $state(false);
+	let sound = null;
+	let marketId = $state(districts && districts.length > 1 ? 'rent_growth_1y' : '');
 
 	export function snapshot() {
 		return scene ? scene.snapshot() : Promise.resolve(null);
 	}
 
-	const centerKey = $derived(`${center.lat.toFixed(2)},${center.lon.toFixed(2)}`);
-	const selectedListing = $derived(selectedIndex === null ? null : listings[selectedIndex]);
+	const districtList = $derived(
+		districts ?? [{ code: '', name: '', center, listings, stats: null }]
+	);
+	const allListings = $derived(districtList.flatMap((d) => d.listings));
+	const centersKey = $derived(
+		districtList
+			.map((d) => `${d.code}:${d.center.lat.toFixed(2)},${d.center.lon.toFixed(2)}`)
+			.join('|')
+	);
+	const selectedListing = $derived(selectedIndex === null ? null : allListings[selectedIndex]);
+	const marketMetric = $derived(MARKET_METRICS.find((m) => m.id === marketId) ?? null);
+	const marketColors = $derived(
+		new Map(
+			districtList
+				.map((d) => [
+					d.code,
+					marketMetric ? metricColor(marketMetric, d.stats?.[marketMetric.id]) : null
+				])
+				.filter(([, color]) => color)
+		)
+	);
+	const shownDistrictLabels = $derived(
+		districtLabels
+			.filter((point) => point.name)
+			.map((point) => {
+				const stats = districtList.find((d) => d.code === point.code)?.stats;
+				return {
+					...point,
+					value: marketMetric ? metricText(marketMetric, stats?.[marketMetric.id]) : null
+				};
+			})
+	);
 
 	function webglAvailable() {
 		try {
@@ -45,6 +90,25 @@
 		} catch {
 			return false;
 		}
+	}
+
+	function picked(index) {
+		const listing = index === null ? null : allListings[index];
+		if (listing) sound?.pick(propertyKind(listing.propertyType));
+		onselect?.(index);
+	}
+
+	async function toggleSound() {
+		if (!sound) {
+			const { createTownSound } = await import('./sound.js');
+			sound = createTownSound();
+		}
+		soundOn = !soundOn;
+		sound.setEnabled(soundOn);
+	}
+
+	function chooseMarket(id) {
+		marketId = marketId === id ? '' : id;
 	}
 
 	$effect(() => {
@@ -58,8 +122,9 @@
 		import('./scene.js').then(({ createWorldScene }) => {
 			if (cancelled) return;
 			created = createWorldScene(container, {
-				onpick: (index) => onselect?.(index),
-				onlabel: (point) => (label = point)
+				onpick: picked,
+				onlabel: (point) => (label = point),
+				ondistricts: (points) => (districtLabels = points)
 			});
 			scene = created;
 		});
@@ -70,21 +135,35 @@
 		};
 	});
 
+	$effect(() => () => sound?.dispose());
+
 	$effect(() => {
-		void centerKey;
-		const frame = makeFrame({ lat: center.lat, lon: center.lon }, spanMeters);
+		void centersKey;
+		const wanted = untrack(() => districtList);
 		const abort = new AbortController();
 		status = 'loading';
 		import('./tiles.js')
-			.then(({ loadWorldTiles }) => loadWorldTiles(frame, abort.signal))
+			.then(({ loadWorldTiles }) =>
+				Promise.all(
+					wanted.map((district) => {
+						const frame = makeFrame(
+							{ lat: district.center.lat, lon: district.center.lon },
+							spanMeters
+						);
+						return loadWorldTiles(frame, abort.signal).then((data) => ({
+							frame,
+							data,
+							biomeGrid: {
+								grid: buildBiomeGrid(data, GRID_SIZE, frame.spanUnits / 2),
+								size: GRID_SIZE
+							}
+						}));
+					})
+				)
+			)
 			.then(
-				(data) => {
-					const halfUnits = frame.spanUnits / 2;
-					world = {
-						frame,
-						data,
-						biomeGrid: { grid: buildBiomeGrid(data, GRID_SIZE, halfUnits), size: GRID_SIZE }
-					};
+				(loaded) => {
+					built = loaded;
 					status = 'ready';
 				},
 				(error) => {
@@ -95,16 +174,21 @@
 	});
 
 	$effect(() => {
-		if (!scene || !world) return;
+		if (!scene || !built || built.length !== districtList.length) return;
 		scene.build({
-			frame: world.frame,
-			world: world.data,
-			biomeGrid: world.biomeGrid,
-			listings,
+			districts: districtList.map((district, index) => ({
+				code: district.code,
+				name: district.name,
+				listings: district.listings,
+				frame: built[index].frame,
+				world: built[index].data,
+				biomeGrid: built[index].biomeGrid
+			})),
 			ownedIds
 		});
 		untrack(() => {
 			scene.applyLayers({ ...layers }, ownedIds);
+			scene.applyMarket(marketColors);
 			scene.select(selectedIndex);
 		});
 	});
@@ -114,7 +198,22 @@
 	});
 
 	$effect(() => {
+		scene?.applyMarket(marketColors);
+	});
+
+	$effect(() => {
 		scene?.select(selectedIndex);
+	});
+
+	let firstLayerChange = true;
+	$effect(() => {
+		void JSON.stringify(layers);
+		void marketId;
+		if (firstLayerChange) {
+			firstLayerChange = false;
+			return;
+		}
+		sound?.tick();
 	});
 </script>
 
@@ -127,6 +226,21 @@
 		<p class="world__notice">The world didn't load. Check your connection and try again.</p>
 	{:else if status === 'loading'}
 		<p class="world__notice">Building the world…</p>
+	{/if}
+
+	{#each shownDistrictLabels as point (point.code)}
+		<div class="world__district" style:left="{point.x}px" style:top="{point.y}px">
+			<span class="world__district-name">{point.name}</span>
+			{#if point.value}<span class="world__district-value">{point.value}</span>{/if}
+		</div>
+	{/each}
+
+	{#if showSound}
+		<div class="world__sound">
+			<Button variant="tint" size="compact" aria-pressed={soundOn} onclick={toggleSound}>
+				{soundOn ? 'Sound on' : 'Sound off'}
+			</Button>
+		</div>
 	{/if}
 
 	{#if label && selectedListing}
@@ -151,7 +265,32 @@
 						<Toggle title={layer.label} trailing bind:checked={layers[layer.id]} />
 					{/each}
 				</div>
+				{#if districtList.length > 1}
+					<p class="world__layers-title world__layers-title--gap">Market</p>
+					<div class="world__market">
+						{#each MARKET_METRICS as metric (metric.id)}
+							<Button
+								variant={metric.id === marketId ? 'primary' : 'outline'}
+								size="compact"
+								aria-pressed={metric.id === marketId}
+								onclick={() => chooseMarket(metric.id)}
+							>
+								{metric.label}
+							</Button>
+						{/each}
+					</div>
+				{/if}
 			</Surface>
+			{#if marketMetric && districtList.length > 1}
+				<MapLegendChip
+					variant="card"
+					label={marketMetric.label}
+					unit={marketMetric.unit}
+					low={marketMetric.lowText}
+					high={marketMetric.highText}
+					stops={INFO_RAMPS[marketMetric.ramp]}
+				/>
+			{/if}
 			{#if layers.heat}
 				<MapLegendChip
 					variant="card"
@@ -240,8 +379,10 @@
 	}
 	.world__layers {
 		position: absolute;
-		top: calc(var(--rt-space-8) + var(--rt-space-6));
-		right: var(--rt-gutter);
+		top: var(--rt-space-3);
+		right: var(--rt-space-3);
+		max-height: calc(100% - 2 * var(--rt-space-3));
+		overflow-y: auto;
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-3);
@@ -254,6 +395,45 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		font-weight: 600;
+		color: var(--rt-ink-2);
+	}
+	.world__layers-title--gap {
+		margin-top: var(--rt-space-4);
+	}
+	.world__market {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--rt-space-2);
+	}
+	.world__sound {
+		position: absolute;
+		top: var(--rt-space-3);
+		left: var(--rt-space-3);
+		z-index: calc(var(--rt-z-raised) + 2);
+	}
+	.world__district {
+		position: absolute;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		transform: translate(-50%, -50%);
+		padding: var(--rt-space-1) var(--rt-space-3);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		color: var(--rt-ink);
+		font-family: var(--rt-font-family);
+		box-shadow: var(--rt-shadow-raise);
+		pointer-events: none;
+		z-index: var(--rt-z-raised);
+	}
+	.world__district-name {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+	}
+	.world__district-value {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 	.world__layers-list {

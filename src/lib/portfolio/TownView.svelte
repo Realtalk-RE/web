@@ -9,7 +9,7 @@
 
 	let { handle } = $props();
 
-	const HOME_SPAN_METERS = 1200;
+	const HOME_SPAN_METERS = 800;
 	const WORLD_LAYER_IDS = ['types', 'biomes', 'heat'];
 	const FALLBACK_CENTER = { lat: 39.8283, lon: -98.5795 };
 
