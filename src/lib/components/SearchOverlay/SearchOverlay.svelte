@@ -746,7 +746,7 @@
 		flex: none;
 		flex-direction: column;
 		gap: var(--rt-space-3);
-		width: 9rem;
+		width: 10.5rem;
 		min-width: 0;
 		scroll-snap-align: start;
 	}
@@ -773,7 +773,10 @@
 	}
 
 	.rt-search__market-value {
+		flex-wrap: wrap;
 		align-items: baseline;
+		column-gap: var(--rt-space-2);
+		row-gap: 0;
 	}
 
 	.rt-search__market-top b {
@@ -828,7 +831,7 @@
 		align-items: center;
 		gap: var(--rt-space-2);
 		height: 2rem;
-		padding: 0 0.75rem 0 0.5rem;
+		padding: 0 var(--rt-space-3) 0 var(--rt-space-4);
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: none;
