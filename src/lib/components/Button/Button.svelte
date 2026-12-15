@@ -160,14 +160,22 @@
 		height: 3rem;
 		padding: 0 1.5rem;
 	}
+	.rt-button--glyph {
+		height: 1rem;
+		padding: 0;
+	}
 	.rt-button--compact::after,
-	.rt-button--small::after {
+	.rt-button--small::after,
+	.rt-button--glyph::after {
 		content: '';
 		position: absolute;
 		inset: -0.125rem 0;
 	}
 	.rt-button--small::after {
 		inset: -0.375rem 0;
+	}
+	.rt-button--glyph::after {
+		inset: -0.75rem;
 	}
 
 	.rt-button--squircle {

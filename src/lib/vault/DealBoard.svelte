@@ -136,14 +136,14 @@
 
 {#snippet addAction()}
 	<Button
-		variant="ghost"
+		variant="ghost-quiet"
 		shape="circle"
-		size="compact"
+		size="glyph"
 		aria-label={member ? 'Add a property' : 'Sign up free to save a property'}
 		href={member ? undefined : SIGN_UP_HREF}
 		onclick={member ? () => (adding = true) : undefined}
 	>
-		<Icon name="plus" size={20} />
+		<Icon name="plus" size={16} />
 	</Button>
 {/snippet}
 

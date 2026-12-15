@@ -4,7 +4,7 @@
 
 <section class="rt-tray" class:rt-tray--wide={span === 2} aria-label={title || undefined}>
 	{#if title || note || action}
-		<header class="rt-tray__head">
+		<header class="rt-tray__head" class:rt-tray__head--label={size === 'label'}>
 			<span class="rt-tray__words" class:rt-tray__words--label={size === 'label'}>
 				{#if title}<b>{title}</b>{/if}
 				{#if note}<span>{note}</span>{/if}
@@ -42,6 +42,13 @@
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 0.5rem 0.5rem 0;
+	}
+	.rt-tray__head--label {
+		padding: 0;
+	}
+	.rt-tray__action {
+		display: flex;
+		flex-shrink: 0;
 	}
 	.rt-tray__words {
 		display: flex;
