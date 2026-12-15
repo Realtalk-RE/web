@@ -135,9 +135,7 @@
 		{/if}
 	</div>
 	<div class="rt-trend-chart__plot">
-		<div class="rt-trend-chart__rules" aria-hidden="true">
-			<span></span><span></span><span></span>
-		</div>
+		<div class="rt-trend-chart__dots" aria-hidden="true"></div>
 		{#key points}
 			<svg
 				class="rt-trend-chart__line"
@@ -266,11 +264,11 @@
 	.rt-trend-chart__chg {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 
 	.rt-trend-chart__chg {
-		gap: 0.1875rem;
+		gap: var(--rt-space-1);
 		font-weight: 600;
 		color: var(--rt-error);
 	}
@@ -289,7 +287,7 @@
 	.rt-trend-chart__key {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		color: var(--rt-key-ink);
 	}
 
@@ -306,16 +304,16 @@
 		height: var(--rt-chart-height);
 	}
 
-	.rt-trend-chart__rules {
+	.rt-trend-chart__dots {
 		position: absolute;
 		inset: 0 0 1.5rem 0;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-	}
-
-	.rt-trend-chart__rules span {
-		border-top: 1px dashed var(--rt-line);
+		background-image: radial-gradient(
+			circle at center,
+			color-mix(in srgb, var(--rt-ink) 22%, transparent) 1px,
+			transparent 1.5px
+		);
+		background-size: 14px 14px;
+		mask-image: radial-gradient(ellipse at center, #000 0%, transparent 100%);
 	}
 
 	.rt-trend-chart__line,
@@ -345,7 +343,7 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-trend-chart__line {
-			animation: rt-trend-chart-draw 1100ms cubic-bezier(0.65, 0, 0.35, 1) 150ms both;
+			animation: rt-trend-chart-draw var(--rt-motion-slow) var(--rt-motion-ease) var(--rt-motion-press) both;
 		}
 	}
 
@@ -372,7 +370,7 @@
 	.rt-trend-chart__dot,
 	.rt-trend-chart__tip {
 		opacity: 0;
-		transition: opacity 140ms ease-out;
+		transition: opacity var(--rt-motion-press) ease-out;
 	}
 
 	.rt-trend-chart__hit--on .rt-trend-chart__guide,
@@ -402,7 +400,7 @@
 
 	.rt-trend-chart__tip {
 		position: absolute;
-		padding: 0.25rem 0.625rem;
+		padding: 0.25rem var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-raise);

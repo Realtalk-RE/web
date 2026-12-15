@@ -38,6 +38,5 @@
 	.brief-pill--fill {
 		box-sizing: border-box;
 		height: 100%;
-		padding-block: var(--rt-space-2);
 	}
 </style>

@@ -9,6 +9,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
+	import { pinPrice } from '#lib/listings/pinPrice.js';
 	import {
 		createListing,
 		getListing,
@@ -239,7 +240,7 @@
 		listings.map((listing) => ({
 			x: listing.x,
 			y: listing.y,
-			callout: listing.priceCut ? `$${Math.round(listing.price / 1000)}k` : undefined,
+			callout: pinPrice(listing.price),
 			calloutDirection: listing.priceCut ? 'down' : undefined
 		}))
 	);

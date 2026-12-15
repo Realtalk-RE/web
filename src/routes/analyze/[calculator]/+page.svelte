@@ -653,11 +653,11 @@
 			<LoanOfficerAd {values} />
 		</div>
 	{/if}
-	{#if !stepping && !gate}
-		<ReviewDeal forum={forumName(calculator.id)} onpost={postReceipt} />
 	{#if !stepping && !gate && base?.id === 'rehab'}
 		<RehabBid {calculator} {values} />
 	{/if}
+	{#if !stepping && !gate}
+		<ReviewDeal forum={forumName(calculator.id)} onpost={postReceipt} />
 		<DealCardButton {calculator} {values} />
 		{@const guide = guideFor(calculator.id)}
 		{#if guide}

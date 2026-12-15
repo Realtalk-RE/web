@@ -1,5 +1,6 @@
 import { listArticles } from '#lib/articles.js';
 import { listListings } from '#lib/listings/data.js';
+import { pinPrice } from '#lib/listings/pinPrice.js';
 import { toHomeCard } from '#lib/market/markets.js';
 
 const MAX_HOMES = 12;
@@ -23,7 +24,7 @@ export async function marketFeed(market) {
 				id: l.id,
 				lat: l.lat,
 				lon: l.lon,
-				label: `$${Math.round(l.price).toLocaleString('en-US')}`,
+				label: pinPrice(l.price),
 				cut: l.priceCut
 			})),
 		priceCuts: listings.filter((l) => l.priceCut).length,

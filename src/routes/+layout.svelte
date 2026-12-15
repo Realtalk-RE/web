@@ -19,12 +19,13 @@
 	import MembershipPlans from '#lib/membership/MembershipPlans.svelte';
 	import { plans, closePlans } from '#lib/membership/plans.svelte.js';
 	import { page } from '$app/state';
-	import { afterNavigate, beforeNavigate, onNavigate, pushState } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { recordVisit } from '#lib/home/recent.svelte.js';
 	import AuthPanel from '#lib/AuthPanel.svelte';
+	import { swipeTabs } from '#lib/swipeTabs.js';
 	import { feedback } from '#lib/feedback/index.js';
-	import { footerColumns as columnsFor, LEGAL_LINKS } from '#lib/nav.js';
+	import { SECTIONS, activeSection, footerColumns as columnsFor, LEGAL_LINKS } from '#lib/nav.js';
 
 	let { children } = $props();
 
@@ -50,6 +51,9 @@
 
 	const chromeless = $derived(
 		/^\/(auth|share|start|welcome|learn\/play)(\/|$)/.test(page.url.pathname)
+	);
+	const swipeable = $derived(
+		!chromeless && !rail.open && !/^\/membership(\/|$)/.test(page.url.pathname)
 	);
 	const showFooter = $derived(
 		!chromeless && !/^\/(map|topics)(\/|$)/.test(page.url.pathname) && page.url.pathname !== '/'
@@ -108,7 +112,15 @@
 		{#if !chromeless}<RailHost />{/if}
 		<div class="app-shell__main">
 			{#if !chromeless}<SiteHeader />{/if}
-			<div class="app-shell__content" class:app-shell__content--tabbed={!chromeless && !showFooter}>
+			<div
+				class="app-shell__content"
+				class:app-shell__content--tabbed={!chromeless && !showFooter}
+				use:swipeTabs={{
+					ids: swipeable ? SECTIONS.map((section) => section.id) : [],
+					active: activeSection(page.url.pathname),
+					onswipe: (id) => goto(SECTIONS.find((section) => section.id === id).href)
+				}}
+			>
 				{@render children()}
 			</div>
 			{#if showFooter}
