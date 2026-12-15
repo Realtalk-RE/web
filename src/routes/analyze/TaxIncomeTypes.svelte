@@ -1,6 +1,7 @@
 <script>
 	import Button from '#lib/components/Button/Button.svelte';
 	import ChoiceList from '#lib/components/ChoiceList/ChoiceList.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 
 	let {
 		types = [],
@@ -8,6 +9,8 @@
 		ontoggle,
 		rentalFill = null,
 		onfill,
+		adds = [],
+		onadd,
 		title = 'What do you have?',
 		note = 'Pick everything that applies and we’ll only ask about those.'
 	} = $props();
@@ -25,6 +28,14 @@
 		label={title || 'What do you have?'}
 		onpick={(id) => ontoggle?.(id)}
 	/>
+	{#each adds as add (add.id)}
+		<div class="types__add">
+			<Button variant="tint" size="compact" onclick={() => onadd?.(add.id)}>
+				<Icon name="plus" size={16} />{add.add}
+			</Button>
+			{#if add.addNote}<span>{add.addNote}</span>{/if}
+		</div>
+	{/each}
 	{#if rentalFill && selected.includes('rentals')}
 		<div class="types__fill">
 			<span>
@@ -63,7 +74,8 @@
 		color: var(--rt-ink);
 	}
 	.types p,
-	.types__fill span {
+	.types__fill span,
+	.types__add span {
 		margin: 0;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
@@ -82,5 +94,12 @@
 	.types__fill span {
 		flex: 1;
 		min-width: 14rem;
+	}
+	.types__add {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+		margin-top: 0.25rem;
 	}
 </style>

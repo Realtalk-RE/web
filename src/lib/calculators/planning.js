@@ -1135,6 +1135,89 @@ const REHAB_SIZES = { bedroomSize: 150, livingSize: 300 };
 // Used when the house or basement size is left blank; matches those boxes' suggestions.
 const REHAB_GUESS = { sqft: 1600, basementSqft: 800 };
 
+// "Add a space": turning a space that isn't living space yet into a finished room. Rough
+// national installed costs; only the walls, ceiling, wiring and lights are priced from the
+// Home Depot list, the rest are rough estimates. Floors and paint are their own sections.
+// size: used when the size box is left blank. walls: what's usually there now.
+// extra: $ a sq ft for the work this kind of space always needs. egress: a window big
+// enough to climb out of, needed for anyone to sleep there.
+export const SPACE_TYPES = {
+	basement: {
+		label: 'Basement',
+		size: 800,
+		walls: 'bare',
+		extra: 2,
+		extraLabel: 'Moisture barrier and sump check',
+		egress: 5500
+	},
+	attic: {
+		label: 'Attic',
+		size: 400,
+		walls: 'framed',
+		extra: 12,
+		extraLabel: 'Stronger floor joists and subfloor',
+		egress: 1800
+	},
+	garage: {
+		label: 'Garage',
+		size: 400,
+		walls: 'framed',
+		extra: 10,
+		extraLabel: 'Raised, insulated floor over the slab',
+		doorWall: 4500
+	},
+	sunroom: { label: 'Sunroom', size: 200, walls: 'framed', extra: 0 },
+	porch: {
+		label: 'Screened porch',
+		size: 200,
+		walls: 'open',
+		extra: 10,
+		extraLabel: 'Insulated floor over the porch deck or slab'
+	}
+};
+const SPACE_WALLS = {
+	framed: { label: 'Framed walls, just needs finishing' },
+	bare: { label: 'Bare concrete or block' },
+	open: { label: 'Open sides or screens' }
+};
+const SPACE_HEAT = {
+	minisplit: {
+		label: 'A mini-split heat pump',
+		line: 'Mini-split heat pump',
+		say: 'a mini-split',
+		installed: 4500,
+		share: 0.5
+	},
+	extend: {
+		label: 'Extend the house’s ducts',
+		line: 'Ducts run from the house’s system',
+		say: 'ducts run from the house’s system',
+		installed: 2000,
+		share: 0.7
+	},
+	none: { label: 'No heating or cooling', installed: 0, share: 0 }
+};
+const SPACE_BATH = {
+	none: { label: 'No bathroom' },
+	half: { label: 'A half bath (toilet and sink)', say: 'a half bath', installed: 5000 },
+	full: { label: 'A full bathroom', say: 'a full bathroom', installed: 12000 }
+};
+// Rough national installed cost of each part of a conversion, and its labor share.
+const SPACE_COST = {
+	finish: { installed: 28, share: 0.6 }, // per sq ft: framing, insulation, drywall, wiring, lights
+	extra: { share: 0.5 },
+	doorWall: { share: 0.55 },
+	newWall: { installed: 150, share: 0.55 }, // per foot: framed, sheathed, sided, insulated
+	bareWall: { installed: 5, share: 0.55 }, // per sq ft of floor: foam board and furring
+	window: { installed: 1200, share: 0.5 }, // each, cut in and trimmed
+	egress: { share: 0.6 },
+	plumbingRun: { installed: 3000, share: 0.7 }, // new water and drain lines to the bath
+	ejector: { installed: 2500, share: 0.5 }, // pumps a basement bath up to the sewer
+	permit: 1500
+};
+// An open porch gets new walls on three sides (the house is the fourth).
+const spaceWallFeet = (sqft) => 3 * Math.sqrt(sqft);
+
 // The parts of the house the user picks from, and the questions each one asks (on top
 // of the ZIP, local labor and contingency, which every rehab asks).
 export const REHAB_SECTIONS = [
@@ -1149,7 +1232,23 @@ export const REHAB_SECTIONS = [
 	{ id: 'roof', label: 'Roof', asks: ['sqft'] },
 	{ id: 'hvac', label: 'Heating and cooling', asks: [] },
 	{ id: 'exterior', label: 'Exterior paint', asks: ['sqft'] },
-	{ id: 'backyard', label: 'Backyard', asks: ['fence', 'patio', 'lawn', 'rock'] }
+	{ id: 'backyard', label: 'Backyard', asks: ['fence', 'patio', 'lawn', 'rock'] },
+	// Not a chip until it's added: the picker draws an "Add a space" button instead.
+	{
+		id: 'space',
+		label: 'Added space',
+		add: 'Add a space',
+		addNote: 'Turning a basement, attic, garage, sunroom or porch into living space?',
+		asks: [
+			'spaceType',
+			'spaceSqft',
+			'spaceWalls',
+			'spaceWindows',
+			'spaceSleep',
+			'spaceHeat',
+			'spaceBath'
+		]
+	}
 ];
 const REHAB_ALWAYS = new Set(['zip', 'labor', 'contingency']);
 // What the page starts with before anything is picked: the old whole-house rehab.
@@ -1195,6 +1294,11 @@ const rehabCalculator = {
 		note: 'Pick every part of the house you’re redoing and we’ll only ask about those.',
 		types: REHAB_SECTIONS,
 		selected: rehabSections,
+		// Once a space is added, its chip names it: "Sunroom conversion".
+		labelFor(type, values) {
+			const space = type.id === 'space' && SPACE_TYPES[values?.spaceType];
+			return space ? `${space.label} conversion` : type.label;
+		},
 		toggle(now, id) {
 			if (now.includes(id)) return now.filter((s) => s !== id);
 			const off = REHAB_OVERLAP[id] ?? [];
@@ -1206,6 +1310,8 @@ const rehabCalculator = {
 		const asks = new Set(
 			REHAB_SECTIONS.filter((s) => picked.includes(s.id)).flatMap((s) => s.asks)
 		);
+		// Only basements and attics ask about a bedroom's escape window.
+		if (!SPACE_TYPES[values?.spaceType]?.egress) asks.delete('spaceSleep');
 		return this.steps.filter((s) => REHAB_ALWAYS.has(s.key) || asks.has(s.key));
 	},
 	steps: [
@@ -1360,6 +1466,67 @@ const rehabCalculator = {
 			'1,000',
 			true
 		),
+		choice(
+			'spaceType',
+			'Space',
+			'A space that isn’t living space yet. If the basement is already finished and just needs updating, use Basement above instead.',
+			'What space are you turning into living space?',
+			Object.entries(SPACE_TYPES).map(([value, s]) => ({ value, label: s.label }))
+		),
+		step(
+			'spaceSqft',
+			'Space size',
+			'The floor area you’re finishing. Leave blank and we use a typical size: 800 sq ft for a basement, 400 for an attic or garage, 200 for a sunroom or porch.',
+			'How big is the space?',
+			'',
+			'sq ft',
+			'400',
+			true
+		),
+		choice(
+			'spaceWalls',
+			'Walls now',
+			'Framed walls just need insulation and drywall. Bare concrete or block gets foam board and furring strips first. Open sides or screens need new outside walls built.',
+			'What are the walls like now?',
+			Object.entries(SPACE_WALLS).map(([value, w]) => ({ value, label: w.label }))
+		),
+		step(
+			'spaceWindows',
+			'New windows',
+			'Windows cut into the walls, about $1,200 each installed. Leave blank and we use one every 8 feet of new outside wall, or none if the walls are already there.',
+			'How many new windows?',
+			'',
+			'',
+			'2',
+			true
+		),
+		choice(
+			'spaceSleep',
+			'Bedroom',
+			'A bedroom needs a window big enough to climb out of in a fire, called an egress window. In a basement that means cutting the foundation and digging a window well.',
+			'Will anyone sleep in it?',
+			[
+				{ value: 'no', label: 'No' },
+				{ value: 'yes', label: 'Yes, it’s a bedroom' }
+			],
+			'no'
+		),
+		choice(
+			'spaceHeat',
+			'Heating and cooling',
+			'A mini-split heats and cools one space on its own. Extending ducts works when the house’s system has room to spare.',
+			'How will you heat and cool it?',
+			Object.entries(SPACE_HEAT).map(([value, h]) => ({ value, label: h.label })),
+			'minisplit'
+		),
+		choice(
+			'spaceBath',
+			'Bathroom',
+			'A new bathroom needs new water and drain lines run to it. In a basement, a pump lifts the waste up to the sewer.',
+			'Are you adding a bathroom?',
+			Object.entries(SPACE_BATH).map(([value, b]) => ({ value, label: b.label })),
+			'none'
+		),
 		laborStep,
 		step(
 			'contingency',
@@ -1381,6 +1548,18 @@ const rehabCalculator = {
 		},
 		{ label: 'Floors and paint', keys: ['floorType', 'floorSqft', 'paintSqft'] },
 		{ label: 'Outside', keys: ['fence', 'patio', 'lawn', 'rock'] },
+		{
+			label: 'The new space',
+			keys: [
+				'spaceType',
+				'spaceSqft',
+				'spaceWalls',
+				'spaceWindows',
+				'spaceSleep',
+				'spaceHeat',
+				'spaceBath'
+			]
+		},
 		{ label: 'Your area', keys: ['labor', 'contingency'] }
 	],
 	figures(values) {
@@ -1410,14 +1589,35 @@ const rehabCalculator = {
 			(asked.has('bedroomSize') && blank(values.bedroomSize)) ||
 			(asked.has('livingSize') && blank(values.livingSize));
 
+		// The added space, if there is one. Blank answers use what that kind of space
+		// usually has.
+		const spaceOn = on('space');
+		const spaceKey = SPACE_TYPES[values.spaceType] ? values.spaceType : 'basement';
+		const space = SPACE_TYPES[spaceKey];
+		const spaceEstimated = spaceOn && blank(values.spaceSqft);
+		const spaceSqft = !spaceOn ? 0 : spaceEstimated ? space.size : num(values.spaceSqft);
+		const wallsKey = SPACE_WALLS[values.spaceWalls] ? values.spaceWalls : space.walls;
+		const newWallFt = spaceOn && wallsKey === 'open' ? spaceWallFeet(spaceSqft) : 0;
+		const windowsEstimated = spaceOn && blank(values.spaceWindows);
+		const spaceWindows = !spaceOn
+			? 0
+			: windowsEstimated
+				? Math.round(newWallFt / 8)
+				: num(values.spaceWindows);
+		const sleeps = spaceOn && !!space.egress && values.spaceSleep === 'yes';
+		const heatKey = SPACE_HEAT[values.spaceHeat] ? values.spaceHeat : 'minisplit';
+		const bathKey = SPACE_BATH[values.spaceBath] ? values.spaceBath : 'none';
+		const spaceBath = spaceOn ? SPACE_BATH[bathKey] : SPACE_BATH.none;
+
 		// Floor area of the rooms picked; flooring and paint default to it when left blank.
+		// The added space is new living space, so it's on top of the house size.
 		const roomsSqft = on('interior')
 			? sqft
 			: bedroomCount * bedroomSize + livingSize + basementSqft;
 		const areaFor = (k) => {
 			if (!asked.has(k)) return { sqft: 0, estimated: false };
 			if (!blank(values[k])) return { sqft: num(values[k]), estimated: false };
-			return { sqft: sqft || roomsSqft, estimated: true };
+			return { sqft: (sqft || roomsSqft) + spaceSqft, estimated: true };
 		};
 		const floor = areaFor('floorSqft');
 		const paint = areaFor('paintSqft');
@@ -1438,6 +1638,88 @@ const rehabCalculator = {
 			labor: pay(area * level.perSqft, REHAB_LABOR_SHARE.rooms)
 		});
 		const yard = (k) => amount(k);
+		// A conversion job with no Home Depot list: the non-labor part is a rough estimate.
+		const rough = (label, needs, cost, share) => ({
+			label,
+			needs,
+			rough: true,
+			materials: cost * (1 - share),
+			labor: pay(cost, share)
+		});
+		const spaceNeeds = ['spaceType', 'spaceSqft'];
+		const spaceJobs = [
+			{
+				label: `${space.label} · walls, ceiling, wiring and lights`,
+				needs: spaceNeeds,
+				materials: materials.spaceFinish(spaceSqft),
+				labor: pay(spaceSqft * SPACE_COST.finish.installed, SPACE_COST.finish.share)
+			},
+			rough(
+				space.extraLabel ?? `${space.label} prep`,
+				spaceNeeds,
+				spaceSqft * space.extra,
+				SPACE_COST.extra.share
+			),
+			rough(
+				'Wall in the garage door',
+				['spaceType'],
+				spaceOn && space.doorWall ? space.doorWall : 0,
+				SPACE_COST.doorWall.share
+			),
+			rough(
+				'New outside walls',
+				['spaceWalls', 'spaceSqft'],
+				newWallFt * SPACE_COST.newWall.installed,
+				SPACE_COST.newWall.share
+			),
+			rough(
+				'Foam board and furring on bare walls',
+				['spaceWalls', 'spaceSqft'],
+				spaceOn && wallsKey === 'bare' ? spaceSqft * SPACE_COST.bareWall.installed : 0,
+				SPACE_COST.bareWall.share
+			),
+			rough(
+				spaceWindows === 1 ? 'New window' : 'New windows',
+				['spaceWindows'],
+				spaceWindows * SPACE_COST.window.installed,
+				SPACE_COST.window.share
+			),
+			rough(
+				'Egress window for a bedroom',
+				['spaceSleep'],
+				sleeps ? space.egress : 0,
+				SPACE_COST.egress.share
+			),
+			rough(
+				SPACE_HEAT[heatKey].line ?? 'Heating and cooling',
+				['spaceHeat'],
+				spaceOn ? SPACE_HEAT[heatKey].installed : 0,
+				SPACE_HEAT[heatKey].share
+			),
+			{
+				label: bathKey === 'half' ? 'Half bath' : 'New bathroom',
+				needs: ['spaceBath'],
+				materials:
+					bathKey === 'full'
+						? materials.bath('moderate')
+						: bathKey === 'half'
+							? materials.halfBath()
+							: 0,
+				labor: pay(spaceBath.installed ?? 0, REHAB_LABOR_SHARE.bath)
+			},
+			rough(
+				'New water and drain lines',
+				['spaceBath'],
+				spaceBath.installed ? SPACE_COST.plumbingRun.installed : 0,
+				SPACE_COST.plumbingRun.share
+			),
+			rough(
+				'Pump to lift the bath to the sewer',
+				['spaceBath', 'spaceType'],
+				spaceBath.installed && spaceKey === 'basement' ? SPACE_COST.ejector.installed : 0,
+				SPACE_COST.ejector.share
+			)
+		];
 		const jobs = [
 			rooms('Walls, trim, doors and lights', on('interior') ? sqft : 0, ['sqft', 'level']),
 			{
@@ -1510,13 +1792,24 @@ const rehabCalculator = {
 				label: 'Desert landscaping',
 				needs: ['rock'],
 				...installed('rock', yard('rock'), materials.rock(yard('rock')))
-			}
+			},
+			// Added space jobs go last so the kitchen, bath and bedroom indexes below hold.
+			...spaceJobs
 		].map((j) => ({ ...j, total: j.materials + j.labor }));
 		const materialsTotal = jobs.reduce((sum, j) => sum + j.materials, 0);
 		const laborTotal = jobs.reduce((sum, j) => sum + j.labor, 0);
 		const usesLevel = asked.has('level');
-		// Permits and dumpsters come with a full gut of any room.
-		const extras = usesLevel ? allowances(key) : [];
+		// Permits and dumpsters come with a full gut of any room. Turning a space into
+		// living space always needs a permit; a full gut's permit already covers it.
+		const extras = usesLevel ? [...allowances(key)] : [];
+		if (spaceOn && !extras.some((x) => x.label === 'Permits')) {
+			extras.push({
+				label: 'Permit for the new space',
+				say: 'a permit for the new space',
+				amount: SPACE_COST.permit,
+				needs: ['spaceType']
+			});
+		}
 		const extrasTotal = extras.reduce((sum, x) => sum + x.amount, 0);
 		const subtotal = materialsTotal + laborTotal + extrasTotal;
 		const contingencyEstimated = blank(values.contingency);
@@ -1545,6 +1838,15 @@ const rehabCalculator = {
 			sizeEstimated,
 			sqftEstimated,
 			basementEstimated,
+			space: spaceOn ? space : null,
+			spaceSqft,
+			spaceEstimated,
+			wallsKey,
+			spaceWindows,
+			windowsEstimated,
+			sleeps,
+			heat: SPACE_HEAT[heatKey],
+			spaceBath,
 			labor,
 			laborEstimated,
 			jobs,
@@ -1555,6 +1857,7 @@ const rehabCalculator = {
 			laborTotal,
 			extras,
 			extrasTotal,
+			extrasLabel: extras.length === 1 ? extras[0].label : 'Permits and dumpsters',
 			subtotal,
 			contingencyPct,
 			contingencyEstimated,
@@ -1567,7 +1870,9 @@ const rehabCalculator = {
 	},
 	run(values) {
 		const f = this.figures(values);
-		const names = f.sections.map((s) => s.label.toLowerCase());
+		const names = f.sections.map((s) =>
+			s.id === 'space' ? `${f.space.label.toLowerCase()} conversion` : s.label.toLowerCase()
+		);
 		const what =
 			names.length > 3 ? plural(names.length, 'part') + ' of the house' : listText(names);
 		const parts = [
@@ -1575,6 +1880,7 @@ const rehabCalculator = {
 			what || 'nothing picked yet',
 			f.sqftEstimated && `assumed a ${sqftText(f.sqft)} sq ft house`,
 			f.basementEstimated && `assumed an ${sqftText(f.basementSqft)} sq ft basement`,
+			f.spaceEstimated && `assumed ${aSqft(f.spaceSqft)} sq ft ${f.space.label.toLowerCase()}`,
 			f.perSqftBase && `about ${money(f.total / f.perSqftBase)} a square foot`,
 			f.laborEstimated
 				? 'national average labor, so get local bids'
@@ -1591,7 +1897,7 @@ const rehabCalculator = {
 				{ label: 'Total', amount: f.total, lead: true },
 				{ label: 'Materials', amount: f.materialsTotal },
 				{ label: 'Labor', amount: f.laborTotal, estimated: true },
-				{ label: 'Permits and dumpsters', amount: f.extrasTotal, estimated: true },
+				{ label: f.extrasLabel, amount: f.extrasTotal, estimated: true },
 				{ label: 'Contingency', amount: f.contingency }
 			].filter((r) => r.lead || r.amount)
 		};
@@ -1611,8 +1917,10 @@ const rehabCalculator = {
 							j.materials,
 							'out',
 							j.needs,
-							(f.sqftEstimated && j.needs.includes('sqft')) ||
-								(f.basementEstimated && j.needs.includes('basementSqft'))
+							!!j.rough ||
+								(f.sqftEstimated && j.needs.includes('sqft')) ||
+								(f.basementEstimated && j.needs.includes('basementSqft')) ||
+								(f.spaceEstimated && j.needs.includes('spaceSqft'))
 						)
 					)
 				},
@@ -1625,8 +1933,10 @@ const rehabCalculator = {
 				...(f.extras.length
 					? [
 							{
-								label: 'Permits and dumpsters · rough national estimate',
-								lines: f.extras.map((x) => line(x.label, x.amount, 'out', ['level'], true))
+								label: `${f.extrasLabel} · rough national estimate`,
+								lines: f.extras.map((x) =>
+									line(x.label, x.amount, 'out', x.needs ?? ['level'], true)
+								)
 							}
 						]
 					: []),
@@ -1680,13 +1990,24 @@ const rehabCalculator = {
 			roof: () => 'a new roof',
 			hvac: () => 'new heating and cooling',
 			exterior: () => 'exterior paint',
-			backyard: () => (yard.length ? listText(yard) : 'backyard work')
+			backyard: () => (yard.length ? listText(yard) : 'backyard work'),
+			space: () => {
+				const adds = [
+					f.wallsKey === 'open' && 'new outside walls',
+					f.spaceWindows && plural(f.spaceWindows, 'new window'),
+					f.sleeps && 'an egress window so it can be a bedroom',
+					f.heat.installed && f.heat.say,
+					f.spaceBath.installed && f.spaceBath.say
+				].filter(Boolean);
+				const turn = `${aSqft(f.spaceSqft)} sq ft ${f.space.label.toLowerCase()} conversion`;
+				return adds.length ? `${turn} (with ${listText(adds)})` : turn;
+			}
 		};
 		const parts = f.sections.map((s) => describe[s.id]());
 		const lead = parts.length
 			? `${f.usesLevel ? `A ${f.level.label.toLowerCase()} rehab` : 'A rehab'} covering ${listText(parts)}`
 			: 'With nothing picked yet, the rehab';
-		const guessed = f.sizeEstimated || f.floor.estimated || f.paint.estimated;
+		const guessed = f.sizeEstimated || f.floor.estimated || f.paint.estimated || f.spaceEstimated;
 		const sized = guessed
 			? ' We filled in sizes you left blank; change them if you know the real ones.'
 			: '';
@@ -1695,9 +2016,12 @@ const rehabCalculator = {
 			: `Contractor pay here runs ${f.labor}% of the national average, and we adjusted the labor part of each job for that.`;
 		const materialsText = `Materials are ${money(f.materialsTotal)} at ${MATERIAL_PRICES_STORE} prices from ${MATERIAL_PRICES_DATE}.`;
 		const extrasText = f.extras.length
-			? ` We used ${f.extras.map((x) => `${money(x.amount)} for ${x.label.toLowerCase()}`).join(' and ')}; permits often run $1,000 to $3,000, and your city’s building department can tell you the real fee.`
+			? ` We used ${f.extras.map((x) => `${money(x.amount)} for ${x.say ?? x.label.toLowerCase()}`).join(' and ')}; permits often run $1,000 to $3,000, and your city’s building department can tell you the real fee.`
 			: '';
-		return `${lead} would run about ${money(f.total)}, including a ${f.contingencyPct}% cushion for surprises.${sized} ${laborText} ${materialsText}${extrasText} Get at least two local bids before you make an offer. Use this number in the BRRRR or Flip calculator.`;
+		const spaceText = f.space
+			? ' Outside its walls, ceiling, wiring and lights, the new space’s costs are rough national figures.'
+			: '';
+		return `${lead} would run about ${money(f.total)}, including a ${f.contingencyPct}% cushion for surprises.${sized} ${laborText} ${materialsText}${extrasText}${spaceText} Get at least two local bids before you make an offer. Use this number in the BRRRR or Flip calculator.`;
 	}
 };
 

@@ -227,10 +227,11 @@
 	let subTo = $state(false);
 	let adu = $state(false);
 	let bedroom = $state(false);
-	const calculator = $derived.by(() => {
-		const c = withUnitRents(withOptions(base, { subTo, adu, bedroom }), values.units);
-		return c.stepsFor ? { ...c, steps: c.stepsFor(values) } : c;
-	});
+	const shape = (vals) => {
+		const c = withUnitRents(withOptions(base, { subTo, adu, bedroom }), vals.units);
+		return c.stepsFor ? { ...c, steps: c.stepsFor(vals) } : c;
+	};
+	const calculator = $derived.by(() => shape(values));
 
 	$effect(() => {
 		const last = calculator.steps.length - 1;
@@ -255,7 +256,29 @@
 				? now.filter((t) => t !== id)
 				: [...now, id];
 		const ordered = picker.types.map((t) => t.id).filter((t) => next.includes(t));
-		values = { ...values, [picker.key]: ordered.join(',') };
+		const nextValues = { ...values, [picker.key]: ordered.join(',') };
+		// Stay on the same question if it's still asked. Set the step with the values so
+		// the question card never looks past the end of a shorter list.
+		const key = calculator.steps[step]?.key;
+		const steps = shape(nextValues).steps;
+		const at = steps.findIndex((s) => s.key === key);
+		values = nextValues;
+		step = at !== -1 ? at : Math.min(step, Math.max(0, steps.length - 1));
+	}
+
+	// "Add a space" and the like: turn the part on, then walk through its questions.
+	async function addType(id) {
+		if (!picker) return;
+		if (!picker.selected(values).includes(id)) toggleType(id);
+		await tick();
+		const first = picker.types.find((t) => t.id === id)?.asks?.[0];
+		const at = calculator.steps.findIndex((s) => s.key === first);
+		if (at !== -1) step = at;
+		stepping = true;
+		await tick();
+		document
+			.querySelector('.rt-calculator__stepping')
+			?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}
 
 	function fillRentals() {
@@ -274,14 +297,22 @@
 		selected: [],
 		rentalFill: null,
 		ontoggle: (id) => toggleType(id),
-		onfill: () => fillRentals()
+		onfill: () => fillRentals(),
+		adds: [],
+		onadd: (id) => addType(id)
 	});
 
 	$effect(() => {
-		typeProps.types = picker?.types ?? [];
+		const selected = picker ? picker.selected(values) : [];
+		// Parts with an add button only show as a chip once they're added.
+		const types = picker?.types ?? [];
+		typeProps.types = types
+			.filter((t) => !t.add || selected.includes(t.id))
+			.map((t) => (picker.labelFor ? { ...t, label: picker.labelFor(t, values) } : t));
+		typeProps.adds = types.filter((t) => t.add && !selected.includes(t.id));
 		typeProps.title = picker?.title ?? '';
 		typeProps.note = picker?.note ?? '';
-		typeProps.selected = picker ? picker.selected(values) : [];
+		typeProps.selected = selected;
 		typeProps.rentalFill = rentalFill;
 	});
 

@@ -695,6 +695,24 @@ one reprints the receipt without it. Elite’s Make it work sits under this pane
 - Backyard and exterior paint materials were priced at the same Home Depot on Nov 26, 2026 (`PRICES` in `rehabMaterials.js`). Fence per foot: 5-1/2 in. cedar pickets side by side, a 4x4 post every 8 ft in two bags of fast-setting concrete, three 2x4 rails per section. Patio per sq ft: 2 x 2 ft concrete pavers on 4 in. of paver base and 1 in. of sand. Grass per sq ft: sod on 1 in. of topsoil. Desert landscaping per sq ft: bagged landscape rock 2 in. deep over weed barrier fabric (10% overlap), a staple every 8 sq ft. Bagged rock costs more than bulk delivery from a rock yard, so this runs high for big yards. Exterior paint per sq ft of living space: wall area 0.9 x the floor (one story), two coats at 350 sq ft a gallon, one tube of caulk per 200 sq ft. **Home Depot doesn't sell sod in Arizona**; the sod price is its listed pallet price (fescue), so treat grass as a national figure. Labor is a rough national installed cost, with its labor share adjusted for local pay: fence $35 a foot (60% labor), patio $20 a sq ft (60%), sod $1.50 a sq ft (50%), desert landscaping $3 a sq ft (50%), exterior paint $3 per sq ft of living space (80%).
 - Permits and dumpsters are added when the level is Full gut and any room is picked. Cost per square foot shows when Whole interior is picked. With more than one kitchen, bathroom or bedroom, the receipt shows the cost per room, including contingency.
 
+## Rehab estimator: Add a space
+
+- Under the **What's in the rehab?** buttons, an **Add a space** button (with "Turning a basement, attic, garage, sunroom or porch into living space?") turns on the `space` part and jumps One at a time straight to its first question. Once added it shows as a chip named for the space ("Screened porch conversion") that turns it off like the others. Any picker part with `add` (button label) and optional `addNote` works this way; `labelFor` names a chip from the answers.
+- Turning chips on or off keeps you on the same question if it's still asked, or the nearest one.
+- Questions: which space (Basement, Attic, Garage, Sunroom, Screened porch), size, what the walls are like now (framed / bare concrete or block / open or screens), new windows, whether anyone will sleep there (basements and attics only), heating and cooling (mini-split / extend the ducts / none) and a bathroom (none / half / full).
+- Blank size uses a typical size: basement 800 sq ft, attic and garage 400, sunroom and porch 200. A blank "walls now" uses what that space usually has (basement bare, porch open, the rest framed). Blank windows = one per 8 ft of new outside wall, else none.
+- Pricing, rough national installed costs with the labor share adjusted for local pay:
+  - Walls, ceiling, wiring and lights $28 a sq ft (60% labor). Materials come from the Home Depot list: a stud per 10 sq ft, R-13 for 2 sq ft of wall and ceiling, 2.9 sq ft of drywall, Romex, an LED light per 100 sq ft and baseboard, all per sq ft of floor.
+  - What each space always needs: basement moisture barrier $2 a sq ft, attic joists and subfloor $12, garage raised floor $10 plus $4,500 to wall in the door, porch insulated floor $10 (50% labor).
+  - Open sides: new outside walls on three sides (3 × √ sq ft feet) at $150 a foot (55%). Bare walls: foam board and furring $5 per sq ft of floor (55%).
+  - Windows $1,200 each (50%). Egress window for a bedroom: basement $5,500, attic $1,800 (60%).
+  - Mini-split $4,500 (50%), extended ducts $2,000 (70%).
+  - Full bath: the moderate Home Depot bath list plus $12,000 at the bath's 45% labor share; half bath: toilet, vanity, faucet, light, mirror and fan plus $5,000. Either adds $3,000 of new water and drain lines (70%), and a basement bath adds a $2,500 ejector pump (50%).
+  - A $1,500 permit, unless a full gut's permit is already in.
+- Only the walls, ceiling, wiring and lights and the bath fixtures are priced from the Home Depot list; the rest are rough figures (their materials part is the non-labor share), marked Estimated on the receipt.
+- Floors and paint stay their own parts. Blank flooring and paint areas add the space's size, since it's new living space on top of the house.
+- If the basement is already finished and just needs updating, use **Basement** instead; the space question's help text says so.
+
 ## Rehab estimator: local labor
 
 - The ZIP code looks up contractor pay near the house in the Bureau of Labor Statistics May 2025 wage data (`src/lib/server/bls/labor.json`, built by `scripts/bls/labor.py` from `oesm25ma.zip` and `oesm25st.zip` on bls.gov/oes/tables.htm).
