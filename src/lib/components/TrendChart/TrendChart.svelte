@@ -251,12 +251,6 @@
 		--rt-chart-height: 16rem;
 	}
 
-	@media (min-width: 768px) {
-		.rt-trend-chart--large {
-			--rt-chart-height: 26rem;
-		}
-	}
-
 	.rt-trend-chart__head {
 		display: flex;
 		flex-direction: column;

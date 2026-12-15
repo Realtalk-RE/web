@@ -178,8 +178,11 @@ export async function homesIn(code) {
 
 /** @param {any} l */
 export function toHomeCard(l) {
+	const daysListed = l.stats.find((s) => s.label === 'Days listed')?.value;
 	return {
 		id: l.id,
+		location:
+			Number.isFinite(l.lat) && Number.isFinite(l.lon) ? { lat: l.lat, lon: l.lon } : undefined,
 		image: l.image ?? '',
 		imageAlt: l.imageAlt || l.title,
 		price: l.price,
@@ -188,8 +191,6 @@ export function toHomeCard(l) {
 		rent: l.rent,
 		caption: l.listingSite ? `Listed on ${l.listingSite}` : '',
 		sourcesHref: l.listingUrl || '#',
-		date: l.stats.find((s) => s.label === 'Days listed')?.value
-			? `${l.stats.find((s) => s.label === 'Days listed').value} days listed`
-			: ''
+		date: daysListed ? `${daysListed} ${Number(daysListed) === 1 ? 'day' : 'days'} listed` : ''
 	};
 }

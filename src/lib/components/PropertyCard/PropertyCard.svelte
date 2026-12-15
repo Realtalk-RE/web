@@ -1,21 +1,17 @@
 <script>
-	/**
-	 * RealTalk PropertyCard — canvas artboard 04 "Property cards · photo or map". An 8px-inset
-	 * Lift card (Squircle 40, media at 40 − 8). The media switches between the photo and a
-	 * small map with the price pinned and the nearest road. A Paper market chip top left.
-	 * Then the price in Display (the old one struck through), specs, an outlined
-	 * Rent / Costs / Cash flow strip (rule 02: Up green, down Ink), a plain-words caption,
-	 * and "Sources · date" (rule 03: every number has a source and a date).
-	 */
 	import Icon from '../Icon/Icon.svelte';
+	import ImmersiveMap from '../ImmersiveMap/ImmersiveMap.svelte';
+
+	const MAP_STREET_ZOOM = 15;
 
 	let {
 		cityLabel = '',
 		cityHref = '#',
 		image = '',
 		imageAlt = '',
-		near = '', // e.g. '6 min to Loop 202' — shown on the map view
-		view = $bindable('photo'), // 'photo' | 'map'
+		location,
+		near = '',
+		view = $bindable('photo'),
 		price,
 		originalPrice,
 		specs = '',
@@ -29,8 +25,11 @@
 		vote
 	} = $props();
 
-	// No photo yet: show the map and drop the switch.
 	const showMap = $derived(view === 'map' || !image);
+	const listingHref = $derived(sourcesHref && sourcesHref !== '#' ? sourcesHref : '');
+	const camera = $derived(
+		location && { ...location, zoom: MAP_STREET_ZOOM, bearing: 0, pitch: 0 }
+	);
 	const fmt = (n) => (typeof n === 'number' ? `$${n.toLocaleString('en-US')}` : n);
 	const cashFlowUp = $derived(typeof cashFlow === 'number' && cashFlow >= 0);
 	const cashFlowLabel = $derived(
@@ -40,37 +39,64 @@
 	);
 </script>
 
+{#snippet mapOverlay()}
+	<span class="rt-property-card__pin">
+		<span class="rt-property-card__pin-label">{fmt(price)}</span>
+		<span class="rt-property-card__pin-tip"></span>
+	</span>
+	{#if near}<span class="rt-property-card__near">{near}</span>{/if}
+	{#if listingHref}
+		<a
+			class="rt-property-card__open"
+			href={listingHref}
+			target="_blank"
+			rel="noopener"
+			aria-label="Open the listing for {specs}"
+		></a>
+	{/if}
+{/snippet}
+
 <article class="rt-property-card rt-property-card--{size}">
 	<div class="rt-property-card__media">
 		{#if showMap}
-			<div class="rt-property-card__map" role="img" aria-label="Map showing {specs}">
-				<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-					<path class="rt-property-card__park" d="M262 -10 C 300 60 320 120 410 150 L 410 -10 Z" />
-					<path
-						class="rt-property-card__water"
-						d="M-10 228 C 80 206 150 250 230 232 S 360 196 410 214"
+			<div class="rt-property-card__map">
+				{#if camera}
+					<ImmersiveMap
+						{camera}
+						globe={false}
+						terrain={false}
+						interactive={false}
+						label="Map showing {specs}"
+						children={mapOverlay}
 					/>
-					<g class="rt-property-card__roads">
+				{:else}
+					<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 						<path
-							d="M-10 90H410M-10 170H410M70 -10V310M190 -10V310M310 -10V310"
-							stroke-width="10"
+							class="rt-property-card__park"
+							d="M262 -10 C 300 60 320 120 410 150 L 410 -10 Z"
 						/>
-						<path d="M-10 130H410M130 -10V310M250 -10V310" stroke-width="5" />
-						<path d="M-10 290 L 410 30" stroke-width="14" />
-					</g>
-					<g class="rt-property-card__lots">
-						<rect x="82" y="102" width="40" height="22" rx="5" />
-						<rect x="142" y="140" width="40" height="22" rx="5" />
-						<rect x="202" y="102" width="40" height="22" rx="5" />
-						<rect x="262" y="180" width="40" height="22" rx="5" />
-						<rect x="82" y="180" width="40" height="22" rx="5" />
-					</g>
-				</svg>
-				<span class="rt-property-card__pin">
-					<span class="rt-property-card__pin-label">{fmt(price)}</span>
-					<span class="rt-property-card__pin-tip"></span>
-				</span>
-				{#if near}<span class="rt-property-card__near">{near}</span>{/if}
+						<path
+							class="rt-property-card__water"
+							d="M-10 228 C 80 206 150 250 230 232 S 360 196 410 214"
+						/>
+						<g class="rt-property-card__roads">
+							<path
+								d="M-10 90H410M-10 170H410M70 -10V310M190 -10V310M310 -10V310"
+								stroke-width="10"
+							/>
+							<path d="M-10 130H410M130 -10V310M250 -10V310" stroke-width="5" />
+							<path d="M-10 290 L 410 30" stroke-width="14" />
+						</g>
+						<g class="rt-property-card__lots">
+							<rect x="82" y="102" width="40" height="22" rx="5" />
+							<rect x="142" y="140" width="40" height="22" rx="5" />
+							<rect x="202" y="102" width="40" height="22" rx="5" />
+							<rect x="262" y="180" width="40" height="22" rx="5" />
+							<rect x="82" y="180" width="40" height="22" rx="5" />
+						</g>
+					</svg>
+					{@render mapOverlay()}
+				{/if}
 			</div>
 		{:else}
 			<img class="rt-property-card__photo" src={image} alt={imageAlt} referrerpolicy="no-referrer" />
@@ -138,7 +164,6 @@
 		color: var(--rt-ink);
 	}
 
-	/* Media radius = card radius − its 8px inset. */
 	.rt-property-card__media {
 		position: relative;
 	}
@@ -156,11 +181,25 @@
 		overflow: hidden;
 		background: var(--rt-wash);
 	}
-	.rt-property-card__map svg {
+	.rt-property-card__map > svg {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
+	}
+	.rt-property-card__map :global(.rt-immersive-map) {
+		position: absolute;
+		inset: 0;
+		min-height: 0;
+	}
+	.rt-property-card__open {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+	}
+	.rt-property-card__open:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: calc(-1 * var(--rt-focus-offset));
 	}
 	.rt-property-card__park {
 		fill: var(--rt-up);
@@ -210,7 +249,6 @@
 		background: var(--rt-ink);
 	}
 
-	/* Chips over the media all ride on Raise. */
 	.rt-property-card__near,
 	.rt-property-card__views,
 	.rt-property-card__city {

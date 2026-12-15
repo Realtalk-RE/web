@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const SIZES = [
 	{ name: 'phone', width: 390, height: 844, minChartHeight: 220 },
-	{ name: 'desktop', width: 1440, height: 900, minChartHeight: 380 }
+	{ name: 'desktop', width: 1440, height: 900, minChartHeight: 220 }
 ];
 const CITY_NAMES = { PHX: 'Phoenix', AUS: 'Austin', LAS: 'Las Vegas' };
 const POINTS = [1693, 1690, 1695, 1706, 1712, 1716, 1717].map((value, i) => ({
