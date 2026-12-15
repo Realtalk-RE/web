@@ -1,6 +1,7 @@
 <script>
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import Surface from '#lib/components/Surface/Surface.svelte';
 	import CalculatorShare from '#lib/components/Calculator/CalculatorShare.svelte';
 	import { estimates, money } from '#lib/components/Calculator/cashFlow.js';
 	import { recordResult } from '#lib/calculators/pastResults.js';
@@ -1276,15 +1277,17 @@
 		>
 			<h2>Name it</h2>
 			<p class="quick__sheet-lead">It will be kept in Saved, under Past results, like this.</p>
-			<div class="quick__preview">
-				<b>{draftName.trim() || 'Untitled deal'}</b>
-				<span class="quick__meta">{address.trim() || 'No location yet'}</span>
-				<span class="quick__preview-line"
-					><span>{current.name}</span><span class="quick__preview-value"
-						>{view.figure}{view.per}</span
-					></span
-				>
-			</div>
+			<Surface tone="well" padded={false} style="align-self: stretch">
+				<div class="quick__preview">
+					<b>{draftName.trim() || 'Untitled deal'}</b>
+					<span class="quick__meta">{address.trim() || 'No location yet'}</span>
+					<span class="quick__preview-line"
+						><span>{current.name}</span><span class="quick__preview-value"
+							>{view.figure}{view.per}</span
+						></span
+					>
+				</div>
+			</Surface>
 			<input
 				class="quick__address quick__name"
 				aria-label="Deal name"
@@ -1528,14 +1531,11 @@
 		box-sizing: border-box;
 	}
 	.quick__preview {
-		align-self: stretch;
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-1);
 		padding: var(--rt-space-4);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-wash);
+		border-radius: inherit;
 	}
 	.quick__preview-line {
 		display: flex;

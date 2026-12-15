@@ -1,6 +1,7 @@
 <script>
 	import { page } from '$app/state';
 	import PageSheet from '#lib/PageSheet.svelte';
+	import Surface from '#lib/components/Surface/Surface.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -58,7 +59,9 @@
 >
 	<div class="feedback">
 		{#if done}
-			<p class="feedback__done">Thank you. We read every note.</p>
+			<Surface tone="well" padded={false}
+				><p class="feedback__done">Thank you. We read every note.</p></Surface
+			>
 		{:else}
 			<form class="feedback__form" onsubmit={send}>
 				<Input
@@ -102,9 +105,6 @@
 	.feedback__done {
 		margin: 0;
 		padding: var(--rt-space-4);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-wash);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 	}
