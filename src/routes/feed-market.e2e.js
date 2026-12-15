@@ -14,6 +14,12 @@ const topOf = async (locator) => (await locator.boundingBox()).y;
 const rentOf = (page) => page.getByRole('region', { name: 'Rent in your city' });
 
 test.beforeEach(async ({ page }) => {
+	await page.route(/\/api\/v1\/rents\?/, (route) => {
+		const place = new URL(route.request().url()).searchParams.get('place');
+		return route.fulfill({
+			json: { market: place, name: place.split(',')[0], metric: 'Rent', points: POINTS }
+		});
+	});
 	await page.route(/\/api\/v1\/markets\/[A-Z]+\/rent\?/, (route) => {
 		const code = route.request().url().split('/markets/')[1].split('/')[0];
 		return route.fulfill({
@@ -21,6 +27,8 @@ test.beforeEach(async ({ page }) => {
 		});
 	});
 });
+
+test.use({ timezoneId: 'America/Phoenix' });
 
 for (const { name, width, height, minChartHeight } of SIZES) {
 	test.describe(`rent in your city on ${name}`, () => {
@@ -52,6 +60,42 @@ for (const { name, width, height, minChartHeight } of SIZES) {
 		});
 	});
 }
+
+test.describe('a visitor in Chicago time', () => {
+	test.use({ timezoneId: 'America/Chicago' });
+
+	test('starts with the main city in their area', async ({ page }) => {
+		await page.route('**/api/v1/research/near-me', (route) =>
+			route.fulfill({ json: { via: null, place: null, market: null } })
+		);
+		await page.goto('/');
+		await expect(rentOf(page).getByText('Chicago is our best guess for your area.')).toBeVisible();
+		await expect(rentOf(page).getByText('Chicago rent', { exact: true })).toBeVisible();
+	});
+
+	test('uses the city from their internet address first', async ({ page }) => {
+		await page.route('**/api/v1/research/near-me', (route) =>
+			route.fulfill({
+				json: { via: 'ip', place: { city: 'Waukesha', region: 'WI', lat: 43, lon: -88.2 } }
+			})
+		);
+		await page.goto('/');
+		await expect(rentOf(page).getByText('Milwaukee looks closest to you.')).toBeVisible();
+		await expect(rentOf(page).getByText('Milwaukee rent', { exact: true })).toBeVisible();
+		await expect(rentOf(page).getByRole('link', { name: 'maxmind.com' })).toBeVisible();
+	});
+
+	test('moves to the exact spot when they share it', async ({ page, context }) => {
+		await page.goto('/');
+		const locate = rentOf(page).getByRole('button', { name: 'Use my location' });
+		await expect(locate).toBeVisible();
+		await context.grantPermissions(['geolocation']);
+		await context.setGeolocation({ latitude: 36.17, longitude: -115.14 });
+		await locate.click();
+		await expect(rentOf(page).getByText('Las Vegas is the closest city to you.')).toBeVisible();
+		await expect(locate).toHaveCount(0);
+	});
+});
 
 test('opens on the first saved city', async ({ page }) => {
 	await page.addInitScript(() => {

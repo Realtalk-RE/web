@@ -7,11 +7,11 @@
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
-	import { readMemberCities } from '#lib/member.js';
-	import { userPlace } from '#lib/place.svelte.js';
+	import Button from '#lib/components/Button/Button.svelte';
 	import { getMarketTrend, getPlaceTrend } from './data.js';
 	import { allMarkets, markets } from './markets.js';
-	import { MIN_QUERY_CHARS, findMarket, marketForCityId } from './findMarket.js';
+	import { MIN_QUERY_CHARS, findMarket } from './findMarket.js';
+	import { cityFromLocation, guessCity } from './visitorCity.js';
 
 	const DEFAULT_CODE = 'PHX';
 	const SEARCH_DELAY_MS = 250;
@@ -19,24 +19,28 @@
 
 	let query = $state('');
 	let picked = $state('');
-	let savedCode = $state('');
+	let guess = $state(null);
+	let locating = $state(false);
+	let unlocated = $state(false);
 	let ready = $state(false);
 	let trend = $state(null);
 	let trendLoading = $state(true);
 
-	const placeMarket = $derived(userPlace.place ? findMarket(userPlace.place.city) : null);
 	const typedMarket = $derived(findMarket(query));
-	const code = $derived(
-		typedMarket?.code ?? (picked || savedCode || placeMarket?.code || DEFAULT_CODE)
-	);
+	const code = $derived(typedMarket?.code ?? (picked || guess?.market.code || DEFAULT_CODE));
 	const market = $derived(allMarkets.find((m) => m.code === code));
 	const noMatch = $derived(query.trim().length >= MIN_QUERY_CHARS && !typedMarket);
-	const chips = markets.map((m) => ({ id: m.code, label: m.name }));
+	const local = $derived(
+		guess && !markets.some((m) => m.code === guess.market.code) ? [guess.market] : []
+	);
+	const chips = $derived([...local, ...markets].map((m) => ({ id: m.code, label: m.name })));
+	const guessed = $derived(guess?.market.code === code ? guess.from : '');
+	const canLocate = $derived(ready && !['saved', 'location'].includes(guess?.from));
 
 	const loadTrend = (m) => (TRENDED.has(m.code) ? getMarketTrend(m.code) : getPlaceTrend(m.place));
 
-	onMount(() => {
-		savedCode = readMemberCities().map(marketForCityId).find(Boolean)?.code ?? '';
+	onMount(async () => {
+		guess = await guessCity();
 		ready = true;
 	});
 
@@ -60,6 +64,20 @@
 		query = '';
 		picked = id;
 	}
+
+	async function useMyLocation() {
+		locating = true;
+		unlocated = false;
+		try {
+			guess = { market: await cityFromLocation(), from: 'location' };
+			query = '';
+			picked = '';
+		} catch {
+			unlocated = true;
+		} finally {
+			locating = false;
+		}
+	}
 </script>
 
 <section class="city-rent" aria-label="Rent in your city">
@@ -80,6 +98,30 @@
 		/>
 		<TopicRail variant="chips" topics={chips} active={code} onchange={pickChip} label="Markets" />
 	</div>
+	{#if canLocate || guessed === 'location'}
+		<div class="city-rent__near">
+			<p class="city-rent__note" aria-live="polite">
+				{#if unlocated}
+					We couldn’t find your location. Type your city instead.
+				{:else if guessed === 'location'}
+					{market.name} is the closest city to you.
+				{:else if guessed === 'address'}
+					{market.name} looks closest to you. This product includes GeoLite data created by MaxMind, available
+					from
+					<a href="https://www.maxmind.com" target="_blank" rel="noopener">maxmind.com</a>.
+				{:else if guessed === 'area'}
+					{market.name} is our best guess for your area.
+				{:else}
+					See rent where you are.
+				{/if}
+			</p>
+			{#if canLocate}
+				<Button variant="tint" size="small" disabled={locating} onclick={useMyLocation}>
+					{locating ? 'Finding you…' : 'Use my location'}
+				</Button>
+			{/if}
+		</div>
+	{/if}
 	{#if trendLoading}
 		<Skeleton
 			kind="block"
@@ -119,6 +161,21 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--rt-space-4);
+	}
+	.city-rent__near {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-2) var(--rt-space-3);
+	}
+	.city-rent__note {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.city-rent__note a {
+		color: inherit;
 	}
 	@media (min-width: 768px) {
 		.city-rent {

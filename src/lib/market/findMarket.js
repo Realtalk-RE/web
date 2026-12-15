@@ -25,3 +25,18 @@ export function marketForCityId(id) {
 		) ?? null
 	);
 }
+
+export function nearestCity({ lat, lon }) {
+	const shrink = Math.cos((lat * Math.PI) / 180);
+	const distance = ({ center }) => Math.hypot(center.lat - lat, (center.lon - lon) * shrink);
+	return allMarkets
+		.filter((m) => m.center)
+		.reduce((best, m) => (!best || distance(m) < distance(best) ? m : best), null);
+}
+
+export function cityForTimeZone(timeZone) {
+	const city = timeZone.split('/').at(-1).replaceAll('_', ' ');
+	const named = findMarket(city);
+	if (named?.timeZone === timeZone) return named;
+	return allMarkets.find((m) => m.timeZone === timeZone) ?? null;
+}

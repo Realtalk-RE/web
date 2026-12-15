@@ -743,18 +743,18 @@ turns on the "Read the recap" button.
 - `/welcome` has a new step, "Which cities are you watching?" (up to 5). `/welcome?step=cities&next=/` opens that step alone.
 - The step suggests the city nearest the member: from their IP address when MaxMind is set up, otherwise nothing until they search.
 - Everyone sees "Rent in your city" first on the feed (signed in or not), above the breaking news bar, "Jump back in" and the news, on phone and desktop: a city search, five city chips and one large rent chart. It replaced the four-tab "Your market" chart and is no longer in the Tools column.
-- The chart opens on the first city picked in the welcome step, then the city saved from the browser's location, then Phoenix.
+- The chart opens on the first city picked in the welcome step. Without one it uses the browser's location if the visitor already allowed it, then their IP address (needs the MaxMind keys below), then the main city in their device's time zone, then Phoenix. "Use my location" asks for the exact spot; that position stays in the browser (`src/lib/market/visitorCity.js`).
 - Chosen cities are research market ids (e.g. `phoenix-az`), kept in the browser under `rt-member-cities` (`readMemberCities` / `saveMemberCities` in `src/lib/member.js`).
 
 **Served by this web service (like Learn › Markets, §11), open to everyone:**
 
 - `GET /api/v1/research/snapshot?ids=phoenix-az,chicago-il` (up to 5) (not used by the feed since December 14, 2026) returns `{ lines, markets: [{ id, name, state, figures: [{ id: price | rent | dom | inventory | supply, value, change_1y, line: { months, values } | null, source: { name, url }, as_of }] }] }`.
-- `GET /api/v1/research/near-me` guesses from the IP address; `?lat=&lon=` uses the browser's location instead. Returns `{ via: ip | browser | null, place, market: { id, name, state, miles } | null }`. Picks the nearest metro within 75 miles that has price data, otherwise the nearest market.
+- `GET /api/v1/research/near-me` guesses from the IP address; `?lat=&lon=` uses the browser's location instead. Returns `{ via: ip | browser | null, place: { city, region, lat, lon } | null (IP only, rounded to one decimal), market: { id, name, state, miles } | null }`. Picks the nearest metro within 75 miles that has price data, otherwise the nearest market.
 
 **To finish:**
 
 1. **Charts: done.** `trends.json` is committed (built December 11, 2026: Zillow through October, Realtor.com through November). The live service also rebuilds the lines itself from Zillow and Realtor.com at start-up and every 24 hours (`src/lib/server/research/live.js`, sharing `trendBuild.js` with `pnpm research:trends`), so the live site stays current without a deploy. A failed download keeps the last good lines and retries in an hour. `RESEARCH_LIVE=off` turns it off; local dev uses the committed file. Re-running `pnpm research:trends --refresh` monthly just keeps the shipped copy fresh for cold starts.
-2. **IP location.** Create a free MaxMind GeoLite account and set `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` on `Web | realtalk`. Free up to 1,000 lookups a day; each IP is looked up at most once a day and the address is never stored. GeoLite's license asks for credit: the welcome step must show it wherever a city was guessed from an IP address. Railway must pass the visitor's address in `X-Real-IP` or `X-Forwarded-For`.
+2. **IP location.** Create a free MaxMind GeoLite account and set `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` on `Web | realtalk`. Free up to 1,000 lookups a day; each IP is looked up at most once a day and the address is never stored. GeoLite's license asks for credit: the rent chart shows MaxMind's credit line whenever the city was guessed from an IP address. Railway must pass the visitor's address in `X-Real-IP` or `X-Forwarded-For`.
 3. **Account sync.** Add `market_ids` (array of research market ids, at most 5) to the profile: return it from `GET /me/profile` and accept it in `PUT /me/profile`. Then change `readMemberCities` / `saveMemberCities` to use the server and send any browser answers up once, same as the welcome answers in §4.
 
 **Check:** sign in on a phone, pick Phoenix and Milwaukee on `/welcome?step=cities`, and open the feed. "Rent in your city" opens on Phoenix, and tapping AUS or typing Austin switches the chart.

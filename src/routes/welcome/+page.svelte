@@ -29,7 +29,7 @@
 		{
 			id: 'cities',
 			title: 'Which cities are you watching?',
-			sub: 'Pick up to 5. The rent chart at the top of your feed opens on your first pick. Skip it and you can pick a city there.'
+			sub: 'Pick up to 5. The rent chart at the top of your feed opens on your first pick. Skip it and we’ll start with the city closest to you.'
 		},
 		{ id: 'role', title: 'What describes you?', sub: 'Pick one. You can change it later.' },
 		{

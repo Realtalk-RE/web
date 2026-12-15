@@ -90,6 +90,8 @@ export async function placeFromIp(ip) {
 	return place;
 }
 
+const coarse = (degrees) => Math.round(degrees * 10) / 10;
+
 const brief = (m) => ({ id: m.id, name: m.name, state: m.state });
 
 export async function nearMe(markets, request, url) {
@@ -100,7 +102,15 @@ export async function nearMe(markets, request, url) {
 	const near = nearestMarket(markets, place);
 	return {
 		via: near ? (fromBrowser ? 'browser' : 'ip') : null,
-		place: place && !fromBrowser ? { city: place.city, region: place.region } : null,
+		place:
+			place && !fromBrowser
+				? {
+						city: place.city,
+						region: place.region,
+						lat: coarse(place.lat),
+						lon: coarse(place.lon)
+					}
+				: null,
 		market: near ? { ...brief(near.market), miles: near.miles } : null
 	};
 }
