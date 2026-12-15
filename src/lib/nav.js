@@ -18,6 +18,7 @@ export function activeSection(path) {
 
 export const PAGES = {
 	guides: { label: 'Free guides', href: '/guides' },
+	people: { label: 'People', href: '/people' },
 	ask: { label: 'Ask David', href: '/ask' },
 	prices: { label: 'What did you pay?', href: '/prices' },
 	trust: { label: 'How we check', href: '/trust' },
@@ -79,6 +80,7 @@ export const LEGAL_LINKS = [PAGES.privacy, PAGES.terms, PAGES.promise, PAGES.com
 export function moreLinks({ feedback = null } = {}) {
 	return [
 		PAGES.guides,
+		PAGES.people,
 		PAGES.mentorship,
 		PAGES.trust,
 		...(feedback ? [{ label: 'Send feedback', href: feedback }] : []),

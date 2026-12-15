@@ -514,12 +514,19 @@ export const toPerson = (p) => ({
 	bio: p.bio ?? '',
 	followers: p.followers ?? 0,
 	following: p.following ?? 0,
-	isFollowing: !!p.is_following
+	isFollowing: !!p.is_following,
+	role: p.role ?? '',
+	market: p.market ?? ''
 });
 
-async function listPeople(path, { query = '', limit = 20, offset = 0 } = {}) {
+async function listPeople(
+	path,
+	{ query = '', role = '', market = '', limit = 20, offset = 0 } = {}
+) {
 	const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
 	if (query) params.set('q', query);
+	if (role) params.set('role', role);
+	if (market) params.set('market', market);
 	const data = await request('GET', `${path}?${params}`);
 	return { people: (data.people ?? []).map(toPerson), hasMore: !!data.has_more };
 }
