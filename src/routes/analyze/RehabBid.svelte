@@ -4,6 +4,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import StatementTable from '#lib/components/StatementTable/StatementTable.svelte';
 	import { fetchLaborCost } from '#lib/calculators/laborCost.js';
 	import { addressKey, listSaved, setSavedBid } from '#lib/calculators/savedProperties.js';
 	import {
@@ -56,6 +57,21 @@
 			date
 		})
 	);
+	const tableRows = $derived([
+		...bid.lines.map((line) => ({
+			label: line.name,
+			values: [bidMoney(line.material), bidMoney(line.labor), bidMoney(line.total)]
+		})),
+		...bid.allowances.map((item) => ({
+			label: item.name,
+			values: ['', '', bidMoney(item.amount)]
+		}))
+	]);
+	const tableSummary = $derived([
+		{ label: 'Subtotal', value: bidMoney(bid.subtotal) },
+		{ label: `Contingency · ${bid.contingencyPercent}%`, value: bidMoney(bid.contingency) },
+		{ label: 'Total', value: bidMoney(bid.total), strong: true }
+	]);
 	const deal = $derived(
 		addressKey(address) ? deals.find((p) => addressKey(p.address) === addressKey(address)) : null
 	);
@@ -116,48 +132,11 @@
 				{#if bid.address}<p>{bid.address}</p>{/if}
 				<p>{bidDateLabel(bid.date)}</p>
 			</header>
-			<table>
-				<thead>
-					<tr>
-						<th scope="col">Scope of work</th>
-						<th scope="col">Materials</th>
-						<th scope="col">Labor</th>
-						<th scope="col">Total</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each bid.lines as line (line.name)}
-						<tr>
-							<th scope="row">{line.name}</th>
-							<td>{bidMoney(line.material)}</td>
-							<td>{bidMoney(line.labor)}</td>
-							<td>{bidMoney(line.total)}</td>
-						</tr>
-					{/each}
-					{#each bid.allowances as item (item.name)}
-						<tr>
-							<th scope="row">{item.name}</th>
-							<td></td>
-							<td></td>
-							<td>{bidMoney(item.amount)}</td>
-						</tr>
-					{/each}
-				</tbody>
-				<tfoot>
-					<tr>
-						<th scope="row" colspan="3">Subtotal</th>
-						<td>{bidMoney(bid.subtotal)}</td>
-					</tr>
-					<tr>
-						<th scope="row" colspan="3">Contingency · {bid.contingencyPercent}%</th>
-						<td>{bidMoney(bid.contingency)}</td>
-					</tr>
-					<tr class="rehab-bid__total">
-						<th scope="row" colspan="3">Total</th>
-						<td>{bidMoney(bid.total)}</td>
-					</tr>
-				</tfoot>
-			</table>
+			<StatementTable
+				columns={['Scope of work', 'Materials', 'Labor', 'Total']}
+				rows={tableRows}
+				summary={tableSummary}
+			/>
 			<p class="rehab-bid__note">
 				{bid.laborAssumed
 					? 'Labor uses the national average. Add a ZIP code to use local contractor pay.'
@@ -243,41 +222,6 @@
 	.rehab-bid__head p {
 		text-align: left;
 	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		font-variant-numeric: tabular-nums;
-	}
-	th,
-	td {
-		padding: var(--rt-space-2) 0;
-		border-bottom: 1px solid var(--rt-line);
-		text-align: right;
-		font-weight: inherit;
-	}
-	th:first-child,
-	th[scope='row'] {
-		text-align: left;
-	}
-	thead th {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-	tbody th {
-		padding-right: var(--rt-space-3);
-	}
-	tfoot th,
-	tfoot td {
-		border-bottom: 0;
-	}
-	.rehab-bid__total th,
-	.rehab-bid__total td {
-		font-weight: var(--rt-title-weight);
-		border-top: 1px solid var(--rt-ink);
-	}
 	.rehab-bid p.rehab-bid__note {
 		text-align: left;
 	}
@@ -293,10 +237,6 @@
 		}
 		.rehab-bid__paper {
 			padding: var(--rt-space-4);
-		}
-		table {
-			font-size: var(--rt-meta-size);
-			line-height: var(--rt-meta-line);
 		}
 	}
 	@media print {
