@@ -97,6 +97,34 @@ test.describe('a visitor in Chicago time', () => {
 	});
 });
 
+test('looking up a city tags it, and the x removes the others', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/');
+	const rent = rentOf(page);
+	await expect(rent.getByText('Phoenix rent', { exact: true })).toBeVisible();
+	await expect(rent.getByRole('tab')).toHaveCount(5);
+	await expect(rent.getByRole('button', { name: 'Remove Phoenix' })).toHaveCount(0);
+
+	const search = rent.getByRole('searchbox');
+	await search.fill('Milwaukee');
+	const milwaukee = rent.getByRole('tab', { name: 'Milwaukee' });
+	await expect(milwaukee).toHaveAttribute('aria-selected', 'true');
+	await search.press('Enter');
+	await expect(search).toHaveValue('');
+	await expect(milwaukee).toBeInViewport({ ratio: 1 });
+	await expect(rent.getByRole('tab')).toHaveCount(6);
+
+	await rent.getByRole('button', { name: 'Remove Austin' }).click();
+	await rent.getByRole('button', { name: 'Remove Phoenix' }).click();
+	await expect(rent.getByRole('tab')).toHaveCount(4);
+	await expect(rent.getByText('Milwaukee rent', { exact: true })).toBeVisible();
+
+	await page.reload();
+	await expect(rent.getByText('Phoenix rent', { exact: true })).toBeVisible();
+	await expect(milwaukee).toBeVisible();
+	await expect(rent.getByRole('tab', { name: 'AUS' })).toHaveCount(0);
+});
+
 test('opens on the first saved city', async ({ page }) => {
 	await page.addInitScript(() => {
 		localStorage.setItem('rt-member-cities', JSON.stringify(['las-vegas-nv', 'phoenix-az']));

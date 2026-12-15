@@ -1,19 +1,56 @@
 <script>
-	/**
-	 * RealTalk TopicRail — the news phase's topic picker, in three shapes:
-	 *  - chips (default): a horizontal scrolling single-select filter. Ink fill marks the pick;
-	 *    blue is never spent here (rule 01).
-	 *  - nav (canvas N3 "Phoenix: Rent report | Price cuts | …"): a 56px row of links led by
-	 *    `label` in 600, split by Line; the current topic is underlined 2px, 6px under.
-	 *  - tabs (canvas N3b "Top | Latest"): equal 56px tabs; the selected one is Ink over a 3px
-	 *    Blue bar, the rest Ink 2.
-	 * topics: [{ id, label, href? }] — nav uses href; chips and tabs call onchange(id).
-	 */
+	import { tick } from 'svelte';
+	import Icon from '../Icon/Icon.svelte';
+	import Landmark from '../Landmark/Landmark.svelte';
 	import { cities } from '../Tag/cities.js';
 	import CityMark from '../Tag/CityMark.svelte';
 
-	let { variant = 'chips', topics = [], active = '', label = '', onchange } = $props();
+	let { variant = 'chips', topics = [], active = '', label = '', onchange, onremove } = $props();
+
+	let rail = $state();
+	const removable = (topic) => Boolean(onremove) && topic.id !== active;
+	const activeChip = () => rail?.querySelector('[aria-selected="true"]');
+
+	async function remove(id) {
+		onremove(id);
+		await tick();
+		activeChip()?.focus({ preventScroll: true });
+	}
+
+	$effect(() => {
+		if (variant !== 'chips' || !active) return;
+		const chip = activeChip();
+		if (!chip) return;
+		const overflow = rail.scrollWidth - rail.clientWidth;
+		if (overflow <= 0) return;
+		const railBox = rail.getBoundingClientRect();
+		const chipBox = chip.getBoundingClientRect();
+		const centered = chipBox.left - railBox.left - (railBox.width - chipBox.width) / 2;
+		rail.scrollTo({ left: Math.min(overflow, Math.max(0, rail.scrollLeft + centered)) });
+	});
 </script>
+
+{#snippet choice(topic)}
+	<button
+		type="button"
+		role="tab"
+		aria-selected={topic.id === active}
+		class="rt-topic-rail__{variant === 'tabs' ? 'tab' : 'chip'}"
+		class:rt-topic-rail__chip--removable={removable(topic)}
+		style:--rt-chip-tone={topic.tone ?? (cities[topic.id]?.flag ? 'var(--rt-ink)' : cities[topic.id]?.ink)}
+		onclick={() => onchange?.(topic.id)}
+	>
+		{#if variant !== 'tabs' && cities[topic.id]}
+			<span class="rt-topic-rail__mark"><CityMark code={topic.id} stroke="currentColor" /></span>
+			{topic.id}
+		{:else}
+			{#if topic.landmark}
+				<span class="rt-topic-rail__mark"><Landmark name={topic.landmark} size={18} /></span>
+			{/if}
+			{topic.label}
+		{/if}
+	</button>
+{/snippet}
 
 {#if variant === 'nav'}
 	<nav class="rt-topic-rail rt-topic-rail--nav" aria-label={label.replace(/:$/, '') || 'Topics'}>
@@ -28,26 +65,27 @@
 	</nav>
 {:else}
 	<div
+		bind:this={rail}
 		class="rt-topic-rail rt-topic-rail--{variant}"
 		role="tablist"
 		aria-label={label || undefined}
 	>
 		{#each topics as topic (topic.id)}
-			<button
-				type="button"
-				role="tab"
-				aria-selected={topic.id === active}
-				class="rt-topic-rail__{variant === 'tabs' ? 'tab' : 'chip'}"
-				style:--rt-chip-tone={topic.tone ?? (cities[topic.id]?.flag ? 'var(--rt-ink)' : cities[topic.id]?.ink)}
-				onclick={() => onchange?.(topic.id)}
-			>
-				{#if variant !== 'tabs' && cities[topic.id]}
-					<span class="rt-topic-rail__mark"><CityMark code={topic.id} stroke="currentColor" /></span>
-					{topic.id}
-				{:else}
-					{topic.label}
-				{/if}
-			</button>
+			{#if removable(topic)}
+				<span class="rt-topic-rail__tag" role="presentation">
+					{@render choice(topic)}
+					<button
+						type="button"
+						class="rt-topic-rail__remove"
+						aria-label="Remove {topic.label}"
+						onclick={() => remove(topic.id)}
+					>
+						<Icon name="x" size={12} />
+					</button>
+				</span>
+			{:else}
+				{@render choice(topic)}
+			{/if}
 		{/each}
 	</div>
 {/if}
@@ -92,6 +130,35 @@
 			color 0.15s ease;
 	}
 
+	.rt-topic-rail__tag {
+		position: relative;
+		flex: none;
+		display: inline-flex;
+	}
+
+	.rt-topic-rail__chip--removable {
+		padding-right: 2rem;
+	}
+
+	.rt-topic-rail__remove {
+		position: absolute;
+		inset: 0 0 0 auto;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		padding: 0;
+		border: none;
+		border-radius: var(--rt-radius-pill);
+		background: none;
+		color: var(--rt-ink-2);
+		cursor: pointer;
+	}
+
+	.rt-topic-rail__remove:hover {
+		color: var(--rt-ink);
+	}
+
 	.rt-topic-rail__chip[style*='--rt-chip-tone'] {
 		background: color-mix(in srgb, var(--rt-chip-tone) 10%, transparent);
 		color: var(--rt-ink);
@@ -119,7 +186,6 @@
 		color: var(--rt-paper);
 	}
 
-	/* nav — N3 */
 	.rt-topic-rail--nav {
 		align-items: center;
 		height: 3.5rem;
@@ -150,7 +216,6 @@
 		text-decoration-thickness: 2px;
 	}
 
-	/* The Line between links is the text's height (22px), not the 44px target's. */
 	.rt-topic-rail__link + .rt-topic-rail__link::before {
 		content: '';
 		position: absolute;
@@ -167,7 +232,6 @@
 		text-decoration-line: underline;
 	}
 
-	/* tabs — N3b */
 	.rt-topic-rail--tabs {
 		display: grid;
 		grid-auto-columns: minmax(0, 1fr);
@@ -194,6 +258,7 @@
 	}
 
 	.rt-topic-rail__chip:focus-visible,
+	.rt-topic-rail__remove:focus-visible,
 	.rt-topic-rail__link:focus-visible,
 	.rt-topic-rail__tab:focus-visible {
 		outline: var(--rt-focus-ring);

@@ -12,6 +12,13 @@
 	import { allMarkets, markets } from './markets.js';
 	import { MIN_QUERY_CHARS, findMarket } from './findMarket.js';
 	import { cityFromLocation, guessCity } from './visitorCity.js';
+	import {
+		loadWatchlist,
+		suggestMarket,
+		unwatchMarket,
+		watchMarket,
+		watchedMarkets
+	} from './watchlist.svelte.js';
 
 	const DEFAULT_CODE = 'PHX';
 	const SEARCH_DELAY_MS = 250;
@@ -30,17 +37,20 @@
 	const code = $derived(typedMarket?.code ?? (picked || guess?.market.code || DEFAULT_CODE));
 	const market = $derived(allMarkets.find((m) => m.code === code));
 	const noMatch = $derived(query.trim().length >= MIN_QUERY_CHARS && !typedMarket);
-	const local = $derived(
-		guess && !markets.some((m) => m.code === guess.market.code) ? [guess.market] : []
-	);
-	const chips = $derived([...local, ...markets].map((m) => ({ id: m.code, label: m.name })));
+	const tagged = $derived.by(() => {
+		const watched = watchedMarkets();
+		return watched.includes(market) ? watched : [market, ...watched];
+	});
+	const chips = $derived(tagged.map((m) => ({ id: m.code, label: m.name, landmark: m.landmark })));
 	const guessed = $derived(guess?.market.code === code ? guess.from : '');
 	const canLocate = $derived(ready && !['saved', 'location'].includes(guess?.from));
 
 	const loadTrend = (m) => (TRENDED.has(m.code) ? getMarketTrend(m.code) : getPlaceTrend(m.place));
 
 	onMount(async () => {
+		loadWatchlist();
 		guess = await guessCity();
+		if (guess) suggestMarket(guess.market.code);
 		ready = true;
 	});
 
@@ -65,11 +75,27 @@
 		picked = id;
 	}
 
+	function keepTyped() {
+		if (!typedMarket) return;
+		watchMarket(typedMarket.code);
+		pickChip(typedMarket.code);
+	}
+
+	function submitCity(event) {
+		event.preventDefault();
+		keepTyped();
+	}
+
+	function leaveCity(event) {
+		if (!event.currentTarget.contains(event.relatedTarget)) keepTyped();
+	}
+
 	async function useMyLocation() {
 		locating = true;
 		unlocated = false;
 		try {
 			guess = { market: await cityFromLocation(), from: 'location' };
+			watchMarket(guess.market.code);
 			query = '';
 			picked = '';
 		} catch {
@@ -89,14 +115,23 @@
 		linkLabel="Open market"
 	/>
 	<div class="city-rent__pick">
-		<Input
-			kind="search"
-			label="Your city"
-			placeholder="Type a city, like Austin"
-			bind:value={query}
-			error={noMatch ? 'We don’t cover that city yet. Pick one from the list.' : ''}
+		<form onsubmit={submitCity} onfocusout={leaveCity}>
+			<Input
+				kind="search"
+				label="Your city"
+				placeholder="Type a city, like Austin"
+				bind:value={query}
+				error={noMatch ? 'We don’t cover that city yet. Pick one from the list.' : ''}
+			/>
+		</form>
+		<TopicRail
+			variant="chips"
+			topics={chips}
+			active={code}
+			onchange={pickChip}
+			onremove={unwatchMarket}
+			label="Markets you watch"
 		/>
-		<TopicRail variant="chips" topics={chips} active={code} onchange={pickChip} label="Markets" />
 	</div>
 	{#if canLocate || guessed === 'location'}
 		<div class="city-rent__near">

@@ -742,8 +742,9 @@ turns on the "Read the recap" button.
 
 - `/welcome` has a new step, "Which cities are you watching?" (up to 5). `/welcome?step=cities&next=/` opens that step alone.
 - The step suggests the city nearest the member: from their IP address when MaxMind is set up, otherwise nothing until they search.
-- Everyone sees "Rent in your city" first on the feed (signed in or not), above the breaking news bar, "Jump back in" and the news, on phone and desktop: a city search, five city chips and one large rent chart. It replaced the four-tab "Your market" chart and is no longer in the Tools column.
+- Everyone sees "Rent in your city" first on the feed (signed in or not), above the breaking news bar, "Jump back in" and the news, on phone and desktop: a city search, the visitor's city tags and one large rent chart. It replaced the four-tab "Your market" chart and is no longer in the Tools column.
 - The chart opens on the first city picked in the welcome step. Without one it uses the browser's location if the visitor already allowed it, then their IP address (needs the MaxMind keys below), then the main city in their device's time zone, then Phoenix. "Use my location" asks for the exact spot; that position stays in the browser (`src/lib/market/visitorCity.js`).
+- The tags beside the search are the visitor's watchlist (`src/lib/market/watchlist.svelte.js`), kept in the browser under `rt-watched-markets`. It starts with the welcome step's cities, or our five main markets, plus the guessed city. Looking up a city adds and selects its tag; the x on any other tag removes it. It is separate from Subscribe on market pages. To follow a member across devices it needs an endpoint.
 - Chosen cities are research market ids (e.g. `phoenix-az`), kept in the browser under `rt-member-cities` (`readMemberCities` / `saveMemberCities` in `src/lib/member.js`).
 
 **Served by this web service (like Learn › Markets, §11), open to everyone:**
