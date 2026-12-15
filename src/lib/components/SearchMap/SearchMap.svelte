@@ -7,7 +7,7 @@
 	import MapControls from '../MapComparison/MapControls.svelte';
 	import MapLegendChip from '../MapComparison/MapLegendChip.svelte';
 	import Toast from '../Toast/Toast.svelte';
-	import { areaField, placeInArea, zoomToFit } from '../ImmersiveMap/overlays.js';
+	import { areaField, circlePolygon, placeInArea, zoomToFit } from '../ImmersiveMap/overlays.js';
 	import { infoRamp } from '../ImmersiveMap/infoRamps.js';
 
 	let {
@@ -33,7 +33,10 @@
 		toolsOpen = $bindable(false),
 		filter,
 		notice = '',
-		onnoticeclose
+		onnoticeclose,
+		target = null,
+		targetPanel,
+		onmapclick
 	} = $props();
 
 	let isDesktop = $derived(variant === 'desktop');
@@ -65,7 +68,20 @@
 	let stations = $derived(info?.stations ? { kind: info.stations } : null);
 
 	// Uncertain data: a soft field on the ground.
-	let overlays = $derived.by(() => {
+	let targetOverlays = $derived(
+		target
+			? (() => {
+					const ring = circlePolygon(target.center, target.radiusMeters);
+					return [
+						{ id: 'target-fill', type: 'fill', data: { type: 'FeatureCollection', features: [ring] }, paint: () => 'var(--rt-map-ramp-end)', opacity: 0.14 },
+						{ id: 'target-line', type: 'line', data: { type: 'FeatureCollection', features: [ring] }, paint: () => 'var(--rt-ink)', opacity: 0.9 }
+					];
+				})()
+			: []
+	);
+
+	let overlays = $derived([...fieldOverlays, ...targetOverlays]);
+	let fieldOverlays = $derived.by(() => {
 		if (!info?.values?.length) return [];
 		const rows = info.values.length;
 		const cols = info.values[0].length;
@@ -184,6 +200,11 @@
 
 	const overlayViewportPx = $derived(variant === 'desktop' ? 760 : 380);
 
+	export function cameraCenter() {
+		const here = map?.currentCameraPosition();
+		return here ? { lat: here.lat, lon: here.lon } : null;
+	}
+
 	export function flyToSpan(spanMeters) {
 		const here = map?.currentCameraPosition() ?? startCamera;
 		map?.fly({ ...here, zoom: zoomToFit(here.lat, spanMeters, overlayViewportPx) });
@@ -222,6 +243,7 @@
 			{coloring}
 			{stations}
 			infoView={!!info}
+			onmapclick={(hit) => onmapclick?.(hit)}
 			oncamerachange={(p) => {
 				bearing = p.bearing;
 				pitched = p.pitch > 0.1;
@@ -318,6 +340,9 @@
 			{#if hasTools && toolsOpen}
 				{@render tools()}
 			{/if}
+			{#if target && targetPanel}
+				{@render targetPanel()}
+			{/if}
 		</div>
 		<div class="rt-search-map__view">
 			<MapControls
@@ -406,6 +431,9 @@
 		{/if}
 	{:else}
 		{@render legend()}
+		{#if target && targetPanel}
+			<div class="rt-search-map__target">{@render targetPanel()}</div>
+		{/if}
 		<div
 			class="rt-search-map__sheet"
 			class:rt-search-map__sheet--dragging={dragHeight !== null}
@@ -449,6 +477,14 @@
 </div>
 
 <style>
+	.rt-search-map__target {
+		position: absolute;
+		top: var(--rt-space-4);
+		left: var(--rt-gutter);
+		right: var(--rt-gutter);
+		z-index: calc(var(--rt-z-raised) + 4);
+	}
+
 	.rt-search-map {
 		position: relative;
 		width: 100%;

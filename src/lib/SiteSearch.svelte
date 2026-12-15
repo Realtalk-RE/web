@@ -3,7 +3,7 @@
 	import SearchOverlay from '#lib/components/SearchOverlay/SearchOverlay.svelte';
 	import { cities } from '#lib/components/Tag/cities.js';
 	import { listArticles } from '#lib/articles.js';
-	import { listListings } from '#lib/listings/data.js';
+	import { listListings, searchCities } from '#lib/listings/data.js';
 	import { allMarkets, listProfiles } from '#lib/market/markets.js';
 	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
 	import { listFeed, searchPeople } from '#lib/forums/api.js';
@@ -35,6 +35,7 @@
 	let posts = $state([]);
 	let profiles = $state({});
 	let people = $state([]);
+	let cityHits = $state([]);
 	let shows = $state([]);
 	let episodes = $state([]);
 	let loaded = false;
@@ -105,7 +106,7 @@
 				kind: 'Market',
 				title: m.name,
 				meta,
-				href: `/markets/${m.code}`,
+				href: `/map?market=${m.code}`,
 				haystack: normalize(`${m.name} ${m.code} ${m.place ?? ''} market city`)
 			};
 		})
@@ -137,6 +138,46 @@
 		return () => clearTimeout(timer);
 	});
 
+	$effect(() => {
+		const words = query.trim();
+		if (!open || words.length < 2) {
+			cityHits = [];
+			return;
+		}
+		const controller = new AbortController();
+		const timer = setTimeout(async () => {
+			try {
+				cityHits = await searchCities(words, controller.signal);
+			} catch {
+				return;
+			}
+		}, 200);
+		return () => {
+			clearTimeout(timer);
+			controller.abort();
+		};
+	});
+
+	const cityItems = $derived(
+		cityHits
+			.filter(
+				(c) =>
+					!allMarkets.some(
+						(m) =>
+							Math.abs(m.center.lat - c.latitude) < 0.5 &&
+							Math.abs(m.center.lon - c.longitude) < 0.5
+					)
+			)
+			.map((c) => ({
+				id: `city:${c.name}:${c.state}:${c.latitude}`,
+				kind: 'City',
+				title: `${c.name}, ${c.state}`,
+				meta: 'Open on the map',
+				href: `/map?lat=${c.latitude}&lon=${c.longitude}`,
+				haystack: normalize(`${c.name} ${c.state}`)
+			}))
+	);
+
 	const podcastItems = $derived.by(() => {
 		const names = new Map(shows.map((show) => [show.id, show.name]));
 		return episodes.map((e) => {
@@ -160,6 +201,7 @@
 					...ranked(articleItems),
 					...ranked(forumItems),
 					...ranked(marketItems),
+					...ranked(cityItems),
 					...ranked(peopleItems),
 					...ranked(podcastItems)
 				]
@@ -179,7 +221,7 @@
 				up: hasData && profile.rent_growth_1y >= 0,
 				color: cities[m.code]?.ink,
 				following: isSubscribed(m.code),
-				href: `/markets/${m.code}`
+				href: `/map?market=${m.code}`
 			};
 		})
 	);
@@ -294,8 +336,8 @@
 	{open}
 	bind:query
 	bind:scope
-	variant={standalone ? 'mobile' : viewport.variant}
-	phoneField={standalone}
+	variant={viewport.variant}
+	phoneField={standalone && viewport.variant === 'mobile'}
 	{recents}
 	markets={marketCards}
 	topics={topicChips}

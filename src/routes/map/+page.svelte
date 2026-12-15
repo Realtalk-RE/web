@@ -1,12 +1,19 @@
 <script>
 	import SearchMap from '#lib/components/SearchMap/SearchMap.svelte';
-	import MarketResearch from '#lib/learn/markets/MarketResearch.svelte';
+	import MarketTiersSheet from '#lib/learn/markets/MarketTiersSheet.svelte';
 	import MapTools from '#lib/components/MapTools/MapTools.svelte';
 	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
 	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
 	import DealCalc from '#lib/calculators/DealCalc.svelte';
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
+	import MapTarget from '#lib/components/MapTarget/MapTarget.svelte';
+	import {
+		areaStatRows,
+		listingsInTarget,
+		targetStats,
+		METERS_PER_MILE
+	} from '#lib/listings/targetStats.js';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -17,6 +24,7 @@
 		lookupProperty,
 		uploadListingPhoto,
 		listInfoViews,
+		loadAreaStats,
 		listListings,
 		loadViewportInfoViews
 	} from '#lib/listings/data.js';
@@ -51,13 +59,80 @@
 	let priceHigh = $state(priceMax);
 	let selectedStrategy = $state('');
 
+	let targetCenter = $state(null);
+	let targetMiles = $state(0.5);
+	let target = $derived(
+		targetCenter ? { center: targetCenter, radiusMeters: targetMiles * METERS_PER_MILE } : null
+	);
+	let areaStats = $state(null);
+	let censusTimer;
+	let censusAbort;
+	$effect(() => {
+		const at = target;
+		clearTimeout(censusTimer);
+		censusAbort?.abort();
+		if (!at) {
+			areaStats = null;
+			return;
+		}
+		censusTimer = setTimeout(async () => {
+			censusAbort = new AbortController();
+			try {
+				areaStats = await loadAreaStats(
+					{ lat: at.center.lat, lon: at.center.lon, radiusMeters: at.radiusMeters },
+					censusAbort.signal
+				);
+			} catch {
+				return;
+			}
+		}, 350);
+		return () => clearTimeout(censusTimer);
+	});
+	let targetResult = $derived.by(() => {
+		if (!targetCenter) return { stats: [], rows: [], rowsTitle: '', source: '' };
+		const homes = targetStats(listingsInTarget(listings, targetCenter, targetMiles));
+		const census = areaStatRows(areaStats);
+		if (!census) {
+			return {
+				...homes,
+				rowsTitle: 'Homes by price',
+				source: 'Listings in the circle on RealTalk'
+			};
+		}
+		return {
+			stats: [...census.stats, ...homes.stats.slice(0, 2)],
+			rows: census.rows,
+			rowsTitle: 'People by age',
+			source: census.source
+		};
+	});
+	const placeTarget = (hit) => {
+		if (typeof hit?.lat === 'number') targetCenter = { lat: hit.lat, lon: hit.lon };
+	};
+	const toggleTarget = () => {
+		if (targetCenter) targetCenter = null;
+		else targetCenter = searchMap?.cameraCenter?.() ?? START_CENTER;
+	};
+
 	let infoViews = $state([]);
 	let activeInfoView = $state(null);
 
 	const DEFAULT_START_CENTER = { lat: 33.4152, lon: -111.8315 };
 	const requestedMarket = markets.find((m) => m.code === page.url.searchParams.get('market'));
 	const home = requestedMarket?.code ?? 'PHX';
-	const START_CENTER = requestedMarket?.center ?? DEFAULT_START_CENTER;
+	const linkedLat = Number(page.url.searchParams.get('lat'));
+	const linkedLon = Number(page.url.searchParams.get('lon'));
+	const linkedPlace =
+		page.url.searchParams.has('lat') &&
+		page.url.searchParams.has('lon') &&
+		Number.isFinite(linkedLat) &&
+		Number.isFinite(linkedLon) &&
+		Math.abs(linkedLat) <= 90 &&
+		Math.abs(linkedLon) <= 180
+			? { lat: linkedLat, lon: linkedLon }
+			: null;
+	const START_CENTER = linkedPlace ?? requestedMarket?.center ?? DEFAULT_START_CENTER;
+	targetCenter = linkedPlace;
 	const START_SPAN = 16000;
 	const SPAN_BUCKETS = [8000, 16000, 32000, 64000, 128000, 200000];
 	const MAX_FIELD_SPAN = SPAN_BUCKETS.at(-1);
@@ -414,6 +489,11 @@
 	}
 
 	let listOpen = $state(false);
+	let marketsOpen = $state(false);
+
+	$effect(() => {
+		if (page.url.hash === '#research') marketsOpen = true;
+	});
 	let mapEl = $state();
 
 	$effect(() => {
@@ -532,6 +612,19 @@
 	/>
 {/snippet}
 
+{#snippet targetPanel()}
+	<MapTarget
+		title="Target area"
+		bind:radiusMiles={targetMiles}
+		stats={targetResult.stats}
+		rows={targetResult.rows}
+		rowsTitle={targetResult.rowsTitle}
+		source={targetResult.source}
+		emptyText="No homes for sale inside this circle. Tap the map to move it."
+		onclose={() => (targetCenter = null)}
+	/>
+{/snippet}
+
 {#snippet mapTools()}
 	<MapTools
 		{layers}
@@ -550,6 +643,12 @@
 		onclose={() => (toolsOpen = false)}
 	/>
 {/snippet}
+
+<Sheet bind:open={marketsOpen} label="Research markets" closeLabel="Close">
+	{#if marketsOpen}
+		<MarketTiersSheet />
+	{/if}
+</Sheet>
 
 <Sheet bind:open={listOpen} label="List a home" closeLabel="Close">
 	{#if listOpen}
@@ -591,13 +690,23 @@
 					detail={selectedListing ? desktopDetail : undefined}
 					listFooter={isDesktop ? listHomeButton : undefined}
 					tools={mapTools}
+					{target}
+					{targetPanel}
+					onmapclick={placeTarget}
 					bind:toolsOpen
 				/>
-				<a class="map__research" href="#research">
-					<Icon name="chart" size={18} />
-					Research markets
-					<Icon name="chevron-down" size={16} />
-				</a>
+				<span class="map__target-toggle">
+					<Button variant="tint" size="compact" onclick={toggleTarget}>
+						<Icon name="pin" size={18} />
+						{targetCenter ? 'Remove target' : 'Set target'}
+					</Button>
+				</span>
+				<span class="map__research">
+					<Button variant="tint" size="compact" onclick={() => (marketsOpen = true)}>
+						<Icon name="chart" size={18} />
+						Research markets
+					</Button>
+				</span>
 			</div>
 		</div>
 		{#if !isDesktop}
@@ -612,9 +721,6 @@
 			</div>
 		{/if}
 		<div class="map__peek-placeholder" aria-hidden="true"></div>
-		<section id="research" class="map__more" aria-label="Research markets">
-			<MarketResearch />
-		</section>
 	{/if}
 </main>
 
@@ -640,54 +746,18 @@
 		position: relative;
 	}
 
-	/* Market research, under the map: scroll down from the map to reach it. */
-	.map__more {
-		max-width: 100rem;
-		margin: 0 auto;
-		padding: var(--rt-space-7) var(--rt-gutter) var(--rt-space-8);
-		box-sizing: border-box;
-		scroll-margin-top: var(--map-masthead-height);
-	}
-	:global(html:has(#research)) {
-		scroll-behavior: smooth;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		:global(html:has(#research)) {
-			scroll-behavior: auto;
-		}
-	}
-
-	/* Link to the market research tool, floating over the map on larger screens. */
 	.map__research {
 		position: absolute;
-		left: 50%;
-		bottom: var(--rt-space-5);
-		transform: translateX(-50%);
-		z-index: 5;
-		display: none;
-		align-items: center;
-		gap: var(--rt-space-2);
-		padding: var(--rt-space-2) var(--rt-space-4);
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-paper);
-		color: var(--rt-ink);
-		font-family: var(--rt-font-family);
-		font-size: var(--rt-body-size);
-		font-weight: var(--rt-title-weight);
-		text-decoration: none;
-		box-shadow: 0 4px 16px rgba(11, 18, 32, 0.18);
+		right: var(--rt-gutter);
+		bottom: var(--rt-space-4);
+		z-index: var(--rt-z-raised);
 	}
-	.map__research:hover {
-		color: var(--rt-blue-text);
-	}
-	.map__research:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: 2px;
-	}
-	@media (min-width: 768px) {
-		.map__research {
-			display: inline-flex;
-		}
+
+	.map__target-toggle {
+		position: absolute;
+		left: var(--rt-gutter);
+		bottom: var(--rt-space-4);
+		z-index: var(--rt-z-raised);
 	}
 
 	.map__peek-placeholder {
