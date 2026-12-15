@@ -9,20 +9,14 @@
 
 	let { property } = $props();
 
-	const TRAY = [
-		{ id: 'cash-flow', name: 'Cash flow' },
-		{ id: 'brrrr', name: 'BRRRR' },
-		{ id: 'flip', name: 'Flip' },
-		{ id: 'max-offer', name: 'Max offer' },
-		{ id: 'dscr', name: 'DSCR' },
-		{ id: 'afford', name: 'Afford' }
+	const tiles = [
+		{ id: 'cash-flow', name: 'Cash flow', icon: 'house' },
+		{ id: 'brrrr', name: 'BRRRR', icon: 'refresh' },
+		{ id: 'flip', name: 'Flip', icon: 'wrench' },
+		{ id: 'max-offer', name: 'Max offer', icon: 'tag' },
+		{ id: 'dscr', name: 'DSCR', icon: 'percent' },
+		{ id: 'afford', name: 'Afford', icon: 'key' }
 	];
-
-	const tiles = TRAY.map(({ id, name }) => ({
-		id,
-		name,
-		icon: findCalculator(CASH_FLOW_METHODS.has(id) ? 'cash-flow' : id)?.icon ?? 'calculator'
-	}));
 
 	const money = (n) => `$${Math.round(n).toLocaleString()}`;
 
