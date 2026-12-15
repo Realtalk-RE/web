@@ -34,6 +34,7 @@
 		ctaLabel = 'Run my numbers',
 		onback,
 		oncta,
+		extra,
 		variant = 'mobile'
 	} = $props();
 
@@ -94,6 +95,10 @@
 				</div>
 			{/each}
 		</div>
+
+		{#if extra}
+			<div class="rt-listing-detail__extra">{@render extra()}</div>
+		{/if}
 
 		<div class="rt-listing-detail__row">
 			<Avatar src={postedByAvatarSrc} seed={postedByName} alt={postedByName} size={40} />
@@ -236,6 +241,10 @@
 	.rt-listing-detail__stat-label {
 		font-size: var(--rt-meta-size);
 		color: var(--rt-ink-2);
+	}
+
+	.rt-listing-detail__extra {
+		padding-bottom: var(--rt-space-3);
 	}
 
 	.rt-listing-detail__row {

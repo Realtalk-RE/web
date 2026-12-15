@@ -4,6 +4,7 @@
 	import MapTools from '#lib/components/MapTools/MapTools.svelte';
 	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
 	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
+	import DealCalc from '#lib/calculators/DealCalc.svelte';
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -480,7 +481,11 @@
 		cutLabel={listing.cutLabel ?? ''}
 		onback={() => (selectedIndex = null)}
 		oncta={() => runNumbers(listing)}
-	/>
+	>
+		{#snippet extra()}
+			<DealCalc property={listing} />
+		{/snippet}
+	</ListingDetail>
 {/snippet}
 
 {#snippet desktopDetail()}
