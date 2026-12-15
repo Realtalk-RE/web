@@ -202,8 +202,6 @@
 		"line-height": 4
 	},
 	"src/routes/map/+page.svelte": {
-		"z-index": 1,
-		"shadow": 1,
 		"overlay": 2
 	},
 	"src/routes/me/profile/+page.svelte": {

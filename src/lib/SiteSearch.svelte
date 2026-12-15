@@ -6,7 +6,7 @@
 	import { listListings } from '#lib/listings/data.js';
 	import { allMarkets, listProfiles } from '#lib/market/markets.js';
 	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
-	import { listFeed } from '#lib/forums/api.js';
+	import { listFeed, searchPeople } from '#lib/forums/api.js';
 	import { ALL_EPISODES, listEpisodes, listShows } from '#lib/podcasts/data.js';
 	import { topics } from '#lib/topics.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
@@ -34,6 +34,7 @@
 	let listings = $state([]);
 	let posts = $state([]);
 	let profiles = $state({});
+	let people = $state([]);
 	let shows = $state([]);
 	let episodes = $state([]);
 	let loaded = false;
@@ -110,21 +111,30 @@
 		})
 	);
 
-	const peopleItems = $derived.by(() => {
-		const counts = new Map();
-		for (const p of posts) {
-			const entry = counts.get(p.handle) ?? { count: 0, avatar: p.avatarSrc };
-			counts.set(p.handle, { count: entry.count + 1, avatar: entry.avatar || p.avatarSrc });
-		}
-		return [...counts.entries()].map(([handle, { count, avatar }]) => ({
-			id: `person:${handle}`,
+	const peopleItems = $derived(
+		people.map((p) => ({
+			id: `person:${p.handle}`,
 			kind: 'Person',
-			title: handle,
-			meta: `${count} ${count === 1 ? 'post' : 'posts'} in the forums`,
-			img: avatar || '',
-			href: `/profile/${encodeURIComponent(handle)}`,
-			haystack: normalize(handle)
-		}));
+			title: p.displayName || p.handle,
+			meta: `@${p.handle} · ${p.followers} ${p.followers === 1 ? 'follower' : 'followers'}`,
+			img: p.avatarSrc,
+			href: `/profile/${encodeURIComponent(p.handle)}`,
+			haystack: normalize(`${p.handle} ${p.displayName}`)
+		}))
+	);
+
+	$effect(() => {
+		const words = query.trim();
+		if (!open || words.length < 2) {
+			people = [];
+			return;
+		}
+		const timer = setTimeout(async () => {
+			people = await searchPeople(words, { limit: MAX_PER_KIND * 2 })
+				.then((page) => page.people)
+				.catch(() => []);
+		}, 250);
+		return () => clearTimeout(timer);
 	});
 
 	const podcastItems = $derived.by(() => {

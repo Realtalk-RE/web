@@ -18,6 +18,7 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import PostManager from '#lib/forums/PostManager.svelte';
 	import SocialLinks from '#lib/forums/SocialLinks.svelte';
+	import FollowList from '#lib/forums/FollowList.svelte';
 	import * as api from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
@@ -38,6 +39,8 @@
 	let tab = $state('posts');
 	let tabLoading = $state(false);
 	let mine = $state(false);
+	let listOpen = $state(false);
+	let listKind = $state('followers');
 	let doors = $state([]);
 
 	async function load(h) {
@@ -65,6 +68,40 @@
 		void signedIn;
 		load(h);
 	});
+
+	function showList(kind) {
+		listKind = kind;
+		listOpen = true;
+	}
+
+	async function refreshCounts() {
+		const result = await api.getPublicProfile(profile.handle).catch(() => null);
+		if (result) {
+			profile = {
+				...profile,
+				followers: result.profile.followers,
+				following: result.profile.following,
+				isFollowing: result.profile.isFollowing
+			};
+		}
+	}
+
+	async function toggleFollow() {
+		if (!signedIn) return goto(signInHref());
+		const next = !profile.isFollowing;
+		const before = profile;
+		profile = {
+			...profile,
+			isFollowing: next,
+			followers: Math.max(0, profile.followers + (next ? 1 : -1))
+		};
+		try {
+			const result = await api.setFollow(profile.handle, next);
+			profile = { ...profile, isFollowing: result.following, followers: result.followers };
+		} catch {
+			profile = before;
+		}
+	}
 
 	async function selectTab(id) {
 		if (id === tab) return;
@@ -281,7 +318,22 @@
 						{ icon: 'calendar', label: api.joinedLabel(profile.joinedAt) },
 						{ icon: 'chat', label: postsLabel(profile.posts) }
 					]}
-					actions={false}
+					followers={profile.followers}
+					following={profile.following}
+					isFollowing={profile.isFollowing}
+					actions
+					messageable={false}
+					followable={!mine}
+					onfollow={toggleFollow}
+					onfollowers={() => showList('followers')}
+					onfollowing={() => showList('following')}
+				/>
+				<FollowList
+					bind:open={listOpen}
+					handle={profile.handle}
+					kind={listKind}
+					{signedIn}
+					onchange={refreshCounts}
 				/>
 				<SocialLinks {profile} />
 				{#if me.handle !== profile.handle}

@@ -97,7 +97,6 @@
 </script>
 
 <section class="squad" aria-label="Your squad">
-	<SectionHead title="Your squad" level={2} size="title" />
 	{#if !ready}
 		<p class="squad__intro">Loading your squad…</p>
 	{:else if !signedIn}

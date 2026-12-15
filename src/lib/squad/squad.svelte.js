@@ -6,6 +6,7 @@ let me = $state(null);
 let status = $state('idle');
 let error = $state('');
 let busy = $state('');
+let sheetOpen = $state(false);
 
 async function run(key, work) {
 	busy = key;
@@ -22,6 +23,15 @@ async function run(key, work) {
 }
 
 export const squad = {
+	get sheetOpen() {
+		return sheetOpen;
+	},
+	openSheet() {
+		sheetOpen = true;
+	},
+	closeSheet() {
+		sheetOpen = false;
+	},
 	get members() {
 		return data.members;
 	},

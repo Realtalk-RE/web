@@ -442,7 +442,10 @@ export async function getPublicProfile(handle, { limit = 30, tab = 'posts' } = {
 				youtube: data.profile.youtube ?? '',
 				website: data.profile.website ?? '',
 				joinedAt: data.profile.joined_at,
-				posts: data.profile.posts
+				posts: data.profile.posts,
+				followers: data.profile.followers ?? 0,
+				following: data.profile.following ?? 0,
+				isFollowing: !!data.profile.is_following
 			},
 			posts: (data.posts ?? []).map(toPost)
 		};
@@ -502,4 +505,37 @@ export async function listNotifications({ limit = 50 } = {}) {
 /** POST /api/v1/me/notifications/read: mark everything read. */
 export async function markNotificationsRead() {
 	await request('POST', '/me/notifications/read');
+}
+
+export const toPerson = (p) => ({
+	handle: p.handle,
+	avatarSrc: p.avatar_url ?? '',
+	displayName: p.display_name ?? '',
+	bio: p.bio ?? '',
+	followers: p.followers ?? 0,
+	following: p.following ?? 0,
+	isFollowing: !!p.is_following
+});
+
+async function listPeople(path, { query = '', limit = 20, offset = 0 } = {}) {
+	const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+	if (query) params.set('q', query);
+	const data = await request('GET', `${path}?${params}`);
+	return { people: (data.people ?? []).map(toPerson), hasMore: !!data.has_more };
+}
+
+export const searchPeople = (query, options = {}) => listPeople('/people', { ...options, query });
+
+export const listFollowers = (handle, options) =>
+	listPeople(`/profiles/${encodeURIComponent(handle)}/followers`, options);
+
+export const listFollowing = (handle, options) =>
+	listPeople(`/profiles/${encodeURIComponent(handle)}/following`, options);
+
+export async function setFollow(handle, on) {
+	const data = await request(
+		on ? 'PUT' : 'DELETE',
+		`/profiles/${encodeURIComponent(handle)}/follow`
+	);
+	return { following: !!data.following, followers: data.followers ?? 0 };
 }

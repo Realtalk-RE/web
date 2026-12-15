@@ -16,11 +16,15 @@
 		followerAvatars = [],
 		isFollowing = false,
 		actions = true,
+		messageable = true,
+		followable = true,
 		onedit,
 		onshare,
 		onsettings,
 		onphoto,
 		onfollow,
+		onfollowers,
+		onfollowing,
 		onmessage,
 		onmore,
 		onnotify
@@ -101,23 +105,38 @@
 					/>
 				{/if}
 				<span class="rt-profile-header__soft">
-					<b>{followers.toLocaleString('en-US')}</b> followers ·
-					<b>{following.toLocaleString('en-US')}</b>
-					following
+					{#if onfollowers}
+						<button type="button" class="rt-profile-header__count" onclick={onfollowers}>
+							<b>{followers.toLocaleString('en-US')}</b> followers
+						</button>
+					{:else}
+						<b>{followers.toLocaleString('en-US')}</b> followers
+					{/if}
+					·
+					{#if onfollowing}
+						<button type="button" class="rt-profile-header__count" onclick={onfollowing}>
+							<b>{following.toLocaleString('en-US')}</b> following
+						</button>
+					{:else}
+						<b>{following.toLocaleString('en-US')}</b> following
+					{/if}
 				</span>
 			</div>{/if}
 
-		{#if actions && !onedit}<div class="rt-profile-header__actions">
-				<button
+		{#if actions && !onedit && (followable || messageable)}<div class="rt-profile-header__actions">
+				{#if followable}<button
 					type="button"
 					class="rt-profile-header__follow"
 					class:rt-profile-header__follow--on={isFollowing}
 					onclick={onfollow}
 				>
 					{isFollowing ? 'Following' : 'Follow'}
-				</button>
-				<button type="button" class="rt-profile-header__message" onclick={onmessage}>Message</button
-				>
+				</button>{/if}
+				{#if messageable}<button
+						type="button"
+						class="rt-profile-header__message"
+						onclick={onmessage}>Message</button
+					>{/if}
 			</div>{/if}
 	</div>
 </div>
@@ -243,6 +262,21 @@
 		color: var(--rt-ink);
 		font-weight: 600;
 	}
+	.rt-profile-header__count {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+	}
+	.rt-profile-header__count:hover {
+		text-decoration: underline;
+	}
+	.rt-profile-header__count:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
 	.rt-profile-header__bio {
 		margin: 0;
 	}
@@ -267,7 +301,7 @@
 
 	.rt-profile-header__actions {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
 		gap: 0.5rem;
 		max-width: 38.5rem;
 		padding-top: 0.25rem;

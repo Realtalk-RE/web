@@ -19,6 +19,7 @@
 	import { squad } from '#lib/squad/squad.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
+	import SquadSheet from '#lib/squad/SquadSheet.svelte';
 	import BriefPill from '#lib/brief/BriefPill.svelte';
 	import { registerSlot } from '#lib/brief/dock.svelte.js';
 	import { brief, setLive } from '#lib/brief/player.svelte.js';
@@ -185,6 +186,8 @@
 		{avatarSeed}
 		{live}
 		{moreLinks}
+		squadInvites={squad.received.length}
+		onsquad={() => squad.openSheet()}
 		onsearchopen={() => (searchOpen = true)}
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto(signInHref())}
@@ -234,6 +237,7 @@
 </div>
 
 <SiteSearch bind:open={searchOpen} bind:query={searchQuery} />
+<SquadSheet />
 
 <style>
 	.site-header {

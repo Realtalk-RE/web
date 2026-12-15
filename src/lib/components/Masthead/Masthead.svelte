@@ -21,6 +21,7 @@
 		avatar = '',
 		avatarSeed = '',
 		alerts = 0,
+		squadInvites = 0,
 		market = '',
 		live = null,
 		tickers = [],
@@ -45,7 +46,8 @@
 		onsettings,
 		onsignout,
 		onsaved,
-		onalerts
+		onalerts,
+		onsquad
 	} = $props();
 
 	let strip = $state();
@@ -274,6 +276,7 @@
 				{avatar}
 				{avatarSeed}
 				{alerts}
+				{squadInvites}
 				{onsignin}
 				{onsubscribe}
 				{onprofile}
@@ -281,6 +284,7 @@
 				{onsignout}
 				{onsaved}
 				{onalerts}
+				{onsquad}
 			/>
 			{#if moreLinks.length}
 				<div class="rt-masthead__more" bind:this={moreRoot} onfocusout={onMoreFocusout}>
