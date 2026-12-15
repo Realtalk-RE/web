@@ -486,6 +486,11 @@
 	{@render listingDetail(selectedListing, 'desktop')}
 {/snippet}
 
+{#snippet listHomeButton()}
+	<Button variant="primary" onclick={startListing}><Icon name="plus" size={18} />List a home</Button
+	>
+{/snippet}
+
 {#snippet filterSheet()}
 	<FilterSheet
 		variant={viewport.variant}
@@ -578,6 +583,7 @@
 					{infoViews}
 					bind:activeInfoView
 					detail={selectedListing ? desktopDetail : undefined}
+					listFooter={isDesktop ? listHomeButton : undefined}
 					tools={mapTools}
 					bind:toolsOpen
 				/>
@@ -588,11 +594,11 @@
 				</a>
 			</div>
 		</div>
-		<div class="map__list">
-			<Button variant="primary" onclick={startListing}
-				><Icon name="plus" size={18} />List a home</Button
-			>
-		</div>
+		{#if !isDesktop}
+			<div class="map__list">
+				{@render listHomeButton()}
+			</div>
+		{/if}
 		{#if filterOpen}
 			<div class="map__scrim"></div>
 			<div class="map__filter-overlay">

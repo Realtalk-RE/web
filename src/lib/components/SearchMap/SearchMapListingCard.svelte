@@ -1,16 +1,12 @@
 <script>
-	/**
-	 * RealTalk SearchMapListingCard — the compact card in the SearchMap bottom carousel:
-	 * small image, price-cut badge, price (w/ strikethrough), monthly delta, specs. Lives
-	 * alongside SearchMap, not reused elsewhere (PropertyCard covers the full-size case).
-	 * layout: 'card' (mobile carousel) | 'row' (desktop overlay list — thumb left, text right).
-	 */
 	let {
 		price,
 		originalPrice,
 		monthlyDelta = '',
 		specs = '',
 		priceCut = false,
+		image = '',
+		imageAlt = '',
 		layout = 'card',
 		selected = false,
 		onclick
@@ -27,11 +23,15 @@
 	{onclick}
 >
 	<div class="rt-search-listing__media">
-		<svg viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-			<rect width="200" height="140" fill="var(--rt-wash)" />
-			<polygon points="30,100 100,50 170,100" fill="var(--rt-ink-2)" opacity="0.7" />
-			<rect x="45" y="100" width="110" height="40" fill="var(--rt-paper)" />
-		</svg>
+		{#if image}
+			<img src={image} alt={imageAlt} loading="lazy" />
+		{:else}
+			<svg viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+				<rect width="200" height="140" fill="var(--rt-wash)" />
+				<polygon points="30,100 100,50 170,100" fill="var(--rt-ink-2)" opacity="0.7" />
+				<rect x="45" y="100" width="110" height="40" fill="var(--rt-paper)" />
+			</svg>
+		{/if}
 		{#if priceCut}<span class="rt-search-listing__badge">Price cut</span>{/if}
 	</div>
 	<div class="rt-search-listing__body">
@@ -70,6 +70,12 @@
 		display: block;
 		width: 100%;
 		height: auto;
+	}
+	.rt-search-listing__media img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 10 / 7;
+		object-fit: cover;
 	}
 
 	.rt-search-listing__badge {
@@ -112,7 +118,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Row — the desktop overlay list. The whole row is the target; hover/selected use Wash. */
 	.rt-search-listing--row {
 		flex-direction: row;
 		align-items: center;

@@ -28,6 +28,7 @@
 		infoViews = [],
 		activeInfoView = $bindable(null),
 		detail,
+		listFooter,
 		tools,
 		toolsOpen = $bindable(false),
 		filter,
@@ -383,19 +384,24 @@
 		{:else}
 			<section class="rt-search-map__panel" aria-label="Homes in this area">
 				<p class="rt-search-map__panel-title">{homesCount.toLocaleString()} homes in this area</p>
-				<div class="rt-search-map__list">
-					{#each listings as listing, i (i)}
-						<SearchMapListingCard
-							{...listing}
-							layout="row"
-							selected={selectedPin === i}
-							onclick={() => {
-								selectedPin = i;
-								onlistingclick?.(i);
-							}}
-						/>
-					{/each}
-				</div>
+				{#if listings.length}
+					<div class="rt-search-map__list">
+						{#each listings as listing, i (i)}
+							<SearchMapListingCard
+								{...listing}
+								layout="row"
+								selected={selectedPin === i}
+								onclick={() => {
+									selectedPin = i;
+									onlistingclick?.(i);
+								}}
+							/>
+						{/each}
+					</div>
+				{/if}
+				{#if listFooter}
+					<div class="rt-search-map__list-footer">{@render listFooter()}</div>
+				{/if}
 			</section>
 		{/if}
 	{:else}
@@ -752,7 +758,6 @@
 		box-shadow: var(--rt-shadow-lift);
 		overflow: hidden;
 	}
-	/* Showing one home: a wider card that runs the height of the map. */
 	.rt-search-map__panel--detail {
 		width: 26rem;
 		height: calc(100% - 7rem);
@@ -772,9 +777,17 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
+		min-height: 0;
 		padding: 0.5rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		overscroll-behavior-x: none;
+	}
+	.rt-search-map__list-footer {
+		display: flex;
+		flex-direction: column;
+		flex-shrink: 0;
+		padding: var(--rt-space-3);
+		border-top: 1px solid var(--rt-line);
 	}
 </style>
