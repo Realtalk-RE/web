@@ -20,7 +20,10 @@ Read `../../systems/design/tokens/layout.md` before any UI change. Short version
   pill rails, charts) use `.rt-bleed`, and their rules and scrollers run edge to edge.
 - Charts are never in a card. Menu and search are one icon-button everywhere.
 - Reuse a design-system component before writing one. Add missing ones to `../../systems/design/`.
-- Done means a 390px screenshot with left and right edges aligned down the whole screen.
+- Size to the parent: `width: 100%`, never `100vw` or `calc(50% - 50vw)`. The sidebar lives inside
+  the page shell and every page sits beside it.
+- Done means a 390px and a 1440px screenshot in the real app shell, left and right edges aligned
+  down the whole screen, nothing overlapping the sidebar, and no sideways scroll.
 
 `.claude/hooks/enforce-layout.cjs` blocks the mechanical cases. This replaces the old rule that
 rows own their padding.
