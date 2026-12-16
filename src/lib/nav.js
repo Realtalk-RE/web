@@ -1,11 +1,11 @@
 export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
-	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'podcasts' },
 	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
 	{ id: 'doors', label: 'My doors', href: '/portfolio', icon: 'key' },
 	{ id: 'deals', label: 'Deals', href: '/deals', icon: 'briefcase' },
-	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' }
+	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
+	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'podcasts' }
 ];
 
 const within = (path, root) => path === root || path.startsWith(`${root}/`);
