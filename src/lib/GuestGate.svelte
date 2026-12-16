@@ -25,14 +25,6 @@
 		}, 1000);
 		return () => clearInterval(timer);
 	});
-
-	$effect(() => {
-		if (!locked) return;
-		document.body.style.overflow = 'hidden';
-		return () => {
-			document.body.style.overflow = '';
-		};
-	});
 </script>
 
 {#if locked && !page.state.auth}<AuthPanel sheet locked />{/if}
