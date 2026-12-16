@@ -228,12 +228,12 @@
 
 	const base = $derived(findCalculator(data.id));
 	let method = $state('');
-	const flipLosing = $derived.by(() => {
+	const flipReady = $derived.by(() => {
 		if (!quick || method !== 'flip') return false;
 		const flip = findCalculator('flip');
 		if (!['price', 'rehab', 'arv'].every((k) => Number(values[k]) > 0)) return false;
 		try {
-			return flip.figures(values).profit < 0;
+			return Number.isFinite(flip.figures(values).profit);
 		} catch {
 			return false;
 		}
@@ -633,7 +633,7 @@
 			onpost={postReceipt}
 			{tabs}
 		/>
-		{#if flipLosing}
+		{#if flipReady}
 			<div class="calculator__flip-fix">
 				<MakeItWork calculator={shown} bind:values {elite} />
 			</div>

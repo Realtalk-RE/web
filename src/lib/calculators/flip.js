@@ -2,7 +2,9 @@ import { LOAN_CLOSING, loanClosing } from './loan.js';
 
 export const FLIP = {
 	months: 6,
-	sellClosing: 8,
+	agentFees: 6,
+	titleEscrow: 1,
+	sellClosing: 7,
 	down: 10,
 	rate: 11,
 	points: 2,
@@ -32,7 +34,14 @@ const line = (label, amount, kind, needs, estimated = false) => ({
 	estimated
 });
 
-const sellGuess = (values) => num(values.arv) * (FLIP.sellClosing / 100);
+const sellGuess = (values) => (num(values.arv) * FLIP.sellClosing) / 100;
+const sellBreakdown = (values) => [
+	{ label: `Agent fees · ${FLIP.agentFees}%`, amount: (num(values.arv) * FLIP.agentFees) / 100 },
+	{
+		label: `Title and escrow · ${FLIP.titleEscrow}%`,
+		amount: (num(values.arv) * FLIP.titleEscrow) / 100
+	}
+];
 
 export const FLIP_FIX = {
 	loanKeys: { down: 'flipDown', rate: 'flipRate' },
@@ -111,12 +120,12 @@ export const FLIP_FIX = {
 		step(
 			'sellClosing',
 			'Costs to sell',
-			`Agent commissions, title, transfer taxes and seller credits. We work it out as ${pct(FLIP.sellClosing)} of the sale price; type your own to replace it.`,
+			`We suggest ${FLIP.agentFees}% of the sale price for the listing and buyer’s agents plus ${FLIP.titleEscrow}% for title and escrow. Use it if that’s right for your market, or type your own (add transfer taxes or seller credits if you expect them).`,
 			'What will it cost to sell?',
 			'$',
 			'',
-			'37,200',
-			{ canSkip: true, guess: sellGuess }
+			'32,550',
+			{ canSkip: true, guess: sellGuess, breakdown: sellBreakdown }
 		)
 	],
 	fields: [
@@ -231,7 +240,15 @@ export const FLIP_FIX = {
 						line('Purchase', f.price, 'out', ['price']),
 						line('Rehab', f.rehab, 'out', ['rehab']),
 						line('Loan closing costs', f.buyClosing, 'out', ['price', 'flipDown'], f.buyEstimated),
-						line('Costs to sell', f.sellClosing, 'out', ['arv'], f.sellEstimated),
+						line(
+							f.sellEstimated
+								? `Costs to sell · ${FLIP.agentFees}% agents, ${FLIP.titleEscrow}% title and escrow`
+								: 'Costs to sell',
+							f.sellClosing,
+							'out',
+							['arv'],
+							f.sellEstimated
+						),
 						...loanLines,
 						line(
 							`Taxes, insurance and utilities · ${f.months} months`,

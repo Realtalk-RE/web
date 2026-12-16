@@ -479,6 +479,16 @@ export function flipReturns(calculator, values) {
 	return { ...f, spent, roc: spent ? (f.profit / spent) * 100 : 0 };
 }
 
+const LEAN_SALE = 5;
+
+function leanerSale(now) {
+	const lean = Math.round((now.arv * LEAN_SALE) / 100);
+	return now.sellClosing > lean ? lean : null;
+}
+
+const SALE_WAYS =
+	'ask the buyer to pay title and escrow as part of the deal, negotiate the listing commission (or use a flat-fee or discount broker), or sell to an investor without agents';
+
 function flipReview(now, rule, loanCosts) {
 	const lines = [];
 	if (rule > 0 && now.price > rule)
@@ -536,6 +546,20 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 			});
 			result.tips.push(
 				`You could pay up to ${money(most)} and still hit your goal. Open lower and keep the difference as room to negotiate, or as a cushion if the rehab runs over.`
+			);
+		}
+		const lean = leanerSale(now);
+		if (lean != null) {
+			result.levers.push({
+				key: 'sellClosing',
+				label: 'Costs to sell',
+				from: money(now.sellClosing),
+				to: money(lean),
+				value: lean,
+				note: `${LEAN_SALE}% of the sale price`
+			});
+			result.tips.push(
+				`Make more at the sale: cutting the costs to sell to ${money(lean)} (${LEAN_SALE}% of the sale price) adds ${money(now.sellClosing - lean)} to your profit. To get there, ${SALE_WAYS}.`
 			);
 		}
 		if (ruleTip) result.tips.push(ruleTip);
@@ -613,6 +637,30 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 					`A ${r}% loan with no points gets there. That’s private money or a lender you’ve worked with, not a first-time hard money quote.`
 				);
 			}
+		}
+	}
+
+	// 2c. A cheaper sale.
+	if (now.sellClosing > 0) {
+		const c = edge((x) => meets(at('sellClosing', x)), 0, now.sellClosing, true);
+		const floor = Math.round(now.arv * 0.02);
+		if (c != null && c >= floor && c < now.sellClosing) {
+			const cost = Math.floor(c / 500) * 500;
+			result.levers.push({
+				key: 'sellClosing',
+				label: 'Costs to sell',
+				from: money(now.sellClosing),
+				to: money(cost),
+				value: cost,
+				note: `${pct((cost / now.arv) * 100)} of the sale price`
+			});
+			result.tips.push(`Bring the costs to sell down to ${money(cost)}: ${SALE_WAYS}.`);
+		} else {
+			const lean = leanerSale(now);
+			if (lean != null)
+				result.tips.push(
+					`Selling costs help but won’t fix this alone: at ${LEAN_SALE}% of the sale price you’d keep ${money(now.sellClosing - lean)} more. To get there, ${SALE_WAYS}.`
+				);
 		}
 	}
 

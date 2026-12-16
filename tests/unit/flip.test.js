@@ -32,12 +32,12 @@ test('blank closing costs and loan use the stated estimates', () => {
 	const f = flip.figures(deal);
 	assert.equal(f.loan, 225000);
 	assert.equal(f.buyClosing, 6750);
-	assert.equal(f.sellClosing, 32000);
+	assert.equal(f.sellClosing, 28000);
 	assert.equal(f.pointsCost, 4500);
 	assert.equal(f.interest, 12375);
 	assert.equal(f.upkeep, 3750);
-	assert.equal(f.profit, 40625);
-	assert.equal(flip.run(deal).value, 40625);
+	assert.equal(f.profit, 44625);
+	assert.equal(flip.run(deal).value, 44625);
 });
 
 test('typed closing costs and a cash purchase replace the estimates', () => {
@@ -48,5 +48,16 @@ test('typed closing costs and a cash purchase replace the estimates', () => {
 });
 
 test('the cost to sell fills in from the sale price', () => {
-	assert.equal(flip.steps.find((s) => s.key === 'sellClosing').guess(deal), 32000);
+	assert.equal(flip.steps.find((s) => s.key === 'sellClosing').guess(deal), 28000);
+});
+
+test('costs to sell break down into agent fees and title and escrow', () => {
+	const step = flip.steps.find((s) => s.key === 'sellClosing');
+	const parts = step.breakdown(deal);
+	assert.deepEqual(
+		parts.map((p) => p.amount),
+		[24000, 4000]
+	);
+	assert.match(parts[0].label, /Agent fees · 6%/);
+	assert.match(parts[1].label, /Title and escrow · 1%/);
 });

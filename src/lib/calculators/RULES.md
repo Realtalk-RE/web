@@ -341,8 +341,11 @@ it’s given one.
   down, 11% and 2 points; 100% down is a cash purchase with no loan costs. Flip and
   BRRRR share these answers on the Cash flow page.
 - Flip: **Going in** (purchase price, rehab), **The loan**, **Coming out**
-  (**Sale price/ARV**, months held, costs to sell). Costs to sell are 8% of the
-  sale price until the user types their own.
+  (**Sale price/ARV**, months held, costs to sell). Costs to sell suggest 6% of
+  the sale price for agent fees plus 1% for title and escrow (7% in all). While
+  the box is blank it follows the sale price, and the keypad lists the two parts
+  with a **Use $X** button that puts the total in the box; typing a number
+  replaces it.
 - BRRRR: **Going in**, **The loan**, **The refi** (value after rehab, months to the
   refi, refi loan, **Refi rate** at 7.25% on a 30-year loan, **Refi closing costs**
   at 2% of the refi loan, live until typed), then the rental questions shared with
@@ -618,15 +621,21 @@ box to change it. Switching tabs answers again at that tab's suggestion.
   full buydown, 15% down on Equity, 10% more rent on Cash flow), what that
   earns, and suggests it as the goal.
 - **Flips** aim for **Profit** (suggested $30,000) or **Return on cost**
-  (suggested 15%). On the Cash flow page the card shows under the Flip result
-  only when the flip loses money (price, rehab and sale price answered); it reads
-  "This flip loses $X. Let's see what has to change." When it's opened it reviews
+  (suggested 15%). On the Cash flow page the card shows under the Flip result once
+  the price, rehab and sale price are answered. A losing flip reads "This flip
+  loses $X. Let's see what has to change."; a profitable one reads "This flip
+  makes $X… Want more?" and offers **Costs to sell** at 5% of the sale price
+  (with how much more you'd keep) next to the most you could offer. When it's opened it reviews
   the three things to adjust, in this order:
   - **Purchase price** against the 70% rule (70% of the sale price minus rehab).
   - **Rehab depth**: over 20% of the sale price is a deep rehab, so price the
     must-dos and drop the rest.
   - **Loan costs and fees**: points, interest and closing to buy; over 5% of the
     sale price is heavy.
+  - **Costs to sell**: the buyer paying title and escrow, a lower listing
+    commission (or a flat-fee or discount broker), or selling to an investor
+    without agents. Offered as a change when cutting them (not below 2% of the
+    sale price) reaches the goal.
 
   The single changes it can try are **Offer price**, **Rehab budget** (flagged
   when it's a cut of more than 40%), **Loan points** (or, if no points cut is

@@ -91,7 +91,8 @@
 			optional:
 				!!s.options || s.key === 'down' || (s.canSkip && (!ZERO_OK.includes(s.key) || !!s.guess)),
 			zeroOk: !!s.canSkip || !!s.zeroOk,
-			guess: s.guess
+			guess: s.guess,
+			breakdown: s.breakdown
 		}))
 	);
 	const groupStarts = $derived.by(() => {
@@ -1038,6 +1039,25 @@
 			<span class="quick__pad-warn" role="status">{field.name} can’t be 0.</span>
 		{:else}
 			<span class="quick__pad-hint">{field.hint}</span>
+		{/if}
+		{#if field.breakdown && !has(field.key)}
+			{@const parts = field.breakdown(values)}
+			{@const total = parts.reduce((sum, p) => sum + p.amount, 0)}
+			{#if total > 0}
+				<div class="quick__suggest">
+					<ul>
+						{#each parts as part (part.label)}
+							<li><span>{part.label}</span><b>{money(part.amount)}</b></li>
+						{/each}
+					</ul>
+					<Button
+						variant="tint"
+						size="small"
+						onclick={() => (values = { ...values, [field.key]: String(Math.round(total)) })}
+						>Use {money(total)}</Button
+					>
+				</div>
+			{/if}
 		{/if}
 		{#if field.key === 'rehab' && REHAB_FOR[methodId]}
 			<div class="quick__rehab">
@@ -2209,6 +2229,30 @@
 	}
 	.quick__pad-value--empty {
 		opacity: 0.4;
+	}
+	.quick__suggest {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--rt-space-2);
+		padding-bottom: var(--rt-space-3);
+	}
+	.quick__suggest ul {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-1);
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.quick__suggest li {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--rt-space-3);
 	}
 	.quick__rehab {
 		display: flex;
