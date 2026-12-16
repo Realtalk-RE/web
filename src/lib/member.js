@@ -1,3 +1,5 @@
+import { cleanGoals, isExperience } from './onboarding/why.js';
+
 const STORAGE_KEY = 'rt-member';
 
 export const ROLES = [
@@ -47,9 +49,34 @@ export function readMemberAnswers() {
 	}
 }
 
+const JOURNEY_KEY = 'rt-member-journey';
+
+export function saveJourney({ experience, goals }) {
+	const clean = {
+		experience: isExperience(experience) ? experience : '',
+		goals: cleanGoals(experience, goals)
+	};
+	try {
+		localStorage.setItem(JOURNEY_KEY, JSON.stringify(clean));
+	} catch {
+		return clean;
+	}
+	return clean;
+}
+
+export function readJourney() {
+	try {
+		const saved = JSON.parse(localStorage.getItem(JOURNEY_KEY) ?? 'null');
+		const experience = isExperience(saved?.experience) ? saved.experience : '';
+		return { experience, goals: cleanGoals(experience, saved?.goals) };
+	} catch {
+		return { experience: '', goals: [] };
+	}
+}
+
 export function hasMemberAnswers() {
 	const { role, strategies } = readMemberAnswers();
-	return Boolean(role || strategies.length);
+	return Boolean(role || strategies.length || readJourney().experience);
 }
 
 const CITIES_KEY = 'rt-member-cities';

@@ -26,13 +26,29 @@
 	import { trackVisit } from '#lib/traffic.js';
 	import AuthPanel from '#lib/AuthPanel.svelte';
 	import GuestGate from '#lib/GuestGate.svelte';
+	import { authLock } from '#lib/authLock.svelte.js';
 	import { swipeTabs } from '#lib/swipeTabs.js';
 	import { feedback } from '#lib/feedback/index.js';
 	import { SECTIONS, activeSection, footerColumns as columnsFor, LEGAL_LINKS } from '#lib/nav.js';
 
 	let { children } = $props();
 
+	const behindAuth = $derived(authLock.open > 0);
+
+	$effect(() => {
+		if (!behindAuth) return;
+		const root = document.documentElement;
+		root.style.overflow = 'hidden';
+		return () => {
+			root.style.overflow = '';
+		};
+	});
+
 	beforeNavigate((navigation) => {
+		if (authLock.required > 0 && navigation.type === 'popstate') {
+			navigation.cancel();
+			return;
+		}
 		const toAuth = navigation.to?.url.pathname === '/auth';
 		const fromAuth = navigation.from?.url.pathname === '/auth';
 		const opensDialog = toAuth && !fromAuth && !page.state.auth && navigation.type !== 'popstate';
@@ -114,7 +130,7 @@
 	<MemberSync />
 	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<GuestGate />
-	<div class="app-frame">
+	<div class="app-frame" inert={behindAuth}>
 		<div
 			class="app-shell"
 			class:app-shell--rail-open={rail.open}
@@ -146,8 +162,10 @@
 		{/if}
 	</div>
 	{#if !chromeless}
-		<SneakyRentalPopup />
-		<FloatingBrief />
+		<div class="app-floaters" inert={behindAuth}>
+			<SneakyRentalPopup />
+			<FloatingBrief />
+		</div>
 	{/if}
 	<ToastHost />
 	<MembershipPlans overlay open={plans.open} onclose={closePlans} />
@@ -197,6 +215,9 @@
 		}
 	}
 
+	.app-floaters {
+		display: contents;
+	}
 	.app-frame {
 		--app-bottom-space: env(safe-area-inset-bottom, 0px);
 		display: flex;
