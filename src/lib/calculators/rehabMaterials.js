@@ -229,10 +229,6 @@ const ROCK_PER_SQFT = {
 // (one story), two coats at 350 sq ft a gallon, and a tube of caulk per 200 sq ft.
 const EXTERIOR_PAINT_PER_SQFT = { exteriorPaint: (0.9 * 2) / 350 / 5, exteriorCaulk: 1 / 200 };
 
-// Turning a space into a finished room, per sq ft of floor: framing for the walls, R-13
-// in the walls and ceiling (about 2 sq ft of both per sq ft of floor), drywall on walls and
-// ceiling (about 2.6 sq ft, plus waste), wiring, LED lights, baseboard. Floors, paint,
-// windows and heating are priced elsewhere.
 const SPACE_FINISH_PER_SQFT = {
 	stud: 1 / 10,
 	insulation: 2 / 40,
@@ -241,7 +237,6 @@ const SPACE_FINISH_PER_SQFT = {
 	lightLed: 1 / 100,
 	baseboard: 0.6 / 8
 };
-// A half bath: toilet, vanity and faucet, light, mirror and fan.
 const HALF_BATH = { vanity: 1, toilet: 1, bathFaucet: 1, vanityLight: 1, mirror: 1, fan: 1 };
 
 const ROOF_PER_SQUARE = { shingles: 3, underlayment: 0.1 };

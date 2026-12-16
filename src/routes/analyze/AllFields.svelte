@@ -5,10 +5,19 @@
 	import { cleanNumber } from '#lib/components/Calculator/cashFlow.js';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
 	import { untrack } from 'svelte';
+	import DealPrompt from './DealPrompt.svelte';
+	import { loanFor } from '#lib/calculators/loan.js';
+	import { loanOfficer } from '#lib/calculators/helpLinks.js';
 
 	let { calculator, values = $bindable({}), onrun, live = false } = $props();
 
 	let focusKey = $state('');
+
+	const loanNow = $derived(loanFor(calculator, values));
+	const guessText = (s) => {
+		const v = Math.round(s.guess(values));
+		return v > 0 ? `${s.prefix ?? ''}${v.toLocaleString('en-US')}` : '';
+	};
 
 	const pretty = (s, v) => {
 		const clean = cleanNumber(v ?? '');
@@ -150,8 +159,8 @@
 							{:else if draft[s.key] != null}
 								<Field
 									label="{name(s)}{unit(s)}"
-									placeholder={s.placeholder}
-									hint={s.placeholder ? example(s) : ''}
+									placeholder={s.guess ? guessText(s) : s.placeholder}
+									hint={s.guess ? 'We work it out for you' : s.placeholder ? example(s) : ''}
 									index={g * 3 + i}
 									bind:value={draft[s.key]}
 								/>
@@ -162,6 +171,27 @@
 						<p class="all__hint" aria-live="polite">
 							<Icon name="info" size={18} /><span>{hintFor(group)}</span>
 						</p>
+					{/if}
+					{#if loanNow && group.steps.some((s) => s.key === 'loanClosing')}
+						<p class="all__payment">
+							<span
+								>Monthly payment{loanNow.interestOnly
+									? ' · interest only'
+									: loanNow.pmi > 0
+										? ` · includes ${formatValue(loanNow.pmi, 'money')} PMI`
+										: ''}</span
+							>
+							<b>{formatValue(loanNow.payment + (loanNow.pmi || 0), 'money')}/mo</b>
+						</p>
+						<DealPrompt
+							icon={loanOfficer.icon}
+							title="Want to speak with a licensed loan officer?"
+							note={loanOfficer.note}
+							label={loanOfficer.label}
+							href={loanOfficer.href}
+							target="_blank"
+							rel="noopener sponsored"
+						/>
 					{/if}
 				</div>
 			</fieldset>
@@ -277,6 +307,23 @@
 		letter-spacing: var(--rt-meta-tracking);
 		font-weight: var(--rt-title-weight);
 		color: var(--rt-blue-text);
+	}
+	.all__payment {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--rt-space-3);
+		margin: 0;
+		padding: var(--rt-space-3) var(--rt-space-4);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+	}
+	.all__fields > :global(.deal-prompt) {
+		grid-column: 1 / -1;
 	}
 	.all__hint :global(svg) {
 		flex: none;

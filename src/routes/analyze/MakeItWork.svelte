@@ -30,7 +30,7 @@
 	const goalNow = $derived(goals.find((g) => g.id === kind) ?? goals[0]);
 	const flip = $derived(calculator.id === 'flip');
 	const leverWords = $derived(
-		flip ? 'offer price, rehab budget and sale price' : 'offer price, rate buydown and rent'
+		flip ? 'purchase price, rehab and loan costs' : 'offer price, rate buydown and rent'
 	);
 	let goal = $state('');
 	let growth = $state('');

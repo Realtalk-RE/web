@@ -72,13 +72,18 @@ const MONEY_LINES = {
 						`Only ${v} a month after every bill. Aim for ${formatValue(MIN_CASH_FLOW, 'money')} or more.`
 					]
 				: ['This won’t cash flow', `You’d pay ${v} a month out of your own pocket.`],
-	brrrr: (v, good) =>
-		good
+	brrrr: (v, good, value, summary) => {
+		const after = summary?.rows?.find((r) => r.label === 'Cash flow after the refi');
+		const flow = after
+			? ` After the refi it ${after.amount >= 0 ? 'cash flows' : 'costs you'} ${formatValue(Math.abs(after.amount), 'money')} a month.`
+			: '';
+		return good
 			? [
 					`You get ${v} back after the refi`,
-					'All the cash you put in comes back out, and then some.'
+					`All the cash you put in comes back out, and then some.${flow}`
 				]
-			: [`${v} stays stuck in the deal`, 'The refi doesn’t pay back everything you put in.'],
+			: [`${v} stays stuck in the deal`, `The refi doesn’t pay back everything you put in.${flow}`];
+	},
 	dscr: (v, good) =>
 		good
 			? [
@@ -107,7 +112,7 @@ const RENTAL_TERMS = { 'short-term': 'short-term', 'mid-term': 'mid-term' };
 export function verdictBanner(id, summary, good) {
 	if (!summary) return null;
 	const v = formatValue(Math.abs(summary.value), summary.format);
-	let lines = MONEY_LINES[id]?.(v, good, summary.value);
+	let lines = MONEY_LINES[id]?.(v, good, summary.value, summary);
 	if (!lines && RENTAL_TERMS[id]) {
 		lines = good
 			? [

@@ -33,6 +33,11 @@
 	} from '#lib/calculators/options.js';
 
 	import HelpPrompt from '../HelpPrompt.svelte';
+	import DealPrompt from '../DealPrompt.svelte';
+	import { formatValue } from '#lib/components/Calculator/calculators.js';
+	import { loanFor } from '#lib/calculators/loan.js';
+	import { loanOfficer } from '#lib/calculators/helpLinks.js';
+	import { backHref, dealFor } from '#lib/calculators/rehabReturn.js';
 	import LoanOfficerAd from '../LoanOfficerAd.svelte';
 	import {
 		LOAN_KEYS,
@@ -218,6 +223,22 @@
 	});
 
 	const base = $derived(findCalculator(data.id));
+	let method = $state('');
+	const flipLosing = $derived.by(() => {
+		if (!quick || method !== 'flip') return false;
+		const flip = findCalculator('flip');
+		if (!['price', 'rehab', 'arv'].every((k) => Number(values[k]) > 0)) return false;
+		try {
+			return flip.figures(values).profit < 0;
+		} catch {
+			return false;
+		}
+	});
+	const shown = $derived(
+		quick && method && method !== calculator.id
+			? (findCalculator(method) ?? calculator)
+			: calculator
+	);
 	const TAB_IDS = ['cash-flow', 'brrrr', 'dscr', 'house-hack', 'flip', 'short-term', 'mid-term'];
 	const dealTabs = TAB_IDS.map((id) => findCalculator(id))
 		.filter(Boolean)
@@ -229,7 +250,13 @@
 	let bedroom = $state(false);
 	const shape = (vals) => {
 		const c = withUnitRents(withOptions(base, { subTo, adu, bedroom }), vals.units);
-		return c.stepsFor ? { ...c, steps: c.stepsFor(vals) } : c;
+		const shaped = c.stepsFor ? { ...c, steps: c.stepsFor(vals) } : c;
+		if (!shaped.steps.some((s) => s.guess)) return shaped;
+		const steps = shaped.steps.map((s) => {
+			const guess = s.guess ? Math.round(s.guess(vals)) : 0;
+			return guess > 0 ? { ...s, placeholder: guess.toLocaleString('en-US') } : s;
+		});
+		return { ...shaped, steps };
 	};
 	const calculator = $derived.by(() => shape(values));
 
@@ -257,8 +284,6 @@
 				: [...now, id];
 		const ordered = picker.types.map((t) => t.id).filter((t) => next.includes(t));
 		const nextValues = { ...values, [picker.key]: ordered.join(',') };
-		// Stay on the same question if it's still asked. Set the step with the values so
-		// the question card never looks past the end of a shorter list.
 		const key = calculator.steps[step]?.key;
 		const steps = shape(nextValues).steps;
 		const at = steps.findIndex((s) => s.key === key);
@@ -266,7 +291,6 @@
 		step = at !== -1 ? at : Math.min(step, Math.max(0, steps.length - 1));
 	}
 
-	// "Add a space" and the like: turn the part on, then walk through its questions.
 	async function addType(id) {
 		if (!picker) return;
 		if (!picker.selected(values).includes(id)) toggleType(id);
@@ -304,7 +328,6 @@
 
 	$effect(() => {
 		const selected = picker ? picker.selected(values) : [];
-		// Parts with an add button only show as a chip once they're added.
 		const types = picker?.types ?? [];
 		typeProps.types = types
 			.filter((t) => !t.add || selected.includes(t.id))
@@ -337,6 +360,17 @@
 		};
 	});
 	const currentKey = $derived(calculator.steps[step]?.key);
+	const stepLoan = $derived(currentKey === 'loanClosing' ? loanFor(calculator, values) : null);
+
+	let deal = $state(null);
+	$effect(() => {
+		const url = page.url;
+		deal = base?.id === 'rehab' ? dealFor(url) : null;
+	});
+	const rehabTotal = $derived(
+		deal && !stepping && runs ? Math.round(calculator.figures(values).total) : 0
+	);
+	const rehabMoney = $derived(`$${rehabTotal.toLocaleString('en-US')}`);
 	const showSubTo = $derived(stepping && canSubTo(base) && SUB_TO_KEYS.includes(currentKey));
 	const showLoanHelp = $derived(calculator.steps.some((s) => LOAN_KEYS.includes(s.key)));
 	const showPmHelp = $derived(PM_CALCULATORS.has(base?.id));
@@ -576,14 +610,30 @@
 />
 
 <div class="calculator">
+	{#if deal && stepping}
+		<div class="calculator__deal calculator__deal--top">
+			<DealPrompt
+				title="Pricing the rehab for your {deal.name} deal"
+				note="Answer these and we’ll bring the budget back to your {deal.name}."
+				label="Back to my {deal.name}"
+				href={backHref(deal, 0)}
+			/>
+		</div>
+	{/if}
 	{#if quick}
 		<QuickCalc
 			{calculator}
 			bind:values
+			bind:method
 			forumName={forumName(calculator.id)}
 			onpost={postReceipt}
 			{tabs}
 		/>
+		{#if flipLosing}
+			<div class="calculator__flip-fix">
+				<MakeItWork calculator={shown} bind:values {elite} />
+			</div>
+		{/if}
 	{:else}
 		{#key calculator.id}
 			<Calculator
@@ -640,6 +690,29 @@
 			<TodaysRate {calculator} bind:values />
 		{/key}
 	{/if}
+	{#if stepping && !gate && !quick && currentKey === 'loanClosing' && stepLoan}
+		<div class="calculator__deal">
+			<p class="calculator__payment">
+				<span
+					>Monthly payment{stepLoan.interestOnly
+						? ' · interest only'
+						: stepLoan.pmi > 0
+							? ` · includes ${formatValue(stepLoan.pmi, 'money')} PMI`
+							: ''}</span
+				>
+				<b>{formatValue(stepLoan.payment + (stepLoan.pmi || 0), 'money')}/mo</b>
+			</p>
+			<DealPrompt
+				icon={loanOfficer.icon}
+				title="Want to speak with a licensed loan officer?"
+				note={loanOfficer.note}
+				label={loanOfficer.label}
+				href={loanOfficer.href}
+				target="_blank"
+				rel="noopener sponsored"
+			/>
+		</div>
+	{/if}
 	{#if !stepping && !gate && isTaxes}
 		<TaxPicture picture={taxPicture(values)} />
 	{/if}
@@ -672,7 +745,7 @@
 	{/if}
 	{#if !stepping && !gate && canMakeItWork(base)}
 		{#key calculator.id}
-			<MakeItWork {calculator} bind:values {elite} />
+			<MakeItWork calculator={shown} bind:values {elite} />
 		{/key}
 	{/if}
 	{#if showLoanHelp && !gate && !stepping && !quick}
@@ -696,7 +769,7 @@
 	{/if}
 	{#if !stepping && !gate}
 		<div class="calculator__all">
-			<AllFields {calculator} bind:values live />
+			<AllFields calculator={shown} bind:values live />
 		</div>
 	{/if}
 	{#if !stepping && !gate && next?.links.length}
@@ -711,6 +784,17 @@
 				{/each}
 			</ul>
 		</section>
+	{/if}
+	{#if deal && !stepping && rehabTotal}
+		<div class="calculator__deal">
+			<DealPrompt
+				strong
+				title="Your rehab budget is {rehabMoney}"
+				note="We’ll put it in your {deal.name} deal, next to the numbers you already typed."
+				label="Use {rehabMoney} in my {deal.name}"
+				href={backHref(deal, rehabTotal)}
+			/>
+		</div>
 	{/if}
 	{#if showSubTo || showAdu || showBedroom}
 		<div class="calculator__options">
@@ -765,7 +849,7 @@
 			{/if}
 		</p>
 	{/if}
-	{#if showLoanHelp && !gate && stepping && !quick}
+	{#if showLoanHelp && !gate && stepping && !quick && currentKey !== 'loanClosing'}
 		<div class="calculator__loan">
 			<LoanOfficerAd {values} />
 		</div>
@@ -935,8 +1019,30 @@
 		max-width: var(--rt-width-max);
 		margin: var(--rt-space-7) auto 0;
 	}
+	.calculator__flip-fix {
+		max-width: var(--rt-width-max);
+		margin: var(--rt-space-6) auto 0;
+	}
 	.calculator__loan--result {
 		margin: var(--rt-space-6) auto;
+	}
+	.calculator__deal {
+		max-width: var(--rt-width-max);
+		margin: 1rem auto 0;
+	}
+	.calculator__deal--top {
+		margin: 0 auto 1rem;
+	}
+	.calculator__payment {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--rt-space-3);
+		margin: 0 0 var(--rt-space-3);
+		padding: var(--rt-space-3) var(--rt-space-4);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
 	}
 	.calculator__options {
 		display: flex;

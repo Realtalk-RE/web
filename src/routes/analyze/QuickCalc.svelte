@@ -27,8 +27,21 @@
 	import TodaysRate from './TodaysRate.svelte';
 	import { fade } from 'svelte/transition';
 	import { calcFocus } from '#lib/calcFocus.svelte.js';
+	import { REHAB_FOR, rehabHref, returnedRehab } from '#lib/calculators/rehabReturn.js';
+	import { lowerLabel } from './lowerLabel.js';
+	import DealPrompt from './DealPrompt.svelte';
+	import { loanFor } from '#lib/calculators/loan.js';
+	import { stateFrom } from '#lib/calculators/costs.js';
+	import { loanOfficer } from '#lib/calculators/helpLinks.js';
 
-	let { calculator, values = $bindable(), forumName = '', onpost, tabs = [] } = $props();
+	let {
+		calculator,
+		values = $bindable(),
+		method = $bindable(''),
+		forumName = '',
+		onpost,
+		tabs = []
+	} = $props();
 
 	const linkedMethod = untrack(() => {
 		const id = page.url.searchParams.get('method');
@@ -47,8 +60,15 @@
 
 	const current = $derived(methods.find((m) => m.id === methodId)?.calc ?? calculator);
 	const isCash = $derived(methodId === calculator.id);
+	$effect(() => {
+		method = methodId;
+	});
 
 	let address = $state(untrack(() => page.url.searchParams.get('address') ?? ''));
+	$effect(() => {
+		const state = stateFrom(address);
+		if (values && values.taxState !== state) values.taxState = state;
+	});
 	let hud = $state(null);
 
 	const ZERO_OK = ['tax', 'ins'];
@@ -60,12 +80,17 @@
 			short: s.short,
 			prefix: s.prefix,
 			suffix: /^[A-Za-z]/.test(s.suffix ?? '') ? `\u00a0${s.suffix}` : s.suffix,
-			decimal: s.suffix === '%',
-			hint: ZERO_OK.includes(s.key) ? 'We put in an estimate. Type 0 if you pay none.' : s.hint,
+			decimal: s.suffix === '%' || !!s.decimal,
+			hint:
+				ZERO_OK.includes(s.key) && !s.guess
+					? 'We put in an estimate. Type 0 if you pay none.'
+					: s.hint,
 			placeholder: s.placeholder,
 			options: s.options,
-			optional: !!s.options || s.key === 'down' || (s.canSkip && !ZERO_OK.includes(s.key)),
-			zeroOk: !!s.canSkip
+			optional:
+				!!s.options || s.key === 'down' || (s.canSkip && (!ZERO_OK.includes(s.key) || !!s.guess)),
+			zeroOk: !!s.canSkip || !!s.zeroOk,
+			guess: s.guess
 		}))
 	);
 	const groupStarts = $derived.by(() => {
@@ -79,6 +104,10 @@
 		}
 		return starts;
 	});
+	const loanEnd = $derived(
+		(current.fields ?? []).find((g) => g.keys.includes('loanClosing'))?.keys.at(-1) ?? ''
+	);
+	const loanNow = $derived(loanEnd ? loanFor(current, values) : null);
 	const has = (key) => values[key] !== '' && values[key] != null;
 	const filled = (f) => has(f.key) && (!!f.options || f.zeroOk || Number(values[f.key]) > 0);
 	const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'];
@@ -277,7 +306,7 @@
 	let assumed = $state('');
 
 	$effect(() => {
-		const keys = FIELDS.filter((f) => ZERO_OK.includes(f.key) && f.key !== active).map(
+		const keys = FIELDS.filter((f) => ZERO_OK.includes(f.key) && !f.guess && f.key !== active).map(
 			(f) => f.key
 		);
 		const empty = keys.filter((key) => !has(key));
@@ -464,6 +493,11 @@
 		} catch {
 			sessionStorage.removeItem(SESSION_KEY);
 		}
+		const rehab = returnedRehab(page.url);
+		if (rehab && FIELDS.some((f) => f.key === 'rehab')) {
+			values = { ...values, rehab };
+			active = firstMissing();
+		}
 		sessionReady = true;
 	});
 
@@ -571,7 +605,7 @@
 	);
 	const fixLead = $derived.by(() => {
 		if (!fix) return '';
-		const names = fix.changes.map((c) => fixLabel(c.key).toLowerCase());
+		const names = fix.changes.map((c) => lowerLabel(fixLabel(c.key)));
 		if (!names.length) return 'None of the numbers could move to make this work.';
 		const list =
 			names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
@@ -661,7 +695,7 @@
 			const header = document.querySelector('.site-header--desktop');
 			if (!pad) return;
 			const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
-			const sameRow = quickEl.querySelector(':scope > .quick__top') ?? pad;
+			const sameRow = quickEl.querySelector(':scope > .quick__numbers') ?? pad;
 			const padTop = sameRow.getBoundingClientRect().top + window.scrollY;
 			quickEl.style.setProperty('--quick-header-bottom', `${Math.max(0, headerBottom)}px`);
 			quickEl.style.setProperty('--quick-pad-top', `${padTop}px`);
@@ -766,9 +800,10 @@
 	function shown(f) {
 		const raw = values[f.key];
 		if (f.options) return f.options.find((o) => o.value === String(raw))?.label ?? '';
-		if (f.key === 'tax' && raw === '') return `${money(r.tax)}${f.suffix}`;
-		if (f.key === 'ins' && raw === '') return `${money(r.ins)}${f.suffix}`;
+		if (f.key === 'tax' && raw === '' && !f.guess) return `${money(r.tax)}${f.suffix}`;
+		if (f.key === 'ins' && raw === '' && !f.guess) return `${money(r.ins)}${f.suffix}`;
 		if (f.key === 'down') return `${downPercent}% · ${money(cashIn)}`;
+		if ((raw === '' || raw == null) && f.guess) return `${money(f.guess(values))}${f.suffix}`;
 		if ((raw === '' || raw == null) && f.optional && f.placeholder)
 			return `${f.prefix === '$' ? '$' : ''}${f.placeholder}${f.suffix}`;
 		if (f.prefix === '$') return `${money(Number(raw) || 0)}${f.suffix}`;
@@ -778,7 +813,7 @@
 	function display(f) {
 		const raw = values[f.key] || '';
 		if (f.options) return f.options.find((o) => o.value === String(raw))?.label ?? raw;
-		if (!raw && (f.key === 'tax' || f.key === 'ins')) return shown(f);
+		if (!raw && (f.key === 'tax' || f.key === 'ins' || f.guess)) return shown(f);
 		if (!raw && f.optional && f.placeholder) return shown(f);
 		if (!raw) return f.prefix === '$' ? '$0' : `0${f.suffix}`;
 		if (f.prefix === '$') {
@@ -893,6 +928,7 @@
 
 	function guessFor(f) {
 		if (f.options) return '';
+		if (f.guess) return '';
 		if (f.key === 'tax') return String(Math.round(r.tax));
 		if (f.key === 'ins') return String(Math.round(r.ins));
 		return f.optional && f.placeholder ? String(f.placeholder) : '';
@@ -1002,6 +1038,15 @@
 		{:else}
 			<span class="quick__pad-hint">{field.hint}</span>
 		{/if}
+		{#if field.key === 'rehab' && REHAB_FOR[methodId]}
+			<div class="quick__rehab">
+				<Button variant="tint" size="small" href={rehabHref(methodId, values, address)}>
+					<Icon name="receipt" size={16} />{has('rehab')
+						? 'Price it room by room'
+						: 'Not sure? Walk me through it'}
+				</Button>
+			</div>
+		{/if}
 		{#if field.options}
 			<div class="quick__options" role="radiogroup" aria-label={field.name}>
 				{#each field.options as o (o.value)}
@@ -1057,7 +1102,7 @@
 				class:quick__chip--on={m.id === methodId}
 				class:quick__chip--shake={chipShaking === m.id}
 				title={outcomes[m.id].state === 'idle' && outcomes[m.id].needs.length
-					? `Needs ${outcomes[m.id].needs.join(', ').toLowerCase()}`
+					? `Needs ${lowerLabel(outcomes[m.id].needs.join(', '))}`
 					: undefined}
 				onclick={() => {
 					pingKey += 1;
@@ -1082,43 +1127,6 @@
 	<nav class="quick__methods" aria-label="Calculators" bind:this={methodsEl}>
 		{@render methodChips()}
 	</nav>
-	<section class="quick__top" aria-live="polite">
-		<div class="quick__who">
-			<span class="quick__stack">
-				{#if title}<h1>{title}</h1>{/if}
-				{#if title && address.trim()}<span class="quick__sub">{address.trim()}</span>{/if}
-				<span class="quick__heading">{isCash ? 'Net cash flow' : current.name}</span>
-			</span>
-			{#if ready}
-				<span
-					class="quick__who-action"
-					class:quick__who-action--bad={!resultGood}
-					class:quick__who-action--shake={shaking}
-				>
-					<Button variant="primary" size="compact" onclick={showResult}>See result</Button>
-				</span>
-			{/if}
-		</div>
-		<ResultChart
-			{ready}
-			missing={missing.map((f) => f.name)}
-			bars={chartBars}
-			pick={rentalBest}
-			banner={chartBanner}
-			{series}
-			years={horizon}
-			{horizons}
-			onhorizon={(next) => (horizon = next)}
-			bind:selected={compared}
-			loading={!history && !historyError}
-			error={historyError}
-		>
-			{#snippet figure()}
-				{@render resultFigure()}
-			{/snippet}
-		</ResultChart>
-	</section>
-
 	<section class="quick__numbers" aria-label="Your numbers">
 		<ul class="quick__rows">
 			<li>
@@ -1177,28 +1185,104 @@
 						</button>
 					{/if}
 				</li>
+				{#if f.key === 'rehab' && REHAB_FOR[methodId]}
+					<li class="quick__item">
+						<DealPrompt
+							icon="receipt"
+							title={has('rehab')
+								? 'Want a closer rehab number?'
+								: 'Not sure what the rehab costs?'}
+							note="Price it room by room in the Rehab estimator. Your total comes back into this box."
+							label="Open the Rehab estimator"
+							href={rehabHref(methodId, values, address)}
+						/>
+					</li>
+				{/if}
+				{#if f.key === loanEnd && loanNow}
+					<li class="quick__item">
+						<div class="quick__row quick__row--total">
+							<span class="quick__row-name"
+								>Monthly payment{#if loanNow.interestOnly}<span class="quick__meta">
+										Interest only</span
+									>{:else if loanNow.pmi > 0}<span class="quick__meta">
+										Includes {money(loanNow.pmi)} PMI</span
+									>{/if}</span
+							>
+							<span class="quick__row-value">{money(loanNow.payment + (loanNow.pmi || 0))}/mo</span>
+						</div>
+					</li>
+					<li class="quick__item">
+						<DealPrompt
+							icon={loanOfficer.icon}
+							title="Want to speak with a licensed loan officer?"
+							note={loanOfficer.note}
+							label={loanOfficer.label}
+							href={loanOfficer.href}
+							target="_blank"
+							rel="noopener sponsored"
+						/>
+					</li>
+				{/if}
 			{/each}
 		</ul>
-		{#if ideas.length}
-			<div class="quick__ideas">
-				<h2 class="quick__ideas-title">What you could do</h2>
-				<ul class="quick__rows">
-					{#each ideas as idea (idea.key)}
-						<li>
-							<button type="button" class="quick__row quick__idea" onclick={() => applyIdea(idea)}>
-								<span class="quick__idea-text">
-									<b>{idea.title}</b>
-									<span class="quick__meta">{idea.detail}</span>
-								</span>
-								<span class="quick__idea-use">Use</span>
-							</button>
-						</li>
-					{/each}
-				</ul>
-			</div>
-		{/if}
 		<TodaysRate calculator={current} bind:values />
 	</section>
+
+	<section class="quick__top" aria-live="polite">
+		<div class="quick__who">
+			<span class="quick__stack">
+				{#if title}<h1>{title}</h1>{/if}
+				{#if title && address.trim()}<span class="quick__sub">{address.trim()}</span>{/if}
+				<span class="quick__heading">{isCash ? 'Net cash flow' : current.name}</span>
+			</span>
+			{#if ready}
+				<span
+					class="quick__who-action"
+					class:quick__who-action--bad={!resultGood}
+					class:quick__who-action--shake={shaking}
+				>
+					<Button variant="primary" size="compact" onclick={showResult}>See result</Button>
+				</span>
+			{/if}
+		</div>
+		<ResultChart
+			{ready}
+			missing={missing.map((f) => f.name)}
+			bars={chartBars}
+			pick={rentalBest}
+			banner={chartBanner}
+			{series}
+			years={horizon}
+			{horizons}
+			onhorizon={(next) => (horizon = next)}
+			bind:selected={compared}
+			loading={!history && !historyError}
+			error={historyError}
+		>
+			{#snippet figure()}
+				{@render resultFigure()}
+			{/snippet}
+		</ResultChart>
+	</section>
+
+	{#if ideas.length}
+		<section class="quick__ideas" aria-label="What you could do">
+			<h2 class="quick__ideas-title">What you could do</h2>
+			<ul class="quick__rows">
+				{#each ideas as idea (idea.key)}
+					<li>
+						<button type="button" class="quick__row quick__idea" onclick={() => applyIdea(idea)}>
+							<span class="quick__idea-text">
+								<b>{idea.title}</b>
+								<span class="quick__meta">{idea.detail}</span>
+							</span>
+							<span class="quick__idea-use">Use</span>
+						</button>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 
 	{#if mobile && working}
 		<Sheet modal={false} tone="wash" label="Edit numbers" bind:open={padOpen}>
@@ -1227,7 +1311,7 @@
 			onclick={() => pick(nextField.key)}
 			out:fade={{ duration: 240 }}
 		>
-			<span class="quick__live-label">Add {nextField.name.toLowerCase()}</span>
+			<span class="quick__live-label">Add {lowerLabel(nextField.name)}</span>
 			<b>{display(nextField)}</b>
 		</button>
 	{/if}
@@ -1446,7 +1530,7 @@
 	.quick {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'methods' 'pad' 'top' 'numbers';
+		grid-template-areas: 'methods' 'pad' 'numbers' 'top' 'ideas';
 		gap: var(--rt-space-6);
 		color: var(--rt-ink);
 		font-variant-numeric: tabular-nums;
@@ -1454,7 +1538,7 @@
 	@media (min-width: 1024px) {
 		.quick {
 			grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-			grid-template-areas: 'methods methods' 'pad top' 'pad numbers';
+			grid-template-areas: 'methods methods' 'pad numbers' 'pad top' 'pad ideas';
 			align-items: start;
 		}
 		.quick__pad {
@@ -1618,6 +1702,9 @@
 	.quick__numbers {
 		grid-area: numbers;
 	}
+	.quick__ideas {
+		grid-area: ideas;
+	}
 	.quick {
 		--quick-beat: 1.2s;
 		--quick-beat-ease: ease-in-out;
@@ -1640,11 +1727,12 @@
 		padding: var(--rt-space-3) var(--rt-space-4);
 		--quick-row-radius: 1rem;
 		--quick-ring-gap: 3px;
+		--quick-row-line: 2px;
 		border: 0;
 		border-radius: var(--quick-row-radius);
 		corner-shape: superellipse(1.6);
 		background: transparent;
-		box-shadow: inset 0 0 0 1px var(--rt-line);
+		box-shadow: inset 0 0 0 var(--quick-row-line) var(--rt-line);
 		color: inherit;
 		font: inherit;
 		text-align: left;
@@ -1659,17 +1747,27 @@
 			background: var(--rt-wash);
 		}
 	}
+	.quick__row--total,
+	.quick__row--total:hover {
+		cursor: default;
+		background: var(--rt-wash);
+		box-shadow: none;
+	}
+	.quick__row--total .quick__row-name {
+		display: flex;
+		flex-direction: column;
+	}
 	.quick__row--on,
 	.quick__row--on:hover {
 		background: transparent;
-		box-shadow: inset 0 0 0 1px var(--rt-line);
+		box-shadow: inset 0 0 0 var(--quick-row-line) var(--rt-line);
 	}
 	.quick__row--on::after {
 		content: '';
 		position: absolute;
-		inset: calc(-1 * (var(--quick-ring-gap) + 1px));
-		border: 1px solid var(--rt-line);
-		border-radius: calc(var(--quick-row-radius) + var(--quick-ring-gap) + 1px);
+		inset: calc(-1 * (var(--quick-ring-gap) + var(--quick-row-line)));
+		border: var(--quick-row-line) solid var(--rt-line);
+		border-radius: calc(var(--quick-row-radius) + var(--quick-ring-gap) + var(--quick-row-line));
 		corner-shape: superellipse(1.6);
 		pointer-events: none;
 	}
@@ -1841,7 +1939,6 @@
 	.quick__ideas {
 		display: grid;
 		gap: var(--rt-space-3);
-		padding-top: var(--rt-space-6);
 	}
 	.quick__ideas-title {
 		margin: 0;
@@ -2112,6 +2209,11 @@
 	}
 	.quick__pad-value--empty {
 		opacity: 0.4;
+	}
+	.quick__rehab {
+		display: flex;
+		justify-content: center;
+		padding-bottom: var(--rt-space-3);
 	}
 	.quick__keys {
 		display: grid;
@@ -2475,7 +2577,8 @@
 	}
 	@media (max-width: 1023px) {
 		.quick--intro .quick__top,
-		.quick--intro .quick__numbers {
+		.quick--intro .quick__numbers,
+		.quick--intro .quick__ideas {
 			display: none;
 		}
 		.quick--intro .quick__pad {
@@ -2489,7 +2592,7 @@
 			padding-bottom: var(--quick-sheet);
 		}
 		.quick--working {
-			grid-template-areas: 'methods' 'top' 'numbers';
+			grid-template-areas: 'methods' 'numbers' 'top' 'ideas';
 		}
 		.quick :global(.rt-sheet--docked) {
 			display: flex;

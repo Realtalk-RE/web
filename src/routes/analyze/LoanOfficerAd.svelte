@@ -1,7 +1,7 @@
 <script>
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
-	import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
+	import { LENDING_NOTICE } from '#lib/companies.js';
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
 
 	let { values = {} } = $props();
@@ -21,7 +21,7 @@
 			? `These numbers use ${rate}%. A loan officer can tell you the rate you’d actually get, before you make an offer.`
 			: 'A loan officer can tell you the rate you’d actually get, before you make an offer.'
 	);
-	const POINTS = ['Great rates', 'Loans for rentals, not just homes', 'Real people who answer'];
+	const POINTS = ['Competitive rates', 'Licensed loan officers', 'Tons of products'];
 </script>
 
 <aside class="loan-ad" aria-label="Ad from The One Brokerage">
@@ -29,7 +29,8 @@
 		<img src={loanOfficer.logo} alt={loanOfficer.logoAlt} />
 		<span class="loan-ad__who">
 			<b>The One Brokerage</b>
-			<span>Ad · {COMPANY_NOTE}</span>
+			<span>Want a better number to put in the box? Talk to The One Brokerage today.</span>
+			<span>Licensed loan officers only.</span>
 		</span>
 	</div>
 	<h2>{headline}</h2>

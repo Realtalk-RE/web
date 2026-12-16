@@ -1,12 +1,16 @@
 import { formatValue, mortgagePayment } from '#lib/components/Calculator/calculators.js';
 import { termStep, termYears, estimates } from '#lib/components/Calculator/cashFlow.js';
 import { laborStep, zipLaborStep } from './laborCost.js';
+import { bedsStep, homeBathsStep, sqftStep } from './house.js';
 import {
 	materials,
 	allowances,
 	MATERIAL_PRICES_DATE,
 	MATERIAL_PRICES_STORE
 } from './rehabMaterials.js';
+import { pmiOn } from './costs.js';
+
+const PMI_YEARS = 8;
 
 const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
 const blank = (v) => v === '' || v == null;
@@ -177,11 +181,9 @@ const smallMultifamilyCalculator = {
 		const price = num(values.price);
 		const downEstimated = blank(values.down);
 		const down = downEstimated ? 25 : num(values.down);
-		const mortgage = mortgagePayment(
-			price * (1 - down / 100),
-			num(values.rate, 7),
-			termYears(values)
-		);
+		const mortgage =
+			mortgagePayment(price * (1 - down / 100), num(values.rate, 7), termYears(values)) +
+			pmiOn(price * (1 - down / 100), down, values);
 		const rent = num(values.rent);
 		const utilitiesEstimated = blank(values.utilities);
 		const utilities = utilitiesEstimated ? 75 * units : num(values.utilities);
@@ -487,6 +489,7 @@ const rentVsBuyCalculator = {
 		const tax = taxEstimated ? (price * 0.01) / 12 : num(values.tax);
 		const ins = insEstimated ? estimates.ins : num(values.ins);
 		const loan = price * (1 - down / 100);
+		const pmi = pmiOn(loan, down, values);
 		const payment = mortgagePayment(loan, rate, term);
 		const upfront = price * (down / 100) + price * (RVB.buyCosts / 100);
 		let renting = 0;
@@ -494,7 +497,7 @@ const rentVsBuyCalculator = {
 		for (let y = 0; y < years; y++) {
 			renting += 12 * rent0 * Math.pow(1 + RVB.rentGrowth / 100, y);
 			owning +=
-				12 * (Math.min(1, term - y > 0 ? 1 : 0) * payment + tax + ins) +
+				12 * (Math.min(1, term - y > 0 ? 1 : 0) * payment + tax + ins + (y < PMI_YEARS ? pmi : 0)) +
 				price * Math.pow(1 + RVB.appreciation / 100, y) * (RVB.maintenance / 100);
 		}
 		const value = price * Math.pow(1 + RVB.appreciation / 100, years);
@@ -1135,12 +1138,6 @@ const REHAB_SIZES = { bedroomSize: 150, livingSize: 300 };
 // Used when the house or basement size is left blank; matches those boxes' suggestions.
 const REHAB_GUESS = { sqft: 1600, basementSqft: 800 };
 
-// "Add a space": turning a space that isn't living space yet into a finished room. Rough
-// national installed costs; only the walls, ceiling, wiring and lights are priced from the
-// Home Depot list, the rest are rough estimates. Floors and paint are their own sections.
-// size: used when the size box is left blank. walls: what's usually there now.
-// extra: $ a sq ft for the work this kind of space always needs. egress: a window big
-// enough to climb out of, needed for anyone to sleep there.
 export const SPACE_TYPES = {
 	basement: {
 		label: 'Basement',
@@ -1202,7 +1199,6 @@ const SPACE_BATH = {
 	half: { label: 'A half bath (toilet and sink)', say: 'a half bath', installed: 5000 },
 	full: { label: 'A full bathroom', say: 'a full bathroom', installed: 12000 }
 };
-// Rough national installed cost of each part of a conversion, and its labor share.
 const SPACE_COST = {
 	finish: { installed: 28, share: 0.6 }, // per sq ft: framing, insulation, drywall, wiring, lights
 	extra: { share: 0.5 },
@@ -1215,7 +1211,6 @@ const SPACE_COST = {
 	ejector: { installed: 2500, share: 0.5 }, // pumps a basement bath up to the sewer
 	permit: 1500
 };
-// An open porch gets new walls on three sides (the house is the fourth).
 const spaceWallFeet = (sqft) => 3 * Math.sqrt(sqft);
 
 // The parts of the house the user picks from, and the questions each one asks (on top
@@ -1233,7 +1228,6 @@ export const REHAB_SECTIONS = [
 	{ id: 'hvac', label: 'Heating and cooling', asks: [] },
 	{ id: 'exterior', label: 'Exterior paint', asks: ['sqft'] },
 	{ id: 'backyard', label: 'Backyard', asks: ['fence', 'patio', 'lawn', 'rock'] },
-	// Not a chip until it's added: the picker draws an "Add a space" button instead.
 	{
 		id: 'space',
 		label: 'Added space',
@@ -1250,7 +1244,7 @@ export const REHAB_SECTIONS = [
 		]
 	}
 ];
-const REHAB_ALWAYS = new Set(['zip', 'labor', 'contingency']);
+const REHAB_ALWAYS = new Set(['zip', 'sqft', 'beds', 'homeBaths', 'labor', 'contingency']);
 // What the page starts with before anything is picked: the old whole-house rehab.
 const REHAB_DEFAULT = ['interior', 'kitchen', 'baths', 'flooring', 'paint'];
 // Whole interior already covers the bedrooms and living areas, so they can't both be on.
@@ -1294,7 +1288,6 @@ const rehabCalculator = {
 		note: 'Pick every part of the house you’re redoing and we’ll only ask about those.',
 		types: REHAB_SECTIONS,
 		selected: rehabSections,
-		// Once a space is added, its chip names it: "Sunroom conversion".
 		labelFor(type, values) {
 			const space = type.id === 'space' && SPACE_TYPES[values?.spaceType];
 			return space ? `${space.label} conversion` : type.label;
@@ -1310,22 +1303,14 @@ const rehabCalculator = {
 		const asks = new Set(
 			REHAB_SECTIONS.filter((s) => picked.includes(s.id)).flatMap((s) => s.asks)
 		);
-		// Only basements and attics ask about a bedroom's escape window.
 		if (!SPACE_TYPES[values?.spaceType]?.egress) asks.delete('spaceSleep');
 		return this.steps.filter((s) => REHAB_ALWAYS.has(s.key) || asks.has(s.key));
 	},
 	steps: [
 		zipLaborStep,
-		step(
-			'sqft',
-			'House size',
-			'The finished living space. Leave blank and we use 1,600.',
-			'How big is the house?',
-			'',
-			'sq ft',
-			'1,600',
-			true
-		),
+		{ ...sqftStep, canSkip: true, skipLabel: 'Skip, use 1,600 sq ft' },
+		{ ...bedsStep, canSkip: true, skipLabel: 'Skip this one' },
+		{ ...homeBathsStep, canSkip: true, skipLabel: 'Skip this one' },
 		choice(
 			'level',
 			'How deep',
@@ -1351,7 +1336,7 @@ const rehabCalculator = {
 		step(
 			'baths',
 			'Bathrooms',
-			'Count each bathroom you’ll redo. Leave blank and we use 1.',
+			'Count each bathroom you’ll redo. Leave blank and we redo every one in the house, or 1 if you skipped that.',
 			'How many bathrooms are you redoing?',
 			'',
 			'',
@@ -1361,7 +1346,7 @@ const rehabCalculator = {
 		step(
 			'bedrooms',
 			'Bedrooms',
-			'Count each bedroom you’ll redo. Leave blank and we use 1. Floors and paint are their own sections.',
+			'Count each bedroom you’ll redo. Leave blank and we redo every one in the house, or 1 if you skipped that. Floors and paint are their own sections.',
 			'How many bedrooms are you redoing?',
 			'',
 			'',
@@ -1540,7 +1525,7 @@ const rehabCalculator = {
 		)
 	],
 	fields: [
-		{ label: 'The house', keys: ['zip', 'sqft'] },
+		{ label: 'The house', keys: ['zip', 'sqft', 'beds', 'homeBaths'] },
 		{
 			label: 'Rooms',
 			note: 'One time',
@@ -1579,8 +1564,10 @@ const rehabCalculator = {
 		const sqftEstimated = guess('sqft');
 		const sqft = sqftEstimated ? REHAB_GUESS.sqft : amount('sqft');
 		const kitchenCount = count('kitchens');
-		const bathCount = count('baths');
-		const bedroomCount = count('bedrooms');
+		const whole = (k, house) =>
+			asked.has(k) ? num(values[k], Math.round(num(values[house], 1)) || 1) : 0;
+		const bathCount = whole('baths', 'homeBaths');
+		const bedroomCount = whole('bedrooms', 'beds');
 		const bedroomSize = size('bedroomSize');
 		const livingSize = size('livingSize');
 		const basementEstimated = guess('basementSqft');
@@ -1589,8 +1576,6 @@ const rehabCalculator = {
 			(asked.has('bedroomSize') && blank(values.bedroomSize)) ||
 			(asked.has('livingSize') && blank(values.livingSize));
 
-		// The added space, if there is one. Blank answers use what that kind of space
-		// usually has.
 		const spaceOn = on('space');
 		const spaceKey = SPACE_TYPES[values.spaceType] ? values.spaceType : 'basement';
 		const space = SPACE_TYPES[spaceKey];
@@ -1610,7 +1595,6 @@ const rehabCalculator = {
 		const spaceBath = spaceOn ? SPACE_BATH[bathKey] : SPACE_BATH.none;
 
 		// Floor area of the rooms picked; flooring and paint default to it when left blank.
-		// The added space is new living space, so it's on top of the house size.
 		const roomsSqft = on('interior')
 			? sqft
 			: bedroomCount * bedroomSize + livingSize + basementSqft;
@@ -1638,7 +1622,6 @@ const rehabCalculator = {
 			labor: pay(area * level.perSqft, REHAB_LABOR_SHARE.rooms)
 		});
 		const yard = (k) => amount(k);
-		// A conversion job with no Home Depot list: the non-labor part is a rough estimate.
 		const rough = (label, needs, cost, share) => ({
 			label,
 			needs,
@@ -1793,14 +1776,11 @@ const rehabCalculator = {
 				needs: ['rock'],
 				...installed('rock', yard('rock'), materials.rock(yard('rock')))
 			},
-			// Added space jobs go last so the kitchen, bath and bedroom indexes below hold.
 			...spaceJobs
 		].map((j) => ({ ...j, total: j.materials + j.labor }));
 		const materialsTotal = jobs.reduce((sum, j) => sum + j.materials, 0);
 		const laborTotal = jobs.reduce((sum, j) => sum + j.labor, 0);
 		const usesLevel = asked.has('level');
-		// Permits and dumpsters come with a full gut of any room. Turning a space into
-		// living space always needs a permit; a full gut's permit already covers it.
 		const extras = usesLevel ? [...allowances(key)] : [];
 		if (spaceOn && !extras.some((x) => x.label === 'Permits')) {
 			extras.push({

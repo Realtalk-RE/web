@@ -8,6 +8,9 @@ import { section8CashFlowCalculator } from './section8.js';
 import { taxCalculator } from './taxes.js';
 import { goalCalculators } from './goals.js';
 import { zipFrom } from './hudRent.js';
+import { withHouse } from './house.js';
+import { withLoan, withPmiRows } from './loan.js';
+import { withCosts } from './costs.js';
 
 const designIds = new Set(designCalculators.map((c) => c.id));
 
@@ -23,7 +26,11 @@ export const calculators = [
 		taxCalculator,
 		...goalCalculators
 	].filter((c) => !designIds.has(c.id))
-];
+]
+	.map(withHouse)
+	.map(withLoan)
+	.map(withPmiRows)
+	.map(withCosts);
 
 export const pages = [
 	{
@@ -56,7 +63,9 @@ export function prefillHref(calculator, property) {
 	const source = {
 		...property,
 		zip: zipFrom(property.address),
-		beds: property.details?.bedrooms ?? ''
+		beds: property.details?.bedrooms ?? '',
+		homeBaths: property.details?.bathrooms ?? '',
+		sqft: property.details?.squareFeet ?? ''
 	};
 	const pairs = calculator.steps
 		.map((s) => {

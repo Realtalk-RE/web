@@ -1,10 +1,14 @@
 import { mortgagePayment } from '#lib/components/Calculator/calculators.js';
+import { FLIP_FIX } from './flip.js';
+import { BRRRR_FIX } from './brrrr.js';
 import { termYears, estimates } from '#lib/components/Calculator/cashFlow.js';
 
 const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
 const blank = (v) => v === '' || v == null;
 
 const FIXES = {
+	flip: FLIP_FIX,
+	brrrr: BRRRR_FIX,
 	dscr: {
 		figures(values) {
 			const price = num(values.price);

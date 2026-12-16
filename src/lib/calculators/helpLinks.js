@@ -9,7 +9,7 @@ export const loanOfficer = {
 	logo: '/partners/one-brokerage.png',
 	logoAlt: 'The One Brokerage',
 	question: 'Want to speak with a loan officer?',
-	note: `Great rates, tons of products, trusted people. ${COMPANY_NOTE} ${LENDING_NOTICE}`,
+	note: `Competitive rates. Licensed loan officers. Tons of products. ${COMPANY_NOTE} ${LENDING_NOTICE}`,
 	label: 'Talk to The One Brokerage',
 	href: 'https://www.theonebrokerage.com'
 };

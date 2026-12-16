@@ -1,5 +1,7 @@
 import { formatValue, mortgagePayment } from '#lib/components/Calculator/calculators.js';
 import { termStep, termYears } from '#lib/components/Calculator/cashFlow.js';
+import { closingOn } from './loan.js';
+import { pmiOn } from './costs.js';
 
 const num = (v, fallback = 0) =>
 	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
@@ -67,7 +69,6 @@ const STRATEGIES = [
 	{ key: 'mtr', name: 'Mid-term', fee: 0.15, hours: 8 },
 	{ key: 'str', name: 'Short-term', fee: 0.2, hours: 20 }
 ];
-const CLOSING_SHARE = 0.03;
 const DEFAULT_OCCUPANCY = 65;
 
 const strategyCalculator = {
@@ -84,7 +85,7 @@ const strategyCalculator = {
 		step(
 			'price',
 			'Purchase price',
-			'Closing costs are estimated at 3% of the price.',
+			'Closing costs are estimated at 3% of the loan.',
 			'What’s the price?',
 			'$',
 			'',
@@ -215,13 +216,12 @@ const strategyCalculator = {
 		const downPercent = downEstimated ? 25 : num(values.down);
 		const occEstimated = blank(values.occ);
 		const occ = occEstimated ? DEFAULT_OCCUPANCY : num(values.occ);
-		const mortgage = mortgagePayment(
-			price * (1 - downPercent / 100),
-			num(values.rate, 7),
-			termYears(values)
-		);
+		const mortgage =
+			mortgagePayment(price * (1 - downPercent / 100), num(values.rate, 7), termYears(values)) +
+			pmiOn(price * (1 - downPercent / 100), downPercent, values);
 		const self = values.manage === 'self';
-		const startCash = price * (downPercent / 100) + price * CLOSING_SHARE;
+		const startCash =
+			price * (downPercent / 100) + closingOn(price * (1 - downPercent / 100), values);
 		const inputs = {
 			ltr: { gross: num(values.ltrRent), opex: num(values.ltrOpex), furnish: 0 },
 			mtr: {
@@ -489,7 +489,6 @@ const shortTermCalculator = singleStrategy({
 	extra: { out: ['strOpex'], furnish: 'strFurnish' }
 });
 const BTCF = {
-	closing: 0.03,
 	hold: 10,
 	appreciation: 3.5,
 	rentGrowth: 3.5,
@@ -662,8 +661,8 @@ const btcfCalculator = {
 		const gr = BTCF.rentGrowth / 100;
 		const ge = BTCF.expenseGrowth / 100;
 		const tr = BTCF.taxBracket / 100;
-		const closing = price * BTCF.closing;
 		const loan = price * (1 - downPercent / 100);
+		const closing = closingOn(loan, values);
 		const P = mortgagePayment(loan, rate, years);
 		const debt = (y) => (y <= years ? P * 12 : 0);
 		let debtOver = 0;

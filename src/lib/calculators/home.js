@@ -1,5 +1,7 @@
 import { formatValue, mortgagePayment } from '#lib/components/Calculator/calculators.js';
 import { termStep, termYears, estimates } from '#lib/components/Calculator/cashFlow.js';
+import { LOAN_CLOSING, closingOn } from './loan.js';
+import { pmiOn } from './costs.js';
 
 const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
 const blank = (v) => v === '' || v == null;
@@ -24,7 +26,7 @@ const line = (label, amount, kind, needs, estimated = false) => ({
 	estimated
 });
 
-const HOME = { down: 10, rate: 6.75, pmi: 0.005, closing: 0.03 };
+const HOME = { down: 10, rate: 6.75, closing: 0.03 };
 
 export const homeCostCalculator = {
 	id: 'home-cost',
@@ -34,7 +36,7 @@ export const homeCostCalculator = {
 		'Found a home you love? See what it really costs each month: the mortgage, property tax, insurance, mortgage insurance and HOA, plus the cash to close.',
 	icon: 'heart',
 	title: 'Your home',
-	source: `Mortgage insurance about ${HOME.pmi * 100}% of the loan a year when you put down less than 20%, and closing costs about ${HOME.closing * 100}% of the price`,
+	source: `Mortgage insurance from 0.3% to 0.9% of the loan a year, by down payment, when you put down less than 20%, and closing costs about ${LOAN_CLOSING}% of the loan`,
 	steps: [
 		termStep,
 		step(
@@ -114,10 +116,11 @@ export const homeCostCalculator = {
 		const tax = taxEstimated ? estimates.tax : num(values.tax);
 		const ins = insEstimated ? estimates.ins : num(values.ins);
 		const hoa = num(values.hoa);
-		const pmi = down < 20 ? (loan * HOME.pmi) / 12 : 0;
+		const pmi = pmiOn(loan, down, values);
 		const total = mortgage + tax + ins + pmi + hoa;
 		const downCash = price * (down / 100);
-		const closing = price * HOME.closing;
+		const closingEstimated = blank(values.loanClosing);
+		const closing = closingOn(loan, values);
 		return {
 			price,
 			down,
@@ -135,6 +138,7 @@ export const homeCostCalculator = {
 			total,
 			downCash,
 			closing,
+			closingEstimated,
 			cashToClose: downCash + closing
 		};
 	},
@@ -183,7 +187,13 @@ export const homeCostCalculator = {
 					label: 'Cash to close',
 					lines: [
 						line('Down payment', f.downCash, 'plain', ['price', 'down'], f.downEstimated),
-						line('Closing costs · about 3%', f.closing, 'plain', ['price'], true)
+						line(
+							f.closingEstimated ? `Closing costs · ${LOAN_CLOSING}% of the loan` : 'Closing costs',
+							f.closing,
+							'plain',
+							['price', 'down', 'loanClosing'],
+							f.closingEstimated
+						)
 					]
 				}
 			],

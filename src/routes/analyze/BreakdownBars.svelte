@@ -1,4 +1,5 @@
 <script>
+	import { lowerLabel } from './lowerLabel.js';
 	import { money } from '#lib/components/Calculator/cashFlow.js';
 
 	let { bars = [], label = 'Where the money goes' } = $props();
@@ -24,7 +25,7 @@
 <div class="stack" role="img" aria-label={label}>
 	{#if income}
 		<div class="stack__head">
-			<span class="stack__caption">Total monthly {income.label.toLowerCase()}</span>
+			<span class="stack__caption">Total monthly {lowerLabel(income.label)}</span>
 			<span class="stack__total">{money(income.amount)}</span>
 		</div>
 	{/if}

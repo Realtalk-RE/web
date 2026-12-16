@@ -19,6 +19,7 @@ quote): it also gives a typical figure to start from.
 - Every question shows its help text: under the question in "One at a time", and for the box you're in under its group in "All at once".
 - Skip buttons say what skipping does when "estimate it" doesn't fit (the ZIP code says "Skip, use national pay").
 - Coming from the property form with every needed number filled in runs the calculator right away.
+- On the Cash flow page (Cash flow, Flip, BRRRR and the other deal tabs) the answers come first and the result (profit or cash flow, with its chart) sits under them, then **What you could do**.
 - After a run the page scrolls to the receipt, and the boxes stay open under it: changing a number updates the receipt as you type.
 - Results that feed another calculator get a button that carries the number over (Rehab → BRRRR and Flip).
 - Money shows with commas. On phones each box gets its own row so labels aren't cut off, and "Press Enter for next" is hidden.
@@ -278,6 +279,82 @@ Rental types:
 A new calculator that isn’t in a group shows under **More calculators** until
 it’s given one.
 
+## The house comes first (`house.js`)
+
+- Every calculator about one property (`HOUSE_FOR`) opens with three required
+  questions before anything else: **Square footage** (`sqft`), **Bedrooms** (`beds`)
+  and **Bathrooms** (`homeBaths`). Their help says where to find them: the
+  listing, or the county assessor's website. Nothing is looked up automatically.
+- Bedrooms takes 0 for a studio. Bathrooms takes halves (2.5).
+- They're the first group, **The house**, in All at once. Section 8 keeps its own
+  HUD bedroom question, moved up front.
+- The calculators about money rather than one house (taxes, afford, goals, scale,
+  commercial, refinance, sell or keep, small multifamily) don't ask them.
+- On the Cash flow page the answers stay as the user switches between Cash flow,
+  Flip, BRRRR and the rest, and the HUD rent ideas use the bedroom count.
+- The Rehab estimator asks the same three right after the ZIP code, whatever parts
+  are picked, but each can be skipped (**Skip, use 1,600 sq ft** for size). A blank
+  "bathrooms / bedrooms you're redoing" uses the house's count, or 1.
+
+- After Bathrooms comes **Potential square footage to be added** (`addSqft`):
+  a basement, attic, garage, sunroom or porch that could become living space. It
+  can be skipped. Flip and BRRRR send it to the Rehab estimator as `spaceSqft`.
+
+## The loan section (`loan.js`)
+
+- Every calculator with a purchase loan (all the deal and home-buying calculators,
+  small multifamily and commercial; not Afford, Refinance or Scale with BRRRR) ends
+  its **The loan** group with **Closing costs** (`loanClosing`).
+- Closing costs are 3% of the loan. Left blank, the box shows that estimate and
+  follows the loan as the price or down payment changes; typing a number replaces it.
+- Under the loan group: **Monthly payment**, worked out from the price, down payment,
+  rate and term (interest-only for Flip and BRRRR's hard money loan), then
+  **Want to speak with a licensed loan officer?** linking to The One Brokerage with
+  its disclosures. In One at a time it shows on the closing costs question, and the
+  larger loan officer ad steps aside there.
+- Closing costs count toward the cash you put in: Cash flow's cash in and cash on
+  cash, Make it work, Section 8, Home cost's cash to close, Compare all three's
+  starting cash, and Better than cash flow.
+
+## Property tax, insurance and PMI (`costs.js`)
+
+- Property tax and insurance fill themselves in on every calculator that asks them
+  and has a purchase price. Blank boxes show the estimate and follow the price;
+  typing a number replaces it.
+- Property tax is the price times the state's effective rate (Tax Foundation,
+  2024 owner-occupied rates by state, 0.89% when the state is unknown). The state
+  comes from the address on the Cash flow page.
+- Insurance is the state's average homeowners premium (Insurance.com, 2026, on
+  $300,000 of coverage) as a share of the price, plus 25% for a landlord policy.
+  Home cost, Rent vs. buy and House hack use the homeowners rate.
+- **PMI** sits in the loan section after closing costs on every 30-year-style loan
+  (not Flip or BRRRR's hard money loan, DSCR or Commercial). Under 20% down it is
+  0.70%, 0.53%, 0.38% or 0.20% of the loan a year for 3–4.99%, 5–9.99%,
+  10–14.99% and 15–19.99% down (Arch MI 2026 card, 740–759 credit), and $0 at 20%.
+  It counts in the monthly payment and comes out of cash flow.
+
+## Flip and BRRRR (`flip.js`, `brrrr.js`, through `fixes.js`)
+
+- Both replace the design system's versions locally and use a hard money loan on
+  the purchase: **Down payment** (`flipDown`), **Interest rate** (`flipRate`) and
+  **Loan points** (`points`), plus the shared closing costs. Blank answers use 10%
+  down, 11% and 2 points; 100% down is a cash purchase with no loan costs. Flip and
+  BRRRR share these answers on the Cash flow page.
+- Flip: **Going in** (purchase price, rehab), **The loan**, **Coming out**
+  (**Sale price/ARV**, months held, costs to sell). Costs to sell are 8% of the
+  sale price until the user types their own.
+- BRRRR: **Going in**, **The loan**, **The refi** (value after rehab, months to the
+  refi, refi loan, **Refi rate** at 7.25% on a 30-year loan, **Refi closing costs**
+  at 2% of the refi loan, live until typed), then the rental questions shared with
+  Cash flow: **Money in** (rent), **Bills** (tax, insurance, HOA) and **Set aside**
+  (vacancy, maintenance, capex, management). Tax and insurance estimates use the
+  value after rehab. Cash back is the refi loan minus the refi closing costs and
+  everything the deal cost. Once rent is in, the result also says the cash flow
+  after the refi, and the receipt adds the monthly bills, cash flow and DSCR.
+- Both count taxes, insurance and utilities while holding at 0.25% of the price a
+  month, marked Estimated. Flip never asks vacancy, maintenance, capital
+  expenditures or management; those stay on the rental calculators.
+
 ## 6. Carrying the property into each calculator
 
 - Once there’s a property, every calculator link carries its numbers
@@ -298,6 +375,8 @@ it’s given one.
     than 25% down). **Refinance** doesn’t take `rate` (its rate is the new
     loan’s). **Max offer** takes everything but `price`, since price is what
     it works out.
+- A saved property's details fill **The house**: `squareFeet`, `bedrooms` and
+  `bathrooms` go to `sqft`, `beds` and `homeBaths`.
 - With `from=property`, the calculator opens on the first required question
   the property didn’t answer. If it answered them all, it opens on the last
   question so the user can press **Run my numbers**.
@@ -538,14 +617,24 @@ box to change it. Switching tabs answers again at that tab's suggestion.
   that can't reach the goal, it shows **The closest we can get** (15% under,
   full buydown, 15% down on Equity, 10% more rent on Cash flow), what that
   earns, and suggests it as the goal.
-- **Flips** (no loan in that calculator) aim for **Profit** (suggested
-  $30,000) or **Return on cost** (suggested 15%, the receipt's figure). The card
-  reads "This flip makes $10,000, 2.3% on what it costs. Want more?" The
-  changes are: **Offer price**, **Rehab budget** (flagged when it's a cut of
-  more than 40%), **Sale price** (only if finished comps back it up) and
-  **Months held**. Every answer adds the 70% rule: 70% of the sale price
-  minus rehab, and how far over or under it you are. If no one change works,
-  a lower offer with a 15% leaner rehab, or the closest it gets.
+- **Flips** aim for **Profit** (suggested $30,000) or **Return on cost**
+  (suggested 15%). On the Cash flow page the card shows under the Flip result
+  only when the flip loses money (price, rehab and sale price answered); it reads
+  "This flip loses $X. Let's see what has to change." When it's opened it reviews
+  the three things to adjust, in this order:
+  - **Purchase price** against the 70% rule (70% of the sale price minus rehab).
+  - **Rehab depth**: over 20% of the sale price is a deep rehab, so price the
+    must-dos and drop the rest.
+  - **Loan costs and fees**: points, interest and closing to buy; over 5% of the
+    sale price is heavy.
+
+  The single changes it can try are **Offer price**, **Rehab budget** (flagged
+  when it's a cut of more than 40%), **Loan points** (or, if no points cut is
+  enough, a lower rate with no points), **Sale price** (only if finished comps
+  back it up) and **Months held**. If no one change works, a lower offer with a
+  15% leaner rehab, or the closest it gets. These suggestions are worked out by
+  rules in `makeItWork.js`, not by an AI model.
+
 - **Back to my numbers** undoes Try it. Enter in the goal box runs it (the
   design-system Input would otherwise jump to the next box).
 - Prices round down to $1,000, rates to 1/8%, rent up to $10 (nightly rate to
@@ -596,6 +685,22 @@ already run.
 - Rehab's panel is headed **Use this rehab budget** and passes the estimate's
   total into BRRRR, Flip and Better Than Cash Flow.
 - A new calculator needs an entry in `TRY_NEXT`, or it gets no panel.
+
+### Rehab from Flip and BRRRR (`rehabReturn.js`)
+
+- On the Cash flow page, when Flip or BRRRR's pad is on **Rehab**, a button under the
+  hint opens the Rehab estimator for that deal (`/analyze/rehab?for=flip`), carrying
+  the ZIP code from the address and the house size, bedrooms and bathrooms. It reads
+  **Not sure? Walk me through it**, or **Price it room by room** once a number is in.
+- Right under the **Rehab** box in the list, Flip and BRRRR also show **Not sure what
+  the rehab costs?** (or **Want a closer rehab number?** once a number is in) with an
+  **Open the Rehab estimator** button to the same place.
+- The Rehab estimator opened that way shows **Pricing the rehab for your Flip deal**
+  with a **Back to my Flip** button above the calculator. After a result,
+  **Use $X in my Flip** (under the result) goes back with the total.
+- The Cash flow page keeps the deal's other answers for the visit (`rt-quick-calc`), so
+  the way back only sends the budget (`?method=flip&from=rehab&rehab=X`). It replaces
+  the kept rehab box and the pad moves on to the next empty box.
 
 ## Run this deal (podcast episodes)
 
@@ -668,7 +773,7 @@ one reprints the receipt without it. Elite’s Make it work sits under this pane
 
 ## Rehab estimator: pick the parts of the house
 
-- Above the questions, **What's in the rehab?** is a row of buttons, one per part of the house (`REHAB_SECTIONS` in `planning.js`). The user turns on every part they're redoing and only those questions show (`stepsFor`). ZIP, local labor and contingency are always asked. Answers to hidden questions are ignored in the math. The picks are saved as `sections` (comma list).
+- Above the questions, **What's in the rehab?** is a row of buttons, one per part of the house (`REHAB_SECTIONS` in `planning.js`). The user turns on every part they're redoing and only those questions show (`stepsFor`). ZIP, house size, bedrooms, bathrooms, local labor and contingency are always asked. Answers to hidden questions are ignored in the math. The picks are saved as `sections` (comma list).
 - Before anything is picked it starts on Whole interior, Kitchen, Bathrooms, Flooring and Interior paint, the old whole-house rehab. Turning everything off gives $0.
 - **Whole interior** and **Bedrooms** / **Living areas** turn each other off, since the whole interior already covers those rooms.
 - The buttons are the same picker Income taxes uses ("What do you have?"). Any calculator can have one by adding `picker` (`key`, `title`, `note`, `types`, `selected`, optional `toggle`); the page draws it in both One at a time and All at once.

@@ -1,5 +1,7 @@
 import { cashFlow, termYears } from '#lib/components/Calculator/cashFlow.js';
 import { dealScore, equityByYear } from '#lib/calculators/dealScore.js';
+import { closingOn } from '#lib/calculators/loan.js';
+import { pmiOn, withCostsFilled } from '#lib/calculators/costs.js';
 
 export const MIN_CASH_FLOW = 200;
 
@@ -7,11 +9,19 @@ export function evaluateDeal(values) {
 	const price = Number(values.price) || 0;
 	const downPercent = values.down === '' || values.down == null ? 25 : Number(values.down) || 0;
 	const rate = Number(values.rate) || 6.75;
-	const r = cashFlow(values);
 	const loan = price * (1 - downPercent / 100);
-	const cashIn = price * (downPercent / 100);
+	const base = cashFlow(withCostsFilled(values));
+	const pmi = pmiOn(loan, downPercent, values);
+	const r = {
+		...base,
+		taxEstimated: values.tax === '' || values.tax == null,
+		insEstimated: values.ins === '' || values.ins == null,
+		pmi,
+		cashFlow: base.cashFlow - pmi
+	};
+	const cashIn = price * (downPercent / 100) + closingOn(loan, values);
 	const noi = r.rent - r.tax - r.ins - r.hoa - r.reserves;
-	const dscr = r.mortgage > 0 ? noi / r.mortgage : 0;
+	const dscr = r.mortgage + pmi > 0 ? noi / (r.mortgage + pmi) : 0;
 	const cashOnCash = cashIn > 0 ? ((r.cashFlow * 12) / cashIn) * 100 : 0;
 	const capRate = price > 0 ? ((noi * 12) / price) * 100 : 0;
 	const equity10 = equityByYear({

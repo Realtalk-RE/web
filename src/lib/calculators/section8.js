@@ -1,6 +1,8 @@
 import { formatValue, mortgagePayment } from '#lib/components/Calculator/calculators.js';
 import { termStep, termYears, estimates } from '#lib/components/Calculator/cashFlow.js';
 import { zipStep, bedsStep } from './hudRent.js';
+import { closingOn } from './loan.js';
+import { pmiOn } from './costs.js';
 
 const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
 const blank = (v) => v === '' || v == null;
@@ -165,7 +167,7 @@ export const section8CashFlowCalculator = {
 		const rateEstimated = blank(values.rate);
 		const rate = rateEstimated ? S8.rate : num(values.rate);
 		const loan = price * (1 - down / 100);
-		const mortgage = mortgagePayment(loan, rate, termYears(values));
+		const mortgage = mortgagePayment(loan, rate, termYears(values)) + pmiOn(loan, down, values);
 		const fmr = num(values.fmr);
 		const psEstimated = blank(values.ps);
 		const ps = (psEstimated ? S8.ps : num(values.ps)) / 100;
@@ -187,7 +189,7 @@ export const section8CashFlowCalculator = {
 		const marketFlow = hasMarket
 			? marketRent - mortgage - tax - ins - marketRent * S8.marketReserves
 			: 0;
-		const cash = price * (down / 100);
+		const cash = price * (down / 100) + closingOn(loan, values);
 		return {
 			price,
 			down,

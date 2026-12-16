@@ -2,6 +2,7 @@ import { formatValue } from '#lib/components/Calculator/calculators.js';
 import { termYears } from '#lib/components/Calculator/cashFlow.js';
 import { devUnlocked } from './devAccess.js';
 import { BETA } from '#lib/beta.js';
+import { closingOn } from './loan.js';
 
 // Make it work: the visitor names the return they want, as cash flow or as equity, and we work
 // out what has to change in the offer to get there. Each answer changes one thing (price, rate
@@ -50,7 +51,6 @@ export const GOALS = {
 };
 export const SUGGESTED_GROWTH = 4;
 
-const CLOSING = 0.03; // closing costs to buy, 3% of the price
 const SELLER_CREDIT_CAP = 0.02; // the most lenders usually let a seller credit on a rental
 const RATE_PER_POINT = 0.25; // one point (1% of the loan) buys about 0.25% off the rate
 const MOST_POINTS = 4;
@@ -95,9 +95,11 @@ export function standing(calculator, values, opts = {}) {
 /** The line on the closed card: what it makes now, and the nudge. */
 export function headline(calculator, now) {
 	if (isFlip(calculator))
-		return Number.isFinite(now.profit)
-			? `This flip makes ${money(now.profit)}, ${pct(now.roc)} on what it costs. Want more?`
-			: 'Not the profit you want?';
+		return Number.isFinite(now.profit) && now.profit < 0
+			? `This flip loses ${money(-now.profit)}. Let’s see what has to change.`
+			: Number.isFinite(now.profit)
+				? `This flip makes ${money(now.profit)}, ${pct(now.roc)} on what it costs. Want more?`
+				: 'Not the profit you want?';
 	return Number.isFinite(now.cash)
 		? `Counting closing costs, this deal earns ${pct(now.cash)} on your cash. Want more?`
 		: 'Not the return you want?';
@@ -110,7 +112,7 @@ export function explain(calculator, kind, now) {
 	if (kind === 'roc')
 		return `Return on cost is profit ÷ everything the flip costs (${money(now.spent)} here). Right now: ${pct(now.roc)}.`;
 	if (kind === 'cash')
-		return `Cash flow return is a year of cash flow ÷ the cash you put in (down payment, 3% closing and any points). Right now: ${pct(now.cash)} on ${money(now.cashIn)}.`;
+		return `Cash flow return is a year of cash flow ÷ the cash you put in (down payment, closing costs and any points). Right now: ${pct(now.cash)} on ${money(now.cashIn)}.`;
 	return `Equity return is a year of appreciation plus the loan you pay down ÷ the cash you put in. Right now: ${pct(now.equity)}, about ${money(now.equityGain)} on ${money(now.cashIn)}.`;
 }
 
@@ -164,7 +166,7 @@ export function returns(calculator, values, { value, growth, points = 0, credit 
 	const years = cfg.term ? numberFor(calculator, values, cfg.term) || 25 : termYears(values);
 	const loan = price * (1 - down / 100);
 	const pointsCost = loan * points * 0.01;
-	const cashIn = Math.max(1, price * (down / 100) + price * CLOSING + pointsCost - credit);
+	const cashIn = Math.max(1, price * (down / 100) + closingOn(loan, values) + pointsCost - credit);
 	const flow = monthlyCashFlow(calculator, values);
 	const worth = value ?? price;
 	const equityGain =
@@ -467,11 +469,9 @@ function together(calculator, base, cfg, now, result) {
 		: [];
 }
 
-// ---- Flips -------------------------------------------------------------------------------
-// A flip is bought for cash here (the calculator has no loan), so the goal is profit or return
-// on cost, and the levers are what you pay, what you spend, what it sells for and how long.
-
 const FLIP_RULE = 0.7; // the 70% rule: pay no more than 70% of the sale price, minus rehab
+
+const FLIP_BLANK_OK = ['months', 'loanClosing', 'sellClosing'];
 
 export function flipReturns(calculator, values) {
 	const f = calculator.figures(values);
@@ -479,10 +479,35 @@ export function flipReturns(calculator, values) {
 	return { ...f, spent, roc: spent ? (f.profit / spent) * 100 : 0 };
 }
 
+function flipReview(now, rule, loanCosts) {
+	const lines = [];
+	if (rule > 0 && now.price > rule)
+		lines.push(
+			`Purchase price: ${money(now.price)} is ${money(now.price - rule)} over the 70% rule (${money(rule)}). This is usually the biggest fix.`
+		);
+	else if (rule > 0)
+		lines.push(
+			`Purchase price: ${money(now.price)} is under the 70% rule (${money(rule)}), so look elsewhere first.`
+		);
+	if (now.arv > 0) {
+		const share = (now.rehab / now.arv) * 100;
+		lines.push(
+			share > 20
+				? `Rehab: ${money(now.rehab)} is ${pct(share)} of the sale price, a deep rehab. Price the must-dos (roof, systems, kitchen, baths, paint, floors) and drop the rest.`
+				: `Rehab: ${money(now.rehab)} is ${pct(share)} of the sale price, a normal cosmetic-to-medium job. Trimming it helps a little, but get bids before cutting.`
+		);
+	}
+	if (loanCosts > 0)
+		lines.push(
+			`Loan costs and fees: ${money(loanCosts)} in points, interest and closing (${money(now.pointsCost)} points, ${money(now.interest)} interest over ${now.months} months). ${loanCosts > now.arv * 0.05 ? 'That’s heavy. Shop lenders, cut the points or hold for less time.' : 'That’s in the normal range for hard money.'}`
+		);
+	return lines;
+}
+
 function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 	const base = { ...values };
 	for (const s of calculator.steps)
-		if ((base[s.key] ?? '') === '' && s.key !== 'months')
+		if ((base[s.key] ?? '') === '' && !FLIP_BLANK_OK.includes(s.key))
 			base[s.key] = String(numberFor(calculator, base, s.key));
 	const now = flipReturns(calculator, base);
 	const score = (v) => flipReturns(calculator, v)[kind];
@@ -517,6 +542,10 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 		return result;
 	}
 
+	const loanCosts = now.pointsCost + now.interest + now.buyClosing;
+	result.review = flipReview(now, rule, loanCosts);
+	result.tips.push(...result.review);
+
 	// 1. A lower offer.
 	const p = edge((x) => meets(at('price', x)), 0, now.price, true);
 	if (p != null && p > 0) {
@@ -549,6 +578,41 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 			result.tips.push(
 				`Bring the rehab to ${money(budget)}: get two more bids, keep the layout, and spend on kitchens, baths, paint and floors before anything else.`
 			);
+		}
+	}
+
+	// 2b. Cheaper money.
+	if (now.loan > 0) {
+		const pts = edge((x) => meets(at('points', x)), 0, now.points, true);
+		if (pts != null && pts < now.points) {
+			const points = Math.floor(pts * 4) / 4;
+			result.levers.push({
+				key: 'points',
+				label: 'Loan points',
+				from: `${now.points}`,
+				to: `${points}`,
+				value: points
+			});
+			result.tips.push(
+				`Get the points down to ${points}: ask two or three hard money lenders to quote the same deal, and ask whether they waive points for repeat borrowers.`
+			);
+		} else {
+			const cheaper = { ...base, points: '0' };
+			const rate = edge((x) => meets({ ...cheaper, flipRate: String(x) }), 0, now.rate, true);
+			if (rate != null && rate >= 6) {
+				const r = Math.floor(rate * 4) / 4;
+				result.levers.push({
+					key: 'loan',
+					label: 'Loan terms',
+					from: `${now.rate}%, ${now.points} pts`,
+					to: `${r}%, 0 pts`,
+					value: r,
+					set: { flipRate: r, points: 0 }
+				});
+				result.tips.push(
+					`A ${r}% loan with no points gets there. That’s private money or a lender you’ve worked with, not a first-time hard money quote.`
+				);
+			}
 		}
 	}
 
@@ -626,6 +690,5 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 			);
 		}
 	}
-	if (ruleTip) result.tips.push(ruleTip);
 	return result;
 }

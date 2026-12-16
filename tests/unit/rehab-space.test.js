@@ -96,7 +96,6 @@ test('adding a space leaves the rest of the rehab alone', () => {
 	for (const label of ['Kitchens', 'Bathrooms', 'Walls, trim, doors and lights']) {
 		assert.equal(job(after, label), job(before, label), label);
 	}
-	// Blank flooring and paint areas cover the new space too.
 	assert.equal(after.floor.sqft, before.floor.sqft + 200);
 	assert.ok(after.total > before.total);
 });

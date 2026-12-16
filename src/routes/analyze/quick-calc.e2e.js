@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const filled =
-	'/analyze/cash-flow?address=12+Elm+St&price=100000&down=25&rate=6.75&term=30&rent=3000&picked=1';
+	'/analyze/cash-flow?address=12+Elm+St&sqft=1600&beds=3&homeBaths=2&price=100000&down=25&rate=6.75&term=30&rent=3000&picked=1';
 
 async function open(page, url) {
 	await page.goto(url);
@@ -73,7 +73,10 @@ test('tax and insurance take a typed zero', async ({ page }) => {
 });
 
 test('no chart draws until the numbers are in', async ({ page }) => {
-	await open(page, '/analyze/cash-flow?address=12+Elm+St&price=100000&picked=1');
+	await open(
+		page,
+		'/analyze/cash-flow?address=12+Elm+St&sqft=1600&beds=3&homeBaths=2&price=100000&picked=1'
+	);
 	await expect(page.locator('.result-chart__empty')).toContainText('Rent');
 	await expect(page.locator('.bars')).toHaveCount(0);
 	await expect(page.locator('.strategy-chart')).toHaveCount(0);
@@ -128,7 +131,10 @@ test('short-term and long-term rents name the better one', async ({ page }) => {
 });
 
 test('next skips fields that are already filled in', async ({ page }) => {
-	await open(page, '/analyze/cash-flow?address=12+Elm+St&price=100000&down=25&rent=3000&picked=1');
+	await open(
+		page,
+		'/analyze/cash-flow?address=12+Elm+St&sqft=1600&beds=3&homeBaths=2&price=100000&down=25&rent=3000&picked=1'
+	);
 	await page.locator('.quick__row').filter({ hasText: 'Purchase price' }).click();
 	await page.keyboard.press('Enter');
 	await expect(

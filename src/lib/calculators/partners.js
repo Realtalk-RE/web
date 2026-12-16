@@ -13,7 +13,7 @@ export const PARTNERS = {
 		name: 'The One Brokerage',
 		role: 'Lender',
 		logo: '/partners/one-brokerage.png',
-		note: `Great rates, tons of products, trusted people. ${COMPANY_NOTE} ${LENDING_NOTICE}`,
+		note: `Competitive rates. Licensed loan officers. Tons of products. ${COMPANY_NOTE} ${LENDING_NOTICE}`,
 		label: 'Talk to The One Brokerage',
 		href: 'https://www.theonebrokerage.com'
 	}
