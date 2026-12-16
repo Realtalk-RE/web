@@ -6,7 +6,7 @@ export const FEEDS = [
 	{ id: 'news', label: 'News', options: topics.map(({ id, label }) => ({ id, label })) },
 	{
 		id: 'tools',
-		label: 'Tools',
+		label: 'Tool cards',
 		options: [
 			{ id: 'numbers', label: 'Run the numbers' },
 			{ id: 'portfolio', label: 'Your portfolio' }
@@ -14,7 +14,7 @@ export const FEEDS = [
 	},
 	{
 		id: 'details',
-		label: 'Details',
+		label: 'Feed',
 		options: [
 			{ id: 'rates', label: 'Today’s rates' },
 			{ id: 'rents', label: 'Median rent' },

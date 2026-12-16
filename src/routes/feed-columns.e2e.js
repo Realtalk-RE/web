@@ -10,11 +10,12 @@ for (const size of SIZES) {
 	test.describe(size.name, () => {
 		test.use({ viewport: { width: size.width, height: size.height } });
 
-		test('shows News, Tools and Details as titled panels', async ({ page }) => {
+		test('shows one scrolling feed per column', async ({ page }) => {
 			await page.goto('/');
-			for (const label of ['News', 'Tools', 'Details']) {
-				await expect(page.getByRole('region', { name: `${label} feed` })).toBeAttached();
+			for (let n = 1; n <= size.feeds; n++) {
+				await expect(page.getByRole('region', { name: `Feed ${n}` })).toBeAttached();
 			}
+			await expect(page.getByRole('region', { name: /^Feed \d+$/ })).toHaveCount(size.feeds);
 		});
 
 		test('lays the three feeds out in the right number of columns', async ({ page }) => {
@@ -23,16 +24,28 @@ for (const size of SIZES) {
 				'data-feeds',
 				String(size.feeds)
 			);
-			await expect(page.locator('.feed__group')).toHaveCount(size.feeds);
-			await expect(page.locator('.feed__board')).toHaveCount(0);
+			await expect(page.locator('.feed__col')).toHaveCount(size.feeds);
 		});
 
 		test('each feed filter opens a menu that starts with All', async ({ page }) => {
 			await page.goto('/');
-			for (const label of ['News', 'Tools', 'Details']) {
+			for (const label of ['News', 'Tool cards', 'Feed']) {
 				await page.getByRole('button', { name: new RegExp(`Show in ${label}`) }).click();
 				await expect(page.getByRole('option').first()).toHaveText(/All/);
 				await page.keyboard.press('Escape');
+			}
+		});
+
+		test('the feeds touch, with no gap between them', async ({ page }) => {
+			await page.goto('/');
+			const boxes = await page.locator('.feed__col').evaluateAll((els) =>
+				els.map((el) => {
+					const { x, width } = el.getBoundingClientRect();
+					return { x, width };
+				})
+			);
+			for (let i = 1; i < boxes.length; i++) {
+				expect(boxes[i].x).toBeCloseTo(boxes[i - 1].x + boxes[i - 1].width, 0);
 			}
 		});
 

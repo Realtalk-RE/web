@@ -1,6 +1,5 @@
 <script>
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
-	import HomeTools from '#lib/HomeTools.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import YourMarket from '#lib/market/YourMarket.svelte';
 	import CityRent from '#lib/market/CityRent.svelte';
@@ -10,18 +9,17 @@
 	import { signInHref } from '#lib/auth';
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
-	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
-	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
-	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
-	import FeedStream from './FeedStream.svelte';
-	import ForumStream from './ForumStream.svelte';
+	import MixedStream from './MixedStream.svelte';
 	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
 	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
 	import { subjectFor } from '#lib/learn/library.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
-	import { feedsFor } from './feedLayout.js';
+	import { dealToFeeds } from './feedLayout.js';
+	import { mixFeed } from './feedMix.js';
+	import { toolCardsFor } from './toolCards.js';
+	import { SPONSORED_POSITION } from '#lib/ads/data.js';
 	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
 	import { listArticles } from '#lib/articles.js';
 	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
@@ -50,10 +48,10 @@
 		}
 	];
 
-	const EPISODES_SHOWN = 1;
+	const EPISODES_LOADED = 12;
+	const RENTS_POSITION = 5;
 	const FORUM_POSTS_LOADED = 40;
 	const RENT_ROWS = 6;
-	const CUSTOMIZABLE = ['news', 'tools', 'details'];
 
 	let { title = 'Feed', topic = undefined, market = null } = $props();
 
@@ -63,6 +61,7 @@
 	let episodes = $state([]);
 	let forumPosts = $state([]);
 	let forumPending = $state(true);
+	let episodesPending = $state(true);
 	let profiles = $state({});
 
 	const desktop = viewportVariant(1024);
@@ -70,8 +69,6 @@
 	const feedCount = $derived(
 		wide.variant === 'desktop' ? 3 : desktop.variant === 'desktop' ? 2 : 1
 	);
-	const feedGroups = $derived(feedsFor(feedCount));
-	const columnLabel = (id) => FEEDS.find((f) => f.id === id)?.label ?? id;
 	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	let dismissed = $state([]);
@@ -187,6 +184,33 @@
 			.map((m) => ({ label: m.name, value: money(profiles[m.code].median_rent) }))
 	);
 
+	const streamPending = $derived(!fetched || (!topic && (forumPending || episodesPending)));
+	const feeds = $derived(
+		dealToFeeds(
+			mixFeed({
+				stories: pool,
+				posts: topic || !showsDetail('forums') ? [] : forumPosts,
+				videos: topic || !showsDetail('podcast') ? [] : episodes,
+				toolCards: topic ? [] : toolCardsFor(prefs.tools),
+				pinned: topic
+					? []
+					: [
+							{ at: SPONSORED_POSITION, kind: 'ad', data: { id: 'better-guests' } },
+							...(showsDetail('rents') && rentFigures.length
+								? [
+										{
+											at: RENTS_POSITION,
+											kind: 'rents',
+											data: { id: 'rents', figures: rentFigures }
+										}
+									]
+								: [])
+						]
+			}),
+			feedCount
+		)
+	);
+
 	function loadArticles() {
 		fetched = false;
 		error = '';
@@ -208,70 +232,29 @@
 		loadRecent();
 		loadPrefs();
 		loadArticles();
-		listEpisodes(ALL_EPISODES, EPISODES_SHOWN)
+		listEpisodes(ALL_EPISODES, EPISODES_LOADED)
 			.then((found) => (episodes = found.filter((episode) => episode.image)))
-			.catch(() => (episodes = []));
+			.catch(() => (episodes = []))
+			.finally(() => (episodesPending = false));
 		listProfiles().then((found) => (profiles = found));
 		loadForums();
 	});
 </script>
 
-{#snippet feedFilter(feedId)}
-	{#if CUSTOMIZABLE.includes(feedId) && (feedId !== 'news' || !topic)}
-		{@const feed = FEEDS.find((f) => f.id === feedId)}
-		{@const chosen = prefs[feedId]}
-		{@const everything = chosen.length === feed.options.length}
+{#snippet feedFilter(feed)}
+	{@const chosen = prefs[feed.id]}
+	{@const everything = chosen.length === feed.options.length}
+	<div class="feed__filter">
+		<span class="feed__filter-label">{feed.label}</span>
 		<SortMenu
 			size="title"
 			label={`Show in ${feed.label}`}
 			options={[{ id: 'all', label: 'All' }, ...feed.options]}
 			selected={everything ? ['all', ...chosen] : chosen}
 			summary={everything ? 'All' : `${chosen.length} of ${feed.options.length}`}
-			onchange={(id) => (id === 'all' ? setAllPrefs(feedId) : togglePref(feedId, id))}
+			onchange={(id) => (id === 'all' ? setAllPrefs(feed.id) : togglePref(feed.id, id))}
 		/>
-	{/if}
-{/snippet}
-
-{#snippet widgets(feedId)}
-	{#if feedId === 'news'}
-		<FeedStream stories={pool} pending={!fetched} {error} onretry={loadArticles} />
-	{:else if feedId === 'tools'}
-		<HomeTools show={prefs.tools} />
-	{:else}
-		{#if showsDetail('rents') && rentFigures.length}
-			<section class="feed__block" aria-label="Median rent by market">
-				<SectionHead title="Median rent by market" level={3} href="/markets" />
-				<FigureList figures={rentFigures} />
-			</section>
-		{/if}
-		{#if showsDetail('podcast') && episodes.length}
-			<section class="feed__block" aria-label="Latest podcast">
-				<SectionHead title="Latest podcast" level={3} href="/podcasts" />
-				{#each episodes as episode (episode.id)}
-					<VideoCard
-						variant="tile"
-						image={episode.image}
-						title={episode.title}
-						duration={episode.duration}
-						meta={episode.date ?? ''}
-						href={`/podcasts/${episode.id}`}
-					/>
-				{/each}
-			</section>
-		{/if}
-		{#if showsDetail('forums')}
-			<section class="feed__block feed__block--flush" aria-label="Forums">
-				<SectionHead title="Forums" level={3} href="/forums" />
-				<ForumStream
-					posts={forumPosts}
-					pending={forumPending}
-					onlike={toggleLike}
-					onrepost={toggleRepost}
-					onshare={sharePost}
-				/>
-			</section>
-		{/if}
-	{/if}
+	</div>
 {/snippet}
 
 <main class="feed">
@@ -309,18 +292,27 @@
 			</section>
 		{/if}
 
+		{#if !topic}
+			<div class="feed__filters">
+				{#each FEEDS as feed (feed.id)}
+					{@render feedFilter(feed)}
+				{/each}
+			</div>
+		{/if}
+
 		<div class="feed__columns" data-feeds={feedCount} style:--feed-count={feedCount}>
-			{#each feedGroups as group, index (index)}
-				<div class="feed__group">
-					{#each group as feedId (feedId)}
-						<FeedColumn variant="panel" title={columnLabel(feedId)}>
-							{#snippet filter()}{@render feedFilter(feedId)}{/snippet}
-							<div class="feed__widgets">
-								{@render widgets(feedId)}
-							</div>
-						</FeedColumn>
-					{/each}
-				</div>
+			{#each feeds as items, index (index)}
+				<section class="feed__col" aria-label={`Feed ${index + 1}`}>
+					<MixedStream
+						{items}
+						pending={streamPending}
+						{error}
+						onretry={loadArticles}
+						onlike={toggleLike}
+						onrepost={toggleRepost}
+						onshare={sharePost}
+					/>
+				</section>
 			{/each}
 		</div>
 	</div>
@@ -405,54 +397,48 @@
 	.feed__span:not(:has(*)) {
 		display: none;
 	}
+	.feed__filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-3) var(--rt-gutter);
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed__filter {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+	}
+	.feed__filter-label {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+	}
 	.feed__columns {
 		display: grid;
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
-		height: fit-content;
-	}
-	.feed__group {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-3);
+		gap: 0;
 		min-width: 0;
-		padding: 0 var(--rt-gutter) var(--rt-space-3);
+	}
+	.feed__col {
+		min-width: 0;
+		padding: var(--rt-space-3);
+		box-sizing: border-box;
 		background: var(--rt-paper);
 	}
-	.feed__group :global(.rt-feed-column) {
-		flex: 1 1 auto;
+	.feed__col + .feed__col {
+		border-inline-start: 1px solid var(--rt-line);
 	}
-	.feed__widgets {
-		display: flex;
-		flex: 1 0 auto;
-		flex-direction: column;
-		gap: var(--rt-space-2);
-		padding: var(--rt-space-3);
-	}
-	.feed__widgets :global(.rt-section-head__title) {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-	}
-	.feed__block {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-2);
-		min-width: 0;
-		padding-top: var(--rt-space-3);
-		border-top: 1px solid var(--rt-line);
-	}
-	.feed__block:first-child {
-		padding-top: 0;
-		border-top: 0;
-	}
-	.feed__block--flush {
-		padding-top: 0;
-		border-top: 0;
-	}
-	.feed__empty {
-		margin: 0;
-		color: var(--rt-ink-2);
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
+	@media (min-width: 1024px) {
+		.feed__columns {
+			height: 100dvh;
+		}
+		.feed__col {
+			height: 100%;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
 	}
 	@media (max-width: 767px) {
 		.feed__frame {

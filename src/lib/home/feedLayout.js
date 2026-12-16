@@ -8,23 +8,13 @@ export const FEED_BREAKPOINTS = [
 
 export const SPANNING_WIDGET = 'rates';
 
-const LAYOUTS = {
-	1: [['news', 'tools', 'details']],
-	2: [['news'], ['tools', 'details']],
-	3: [['news'], ['tools'], ['details']]
-};
-
 export function feedCountFor(width) {
 	return FEED_BREAKPOINTS.find((step) => width >= step.min).count;
 }
 
-export function feedsFor(count) {
-	const clamped = Math.min(MAX_FEEDS, Math.max(1, Math.round(count)));
-	return LAYOUTS[clamped].map((groups) => [...groups]);
-}
-
-export function widgetsOf(feedGroups, widgetsByFeed, spanning = SPANNING_WIDGET) {
-	return feedGroups.map((group) =>
-		group.flatMap((id) => (widgetsByFeed[id] ?? []).filter((widget) => widget !== spanning))
-	);
+export function dealToFeeds(items, count) {
+	const feeds = Math.min(MAX_FEEDS, Math.max(1, Math.round(count)));
+	const columns = Array.from({ length: feeds }, () => []);
+	items.forEach((item, index) => columns[index % feeds].push(item));
+	return columns;
 }
