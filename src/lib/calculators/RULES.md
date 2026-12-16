@@ -89,6 +89,8 @@ numbered row with its name on the left (stacked on narrow screens):
 3. **The loan:** down payment, interest rate, loan term.
 4. **Expenses:** property tax and insurance (blank = we estimate).
 
+The panel lives at `/analyze/property`, linked from the cash flow calculator as “Use the full property form”. **Run the numbers** needs a price and a rent. It shows cash flow a month, cash invested, cash on cash and cap rate, the monthly breakdown, and two buttons: **Do another calculation** clears the form and returns to it, and **Close** goes back to the cash flow calculator.
+
 **Save this property** sits under the groups.
 
 | Field                                | Saved as                                 | Required | If blank                             |
