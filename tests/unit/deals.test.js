@@ -25,6 +25,7 @@ const {
 	removeLink,
 	removeSub,
 	setCheck,
+	setImage,
 	setNotes,
 	setStage,
 	setSubDone,
@@ -265,4 +266,20 @@ test('sub-issues, resources and notes are capped to what the server accepts', ()
 	setNotes(id, 'n'.repeat(12000));
 	assert.equal(getDeal(id).notes.length, 10000);
 	assert.equal(addLink(id, 'long', `https://example.com/${'a'.repeat(2100)}`), null);
+});
+
+test('a deal photo can be set, replaced and cleared, and only web links are accepted', () => {
+	saveProperty({ address: ELM });
+	const { id } = dealFor(ELM);
+	const heard = [];
+	const stop = onDealChange((key) => heard.push(key));
+	setImage(id, 'https://example.com/house.jpg');
+	assert.equal(getDeal(id).image, 'https://example.com/house.jpg');
+	assert.equal(setImage(id, 'javascript:alert(1)'), null);
+	assert.equal(setImage(id, 'mailto:a@b.com'), null);
+	assert.equal(getDeal(id).image, 'https://example.com/house.jpg');
+	setImage(id, '');
+	assert.equal(getDeal(id).image, '');
+	stop();
+	assert.deepEqual(heard, [id, id]);
 });

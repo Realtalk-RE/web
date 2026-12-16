@@ -112,7 +112,11 @@
 	);
 	const typeName = $derived(propertyTypes.find((t) => t.id === shown?.type)?.name ?? '');
 	const intro = $derived(
-		shown ? [shown.address, shown.city, typeName].filter(Boolean).join(' · ') : ''
+		shown
+			? [shown.address !== shown.name && shown.address, shown.city, typeName]
+					.filter(Boolean)
+					.join(' · ')
+			: ''
 	);
 	const stats = $derived(
 		metrics
@@ -149,7 +153,7 @@
 				)
 			: null
 	);
-	const gain = $derived(metrics && metrics.gain !== null ? headlineOf(metrics) : null);
+	const gain = $derived(metrics && (metrics.gain ?? metrics.cashFlow) ? headlineOf(metrics) : null);
 
 	async function changePublic(next) {
 		if (sharing || !shown) return;
@@ -261,71 +265,69 @@
 			</EmptyState>
 		{:else}
 			<div class="door">
-				{#if canShare}
-					<div class="door__share">
-						<Toggle
-							trailing
-							title="Public"
-							subtitle="Anyone with the link sees the numbers, never the address."
-							bind:checked={isPublic}
-							disabled={sharing}
-							onchange={changePublic}
-						/>
-						{#if isPublic}
-							<Button variant="outline" size="compact" onclick={copyLink}>Copy link</Button>
-						{/if}
-						{#if shareNote}<p class="door__share-note" role="status">{shareNote}</p>{/if}
-					</div>
-				{/if}
-				{#if gain}
-					<p class="door__gain" class:door__gain--up={gain.up}>{gain.text}</p>
-				{/if}
-				{#if metrics.value === null}
-					<div class="door__missing">
-						<p class="door__missing-text">No value</p>
-						<Button variant="outline" size="compact" onclick={() => edit(VALUE_FIELD)}>
-							Add value
-						</Button>
-					</div>
-				{/if}
-				<div class="door__stats">
-					<StatStrip {stats} />
-				</div>
 				<div class="door__overview">
 					<figure class="door__preview">
 						<img src={homeImageOf(shown.type)} alt="" />
-						<figcaption>
-							<b>{shown.name}</b>
-							<span>{[shown.city, typeName].filter(Boolean).join(' · ')}</span>
-						</figcaption>
 					</figure>
-					{#if chart}
-						<div class="door__card door__chart">
-							<TrendChart
-								bleed
-								title={shown.name}
-								value={money(chart.last)}
-								change={chart.change}
-								up={chart.up}
-								points={chart.points}
-								min={chart.min}
-								max={chart.max}
-								tips={chart.tips}
-								yTicks={chart.yTicks}
-								xTicks={chart.xTicks}
-								label="Value of {shown.name}, {range}"
-							/>
-							<SegmentedControl
-								fit
-								label="Period"
-								size="small"
-								options={RANGES}
-								active={range}
-								onchange={(id) => (range = id)}
-							/>
+					<div class="door__summary">
+						{#if gain}
+							<p class="door__gain" class:door__gain--up={gain.up}>{gain.text}</p>
+						{/if}
+						{#if metrics.value === null}
+							<div class="door__missing">
+								<p class="door__missing-text">No value</p>
+								<Button variant="outline" size="compact" onclick={() => edit(VALUE_FIELD)}>
+									Add value
+								</Button>
+							</div>
+						{/if}
+						<div class="door__stats">
+							<StatStrip {stats} />
 						</div>
-					{/if}
+						{#if canShare}
+							<div class="door__share">
+								<Toggle
+									trailing
+									title="Public"
+									subtitle="Anyone with the link sees the numbers, never the address."
+									bind:checked={isPublic}
+									disabled={sharing}
+									onchange={changePublic}
+								/>
+								{#if isPublic}
+									<Button variant="outline" size="compact" onclick={copyLink}>Copy link</Button>
+								{/if}
+								{#if shareNote}<p class="door__share-note" role="status">{shareNote}</p>{/if}
+							</div>
+						{/if}
+					</div>
 				</div>
+				{#if chart}
+					<div class="door__card door__chart">
+						<TrendChart
+							bleed
+							title={shown.name}
+							value={money(chart.last)}
+							change={chart.change}
+							up={chart.up}
+							points={chart.points}
+							min={chart.min}
+							max={chart.max}
+							tips={chart.tips}
+							yTicks={chart.yTicks}
+							xTicks={chart.xTicks}
+							label="Value of {shown.name}, {range}"
+						/>
+						<SegmentedControl
+							fit
+							label="Period"
+							size="small"
+							options={RANGES}
+							active={range}
+							onchange={(id) => (range = id)}
+						/>
+					</div>
+				{/if}
 				<div class="door__cards">
 					{#each figureGroups(figures, DOOR_GROUPS) as card (card.title)}
 						<Card padding={CARD_PADDING} plainOnPhone>
@@ -346,8 +348,13 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
 		gap: var(--rt-space-3);
+	}
+	.door__summary {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-5);
+		min-width: 0;
 	}
 	.door__share-note {
 		margin: 0;

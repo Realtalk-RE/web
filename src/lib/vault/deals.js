@@ -5,6 +5,7 @@ import {
 	removeSaved,
 	renameSaved,
 	saveProperty,
+	setSavedImage,
 	tidyAddress
 } from '#lib/calculators/savedProperties.js';
 import { listResults, resultHref } from '#lib/calculators/pastResults.js';
@@ -224,6 +225,14 @@ export function linkHref(raw) {
 	} catch {
 		return '';
 	}
+}
+
+export function setImage(id, url) {
+	if (!id.startsWith('property:')) return null;
+	const image = url ? linkHref(url) : '';
+	if (url && !/^https?:/.test(image)) return null;
+	setSavedImage(id.slice('property:'.length), image);
+	return update(id, {});
 }
 
 export function addLink(id, label, raw) {

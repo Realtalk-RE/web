@@ -1,25 +1,46 @@
 <script>
-	import HomeTools from '#lib/HomeTools.svelte';
+	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
+	import YourMarket from '#lib/market/YourMarket.svelte';
+	import CityRent from '#lib/market/CityRent.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
-	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
+	import { goto } from '$app/navigation';
+	import { useClerkContext } from 'svelte-clerk';
+	import { signInHref } from '#lib/auth';
+	import { notify } from '#lib/toast/toast.svelte.js';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
-	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
-	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
-	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
-	import FeedStream from './FeedStream.svelte';
-	import FeedLanes from './FeedLanes.svelte';
+	import MixedStream from './MixedStream.svelte';
+	import ToolCard from './ToolCard.svelte';
+	import FeedItem from '#lib/components/FeedItem/FeedItem.svelte';
+	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
+	import ListRow from '#lib/components/ListRow/ListRow.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import { scrollAll } from './scrollAll.js';
+	import { leanFeeds, chapterFeeds, fedWatch, BREAKS, SITE_NEWS } from './feedChapters.js';
+	import { TOOL_CARDS } from './toolCards.js';
 	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
 	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
 	import { subjectFor } from '#lib/learn/library.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
-	import { feedsFor } from './feedLayout.js';
+	import { dealToFeeds } from './feedLayout.js';
+	import { mixFeed } from './feedMix.js';
+	import { toolCardsFor } from './toolCards.js';
+	import { SPONSORED_POSITION } from '#lib/ads/data.js';
 	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
-	import { listArticles, withLoadedPictures } from '#lib/articles.js';
-	import { ALL_EPISODES, listEpisodes, listShows } from '#lib/podcasts/data.js';
-	import { listTopPosts, relativeTime } from '#lib/forums/api.js';
+	import { listArticles } from '#lib/articles.js';
+	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
+	import {
+		listFeed,
+		withReaction,
+		setReaction,
+		withRepost,
+		setRepost,
+		share
+	} from '#lib/forums/api.js';
+	import { withMockPosts } from '#lib/forums/mockFeed.js';
 	import { topics } from '#lib/topics.js';
 	import { storiesInMarket } from '#lib/market/feed.js';
 	import { markets, listProfiles } from '#lib/market/markets.js';
@@ -36,25 +57,20 @@
 		}
 	];
 
-	const EPISODES_SHOWN = 6;
-	const GREENE_PILL_SHOWN = 3;
-	const FORUM_POSTS_SHOWN = 4;
-	const AUTO_UPDATE_MS = 60000;
+	const EPISODES_LOADED = 12;
+	const RENTS_POSITION = 5;
+	const FORUM_POSTS_LOADED = 40;
 	const RENT_ROWS = 6;
-	const POST_PREVIEW_CHARS = 140;
-	const CUSTOMIZABLE = ['news', 'details'];
-	const LABELS = { news: 'News', tools: 'Tools', details: 'Details' };
-	const GREENE_PILL = /greene\s*pill/i;
 
 	let { title = 'Feed', topic = undefined, market = null } = $props();
 
 	let allArticles = $state([]);
-	let checked = $state([]);
 	let fetched = $state(false);
 	let error = $state('');
 	let episodes = $state([]);
-	let greenePill = $state([]);
 	let forumPosts = $state([]);
+	let forumPending = $state(true);
+	let episodesPending = $state(true);
 	let profiles = $state({});
 
 	const desktop = viewportVariant(1024);
@@ -62,18 +78,16 @@
 	const feedCount = $derived(
 		wide.variant === 'desktop' ? 3 : desktop.variant === 'desktop' ? 2 : 1
 	);
-	const feedGroups = $derived(feedsFor(feedCount));
+	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	let dismissed = $state([]);
 	const lessonProgress = (href) => {
 		const lesson = lessonOf(href);
 		if (!lesson) return undefined;
 		if (lesson.topicId) return lessonShare(lesson.subjectId, lesson.topicId);
-		const subjectTopics = subjectFor(lesson.subjectId)?.topics ?? [];
-		if (!subjectTopics.length) return undefined;
-		return (
-			subjectTopics.filter((t) => isDone(lesson.subjectId, t.id)).length / subjectTopics.length
-		);
+		const topics = subjectFor(lesson.subjectId)?.topics ?? [];
+		if (!topics.length) return undefined;
+		return topics.filter((t) => isDone(lesson.subjectId, t.id)).length / topics.length;
 	};
 	const starting = $derived(!recent.items.length && recent.firstVisit);
 	const jumpItems = $derived(
@@ -92,7 +106,6 @@
 
 	let leaving = $state(false);
 	let afterLeave = null;
-	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	function hideRail(finish) {
 		if (reducedMotion()) {
@@ -119,20 +132,59 @@
 
 	const newsLabels = $derived(topics.filter((t) => prefs.news.includes(t.id)).map((t) => t.label));
 	const pool = $derived(
-		topic
+		(topic
 			? storiesInMarket(
 					allArticles.filter((a) => a.topicLabel === topic.label),
 					market
 				)
 			: allArticles.filter((a) => newsLabels.includes(a.topicLabel))
+		).filter((a) => !topic || a.image)
 	);
 	const showsDetail = (id) => prefs.details.includes(id);
 
-	const preview = (body) =>
-		body.length > POST_PREVIEW_CHARS ? `${body.slice(0, POST_PREVIEW_CHARS).trimEnd()}…` : body;
-	const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
-	const postMeta = (p) =>
-		`${count(p.likes + p.bulls + p.bears, 'reaction')} · ${count(p.comments, 'reply').replace('replys', 'replies')}`;
+	const clerk = useClerkContext();
+	const signedIn = $derived(!!clerk.auth?.userId);
+
+	function replacePost(next) {
+		forumPosts = forumPosts.map((p) => (p.id === next.id ? next : p));
+	}
+
+	async function interact(before, after, call) {
+		if (!signedIn) {
+			goto(signInHref());
+			return;
+		}
+		replacePost(after);
+		try {
+			await call();
+		} catch (err) {
+			replacePost(before);
+			notify(err.message, { record: false });
+		}
+	}
+
+	function toggleLike(p) {
+		const kind = p.myReaction === 'like' ? '' : 'like';
+		interact(p, withReaction(p, kind), () => setReaction(p.id, kind));
+	}
+
+	function toggleRepost(p) {
+		interact(p, withRepost(p, !p.reposted), () => setRepost(p.id, !p.reposted));
+	}
+
+	async function sharePost(p) {
+		const url = `${window.location.origin}/forums/${p.id}`;
+		try {
+			if (navigator.share) await navigator.share({ title: `${p.handle} on RealTalk`, url });
+			else {
+				await navigator.clipboard.writeText(url);
+				notify('Link copied.', { icon: 'link' });
+			}
+		} catch {
+			return;
+		}
+		if (signedIn) interact(p, { ...p, shares: p.shares + 1 }, () => share(p.id));
+	}
 
 	const rentFigures = $derived(
 		markets
@@ -141,14 +193,36 @@
 			.map((m) => ({ label: m.name, value: money(profiles[m.code].median_rent) }))
 	);
 
-	$effect(() => {
-		const list = allArticles;
-		let current = true;
-		withLoadedPictures(list).then((ready) => {
-			if (current) checked = ready;
-		});
-		return () => (current = false);
-	});
+	const streamPending = $derived(!fetched || (!topic && (forumPending || episodesPending)));
+	const mixed = $derived(
+		mixFeed({
+			stories: pool,
+			posts: topic || !showsDetail('forums') ? [] : forumPosts,
+			videos: topic || !showsDetail('podcast') ? [] : episodes,
+			toolCards: topic ? [] : toolCardsFor(prefs.tools),
+			pinned: topic
+				? []
+				: [
+						{ at: SPONSORED_POSITION, kind: 'ad', data: { id: 'better-guests' } },
+						...(showsDetail('rents') && rentFigures.length
+							? [
+									{
+										at: RENTS_POSITION,
+										kind: 'rents',
+										data: { id: 'rents', figures: rentFigures }
+									}
+								]
+							: [])
+					]
+		})
+	);
+	const chapters = $derived(
+		topic ? [dealToFeeds(mixed, feedCount)] : chapterFeeds(leanFeeds(mixed, feedCount))
+	);
+	const railed = $derived(feedCount > 1);
+	const fed = fedWatch();
+	const fedStories = $derived(allArticles.filter((a) => a.topicLabel === 'Rates').slice(0, 2));
+	const fedSide = TOOL_CARDS.find((card) => card.id === 'numbers');
 
 	function loadArticles() {
 		fetched = false;
@@ -159,100 +233,99 @@
 			.finally(() => (fetched = true));
 	}
 
-	function refreshArticles() {
-		listArticles()
-			.then((list) => (allArticles = list))
-			.catch(() => undefined);
+	function loadForums() {
+		return listFeed({ limit: FORUM_POSTS_LOADED })
+			.catch(() => [])
+			.then((posts) => (forumPosts = withMockPosts(posts)))
+			.finally(() => (forumPending = false));
 	}
-
-	async function loadGreenePill() {
-		const shows = await listShows();
-		const show = shows.find((s) => GREENE_PILL.test(s.name ?? '') || GREENE_PILL.test(s.id ?? ''));
-		if (!show) return [];
-		const found = await listEpisodes(show.id, GREENE_PILL_SHOWN);
-		return found.filter((episode) => episode.image);
-	}
-
-	$effect(() => {
-		if (topic) return;
-		const timer = setInterval(refreshArticles, AUTO_UPDATE_MS);
-		return () => clearInterval(timer);
-	});
 
 	$effect(() => {
 		hydrateProgress();
 		loadRecent();
 		loadPrefs();
 		loadArticles();
-		listEpisodes(ALL_EPISODES, EPISODES_SHOWN)
+		listEpisodes(ALL_EPISODES, EPISODES_LOADED)
 			.then((found) => (episodes = found.filter((episode) => episode.image)))
-			.catch(() => (episodes = []));
-		loadGreenePill()
-			.then((found) => (greenePill = found))
-			.catch(() => (greenePill = []));
+			.catch(() => (episodes = []))
+			.finally(() => (episodesPending = false));
 		listProfiles().then((found) => (profiles = found));
-		listTopPosts(FORUM_POSTS_SHOWN).then((posts) => (forumPosts = posts));
+		loadForums();
 	});
 </script>
 
-{#snippet feedFilter(feedId)}
-	{#if CUSTOMIZABLE.includes(feedId) && (feedId !== 'news' || !topic)}
-		{@const feed = FEEDS.find((f) => f.id === feedId)}
-		{@const chosen = prefs[feedId]}
-		{@const everything = chosen.length === feed.options.length}
+{#snippet feedFilter(feed)}
+	{@const chosen = prefs[feed.id]}
+	{@const everything = chosen.length === feed.options.length}
+	<div class="feed__filter">
+		<span class="feed__filter-label">{feed.label}</span>
 		<SortMenu
 			size="title"
 			label={`Show in ${feed.label}`}
 			options={[{ id: 'all', label: 'All' }, ...feed.options]}
 			selected={everything ? ['all', ...chosen] : chosen}
 			summary={everything ? 'All' : `${chosen.length} of ${feed.options.length}`}
-			onchange={(id) => (id === 'all' ? setAllPrefs(feedId) : togglePref(feedId, id))}
+			onchange={(id) => (id === 'all' ? setAllPrefs(feed.id) : togglePref(feed.id, id))}
 		/>
-	{/if}
+	</div>
 {/snippet}
 
-{#snippet widgets(feedId)}
-	{#if feedId === 'news'}
-		<FeedStream stories={pool} pending={!fetched} {error} onretry={loadArticles} />
-	{:else if feedId === 'tools'}
-		<HomeTools show={prefs.tools} />
-	{:else}
-		{#if showsDetail('rents') && rentFigures.length}
-			<section class="feed__block" aria-label="Median rent by market">
-				<SectionHead title="Median rent by market" level={3} href="/markets" />
-				<FigureList figures={rentFigures} />
-			</section>
-		{/if}
-		{#if showsDetail('forums') && forumPosts.length}
-			<section class="feed__block" aria-label="Top in forums">
-				<SectionHead title="Top in forums" level={3} />
-				{#each forumPosts as post (post.id)}
-					<a class="feed__post" href={`/forums/${post.id}`}>
-						<ActivityRow
-							avatarSrc={post.avatarSrc}
-							handle={post.handle}
-							time={relativeTime(post.createdAt)}
-							cityLabel={post.cityLabel}
-							text={preview(post.body)}
-							meta={postMeta(post)}
-						/>
-					</a>
-				{/each}
-			</section>
-		{/if}
-		{#if showsDetail('podcast') && episodes.length}
-			<section class="feed__block" aria-label="Latest podcast">
-				<SectionHead title="Latest podcast" level={3} href="/podcasts" />
-				<VideoCard
-					variant="tile"
-					image={episodes[0].image}
-					title={episodes[0].title}
-					duration={episodes[0].duration}
-					meta={episodes[0].date ?? ''}
-					href={`/podcasts/${episodes[0].id}`}
+{#snippet pause(brk)}
+	{#if brk?.id === 'fed' && fed}
+		<div
+			class="feed__break feed__break--2"
+			style:--feed-count={feedCount}
+			class:feed__break--railed={railed}
+		>
+			<section class="feed__break-body feed__fed" aria-label="Fed watch">
+				<SectionHead title="Fed watch" level={2} size="title" />
+				<StatStrip
+					stats={[
+						{ label: 'Next rate decision', value: fed.decision },
+						{ label: 'Days away', value: String(fed.days) },
+						...(fed.after ? [{ label: 'The one after', value: fed.after }] : [])
+					]}
 				/>
+				{#each fedStories as story (story.id)}
+					<FeedItem
+						href={story.href}
+						headline={story.headline}
+						image={story.image}
+						imageAlt={story.imageAlt}
+						author={story.outlet || story.author}
+						subtitle={story.topicLabel}
+						time={story.time}
+					/>
+				{/each}
+				<p class="feed__fine">
+					The Fed meets {fed.meeting} and announces its decision on the second day. Dates from the Federal
+					Reserve’s 2027 calendar.
+				</p>
+				<div>
+					<Button variant="outline" size="compact" href="/learn/the-fed">
+						How the Fed moves mortgage rates
+					</Button>
+				</div>
 			</section>
-		{/if}
+			{#if feedCount > 1 && fedSide}
+				<div class="feed__break-side"><ToolCard card={fedSide} /></div>
+			{/if}
+		</div>
+	{:else if brk?.id === 'whats-new'}
+		<div
+			class="feed__break feed__break--3"
+			style:--feed-count={feedCount}
+			class:feed__break--railed={railed}
+		>
+			<section class="feed__break-body feed__new" aria-label="New on RealTalk">
+				<SectionHead title="New on RealTalk" level={2} size="title" />
+				<ul class="feed__new-list">
+					{#each SITE_NEWS as item (item.title)}
+						<li><ListRow title={item.title} sub={item.note} href={item.href} divider={false} /></li>
+					{/each}
+				</ul>
+			</section>
+		</div>
 	{/if}
 {/snippet}
 
@@ -260,54 +333,95 @@
 	<div class="feed__frame">
 		{#if !topic}
 			<h1 class="feed__sr-title">{title}</h1>
-			{#if jumpItems.length}
-				<div class="feed__jump" class:feed__jump--leaving={leaving} ontransitionend={onRailHidden}>
-					<div class="feed__jump-body">
-						<JumpBack
-							title={jumpTitle}
-							items={jumpShown}
-							ondismiss={dismissJump}
-							onclear={() => hideRail(clearRecent)}
-						/>
-					</div>
+			<div class="feed__market">
+				<YourMarket />
+				<CityRent />
+			</div>
+			<BreakingBar />
+		{/if}
+		{#if !topic && jumpItems.length}
+			<div class="feed__jump" class:feed__jump--leaving={leaving} ontransitionend={onRailHidden}>
+				<div class="feed__jump-body">
+					<JumpBack
+						title={jumpTitle}
+						items={jumpShown}
+						ondismiss={dismissJump}
+						onclear={() => hideRail(clearRecent)}
+					/>
 				</div>
-			{/if}
-			<FeedLanes
-				stories={checked}
-				pending={!fetched}
-				{error}
-				onretry={loadArticles}
-				{episodes}
-				{greenePill}
-				{forumPosts}
-				{rentFigures}
-				tools={prefs.tools}
-			/>
-		{:else}
+			</div>
+		{/if}
+		{#if topic}
 			<header class="feed__head">
 				<SectionHead {title} level={1} size="display" />
 				<TopicRail variant="nav" {topics} active={topic.id} label="" />
 			</header>
-			{#if showsDetail('rates')}
-				<section class="feed__span" aria-label="Across all feeds">
-					<RatesBand />
-				</section>
-			{/if}
-			<div class="feed__columns" data-feeds={feedCount} style:--feed-count={feedCount}>
-				{#each feedGroups as group, index (index)}
-					<div class="feed__group">
-						{#each group as feedId (feedId)}
-							<FeedColumn variant="panel" title={LABELS[feedId] ?? feedId}>
-								{#snippet filter()}{@render feedFilter(feedId)}{/snippet}
-								<div class="feed__widgets">
-									{@render widgets(feedId)}
-								</div>
-							</FeedColumn>
-						{/each}
-					</div>
+		{/if}
+
+		{#if showsDetail('rates')}
+			<section class="feed__span" aria-label="Across all feeds">
+				<RatesBand />
+			</section>
+		{/if}
+
+		{#if !topic}
+			<div class="feed__filters">
+				{#each FEEDS as feed (feed.id)}
+					{@render feedFilter(feed)}
 				{/each}
 			</div>
 		{/if}
+
+		{#each chapters as chapter, c (c)}
+			<div
+				class="feed__columns"
+				class:feed__columns--railed={railed}
+				data-feeds={feedCount}
+				style:--feed-count={feedCount}
+			>
+				{#if railed}
+					<div
+						class="feed__rail"
+						role="scrollbar"
+						aria-label="Scroll all the feeds together"
+						aria-orientation="vertical"
+						aria-controls={chapter.map((_, index) => `feed-${c}-${index}`).join(' ')}
+						aria-valuemin="0"
+						aria-valuemax="100"
+						aria-valuenow="0"
+						data-idle
+						tabindex="0"
+						use:scrollAll
+					>
+						<Icon name="layers" size={16} />
+						<span class="feed__track"><span class="feed__thumb"></span></span>
+					</div>
+				{/if}
+				{#each chapter as items, index (index)}
+					<section
+						class="feed__col"
+						id="feed-{c}-{index}"
+						aria-label={c === 0 ? `Feed ${index + 1}` : `Feed ${index + 1}, part ${c + 1}`}
+					>
+						{#if c === 0 || items.length}
+							<MixedStream
+								{items}
+								pending={streamPending}
+								{error}
+								endnote={c === chapters.length - 1}
+								onretry={loadArticles}
+								onlike={toggleLike}
+								onrepost={toggleRepost}
+								onshare={sharePost}
+							/>
+						{/if}
+					</section>
+				{/each}
+			</div>
+			{#if !topic && c < chapters.length - 1}
+				{@render pause(BREAKS[c])}
+			{/if}
+		{/each}
 	</div>
 </main>
 
@@ -376,6 +490,13 @@
 			padding-block: var(--rt-space-7);
 		}
 	}
+	.feed__market {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-6);
+		padding: var(--rt-space-5) var(--rt-gutter);
+		border-bottom: 1px solid var(--rt-line);
+	}
 	.feed__span {
 		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
@@ -383,49 +504,135 @@
 	.feed__span:not(:has(*)) {
 		display: none;
 	}
+	.feed__filters {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-3) var(--rt-gutter);
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed__filter {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+	}
+	.feed__filter-label {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+	}
 	.feed__columns {
 		display: grid;
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
-		height: fit-content;
-	}
-	.feed__group {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-3);
+		gap: 0;
 		min-width: 0;
-		padding: 0 var(--rt-gutter) var(--rt-space-3);
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed__columns--railed {
+		grid-template-columns: var(--rt-space-6) repeat(var(--feed-count, 1), minmax(0, 1fr));
+	}
+	.feed__col {
+		min-width: 0;
+		padding: var(--rt-space-3);
+		box-sizing: border-box;
 		background: var(--rt-paper);
 	}
-	.feed__widgets {
-		display: flex;
-		flex: 1 0 auto;
-		flex-direction: column;
-		gap: var(--rt-space-2);
-		padding: var(--rt-space-3);
+	.feed__col + .feed__col {
+		border-inline-start: 1px solid var(--rt-line);
 	}
-	.feed__widgets :global(.rt-section-head__title) {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-	}
-	.feed__block {
+	.feed__rail {
 		display: flex;
 		flex-direction: column;
+		align-items: center;
 		gap: var(--rt-space-2);
+		padding: var(--rt-space-4) 0;
+		color: var(--rt-ink-2);
+		cursor: ns-resize;
+		touch-action: none;
+		user-select: none;
+	}
+	.feed__rail[data-idle] {
+		opacity: var(--rt-disabled-opacity);
+		cursor: default;
+	}
+	.feed__rail:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+	.feed__track {
+		position: relative;
+		flex: 1 1 auto;
+		width: var(--rt-space-1);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-line);
+	}
+	.feed__thumb {
+		position: absolute;
+		left: 0;
+		right: 0;
+		height: var(--rt-space-8);
+		top: calc(var(--lanes-at, 0) * (100% - var(--rt-space-8)));
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-ink-2);
+	}
+	.feed__break {
+		display: flex;
+		flex-direction: column;
 		min-width: 0;
-		padding-top: var(--rt-space-3);
-		border-top: 1px solid var(--rt-line);
+		background: var(--rt-wash);
+		border-bottom: 1px solid var(--rt-line);
 	}
-	.feed__block:first-child {
-		padding-top: 0;
-		border-top: 0;
+	.feed__break-body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		min-width: 0;
+		padding: var(--rt-space-6) var(--rt-gutter);
 	}
-	.feed__post {
-		display: block;
-		color: inherit;
-		text-decoration: none;
+	.feed__break-side {
+		min-width: 0;
+		padding: var(--rt-space-3);
+		background: var(--rt-paper);
 	}
-	.feed__post:last-child :global(.rt-activity) {
-		border-bottom: 0;
+	.feed__fine {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.feed__new-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: var(--rt-space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	@media (min-width: 1024px) {
+		.feed__col {
+			max-height: 100dvh;
+			overflow-y: auto;
+		}
+		.feed__break {
+			display: grid;
+			grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
+		}
+		.feed__break--railed {
+			grid-template-columns: var(--rt-space-6) repeat(var(--feed-count, 1), minmax(0, 1fr));
+		}
+		.feed__break--railed .feed__break-body {
+			grid-column: 2 / -1;
+		}
+		.feed__break--2 .feed__break-body {
+			grid-column: 1 / -2;
+		}
+		.feed__break--2.feed__break--railed .feed__break-body {
+			grid-column: 2 / -2;
+		}
+		.feed__break-side {
+			border-inline-start: 1px solid var(--rt-line);
+		}
 	}
 	@media (max-width: 767px) {
 		.feed__frame {

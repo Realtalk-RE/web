@@ -1,16 +1,11 @@
-export const NEWS_PER_CHAPTER = 8;
-export const MARKET_PER_CHAPTER = 6;
-export const MARKET_FIRST = 4;
-export const MIN_CHAPTERS = 3;
 export const MARKET_TOPICS = ['Market', 'Rates', 'Policy'];
+export const CHAPTER_SIZES = [10, 10];
+export const LEND_EVERY = 4;
 
 export const BREAKS = [
-	{ id: 'alerts', span: 3 },
-	{ id: 'fed', span: 2, side: ['greene-pill', 'tools'] },
+	{ id: 'fed', span: 2 },
 	{ id: 'whats-new', span: 3 }
 ];
-
-const TRENDING = [['episodes', 'posts'], ['more-episodes'], []];
 
 export const FED_MEETINGS = [
 	{ start: '2027-01-26', end: '2027-01-27', decision: true },
@@ -47,40 +42,38 @@ export const SITE_NEWS = [
 	}
 ];
 
-export function splitStories(stories) {
-	const market = stories.filter((s) => MARKET_TOPICS.includes(s.topicLabel));
-	const news = stories.filter((s) => !MARKET_TOPICS.includes(s.topicLabel));
-	return { news, market };
+export function homeColumn(item) {
+	if (item.kind === 'story') return MARKET_TOPICS.includes(item.data.topicLabel) ? 1 : 0;
+	if (item.kind === 'rents') return 1;
+	if (item.kind === 'post' || item.kind === 'video') return 2;
+	return null;
 }
 
-function marketFor(index, stories) {
-	if (index === 0) return { blocks: ['your-market'], stories: [] };
-	if (index === 1) return { blocks: ['rents'], stories: stories.slice(0, MARKET_FIRST) };
-	const from = MARKET_FIRST + (index - 2) * MARKET_PER_CHAPTER;
-	return { blocks: [], stories: stories.slice(from, from + MARKET_PER_CHAPTER) };
-}
-
-export function chaptersFor(stories) {
-	const { news, market } = splitStories(stories);
-	const count = Math.max(
-		MIN_CHAPTERS,
-		Math.ceil(news.length / NEWS_PER_CHAPTER),
-		2 + Math.ceil(Math.max(0, market.length - MARKET_FIRST) / MARKET_PER_CHAPTER)
-	);
-	const rows = [];
-	for (let index = 0; index < count; index += 1) {
-		rows.push({
-			kind: 'lanes',
-			id: `lanes-${index}`,
-			first: index === 0,
-			news: news.slice(index * NEWS_PER_CHAPTER, (index + 1) * NEWS_PER_CHAPTER),
-			market: marketFor(index, market),
-			trending: TRENDING[index] ?? []
-		});
-		const pause = BREAKS[index];
-		if (pause && index < count - 1) rows.push({ kind: 'break', side: [], ...pause });
+export function leanFeeds(items, count) {
+	const columns = Array.from({ length: count }, () => []);
+	if (count < 3) {
+		items.forEach((item, index) => columns[index % count].push(item));
+		return columns;
 	}
-	return rows;
+	let spread = 0;
+	items.forEach((item, index) => {
+		const home = homeColumn(item);
+		const lent = home === null || (index + 1) % LEND_EVERY === 0;
+		const column = lent ? spread++ % count : home;
+		columns[column].push(item);
+	});
+	return columns;
+}
+
+export function chapterFeeds(feeds, sizes = CHAPTER_SIZES) {
+	const chapters = [];
+	let from = 0;
+	for (const size of sizes) {
+		chapters.push(feeds.map((items) => items.slice(from, from + size)));
+		from += size;
+	}
+	chapters.push(feeds.map((items) => items.slice(from)));
+	return chapters.filter((chapter, index) => index === 0 || chapter.some((items) => items.length));
 }
 
 const dayOf = (iso) => Date.UTC(...iso.split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0)));

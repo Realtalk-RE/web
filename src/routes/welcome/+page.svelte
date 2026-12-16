@@ -30,7 +30,7 @@
 		{
 			id: 'cities',
 			title: 'Which cities are you watching?',
-			sub: 'Pick up to 5. The rent chart at the top of your feed opens on your first pick. Skip it and we’ll start with the city closest to you.'
+			sub: 'Pick up to 5. The top of your feed shows sales prices, rents, days on market and new supply there. Skip it and we’ll use the city you’re in.'
 		},
 		{ id: 'role', title: 'What describes you?', sub: 'Pick one. You can change it later.' },
 		{

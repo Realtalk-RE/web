@@ -1,20 +1,12 @@
 import { topics } from '#lib/topics.js';
-import { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
 
 const KEY = 'rt-feed-prefs';
 
 export const FEEDS = [
 	{ id: 'news', label: 'News', options: topics.map(({ id, label }) => ({ id, label })) },
 	{
-		id: 'chat',
-		label: 'Market Chat',
-		options: forumCategories
-			.filter((category) => category.id !== 'all')
-			.map(({ id, label }) => ({ id, label }))
-	},
-	{
 		id: 'tools',
-		label: 'Tools',
+		label: 'Tool cards',
 		options: [
 			{ id: 'numbers', label: 'Run the numbers' },
 			{ id: 'portfolio', label: 'Your portfolio' }
@@ -22,11 +14,11 @@ export const FEEDS = [
 	},
 	{
 		id: 'details',
-		label: 'Details',
+		label: 'Feed',
 		options: [
 			{ id: 'rates', label: 'Today’s rates' },
 			{ id: 'rents', label: 'Median rent' },
-			{ id: 'forums', label: 'Top in forums' },
+			{ id: 'forums', label: 'Forums' },
 			{ id: 'podcast', label: 'Latest podcast' }
 		]
 	}
