@@ -228,7 +228,8 @@
 
 	const base = $derived(findCalculator(data.id));
 	let method = $state('');
-	const flipReady = $derived.by(() => {
+	let reruns = $state(0);
+	const flipAnswered = $derived.by(() => {
 		if (!quick || method !== 'flip') return false;
 		const flip = findCalculator('flip');
 		if (!['price', 'rehab', 'arv'].every((k) => Number(values[k]) > 0)) return false;
@@ -238,6 +239,12 @@
 			return false;
 		}
 	});
+	let flipSeen = $state(false);
+	$effect(() => {
+		if (!quick || method !== 'flip') flipSeen = false;
+		else if (flipAnswered) flipSeen = true;
+	});
+	const flipReady = $derived(flipAnswered || (flipSeen && quick && method === 'flip'));
 	const shown = $derived(
 		quick && method && method !== calculator.id
 			? (findCalculator(method) ?? calculator)
@@ -629,13 +636,14 @@
 			{calculator}
 			bind:values
 			bind:method
+			bind:runs={reruns}
 			forumName={forumName(calculator.id)}
 			onpost={postReceipt}
 			{tabs}
 		/>
 		{#if flipReady}
 			<div class="calculator__flip-fix">
-				<MakeItWork calculator={shown} bind:values {elite} />
+				<MakeItWork calculator={shown} bind:values {elite} runs={reruns} />
 			</div>
 		{/if}
 	{:else}

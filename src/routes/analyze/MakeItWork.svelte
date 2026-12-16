@@ -1,5 +1,5 @@
 <script>
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
@@ -22,7 +22,7 @@
 	} from '#lib/calculators/makeItWork.js';
 
 	/** "Make it work" under a rental's result: pick the return you want, see what has to change. */
-	let { calculator, values = $bindable(), elite = false } = $props();
+	let { calculator, values = $bindable(), elite = false, runs = 0 } = $props();
 
 	let open = $state(false);
 	const goals = $derived(goalsFor(calculator));
@@ -42,6 +42,7 @@
 	let panel = $state();
 	let used = $state(0);
 	let walled = $state(false);
+	let applied = '';
 
 	onMount(() => (used = triesUsed()));
 
@@ -84,12 +85,33 @@
 	function tryIt(lever) {
 		if (!original) original = { ...values };
 		const set = lever.set ?? { [lever.key]: lever.value };
-		values = {
+		const next = {
 			...original,
 			...Object.fromEntries(Object.entries(set).map(([k, v]) => [k, String(v)]))
 		};
+		applied = JSON.stringify(next);
+		values = next;
 		tried = `${lever.key}:${lever.value}`;
 	}
+
+	function rerun() {
+		applied = '';
+		original = null;
+		tried = '';
+		if (open && !walled) solve();
+	}
+
+	$effect(() => {
+		const seen = JSON.stringify(values);
+		untrack(() => {
+			if (applied && seen === applied) return;
+			rerun();
+		});
+	});
+
+	$effect(() => {
+		if (runs) untrack(rerun);
+	});
 
 	function undo() {
 		if (original) values = { ...original };

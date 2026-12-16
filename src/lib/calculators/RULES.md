@@ -346,6 +346,9 @@ it’s given one.
   the box is blank it follows the sale price, and the keypad lists the two parts
   with a **Use $X** button that puts the total in the box; typing a number
   replaces it.
+- A **Run the numbers** button sits under the last box on the Cash flow page
+  (every tab). It opens the result for the numbers in the boxes and refreshes
+  Make it work; with a box still empty it jumps to that box instead.
 - BRRRR: **Going in**, **The loan**, **The refi** (value after rehab, months to the
   refi, refi loan, **Refi rate** at 7.25% on a 30-year loan, **Refi closing costs**
   at 2% of the refi loan, live until typed), then the rental questions shared with
@@ -646,6 +649,9 @@ box to change it. Switching tabs answers again at that tab's suggestion.
 
 - **Back to my numbers** undoes Try it. Enter in the goal box runs it (the
   design-system Input would otherwise jump to the next box).
+- Typing a new number in any box after Try it drops the Try it and works the
+  suggestions out again from the numbers in the boxes. On the Cash flow page the
+  card stays up while a box is cleared to retype it.
 - Prices round down to $1,000, rates to 1/8%, rent up to $10 (nightly rate to
   $1), down payment down to 1%.
 

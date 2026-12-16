@@ -39,6 +39,7 @@
 		calculator,
 		values = $bindable(),
 		method = $bindable(''),
+		runs = $bindable(0),
 		forumName = '',
 		onpost,
 		tabs = []
@@ -936,6 +937,19 @@
 		return f.optional && f.placeholder ? String(f.placeholder) : '';
 	}
 
+	function runNumbers() {
+		keyClick();
+		fix = null;
+		runs += 1;
+		if (!ready) {
+			warning();
+			edit(missing[0].key);
+			return;
+		}
+		finished = true;
+		showResult();
+	}
+
 	async function move(by) {
 		if (by > 0 && !canMove) {
 			pingKey += 1;
@@ -1247,6 +1261,11 @@
 			{/each}
 		</ul>
 		<TodaysRate calculator={current} bind:values />
+		{#if addressSet}
+			<div class="quick__run">
+				<Button variant="primary" onclick={runNumbers}>Run the numbers</Button>
+			</div>
+		{/if}
 	</section>
 
 	<section class="quick__top" aria-live="polite">
@@ -1819,6 +1838,10 @@
 		align-items: center;
 		gap: var(--rt-space-3);
 		transition: transform var(--rt-motion) var(--rt-motion-ease);
+	}
+	.quick__run {
+		display: grid;
+		padding-block: var(--rt-space-4);
 	}
 	.quick__item {
 		display: flex;
