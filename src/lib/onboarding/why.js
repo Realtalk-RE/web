@@ -19,6 +19,33 @@ export const EXPERIENCE = [
 	}
 ];
 
+export const INVEST_TYPES = [
+	{ id: 'single-family', label: 'Single-family rentals' },
+	{ id: 'small-multifamily', label: 'Small multifamily (2 to 4 units)' },
+	{ id: 'multifamily', label: 'Multifamily (5+ units)' },
+	{ id: 'commercial', label: 'Commercial' },
+	{ id: 'flipping', label: 'Fixing and flipping' },
+	{ id: 'brrrr', label: 'BRRRR' },
+	{ id: 'short-term', label: 'Short-term rentals' },
+	{ id: 'land', label: 'Land' },
+	{ id: 'other', label: 'Other' }
+];
+
+export const BUDGETS = [
+	{ id: 'under-150', label: 'Under $150k' },
+	{ id: '150-300', label: '$150k to $300k' },
+	{ id: '300-600', label: '$300k to $600k' },
+	{ id: '600-1m', label: '$600k to $1M' },
+	{ id: 'over-1m', label: 'Over $1M' }
+];
+
+export const TIMELINES = [
+	{ id: 'now', label: 'Ready to buy now' },
+	{ id: 'soon', label: 'In the next 6 months' },
+	{ id: 'year', label: 'Within a year' },
+	{ id: 'learning', label: 'Just learning for now' }
+];
+
 export const GOALS = {
 	new: [
 		{ id: 'learn', label: 'Learn how it works' },
@@ -128,6 +155,20 @@ export const WHY = {
 };
 
 const EXPERIENCE_IDS = new Set(EXPERIENCE.map((option) => option.id));
+
+const BUDGET_IDS = new Set(BUDGETS.map((budget) => budget.id));
+const TIMELINE_IDS = new Set(TIMELINES.map((timeline) => timeline.id));
+
+export const isBudget = (id) => BUDGET_IDS.has(id);
+
+export const isTimeline = (id) => TIMELINE_IDS.has(id);
+
+const TYPE_IDS = new Set(INVEST_TYPES.map((type) => type.id));
+
+export const isInvestType = (id) => TYPE_IDS.has(id);
+
+export const cleanText = (value, max) =>
+	typeof value === 'string' ? value.trim().slice(0, max) : '';
 
 export const isExperience = (id) => EXPERIENCE_IDS.has(id);
 

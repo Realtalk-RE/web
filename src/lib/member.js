@@ -1,4 +1,12 @@
-import { cleanGoals, isExperience } from './onboarding/why.js';
+import { DOOR_OPTIONS } from './onboarding/flow.js';
+import {
+	cleanGoals,
+	cleanText,
+	isBudget,
+	isExperience,
+	isInvestType,
+	isTimeline
+} from './onboarding/why.js';
 
 const STORAGE_KEY = 'rt-member';
 
@@ -51,11 +59,36 @@ export function readMemberAnswers() {
 
 const JOURNEY_KEY = 'rt-member-journey';
 
-export function saveJourney({ experience, goals }) {
-	const clean = {
-		experience: isExperience(experience) ? experience : '',
-		goals: cleanGoals(experience, goals)
+const DOOR_IDS = new Set(DOOR_OPTIONS.map((option) => option.id));
+
+const EMPTY_JOURNEY = {
+	experience: '',
+	goals: [],
+	location: '',
+	investType: '',
+	otherType: '',
+	doors: '',
+	budget: '',
+	timeline: ''
+};
+
+function cleanJourney(raw) {
+	const experience = isExperience(raw?.experience) ? raw.experience : '';
+	const investType = isInvestType(raw?.investType) ? raw.investType : '';
+	return {
+		experience,
+		goals: cleanGoals(experience, raw?.goals),
+		location: cleanText(raw?.location, 80),
+		investType,
+		otherType: investType === 'other' ? cleanText(raw?.otherType, 60) : '',
+		doors: DOOR_IDS.has(raw?.doors) ? raw.doors : '',
+		budget: isBudget(raw?.budget) ? raw.budget : '',
+		timeline: isTimeline(raw?.timeline) ? raw.timeline : ''
 	};
+}
+
+export function saveJourney(journey) {
+	const clean = cleanJourney(journey);
 	try {
 		localStorage.setItem(JOURNEY_KEY, JSON.stringify(clean));
 	} catch {
@@ -66,11 +99,9 @@ export function saveJourney({ experience, goals }) {
 
 export function readJourney() {
 	try {
-		const saved = JSON.parse(localStorage.getItem(JOURNEY_KEY) ?? 'null');
-		const experience = isExperience(saved?.experience) ? saved.experience : '';
-		return { experience, goals: cleanGoals(experience, saved?.goals) };
+		return cleanJourney(JSON.parse(localStorage.getItem(JOURNEY_KEY) ?? 'null'));
 	} catch {
-		return { experience: '', goals: [] };
+		return { ...EMPTY_JOURNEY };
 	}
 }
 

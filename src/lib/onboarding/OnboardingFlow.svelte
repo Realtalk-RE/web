@@ -3,26 +3,80 @@
 	import ChoiceList from '#lib/components/ChoiceList/ChoiceList.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import RadioCard from '#lib/components/RadioCard/RadioCard.svelte';
+	import Input from '#lib/components/Input/Input.svelte';
+	import Select from '#lib/components/Select/Select.svelte';
+	import CityPicker from '#lib/market/CityPicker.svelte';
 	import CalculatorProgress from '#lib/components/Calculator/CalculatorProgress.svelte';
-	import { readMemberAnswers, readJourney, saveJourney, saveMemberAnswers } from '#lib/member.js';
+	import {
+		readJourney,
+		readMemberAnswers,
+		readMemberCities,
+		saveJourney,
+		saveMemberAnswers,
+		saveMemberCities
+	} from '#lib/member.js';
 	import { pushMember } from '#lib/memberApi.js';
-	import { EXPERIENCE, cleanGoals, goalsFor, roleFor, whyFor } from './why.js';
+	import { DOOR_OPTIONS } from './flow.js';
+	import { goalFor, seedFeedPrefs } from './feedSeed.js';
+	import { marketForCityId } from '#lib/market/findMarket.js';
+	import { readIntent, saveIntent } from '#lib/intent.js';
+	import {
+		BUDGETS,
+		EXPERIENCE,
+		INVEST_TYPES,
+		TIMELINES,
+		cleanGoals,
+		goalsFor,
+		roleFor,
+		whyFor
+	} from './why.js';
 
 	let { onfinish, onskip } = $props();
 
-	const STEPS = ['experience', 'goals', 'why'];
+	const STEPS = [
+		'location',
+		'markets',
+		'type',
+		'doors',
+		'budget',
+		'timeline',
+		'experience',
+		'goals',
+		'why'
+	];
 	const saved = readJourney();
 
 	let step = $state(0);
 	let experience = $state(saved.experience);
 	let goals = $state(saved.goals);
+	let location = $state(saved.location);
+	let cities = $state(readMemberCities());
+	let investType = $state(saved.investType);
+	let otherType = $state(saved.otherType);
+	let doors = $state(saved.doors);
+	let budget = $state(saved.budget);
+	let timeline = $state(saved.timeline);
 	let heading = $state();
 
 	const id = $derived(STEPS[step]);
 	const why = $derived(whyFor(experience));
 	const options = $derived(goalsFor(experience));
+	const budgetLabels = BUDGETS.map((option) => option.label);
+	const typeLabels = INVEST_TYPES.map((type) => type.label);
 	const questions = {
-		experience: { title: 'How much have you done in real estate?', sub: 'Pick the one that fits.' },
+		location: { title: 'Where are you located?', sub: 'Your town or city.' },
+		markets: {
+			title: 'Which markets are you interested in?',
+			sub: 'Pick up to 5. We’ll show their prices, rents and news.'
+		},
+		type: { title: 'What do you invest in?', sub: 'Pick the closest fit.' },
+		doors: { title: 'How many doors do you have?', sub: 'Pick the one that fits.' },
+		budget: { title: 'What’s your price range?', sub: 'For the homes you want to buy.' },
+		timeline: { title: 'When do you want to buy?', sub: 'Pick the one that fits.' },
+		experience: {
+			title: 'What’s your skill level?',
+			sub: 'How much have you done in real estate?'
+		},
 		goals: { title: 'What do you want out of it?', sub: 'Pick as many as you like.' }
 	};
 	const title = $derived(id === 'why' ? why.headline : questions[id].title);
@@ -43,10 +97,34 @@
 	}
 
 	function remember() {
-		saveJourney({ experience, goals: cleanGoals(experience, goals) });
+		const journey = saveJourney({
+			experience,
+			goals: cleanGoals(experience, goals),
+			location,
+			investType,
+			otherType,
+			doors,
+			budget,
+			timeline
+		});
+		saveMemberCities(cities);
+		seedFeed(journey);
 		const answers = readMemberAnswers();
 		if (!answers.role) saveMemberAnswers({ ...answers, role: roleFor(experience) });
 		pushMember();
+	}
+
+	function seedFeed(journey) {
+		seedFeedPrefs(localStorage, journey, cities);
+		if (readIntent()) return;
+		const market = cities.map((id) => marketForCityId(id)).find(Boolean);
+		if (!market) return;
+		saveIntent({
+			goal: goalFor(journey.investType),
+			market: market.code,
+			city: market.name.split(',')[0],
+			beds: 3
+		});
 	}
 
 	function next() {
@@ -89,7 +167,49 @@
 	</div>
 
 	<div class="onboarding__body">
-		{#if id === 'experience'}
+		{#if id === 'location'}
+			<Input
+				label="Town or city"
+				placeholder="Phoenix, AZ"
+				autocomplete="address-level2"
+				bind:value={location}
+			/>
+		{:else if id === 'markets'}
+			<CityPicker bind:ids={cities} />
+		{:else if id === 'type'}
+			<Select
+				label="Type of investing"
+				options={typeLabels}
+				value={INVEST_TYPES.find((type) => type.id === investType)?.label ?? ''}
+				onchange={(label) => (investType = INVEST_TYPES.find((type) => type.label === label).id)}
+			/>
+			{#if investType === 'other'}
+				<Input label="Tell us what" bind:value={otherType} />
+			{/if}
+		{:else if id === 'doors'}
+			<ChoiceList
+				label={title}
+				layout="column"
+				options={DOOR_OPTIONS}
+				selected={[doors]}
+				onpick={(value) => (doors = value)}
+			/>
+		{:else if id === 'budget'}
+			<Select
+				label="Price range"
+				options={budgetLabels}
+				value={BUDGETS.find((option) => option.id === budget)?.label ?? ''}
+				onchange={(label) => (budget = BUDGETS.find((option) => option.label === label).id)}
+			/>
+		{:else if id === 'timeline'}
+			<ChoiceList
+				label={title}
+				layout="column"
+				options={TIMELINES}
+				selected={[timeline]}
+				onpick={(value) => (timeline = value)}
+			/>
+		{:else if id === 'experience'}
 			<div class="onboarding__stack" role="radiogroup" aria-label="Experience">
 				{#each EXPERIENCE as option (option.id)}
 					<RadioCard
@@ -135,7 +255,7 @@
 			>
 				{why.cta.label}
 			</Button>
-			<Button variant="ghost" onclick={() => finish('/')}>Take me to the home page</Button>
+			<Button variant="ghost" onclick={() => finish('/')}>Show me my feed</Button>
 		{:else}
 			<Button
 				variant="primary"
@@ -146,7 +266,7 @@
 			>
 				Continue
 			</Button>
-			{#if id === 'goals'}
+			{#if id !== 'experience'}
 				<Button variant="ghost" onclick={next}>Skip this one</Button>
 			{/if}
 		{/if}
