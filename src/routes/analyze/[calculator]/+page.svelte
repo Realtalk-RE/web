@@ -641,6 +641,9 @@
 			onpost={postReceipt}
 			{tabs}
 		/>
+		<div class="calculator__form-link">
+			<Button variant="link" href="/analyze/property">Use the full property form</Button>
+		</div>
 		{#if flipReady}
 			<div class="calculator__flip-fix">
 				<MakeItWork calculator={shown} bind:values {elite} runs={reruns} />
@@ -1042,6 +1045,10 @@
 	.calculator__loan {
 		max-width: var(--rt-width-max);
 		margin: var(--rt-space-7) auto 0;
+	}
+	.calculator__form-link {
+		max-width: var(--rt-width-max);
+		margin: var(--rt-space-4) auto 0;
 	}
 	.calculator__flip-fix {
 		max-width: var(--rt-width-max);

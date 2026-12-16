@@ -17,6 +17,7 @@ export function activeSection(path) {
 }
 
 export const PAGES = {
+	research: { label: 'Research markets', href: '/map#research' },
 	guides: { label: 'Free guides', href: '/guides' },
 	people: { label: 'People', href: '/people' },
 	ask: { label: 'Ask David', href: '/ask' },
@@ -50,6 +51,7 @@ export function footerColumns({ beta = false } = {}) {
 			title: 'Tools',
 			links: [
 				section('map'),
+				PAGES.research,
 				section('analyze'),
 				section('doors'),
 				section('learn'),

@@ -12,19 +12,19 @@ Features with no flag already work in the browser today and gain account sync fr
 
 Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build Plan", Master Spec tab, plus its "Community platform v2" and "GreeneHouse setup" tabs.
 
-| Feature                               | Flag                       | Website files waiting on it                                                                                               |
-| ------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Reports and moderation                | `reports`                  | `src/lib/forums/ReportButton.svelte`, `report()` in `src/lib/forums/api.js`                                               |
-| Notifications                         | `notifications`            | `src/routes/me/notifications/*`, `listNotifications()` in `src/lib/forums/api.js`, `src/routes/analyze/ReviewDeal.svelte` |
-| Daily rates                           | `rates`                    | `src/lib/rates/*`, `src/routes/rates/*`, `src/routes/analyze/TodaysRate.svelte`                                           |
-| Behind the Shine signup               | `textletter`               | `src/routes/behind-the-shine/+page.svelte`                                                                                |
-| Forum channels                        | `channels` (not wired yet) | `src/lib/components/CategoryTabs`, `src/lib/calculators/reviewDeal.js`                                                    |
-| Deal Funnel (sync)                    | none, works in browser     | `src/lib/vault/deals.js`                                                                                                  |
-| Learn › Markets research              | none, shows “coming soon”  | `src/lib/learn/markets/*`, `src/routes/learn/markets/*`                                                                   |
-| Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
-| Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
-| Home Feed                             | none, works in browser     | `src/lib/home/Feed.svelte`, `src/lib/home/feed.js`                                                                        |
-| Your Market (sync)                    | done, needs deploy         | `src/lib/market/CityRent.svelte`, `src/lib/market/CityPicker.svelte`, `src/lib/member.js`                                 |
+| Feature                               | Flag                       | Website files waiting on it                                                                                                   |
+| ------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Reports and moderation                | `reports`                  | `src/lib/forums/ReportButton.svelte`, `report()` in `src/lib/forums/api.js`                                                   |
+| Notifications                         | `notifications`            | `src/routes/me/notifications/*`, `listNotifications()` in `src/lib/forums/api.js`, `src/routes/analyze/ReviewDeal.svelte`     |
+| Daily rates                           | `rates`                    | `src/lib/rates/*`, `src/routes/rates/*`, `src/routes/analyze/TodaysRate.svelte`                                               |
+| Behind the Shine signup               | `textletter`               | `src/routes/behind-the-shine/+page.svelte`                                                                                    |
+| Forum channels                        | `channels` (not wired yet) | `src/lib/components/CategoryTabs`, `src/lib/calculators/reviewDeal.js`                                                        |
+| Deal Funnel (sync)                    | none, works in browser     | `src/lib/vault/deals.js`                                                                                                      |
+| Learn › Markets research              | none, shows “coming soon”  | `src/lib/learn/markets/*`, `src/routes/learn/markets/*`                                                                       |
+| Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                        |
+| Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                            |
+| Home Feed                             | none, works in browser     | `src/lib/home/Feed.svelte`, `src/lib/home/feed.js`                                                                            |
+| Your Market (sync)                    | done, needs deploy         | `src/lib/market/YourMarket.svelte`, `src/lib/market/CityRent.svelte`, `src/lib/market/CityPicker.svelte`, `src/lib/member.js` |
 
 ---
 
@@ -736,7 +736,7 @@ turns on the "Read the recap" button.
 
 - `/welcome` has a new step, "Which cities are you watching?" (up to 5). `/welcome?step=cities&next=/` opens that step alone.
 - The step suggests the city nearest the member: from their IP address when MaxMind is set up, otherwise nothing until they search.
-- Everyone sees "Rent in your city" first on the feed (signed in or not), above the breaking news bar, "Jump back in" and the news, on phone and desktop: a city search, the visitor's city tags and one large rent chart. It replaced the four-tab "Your market" chart and is no longer in the Tools column.
+- Everyone sees "Your market" first on the feed (signed in or not), above "Rent in your city", the breaking news bar, "Jump back in" and the news, on phone and desktop: the cities picked in the welcome step as tags, a one-line summary, price, rent, days on market and new supply with their one-year change, and one chart that shows all four on a single percent-change scale with the picked figure in bold (`src/lib/market/YourMarket.svelte`, `MarketChart.svelte`, `yourMarket.js`). With no cities picked it uses the city nearest the visitor's IP address, without saving it, or offers "Pick your cities" and "Use my location". Below it, "Rent in your city" keeps a city search, the visitor's city tags and one large rent chart.
 - The chart opens on the first city picked in the welcome step. Without one it uses the browser's location if the visitor already allowed it, then their IP address (needs the MaxMind keys below), then the main city in their device's time zone, then Phoenix. "Use my location" asks for the exact spot; that position stays in the browser (`src/lib/market/visitorCity.js`).
 - The tags beside the search are the visitor's watchlist (`src/lib/market/watchlist.svelte.js`), kept in the browser under `rt-watched-markets`. It starts with the welcome step's cities, or our five main markets, plus the guessed city. Looking up a city adds and selects its tag; the x on any other tag removes it. It is separate from Subscribe on market pages. To follow a member across devices it needs an endpoint.
 - Chosen cities are research market ids (e.g. `phoenix-az`), kept in the browser under `rt-member-cities` (`readMemberCities` / `saveMemberCities` in `src/lib/member.js`).
