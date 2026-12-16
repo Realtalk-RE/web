@@ -70,7 +70,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		max-width: var(--rt-width-read);
-		margin: 1.25rem auto 0;
+		margin: var(--rt-space-5) auto 0;
 		text-align: center;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);

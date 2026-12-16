@@ -1,4 +1,5 @@
 <script>
+	import Surface from '../Surface/Surface.svelte';
 	/**
 	 * RealTalk PriceReport — canvas artboard 12 "What did you pay?". What members paid for
 	 * landlord services in one zip: a compact zip switch, then each service with its median,
@@ -20,6 +21,7 @@
 
 	const money = (v) => `$${v.toLocaleString('en-US')}`;
 </script>
+<Surface padded={false} fill>
 
 <div class="rt-price-report">
 	{#if zips.length}
@@ -61,16 +63,14 @@
 	{#if source}<span class="rt-price-report__soft rt-price-report__source">{source}</span>{/if}
 </div>
 
+</Surface>
 <style>
 	.rt-price-report {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
 		padding: 1.5rem;
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-lift);
+		border-radius: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -130,7 +130,7 @@
 	.rt-price-report__action {
 		height: 3rem;
 		border: 0;
-		border-radius: calc(var(--rt-radius-squircle-40) - 1.5rem);
+		border-radius: calc(var(--rt-radius-card) - 1.5rem);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-ink);
 		color: var(--rt-paper);

@@ -112,7 +112,7 @@
 		position: absolute;
 		inset: 0 auto 0 0;
 		background: color-mix(in srgb, var(--rt-ink) 6%, transparent);
-		transition: width 360ms cubic-bezier(0.2, 0.7, 0.3, 1);
+		transition: width var(--rt-motion-slow) var(--rt-motion-ease);
 	}
 	.rt-post-poll__result--lead {
 		color: var(--rt-blue-text);
@@ -126,7 +126,7 @@
 		position: relative;
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 	.rt-post-poll__share {
 		font-variant-numeric: tabular-nums;

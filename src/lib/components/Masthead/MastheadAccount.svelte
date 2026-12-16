@@ -10,13 +10,15 @@
 		avatar = '',
 		avatarSeed = '',
 		alerts = 0,
+		squadInvites = 0,
 		onsignin,
 		onsubscribe,
 		onprofile,
 		onsettings,
 		onsignout,
 		onsaved,
-		onalerts
+		onalerts,
+		onsquad
 	} = $props();
 
 	let menuOpen = $state(false);
@@ -86,6 +88,18 @@
 		>
 			<Icon name="bell" size={20} />
 			{#if alerts}<span class="rt-masthead-account__dot" aria-hidden="true"></span>{/if}
+		</button>
+	{/if}
+
+	{#if onsquad && account !== 'signedOut'}
+		<button
+			type="button"
+			class="rt-masthead-account__icon"
+			aria-label={squadInvites ? `Your squad, ${squadInvites} invites` : 'Your squad'}
+			onclick={() => onsquad()}
+		>
+			<Icon name="people" size={20} />
+			{#if squadInvites}<span class="rt-masthead-account__dot" aria-hidden="true"></span>{/if}
 		</button>
 	{/if}
 

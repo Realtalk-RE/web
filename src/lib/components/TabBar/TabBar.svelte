@@ -39,7 +39,7 @@
 	.rt-tab-bar {
 		display: inline-flex;
 		gap: 0.25rem;
-		padding: 0.375rem;
+		padding: var(--rt-space-2);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-lift);

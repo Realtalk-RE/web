@@ -63,13 +63,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 3.5rem 1.5rem 1rem;
+		padding: var(--rt-space-8) 1.5rem 1rem;
 	}
 	.rt-spouse-link__brand {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-size: 1.0625rem;
+		font-size: var(--rt-body-size);
 		font-weight: 600;
 		letter-spacing: -0.045em;
 	}
@@ -86,13 +86,13 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 		padding: 0 1.5rem;
 	}
 	.rt-spouse-link__from {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 	}
 	.rt-spouse-link__photo {
 		width: 100%;

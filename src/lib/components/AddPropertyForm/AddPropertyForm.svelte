@@ -44,6 +44,10 @@
 
 	async function lookUp() {
 		if (!query.trim() || busy) return;
+		if (/^https?:/i.test(query.trim())) {
+			error = 'Type the address instead of a link.';
+			return;
+		}
 		step = 'looking';
 		error = '';
 		try {
@@ -131,14 +135,14 @@
 <section class="rt-add-property" class:rt-add-property--plain={plain} aria-label="Add a property">
 	<div class="rt-add-property__find">
 		<div class="rt-add-property__query" onkeydowncapture={onQueryKeydown}>
-			<Input label="Listing link or address" bind:value={query} />
+			<Input label="Address" bind:value={query} />
 		</div>
 		<Button variant="outline" size="large" shape="squircle" disabled={!query.trim() || busy} onclick={lookUp}>
 			{step === 'looking' ? 'Looking…' : 'Look up'}
 		</Button>
 	</div>
 	{#if !found}
-		<p class="rt-add-property__hint">Paste a Zillow, Redfin or Realtor.com link, or type the street, city and state.</p>
+		<p class="rt-add-property__hint">Type the street, city and state.</p>
 	{/if}
 
 	{#if found}

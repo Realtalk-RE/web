@@ -91,7 +91,7 @@
 	}
 	.program__points {
 		margin: 0;
-		padding-left: 1.25rem;
+		padding-left: var(--rt-space-5);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);

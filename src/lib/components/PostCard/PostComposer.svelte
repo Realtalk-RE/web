@@ -66,7 +66,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		padding: 1.25rem 1.5rem;
+		padding: var(--rt-space-5) 1.5rem;
 		border-bottom: 1px solid var(--rt-line);
 	}
 
@@ -118,14 +118,14 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5rem;
-		margin-left: 3.25rem;
+		margin-left: var(--rt-space-7);
 	}
 	.rt-post-composer__chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		height: 2.5rem;
-		padding: 0 0.875rem;
+		padding: 0 var(--rt-space-4);
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);

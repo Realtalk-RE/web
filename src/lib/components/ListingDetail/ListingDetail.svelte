@@ -34,6 +34,7 @@
 		ctaLabel = 'Run my numbers',
 		onback,
 		oncta,
+		extra,
 		variant = 'mobile'
 	} = $props();
 
@@ -94,6 +95,10 @@
 				</div>
 			{/each}
 		</div>
+
+		{#if extra}
+			<div class="rt-listing-detail__extra">{@render extra()}</div>
+		{/if}
 
 		<div class="rt-listing-detail__row">
 			<Avatar src={postedByAvatarSrc} seed={postedByName} alt={postedByName} size={40} />
@@ -193,7 +198,7 @@
 		position: absolute;
 		bottom: 0.875rem;
 		right: 0.875rem;
-		padding: 0.1875rem 0.625rem;
+		padding: var(--rt-space-1) var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
 		background: rgba(11, 18, 32, 0.6);
 		color: var(--rt-paper);
@@ -201,7 +206,7 @@
 	}
 
 	.rt-listing-detail__body {
-		padding: 1.25rem;
+		padding: var(--rt-space-5);
 	}
 
 	.rt-listing-detail__title {
@@ -230,7 +235,7 @@
 	}
 	.rt-listing-detail__stat-value {
 		font-size: var(--rt-title-size);
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--rt-ink);
 	}
 	.rt-listing-detail__stat-label {
@@ -238,11 +243,15 @@
 		color: var(--rt-ink-2);
 	}
 
+	.rt-listing-detail__extra {
+		padding-bottom: var(--rt-space-3);
+	}
+
 	.rt-listing-detail__row {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.625rem 0;
+		padding: var(--rt-space-3) 0;
 	}
 	.rt-listing-detail__row-text {
 		display: flex;
@@ -251,7 +260,7 @@
 	.rt-listing-detail__row-title {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		font-size: var(--rt-body-size);
 		font-weight: 600;
 		color: var(--rt-ink);
@@ -277,7 +286,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 1rem 1.25rem;
+		padding: 1rem var(--rt-space-5);
 	}
 
 	/* Desktop — lives inside SearchMap's homes panel, which supplies the card. */
@@ -313,7 +322,7 @@
 	}
 	.rt-listing-detail__price-current {
 		font-size: var(--rt-title-size);
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--rt-ink);
 	}
 	.rt-listing-detail__cut {

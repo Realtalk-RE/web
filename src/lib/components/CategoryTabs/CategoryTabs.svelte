@@ -51,7 +51,7 @@
 <style>
 	.rt-category-tabs {
 		display: flex;
-		gap: 2.5rem;
+		gap: var(--rt-space-7);
 		border-bottom: 1px solid var(--rt-line);
 		overflow-x: auto;
 		scrollbar-width: none;
@@ -85,7 +85,7 @@
 		border-bottom: 0;
 	}
 	.rt-category-tabs--compact .rt-category-tabs__tab {
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 	.rt-category-tabs--compact .rt-category-tabs__tab img {
 		width: 2rem;
@@ -100,7 +100,7 @@
 	}
 	.rt-category-tabs--grid .rt-category-tabs__tab {
 		justify-self: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 	.rt-category-tabs--grid .rt-category-tabs__tab img {
 		width: 2rem;
@@ -117,13 +117,13 @@
 	.rt-category-tabs--bar .rt-category-tabs__tab,
 	.rt-category-tabs--strip .rt-category-tabs__tab {
 		justify-content: flex-end;
-		gap: 0.375rem;
-		padding: 0.625rem 1rem 0;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-3) 1rem 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		letter-spacing: var(--rt-body-tracking);
-		font-weight: 500;
-		transition: background-color 0.2s ease;
+		font-weight: 600;
+		transition: background-color var(--rt-motion) ease;
 	}
 	@media (hover: hover) {
 		.rt-category-tabs--bar .rt-category-tabs__tab:hover,
@@ -158,7 +158,7 @@
 		height: 1.5rem;
 	}
 	.rt-category-tabs--strip .rt-category-tabs__label {
-		padding-bottom: 0.625rem;
+		padding-bottom: var(--rt-space-3);
 	}
 
 	.rt-category-tabs--bar .rt-category-tabs__tab[aria-current='page'],

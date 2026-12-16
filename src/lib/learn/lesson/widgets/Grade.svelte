@@ -119,7 +119,7 @@
 			transition: d var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 		.rain {
-			animation: fall 1.2s linear infinite;
+			animation: fall var(--rt-motion-slow) linear infinite;
 		}
 	}
 	@keyframes fall {

@@ -5,7 +5,8 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ProfileHeader from '#lib/components/ProfileHeader/ProfileHeader.svelte';
-	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
+	import ProfileTabs, { profileTabIcons } from '#lib/components/ProfileHeader/ProfileTabs.svelte';
+	import TownView from '#lib/portfolio/TownView.svelte';
 	import ReportButton from '#lib/forums/ReportButton.svelte';
 	import { me } from '#lib/forums/me.svelte.js';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
@@ -17,9 +18,14 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import PostManager from '#lib/forums/PostManager.svelte';
+	import SocialLinks from '#lib/forums/SocialLinks.svelte';
+	import FollowList from '#lib/forums/FollowList.svelte';
 	import * as api from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
+	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
+	import { listPublicDoors } from '#lib/portfolio/api.js';
+	import { publicDoorRow } from '#lib/portfolio/holdings.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	const ctx = useClerkContext();
@@ -34,10 +40,18 @@
 	let tab = $state('posts');
 	let tabLoading = $state(false);
 	let mine = $state(false);
+	let listOpen = $state(false);
+	let listKind = $state('followers');
+	let doors = $state([]);
+	const profileTabs = [
+		...api.PROFILE_TABS,
+		{ id: 'town', label: 'Town', icon: profileTabIcons.doors }
+	];
 
 	async function load(h) {
 		status = 'loading';
 		tab = 'posts';
+		doors = [];
 		try {
 			const result = await api.getPublicProfile(h);
 			if (!result) {
@@ -60,11 +74,59 @@
 		load(h);
 	});
 
+	function showList(kind) {
+		listKind = kind;
+		listOpen = true;
+	}
+
+	async function refreshCounts() {
+		const result = await api.getPublicProfile(profile.handle).catch(() => null);
+		if (result) {
+			profile = {
+				...profile,
+				followers: result.profile.followers,
+				following: result.profile.following,
+				isFollowing: result.profile.isFollowing
+			};
+		}
+	}
+
+	async function toggleFollow() {
+		if (!signedIn) return goto(signInHref());
+		const next = !profile.isFollowing;
+		const before = profile;
+		profile = {
+			...profile,
+			isFollowing: next,
+			followers: Math.max(0, profile.followers + (next ? 1 : -1))
+		};
+		try {
+			const result = await api.setFollow(profile.handle, next);
+			profile = { ...profile, isFollowing: result.following, followers: result.followers };
+		} catch {
+			profile = before;
+		}
+	}
+
 	async function selectTab(id) {
 		if (id === tab) return;
 		tab = id;
+		if (id === 'town') {
+			posts = [];
+			return;
+		}
 		if (id === 'doors') {
 			posts = [];
+			tabLoading = true;
+			try {
+				const found = await listPublicDoors(handle);
+				if (tab === id) doors = found.map(publicDoorRow);
+			} catch (err) {
+				if (tab === id) doors = [];
+				flash(err instanceof Error ? err.message : 'Could not load this tab.');
+			} finally {
+				if (tab === id) tabLoading = false;
+			}
 			return;
 		}
 		tabLoading = true;
@@ -95,7 +157,7 @@
 			title: 'No takes on stories yet',
 			note: (h) => `When @${h} weighs in on a story, it shows up here.`
 		},
-		doors: { icon: 'lock', title: 'Doors are private', note: (h) => `@${h} hasn’t shared any.` }
+		doors: { icon: 'home', title: 'No public doors', note: (h) => `@${h} hasn’t shared any.` }
 	};
 
 	function flash(message) {
@@ -265,8 +327,24 @@
 						{ icon: 'calendar', label: api.joinedLabel(profile.joinedAt) },
 						{ icon: 'chat', label: postsLabel(profile.posts) }
 					]}
-					actions={false}
+					followers={profile.followers}
+					following={profile.following}
+					isFollowing={profile.isFollowing}
+					actions
+					messageable={false}
+					followable={!mine}
+					onfollow={toggleFollow}
+					onfollowers={() => showList('followers')}
+					onfollowing={() => showList('following')}
 				/>
+				<FollowList
+					bind:open={listOpen}
+					handle={profile.handle}
+					kind={listKind}
+					{signedIn}
+					onchange={refreshCounts}
+				/>
+				<SocialLinks {profile} />
 				{#if me.handle !== profile.handle}
 					<div class="profile__report">
 						<ReportButton
@@ -278,12 +356,16 @@
 					</div>
 				{/if}
 				<div class="profile__tabs">
-					<ProfileTabs tabs={api.PROFILE_TABS} active={tab} onchange={selectTab} />
+					<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
 				</div>
 				<div class="profile__feed">
 					<FeedColumn title="">
 						{#if tabLoading}
 							<Skeleton kind="post" count={2} label="Loading {tab}" />
+						{:else if tab === 'town'}
+							<TownView {handle} />
+						{:else if tab === 'doors' && doors.length}
+							<PortfolioList properties={doors} addLabel="" />
 						{:else}
 							{#each posts as p, i (p.id)}
 								{#if p.poll || p.embed}

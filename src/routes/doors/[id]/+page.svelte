@@ -13,7 +13,8 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
-	import { listPortfolio } from '#lib/portfolio/api.js';
+	import Toggle from '#lib/components/Toggle/Toggle.svelte';
+	import { getPublicDoor, listPortfolio, setDoorPublic } from '#lib/portfolio/api.js';
 	import { isDemoId, listDemo, listGuest } from '#lib/portfolio/guest.js';
 	import { VALUE_FIELD, editPath } from '#lib/portfolio/edit.js';
 	import { propertyTypes } from '#lib/properties/types.js';
@@ -39,6 +40,10 @@
 	const authKnown = $derived(ctx.isLoaded);
 
 	let property = $state(null);
+	let publicDoor = $state(null);
+	let isPublic = $state(false);
+	let shareNote = $state('');
+	let sharing = $state(false);
 	let loading = $state(true);
 	let loadError = $state('');
 	let range = $state('1Y');
@@ -56,6 +61,12 @@
 					: listGuest();
 			if (request !== latestRequest) return;
 			property = body.properties.find((p) => p.id === id) ?? null;
+			isPublic = !!property?.is_public;
+			publicDoor = null;
+			if (!property && !isDemoId(id)) {
+				publicDoor = await getPublicDoor(id).catch(() => null);
+				if (request !== latestRequest) return;
+			}
 		} catch (err) {
 			if (request !== latestRequest) return;
 			property = null;
@@ -71,7 +82,34 @@
 	});
 
 	const shown = $derived(authKnown && !loading && !loadError ? property : null);
+	const publicShown = $derived(authKnown && !loading && !loadError ? publicDoor : null);
+	const canShare = $derived(!!shown && signedIn && !isDemoId(shown.id));
 	const metrics = $derived(shown ? metricsOf(shown) : null);
+	const publicStats = $derived(
+		publicShown
+			? [
+					{ label: 'Value', value: money(publicShown.value) },
+					{ label: 'Rent / mo', value: money(publicShown.monthly_rent) },
+					{
+						label: 'Cash flow / mo',
+						value: signed(publicShown.monthly_cash_flow),
+						tone: publicShown.monthly_cash_flow > 0 ? 'up' : undefined
+					},
+					{ label: 'Equity', value: money(publicShown.equity) }
+				]
+			: []
+	);
+	const publicIntro = $derived(
+		publicShown
+			? [
+					publicShown.city,
+					propertyTypes.find((t) => t.id === publicShown.type)?.name,
+					publicShown.purchased_year && `Bought ${publicShown.purchased_year}`
+				]
+					.filter(Boolean)
+					.join(' · ')
+			: ''
+	);
 	const typeName = $derived(propertyTypes.find((t) => t.id === shown?.type)?.name ?? '');
 	const intro = $derived(
 		shown ? [shown.address, shown.city, typeName].filter(Boolean).join(' · ') : ''
@@ -113,25 +151,57 @@
 	);
 	const gain = $derived(metrics && metrics.gain !== null ? headlineOf(metrics) : null);
 
+	async function changePublic(next) {
+		if (sharing || !shown) return;
+		sharing = true;
+		shareNote = '';
+		try {
+			await setDoorPublic(shown.id, next);
+			property = { ...property, is_public: next };
+		} catch (err) {
+			isPublic = !next;
+			shareNote = err.message;
+		} finally {
+			sharing = false;
+		}
+	}
+
+	async function copyLink() {
+		try {
+			await navigator.clipboard.writeText(`${window.location.origin}/doors/${shown.id}`);
+			shareNote = 'Link copied.';
+		} catch {
+			shareNote = 'Copy the link from the address bar.';
+		}
+	}
+
 	function edit(field) {
 		goto(resolve(editPath(shown.id, { from: 'door', field })));
 	}
 </script>
 
-<svelte:head><title>{shown?.name ?? 'Property'} · My doors · RealTalk</title></svelte:head>
+<svelte:head>
+	<title>{shown?.name ?? publicShown?.name ?? 'Property'} · RealTalk</title>
+</svelte:head>
 
 <div class="door-page">
-	<PageSheet title={shown?.name ?? 'Property'} {intro} ruled={false}>
+	<PageSheet
+		title={shown?.name ?? publicShown?.name ?? 'Property'}
+		intro={intro || publicIntro}
+		ruled={false}
+	>
 		{#snippet action()}
 			<div class="door-page__actions">
-				<Button
-					variant="outline"
-					size="compact"
-					aria-label="All my doors"
-					onclick={() => goto(resolve('/portfolio'))}
-				>
-					All
-				</Button>
+				{#if shown}
+					<Button
+						variant="outline"
+						size="compact"
+						aria-label="All my doors"
+						onclick={() => goto(resolve('/portfolio'))}
+					>
+						All
+					</Button>
+				{/if}
 				{#if shown && !isDemoId(shown.id)}
 					<Button variant="primary" size="compact" onclick={() => edit()}>Edit</Button>
 				{/if}
@@ -165,8 +235,24 @@
 					<Button variant="outline" onclick={() => load(page.params.id)}>Try again</Button>
 				{/snippet}
 			</EmptyState>
+		{:else if publicShown}
+			<div class="door">
+				<div class="door__stats">
+					<StatStrip stats={publicStats} />
+				</div>
+				<figure class="door__preview">
+					<img src={homeImageOf(publicShown.type)} alt="" />
+					<figcaption>
+						<b>{publicShown.name}</b>
+						<span>
+							Shared by
+							<a href={resolve(`/profile/${publicShown.handle}`)}>@{publicShown.handle}</a>
+						</span>
+					</figcaption>
+				</figure>
+			</div>
 		{:else if !shown}
-			<EmptyState fill icon="briefcase" title="This property isn’t in your doors">
+			<EmptyState fill icon="briefcase" title="This property isn’t available">
 				{#snippet action()}
 					<Button variant="outline" onclick={() => goto(resolve('/portfolio'))}>
 						Back to my doors
@@ -175,6 +261,22 @@
 			</EmptyState>
 		{:else}
 			<div class="door">
+				{#if canShare}
+					<div class="door__share">
+						<Toggle
+							trailing
+							title="Public"
+							subtitle="Anyone with the link sees the numbers, never the address."
+							bind:checked={isPublic}
+							disabled={sharing}
+							onchange={changePublic}
+						/>
+						{#if isPublic}
+							<Button variant="outline" size="compact" onclick={copyLink}>Copy link</Button>
+						{/if}
+						{#if shareNote}<p class="door__share-note" role="status">{shareNote}</p>{/if}
+					</div>
+				{/if}
 				{#if gain}
 					<p class="door__gain" class:door__gain--up={gain.up}>{gain.text}</p>
 				{/if}
@@ -240,6 +342,20 @@
 </div>
 
 <style>
+	.door__share {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--rt-space-3);
+	}
+	.door__share-note {
+		margin: 0;
+		flex-basis: 100%;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
 	.door__cards {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);

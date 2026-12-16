@@ -128,7 +128,7 @@
 		justify-content: center;
 		cursor: pointer;
 		transition:
-			border-color 0.12s ease-out,
+			border-color var(--rt-motion-press) ease-out,
 			box-shadow 0.12s ease-out;
 	}
 	.rt-select__field--open,
@@ -165,7 +165,7 @@
 		bottom: 0;
 		display: flex;
 		align-items: center;
-		transition: transform 0.12s ease-out;
+		transition: transform var(--rt-motion-press) ease-out;
 	}
 	.rt-select__field--open .rt-select__chevron {
 		transform: rotate(180deg);

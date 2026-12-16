@@ -84,7 +84,7 @@
 	.num {
 		fill: var(--rt-ink);
 		font-family: var(--rt-font-family);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.used {

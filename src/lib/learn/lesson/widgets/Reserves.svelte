@@ -95,7 +95,7 @@
 	.num {
 		fill: var(--rt-paper);
 		font-family: var(--rt-font-family);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.line {
 		fill: none;
@@ -114,7 +114,7 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.line {
 			stroke-dasharray: 1;
-			animation: draw 700ms var(--rt-motion-ease-out) both;
+			animation: draw var(--rt-motion-slow) var(--rt-motion-ease-out) both;
 		}
 	}
 	@keyframes draw {

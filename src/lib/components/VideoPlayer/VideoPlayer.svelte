@@ -220,7 +220,7 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform 0.4s ease-out;
+		transition: transform var(--rt-motion-slow) ease-out;
 	}
 	.rt-video-player__poster--playing {
 		transform: scale(1.04);
@@ -270,18 +270,18 @@
 	}
 	.rt-video-player__caption {
 		align-self: center;
-		padding: 0.375rem 0.875rem;
+		padding: var(--rt-space-2) var(--rt-space-4);
 		border-radius: var(--rt-radius-pill);
 		background: color-mix(in srgb, var(--rt-ink) 72%, transparent);
-		font-size: 1.0625rem;
-		line-height: 1.5rem;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 	}
 
 	.rt-video-player__scrub {
 		position: relative;
 		display: flex;
 		align-items: center;
-		gap: 3px;
+		gap: var(--rt-space-1);
 		height: 1.25rem;
 		cursor: pointer;
 		pointer-events: auto;
@@ -345,10 +345,10 @@
 	}
 	.rt-video-player__cc {
 		height: 1.375rem;
-		padding: 0 0.375rem;
+		padding: 0 var(--rt-space-2);
 		border-radius: 0.375rem;
 		box-shadow: inset 0 0 0 2px var(--rt-on-cta);
-		font-size: 0.75rem;
+		font-size: var(--rt-meta-size);
 		line-height: 1.375rem;
 		font-weight: 600;
 	}
@@ -460,7 +460,7 @@
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		font-weight: 600;
 	}
 	.rt-video-player__chapter[aria-current='true'] {

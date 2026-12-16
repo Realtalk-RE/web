@@ -113,7 +113,7 @@
 	.rt-map-legend-chip__range {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		color: var(--rt-ink-2);
 	}
 
@@ -132,8 +132,8 @@
 	.rt-map-legend-card {
 		display: flex;
 		align-items: center;
-		gap: 1.25rem;
-		padding: 0.75rem 0.5rem 0.75rem 1.25rem;
+		gap: var(--rt-space-5);
+		padding: 0.75rem 0.5rem 0.75rem var(--rt-space-5);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);

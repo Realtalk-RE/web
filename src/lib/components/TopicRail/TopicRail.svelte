@@ -113,10 +113,10 @@
 		flex-shrink: 0;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		height: 2rem;
 		border: none;
-		padding: 0 0.875rem 0 0.625rem;
+		padding: 0 var(--rt-space-4) 0 var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		font-family: var(--rt-font-family);
@@ -126,7 +126,7 @@
 		color: var(--rt-ink-2);
 		cursor: pointer;
 		transition:
-			background-color 0.15s ease,
+			background-color var(--rt-motion-press) ease,
 			color 0.15s ease;
 	}
 
@@ -209,7 +209,7 @@
 		display: flex;
 		align-items: center;
 		height: 2.75rem;
-		padding: 0 0.875rem;
+		padding: 0 var(--rt-space-4);
 		color: var(--rt-ink);
 		text-decoration: none;
 		text-underline-offset: 6px;

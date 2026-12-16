@@ -74,7 +74,7 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.learn__points li {
-			animation: enter 520ms var(--rt-motion-ease) backwards;
+			animation: enter var(--rt-motion-slow) var(--rt-motion-ease) backwards;
 		}
 	}
 	@keyframes enter {

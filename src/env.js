@@ -19,6 +19,9 @@ export const variables = defineEnvVars({
 	KIT_API_KEY: optional(
 		'Kit v4 API key. The Behind the Shine signup (/behind-the-shine/subscribe) saves subscribers to Kit with it.'
 	),
+	FEEDBACK_WEBHOOK_URL: optional(
+		'Where /feedback sends notes: a Slack incoming webhook or any URL that accepts a JSON POST. Without it the feedback page opens the email app instead.'
+	),
 	MAXMIND_ACCOUNT_ID: optional(
 		'MaxMind GeoLite account ID. With the license key, /api/v1/research/near-me guesses a member’s city from their IP address. Free, 1,000 lookups a day.'
 	),

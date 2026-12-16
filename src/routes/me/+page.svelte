@@ -84,7 +84,7 @@
 			profile={{
 				name: displayName,
 				handle: handle ? `@${handle}` : email,
-				avatarSrc: ctx.user?.imageUrl ?? '',
+				avatarSrc: forum.myAvatar(ctx.user),
 				onclick: () => goto('/me/profile')
 			}}
 			{groups}

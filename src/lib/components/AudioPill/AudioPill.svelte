@@ -1,6 +1,5 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	import Logo from '../Logo/Logo.svelte';
 
 	let {
 		title = '',
@@ -21,11 +20,14 @@
 
 	const SEEK_STEPS = 1000;
 	const SKIP_BACK_SECONDS = 10;
+	const TICKER_SECONDS_PER_CHARACTER = 0.45;
+	const TICKER_MIN_SECONDS = 14;
 
 	const active = $derived(playing || loading);
 	const fraction = $derived(duration > 0 ? Math.min(time / duration, 1) : 0);
 	const remaining = $derived(Math.max(duration - time, 0));
 	const showSeek = $derived(!live && duration > 0);
+	const tickerSeconds = $derived(Math.max(title.length * TICKER_SECONDS_PER_CHARACTER, TICKER_MIN_SECONDS));
 
 	function clock(seconds) {
 		const whole = Math.floor(seconds);
@@ -53,15 +55,12 @@
 {/snippet}
 
 {#snippet thumb()}
-	<span class="rt-audio-pill__thumb">
-		<Logo kind="mark" size={16} />
-	</span>
 	<img
 		class="rt-audio-pill__show"
 		src="/brand/david-greene-show.jpg"
 		alt="The David Greene Show"
-		width="28"
-		height="28"
+		width="36"
+		height="36"
 	/>
 {/snippet}
 
@@ -75,7 +74,7 @@
 
 {#snippet ticker()}
 	<span class="rt-audio-pill__text rt-audio-pill__ticker">
-		<span class="rt-audio-pill__ticker-track">
+		<span class="rt-audio-pill__ticker-track" style:--ticker-seconds="{tickerSeconds}s">
 			{#each [0, 1] as copy (copy)}
 				<span class="rt-audio-pill__ticker-item" aria-hidden={copy === 1 ? 'true' : undefined}>
 					{#if live}<span class="rt-audio-pill__dot"></span>{/if}{title}
@@ -158,6 +157,7 @@
 {:else}
 	<div
 		class="rt-audio-pill rt-audio-pill--bar"
+		data-theme="light"
 		class:rt-audio-pill--playing={playing}
 		class:rt-audio-pill--loading={loading}
 	>
@@ -219,8 +219,7 @@
 		align-items: center;
 		gap: var(--rt-space-1);
 		height: 100%;
-		min-height: 2.25rem;
-		padding-right: var(--rt-space-1);
+		padding: var(--rt-space-2);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 	}
@@ -232,7 +231,7 @@
 		align-items: center;
 		gap: var(--rt-space-3);
 		height: 100%;
-		padding: 0 0 0 var(--rt-space-1);
+		padding: 0;
 		border: 0;
 		background: none;
 		color: inherit;
@@ -247,22 +246,10 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 
-	.rt-audio-pill__thumb {
-		flex: none;
-		display: grid;
-		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
-		overflow: hidden;
-		border-radius: 50%;
-		background: var(--rt-paper);
-		color: var(--rt-ink);
-	}
-
 	.rt-audio-pill__show {
 		flex: none;
-		width: 2.45rem;
-		height: 2.45rem;
+		width: 2.25rem;
+		height: 2.25rem;
 		border-radius: calc(var(--rt-radius-squircle-24) / 4);
 		object-fit: cover;
 	}
@@ -274,10 +261,8 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		opacity: 0.6;
-		filter: blur(22px) saturate(1.6);
+		filter: blur(22px) saturate(1.6) brightness(0.4);
 		scale: 1.5;
-		mask-image: linear-gradient(90deg, #000, transparent 95%);
 		pointer-events: none;
 	}
 
@@ -289,11 +274,11 @@
 	.rt-audio-pill__title {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 0.875rem;
+		font-size: var(--rt-body-size);
 		line-height: 1.125rem;
 		font-weight: 600;
 	}
@@ -308,10 +293,10 @@
 	.rt-audio-pill__ticker-item {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
-		padding-right: 2.5rem;
+		gap: var(--rt-space-2);
+		padding-right: var(--rt-space-7);
 		white-space: nowrap;
-		font-size: 0.875rem;
+		font-size: var(--rt-body-size);
 		line-height: 1.125rem;
 		font-weight: 600;
 	}
@@ -395,7 +380,7 @@
 		opacity: 0;
 		transform: scale(0.4) rotate(-40deg);
 		transition:
-			opacity 180ms var(--rt-motion-ease),
+			opacity var(--rt-motion) var(--rt-motion-ease),
 			transform 360ms var(--rt-motion-ease);
 	}
 	.rt-audio-pill__icon--on {
@@ -420,7 +405,7 @@
 		background: var(--rt-paper);
 		transform: scaleX(var(--progress));
 		transform-origin: left center;
-		transition: transform 250ms linear;
+		transition: transform var(--rt-motion) linear;
 	}
 
 	.rt-audio-pill--open {
@@ -512,19 +497,19 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-audio-pill {
-			animation: rt-audio-pill-pop 280ms var(--rt-motion-ease) backwards;
+			animation: rt-audio-pill-pop var(--rt-motion) var(--rt-motion-ease) backwards;
 		}
 		.rt-audio-pill__ticker-track {
-			animation: rt-audio-pill-ticker 14s linear infinite;
+			animation: rt-audio-pill-ticker var(--ticker-seconds) linear infinite;
 		}
 		.rt-audio-pill--bar:hover .rt-audio-pill__ticker-track {
 			animation-play-state: paused;
 		}
 		.rt-audio-pill__dot {
-			animation: rt-audio-pill-blink 1.4s ease-in-out infinite;
+			animation: rt-audio-pill-blink var(--rt-motion-slow) ease-in-out infinite;
 		}
 		.rt-audio-pill--loading .rt-audio-pill__fill {
-			animation: rt-audio-pill-loading 900ms ease-in-out infinite;
+			animation: rt-audio-pill-loading var(--rt-motion-slow) ease-in-out infinite;
 		}
 	}
 

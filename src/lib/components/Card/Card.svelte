@@ -1,6 +1,6 @@
 <script>
 	let {
-		padding = '1rem',
+		padding = '0.75rem',
 		plainOnPhone = false,
 		flat = false,
 		media,
@@ -29,17 +29,16 @@
 		flex-direction: column;
 		height: 100%;
 		box-sizing: border-box;
-		border-radius: var(--rt-radius-squircle-40);
+		border-radius: var(--rt-radius-card);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-lift);
+		box-shadow: inset 0 0 0 1px var(--rt-card-edge);
 		overflow: hidden;
 	}
 
 	.rt-card--flat {
-		border-radius: var(--rt-radius-squircle-24);
-		box-shadow: none;
-		border: 1px solid var(--rt-line);
+		border-radius: var(--rt-radius-well);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
 	}
 
 	.rt-card__content {

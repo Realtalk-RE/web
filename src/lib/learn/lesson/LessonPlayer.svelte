@@ -302,7 +302,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--rt-space-1);
-		font-weight: 700;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		color: var(--rt-ink-2);
 	}
@@ -317,7 +317,7 @@
 		color: var(--rt-gold-4);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 700;
+		font-weight: 600;
 		pointer-events: none;
 	}
 	.player__stage {
@@ -349,7 +349,7 @@
 		text-wrap: pretty;
 	}
 	.player__prompt b {
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.player__foot,
 	.tray__actions {
@@ -438,16 +438,16 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.pop .player__star {
-			animation: spin-pop 700ms var(--rt-motion-ease);
+			animation: spin-pop var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 		.player__gain {
-			animation: float-up 900ms var(--rt-motion-ease-out) forwards;
+			animation: float-up var(--rt-motion-slow) var(--rt-motion-ease-out) forwards;
 		}
 		.tray--right .tray__icon {
-			animation: stamp 520ms var(--rt-motion-ease);
+			animation: stamp var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 		.tray--wrong {
-			animation: shake 360ms ease;
+			animation: shake var(--rt-motion-slow) ease;
 		}
 	}
 	@keyframes spin-pop {

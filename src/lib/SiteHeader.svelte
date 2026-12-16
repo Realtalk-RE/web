@@ -19,10 +19,14 @@
 	import { squad } from '#lib/squad/squad.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
+	import SquadSheet from '#lib/squad/SquadSheet.svelte';
 	import BriefPill from '#lib/brief/BriefPill.svelte';
 	import { registerSlot } from '#lib/brief/dock.svelte.js';
 	import { brief, setLive } from '#lib/brief/player.svelte.js';
 	import { calcFocus, quietBrief } from '#lib/calcFocus.svelte.js';
+	import { openRail } from '#lib/rail.svelte.js';
+
+	const TABS_ROW = 52;
 
 	const ctx = useClerkContext();
 
@@ -53,6 +57,7 @@
 	let hidden = $state(false);
 	let scrollAnchor = 0;
 	let phoneHeaderHeight = $state(0);
+	let deskHeaderHeight = $state(0);
 
 	$effect(() => {
 		if (!phoneHeaderHeight) return;
@@ -60,6 +65,12 @@
 	});
 
 	const onCalculator = $derived(/^\/analyze\/[^/]+/.test(page.url.pathname));
+
+	$effect(() => {
+		const hiding = hidden && !onCalculator;
+		const top = hiding || !deskHeaderHeight ? 0 : Math.max(deskHeaderHeight - TABS_ROW, 0);
+		document.documentElement.style.setProperty('--rail-top', `${top}px`);
+	});
 
 	function trackScroll() {
 		const maxY = document.documentElement.scrollHeight - window.innerHeight;
@@ -158,6 +169,7 @@
 
 <div
 	class="site-header site-header--desktop"
+	bind:offsetHeight={deskHeaderHeight}
 	class:site-header--hidden={hidden && !onCalculator}
 	class:site-header--member={subscribeState === 'member'}
 	class:site-header--plan-unknown={subscribeState === 'unknown'}
@@ -174,6 +186,8 @@
 		{avatarSeed}
 		{live}
 		{moreLinks}
+		squadInvites={squad.received.length}
+		onsquad={() => squad.openSheet()}
 		onsearchopen={() => (searchOpen = true)}
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto(signInHref())}
@@ -205,6 +219,7 @@
 			{sections}
 			{active}
 			{live}
+			onrail={openRail}
 			onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		/>
 	</div>
@@ -222,13 +237,14 @@
 </div>
 
 <SiteSearch bind:open={searchOpen} bind:query={searchQuery} />
+<SquadSheet />
 
 <style>
 	.site-header {
 		position: sticky;
 		top: 0;
 		z-index: var(--rt-z-header);
-		transition: transform 220ms ease-out;
+		transition: transform var(--rt-motion) ease-out;
 	}
 
 	.site-header:has(:global([aria-expanded='true'])),
@@ -260,15 +276,25 @@
 		display: none;
 	}
 
+	@media (min-width: 768px) {
+		.site-header--desktop {
+			margin-left: calc(var(--rail-width) * -1);
+			width: calc(100% + var(--rail-width));
+		}
+		.site-header--desktop :global(.rt-masthead__sections) {
+			padding-left: calc(var(--rail-width) + var(--rt-gutter));
+		}
+	}
+
 	.site-header__brief {
 		display: grid;
 		grid-template-rows: 0fr;
 		background: var(--rt-paper);
-		transition: grid-template-rows 320ms var(--rt-motion-ease-out);
+		transition: grid-template-rows var(--rt-motion-slow) var(--rt-motion-ease-out);
 	}
 	.site-header__brief--open {
 		grid-template-rows: 1fr;
-		animation: site-header-expand 320ms var(--rt-motion-ease-out);
+		animation: site-header-expand var(--rt-motion-slow) var(--rt-motion-ease-out);
 	}
 	.site-header__brief-clip {
 		min-height: 0;

@@ -1,0 +1,101 @@
+export const DEFAULT_CONTINGENCY = 10;
+export const NATIONAL_LABOR_INDEX = 100;
+
+const toNumber = (value) => {
+	if (value === '' || value == null) return NaN;
+	return Number(value);
+};
+
+export function resolveLaborIndex(...candidates) {
+	for (const candidate of candidates) {
+		const index = toNumber(candidate);
+		if (Number.isFinite(index) && index > 0) return index;
+	}
+	return NATIONAL_LABOR_INDEX;
+}
+
+export function resolveContingency(value) {
+	const percent = toNumber(value);
+	return Number.isFinite(percent) && percent >= 0 ? percent : DEFAULT_CONTINGENCY;
+}
+
+export function todayIso(now = new Date()) {
+	const month = String(now.getMonth() + 1).padStart(2, '0');
+	const day = String(now.getDate()).padStart(2, '0');
+	return `${now.getFullYear()}-${month}-${day}`;
+}
+
+export const bidMoney = (amount) => `$${Math.round(amount).toLocaleString('en-US')}`;
+
+export const bidDateLabel = (iso) =>
+	new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+		timeZone: 'UTC',
+		month: 'long',
+		day: 'numeric',
+		year: 'numeric'
+	});
+
+export function buildBid({
+	jobs = [],
+	allowances = [],
+	laborIndex,
+	contingencyPercent,
+	address = '',
+	date = todayIso()
+}) {
+	const index = resolveLaborIndex(laborIndex);
+	const lines = jobs
+		.map((job) => {
+			const material = Math.round(Number(job.materials) || 0);
+			const labor = Math.round(((Number(job.labor) || 0) * index) / NATIONAL_LABOR_INDEX);
+			return { name: job.label, material, labor, total: material + labor };
+		})
+		.filter((line) => line.total > 0);
+	const extras = allowances
+		.map((item) => ({ name: item.label, amount: Math.round(Number(item.amount) || 0) }))
+		.filter((item) => item.amount > 0);
+	const subtotal =
+		lines.reduce((sum, line) => sum + line.total, 0) +
+		extras.reduce((sum, item) => sum + item.amount, 0);
+	const percent = resolveContingency(contingencyPercent);
+	const contingency = Math.round((subtotal * percent) / 100);
+	return {
+		address: String(address ?? '').trim(),
+		date,
+		laborIndex: index,
+		laborAssumed: index === NATIONAL_LABOR_INDEX,
+		lines,
+		allowances: extras,
+		subtotal,
+		contingencyPercent: percent,
+		contingency,
+		total: subtotal + contingency
+	};
+}
+
+export function bidAsText(bid) {
+	const scope = bid.lines.map(
+		(line) =>
+			`${line.name}: materials ${bidMoney(line.material)}, labor ${bidMoney(line.labor)}, total ${bidMoney(line.total)}`
+	);
+	const extras = bid.allowances.map((item) => `${item.name}: ${bidMoney(item.amount)}`);
+	const laborNote = bid.laborAssumed
+		? 'Labor uses the national average.'
+		: `Labor is ${bid.laborIndex}% of the national average.`;
+	const property = bid.address ? [`Property: ${bid.address}`] : [];
+	return [
+		'Rehab bid',
+		...property,
+		`Date: ${bidDateLabel(bid.date)}`,
+		'',
+		'Scope of work',
+		...scope,
+		...extras,
+		'',
+		`Subtotal: ${bidMoney(bid.subtotal)}`,
+		`Contingency (${bid.contingencyPercent}%): ${bidMoney(bid.contingency)}`,
+		`Total: ${bidMoney(bid.total)}`,
+		'',
+		laborNote
+	].join('\n');
+}

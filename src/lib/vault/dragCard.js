@@ -2,14 +2,19 @@ const START_DISTANCE = 5;
 const EDGE = 56;
 const SCROLL_STEP = 14;
 const SETTLE_MS = 180;
+const HOLD_MS = 250;
+const HOLD_SLOP = 8;
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const block = (event) => event.preventDefault();
 
 export function dragCard(node, initial) {
 	let options = initial;
 
 	function press(event) {
-		if (event.button !== 0 || event.pointerType === 'touch') return;
+		if (event.button !== 0) return;
+		const touch = event.pointerType === 'touch';
 		if (event.target.closest('button, [role="menu"]')) return;
 
 		const card = node.firstElementChild;
@@ -22,6 +27,7 @@ export function dragCard(node, initial) {
 		let ghost = null;
 		let frame = 0;
 		let over = '';
+		let hold = 0;
 
 		const place = (x, y) => (ghost.style.translate = `${x}px ${y}px`);
 
@@ -55,6 +61,7 @@ export function dragCard(node, initial) {
 			document.body.append(ghost);
 			document.documentElement.classList.add('board-dragging');
 			scroller.style.scrollSnapType = 'none';
+			scroller.style.overflowX = 'hidden';
 			options.onstart(rect.height);
 			follow();
 			autoScroll();
@@ -63,12 +70,21 @@ export function dragCard(node, initial) {
 		function move(e) {
 			pointerX = e.clientX;
 			pointerY = e.clientY;
+			const travelled = Math.hypot(pointerX - event.clientX, pointerY - event.clientY);
 			if (ghost) follow();
-			else if (Math.hypot(pointerX - event.clientX, pointerY - event.clientY) > START_DISTANCE)
-				lift();
+			else if (touch) {
+				if (travelled > HOLD_SLOP) abandon();
+			} else if (travelled > START_DISTANCE) lift();
+		}
+
+		function abandon() {
+			clearTimeout(hold);
+			unlisten();
 		}
 
 		function unlisten() {
+			clearTimeout(hold);
+			window.removeEventListener('contextmenu', block);
 			window.removeEventListener('pointermove', move);
 			window.removeEventListener('pointerup', release);
 			window.removeEventListener('pointercancel', cancel);
@@ -91,6 +107,7 @@ export function dragCard(node, initial) {
 			ghost.remove();
 			document.documentElement.classList.remove('board-dragging');
 			scroller.style.scrollSnapType = '';
+			scroller.style.overflowX = '';
 			options.onend(target);
 		}
 
@@ -112,6 +129,13 @@ export function dragCard(node, initial) {
 		window.addEventListener('pointerup', release);
 		window.addEventListener('pointercancel', cancel);
 		window.addEventListener('keydown', key);
+		if (touch) {
+			window.addEventListener('contextmenu', block);
+			hold = setTimeout(() => {
+				navigator.vibrate?.(10);
+				lift();
+			}, HOLD_MS);
+		}
 	}
 
 	function swallowNextClick() {
@@ -122,8 +146,6 @@ export function dragCard(node, initial) {
 		window.addEventListener('click', swallow, { capture: true, once: true });
 		setTimeout(() => window.removeEventListener('click', swallow, { capture: true }));
 	}
-
-	const block = (event) => event.preventDefault();
 
 	node.addEventListener('pointerdown', press);
 	node.addEventListener('dragstart', block);

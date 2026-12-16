@@ -53,7 +53,7 @@
 		text-align: left;
 		cursor: pointer;
 		transition:
-			background-color 120ms ease-out,
+			background-color var(--rt-motion-press) ease-out,
 			color 120ms ease-out;
 	}
 	.rt-choices__option[aria-pressed='true'] {

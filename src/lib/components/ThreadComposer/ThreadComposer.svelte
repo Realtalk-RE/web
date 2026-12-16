@@ -502,10 +502,10 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-thread-composer[open] .rt-thread-composer__sheet {
-			animation: rt-thread-composer-in 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
+			animation: rt-thread-composer-in var(--rt-motion) var(--rt-motion-ease);
 		}
 		.rt-thread-composer[open]::backdrop {
-			animation: rt-thread-composer-fade 200ms ease-out;
+			animation: rt-thread-composer-fade var(--rt-motion) ease-out;
 		}
 	}
 	@keyframes rt-thread-composer-in {
@@ -547,7 +547,7 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
-		padding: 1.25rem 1.5rem 0.5rem;
+		padding: var(--rt-space-5) 1.5rem 0.5rem;
 	}
 
 	.rt-thread-composer__post {
@@ -581,7 +581,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		color: var(--rt-ink-2);
 	}
 	.rt-thread-composer__handle {
@@ -591,12 +591,12 @@
 	.rt-thread-composer__forums {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 	.rt-thread-composer__chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		height: 2rem;
 		padding: 0 0.75rem;
 		border: 0;
@@ -783,7 +783,7 @@
 		align-items: center;
 		gap: 1rem;
 		width: 100%;
-		padding: 0.625rem 0.875rem;
+		padding: var(--rt-space-3) var(--rt-space-4);
 		border: 1px solid var(--rt-line);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -818,8 +818,8 @@
 	.rt-thread-composer__add {
 		display: flex;
 		align-items: center;
-		gap: 1.375rem;
-		padding: 0 0 1rem 0.625rem;
+		gap: var(--rt-space-5);
+		padding: 0 0 1rem var(--rt-space-3);
 		border: 0;
 		background: none;
 		color: var(--rt-ink-2);
@@ -843,7 +843,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.75rem 1.5rem 1.25rem;
+		padding: 0.75rem 1.5rem var(--rt-space-5);
 	}
 	.rt-thread-composer__options-button {
 		display: flex;

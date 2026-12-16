@@ -136,7 +136,7 @@
 		align-items: center;
 		gap: 0.25rem;
 		height: 2rem;
-		padding: 0 0.625rem 0 0.75rem;
+		padding: 0 var(--rt-space-3) 0 0.75rem;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
@@ -191,7 +191,7 @@
 
 	.rt-sort-menu__chevron {
 		display: flex;
-		transition: transform 0.12s ease-out;
+		transition: transform var(--rt-motion-press) ease-out;
 	}
 	.rt-sort-menu__trigger--open .rt-sort-menu__chevron {
 		transform: rotate(180deg);
@@ -236,7 +236,7 @@
 		gap: var(--rt-space-4);
 		cursor: pointer;
 		transition:
-			background 120ms ease-out,
+			background var(--rt-motion-press) ease-out,
 			color 120ms ease-out;
 	}
 	.rt-sort-menu__option[aria-selected='true'] {

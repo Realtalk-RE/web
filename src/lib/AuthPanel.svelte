@@ -17,7 +17,7 @@
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
 	import { goto } from '$app/navigation';
 
-	let { sheet = false } = $props();
+	let { sheet = false, locked = false } = $props();
 
 	const ctx = useClerkContext();
 
@@ -75,6 +75,7 @@
 	}
 
 	function close() {
+		if (locked) return;
 		if (history.length > 1) history.back();
 		else goto('/');
 	}
@@ -91,7 +92,7 @@
 <svelte:head><title>Sign in · RealTalk</title></svelte:head>
 <svelte:window onkeydown={closeOnEscape} />
 
-<div class="auth" class:auth--sheet={sheet}>
+<div class="auth" class:auth--sheet={sheet} class:auth--locked={locked}>
 	<header class="auth__top">
 		<a href="/" aria-label="RealTalk home" class="auth__brand">
 			<Logo kind="lockup" tone="blue" size={28} />
@@ -99,12 +100,19 @@
 	</header>
 
 	<main class="auth__main">
-		<button type="button" class="auth__scrim" aria-label="Close" tabindex="-1" onclick={close}
+		<button
+			type="button"
+			class="auth__scrim"
+			aria-label={locked ? 'Sign in required' : 'Close'}
+			tabindex="-1"
+			onclick={close}
 		></button>
 		<div class="auth__panel" role="dialog" aria-label="Sign in" aria-modal="true">
-			<button type="button" class="auth__close" onclick={close} aria-label="Close">
-				<Icon name="x" size={20} />
-			</button>
+			{#if !locked}
+				<button type="button" class="auth__close" onclick={close} aria-label="Close">
+					<Icon name="x" size={20} />
+				</button>
+			{/if}
 			{#if sheet}
 				<div class="auth__logo"><Logo kind="lockup" tone="ink" size={28} /></div>
 			{/if}
@@ -341,14 +349,14 @@
 			max-width: var(--rt-width-narrow);
 			max-height: 100%;
 			overflow-y: auto;
-			padding: 2.5rem var(--rt-space-6) var(--rt-space-6);
+			padding: var(--rt-space-7) var(--rt-space-6) var(--rt-space-6);
 			background: var(--rt-paper);
 			border-radius: var(--rt-radius-squircle-40);
 			corner-shape: var(--rt-corner-shape);
 			box-shadow: var(--rt-shadow-lift);
 			pointer-events: auto;
 			transform-origin: center;
-			animation: auth-panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+			animation: auth-panel-in var(--rt-motion) var(--rt-motion-ease) both;
 		}
 		.auth__close {
 			position: absolute;
@@ -369,6 +377,16 @@
 		.auth__close:focus-visible {
 			outline: var(--rt-focus-ring);
 			outline-offset: var(--rt-focus-offset);
+		}
+	}
+	@media (min-width: 768px) {
+		.auth--locked .auth__scrim {
+			background: color-mix(in srgb, var(--rt-ink) 48%, transparent);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+		}
+		:global([data-theme='dark']) .auth--locked .auth__scrim {
+			background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
 		}
 	}
 	@keyframes auth-panel-in {
@@ -418,7 +436,7 @@
 			-webkit-backdrop-filter: blur(8px);
 			cursor: default;
 			pointer-events: auto;
-			animation: auth-scrim-in 260ms ease-out both;
+			animation: auth-scrim-in var(--rt-motion) ease-out both;
 		}
 		:global([data-theme='dark']) .auth--sheet .auth__scrim {
 			background: color-mix(in srgb, #000000 62%, transparent);
@@ -436,7 +454,7 @@
 			corner-shape: var(--rt-corner-shape);
 			box-shadow: var(--rt-shadow-lift);
 			pointer-events: auto;
-			animation: auth-sheet-up 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+			animation: auth-sheet-up var(--rt-motion-slow) var(--rt-motion-ease) both;
 		}
 		.auth--sheet .auth__logo {
 			display: flex;
@@ -472,6 +490,11 @@
 		}
 		to {
 			transform: translateY(0);
+		}
+	}
+	@media (min-width: 768px) and (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .auth--locked .auth__scrim {
+			background: color-mix(in srgb, var(--rt-screen) 72%, transparent);
 		}
 	}
 	@media (max-width: 767px) and (prefers-color-scheme: dark) {

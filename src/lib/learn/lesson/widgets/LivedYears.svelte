@@ -119,7 +119,7 @@
 	.year__n {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.year__what {
 		font-size: var(--rt-meta-size);
@@ -127,7 +127,7 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.lived svg {
-			animation: hop 420ms var(--rt-motion-ease);
+			animation: hop var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 	}
 	@keyframes hop {

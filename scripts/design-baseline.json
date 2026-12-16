@@ -1,0 +1,219 @@
+{
+	"src/lib/AuthPanel.svelte": {
+		"raw-element": 2,
+		"overlay": 2,
+		"color": 2
+	},
+	"src/lib/RailHost.svelte": {
+		"raw-element": 1,
+		"overlay": 2
+	},
+	"src/lib/brief/FloatingBrief.svelte": {
+		"overlay": 3
+	},
+	"src/lib/components/AddPropertyForm/AddPropertyForm.svelte": {
+		"color": 2
+	},
+	"src/lib/components/ArticleReader/ArticleReader.svelte": {
+		"radius": 3
+	},
+	"src/lib/components/AudioPill/AudioPill.svelte": {
+		"shadow": 1,
+		"color": 1
+	},
+	"src/lib/components/Book/Book.svelte": {
+		"color": 8,
+		"radius": 2,
+		"line-height": 1,
+		"letter-spacing": 2
+	},
+	"src/lib/components/Calculator/Calculator.svelte": {
+		"radius": 1
+	},
+	"src/lib/components/Calculator/CalculatorBar.svelte": {
+		"radius": 1
+	},
+	"src/lib/components/Calculator/CalculatorReceipt.svelte": {
+		"line-height": 1,
+		"letter-spacing": 1
+	},
+	"src/lib/components/Calculator/DealCheck.svelte": {
+		"spacing": 1
+	},
+	"src/lib/components/Card/Card.svelte": {
+		"line-height": 1
+	},
+	"src/lib/components/EditSheet/EditSheet.svelte": {
+		"color": 2
+	},
+	"src/lib/components/JumpBack/JumpBack.svelte": {
+		"radius": 2
+	},
+	"src/lib/components/ListingDetail/ListingDetail.svelte": {
+		"color": 1
+	},
+	"src/lib/components/LiveRoom/LiveRoom.svelte": {
+		"spacing": 1,
+		"letter-spacing": 1
+	},
+	"src/lib/components/Logo/Logo.svelte": {
+		"spacing": 1,
+		"font-size": 1,
+		"letter-spacing": 1
+	},
+	"src/lib/components/MapComparison/MapControls.svelte": {
+		"letter-spacing": 1
+	},
+	"src/lib/components/MarketHero/MarketHero.svelte": {
+		"z-index": 1,
+		"font-size": 1,
+		"line-height": 1
+	},
+	"src/lib/components/Masthead/Masthead.svelte": {
+		"radius": 2
+	},
+	"src/lib/components/Masthead/MastheadAccount.svelte": {
+		"radius": 1
+	},
+	"src/lib/components/NotificationRow/NotificationRow.svelte": {
+		"radius": 1
+	},
+	"src/lib/components/PriceReport/PriceReport.svelte": {
+		"spacing": 1
+	},
+	"src/lib/components/PricingModal/PricingModal.svelte": {
+		"radius": 3
+	},
+	"src/lib/components/PropertyCard/PropertyCard.svelte": {
+		"z-index": 1,
+		"spacing": 1
+	},
+	"src/lib/components/RangeSlider/RangeSlider.svelte": {
+		"radius": 1,
+		"spacing": 1
+	},
+	"src/lib/components/SearchOverlay/SearchOverlay.svelte": {
+		"radius": 2
+	},
+	"src/lib/components/SpouseLink/SpouseLink.svelte": {
+		"letter-spacing": 1
+	},
+	"src/lib/components/TabBar/TabBar.svelte": {
+		"shadow": 1
+	},
+	"src/lib/components/Toggle/Checkbox.svelte": {
+		"radius": 1
+	},
+	"src/lib/components/Toggle/Toggle.svelte": {
+		"spacing": 1
+	},
+	"src/lib/components/Tray/Tray.svelte": {
+		"radius": 2
+	},
+	"src/lib/components/TrendChart/TrendChart.svelte": {
+		"spacing": 1
+	},
+	"src/lib/components/VideoPlayer/VideoCard.svelte": {
+		"color": 2,
+		"radius": 1
+	},
+	"src/lib/components/VideoPlayer/VideoPlayer.svelte": {
+		"spacing": 1,
+		"radius": 1
+	},
+	"src/lib/forums/ThreadView.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/forums/Verdict.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/home/FeedPage.svelte": {
+		"raw-element": 2
+	},
+	"src/lib/learn/lesson/Knob.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/learn/lesson/LessonPlayer.svelte": {
+		"overlay": 1
+	},
+	"src/lib/learn/lesson/parts/OrderPart.svelte": {
+		"raw-element": 2
+	},
+	"src/lib/learn/lesson/parts/SortPart.svelte": {
+		"raw-element": 3
+	},
+	"src/lib/learn/lesson/widgets/LivedYears.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/learn/lesson/widgets/RepairAsk.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/learn/lesson/widgets/SaleTax.svelte": {
+		"raw-element": 2
+	},
+	"src/lib/learn/lesson/widgets/Shield.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/learn/lesson/widgets/TopicDash.svelte": {
+		"letter-spacing": 1
+	},
+	"src/lib/learn/markets/MarketFinder.svelte": {
+		"raw-element": 2
+	},
+	"src/lib/learn/markets/MarketResearch.svelte": {
+		"line-height": 1
+	},
+	"src/lib/podcasts/ShowsGrid.svelte": {
+		"raw-element": 1
+	},
+	"src/lib/toast/ToastHost.svelte": {
+		"overlay": 1
+	},
+	"src/lib/vault/DealBoard.svelte": {
+		"overlay": 1,
+		"z-index": 1
+	},
+	"src/routes/analyze/AllFields.svelte": {
+		"radius": 2
+	},
+	"src/routes/analyze/QuickCalc.svelte": {
+		"raw-element": 11,
+		"letter-spacing": 3,
+		"radius": 1,
+		"line-height": 1,
+		"overlay": 1
+	},
+	"src/routes/analyze/ResultChart.svelte": {
+		"radius": 1
+	},
+	"src/routes/analyze/StrategyChart.svelte": {
+		"raw-element": 2,
+		"radius": 4
+	},
+	"src/routes/analyze/[calculator]/+page.svelte": {
+		"spacing": 2
+	},
+	"src/routes/learn/+page.svelte": {
+		"raw-element": 4,
+		"radius": 2,
+		"letter-spacing": 9,
+		"color": 14,
+		"shadow": 6,
+		"line-height": 4
+	},
+	"src/routes/map/+page.svelte": {
+		"overlay": 2
+	},
+	"src/routes/me/profile/+page.svelte": {
+		"raw-element": 1
+	},
+	"src/routes/profile/[handle]/+page.svelte": {
+		"overlay": 1
+	},
+	"src/routes/start/+page.svelte": {
+		"spacing": 1
+	},
+	"src/routes/welcome/+page.svelte": {
+		"spacing": 1
+	}
+}

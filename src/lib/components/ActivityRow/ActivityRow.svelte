@@ -60,7 +60,7 @@
 	.rt-activity {
 		display: flex;
 		gap: 0.75rem;
-		padding: 1.25rem 0;
+		padding: 0.75rem 0;
 		border-bottom: 1px solid var(--rt-line);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -70,14 +70,14 @@
 	.rt-activity__main {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		min-width: 0;
 	}
 	.rt-activity__head {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.375rem 0.5rem;
+		gap: var(--rt-space-2) 0.5rem;
 	}
 	.rt-activity__proof {
 		align-self: flex-start;
@@ -97,12 +97,12 @@
 	}
 	.rt-activity__chip {
 		height: 1.5rem;
-		padding: 0 0.625rem;
+		padding: 0 var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		color: var(--rt-ink);
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		font-weight: 600;
 		text-decoration: none;
 	}

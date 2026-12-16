@@ -74,7 +74,7 @@
 		color: var(--rt-ink);
 		font-size: var(--rt-title-size, var(--rt-body-size));
 		line-height: var(--rt-title-line, var(--rt-body-line));
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.stack__bar {
 		display: flex;
@@ -147,7 +147,7 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.stack__segment {
-			animation: stack-grow 560ms cubic-bezier(0.22, 1.1, 0.36, 1) both;
+			animation: stack-grow var(--rt-motion-slow) var(--rt-motion-ease) both;
 			animation-delay: calc(var(--i) * 80ms);
 		}
 	}

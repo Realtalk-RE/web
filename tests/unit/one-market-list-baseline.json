@@ -1,0 +1,8 @@
+{
+	"files": [
+		"src/lib/components/PortfolioCity/scenery.js",
+		"src/lib/components/Tag/cities.js",
+		"src/lib/market/landmarks.js",
+		"src/routes/start/+page.svelte"
+	]
+}

@@ -162,11 +162,11 @@
 	.dock__eyebrow {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--rt-blue-text);
 	}
 	.dock__title {
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--rt-ink);
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -385,7 +385,7 @@
 		color: var(--rt-on-cta);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 700;
+		font-weight: 600;
 		box-shadow: var(--rt-shadow-lift);
 		pointer-events: none;
 	}
@@ -418,26 +418,27 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.trail {
-			animation: draw 1.2s var(--rt-motion-ease-out) 200ms backwards;
+			animation: draw var(--rt-motion-slow) var(--rt-motion-ease-out) var(--rt-motion) backwards;
 		}
 		.node {
-			animation: pop-in 520ms var(--rt-motion-ease) calc(var(--i) * 60ms) backwards;
+			animation: pop-in var(--rt-motion-slow) var(--rt-motion-ease)
+				calc(var(--i) * var(--rt-motion-press)) backwards;
 		}
 		.plat__pulse {
-			animation: ripple 1.8s ease-out infinite;
+			animation: ripple var(--rt-motion-slow) ease-out infinite;
 		}
 		.node__start {
-			animation: bob 1.6s ease-in-out infinite;
+			animation: bob var(--rt-motion-slow) ease-in-out infinite;
 		}
 		.shine::before {
-			animation: sweep 5s ease-in-out 2s infinite;
+			animation: sweep var(--rt-motion-slow) ease-in-out var(--rt-motion-slow) infinite;
 		}
 		.shine:hover::before,
 		.shine:focus-within::before {
-			animation: glint 900ms ease-in-out 150ms both;
+			animation: glint var(--rt-motion-slow) ease-in-out var(--rt-motion-press) both;
 		}
 		.dock {
-			animation: rise 520ms var(--rt-motion-ease) 300ms backwards;
+			animation: rise var(--rt-motion-slow) var(--rt-motion-ease) var(--rt-motion) backwards;
 		}
 	}
 	@keyframes sweep {

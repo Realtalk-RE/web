@@ -66,7 +66,7 @@
 	.rt-allocation__legend {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		margin: 0;
 		padding: 0;
 		list-style: none;

@@ -104,7 +104,7 @@
 		height: 1.5rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-line);
-		transition: background-color 0.12s ease-out;
+		transition: background-color var(--rt-motion-press) ease-out;
 	}
 	.rt-toggle__switch--on {
 		background: var(--rt-blue);
@@ -118,7 +118,7 @@
 		border-radius: 50%;
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-raise);
-		transition: left 0.12s ease-out;
+		transition: left var(--rt-motion-press) ease-out;
 	}
 	.rt-toggle__switch--on .rt-toggle__thumb {
 		left: 1.25rem;
@@ -148,7 +148,7 @@
 		background: var(--rt-wash);
 		color: var(--rt-blue-text);
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		font-weight: 600;
 	}
 	.rt-toggle__subtitle {

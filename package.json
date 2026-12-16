@@ -19,7 +19,9 @@
 		"preview": "vite preview",
 		"start": "node build",
 		"prepare": "svelte-kit sync || echo ''",
-		"lint": "pnpm sync:check && prettier --check . && eslint .",
+		"design:check": "node scripts/check-design.js",
+		"design:baseline": "node scripts/check-design.js --update",
+		"lint": "pnpm sync:check && pnpm design:check && prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:e2e": "playwright install && playwright test",
 		"test": "npm run test:e2e",
@@ -44,9 +46,12 @@
 	},
 	"dependencies": {
 		"@coet/map": "link:./vendor/coet-map/web",
+		"@mapbox/vector-tile": "3.0.0",
 		"maplibre-gl": "6.15.0",
+		"pbf": "5.1.2",
 		"pg": "^8.23.1",
 		"qrcode": "1.5.4",
-		"svelte-clerk": "^1.3.0"
+		"svelte-clerk": "^1.3.0",
+		"three": "^0.187.0"
 	}
 }

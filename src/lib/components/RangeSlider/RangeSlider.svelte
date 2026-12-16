@@ -153,7 +153,7 @@
 		pointer-events: auto;
 		width: 2rem;
 		height: 2rem;
-		margin-top: 0.375rem;
+		margin-top: var(--rt-space-2);
 		border-radius: 50%;
 		background: var(--rt-paper);
 		border: 1px solid var(--rt-line);

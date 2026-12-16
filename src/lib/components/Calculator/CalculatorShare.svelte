@@ -218,7 +218,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		padding: 1.75rem;
+		padding: var(--rt-space-6);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -263,9 +263,9 @@
 	.rt-calc-share__option {
 		display: flex;
 		align-items: center;
-		gap: 0.875rem;
+		gap: var(--rt-space-4);
 		width: 100%;
-		padding: 0.875rem 1rem;
+		padding: var(--rt-space-4) 1rem;
 		border: 0;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -274,7 +274,7 @@
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
-		transition: background-color 120ms ease-out;
+		transition: background-color var(--rt-motion-press) ease-out;
 	}
 	@media (hover: hover) {
 		.rt-calc-share__option:hover {
@@ -325,7 +325,7 @@
 	.rt-calc-share__note {
 		box-sizing: border-box;
 		width: 100%;
-		padding: 0.875rem 1rem;
+		padding: var(--rt-space-4) 1rem;
 		border: 0;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -343,7 +343,7 @@
 	}
 	.rt-calc-share__plain {
 		margin: 0;
-		padding: 1rem 1.25rem;
+		padding: 1rem var(--rt-space-5);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);

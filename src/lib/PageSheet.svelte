@@ -83,7 +83,7 @@
 		padding-bottom: 0;
 	}
 	.page__sheet--compact .page__body {
-		padding-top: 1.25rem;
+		padding-top: var(--rt-space-5);
 	}
 	.page__toolbar {
 		display: flex;

@@ -225,7 +225,7 @@
 
 	.rt-settings__text--row {
 		flex: 1;
-		padding: 0.625rem 0;
+		padding: var(--rt-space-3) 0;
 	}
 
 	.rt-settings__label--strong,
@@ -265,7 +265,7 @@
 		gap: 1rem;
 		width: 100%;
 		min-height: 3.5rem;
-		padding: 0.625rem 1rem;
+		padding: var(--rt-space-3) 1rem;
 		border: 0;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
@@ -313,12 +313,12 @@
 	.rt-settings__chip {
 		display: inline-block;
 		margin-left: 0.5rem;
-		padding: 0 0.625rem;
+		padding: 0 var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		color: var(--rt-ink-2);
 		font-size: var(--rt-meta-size);
-		line-height: 1.5rem;
+		line-height: var(--rt-body-line);
 		font-weight: 600;
 		vertical-align: middle;
 	}
@@ -380,7 +380,7 @@
 	.rt-settings__name {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 
 	.rt-settings__group-label {
@@ -415,7 +415,7 @@
 	}
 	.rt-settings__card-row {
 		width: 100%;
-		padding: 1rem 1.25rem 1rem 1.5rem;
+		padding: 1rem var(--rt-space-5) 1rem 1.5rem;
 		cursor: default;
 	}
 	.rt-settings__card-row--action {
@@ -447,12 +447,12 @@
 		align-self: flex-start;
 		height: 1.625rem;
 		margin-bottom: 0.25rem;
-		padding: 0 0.625rem;
+		padding: 0 var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
 		background: color-mix(in srgb, var(--rt-blue) 10%, transparent);
 		color: var(--rt-blue-text);
 		font-size: var(--rt-meta-size);
-		line-height: 1.625rem;
+		line-height: var(--rt-title-line);
 		font-weight: 600;
 	}
 	.rt-settings__mobile-value {

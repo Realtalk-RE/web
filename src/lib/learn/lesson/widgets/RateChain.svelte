@@ -116,7 +116,7 @@
 	.op {
 		fill: var(--rt-ink);
 		font-family: var(--rt-font-family);
-		font-weight: 700;
+		font-weight: 600;
 	}
 	.tag {
 		fill: var(--rt-ink-2);

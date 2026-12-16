@@ -227,10 +227,10 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-confirm[open] .rt-confirm__sheet {
-			animation: rt-confirm-in var(--rt-motion, 220ms) var(--rt-motion-ease-out, ease-out);
+			animation: rt-confirm-in var(--rt-motion, var(--rt-motion)) var(--rt-motion-ease-out, ease-out);
 		}
 		.rt-confirm[open]::backdrop {
-			animation: rt-confirm-fade 200ms ease-out;
+			animation: rt-confirm-fade var(--rt-motion) ease-out;
 		}
 	}
 	@keyframes rt-confirm-in {

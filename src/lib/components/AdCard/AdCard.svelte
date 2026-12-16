@@ -1,4 +1,5 @@
 <script>
+	import Surface from '../Surface/Surface.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	/**
 	 * RealTalk AdCard — canvas artboard 05 "Ads". A Squircle 40 card outlined in Line (never
@@ -20,6 +21,7 @@
 		onaction
 	} = $props();
 </script>
+<Surface padded={false} fill>
 
 <article class="rt-ad">
 	{#if image}
@@ -52,6 +54,7 @@
 	</div>
 </article>
 
+</Surface>
 <style>
 	.rt-ad {
 		display: flex;
@@ -59,10 +62,7 @@
 		box-sizing: border-box;
 		height: 100%;
 		padding: 0.75rem;
-		background: var(--rt-paper);
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
+		border-radius: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -75,7 +75,7 @@
 		width: 100%;
 		aspect-ratio: 16 / 9;
 		object-fit: cover;
-		border-radius: calc(var(--rt-radius-squircle-40) - 0.75rem);
+		border-radius: calc(var(--rt-radius-card) - 0.75rem);
 		corner-shape: var(--rt-corner-shape);
 	}
 	.rt-ad__tiles {

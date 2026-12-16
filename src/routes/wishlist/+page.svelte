@@ -130,7 +130,7 @@
 	.wish__price {
 		font-size: var(--rt-title-size);
 		line-height: var(--rt-title-line);
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--rt-ink);
 	}
 	.wish__title {

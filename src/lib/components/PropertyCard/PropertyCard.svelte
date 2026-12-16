@@ -1,4 +1,5 @@
 <script>
+	import Surface from '../Surface/Surface.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import ImmersiveMap from '../ImmersiveMap/ImmersiveMap.svelte';
 
@@ -56,6 +57,7 @@
 	{/if}
 {/snippet}
 
+<Surface padded={false} fill>
 <article class="rt-property-card rt-property-card--{size}">
 	<div class="rt-property-card__media">
 		{#if showMap}
@@ -146,6 +148,7 @@
 		</a>
 	</div>
 </article>
+</Surface>
 
 <style>
 	.rt-property-card {
@@ -154,10 +157,6 @@
 		box-sizing: border-box;
 		height: 100%;
 		padding: 0.5rem;
-		background: var(--rt-paper);
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
-		box-shadow: var(--rt-shadow-lift);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -172,7 +171,7 @@
 		display: block;
 		width: 100%;
 		aspect-ratio: 4 / 3;
-		border-radius: calc(var(--rt-radius-squircle-40) - 0.5rem);
+		border-radius: calc(var(--rt-radius-card) - 0.5rem);
 		corner-shape: var(--rt-corner-shape);
 		object-fit: cover;
 	}
@@ -238,7 +237,7 @@
 		background: var(--rt-ink);
 		color: var(--rt-paper);
 		font-size: var(--rt-meta-size);
-		line-height: 2rem;
+		line-height: var(--rt-title-line);
 		font-weight: 600;
 	}
 	.rt-property-card__pin-tip {
@@ -270,7 +269,7 @@
 		top: 0.75rem;
 		right: 0.75rem;
 		display: flex;
-		padding: 3px;
+		padding: var(--rt-space-1);
 	}
 	.rt-property-card__views button {
 		height: 1.625rem;
@@ -292,8 +291,8 @@
 		top: 0.75rem;
 		left: 0.75rem;
 		height: 2rem;
-		padding: 0 0.875rem;
-		line-height: 2rem;
+		padding: 0 var(--rt-space-4);
+		line-height: var(--rt-title-line);
 		font-weight: 600;
 		color: var(--rt-ink);
 		text-decoration: none;
@@ -379,7 +378,7 @@
 	}
 
 	.rt-property-card--compact {
-		padding: 0.375rem;
+		padding: var(--rt-space-2);
 		border-radius: var(--rt-radius-squircle-24);
 	}
 	.rt-property-card--compact .rt-property-card__photo,

@@ -740,7 +740,7 @@
 	.rt-reader--thread {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: var(--rt-space-4);
 	}
 
 	.rt-reader__gutter {
@@ -761,7 +761,7 @@
 	.rt-reader__column {
 		display: flex;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: var(--rt-space-5);
 	}
 
 	.rt-reader__headline {
@@ -828,7 +828,7 @@
 	.rt-reader__who .rt-reader__name {
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		font-size: inherit;
 		color: var(--rt-ink);
 	}
@@ -905,9 +905,9 @@
 		flex: none;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		height: 2.25rem;
-		padding: 0 0.875rem;
+		padding: 0 var(--rt-space-4);
 		border-radius: var(--rt-radius-pill);
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 		color: var(--rt-ink);
@@ -1015,7 +1015,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		padding: 1.5rem 1.25rem 1.25rem;
+		padding: 1.5rem var(--rt-space-5) var(--rt-space-5);
 	}
 
 	.rt-reader--phone .rt-reader__dek {
@@ -1051,7 +1051,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		padding: 1.5rem 1.25rem 3rem;
+		padding: 1.5rem var(--rt-space-5) 3rem;
 	}
 
 	.rt-reader__heading {
@@ -1163,7 +1163,7 @@
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-raise);
 		opacity: 0;
-		transition: opacity 0.12s ease-out;
+		transition: opacity var(--rt-motion-press) ease-out;
 	}
 
 	.rt-reader__editpart:hover > .rt-reader__tools,
@@ -1193,7 +1193,7 @@
 
 	.rt-reader__lifted {
 		opacity: 0.45;
-		transition: opacity 0.15s ease-out;
+		transition: opacity var(--rt-motion-press) ease-out;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

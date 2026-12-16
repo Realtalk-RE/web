@@ -55,6 +55,7 @@
 	} from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { topics } from '#lib/topics.js';
+	import { storiesInMarket } from '#lib/market/feed.js';
 	import { markets, listProfiles } from '#lib/market/markets.js';
 	import { money } from '#lib/market/figures.js';
 
@@ -77,7 +78,7 @@
 	const POST_PREVIEW_CHARS = 140;
 	const CUSTOMIZABLE = ['news', 'chat', 'details'];
 
-	let { title = 'Feed', topic = undefined } = $props();
+	let { title = 'Feed', topic = undefined, market = null } = $props();
 
 	let allArticles = $state([]);
 	let fetched = $state(false);
@@ -433,7 +434,10 @@
 	const newsLabels = $derived(topics.filter((t) => prefs.news.includes(t.id)).map((t) => t.label));
 	const pool = $derived(
 		(topic
-			? allArticles.filter((a) => a.topicLabel === topic.label)
+			? storiesInMarket(
+					allArticles.filter((a) => a.topicLabel === topic.label),
+					market
+				)
 			: allArticles.filter((a) => newsLabels.includes(a.topicLabel))
 		).filter((a) => a.image)
 	);
@@ -922,7 +926,7 @@
 	}
 	@media (min-width: 1024px) {
 		.feed__jump {
-			padding-block: 2.5rem;
+			padding-block: var(--rt-space-7);
 		}
 	}
 	.feed__market {
@@ -1094,8 +1098,8 @@
 		padding: var(--rt-space-3);
 	}
 	.feed__widgets :global(.rt-section-head__title) {
-		font-size: 1rem;
-		line-height: 1.5rem;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 	}
 	.feed__block {
 		display: flex;
@@ -1132,7 +1136,7 @@
 			background: none;
 		}
 		.feed__jump {
-			padding: 2rem var(--rt-gutter);
+			display: none;
 		}
 	}
 </style>

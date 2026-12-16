@@ -39,6 +39,7 @@
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
 	import { backHref, dealFor } from '#lib/calculators/rehabReturn.js';
 	import LoanOfficerAd from '../LoanOfficerAd.svelte';
+	import BetterGuestsAd from '#lib/ads/BetterGuestsAd.svelte';
 	import {
 		LOAN_KEYS,
 		PM_CALCULATORS,
@@ -63,6 +64,7 @@
 		VERDICT_OPTIONS
 	} from '#lib/calculators/reviewDeal.js';
 	import ReviewDeal from '../ReviewDeal.svelte';
+	import RehabBid from '../RehabBid.svelte';
 	import { cityForValues } from '#lib/calculators/savedProperties.js';
 	import DealCardButton from '../DealCardButton.svelte';
 	import TodaysRate from '../TodaysRate.svelte';
@@ -78,6 +80,8 @@
 	import TaxPicture from '../TaxPicture.svelte';
 	import { taxPicture, rentalFromProperties } from '#lib/calculators/taxes.js';
 	import { listSaved } from '#lib/calculators/savedProperties.js';
+	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
+	import { relatedLinks } from '#lib/related.js';
 
 	const SKIP_LABEL = 'I don’t know, estimate it';
 	let shownStep = -1;
@@ -753,6 +757,9 @@
 			<LoanOfficerAd {values} />
 		</div>
 	{/if}
+	{#if !stepping && !gate && base?.id === 'rehab'}
+		<RehabBid {calculator} {values} />
+	{/if}
 	{#if !stepping && !gate}
 		<ReviewDeal forum={forumName(calculator.id)} onpost={postReceipt} />
 		<DealCardButton {calculator} {values} />
@@ -858,8 +865,13 @@
 		<div class="calculator__help">
 			{#if showCpaHelp}<HelpPrompt {...cpa} />{/if}
 			{#if showPmHelp}<HelpPrompt {...propertyManager} />{/if}
-			{#if showGuests}<HelpPrompt {...betterGuests} />{/if}
+			{#if showGuests}<BetterGuestsAd />{/if}
 			{#if podcast}<HelpPrompt {...podcast} />{/if}
+		</div>
+	{/if}
+	{#if !quick}
+		<div class="calculator__related">
+			<RelatedLinks links={relatedLinks({ kind: 'calculator' })} />
 		</div>
 	{/if}
 	{#if !quick && calculator.disclaimer}
@@ -1014,6 +1026,10 @@
 	}
 	.calculator {
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
+	}
+	.calculator__related {
+		max-width: var(--rt-width-max);
+		margin: var(--rt-space-7) auto 0;
 	}
 	.calculator__loan {
 		max-width: var(--rt-width-max);

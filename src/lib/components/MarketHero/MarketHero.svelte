@@ -38,8 +38,7 @@
 		isolation: isolate;
 		display: flex;
 		align-items: flex-end;
-		width: 100vw;
-		margin-inline: calc(50% - 50vw);
+		width: 100%;
 		min-height: min(34rem, 70vh);
 		overflow: hidden;
 		background: var(--rt-wash);
@@ -135,7 +134,7 @@
 		width: 100%;
 		max-width: 64rem;
 		margin-inline: auto;
-		padding: 7rem var(--rt-gutter) 3rem;
+		padding: var(--rt-space-8) var(--rt-gutter) 3rem;
 	}
 	.rt-market-hero__mark {
 		display: inline-flex;

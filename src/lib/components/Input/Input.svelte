@@ -47,7 +47,7 @@
 	class:rt-input--labelled={!!label && kind !== 'search'}
 	class:rt-input--floated={floated}
 >
-	<span class="rt-input__field" data-theme={kind === 'search' ? 'light' : undefined}>
+	<span class="rt-input__field">
 		{#if kind === 'search'}
 			<span class="rt-input__icon"><Icon name="search" size={20} /></span>
 			<label class="rt-input__hidden" for={inputId}>{label || placeholder || 'Search'}</label>
@@ -119,7 +119,7 @@
 		background: var(--rt-paper);
 		border: 1px solid var(--rt-line);
 		transition:
-			border-color 0.12s ease-out,
+			border-color var(--rt-motion-press) ease-out,
 			box-shadow 0.12s ease-out;
 	}
 
@@ -180,7 +180,7 @@
 		color: var(--rt-ink-2);
 	}
 	.rt-input--labelled .rt-input__field textarea {
-		padding-top: 1.25rem;
+		padding-top: var(--rt-space-5);
 	}
 
 	.rt-input__field input::-webkit-search-cancel-button {
@@ -190,11 +190,11 @@
 		color: var(--rt-ink-2);
 	}
 	.rt-input--labelled .rt-input__field input {
-		padding-top: 1.25rem;
+		padding-top: var(--rt-space-5);
 		padding-bottom: 0.25rem;
 	}
 	.rt-input--search .rt-input__field input {
-		padding: 0 3rem 0 2.75rem;
+		padding: 0 3rem 0 var(--rt-space-7);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		overflow: hidden;
@@ -208,7 +208,7 @@
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
 		pointer-events: none;
-		transition: all 0.12s ease-out;
+		transition: all var(--rt-motion-press) ease-out;
 	}
 	.rt-input--floated .rt-input__label {
 		top: 0.25rem;

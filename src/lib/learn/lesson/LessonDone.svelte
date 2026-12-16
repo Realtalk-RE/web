@@ -186,21 +186,22 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.done__medal {
-			animation: land 700ms var(--rt-motion-ease) backwards;
+			animation: land var(--rt-motion-slow) var(--rt-motion-ease) backwards;
 		}
 		.ring {
-			animation: draw 900ms var(--rt-motion-ease-out) 200ms backwards;
+			animation: draw var(--rt-motion-slow) var(--rt-motion-ease-out) var(--rt-motion) backwards;
 		}
 		.spark {
-			animation: flare 640ms var(--rt-motion-ease-out) calc(500ms + var(--d)) backwards;
+			animation: flare var(--rt-motion-slow) var(--rt-motion-ease-out)
+				calc(var(--rt-motion-slow) + var(--d)) backwards;
 		}
 		.done__check {
-			animation: stamp 520ms var(--rt-motion-ease) 380ms backwards;
+			animation: stamp var(--rt-motion-slow) var(--rt-motion-ease) var(--rt-motion-slow) backwards;
 		}
 		.done__title,
 		.done__sub,
 		.done__stats {
-			animation: rise 520ms var(--rt-motion-ease) 600ms backwards;
+			animation: rise var(--rt-motion-slow) var(--rt-motion-ease) var(--rt-motion-slow) backwards;
 		}
 	}
 	@keyframes land {

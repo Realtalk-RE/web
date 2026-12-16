@@ -1,3 +1,5 @@
+import { coveredPlaces } from '#lib/places/places.js';
+
 export const ROLES = [
 	{ id: 'agent', label: 'Agent', job: 'Finds deals and is your eyes on the ground' },
 	{ id: 'lender', label: 'Lender', job: 'Gets you pre-approved before you shop' },
@@ -5,13 +7,7 @@ export const ROLES = [
 	{ id: 'manager', label: 'Property manager', job: 'Places and keeps tenants' }
 ];
 
-export const MARKETS = [
-	{ id: 'PHX', label: 'Phoenix' },
-	{ id: 'AUS', label: 'Austin' },
-	{ id: 'DFW', label: 'Dallas' },
-	{ id: 'IND', label: 'Indy' },
-	{ id: 'LAS', label: 'Vegas' }
-];
+export const MARKETS = coveredPlaces.map((place) => ({ id: place.code, label: place.short }));
 
 export const SIGN_UP_HREF = '/auth?next=%2Fdeals%23squad';
 

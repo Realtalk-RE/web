@@ -16,11 +16,15 @@
 		followerAvatars = [],
 		isFollowing = false,
 		actions = true,
+		messageable = true,
+		followable = true,
 		onedit,
 		onshare,
 		onsettings,
 		onphoto,
 		onfollow,
+		onfollowers,
+		onfollowing,
 		onmessage,
 		onmore,
 		onnotify
@@ -101,23 +105,38 @@
 					/>
 				{/if}
 				<span class="rt-profile-header__soft">
-					<b>{followers.toLocaleString('en-US')}</b> followers ·
-					<b>{following.toLocaleString('en-US')}</b>
-					following
+					{#if onfollowers}
+						<button type="button" class="rt-profile-header__count" onclick={onfollowers}>
+							<b>{followers.toLocaleString('en-US')}</b> followers
+						</button>
+					{:else}
+						<b>{followers.toLocaleString('en-US')}</b> followers
+					{/if}
+					·
+					{#if onfollowing}
+						<button type="button" class="rt-profile-header__count" onclick={onfollowing}>
+							<b>{following.toLocaleString('en-US')}</b> following
+						</button>
+					{:else}
+						<b>{following.toLocaleString('en-US')}</b> following
+					{/if}
 				</span>
 			</div>{/if}
 
-		{#if actions && !onedit}<div class="rt-profile-header__actions">
-				<button
+		{#if actions && !onedit && (followable || messageable)}<div class="rt-profile-header__actions">
+				{#if followable}<button
 					type="button"
 					class="rt-profile-header__follow"
 					class:rt-profile-header__follow--on={isFollowing}
 					onclick={onfollow}
 				>
 					{isFollowing ? 'Following' : 'Follow'}
-				</button>
-				<button type="button" class="rt-profile-header__message" onclick={onmessage}>Message</button
-				>
+				</button>{/if}
+				{#if messageable}<button
+						type="button"
+						class="rt-profile-header__message"
+						onclick={onmessage}>Message</button
+					>{/if}
 			</div>{/if}
 	</div>
 </div>
@@ -211,7 +230,7 @@
 	}
 	.rt-profile-header__tools .rt-profile-header__edit {
 		width: auto;
-		padding: 0 1.25rem;
+		padding: 0 var(--rt-space-5);
 		border-radius: var(--rt-radius-pill);
 		font: inherit;
 		font-weight: 600;
@@ -225,7 +244,7 @@
 	}
 	.rt-profile-header__verified {
 		display: inline-flex;
-		margin-left: 0.375rem;
+		margin-left: var(--rt-space-2);
 		vertical-align: middle;
 		color: var(--rt-blue-text);
 	}
@@ -243,6 +262,21 @@
 		color: var(--rt-ink);
 		font-weight: 600;
 	}
+	.rt-profile-header__count {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+	}
+	.rt-profile-header__count:hover {
+		text-decoration: underline;
+	}
+	.rt-profile-header__count:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
 	.rt-profile-header__bio {
 		margin: 0;
 	}
@@ -250,13 +284,13 @@
 	.rt-profile-header__meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 1.25rem;
+		gap: 0.5rem var(--rt-space-5);
 		color: var(--rt-ink-2);
 	}
 	.rt-profile-header__meta span {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 	}
 
 	.rt-profile-header__counts {
@@ -267,7 +301,7 @@
 
 	.rt-profile-header__actions {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
 		gap: 0.5rem;
 		max-width: 38.5rem;
 		padding-top: 0.25rem;

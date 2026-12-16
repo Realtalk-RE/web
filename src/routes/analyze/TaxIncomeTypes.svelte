@@ -57,7 +57,7 @@
 		gap: 0.5rem;
 		width: 100%;
 		margin-bottom: 0.75rem;
-		padding: 1.25rem;
+		padding: var(--rt-space-5);
 		box-sizing: border-box;
 		border-radius: var(--rt-radius-squircle-40);
 		corner-shape: var(--rt-corner-shape);

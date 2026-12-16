@@ -289,3 +289,32 @@ export async function loadViewportInfoViews({ lat, lon, spanMeters }, signal) {
 		return [];
 	}
 }
+
+export async function loadAreaStats({ lat, lon, radiusMeters }, signal) {
+	const query = new URLSearchParams({
+		lat: lat.toFixed(5),
+		lon: lon.toFixed(5),
+		radius: String(Math.round(radiusMeters))
+	});
+	try {
+		const res = await fetch(`/api/v1/map/area?${query}`, { signal });
+		if (!res.ok) return null;
+		return await res.json();
+	} catch (error) {
+		if (error?.name === 'AbortError') throw error;
+		return null;
+	}
+}
+
+export async function searchCities(text, signal) {
+	const query = new URLSearchParams({ q: text });
+	try {
+		const res = await fetch(`/api/v1/map/places?${query}`, { signal });
+		if (!res.ok) return [];
+		const body = await res.json();
+		return body?.places ?? [];
+	} catch (error) {
+		if (error?.name === 'AbortError') throw error;
+		return [];
+	}
+}

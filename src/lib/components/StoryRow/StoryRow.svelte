@@ -21,8 +21,8 @@
 <style>
 	.rt-story-row {
 		display: flex;
-		gap: 1.25rem;
-		padding: 1.25rem 0;
+		gap: 0.75rem;
+		padding: 0.75rem 0;
 		border-bottom: 1px solid var(--rt-line);
 		color: var(--rt-ink);
 		text-decoration: none;

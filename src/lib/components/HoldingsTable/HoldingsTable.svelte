@@ -237,7 +237,7 @@
 		text-align: left;
 	}
 	tfoot td {
-		padding-block: 0.625rem;
+		padding-block: var(--rt-space-3);
 	}
 
 	.rt-holdings__figure {

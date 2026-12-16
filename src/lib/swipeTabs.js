@@ -1,5 +1,6 @@
 export const SWIPE_MIN_DISTANCE = 72;
 export const SWIPE_AXIS_RATIO = 1.6;
+export const SWIPE_EDGE_GUARD = 32;
 
 export function swipeTarget(ids, active, dx, dy) {
 	const at = ids.indexOf(active);
@@ -25,7 +26,10 @@ export function swipeTabs(node, options) {
 
 	function onStart(event) {
 		const touch = event.touches[0];
-		const blocked = event.touches.length > 1 || scrollsSideways(event.target);
+		const blocked =
+			event.touches.length > 1 ||
+			touch.clientX <= SWIPE_EDGE_GUARD ||
+			scrollsSideways(event.target);
 		start = blocked ? null : { x: touch.clientX, y: touch.clientY };
 	}
 

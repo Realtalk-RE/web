@@ -25,7 +25,7 @@
 	.rt-calc-run {
 		display: flex;
 		align-items: center;
-		gap: 0.875rem;
+		gap: var(--rt-space-4);
 		color: var(--rt-ink);
 		text-decoration: none;
 		font-family: var(--rt-font-family);
@@ -40,7 +40,7 @@
 	/* A 19px frame 3px around a 16px photo (nested radius: outer − inset). */
 	.rt-calc-run__frame {
 		flex: none;
-		padding: 3px;
+		padding: var(--rt-space-1);
 		border-radius: calc(var(--rt-radius-squircle-24) - 0.3125rem);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);

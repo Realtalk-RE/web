@@ -50,7 +50,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		height: 100%;
-		padding: 0 1.25rem 0 0.5rem;
+		padding: 0 var(--rt-space-5) 0 0.5rem;
 		border-radius: inherit;
 		color: inherit;
 		text-decoration: none;
@@ -64,12 +64,12 @@
 	.rt-breaking-banner__label {
 		flex: none;
 		height: 2.25rem;
-		padding: 0 0.875rem;
+		padding: 0 var(--rt-space-4);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);
 		color: var(--rt-paper);
 		font-size: var(--rt-meta-size);
-		line-height: 2.25rem;
+		line-height: var(--rt-display-line);
 		font-weight: 600;
 		letter-spacing: var(--rt-meta-tracking);
 	}

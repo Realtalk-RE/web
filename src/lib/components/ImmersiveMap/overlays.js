@@ -101,3 +101,21 @@ export function placeInArea(center, spanMeters, xPct, yPct) {
 export function zoomToFit(lat, meters, pixels = 600) {
 	return Math.log2((40075016.686 * Math.cos((lat * Math.PI) / 180) * pixels) / (512 * meters));
 }
+
+export function circlePolygon(center, radiusMeters, steps = 72) {
+	const mPerDegLon = M_PER_DEG_LON_EQ * Math.cos((center.lat * Math.PI) / 180);
+	const ring = [];
+	for (let i = 0; i <= steps; i++) {
+		const angle = (i / steps) * Math.PI * 2;
+		ring.push([
+			center.lon + (Math.cos(angle) * radiusMeters) / mPerDegLon,
+			center.lat + (Math.sin(angle) * radiusMeters) / M_PER_DEG_LAT
+		]);
+	}
+	return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } };
+}
+
+export function distanceMeters(a, b) {
+	const mPerDegLon = M_PER_DEG_LON_EQ * Math.cos((a.lat * Math.PI) / 180);
+	return Math.hypot((a.lon - b.lon) * mPerDegLon, (a.lat - b.lat) * M_PER_DEG_LAT);
+}

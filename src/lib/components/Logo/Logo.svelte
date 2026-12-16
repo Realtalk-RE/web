@@ -116,19 +116,19 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-logo--animated:hover .rt-logo__mark {
 			transform-origin: 27% 92%;
-			animation: rt-logo-post 480ms ease-out;
+			animation: rt-logo-post var(--rt-motion-slow) ease-out;
 		}
 
 		.rt-logo--animated:hover .rt-logo__line--one {
 			transform-box: fill-box;
 			transform-origin: left center;
-			animation: rt-logo-type 340ms ease-out 380ms backwards;
+			animation: rt-logo-type var(--rt-motion-slow) ease-out var(--rt-motion-slow) backwards;
 		}
 
 		.rt-logo--animated:hover .rt-logo__line--two {
 			transform-box: fill-box;
 			transform-origin: left center;
-			animation: rt-logo-type 340ms ease-out 700ms backwards;
+			animation: rt-logo-type var(--rt-motion-slow) ease-out var(--rt-motion-slow) backwards;
 		}
 	}
 

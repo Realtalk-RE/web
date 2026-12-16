@@ -1,3 +1,5 @@
+import { propertyTypes } from '#lib/properties/types.js';
+
 const MISSING = '—';
 const MAX_ALLOCATION_PARTS = 4;
 const OTHER_LABEL = 'Other';
@@ -234,6 +236,20 @@ export function phoneListOf(holdings) {
 		};
 	});
 	return { rows, note: `Sorted by ${metric.name}, ${directionWords(sort)}` };
+}
+
+export function publicDoorRow(door) {
+	const typeName = propertyTypes.find((t) => t.id === door.type)?.name ?? '';
+	return {
+		id: door.id,
+		image: homeImageOf(door.type),
+		title: door.name,
+		city: [door.city, typeName].filter(Boolean).join(' · '),
+		value: money(door.value),
+		detail: `${signed(door.monthly_cash_flow)}/mo`,
+		tone: door.monthly_cash_flow > 0 ? 'up' : undefined,
+		href: `/doors/${door.id}`
+	};
 }
 
 export function allocationOf(properties, groupOf) {

@@ -322,8 +322,8 @@
 			<SignInPrompt text="Sign in to reply to {post.handle}." />
 		{:else}
 			<PostComposer
-				avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
-				avatarSeed={profile?.handle ?? ''}
+				avatarSrc={profile?.avatar_url || api.myAvatar(ctx.user)}
+				avatarSeed={profile?.handle || api.myAvatarSeed(ctx.user)}
 				placeholder={countering ? COUNTER_PROMPT : `Reply to ${post.handle}…`}
 				bind:value={draft}
 				onpost={sendReply}

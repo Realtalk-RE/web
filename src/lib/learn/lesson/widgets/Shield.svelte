@@ -124,7 +124,7 @@
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: 700;
+		font-weight: 600;
 		text-align: left;
 		cursor: pointer;
 		transition:
@@ -144,10 +144,10 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.crack {
-			animation: zap 300ms var(--rt-motion-ease) backwards;
+			animation: zap var(--rt-motion) var(--rt-motion-ease) backwards;
 		}
 		.shield.holds {
-			animation: boop 420ms var(--rt-motion-ease);
+			animation: boop var(--rt-motion-slow) var(--rt-motion-ease);
 		}
 	}
 	@keyframes zap {

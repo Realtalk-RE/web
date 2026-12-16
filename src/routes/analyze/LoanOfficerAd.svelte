@@ -1,4 +1,5 @@
 <script>
+	import Surface from '#lib/components/Surface/Surface.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { LENDING_NOTICE } from '#lib/companies.js';
@@ -24,29 +25,31 @@
 	const POINTS = ['Competitive rates', 'Licensed loan officers', 'Tons of products'];
 </script>
 
-<aside class="loan-ad" aria-label="Ad from The One Brokerage">
-	<div class="loan-ad__brand">
-		<img src={loanOfficer.logo} alt={loanOfficer.logoAlt} />
-		<span class="loan-ad__who">
-			<b>The One Brokerage</b>
-			<span>Want a better number to put in the box? Talk to The One Brokerage today.</span>
-			<span>Licensed loan officers only.</span>
-		</span>
+<Surface tone="well" padded={false} as="aside" aria-label="Ad from The One Brokerage">
+	<div class="loan-ad">
+		<div class="loan-ad__brand">
+			<img src={loanOfficer.logo} alt={loanOfficer.logoAlt} />
+			<span class="loan-ad__who">
+				<b>The One Brokerage</b>
+				<span>Want a better number to put in the box? Talk to The One Brokerage today.</span>
+				<span>Licensed loan officers only.</span>
+			</span>
+		</div>
+		<h2>{headline}</h2>
+		<p>{lead}</p>
+		<ul>
+			{#each POINTS as point (point)}
+				<li><Icon name="check" size={18} />{point}</li>
+			{/each}
+		</ul>
+		<div class="loan-ad__action">
+			<Button variant="primary" href={loanOfficer.href} target="_blank" rel="noopener sponsored"
+				>Talk to a loan officer</Button
+			>
+		</div>
+		<small>{LENDING_NOTICE}</small>
 	</div>
-	<h2>{headline}</h2>
-	<p>{lead}</p>
-	<ul>
-		{#each POINTS as point (point)}
-			<li><Icon name="check" size={18} />{point}</li>
-		{/each}
-	</ul>
-	<div class="loan-ad__action">
-		<Button variant="primary" href={loanOfficer.href} target="_blank" rel="noopener sponsored"
-			>Talk to a loan officer</Button
-		>
-	</div>
-	<small>{LENDING_NOTICE}</small>
-</aside>
+</Surface>
 
 <style>
 	.loan-ad {
@@ -54,9 +57,7 @@
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		padding: var(--rt-space-6);
-		border-radius: var(--rt-radius-squircle-40);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-wash);
+		border-radius: inherit;
 		color: var(--rt-ink);
 	}
 	.loan-ad__brand {
@@ -89,7 +90,7 @@
 		font-size: var(--rt-display-size);
 		line-height: var(--rt-display-line);
 		letter-spacing: var(--rt-display-tracking);
-		font-weight: 500;
+		font-weight: 600;
 	}
 	.loan-ad p {
 		margin: 0;

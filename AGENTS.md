@@ -20,10 +20,20 @@ Read `../../systems/design/tokens/layout.md` before any UI change. Short version
   pill rails, charts) use `.rt-bleed`, and their rules and scrollers run edge to edge.
 - Charts are never in a card. Menu and search are one icon-button everywhere.
 - Reuse a design-system component before writing one. Add missing ones to `../../systems/design/`.
-- Done means a 390px screenshot with left and right edges aligned down the whole screen.
+- Size to the parent: `width: 100%`, never `100vw` or `calc(50% - 50vw)`. The sidebar lives inside
+  the page shell and every page sits beside it.
+- Done means a 390px and a 1440px screenshot in the real app shell, left and right edges aligned
+  down the whole screen, nothing overlapping the sidebar, and no sideways scroll.
 
 `.claude/hooks/enforce-layout.cjs` blocks the mechanical cases. This replaces the old rule that
 rows own their padding.
+
+`pnpm design:check` (part of `pnpm lint`) fails on any hand-rolled color, shadow, font size,
+weight, line height, letter spacing, spacing off the `--rt-space-*` scale, radius, motion duration
+or easing, or z-index in a `.svelte` style block or `style` attribute. It also fails a raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<dialog>` outside `src/lib/components/`, and a hand-built `position: fixed` overlay, because a component already does that job. Legacy counts live in
+`scripts/design-baseline.json` and can only go down. `pnpm design:check -- --all` lists every
+violation. Run `pnpm design:baseline` after fixing violations to lock the lower counts in; never to
+accept new ones.
 
 ## Engineering rules
 

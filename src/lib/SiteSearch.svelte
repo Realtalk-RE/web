@@ -3,10 +3,11 @@
 	import SearchOverlay from '#lib/components/SearchOverlay/SearchOverlay.svelte';
 	import { cities } from '#lib/components/Tag/cities.js';
 	import { listArticles } from '#lib/articles.js';
-	import { listListings } from '#lib/listings/data.js';
+	import { listListings, searchCities } from '#lib/listings/data.js';
 	import { allMarkets, listProfiles } from '#lib/market/markets.js';
 	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
-	import { listFeed } from '#lib/forums/api.js';
+	import { listFeed, searchPeople } from '#lib/forums/api.js';
+	import { ALL_EPISODES, listEpisodes, listShows } from '#lib/podcasts/data.js';
 	import { topics } from '#lib/topics.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
@@ -33,6 +34,10 @@
 	let listings = $state([]);
 	let posts = $state([]);
 	let profiles = $state({});
+	let people = $state([]);
+	let cityHits = $state([]);
+	let shows = $state([]);
+	let episodes = $state([]);
 	let loaded = false;
 
 	const dollars = (value) => `$${Math.round(value).toLocaleString('en-US')}`;
@@ -101,27 +106,92 @@
 				kind: 'Market',
 				title: m.name,
 				meta,
-				href: `/markets/${m.code}`,
+				href: `/map?market=${m.code}`,
 				haystack: normalize(`${m.name} ${m.code} ${m.place ?? ''} market city`)
 			};
 		})
 	);
 
-	const peopleItems = $derived.by(() => {
-		const counts = new Map();
-		for (const p of posts) {
-			const entry = counts.get(p.handle) ?? { count: 0, avatar: p.avatarSrc };
-			counts.set(p.handle, { count: entry.count + 1, avatar: entry.avatar || p.avatarSrc });
-		}
-		return [...counts.entries()].map(([handle, { count, avatar }]) => ({
-			id: `person:${handle}`,
+	const peopleItems = $derived(
+		people.map((p) => ({
+			id: `person:${p.handle}`,
 			kind: 'Person',
-			title: handle,
-			meta: `${count} ${count === 1 ? 'post' : 'posts'} in the forums`,
-			img: avatar || '',
-			href: `/profile/${encodeURIComponent(handle)}`,
-			haystack: normalize(handle)
-		}));
+			title: p.displayName || p.handle,
+			meta: `@${p.handle} · ${p.followers} ${p.followers === 1 ? 'follower' : 'followers'}`,
+			img: p.avatarSrc,
+			href: `/profile/${encodeURIComponent(p.handle)}`,
+			haystack: normalize(`${p.handle} ${p.displayName}`)
+		}))
+	);
+
+	$effect(() => {
+		const words = query.trim();
+		if (!open || words.length < 2) {
+			people = [];
+			return;
+		}
+		const timer = setTimeout(async () => {
+			people = await searchPeople(words, { limit: MAX_PER_KIND * 2 })
+				.then((page) => page.people)
+				.catch(() => []);
+		}, 250);
+		return () => clearTimeout(timer);
+	});
+
+	$effect(() => {
+		const words = query.trim();
+		if (!open || words.length < 2) {
+			cityHits = [];
+			return;
+		}
+		const controller = new AbortController();
+		const timer = setTimeout(async () => {
+			try {
+				cityHits = await searchCities(words, controller.signal);
+			} catch {
+				return;
+			}
+		}, 200);
+		return () => {
+			clearTimeout(timer);
+			controller.abort();
+		};
+	});
+
+	const cityItems = $derived(
+		cityHits
+			.filter(
+				(c) =>
+					!allMarkets.some(
+						(m) =>
+							Math.abs(m.center.lat - c.latitude) < 0.5 &&
+							Math.abs(m.center.lon - c.longitude) < 0.5
+					)
+			)
+			.map((c) => ({
+				id: `city:${c.name}:${c.state}:${c.latitude}`,
+				kind: 'City',
+				title: `${c.name}, ${c.state}`,
+				meta: 'Open on the map',
+				href: `/map?lat=${c.latitude}&lon=${c.longitude}`,
+				haystack: normalize(`${c.name} ${c.state}`)
+			}))
+	);
+
+	const podcastItems = $derived.by(() => {
+		const names = new Map(shows.map((show) => [show.id, show.name]));
+		return episodes.map((e) => {
+			const show = names.get(e.showId) ?? e.show;
+			return {
+				id: `podcast:${e.id}`,
+				kind: 'Podcast',
+				title: e.title,
+				meta: [show, e.date].filter(Boolean).join(' · '),
+				img: e.image || '',
+				href: `/podcasts/${e.id}`,
+				haystack: normalize(`${e.title} ${show} ${e.summary ?? ''}`)
+			};
+		});
 	});
 
 	const results = $derived(
@@ -131,7 +201,9 @@
 					...ranked(articleItems),
 					...ranked(forumItems),
 					...ranked(marketItems),
-					...ranked(peopleItems)
+					...ranked(cityItems),
+					...ranked(peopleItems),
+					...ranked(podcastItems)
 				]
 			: []
 	);
@@ -149,7 +221,7 @@
 				up: hasData && profile.rent_growth_1y >= 0,
 				color: cities[m.code]?.ink,
 				following: isSubscribed(m.code),
-				href: `/markets/${m.code}`
+				href: `/map?market=${m.code}`
 			};
 		})
 	);
@@ -221,6 +293,14 @@
 			(list) => (posts = list),
 			() => {}
 		);
+		listShows().then(
+			(list) => (shows = list),
+			() => {}
+		);
+		listEpisodes(ALL_EPISODES).then(
+			(list) => (episodes = list),
+			() => {}
+		);
 	}
 
 	$effect(() => {
@@ -256,8 +336,9 @@
 	{open}
 	bind:query
 	bind:scope
-	variant={standalone ? 'mobile' : viewport.variant}
-	phoneField={standalone}
+	variant={viewport.variant}
+	phoneField={standalone && viewport.variant === 'mobile'}
+	origin={() => document.getElementById('rt-masthead-q')}
 	{recents}
 	markets={marketCards}
 	topics={topicChips}

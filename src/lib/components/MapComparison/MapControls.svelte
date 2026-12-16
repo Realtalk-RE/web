@@ -155,7 +155,7 @@
 	}
 
 	.rt-map-controls__needle {
-		transition: transform 80ms linear;
+		transition: transform var(--rt-motion-press) linear;
 	}
 	.rt-map-controls svg .rt-map-controls__north {
 		fill: var(--rt-error);

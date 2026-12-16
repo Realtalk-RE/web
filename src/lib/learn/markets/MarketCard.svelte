@@ -54,7 +54,7 @@
 	.mc {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: var(--rt-space-3);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}

@@ -1,6 +1,8 @@
 <script>
 	import { untrack } from 'svelte';
 	import FeedItem from '#lib/components/FeedItem/FeedItem.svelte';
+	import BetterGuestsAd from '#lib/ads/BetterGuestsAd.svelte';
+	import { SPONSORED_POSITION } from '#lib/ads/data.js';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import { createStoryPager } from './storyPager.svelte.js';
@@ -52,7 +54,8 @@
 
 {#if pager.items.length}
 	<div class="feed-stream">
-		{#each pager.items as story (story.id)}
+		{#each pager.items as story, index (story.id)}
+			{#if index === SPONSORED_POSITION}<BetterGuestsAd />{/if}
 			<FeedItem
 				href={story.href}
 				headline={story.headline}

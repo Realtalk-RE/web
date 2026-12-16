@@ -1685,17 +1685,17 @@
 			animation: drop calc(var(--rt-motion-slow) * 1.4) linear both;
 		}
 		.glow {
-			animation: pulse 1.4s ease-in-out infinite alternate;
+			animation: pulse var(--rt-motion-slow) ease-in-out infinite alternate;
 		}
 		.tint {
-			animation: wash 1.4s ease-in-out infinite alternate;
+			animation: wash var(--rt-motion-slow) ease-in-out infinite alternate;
 		}
 	}
 	@keyframes drop {
 		0% {
 			translate: 0 -1.8px;
 			opacity: 0;
-			animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+			animation-timing-function: var(--rt-motion-ease);
 		}
 		30% {
 			opacity: 1;

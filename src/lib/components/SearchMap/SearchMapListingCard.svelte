@@ -82,7 +82,7 @@
 		position: absolute;
 		top: 0.5rem;
 		left: 0.5rem;
-		padding: 0.1875rem 0.5rem;
+		padding: var(--rt-space-1) 0.5rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);
 		color: var(--rt-paper);
@@ -93,13 +93,13 @@
 	.rt-search-listing__price {
 		display: flex;
 		align-items: baseline;
-		gap: 0.375rem;
+		gap: var(--rt-space-2);
 		margin-top: 0.5rem;
 		flex-wrap: wrap;
 	}
 	.rt-search-listing__price-current {
 		font-size: var(--rt-body-size);
-		font-weight: 700;
+		font-weight: 600;
 		color: var(--rt-ink);
 	}
 	.rt-search-listing__price-original {
@@ -121,12 +121,12 @@
 	.rt-search-listing--row {
 		flex-direction: row;
 		align-items: center;
-		gap: 0.875rem;
+		gap: var(--rt-space-4);
 		width: 100%;
 		padding: 0.5rem;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
-		transition: background-color 0.15s ease;
+		transition: background-color var(--rt-motion-press) ease;
 	}
 	.rt-search-listing--row:hover,
 	.rt-search-listing--selected {

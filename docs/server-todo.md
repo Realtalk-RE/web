@@ -24,7 +24,7 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 | Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                    |
 | Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                        |
 | Home Feed                             | none, works in browser     | `src/lib/home/Feed.svelte`, `src/lib/home/feed.js`                                                                        |
-| Your Market (sync)                    | none, works in browser     | `src/lib/market/CityRent.svelte`, `src/lib/market/CityPicker.svelte`, `src/lib/member.js`                                 |
+| Your Market (sync)                    | done, needs deploy         | `src/lib/market/CityRent.svelte`, `src/lib/market/CityPicker.svelte`, `src/lib/member.js`                                 |
 
 ---
 
@@ -99,17 +99,9 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 
 ## 4. Welcome answers
 
-**Website:** new members see `/welcome`.
+**Done.** `GET` and `PUT /api/v1/me/member` keep `role`, `strategies` and `market_ids` (chosen cities) in their own private table, `app.member_answers`, so they never show on the public profile. Web keeps the browser copy as a cache. `src/lib/memberApi.js` pulls the server answers after sign-in, sends browser answers up once if the server has none, and the welcome page pushes on save.
 
-- Name and town are saved with `PUT /api/v1/me/profile` (`display_name`, `location`), which already exists.
-- "What describes you" and strategies are kept in the browser (`rt-member`).
-
-**Server:** add `role` (`new` | `investor` | `agent` | `lender` | `contractor` | `manager`) and `strategies` (array of `long-term`, `house-hack`, `brrrr`, `short-term`, `mid-term`, `flip`, `section-8`) to the profile. Return them from `GET /me/profile`.
-
-Then:
-
-- change `src/lib/member.js` to read and write the server, and send any browser answers up once
-- pros (agent, lender, contractor, manager) get the "pro disclosure" label on their profile and posts, per Our promise
+**Still to do:** pros (agent, lender, contractor, manager) get the "pro disclosure" label on their profile and posts, per Our promise. That needs the role on the public profile, which is a separate decision from the private answers.
 
 ## 5. Deal Funnel and My Vault
 
@@ -122,21 +114,22 @@ Then:
   - escrow: `inspection`, `appraisal`, `loan`, `insurance`, `walkthrough`
 - "Closed: move to My Vault" sets the stage to `vault` and opens `/vault` (owned properties, under the member's account) with the add form filled in from the deal.
 - Older browser data used `analyzed`, `pursuing`, `contract` and `closed`. `deals.js` maps them to the new steps on read; the server import should do the same. Deals marked `passed` are deleted when the board opens.
-- Everything is stored in the browser:
-  - `rt_vault_deals` holds stages, checks, hidden and tracked results
-  - `rt_analyze_properties` and `rt_analyze_results` already existed
+- Signed-in members' deals sync to the server (built, not yet deployed). Guests stay on the device and upload on first sign-in:
+  - `rt_vault_deals` and `rt_analyze_properties` still render the pages; `src/lib/vault/DealsSync.svelte` pulls and pushes them
+  - `src/lib/vault/sync.js` holds the merge rule: the newer `updated_at` per deal wins; a deal only this device has is uploaded; a deal the server no longer has, that this device synced before, is removed here
+  - `src/lib/vault/api.js` calls the endpoints; `deals.js` exports and imports one deal as a document
 - `src/lib/vault/deals.js` is the only file that touches storage. Its function names and shapes are the contract to keep.
 
-**Endpoints (signed in):**
+**Endpoints (signed in, `crates/deals`, migration `00041_deals.sql`):**
 
-- `GET /api/v1/me/deals` returns `{ deals: [Deal] }`.
-- `POST /api/v1/me/deals` creates a deal from `{ kind: 'property' | 'result', title, calculator_id, values, stage }`.
-- `PATCH /api/v1/me/deals/{id}` accepts `{ stage?, checks?, hidden?, post_id? }` and appends to `stage_history`.
-- `DELETE /api/v1/me/deals/{id}`.
-- Deal shape: `{ id, kind, title, calculator_id, values, stage, checks: { preapproval, agent, offer, inspection, appraisal, loan, insurance, walkthrough }, post_id, stage_history: [{ stage, at }], created_at, updated_at }`.
-- `title` may be a street address. It is private to the owner and never returned on public endpoints.
-- **Import:** on first sign-in after this ships, the website posts its browser deals, saved properties and past results once. The server de-dupes by address key or by `calculator_id` plus values.
-- **Saved properties:** move `rt_analyze_properties` to the server too (`GET/PUT /api/v1/me/properties`), since a saved property is a deal.
+- `GET /api/v1/deals` returns `{ deals: [Deal] }` (at most 200).
+- `PUT /api/v1/deals/{key}` saves one whole deal and replaces its sub-issues and resources. An older `updated_at` than the stored one returns 409 with `{ error, deal }` holding the stored copy. A 201st deal returns 422.
+- `DELETE /api/v1/deals/{key}` returns 204.
+- Deal shape: `{ key, kind: 'property' | 'result', stage: 'watch' | 'analyze' | 'offer' | 'escrow' | 'vault', title, sub, value, numbers, snapshot, checks: { [step]: bool }, notes, subs: [{ ref, stage: 'offer' | 'escrow', title, done }], links: [{ ref, label, href }], updated_at, created_at }`.
+- `key` is the client id, such as `property:12 elm st phoenix az 85001`. `snapshot` holds what a new device needs to rebuild the saved property or calculator result.
+- Limits: 200 deals, 100 sub-issues, 50 resources, notes 10,000 characters, `numbers` and `snapshot` 8 KiB each, links http, https or mailto only.
+- The title may be a street address. It is private to the owner and never returned on public endpoints.
+- Still to do: the board's `post_id` link to forum posts and the `stage_history` list.
 
 **Forum link:**
 
@@ -148,7 +141,7 @@ Then:
 
 - Today the Offer checklist's pre-approval and agent steps, and the Escrow checklist's loan step, open an email to Intake@TheOneBrokerage.com and info@davidgreene24.com.
 - Replace them with `POST /api/v1/leads` taking `{ kind: 'preapproval' | 'agent', deal_id, name, phone, email, best_time }`. It sends the One Brokerage lead into Jungo with the deal's numbers, logs consent, and returns `{ ok }`.
-- Then change `src/lib/vault/Checklist.svelte` to a short form instead of `mailto:`.
+- Then change `src/lib/vault/steps.js` (the Offer and Escrow sub-issues on the deal page) to a short form instead of `mailto:`.
 
 ## 6. Daily One Brokerage rates
 
@@ -349,30 +342,31 @@ Re-run it every spring when Census publishes the new estimates.
 Every field is optional. Send only numbers you have, and the page leaves the rest out.
 Percentages are numbers like `3.2` for 3.2%.
 
-| Field                                                                                              | Meaning                                                        | Suggested source                                                                           |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `job_growth_1y`, `unemployment_rate`                                                               | Year-over-year job change; unemployment                        | BLS CES and LAUS                                                                           |
-| `median_household_income`                                                                          | Median household income                                        | Census ACS                                                                                 |
-| `top_industry_share`, `industries`                                                                 | Share of jobs by industry                                      | BLS QCEW                                                                                   |
-| `employers`                                                                                        | Largest employers                                              | Local economic development offices, or a licensed source                                   |
-| `population`, `population_growth_1y`, `net_migration`                                              | People and migration                                           | Census population estimates; IRS migration data                                            |
-| `median_price`, `price_growth_1y`                                                                  | Typical home value and its 1-year change                       | Zillow ZHVI                                                                                |
-| `median_rent`, `rent_growth_1y`                                                                    | Typical rent and its 1-year change (rents up or down)          | Zillow ZORI                                                                                |
-| `rent_forecast_1y`                                                                                 | Expected rent change, next 12 months (rents rising or falling) | Source to be chosen; no free metro-level forecast                                          |
-| `price_to_rent`                                                                                    | `median_price ÷ (median_rent × 12)`                            | Worked out from the two above                                                              |
-| `cap_rate`                                                                                         | Typical rental cap rate                                        | Source to be chosen                                                                        |
-| `housing_starts_12m`                                                                               | Homes started, last 12 months                                  | Census publishes starts only nationally and by region; metro starts need a licensed source |
-| `permits_12m`, `permits_per_1000`                                                                  | Building permits issued, last 12 months                        | Census Building Permits Survey                                                             |
-| `months_of_supply`, `days_on_market`                                                               | For-sale inventory and speed                                   | Realtor.com research data                                                                  |
-| `rental_vacancy_rate`, `vacant_units`                                                              | Rental vacancy and vacant homes                                | Census ACS                                                                                 |
-| Rental demand fields                                                                               | How fast rentals fill                                          | See "Rental demand" below                                                                  |
-| `renter_share`                                                                                     | Rented vs owner-occupied homes                                 | Census ACS (tenure)                                                                        |
-| `multifamily_share`                                                                                | Apartments (5+ units) vs single-family                         | Census ACS (units in structure)                                                            |
-| `median_home_age`                                                                                  | Current year minus median year built (works per neighborhood)  | Census ACS                                                                                 |
-| `landlord_laws` (`friendly` / `balanced` / `tenant`), `eviction_days`, `rent_control`, `str_rules` | Landlord rules                                                 | Kept by hand from state and city law; lawyer review                                        |
-| `property_tax_rate`, `insurance_change_1y`                                                         | Holding costs                                                  | Census ACS (taxes paid ÷ value); insurance source to be chosen                             |
-| `crime_per_1000`, `school_rating`                                                                  | Safety and schools                                             | FBI crime data; a licensed school rating source                                            |
-| `flood_risk`, `wildfire_risk`, `heat_risk`, `hurricane_risk` (`low` / `moderate` / `high`)         | Climate risk                                                   | FEMA National Risk Index                                                                   |
+| Field                                                                                              | Meaning                                                                                       | Suggested source                                                                           |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `job_growth_1y`, `unemployment_rate`                                                               | Year-over-year job change; unemployment                                                       | BLS CES and LAUS                                                                           |
+| `median_household_income`                                                                          | Median household income                                                                       | Census ACS                                                                                 |
+| `top_industry_share`, `industries`                                                                 | Share of jobs by industry                                                                     | BLS QCEW                                                                                   |
+| `employers`                                                                                        | Largest employers                                                                             | Local economic development offices, or a licensed source                                   |
+| `population`, `population_growth_1y`, `net_migration`                                              | People and migration                                                                          | Census population estimates; IRS migration data                                            |
+| `median_price`, `price_growth_1y`                                                                  | Typical home value and its 1-year change                                                      | Zillow ZHVI                                                                                |
+| `median_rent`, `rent_growth_1y`                                                                    | Typical rent and its 1-year change (rents up or down)                                         | Zillow ZORI                                                                                |
+| `rent_forecast_1y`                                                                                 | Expected rent change, next 12 months (rents rising or falling)                                | Source to be chosen; no free metro-level forecast                                          |
+| `price_to_rent`                                                                                    | `median_price ÷ (median_rent × 12)`                                                           | Worked out from the two above                                                              |
+| `cap_rate`                                                                                         | Typical rental cap rate                                                                       | Source to be chosen                                                                        |
+| `housing_starts_12m`                                                                               | Homes started, last 12 months                                                                 | Census publishes starts only nationally and by region; metro starts need a licensed source |
+| `permits_12m`, `permits_per_1000`                                                                  | Building permits issued, last 12 months                                                       | Census Building Permits Survey                                                             |
+| `months_of_supply`, `days_on_market`                                                               | For-sale inventory and speed                                                                  | Realtor.com research data                                                                  |
+| `pending_listings`                                                                                 | Homes under contract in the latest month (a sales volume that counts contracts, not closings) | Realtor.com research data                                                                  |
+| `rental_vacancy_rate`, `vacant_units`                                                              | Rental vacancy and vacant homes                                                               | Census ACS                                                                                 |
+| Rental demand fields                                                                               | How fast rentals fill                                                                         | See "Rental demand" below                                                                  |
+| `renter_share`                                                                                     | Rented vs owner-occupied homes                                                                | Census ACS (tenure)                                                                        |
+| `multifamily_share`                                                                                | Apartments (5+ units) vs single-family                                                        | Census ACS (units in structure)                                                            |
+| `median_home_age`                                                                                  | Current year minus median year built (works per neighborhood)                                 | Census ACS                                                                                 |
+| `landlord_laws` (`friendly` / `balanced` / `tenant`), `eviction_days`, `rent_control`, `str_rules` | Landlord rules                                                                                | Kept by hand from state and city law; lawyer review                                        |
+| `property_tax_rate`, `insurance_change_1y`                                                         | Holding costs                                                                                 | Census ACS (taxes paid ÷ value); insurance source to be chosen                             |
+| `crime_per_1000`, `school_rating`                                                                  | Safety and schools                                                                            | FBI crime data; a licensed school rating source                                            |
+| `flood_risk`, `wildfire_risk`, `heat_risk`, `hurricane_risk` (`low` / `moderate` / `high`)         | Climate risk                                                                                  | FEMA National Risk Index                                                                   |
 
 Neighborhoods use the same fields at the neighborhood level (Census tracts or ZIPs rolled
 up into named neighborhoods; boundaries from a provider to be chosen).
@@ -756,7 +750,7 @@ turns on the "Read the recap" button.
 
 1. **Charts: done.** `trends.json` is committed (built December 11, 2026: Zillow through October, Realtor.com through November). The live service also rebuilds the lines itself from Zillow and Realtor.com at start-up and every 24 hours (`src/lib/server/research/live.js`, sharing `trendBuild.js` with `pnpm research:trends`), so the live site stays current without a deploy. A failed download keeps the last good lines and retries in an hour. `RESEARCH_LIVE=off` turns it off; local dev uses the committed file. Re-running `pnpm research:trends --refresh` monthly just keeps the shipped copy fresh for cold starts.
 2. **IP location.** Create a free MaxMind GeoLite account and set `MAXMIND_ACCOUNT_ID` and `MAXMIND_LICENSE_KEY` on `Web | realtalk`. Free up to 1,000 lookups a day; each IP is looked up at most once a day and the address is never stored. GeoLite's license asks for credit: the rent chart shows MaxMind's credit line whenever the city was guessed from an IP address. Railway must pass the visitor's address in `X-Real-IP` or `X-Forwarded-For`.
-3. **Account sync.** Add `market_ids` (array of research market ids, at most 5) to the profile: return it from `GET /me/profile` and accept it in `PUT /me/profile`. Then change `readMemberCities` / `saveMemberCities` to use the server and send any browser answers up once, same as the welcome answers in §4.
+3. **Account sync.** Done: `market_ids` is saved with the welcome answers (§4).
 
 **Check:** sign in on a phone, pick Phoenix and Milwaukee on `/welcome?step=cities`, and open the feed. "Rent in your city" opens on Phoenix, and tapping AUS or typing Austin switches the chart.
 

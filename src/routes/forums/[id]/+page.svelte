@@ -4,6 +4,8 @@
 	import { goto } from '$app/navigation';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import ThreadView from '#lib/forums/ThreadView.svelte';
+	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
+	import { relatedLinks } from '#lib/related.js';
 
 	let title = $state('Thread');
 	const home = () => goto(resolve('/'));
@@ -13,6 +15,9 @@
 	<FeedColumn {title} framed>
 		<a class="thread__back" href={resolve('/')}>Back to the feed</a>
 		<ThreadView id={page.params.id} bind:title onback={home} />
+		<div class="thread__related">
+			<RelatedLinks links={relatedLinks({ kind: 'thread' })} />
+		</div>
 	</FeedColumn>
 </main>
 
@@ -26,6 +31,9 @@
 	}
 	.thread :global(.rt-feed-column) {
 		width: min(100%, 40rem);
+	}
+	.thread__related {
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
 	}
 	.thread__back {
 		display: inline-block;

@@ -14,6 +14,9 @@
 	import RailCard from '#lib/components/RailCard/RailCard.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import ArticleDiscussion from './ArticleDiscussion.svelte';
+	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
+	import { relatedLinks } from '#lib/related.js';
+	import { placeOfContent } from '#lib/places/resolve.js';
 	import ArticleReader from '#lib/components/ArticleReader/ArticleReader.svelte';
 	import Story from '#lib/components/Story/Story.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
@@ -280,6 +283,15 @@
 	const topic = $derived(topics.find((t) => t.label === article?.topicLabel));
 	const sponsor = $derived(
 		meterStatus && !meterStatus.member && !gate && !editing ? sponsorFor(topic?.id) : null
+	);
+	const related = $derived(
+		article
+			? relatedLinks({
+					kind: 'article',
+					markets: placeOfContent(article),
+					topicLabel: article.topicLabel
+				})
+			: []
 	);
 	const sameTopic = $derived(
 		others.filter((a) => a.topicLabel === article?.topicLabel).slice(0, RAIL_STORIES)
@@ -561,6 +573,7 @@
 				/>
 			{:else}
 				{#if phone}{@render dealPrompt()}{/if}
+				<div class="story__related"><RelatedLinks links={related} /></div>
 				<ArticleDiscussion {article} />
 			{/if}
 		{:else}
@@ -692,6 +705,10 @@
 		background: var(--rt-paper);
 	}
 
+	.story__related {
+		padding: var(--rt-space-4) var(--rt-gutter);
+	}
+
 	.story__sheet {
 		--rt-container-inset: var(--rt-gutter);
 		overflow-wrap: anywhere;
@@ -718,6 +735,9 @@
 			padding-inline: 1rem;
 		}
 		.story__editbar {
+			padding-inline: 1rem;
+		}
+		.story__related {
 			padding-inline: 1rem;
 		}
 	}

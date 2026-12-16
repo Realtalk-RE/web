@@ -101,11 +101,11 @@
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);
-		animation: rt-calc-bar-in 360ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+		animation: rt-calc-bar-in var(--rt-motion-slow) var(--rt-motion-ease) both;
 	}
 
 	.rt-calc-bar__breakdown {
-		animation: rt-calc-bar-open 260ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+		animation: rt-calc-bar-open var(--rt-motion) var(--rt-motion-ease) both;
 	}
 
 	.rt-calc-bar__main {
@@ -131,7 +131,7 @@
 		letter-spacing: var(--rt-display-tracking);
 		font-variant-numeric: tabular-nums;
 		color: var(--rt-ink);
-		transition: color 240ms ease-out;
+		transition: color var(--rt-motion) ease-out;
 	}
 	.rt-calc-bar--gain .rt-calc-bar__figure {
 		color: var(--rt-up);
@@ -142,7 +142,7 @@
 
 	.rt-calc-bar__icon {
 		display: inline-flex;
-		animation: rt-calc-bar-pop 420ms cubic-bezier(0.34, 1.7, 0.5, 1) both;
+		animation: rt-calc-bar-pop var(--rt-motion-slow) var(--rt-motion-ease) both;
 	}
 
 	.rt-calc-bar__digits {
@@ -150,7 +150,7 @@
 	}
 	.rt-calc-bar__digit {
 		display: inline-block;
-		animation: rt-calc-bar-roll 240ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+		animation: rt-calc-bar-roll var(--rt-motion) var(--rt-motion-ease) both;
 	}
 
 	.rt-calc-bar__chevron {
@@ -161,11 +161,11 @@
 		height: 2rem;
 		padding: 0;
 		border: 0;
-		border-radius: 999px;
+		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		color: var(--rt-ink);
 		cursor: pointer;
-		transition: transform 280ms cubic-bezier(0.34, 1.5, 0.5, 1);
+		transition: transform var(--rt-motion) var(--rt-motion-ease);
 	}
 	.rt-calc-bar__chevron--open {
 		transform: rotate(180deg);

@@ -17,6 +17,7 @@
 		saveMemberAnswers,
 		saveMemberCities
 	} from '#lib/member.js';
+	import { pushMember } from '#lib/memberApi.js';
 
 	const ctx = useClerkContext();
 
@@ -92,6 +93,7 @@
 	function saveAll() {
 		saveMemberAnswers({ role, strategies });
 		saveMemberCities(cities);
+		pushMember();
 	}
 
 	async function next() {

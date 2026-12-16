@@ -102,7 +102,7 @@
 
 	.rt-segmented--gliding .rt-segmented__pill {
 		transition:
-			transform 320ms cubic-bezier(0.32, 0.9, 0.3, 1),
+			transform var(--rt-motion-slow) var(--rt-motion-ease),
 			width 320ms cubic-bezier(0.32, 0.9, 0.3, 1);
 	}
 
@@ -128,7 +128,7 @@
 		color: var(--rt-ink-2);
 		white-space: nowrap;
 		cursor: pointer;
-		transition: color 0.2s ease-out;
+		transition: color var(--rt-motion) ease-out;
 	}
 
 	.rt-segmented--compact .rt-segmented__option {
@@ -140,7 +140,7 @@
 	.rt-segmented--small .rt-segmented__option {
 		flex: none;
 		height: 2rem;
-		padding: 0 0.875rem;
+		padding: 0 var(--rt-space-4);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}

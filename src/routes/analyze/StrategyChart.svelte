@@ -422,7 +422,7 @@
 		font-weight: 600;
 		cursor: pointer;
 		transition:
-			color 0.15s ease,
+			color var(--rt-motion-press) ease,
 			border-color 0.15s ease;
 	}
 	@media (hover: hover) {
@@ -460,7 +460,7 @@
 			0 0 0 2px transparent,
 			0 0 0 2.75px transparent;
 		transition:
-			color 0.15s ease,
+			color var(--rt-motion-press) ease,
 			box-shadow 0.15s ease;
 	}
 	@media (hover: hover) {
@@ -479,7 +479,7 @@
 		box-shadow: inset 0 0 0 1.5px var(--rt-line);
 		color: transparent;
 		transition:
-			background-color 0.15s ease,
+			background-color var(--rt-motion-press) ease,
 			box-shadow 0.15s ease,
 			color 0.15s ease;
 	}
@@ -571,7 +571,7 @@
 		cursor: crosshair;
 	}
 	.strategy-chart__reveal {
-		animation: strategy-chart-reveal 0.7s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+		animation: strategy-chart-reveal var(--rt-motion-slow) var(--rt-motion-ease) both;
 	}
 	@keyframes strategy-chart-reveal {
 		from {
@@ -669,7 +669,7 @@
 		stroke-linecap: round;
 		vector-effect: non-scaling-stroke;
 		stroke-dasharray: 1;
-		animation: strategy-chart-bone 1.8s ease-in-out infinite;
+		animation: strategy-chart-bone var(--rt-motion-slow) ease-in-out infinite;
 	}
 	.strategy-chart__bone--l2 {
 		animation-delay: 0.15s;
