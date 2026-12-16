@@ -61,10 +61,9 @@ for (const size of SIZES) {
 			expect(spanBox.width).toBeCloseTo(feedsBox.width, 0);
 		});
 
-		test('Fed watch and New on RealTalk break across the feeds', async ({ page }) => {
+		test('Fed watch breaks across the feeds', async ({ page }) => {
 			await page.goto('/');
 			await expect(page.getByRole('region', { name: 'Fed watch' })).toBeVisible();
-			await expect(page.getByRole('region', { name: 'New on RealTalk' })).toBeAttached();
 		});
 
 		test('one track scrolls every feed together when there are two or more', async ({ page }) => {

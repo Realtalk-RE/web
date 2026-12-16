@@ -13,6 +13,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import BetterGuestsAd from '#lib/ads/BetterGuestsAd.svelte';
 	import ToolCard from './ToolCard.svelte';
+	import FeedCard from './FeedCard.svelte';
 	import { withLoadedPictures } from '#lib/articles.js';
 	import { relativeTime, recordView } from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
@@ -185,6 +186,8 @@
 						<SectionHead title="Median rent by market" level={3} href="/markets" />
 						<FigureList figures={item.data.figures} />
 					</section>
+				{:else}
+					<FeedCard {item} />
 				{/if}
 			</div>
 		{/each}

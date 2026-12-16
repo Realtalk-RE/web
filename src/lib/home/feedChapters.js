@@ -1,11 +1,7 @@
 export const MARKET_TOPICS = ['Market', 'Rates', 'Policy'];
-export const CHAPTER_SIZES = [10, 10];
-export const LEND_EVERY = 4;
+export const CHAPTER_SIZES = [10];
 
-export const BREAKS = [
-	{ id: 'fed', span: 2 },
-	{ id: 'whats-new', span: 3 }
-];
+export const BREAKS = [{ id: 'fed', span: 2 }];
 
 export const FED_MEETINGS = [
 	{ start: '2027-01-26', end: '2027-01-27', decision: true },
@@ -42,27 +38,229 @@ export const SITE_NEWS = [
 	}
 ];
 
-export function homeColumn(item) {
-	if (item.kind === 'story') return MARKET_TOPICS.includes(item.data.topicLabel) ? 1 : 0;
-	if (item.kind === 'rents') return 1;
-	if (item.kind === 'post' || item.kind === 'video') return 2;
-	return null;
+const MARKET_WORDS =
+	/\b(fed|federal reserve|rate|rates|mortgage|inflation|cpi|jobs report|unemployment|economy|economic|recession|gdp|law|laws|bill|legislat\w*|ordinance|zoning|ban|bans|rule|rules|regulat\w*|court|lawsuit|tax|taxes|evict\w*|tenant|landlord|rent control|airbnb|vrbo|short-term rental|insurance|housing market|home prices|home sales|sales|inventory|supply|affordab\w*|lending|lender|loan|loans|refinanc\w*|bank|foreclos\w*|freddie|fannie|fha|hud|cfpb|fhfa|census|investor|investors|institutional|wall street|corporat\w*|builders|construction|permits|starts|comps|forecast|budget|policy|crackdown|trump|congress|senate|white house)\b/i;
+
+const FUN_WORDS =
+	/(mansion|celebrit|kardashian|billionaire|castle|compound|estate lists|lists at|skate park|nine-car|treehouse|tv drama|movie|famous|hollywood|athlete|rapper|singer|actor|actress)/i;
+
+export function storyLean(story) {
+	const text = `${story.headline ?? ''} ${story.dek ?? ''}`;
+	if (FUN_WORDS.test(text)) return 'fun';
+	if (MARKET_TOPICS.includes(story.topicLabel)) return 'market';
+	if (MARKET_WORDS.test(text)) return 'market';
+	return 'fun';
 }
 
-export function leanFeeds(items, count) {
-	const columns = Array.from({ length: count }, () => []);
-	if (count < 3) {
-		items.forEach((item, index) => columns[index % count].push(item));
-		return columns;
+export const isDealPost = (post) => Boolean(post?.embed || post?.poll);
+
+const lower = (s) => String(s ?? '').toLowerCase();
+
+export function postScore(post, interests = {}, now = Date.now()) {
+	const cities = (interests.cities ?? []).map(lower);
+	const engagement =
+		(post.likes ?? 0) +
+		(post.bulls ?? 0) +
+		(post.bears ?? 0) +
+		2 * (post.comments ?? 0) +
+		(post.reposts ?? 0);
+	const hours = Math.max(1, (now - (Date.parse(post.createdAt) || now)) / 3600000);
+	const fresh = 24 / (hours + 24);
+	const home = cities.some((c) => c && lower(post.cityLabel).includes(c)) ? 1 : 0;
+	return Math.log1p(engagement) + 3 * fresh + 2 * home;
+}
+
+export function rankPosts(posts, interests = {}, now = Date.now()) {
+	return [...posts]
+		.map((post, index) => ({ post, index, score: postScore(post, interests, now) }))
+		.sort((a, b) => b.score - a.score || a.index - b.index)
+		.map(({ post }) => post);
+}
+
+export function hotMarkets(profiles, interests = {}, count = 3) {
+	const cities = (interests.cities ?? []).map(lower);
+	const mine = (m) => cities.some((c) => c && lower(m.name).length && c.includes(lower(m.name)));
+	return Object.values(profiles ?? {})
+		.filter((m) => Number.isFinite(m?.rent_growth_1y))
+		.sort((a, b) => mine(b) - mine(a) || b.rent_growth_1y - a.rent_growth_1y)
+		.slice(0, count);
+}
+
+const one = (item) => (item ? [item] : []);
+
+const MARKET_NEWS = ['market', 'mine', 'fun'];
+const NEWS_FOR_YOU = ['mine', 'market', 'fun'];
+const FUN_NEWS = ['fun', 'mine', 'market'];
+const TALK = ['post', 'dealPost'];
+const SHARED_DEALS = ['dealPost', 'post'];
+const FROM_THE_SITE = ['site', 'tool'];
+
+export const INFLUENCES = [
+	[
+		'trending',
+		MARKET_NEWS,
+		MARKET_NEWS,
+		TALK,
+		'calendar',
+		MARKET_NEWS,
+		'video',
+		MARKET_NEWS,
+		FROM_THE_SITE,
+		MARKET_NEWS,
+		'bts',
+		SHARED_DEALS,
+		MARKET_NEWS,
+		'fact',
+		MARKET_NEWS,
+		'rates'
+	],
+	[
+		'markets',
+		TALK,
+		NEWS_FOR_YOU,
+		FROM_THE_SITE,
+		TALK,
+		'win',
+		NEWS_FOR_YOU,
+		'rates',
+		['tool', 'site'],
+		TALK,
+		'video',
+		'fact',
+		NEWS_FOR_YOU,
+		'property',
+		TALK,
+		'rents',
+		'deal',
+		NEWS_FOR_YOU
+	],
+	[
+		'video',
+		FUN_NEWS,
+		SHARED_DEALS,
+		'members',
+		TALK,
+		FUN_NEWS,
+		'quiz',
+		'video',
+		FROM_THE_SITE,
+		'x',
+		FUN_NEWS,
+		SHARED_DEALS,
+		'shorts',
+		'live',
+		FUN_NEWS,
+		'ad'
+	]
+];
+
+export function weaveColumns(queues, influences = INFLUENCES) {
+	const left = Object.fromEntries(Object.entries(queues).map(([k, v]) => [k, [...(v ?? [])]]));
+	const columns = influences.map(() => []);
+	const steps = influences.map(() => 0);
+	const take = (choice) => {
+		for (const key of [choice].flat()) {
+			const next = left[key]?.shift();
+			if (next) return next;
+		}
+		return null;
+	};
+	const remaining = () => Object.values(left).some((q) => q.length);
+	let idle = 0;
+	while (remaining() && idle < influences.length) {
+		idle = 0;
+		for (let c = 0; c < influences.length; c += 1) {
+			let found = null;
+			for (let tries = 0; tries < influences[c].length && !found; tries += 1) {
+				found = take(influences[c][steps[c] % influences[c].length]);
+				steps[c] += 1;
+			}
+			if (found) columns[c].push(found);
+			else idle += 1;
+		}
 	}
-	let spread = 0;
-	items.forEach((item, index) => {
-		const home = homeColumn(item);
-		const lent = home === null || (index + 1) % LEND_EVERY === 0;
-		const column = lent ? spread++ % count : home;
-		columns[column].push(item);
-	});
 	return columns;
+}
+
+const mentions = (story, cities) => {
+	const text = `${story.headline ?? ''} ${story.dek ?? ''}`.toLowerCase();
+	return cities.some((c) => c && text.includes(c.split('-')[0]));
+};
+
+export function buildColumns({
+	stories = [],
+	posts = [],
+	videos = [],
+	tools = [],
+	site = [],
+	markets = null,
+	rents = null,
+	rates = null,
+	wins = [],
+	property = null,
+	fact = null,
+	deal = null,
+	trending = null,
+	calendar = null,
+	bts = null,
+	members = null,
+	quiz = null,
+	xPosts = [],
+	shorts = null,
+	live = null,
+	ad = null,
+	interests = {},
+	now = Date.now()
+} = {}) {
+	const cities = (interests.cities ?? []).map(lower);
+	const mine = stories.filter((s) => s.data && mentions(s.data, cities));
+	const rest = stories.filter((s) => s.data && !mine.includes(s));
+	const ranked = rankPosts(
+		posts.map((p) => p.data),
+		interests,
+		now
+	);
+	const byId = new Map(posts.map((p) => [p.data.id, p]));
+	const rankedItems = ranked.map((p) => byId.get(p.id));
+	return weaveColumns({
+		market: rest.filter((s) => storyLean(s.data) === 'market'),
+		fun: rest.filter((s) => storyLean(s.data) === 'fun'),
+		mine,
+		post: rankedItems.filter((p) => !isDealPost(p.data)),
+		dealPost: rankedItems.filter((p) => isDealPost(p.data)),
+		video: videos,
+		tool: tools,
+		site,
+		markets: one(markets),
+		rents: one(rents),
+		rates: one(rates),
+		win: wins,
+		property: one(property),
+		fact: one(fact),
+		deal: one(deal),
+		trending: one(trending),
+		calendar: one(calendar),
+		bts: one(bts),
+		members: one(members),
+		quiz: one(quiz),
+		x: xPosts,
+		shorts: one(shorts),
+		live: one(live),
+		ad: one(ad)
+	});
+}
+
+const alternate = (lists) => {
+	const out = [];
+	const longest = Math.max(0, ...lists.map((l) => l.length));
+	for (let i = 0; i < longest; i += 1) for (const l of lists) if (l[i]) out.push(l[i]);
+	return out;
+};
+
+export function foldColumns(columns, count) {
+	if (count >= 3) return columns;
+	if (count === 2) return [columns[0], alternate(columns.slice(1))];
+	return [alternate(columns)];
 }
 
 export function chapterFeeds(feeds, sizes = CHAPTER_SIZES) {

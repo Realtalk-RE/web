@@ -1,61 +1,111 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+	buildColumns,
 	chapterFeeds,
 	fedWatch,
-	homeColumn,
-	leanFeeds,
-	CHAPTER_SIZES,
-	LEND_EVERY
+	foldColumns,
+	hotMarkets,
+	rankPosts,
+	storyLean,
+	weaveColumns,
+	CHAPTER_SIZES
 } from '../../src/lib/home/feedChapters.js';
 
-const item = (kind, n, topicLabel = 'Local') => ({
-	key: `${kind}:${n}`,
-	kind,
-	data: { id: n, topicLabel }
-});
+const card = (kind, data) => ({ key: `${kind}:${data.id}`, kind, data });
+const story = (id, headline, topicLabel = 'Local') => card('story', { id, headline, topicLabel });
+const post = (id, extra = {}) =>
+	card('post', { id, likes: 0, comments: 0, createdAt: '2026-12-15T00:00:00Z', ...extra });
 
-test('news leans left, market leans middle, forums and videos lean right', () => {
-	assert.equal(homeColumn(item('story', 1, 'Local')), 0);
-	assert.equal(homeColumn(item('story', 2, 'Rates')), 1);
-	assert.equal(homeColumn(item('rents', 3)), 1);
-	assert.equal(homeColumn(item('post', 4)), 2);
-	assert.equal(homeColumn(item('video', 5)), 2);
-	assert.equal(homeColumn(item('tool', 6)), null);
-});
-
-test('three feeds lean by kind but lend every few items to the others', () => {
-	const items = Array.from({ length: 12 }, (_, n) => item('post', n));
-	const [left, middle, right] = leanFeeds(items, 3);
-	assert.equal(right.length, 12 - 12 / LEND_EVERY + 1);
-	assert.equal(left.length + middle.length, 12 / LEND_EVERY - 1);
-	assert.ok(left.length > 0 && middle.length > 0);
-});
-
-test('fewer than three feeds deal items in turn', () => {
-	const items = Array.from({ length: 5 }, (_, n) => item('story', n));
-	const [a, b] = leanFeeds(items, 2);
-	assert.deepEqual(
-		a.map((i) => i.data.id),
-		[0, 2, 4]
+test('market news goes left and fun news goes right', () => {
+	assert.equal(storyLean({ headline: 'Fed holds rates steady', topicLabel: 'Local' }), 'market');
+	assert.equal(storyLean({ headline: 'City bans new Airbnb permits' }), 'market');
+	assert.equal(storyLean({ headline: 'Anything', topicLabel: 'Policy' }), 'market');
+	assert.equal(storyLean({ headline: 'Kim Kardashian buys a mansion' }), 'fun');
+	assert.equal(
+		storyLean({ headline: '$14 Million Tahoe Compound Comes With a Skate Park' }),
+		'fun'
 	);
+	assert.equal(storyLean({ headline: 'Realtors name new presidents' }), 'fun');
+});
+
+test('each column takes its next pick, falling back when a queue runs out', () => {
+	const columns = weaveColumns({ a: [1, 2], b: ['x', 'y'] }, [[['a', 'b']], ['b'], [['b', 'a']]]);
+	assert.deepEqual(columns, [[1, 2], ['x'], ['y']]);
+});
+
+test('every column carries news, each with its own lean', () => {
+	const stories = [
+		story(1, 'Mortgage rates jump'),
+		story(2, 'Fed holds rates'),
+		story(3, 'City bans new Airbnb permits'),
+		story(4, 'Celebrity mansion lists'),
+		story(5, 'Realtors name new presidents'),
+		story(6, 'Phoenix home sales roundup')
+	];
+	const posts = Array.from({ length: 6 }, (_, n) => post(`p${n}`));
+	const [left, middle, right] = buildColumns({
+		stories,
+		posts,
+		videos: [card('video', { id: 'v1' }), card('video', { id: 'v2' })],
+		interests: { cities: ['phoenix-az'] }
+	});
+	for (const column of [left, middle, right]) {
+		assert.ok(column.some((i) => i.kind === 'story'));
+		assert.ok(column.some((i) => i.kind !== 'story'));
+	}
+	assert.equal(left.find((i) => i.kind === 'story').key, 'story:1');
+	assert.equal(middle.find((i) => i.kind === 'story').key, 'story:6');
+	assert.equal(right.find((i) => i.kind === 'story').key, 'story:4');
+});
+
+test('fewer screens fold the columns together', () => {
+	const cols = [['l1', 'l2'], ['m1'], ['r1', 'r2']];
+	assert.deepEqual(foldColumns(cols, 3), cols);
+	assert.deepEqual(foldColumns(cols, 2), [
+		['l1', 'l2'],
+		['m1', 'r1', 'r2']
+	]);
+	assert.deepEqual(foldColumns(cols, 1), [['l1', 'm1', 'r1', 'l2', 'r2']]);
+});
+
+test('posts from the member’s cities and busy posts rank first', () => {
+	const now = Date.parse('2026-12-16T00:00:00Z');
+	const posts = [
+		{ id: 'quiet', likes: 0, comments: 0, createdAt: '2026-12-15T00:00:00Z', cityLabel: 'Ohio' },
+		{ id: 'busy', likes: 40, comments: 20, createdAt: '2026-12-15T00:00:00Z', cityLabel: 'Ohio' },
+		{
+			id: 'home',
+			likes: 0,
+			comments: 0,
+			createdAt: '2026-12-15T00:00:00Z',
+			cityLabel: 'Phoenix, AZ'
+		}
+	];
+	assert.equal(rankPosts(posts, {}, now)[0].id, 'busy');
+	assert.equal(rankPosts(posts, { cities: ['phoenix'] }, now)[1].id, 'home');
+});
+
+test('hot markets lead with the fastest rent growth, the member’s cities first', () => {
+	const profiles = {
+		A: { code: 'A', name: 'Austin', rent_growth_1y: 1 },
+		B: { code: 'B', name: 'Boise', rent_growth_1y: 4 },
+		C: { code: 'C', name: 'Cleveland', rent_growth_1y: 2 }
+	};
 	assert.deepEqual(
-		b.map((i) => i.data.id),
-		[1, 3]
+		hotMarkets(profiles).map((m) => m.code),
+		['B', 'C', 'A']
 	);
+	assert.equal(hotMarkets(profiles, { cities: ['austin-tx'] })[0].code, 'A');
 });
 
 test('feeds split into chapters with the rest in the last one', () => {
-	const feed = Array.from({ length: 30 }, (_, n) => item('post', n));
+	const feed = Array.from({ length: 30 }, (_, n) => n);
 	const chapters = chapterFeeds([feed, feed.slice(0, 5), []]);
 	assert.equal(chapters.length, CHAPTER_SIZES.length + 1);
 	assert.deepEqual(
 		chapters.map((c) => c[0].length),
-		[10, 10, 10]
-	);
-	assert.deepEqual(
-		chapters.map((c) => c[1].length),
-		[5, 0, 0]
+		[10, 20]
 	);
 });
 

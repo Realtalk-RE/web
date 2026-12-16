@@ -1,0 +1,340 @@
+<script>
+	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import StoryRow from '#lib/components/StoryRow/StoryRow.svelte';
+	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
+	import FollowRow from '#lib/components/FollowRow/FollowRow.svelte';
+	import ListRow from '#lib/components/ListRow/ListRow.svelte';
+	import Tag from '#lib/components/Tag/Tag.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
+	import RatesBand from '#lib/rates/RatesBand.svelte';
+	import { relativeTime } from '#lib/forums/api.js';
+	import { COMPANY_NOTE } from '#lib/companies.js';
+	import { countdown } from './feedCards.js';
+
+	let { item } = $props();
+
+	const d = $derived(item.data);
+	const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+	const count = (n, one, many) => `${(n ?? 0).toLocaleString('en-US')} ${n === 1 ? one : many}`;
+	const dateLabel = (at) =>
+		new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+	let picked = $state('');
+</script>
+
+{#if item.kind === 'trending'}
+	<article class="fc fc--lead" aria-label="Trending now">
+		<SectionHead title="Trending now" level={3} size="title" />
+		<h3 class="fc__title">{d.headline}</h3>
+		<dl class="fc__explain">
+			{#if d.happening}<div>
+					<dt>What’s happening</dt>
+					<dd>{d.happening}</dd>
+				</div>{/if}
+			{#if d.why}<div>
+					<dt>Why it matters</dt>
+					<dd>{d.why}</dd>
+				</div>{/if}
+			{#if d.todo}<div>
+					<dt>What to do</dt>
+					<dd>{d.todo}</dd>
+				</div>{/if}
+		</dl>
+		<div class="fc__actions">
+			{#if d.tool}<Button variant="outline" size="compact" href={d.tool.href}>{d.tool.label}</Button
+				>{/if}
+			<Button variant="link" size="small" href={d.discussHref}>Discuss it in the forums</Button>
+		</div>
+		{#if d.also.length}
+			<ul class="fc__list">
+				{#each d.also as a (a.href)}
+					<li><ListRow title={a.headline} href={a.href} compact divider={false} /></li>
+				{/each}
+			</ul>
+		{/if}
+		{#if d.sources}<p class="fc__meta">Sources · {d.sources}</p>{/if}
+	</article>
+{:else if item.kind === 'calendar'}
+	<section class="fc" aria-label="Market update">
+		<SectionHead title="Market update" level={3} size="title" />
+		<h3 class="fc__title">Reports that could move the market</h3>
+		<ul class="fc__strips">
+			{#each d.events as e (e.id)}
+				<li class="fc__strip" class:fc__strip--high={e.impact === 'high'}>
+					<div class="fc__row">
+						{#if e.impact === 'high'}<Tag kind="accent" label="High impact" />{/if}
+						<Tag label={countdown(e.date)} />
+						<span class="fc__meta">{e.name} · {dateLabel(Date.parse(e.date))}</span>
+					</div>
+					<b
+						>{#if e.href}<a href={e.href}>{e.question}</a>{:else}{e.question}{/if}</b
+					>
+					{#if e.why}<span class="fc__meta">{e.why}</span>{/if}
+				</li>
+			{/each}
+		</ul>
+	</section>
+{:else if item.kind === 'bts'}
+	<article class="fc" aria-label="Behind the Shine">
+		<SectionHead title="Behind the Shine" level={3} size="title" />
+		{#if d.image}<img class="fc__image" src={d.image} alt="Behind the Shine" />{/if}
+		<h3 class="fc__title">{d.number ? `Issue ${d.number}` : 'This week’s issue'}</h3>
+		<p class="fc__meta">{dateLabel(Date.parse(d.sentAt))}</p>
+		{#if d.bullets.length}
+			<ul class="fc__bullets">
+				{#each d.bullets as b, i (i)}<li>{b}</li>{/each}
+			</ul>
+		{/if}
+		<div class="fc__actions">
+			<Button variant="outline" size="compact" href={d.url}>Read the issue</Button>
+		</div>
+	</article>
+{:else if item.kind === 'markets'}
+	<section class="fc" aria-label="Hot markets">
+		<SectionHead title="Hot markets" level={3} size="title" href="/markets" />
+		<ul class="fc__list">
+			{#each d.markets as m (m.code)}
+				<li>
+					<ListRow
+						title={m.name}
+						sub={m.median_price ? `Typical home ${money(m.median_price)}` : ''}
+						amount={m.median_rent ? `${money(m.median_rent)}/mo` : ''}
+						amountSub={`Rent ${m.rent_growth_1y >= 0 ? 'up' : 'down'} ${Math.abs(m.rent_growth_1y).toFixed(1)}% in a year`}
+						amountTone={m.rent_growth_1y >= 0 ? 'up' : 'quiet'}
+						href={`/markets/${m.code.toLowerCase()}`}
+					/>
+				</li>
+			{/each}
+		</ul>
+		{#if d.mine}<p class="fc__meta">Your cities first.</p>{/if}
+	</section>
+{:else if item.kind === 'rates'}
+	<div class="fc"><RatesBand /></div>
+{:else if item.kind === 'win'}
+	<div class="fc">
+		<SectionHead
+			title={d.strategy ? `Member win · ${d.strategy}` : 'Member win'}
+			level={3}
+			size="title"
+		/>
+		<StoryRow
+			href={d.handle ? `/profile/${encodeURIComponent(d.handle)}` : (d.learn?.href ?? '/forums')}
+			title={d.sentence}
+			meta={[d.firstName, d.city].filter(Boolean).join(' · ')}
+			image={d.image}
+			imageAlt="{d.firstName}’s property"
+		/>
+		<div class="fc__actions">
+			{#if d.handle}<Button
+					variant="outline"
+					size="compact"
+					href="/profile/{encodeURIComponent(d.handle)}">Meet {d.firstName}</Button
+				>{/if}
+			{#if d.learn}<Button variant="link" size="small" href={d.learn.href}>{d.learn.label}</Button
+				>{/if}
+		</div>
+	</div>
+{:else if item.kind === 'fact'}
+	<aside class="fc" aria-label="Did you know?">
+		<SectionHead title="Did you know?" level={3} size="title" />
+		<p class="fc__fact">{d.text}</p>
+		{#if d.source}<p class="fc__meta">
+				Source · {d.source}{d.asOf ? ` · as of ${d.asOf}` : ''}
+			</p>{/if}
+	</aside>
+{:else if item.kind === 'property'}
+	<div class="fc">
+		<SectionHead title={d.label} level={3} size="title" />
+		<StoryRow
+			href={d.url}
+			title={[d.name, d.town].filter(Boolean).join(' · ')}
+			dek={d.special || (d.facts ?? []).join(' · ')}
+			meta={COMPANY_NOTE}
+			image={d.image}
+			imageAlt={d.name}
+		/>
+	</div>
+{:else if item.kind === 'deal'}
+	<div class="fc">
+		<SectionHead title="Deal of the Week" level={3} size="title" />
+		<StoryRow
+			href={d.href}
+			title={`${d.city}${d.price ? `: ${money(d.price)} asking` : ''}${d.rent ? `, rents for ${money(d.rent)}/mo` : ''}`}
+			dek={d.details}
+			meta={`${count(d.analyses, 'analysis', 'analyses')} so far`}
+		/>
+		<div class="fc__actions">
+			<Button
+				variant="outline"
+				size="compact"
+				href={`/analyze/cash-flow?${new URLSearchParams({ ...(d.price ? { price: String(d.price) } : {}), ...(d.rent ? { rent: String(d.rent) } : {}) })}`}
+				>Analyze it</Button
+			>
+			<Button variant="link" size="small" href={d.href}>See analyses and vote</Button>
+		</div>
+	</div>
+{:else if item.kind === 'members'}
+	<section class="fc" aria-label="New members">
+		<SectionHead title="Say hi to new members" level={3} size="title" href="/members" />
+		{#each d.members as m (m.handle)}
+			<FollowRow
+				name={m.displayName || m.handle}
+				handle={`@${m.handle}`}
+				bio={[m.role, m.location].filter(Boolean).join(' · ')}
+				avatarSrc={m.avatarSrc}
+				href={`/profile/${encodeURIComponent(m.handle)}`}
+				followable={false}
+			/>
+		{/each}
+	</section>
+{:else if item.kind === 'quiz'}
+	<section class="fc" aria-label="Quick quiz">
+		<SectionHead title="Quick quiz" level={3} size="title" />
+		<h3 class="fc__title">{d.question}</h3>
+		<div class="fc__actions">
+			{#each d.options as o (o.id)}
+				<Button
+					variant={picked === o.id ? 'secondary' : 'outline'}
+					size="compact"
+					disabled={!!picked}
+					onclick={() => (picked = o.id)}>{o.label}</Button
+				>
+			{/each}
+		</div>
+		<p class="fc__meta" aria-live="polite">
+			{#if picked}
+				<b>{picked === d.answer ? 'Right!' : 'Not quite.'}</b>
+				{#if picked !== d.answer}The answer is {d.options.find((o) => o.id === d.answer)
+						?.label}.{/if}
+				{d.explanation}
+			{/if}
+		</p>
+	</section>
+{:else if item.kind === 'x'}
+	<div class="fc">
+		<SectionHead title="Join the conversation" level={3} size="title" />
+		<ActivityRow
+			handle="davidgreene24"
+			time={d.createdAt ? relativeTime(d.createdAt) : ''}
+			text={d.text}
+			meta="{count(d.replies, 'reply', 'replies')} · {count(
+				d.reposts,
+				'repost',
+				'reposts'
+			)} · {count(d.likes, 'like', 'likes')}"
+		/>
+		<div class="fc__actions">
+			<Button variant="link" size="small" href={d.url} target="_blank" rel="noopener"
+				>View on X</Button
+			>
+		</div>
+	</div>
+{:else if item.kind === 'shorts'}
+	<section class="fc" aria-label="Real Talk Shorts">
+		<SectionHead title="Real Talk Shorts" level={3} size="title" href="/videos" />
+		<div class="fc__shorts">
+			{#each d.shorts as s (s.id)}
+				<VideoCard
+					variant="tile"
+					image={s.image}
+					title={s.title}
+					duration={s.duration}
+					href={s.href}
+				/>
+			{/each}
+		</div>
+	</section>
+{:else if item.kind === 'live'}
+	<section class="fc" aria-label="Upcoming live events">
+		<SectionHead title="Upcoming live events" level={3} size="title" />
+		<ul class="fc__list">
+			{#each d.rows as r (r.id)}
+				<li><ListRow title={r.headline} sub={r.time} href={r.href} compact divider={false} /></li>
+			{/each}
+		</ul>
+	</section>
+{/if}
+
+<style>
+	.fc {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-3);
+		min-width: 0;
+	}
+	.fc__title {
+		margin: 0;
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-title-weight);
+		color: var(--rt-ink);
+	}
+	.fc__meta {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.fc__fact {
+		margin: 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink);
+	}
+	.fc__explain {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+		margin: 0;
+	}
+	.fc__explain dt {
+		font-weight: var(--rt-title-weight);
+		color: var(--rt-ink);
+	}
+	.fc__explain dd {
+		margin: 0;
+		color: var(--rt-ink-2);
+	}
+	.fc__actions,
+	.fc__row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-2);
+	}
+	.fc__list,
+	.fc__strips,
+	.fc__bullets {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.fc__bullets {
+		padding-left: var(--rt-space-5);
+		list-style: disc;
+	}
+	.fc__strip {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-1);
+		padding: var(--rt-space-3);
+		border-radius: var(--rt-radius-card);
+		background: var(--rt-wash);
+	}
+	.fc__strip--high {
+		border-left: var(--rt-space-1) solid var(--rt-blue);
+	}
+	.fc__image {
+		width: 100%;
+		border-radius: var(--rt-radius-card);
+	}
+	.fc__shorts {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--rt-space-2);
+	}
+</style>
