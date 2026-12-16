@@ -733,25 +733,22 @@
 					onmapclick={placeTarget}
 					bind:toolsOpen
 				/>
-				<span class="map__target-toggle">
-					<Button variant="tint" size="compact" onclick={toggleTarget}>
-						<Icon name="pin" size={18} />
-						{targetCenter ? 'Remove target' : 'Set target'}
-					</Button>
-				</span>
-				<span class="map__research">
-					<Button variant="tint" size="compact" onclick={() => (marketsOpen = true)}>
-						<Icon name="chart" size={18} />
-						Research markets
-					</Button>
-				</span>
+				{#if isDesktop}
+					<span class="map__target-toggle">
+						<Button variant="tint" size="compact" onclick={toggleTarget}>
+							<Icon name="pin" size={18} />
+							{targetCenter ? 'Remove target' : 'Set target'}
+						</Button>
+					</span>
+					<span class="map__research">
+						<Button variant="tint" size="compact" onclick={() => (marketsOpen = true)}>
+							<Icon name="chart" size={18} />
+							Research markets
+						</Button>
+					</span>
+				{/if}
 			</div>
 		</div>
-		{#if !isDesktop}
-			<div class="map__list">
-				{@render listHomeButton()}
-			</div>
-		{/if}
 		{#if filterOpen}
 			<div class="map__scrim"></div>
 			<div class="map__filter-overlay">
@@ -809,18 +806,6 @@
 		.map--full .map__canvas {
 			height: calc(100dvh - var(--map-top, var(--map-masthead-height)));
 			min-height: 30rem;
-		}
-	}
-	.map__list {
-		position: absolute;
-		left: 50%;
-		bottom: calc(var(--app-bottom-space, 0px) + var(--map-peek-height) + var(--rt-space-4));
-		transform: translateX(-50%);
-		z-index: calc(var(--rt-z-raised) + 4);
-	}
-	@media (min-width: 768px) {
-		.map__list {
-			bottom: var(--rt-space-6);
 		}
 	}
 	.map__scrim {

@@ -5,12 +5,14 @@
 	import Card from '#lib/components/Card/Card.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import ListRow from '#lib/components/ListRow/ListRow.svelte';
 	import Meter from '#lib/components/Meter/Meter.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import StageMenu from '#lib/components/StageMenu/StageMenu.svelte';
 	import Checkbox from '#lib/components/Toggle/Checkbox.svelte';
+	import { lookupProperty } from '#lib/listings/data.js';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import {
 		BOARD,
@@ -22,6 +24,7 @@
 		removeLink,
 		removeSub,
 		setCheck,
+		setImage,
 		setNotes,
 		setStage,
 		setSubDone
@@ -41,6 +44,10 @@
 	let linkUrl = $state('');
 	let linkError = $state('');
 	let notes = $state('');
+	let photoLink = $state('');
+	let photoMessage = $state('');
+	let finding = $state(false);
+	let brokenPhoto = $state('');
 
 	const money = (n) => `$${Math.round(Number(n)).toLocaleString('en-US')}`;
 
@@ -130,6 +137,36 @@
 		refresh();
 	}
 
+	async function findPhoto() {
+		finding = true;
+		photoMessage = '';
+		const found = await lookupProperty(deal.title).catch(() => null);
+		finding = false;
+		if (!found?.imageUrl) {
+			photoMessage = 'We couldn’t find a photo for this address. Paste a photo link instead.';
+			return;
+		}
+		setImage(deal.id, found.imageUrl);
+		refresh();
+	}
+
+	function usePhoto(event) {
+		event.preventDefault();
+		if (!setImage(deal.id, photoLink.trim())) {
+			photoMessage = 'Enter a web address that starts with http or https.';
+			return;
+		}
+		photoLink = '';
+		photoMessage = '';
+		refresh();
+	}
+
+	function removePhoto() {
+		setImage(deal.id, '');
+		photoMessage = '';
+		refresh();
+	}
+
 	function move(stage) {
 		setStage(deal.id, stage);
 		refresh();
@@ -158,6 +195,12 @@
 	</PageSheet>
 {:else}
 	<PageSheet title={deal.title} intro={deal.sub} ruled={false}>
+		{#snippet toolbar()}
+			<Button variant="ghost" size="compact" href="/deals">
+				<Icon name="arrow-left" size={18} />
+				All deals
+			</Button>
+		{/snippet}
 		<div class="deal">
 			<div class="deal__bar">
 				<StageMenu
@@ -169,88 +212,129 @@
 				/>
 				<Meter label="{finished} of {total} sub-issues done" />
 				<Button variant="tint" size="compact" href={deal.href}>Run the numbers</Button>
-				<Button variant="ghost-quiet" size="compact" href="/deals">All deals</Button>
+				<p class="deal__saved">
+					{#if !syncStatus.account}Saved on this device. Sign in to keep your deals on every device.
+					{:else if syncStatus.failed}Saved on this device. We’ll keep trying to save it to your
+						account.
+					{:else}Saved to your account.{/if}
+				</p>
 			</div>
 
-			<p class="deal__saved">
-				{#if !syncStatus.account}Saved on this device. Sign in to keep your deals on every device.
-				{:else if syncStatus.failed}Saved on this device. We’ll keep trying to save it to your
-					account.
-				{:else}Saved to your account.{/if}
-			</p>
-
-			{#if facts.length}
-				<section class="deal__section" aria-label="The numbers">
-					<SectionHead title="The numbers" level={2} size="title" />
-					<Card><FigureList figures={facts} /></Card>
-				</section>
-			{/if}
-
-			<section class="deal__section" aria-label="Sub-issues">
-				<SectionHead title="Sub-issues" level={2} size="title" />
-				{#each groups as group (group.id)}
-					<div class="deal__group">
-						<div class="deal__grouphead">
-							<h3 class="deal__groupname">{group.label}</h3>
-							<Meter label="{group.done}/{group.rows.length}" />
-						</div>
-						<ol class="deal__rows">
-							{#each group.rows as row (row.id)}
-								<li class="deal__row">
-									<Checkbox label={row.title} checked={row.done} onchange={(on) => mark(row, on)} />
-									{#if row.note}<p class="deal__note">{row.note}</p>{/if}
-									{#if row.fine}<p class="deal__fine">{row.fine}</p>{/if}
-									{#if row.actions.length || row.custom}
-										<div class="deal__actions">
-											{#each row.actions as action (action.label)}
-												<Button variant="tint" size="compact" href={action.href}
-													>{action.label}</Button
-												>
-											{/each}
-											{#if row.custom}
-												<Button variant="ghost-quiet" size="compact" onclick={() => dropSub(row)}
-													>Remove</Button
-												>
+			<div class="deal__grid">
+				<div class="deal__main">
+					<section class="deal__section" aria-label="Sub-issues">
+						<SectionHead title="Sub-issues" level={2} size="title" />
+						{#each groups as group (group.id)}
+							<div class="deal__group">
+								<div class="deal__grouphead">
+									<h3 class="deal__groupname">{group.label}</h3>
+									<Meter label="{group.done}/{group.rows.length}" />
+								</div>
+								<ol class="deal__rows">
+									{#each group.rows as row (row.id)}
+										<li class="deal__row">
+											<Checkbox
+												label={row.title}
+												checked={row.done}
+												onchange={(on) => mark(row, on)}
+											/>
+											{#if row.note}<p class="deal__note">{row.note}</p>{/if}
+											{#if row.fine}<p class="deal__fine">{row.fine}</p>{/if}
+											{#if row.actions.length || row.custom}
+												<div class="deal__actions">
+													{#each row.actions as action (action.label)}
+														<Button variant="tint" size="compact" href={action.href}
+															>{action.label}</Button
+														>
+													{/each}
+													{#if row.custom}
+														<Button
+															variant="ghost-quiet"
+															size="compact"
+															onclick={() => dropSub(row)}>Remove</Button
+														>
+													{/if}
+												</div>
 											{/if}
-										</div>
-									{/if}
-								</li>
-							{/each}
-						</ol>
-						<form class="deal__add" onsubmit={(e) => addSubIssue(e, group.id)}>
-							<Input label="Add a sub-issue to {group.label}" bind:value={drafts[group.id]} />
-							<Button type="submit" variant="tint" size="compact">Add</Button>
-						</form>
-					</div>
-				{/each}
-			</section>
-
-			<section class="deal__section" aria-label="Notes">
-				<SectionHead title="Notes" level={2} size="title" />
-				<Input kind="multiline" rows={5} label="Notes on this deal" bind:value={notes} />
-			</section>
-
-			<section class="deal__section" aria-label="Resources">
-				<SectionHead title="Resources" level={2} size="title" />
-				{#if deal.links.length}
-					<Card>
-						{#each deal.links as link (link.id)}
-							<ListRow title={link.label} sub={link.href} href={link.href}>
-								{#snippet trailing()}
-									<Button variant="ghost-quiet" size="compact" onclick={() => dropLink(link)}
-										>Remove</Button
-									>
-								{/snippet}
-							</ListRow>
+										</li>
+									{/each}
+								</ol>
+								<form class="deal__inline" onsubmit={(e) => addSubIssue(e, group.id)}>
+									<Input label="Add a sub-issue to {group.label}" bind:value={drafts[group.id]} />
+									<Button type="submit" variant="tint" size="compact">Add</Button>
+								</form>
+							</div>
 						{/each}
-					</Card>
-				{/if}
-				<form class="deal__link" onsubmit={addResource}>
-					<Input label="Name" bind:value={linkLabel} />
-					<Input label="Web address or email" bind:value={linkUrl} error={linkError} />
-					<Button type="submit" variant="tint" size="compact">Add a resource</Button>
-				</form>
-			</section>
+					</section>
+				</div>
+
+				<aside class="deal__side">
+					{#if deal.kind === 'property'}
+						<section class="deal__section" aria-label="Photo">
+							<SectionHead title="Photo" level={2} size="title" />
+							<div class="deal__photo">
+								{#if deal.image && deal.image !== brokenPhoto}
+									<img
+										src={deal.image}
+										alt="Photo of {deal.title}"
+										referrerpolicy="no-referrer"
+										onerror={() => (brokenPhoto = deal.image)}
+									/>
+								{:else}
+									<Icon name="home" size={32} />
+								{/if}
+							</div>
+							<div class="deal__actions">
+								<Button variant="tint" size="compact" disabled={finding} onclick={findPhoto}>
+									{finding ? 'Looking…' : deal.image ? 'Find another photo' : 'Find a photo'}
+								</Button>
+								{#if deal.image}
+									<Button variant="ghost-quiet" size="compact" onclick={removePhoto}>Remove</Button>
+								{/if}
+							</div>
+							<form class="deal__inline" onsubmit={usePhoto}>
+								<Input label="Or paste a photo link" bind:value={photoLink} />
+								<Button type="submit" variant="tint" size="compact">Use this photo</Button>
+							</form>
+							{#if photoMessage}<p class="deal__fine" role="status">{photoMessage}</p>{/if}
+						</section>
+					{/if}
+
+					{#if facts.length}
+						<section class="deal__section" aria-label="The numbers">
+							<SectionHead title="The numbers" level={2} size="title" />
+							<Card><FigureList figures={facts} /></Card>
+						</section>
+					{/if}
+
+					<section class="deal__section" aria-label="Notes">
+						<SectionHead title="Notes" level={2} size="title" />
+						<Input kind="multiline" rows={5} label="Notes on this deal" bind:value={notes} />
+					</section>
+
+					<section class="deal__section" aria-label="Resources">
+						<SectionHead title="Resources" level={2} size="title" />
+						{#if deal.links.length}
+							<Card>
+								{#each deal.links as link (link.id)}
+									<ListRow title={link.label} sub={link.href} href={link.href}>
+										{#snippet trailing()}
+											<Button variant="ghost-quiet" size="compact" onclick={() => dropLink(link)}
+												>Remove</Button
+											>
+										{/snippet}
+									</ListRow>
+								{/each}
+							</Card>
+						{/if}
+						<form class="deal__inline" onsubmit={addResource}>
+							<Input label="Name" bind:value={linkLabel} />
+							<Input label="Web address or email" bind:value={linkUrl} error={linkError} />
+							<Button type="submit" variant="tint" size="compact">Add a resource</Button>
+						</form>
+					</section>
+				</aside>
+			</div>
 		</div>
 	</PageSheet>
 {/if}
@@ -269,6 +353,46 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--rt-space-3);
+	}
+	.deal__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--rt-space-7);
+	}
+	.deal__side {
+		order: -1;
+	}
+	.deal__main,
+	.deal__side {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-7);
+		min-width: 0;
+	}
+	@media (min-width: 64rem) {
+		.deal__grid {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		}
+		.deal__side {
+			order: 0;
+		}
+	}
+	.deal__photo {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+		color: var(--rt-ink-2);
+	}
+	.deal__photo img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 	.deal__saved {
 		margin: 0;
@@ -322,8 +446,7 @@
 		flex-wrap: wrap;
 		gap: var(--rt-space-2);
 	}
-	.deal__add,
-	.deal__link {
+	.deal__inline {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;

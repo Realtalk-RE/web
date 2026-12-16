@@ -48,7 +48,7 @@
 <style>
 	.rt-footer {
 		width: 100%;
-		margin: var(--rt-space-8) 0 0;
+		margin: 0;
 		padding: var(--rt-space-7) var(--rt-gutter) var(--rt-space-5);
 		box-sizing: border-box;
 		background: var(--rt-paper);
