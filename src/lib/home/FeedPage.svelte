@@ -3,6 +3,7 @@
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import HomeTools from '#lib/HomeTools.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
+	import YourMarket from '#lib/market/YourMarket.svelte';
 	import CityRent from '#lib/market/CityRent.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import CategoryTabs, { forumCategories } from '#lib/components/CategoryTabs/CategoryTabs.svelte';
@@ -736,6 +737,7 @@
 		{#if !topic}
 			<h1 class="feed__sr-title">{title}</h1>
 			<div class="feed__market">
+				<YourMarket />
 				<CityRent />
 			</div>
 			<BreakingBar />
@@ -930,6 +932,9 @@
 		}
 	}
 	.feed__market {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-6);
 		padding: var(--rt-space-5) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
