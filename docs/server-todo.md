@@ -101,7 +101,7 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 
 **Done.** `GET` and `PUT /api/v1/me/member` keep `role`, `strategies` and `market_ids` (chosen cities) in their own private table, `app.member_answers`, so they never show on the public profile. Web keeps the browser copy as a cache. `src/lib/memberApi.js` pulls the server answers after sign-in, sends browser answers up once if the server has none, and the welcome page pushes on save.
 
-**Not synced yet.** The onboarding flow after sign up also asks experience (new, some, expert) and goals. They stay in the browser (`rt-member-journey`, `src/lib/member.js`); only `role` reaches the server, set to `new` for newcomers and `investor` for the other two when it was empty. `/welcome` now shows that flow; the name and cities steps live at `/welcome?step=name` and `/welcome?step=cities`. To follow a member across devices the member endpoint needs `experience` and `goals`.
+**Not synced yet.** The onboarding flow after sign up also asks location, what they invest in, doors, price range, timeline, experience (new, some, expert) and goals. Only the chosen cities sync. The rest stay in the browser (`rt-member-journey`, `src/lib/member.js`); only `role` reaches the server, set to `new` for newcomers and `investor` for the other two when it was empty. `/welcome` now shows that flow; the name and cities steps live at `/welcome?step=name` and `/welcome?step=cities`. To follow a member across devices the member endpoint needs those fields.
 
 **Still to do:** pros (agent, lender, contractor, manager) get the "pro disclosure" label on their profile and posts, per Our promise. That needs the role on the public profile, which is a separate decision from the private answers.
 
