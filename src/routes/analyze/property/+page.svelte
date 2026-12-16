@@ -8,13 +8,19 @@
 	import StatementTable from '#lib/components/StatementTable/StatementTable.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import { money, estimateNote } from '#lib/components/Calculator/cashFlow.js';
-	import { listSaved, saveProperty } from '#lib/calculators/savedProperties.js';
+	import { addressKey, listSaved, saveProperty } from '#lib/calculators/savedProperties.js';
 	import { propertyResult } from '#lib/calculators/propertyResult.js';
 	import PropertyIntake from '../PropertyIntake.svelte';
+	import PropertyTabs from '../PropertyTabs.svelte';
+	import { page } from '$app/state';
 
 	const CLOSE_HREF = '/analyze/cash-flow';
 
-	let property = $state(null);
+	const wanted = page.url.searchParams.get('saved');
+
+	let property = $state(
+		wanted ? (listSaved().find((p) => addressKey(p.address) === wanted) ?? null) : null
+	);
 	let saved = $state([]);
 	let result = $state(null);
 	let intake = $state();
@@ -83,6 +89,7 @@
 	intro="Fill in what you know and see what the deal makes each month."
 >
 	<div class="property">
+		<PropertyTabs active="property" />
 		<div class="property__form" hidden={!!result}>
 			<PropertyIntake bind:this={intake} bind:property {saved} {onsave} onrun={run} />
 		</div>
