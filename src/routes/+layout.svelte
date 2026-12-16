@@ -217,18 +217,6 @@
 			--app-brief-space: 4.5rem;
 		}
 	}
-	.app-shell:has(:global(.feed__board)) {
-		height: 100dvh;
-	}
-	.app-shell:has(:global(.feed__board)) .app-shell__main {
-		min-height: 0;
-	}
-	.app-shell__content:has(:global(.feed__board)) {
-		display: flex;
-		flex-direction: column;
-		flex: 1 1 0;
-		min-height: 0;
-	}
 	.app-shell__main {
 		flex: 1;
 		display: flex;
