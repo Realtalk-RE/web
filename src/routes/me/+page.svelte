@@ -49,7 +49,7 @@
 				{
 					id: 'doors',
 					icon: 'briefcase',
-					label: 'My doors',
+					label: 'Deal funnel',
 					onclick: () => goto('/portfolio')
 				},
 				{ id: 'account', icon: 'key', label: 'Account', onclick: open('account') },

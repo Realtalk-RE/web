@@ -146,8 +146,8 @@
 		if (!done) return questions[id].sub;
 		if (!hasProperty) return 'Add a property when you’re ready to see what it makes.';
 		return signedIn
-			? 'Save it to track it in My doors.'
-			: 'Make an account to keep it in My doors. Until then it stays on this device.';
+			? 'Save it to track it in Deal funnel.'
+			: 'Make an account to keep it in Deal funnel. Until then it stays on this device.';
 	});
 	const ready = $derived(
 		id === 'doors' ? doors !== '' : id === 'markets' ? watched.length > 0 : true
@@ -457,7 +457,7 @@
 					disabled={saving}
 					onclick={save}
 				>
-					{saving ? 'Saving…' : signedIn ? 'Save to My doors' : 'Make an account to save'}
+					{saving ? 'Saving…' : signedIn ? 'Save to Deal funnel' : 'Make an account to save'}
 				</Button>
 				<Button variant="ghost" type="button" onclick={leave}>Not now</Button>
 			{:else if done}
@@ -468,7 +468,7 @@
 					style="width: 100%"
 					onclick={() => goto('/portfolio')}
 				>
-					Go to My doors
+					Go to Deal funnel
 				</Button>
 				<Button variant="ghost" type="button" onclick={() => goto('/analyze')}
 					>Open the calculators</Button

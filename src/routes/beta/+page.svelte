@@ -13,7 +13,7 @@
 			href: '/analyze'
 		},
 		{
-			name: 'My doors',
+			name: 'Deal funnel',
 			note: 'A deal board from watchlist to closing, and the doors you own',
 			href: '/portfolio'
 		},

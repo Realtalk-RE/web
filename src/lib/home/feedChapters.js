@@ -94,6 +94,9 @@ const FUN_NEWS = ['fun', 'mine', 'market'];
 const TALK = ['post', 'dealPost'];
 const SHARED_DEALS = ['dealPost', 'post'];
 const FROM_THE_SITE = ['site', 'tool'];
+const DAVID_ON_MARKETS = ['davidMarket', 'davidMine', 'davidFun'];
+const DAVID_FOR_YOU = ['davidMine', 'davidMarket', 'davidFun'];
+const DAVID_LIFE = ['davidFun', 'davidMine', 'davidMarket'];
 
 export const INFLUENCES = [
 	[
@@ -102,6 +105,7 @@ export const INFLUENCES = [
 		MARKET_NEWS,
 		TALK,
 		'calendar',
+		DAVID_ON_MARKETS,
 		MARKET_NEWS,
 		'video',
 		MARKET_NEWS,
@@ -110,6 +114,7 @@ export const INFLUENCES = [
 		'bts',
 		SHARED_DEALS,
 		MARKET_NEWS,
+		DAVID_ON_MARKETS,
 		'fact',
 		MARKET_NEWS,
 		'rates'
@@ -122,6 +127,7 @@ export const INFLUENCES = [
 		TALK,
 		'win',
 		NEWS_FOR_YOU,
+		DAVID_FOR_YOU,
 		'rates',
 		['tool', 'site'],
 		TALK,
@@ -144,11 +150,12 @@ export const INFLUENCES = [
 		'quiz',
 		'video',
 		FROM_THE_SITE,
-		'x',
+		DAVID_LIFE,
 		FUN_NEWS,
 		SHARED_DEALS,
 		'shorts',
 		'live',
+		DAVID_LIFE,
 		FUN_NEWS,
 		'ad'
 	]
@@ -220,6 +227,9 @@ export function buildColumns({
 		interests,
 		now
 	);
+	const asStory = (item) => ({ headline: item.data.text });
+	const davidMine = xPosts.filter((p) => p.data && mentions(asStory(p), cities));
+	const davidRest = xPosts.filter((p) => p.data && !davidMine.includes(p));
 	const byId = new Map(posts.map((p) => [p.data.id, p]));
 	const rankedItems = ranked.map((p) => byId.get(p.id));
 	return weaveColumns({
@@ -243,7 +253,9 @@ export function buildColumns({
 		bts: one(bts),
 		members: one(members),
 		quiz: one(quiz),
-		x: xPosts,
+		davidMarket: davidRest.filter((p) => storyLean(asStory(p)) === 'market'),
+		davidFun: davidRest.filter((p) => storyLean(asStory(p)) === 'fun'),
+		davidMine,
 		shorts: one(shorts),
 		live: one(live),
 		ad: one(ad)
@@ -257,9 +269,31 @@ const alternate = (lists) => {
 	return out;
 };
 
+function spread(own, extra, every = 2) {
+	const out = [];
+	let next = 0;
+	own.forEach((item, index) => {
+		out.push(item);
+		if ((index + 1) % every === 0 && next < extra.length) out.push(extra[next++]);
+	});
+	return out.concat(extra.slice(next));
+}
+
 export function foldColumns(columns, count) {
 	if (count >= 3) return columns;
-	if (count === 2) return [columns[0], alternate(columns.slice(1))];
+	if (count === 2) {
+		const [left = [], middle = [], right = []] = columns;
+		return [
+			spread(
+				left,
+				right.filter((_, index) => index % 2 === 0)
+			),
+			spread(
+				middle,
+				right.filter((_, index) => index % 2 === 1)
+			)
+		];
+	}
 	return [alternate(columns)];
 }
 

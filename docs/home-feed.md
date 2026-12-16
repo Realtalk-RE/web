@@ -18,13 +18,23 @@ What each influence pulls in more often:
 - Middle: trending forum posts, hot markets, New on RealTalk cards, member wins, tool cards, Did you
   know facts, property of the week, Deal of the Week, median rents. Forum posts from the member's
   cities, and the member's cities in Hot markets, come first.
-- Right: new episodes, deal cards members shared, new members, quizzes, X posts, Shorts, live events.
+- Right: new episodes, deal cards members shared, new members, quizzes, Shorts, live events.
+
+David's posts on X are sorted the same way as news: his market takes lean left, posts that mention
+the member's cities lean middle, and the rest of his life and fun lean right. They show once the
+server sends `/api/v1/feed/x-posts`.
 
 Every column also takes items from the others' pools, and when its favorites run out it falls back
 to whatever is left, so no column is ever only one kind of thing.
 
-A full-width break (Fed watch) sits between the first and second sections. On laptops (two columns)
-the middle and right columns merge; on narrower screens all three merge into one feed.
+The Your market and Rent in your city charts sit at the top of the middle column, not across the
+whole feed. With two columns they top the second one; with one column, the top of the feed.
+
+A full-width break (Fed watch) sits between the first and second sections. Screens 1200px and wider
+show three columns. From 1024px to 1199px there are two: the right column's items are split between
+them, one in every three slots, so both keep their lean, stay the same length and still get a light
+item every few. Below 1024px all three take turns in one feed. When the Menu column is open, its 240px
+comes off first, so the feed counts only the space it really has.
 
 Code: `INFLUENCES` and `buildColumns` in `src/lib/home/feedChapters.js`. Stories are sorted into market
 and fun news by `storyLean` from their topic and headline words.

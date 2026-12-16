@@ -1,7 +1,9 @@
 export const MAX_FEEDS = 3;
 
+export const MENU_WIDTH = 240;
+
 export const FEED_BREAKPOINTS = [
-	{ min: 1440, count: 3 },
+	{ min: 1200, count: 3 },
 	{ min: 1024, count: 2 },
 	{ min: 0, count: 1 }
 ];

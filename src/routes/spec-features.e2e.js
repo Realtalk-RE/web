@@ -34,7 +34,7 @@ test('footer carries the ownership line, the license line and the new pages', as
 	await expect(page.getByRole('heading', { name: 'You will not be pitched' })).toBeVisible();
 });
 
-test('the My doors board moves a deal from Watchlist to Owned', async ({ page }) => {
+test('the Deal funnel board moves a deal from Watchlist into My doors', async ({ page }) => {
 	await page.addInitScript(() => {
 		localStorage.setItem(
 			'rt_analyze_properties',
@@ -81,11 +81,11 @@ test('the My doors board moves a deal from Watchlist to Owned', async ({ page })
 		/^mailto:Intake@TheOneBrokerage\.com/
 	);
 	await expect(page.getByText('NMLS #2142653').first()).toBeVisible();
-	await page.getByLabel('Add a sub-issue to Offer').fill('Ask about the roof');
+	await page.getByLabel('Add your own step to Offer').fill('Ask about the roof');
 	await page.getByRole('button', { name: 'Add', exact: true }).first().click();
 	await expect(page.getByText('Ask about the roof')).toBeVisible();
 	await page.getByText('Get pre-approved').click();
-	await expect(page.getByText('1 of 9 sub-issues done')).toBeVisible();
+	await expect(page.getByText('1 of 14 steps done')).toBeVisible();
 
 	await page.goto('/deals');
 	await moveTo('Offer, 1 deal', 'Escrow');
@@ -98,7 +98,7 @@ test('the My doors board moves a deal from Watchlist to Owned', async ({ page })
 
 	await page.goto('/deals');
 
-	await moveTo('Escrow, 1 deal', 'Owned');
+	await column('Escrow, 1 deal').getByRole('button', { name: 'Closed' }).click();
 	await expect(page).toHaveURL(/\/portfolio$/);
 	const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('rt_vault_deals')));
 	expect(Object.values(stored)[0].stage).toBe('vault');
@@ -165,14 +165,21 @@ test('a calculator result can be saved as a deal card image', async ({ page }) =
 	if (process.env.CARD_OUT) fs.copyFileSync(path, process.env.CARD_OUT);
 });
 
-test('Deal Funnel is part of My doors; old Funnel and Vault links open it', async ({ page }) => {
+test('the Deal funnel tab opens the board; old Funnel and Vault links open it', async ({
+	page
+}) => {
 	await page.setViewportSize({ width: 1200, height: 900 });
 	await page.goto('/');
 	const sections = page.getByRole('navigation', { name: 'Sections' });
-	await expect(sections.getByText('Deal Funnel')).toHaveCount(0);
-	await sections.getByText('My doors').click();
-	await expect(page).toHaveURL(/\/portfolio$/);
+	await expect(sections.getByText('My doors')).toHaveCount(0);
+	await sections.getByText('Deal funnel').click();
+	await expect(page).toHaveURL(/\/deals$/);
 	await expect(page.getByRole('region', { name: 'Deal board' })).toBeVisible();
+	const funnel = page.getByRole('navigation', { name: 'Deal funnel' });
+	await funnel.getByRole('link', { name: 'My doors' }).click();
+	await expect(page).toHaveURL(/\/portfolio$/);
+	await funnel.getByRole('link', { name: 'Support services' }).click();
+	await expect(page).toHaveURL(/\/services$/);
 	await page.goto('/funnel');
 	await expect(page).toHaveURL(/\/portfolio$/);
 	await page.goto('/vault');

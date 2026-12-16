@@ -1,4 +1,5 @@
 <script>
+	import FunnelTabs from '#lib/vault/FunnelTabs.svelte';
 	import { onMount } from 'svelte';
 	import { takeVaultDraft } from '#lib/vault/deals.js';
 	import { tick, untrack } from 'svelte';
@@ -429,7 +430,7 @@
 	}
 </script>
 
-<svelte:head><title>{pageTitle} · RealTalk</title></svelte:head>
+<svelte:head><title>My doors · RealTalk</title></svelte:head>
 
 {#snippet skeleton()}
 	<div class="portfolio__skeleton" role="status" aria-label="Loading your portfolio">
@@ -582,17 +583,19 @@
 	</form>
 {/snippet}
 
-<PageSheet title={pageTitle} ruled={false}>
-	{#snippet heading()}
-		<SortMenu
-			heading
-			label="Portfolio"
-			options={MODES}
-			actions={demo ? NEW_PORTFOLIO : []}
-			value={mode}
-			onchange={changeMode}
-			onaction={startMine}
-		/>
+<PageSheet title="Deal funnel" ruled={false}>
+	{#snippet toolbar()}
+		<div class="portfolio__toolbar">
+			<FunnelTabs active="doors" />
+			<SortMenu
+				label="Portfolio"
+				options={MODES}
+				actions={demo ? NEW_PORTFOLIO : []}
+				value={mode}
+				onchange={changeMode}
+				onaction={startMine}
+			/>
+		</div>
 	{/snippet}
 	{#snippet action()}
 		{#if !demo && (canAdd || pending)}
@@ -1138,5 +1141,12 @@
 	}
 	.portfolio__confirm :global(.rt-confirm__title) {
 		overflow-wrap: anywhere;
+	}
+	.portfolio__toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--rt-space-3);
 	}
 </style>

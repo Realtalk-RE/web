@@ -88,7 +88,7 @@ export async function loadLiveEvents() {
 		}));
 }
 
-/** David's latest posts on X (@davidgreene24). */
+/** David's latest posts on X (@davidgreene24), newest first. */
 export async function loadXPosts() {
 	const body = await getJson('/api/v1/feed/x-posts');
 	return list(body?.posts)
@@ -97,6 +97,7 @@ export async function loadXPosts() {
 			id: String(p.id),
 			text: p.text,
 			url: p.url,
+			image: p.image_url ?? '',
 			createdAt: p.created_at ?? '',
 			replies: p.replies ?? 0,
 			reposts: p.reposts ?? 0,

@@ -10,6 +10,9 @@ registerHooks({
 });
 
 const {
+	BOARD,
+	CHECKLISTS,
+	NEXT_STAGE,
 	addLink,
 	addSub,
 	clearPassedDeals,
@@ -34,6 +37,7 @@ const {
 } = await import('../../src/lib/vault/deals.js');
 const { listSaved, saveProperty, setSavedImage, tidyAddress } =
 	await import('../../src/lib/calculators/savedProperties.js');
+const { nextStep, stepsFor } = await import('../../src/lib/vault/steps.js');
 
 const ELM = '12 Elm St, Mesa, AZ 85201';
 const OAK = '34 Oak St, Mesa, AZ 85201';
@@ -282,4 +286,35 @@ test('a deal photo can be set, replaced and cleared, and only web links are acce
 	assert.equal(getDeal(id).image, '');
 	stop();
 	assert.deepEqual(heard, [id, id]);
+});
+
+test('the board has four stages and a closed deal leaves it for My doors', () => {
+	assert.deepEqual(
+		BOARD.map((stage) => stage.id),
+		['watch', 'analyze', 'offer', 'escrow']
+	);
+	assert.deepEqual(NEXT_STAGE, { watch: 'analyze', analyze: 'offer', offer: 'escrow' });
+	saveProperty({ address: '9 Oak St, Mesa, AZ 85201', price: '300000', rent: '2100' });
+	const [deal] = listDeals();
+	setStage(deal.id, 'vault');
+	assert.equal(getDeal(deal.id).stage, 'vault');
+	assert.ok(!BOARD.some((stage) => stage.id === getDeal(deal.id).stage));
+});
+
+test('Analyze, Offer and Escrow each have steps with help, and the last Escrow step closes', () => {
+	saveProperty({ address: '9 Oak St, Mesa, AZ 85201', price: '300000', rent: '2100' });
+	const [deal] = listDeals();
+	for (const stage of ['analyze', 'offer', 'escrow']) {
+		const steps = stepsFor(deal, stage);
+		assert.deepEqual(
+			steps.map((step) => step.id),
+			CHECKLISTS[stage]
+		);
+	}
+	assert.deepEqual(stepsFor(deal, 'watch'), []);
+	assert.ok(stepsFor(deal, 'analyze').every((step) => step.actions.length));
+	assert.equal(stepsFor(deal, 'escrow').at(-1).close, true);
+	assert.equal(nextStep(deal, 'analyze').id, 'numbers');
+	setCheck(deal.id, 'numbers', true);
+	assert.equal(nextStep(getDeal(deal.id), 'analyze').id, 'repairs');
 });

@@ -227,6 +227,22 @@
 		flex-direction: column;
 		gap: var(--rt-space-2);
 		min-width: 0;
+		container-type: inline-size;
+	}
+	@container (max-width: 22rem) {
+		.feed-mix__embed :global(.rt-property-card__stats) {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--rt-space-2);
+		}
+		.feed-mix__embed :global(.rt-property-card__stat) {
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: baseline;
+			gap: var(--rt-space-2);
+		}
+		.feed-mix__embed :global(.rt-property-card__stat + .rt-property-card__stat) {
+			border-left: 0;
+		}
 	}
 	.feed-mix__rents {
 		display: flex;

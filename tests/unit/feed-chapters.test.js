@@ -63,10 +63,20 @@ test('fewer screens fold the columns together', () => {
 	const cols = [['l1', 'l2'], ['m1'], ['r1', 'r2']];
 	assert.deepEqual(foldColumns(cols, 3), cols);
 	assert.deepEqual(foldColumns(cols, 2), [
-		['l1', 'l2'],
-		['m1', 'r1', 'r2']
+		['l1', 'l2', 'r1'],
+		['m1', 'r2']
 	]);
 	assert.deepEqual(foldColumns(cols, 1), [['l1', 'm1', 'r1', 'l2', 'r2']]);
+});
+
+test('on two screens the third column is split across both, one item in every three', () => {
+	const left = ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'];
+	const middle = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
+	const right = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'];
+	const [a, b] = foldColumns([left, middle, right], 2);
+	assert.deepEqual(a, ['l1', 'l2', 'r1', 'l3', 'l4', 'r3', 'l5', 'l6', 'r5']);
+	assert.deepEqual(b, ['m1', 'm2', 'r2', 'm3', 'm4', 'r4', 'm5', 'm6', 'r6']);
+	assert.equal(a.length, b.length);
 });
 
 test('posts from the member’s cities and busy posts rank first', () => {
@@ -124,4 +134,21 @@ test('Fed watch counts down to the next rate decision', () => {
 test('Fed watch skips the October strategy meeting', () => {
 	const watch = fedWatch(new Date(2027, 9, 1));
 	assert.equal(watch.decision, 'Wed, Nov 17');
+});
+
+test('David’s X posts lean by topic: markets left, the member’s cities middle, life right', () => {
+	const post = (id, text) => card('x', { id, text });
+	const [left, middle, right] = buildColumns({
+		xPosts: [
+			post('fed', 'The Fed held rates again. Here is what it means for mortgage payments.'),
+			post('phx', 'Just toured three rentals in Phoenix this morning.'),
+			post('gym', 'Leg day with the crew before the show.')
+		],
+		interests: { cities: ['phoenix'] }
+	});
+	const where = (key) =>
+		[left, middle, right].findIndex((column) => column.some((item) => item.key === key));
+	assert.equal(where('x:fed'), 0);
+	assert.equal(where('x:phx'), 1);
+	assert.equal(where('x:gym'), 2);
 });

@@ -12,23 +12,80 @@ const mail = (deal, to, subject, intro, ask) =>
 		`${intro}\n\n${dealLines(deal).join('\n')}\n\n${ask}`
 	)}`;
 
+const calcHref = (id, numbers) => {
+	const calc = findCalculator(id);
+	return calc ? prefillHref(calc, numbers) : '/analyze';
+};
+
+const COAST_TO_COAST = 'https://coasttocoastgetaways.com';
+
 export function stepsFor(deal, stage) {
-	const maxOffer = findCalculator('max-offer');
-	const maxOfferHref = maxOffer ? prefillHref(maxOffer, deal.numbers) : '/analyze';
+	const maxOfferHref = calcHref('max-offer', deal.numbers);
+	const rehabHref = calcHref('rehab', deal.numbers);
+
+	if (stage === 'watch') return [];
+
+	if (stage === 'analyze') {
+		return [
+			{
+				id: 'numbers',
+				title: 'Run the numbers',
+				note: 'Check the cash flow with the strategy you plan to use.',
+				actions: [
+					{ label: 'Cash flow', href: deal.href || calcHref('cash-flow', deal.numbers) },
+					{ label: 'Short-term rental', href: calcHref('short-term', deal.numbers) },
+					{ label: 'Section 8', href: calcHref('section-8-cash-flow', deal.numbers) }
+				]
+			},
+			{
+				id: 'repairs',
+				title: 'Estimate repairs',
+				note: 'Price the work it needs before you decide what to pay.',
+				actions: [
+					{ label: 'Rehab estimator', href: rehabHref },
+					{ label: 'Construction lessons', href: '/learn/construction' }
+				]
+			},
+			{
+				id: 'prices',
+				title: 'Check real prices',
+				note: 'See what other members paid for the same work and services.',
+				actions: [{ label: 'What did you pay?', href: '/prices' }]
+			},
+			{
+				id: 'manager',
+				title: 'Plan who manages it',
+				note: `Decide whether you or a manager will run it. Coast to Coast Getaways manages furnished short-term and mid-term rentals. ${COMPANY_NOTE}`,
+				actions: [
+					{ label: 'Manager reviews', href: '/managers' },
+					{ label: 'Coast to Coast Getaways', href: COAST_TO_COAST }
+				]
+			},
+			{
+				id: 'second-opinion',
+				title: 'Get a second opinion',
+				note: 'Have someone check your numbers before you make an offer.',
+				actions: [
+					{ label: 'Ask David', href: '/ask' },
+					{ label: 'Deal Analysis Checklist', href: '/guides' }
+				]
+			}
+		];
+	}
 
 	if (stage === 'escrow') {
 		return [
 			{
 				id: 'inspection',
 				title: 'Get it inspected',
-				note: 'Hire a home inspector early in your inspection period. Ask for repairs or a credit before the period ends.',
-				actions: []
+				note: 'Hire a home inspector early in your inspection period. Price what they find, then ask for repairs or a credit before the period ends.',
+				actions: [{ label: 'Rehab estimator', href: rehabHref }]
 			},
 			{
 				id: 'appraisal',
 				title: 'Appraisal',
-				note: 'Your lender orders it. If it comes in low, renegotiate the price or bring more cash to close.',
-				actions: []
+				note: 'Your lender orders it. If it comes in low, rerun your max offer at the appraised value, then renegotiate or bring more cash to close.',
+				actions: [{ label: 'Rerun my max offer', href: maxOfferHref }]
 			},
 			{
 				id: 'loan',
@@ -57,8 +114,9 @@ export function stepsFor(deal, stage) {
 			{
 				id: 'walkthrough',
 				title: 'Final walkthrough and closing',
-				note: 'Walk the property a day or two before closing, then sign and get the keys.',
-				actions: []
+				note: 'Walk the property a day or two before closing, then sign and get the keys. Once it closes, add it to My doors.',
+				actions: [],
+				close: true
 			}
 		];
 	}
@@ -109,4 +167,8 @@ export function stepsFor(deal, stage) {
 			]
 		}
 	];
+}
+
+export function nextStep(deal, stage) {
+	return stepsFor(deal, stage).find((step) => !deal.checks?.[step.id]) ?? null;
 }

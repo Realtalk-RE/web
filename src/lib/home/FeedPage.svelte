@@ -44,8 +44,8 @@
 	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
 	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
 	import { subjectFor } from '#lib/learn/library.js';
-	import { viewportVariant } from '#lib/viewport.svelte.js';
-	import { dealToFeeds } from './feedLayout.js';
+	import { siteMenu } from '#lib/rail.svelte.js';
+	import { MENU_WIDTH, dealToFeeds, feedCountFor } from './feedLayout.js';
 	import { mixFeed } from './feedMix.js';
 	import { toolCardsFor } from './toolCards.js';
 	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
@@ -108,11 +108,11 @@
 		members: []
 	});
 
-	const desktop = viewportVariant(1024);
-	const wide = viewportVariant(1440);
+	let viewWidth = $state(typeof window !== 'undefined' ? window.innerWidth : 0);
 	const feedCount = $derived(
-		wide.variant === 'desktop' ? 3 : desktop.variant === 'desktop' ? 2 : 1
+		feedCountFor(viewWidth - (siteMenu.open && viewWidth >= 768 ? MENU_WIDTH : 0))
 	);
+	const marketColumn = $derived(feedCount > 1 ? 1 : 0);
 	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	let dismissed = $state([]);
@@ -259,7 +259,7 @@
 				? card('members', { id: 'new', members: server.members })
 				: null,
 			quiz: server.quiz ? card('quiz', server.quiz) : null,
-			xPosts: server.x.map((x) => card('x', x)),
+			xPosts: server.x.map((post) => card('x', post)),
 			shorts: server.shorts.length
 				? card('shorts', { id: server.shorts[0].id, shorts: server.shorts.slice(0, 4) })
 				: null,
@@ -334,6 +334,8 @@
 	});
 </script>
 
+<svelte:window bind:innerWidth={viewWidth} />
+
 {#snippet feedFilter(feed)}
 	{@const chosen = prefs[feed.id]}
 	{@const everything = chosen.length === feed.options.length}
@@ -398,10 +400,6 @@
 	<div class="feed__frame">
 		{#if !topic}
 			<h1 class="feed__sr-title">{title}</h1>
-			<div class="feed__market">
-				<YourMarket />
-				<CityRent />
-			</div>
 			<BreakingBar />
 		{/if}
 		{#if !topic && jumpItems.length}
@@ -468,6 +466,12 @@
 						id="feed-{c}-{index}"
 						aria-label={c === 0 ? `Feed ${index + 1}` : `Feed ${index + 1}, part ${c + 1}`}
 					>
+						{#if !topic && c === 0 && index === marketColumn}
+							<div class="feed__market">
+								<YourMarket />
+								<CityRent />
+							</div>
+						{/if}
 						{#if c === 0 || items.length}
 							<MixedStream
 								{items}
@@ -559,7 +563,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-6);
-		padding: var(--rt-space-5) var(--rt-gutter);
+		padding-bottom: var(--rt-space-5);
+		margin-bottom: var(--rt-space-3);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__span {

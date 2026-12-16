@@ -107,12 +107,13 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 
 **Website:**
 
-- `/funnel` (its own tab in the top bar) is the Deal Funnel. Saved properties (always) and tracked calculator results move through four steps: `analyze` → `offer` → `escrow` → `vault` (moved to My Vault). Pass deletes the deal: a property is removed from the saved list, and a calculator result stays hidden.
-- Four dashes at the top of the page and on each deal fill in as the deal moves along.
-- Offer and Escrow each have a checklist, kept per deal in `checks`:
+- `/deals` (Deal pipeline, the first Deal funnel tab) has four stages: `watch` → `analyze` → `offer` → `escrow`. Saved properties (always) and tracked calculator results move through them. A deal that closes gets stage `vault` and leaves the board for My doors. Pass deletes the deal: a property is removed from the saved list, and a calculator result stays hidden.
+- Analyze, Offer and Escrow each have steps, kept per deal in `checks` (the step list and help links live in `src/lib/vault/steps.js`):
+  - analyze: `numbers`, `repairs`, `prices`, `manager`, `second-opinion`
   - offer: `preapproval`, `agent`, `offer`
   - escrow: `inspection`, `appraisal`, `loan`, `insurance`, `walkthrough`
-- "Closed: move to My Vault" sets the stage to `vault` and opens `/vault` (owned properties, under the member's account) with the add form filled in from the deal.
+- Members can add their own steps to any of the three stages (`subs`, each with a `stage`).
+- "Closed: add to My doors" (on an Escrow card, or on the last Escrow step) sets the stage to `vault` and opens `/portfolio` with the add form filled in from the deal.
 - Older browser data used `analyzed`, `pursuing`, `contract` and `closed`. `deals.js` maps them to the new steps on read; the server import should do the same. Deals marked `passed` are deleted when the board opens.
 - Signed-in members' deals sync to the server (built, not yet deployed). Guests stay on the device and upload on first sign-in:
   - `rt_vault_deals` and `rt_analyze_properties` still render the pages; `src/lib/vault/DealsSync.svelte` pulls and pushes them
@@ -600,7 +601,7 @@ All public, newest first, cacheable for a few minutes unless noted.
 - **`/textletter/issues/latest`** → `{ issue: { id, number, sent_at, bullets: [], image_url, url } }`. `image_url` is the approved masthead; `url` is the hosted issue page. Shown near the top on the day it ships, then as an ordinary item for a week.
 - **`/feed/calendar`** → `{ events: [{ id, name, date, impact: 'high'|'normal', question, why_it_matters, href }] }`. Fed dates from the Federal Reserve calendar; other reports from an economic calendar source to be chosen.
 - **`/events/upcoming`** → `{ events: [{ id, title, show, starts_at, href }] }`. Greene Room recordings and live sessions.
-- **`/feed/x-posts`** → `{ posts: [{ id, text, url, created_at, replies, reposts, likes }] }`. Through X's official API.
+- **`/feed/x-posts`** → `{ posts: [{ id, text, url, image_url, created_at, replies, reposts, likes }] }`, newest first. Through X's official API, David's @davidgreene24 account only. The website sorts each post by what it says: market takes lean to the left column, posts about a member's cities to the middle, and everything else (behind the scenes, life, fun) to the right.
 - **`/shorts`** → `{ shorts: [{ id, title, thumbnail, url, duration, show, published_at }] }`. The best 30 to 60 second moments of each new episode.
 - **`/member-wins`** → `{ wins: [{ id, first_name, city, strategy, photo_url, sentence, handle, learn: { label, href }, approved_at }] }`. Only cards the member consented to and David's team approved (Master Spec, November 5). The card's button reads "Meet {first name}" and opens their profile until there's a friends feature.
 - **`/deal-of-the-week`** → `{ deal: { id, city, price, rent, details, analyses, posted_at, ends_at, href } }`. City and numbers only, no address; `href` opens the analyses and the vote.

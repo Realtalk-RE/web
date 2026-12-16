@@ -213,17 +213,20 @@
 	</section>
 {:else if item.kind === 'x'}
 	<div class="fc">
-		<SectionHead title="Join the conversation" level={3} size="title" />
+		<SectionHead title="David on X" level={3} size="title" />
 		<ActivityRow
 			handle="davidgreene24"
 			time={d.createdAt ? relativeTime(d.createdAt) : ''}
 			text={d.text}
-			meta="{count(d.replies, 'reply', 'replies')} · {count(
-				d.reposts,
-				'repost',
-				'reposts'
-			)} · {count(d.likes, 'like', 'likes')}"
+			meta="{count(d.replies, 'reply', 'replies')} · {count(d.reposts, 'share', 'shares')} · {count(
+				d.likes,
+				'like',
+				'likes'
+			)}"
 		/>
+		{#if d.image}
+			<img class="fc__x-image" src={d.image} alt="" loading="lazy" referrerpolicy="no-referrer" />
+		{/if}
 		<div class="fc__actions">
 			<Button variant="link" size="small" href={d.url} target="_blank" rel="noopener"
 				>View on X</Button
@@ -336,5 +339,12 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--rt-space-2);
+	}
+	.fc__x-image {
+		display: block;
+		width: 100%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: var(--rt-radius-card);
 	}
 </style>

@@ -34,6 +34,7 @@
 		menu,
 		audio,
 		sectionsEnd,
+		searchEnd,
 		onsection,
 		onmenu,
 		onrail,
@@ -270,6 +271,7 @@
 				/>
 				<kbd aria-hidden="true">⌘K</kbd>
 			</form>
+			{#if searchEnd}<div class="rt-masthead__search-end">{@render searchEnd()}</div>{/if}
 			<MastheadAccount
 				{account}
 				{freeLeft}
@@ -461,6 +463,12 @@
 		flex: 1;
 		max-width: 35rem;
 		margin: 0 auto;
+	}
+
+	.rt-masthead__search-end {
+		flex: none;
+		display: flex;
+		align-items: center;
 	}
 
 	.rt-masthead__search-icon {

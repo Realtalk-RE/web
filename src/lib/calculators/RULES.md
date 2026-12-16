@@ -144,7 +144,7 @@ Clear to start your own.” Typing a real address brings Save back.
   property instead of adding a second copy. Addresses match ignoring case,
   punctuation and extra spaces (`addressKey` in `savedProperties.js`).
 - Saved properties are **deals being analyzed**, not homes the user owns. Keep
-  them separate from “My doors” (`/api/v1/portfolio`).
+  them separate from “Deal funnel” (`/api/v1/portfolio`).
 - Store exactly the fields in `PROPERTY_FIELDS` (`savedProperties.js`), plus
   when it was saved (`savedAt`). `image` is the home's photo link, empty when a
   lookup found none and missing when it was never looked up. The Deals page looks

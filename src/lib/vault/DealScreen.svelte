@@ -1,6 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { useClerkContext } from 'svelte-clerk';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
@@ -16,6 +17,7 @@
 	import PageSheet from '#lib/PageSheet.svelte';
 	import {
 		BOARD,
+		NEXT_STAGE,
 		STEPS,
 		addLink,
 		addSub,
@@ -29,17 +31,21 @@
 		setStage,
 		setSubDone
 	} from './deals.js';
+	import { closeDeal } from './closeDeal.js';
 	import { stepsFor } from './steps.js';
 	import { syncStatus } from './syncStatus.svelte.js';
 
 	let { id } = $props();
 
-	const SUB_STAGES = STEPS.filter((s) => s.id === 'offer' || s.id === 'escrow');
+	const ctx = useClerkContext();
+	const SUB_STAGES = STEPS;
+	const labelOf = (stage) => BOARD.find((s) => s.id === stage)?.label ?? '';
 	const NOTES_DELAY_MS = 500;
 
 	let deal = $state(null);
 	let loaded = $state(false);
-	let drafts = $state({ offer: '', escrow: '' });
+	let drafts = $state({ analyze: '', offer: '', escrow: '' });
+	let closing = $state(false);
 	let linkLabel = $state('');
 	let linkUrl = $state('');
 	let linkError = $state('');
@@ -172,6 +178,12 @@
 		refresh();
 	}
 
+	async function close() {
+		closing = true;
+		await closeDeal(deal, !!ctx.auth.userId);
+		goto('/portfolio');
+	}
+
 	function pass() {
 		removeDeal(deal.id);
 		goto('/deals');
@@ -203,14 +215,25 @@
 		{/snippet}
 		<div class="deal">
 			<div class="deal__bar">
-				<StageMenu
-					stages={BOARD}
-					value={deal.stage}
-					onchange={move}
-					removeLabel="Pass"
-					onremove={pass}
-				/>
-				<Meter label="{finished} of {total} sub-issues done" />
+				{#if deal.stage === 'vault'}
+					<Button variant="tint" size="compact" href="/portfolio"
+						>Closed · see it in My doors</Button
+					>
+				{:else}
+					<StageMenu
+						stages={BOARD}
+						value={deal.stage}
+						onchange={move}
+						removeLabel="Pass"
+						onremove={pass}
+					/>
+				{/if}
+				{#if deal.stage === 'watch'}
+					<Button variant="primary" size="compact" onclick={() => move('analyze')}
+						>Start analyzing</Button
+					>
+				{/if}
+				<Meter label="{finished} of {total} steps done" />
 				<Button variant="tint" size="compact" href={deal.href}>Run the numbers</Button>
 				<p class="deal__saved">
 					{#if !syncStatus.account}Saved on this device. Sign in to keep your deals on every device.
@@ -222,8 +245,8 @@
 
 			<div class="deal__grid">
 				<div class="deal__main">
-					<section class="deal__section" aria-label="Sub-issues">
-						<SectionHead title="Sub-issues" level={2} size="title" />
+					<section class="deal__section" aria-label="Steps">
+						<SectionHead title="Steps" level={2} size="title" />
 						{#each groups as group (group.id)}
 							<div class="deal__group">
 								<div class="deal__grouphead">
@@ -240,13 +263,21 @@
 											/>
 											{#if row.note}<p class="deal__note">{row.note}</p>{/if}
 											{#if row.fine}<p class="deal__fine">{row.fine}</p>{/if}
-											{#if row.actions.length || row.custom}
+											{#if row.actions.length || row.custom || (row.close && deal.stage === 'escrow')}
 												<div class="deal__actions">
 													{#each row.actions as action (action.label)}
 														<Button variant="tint" size="compact" href={action.href}
 															>{action.label}</Button
 														>
 													{/each}
+													{#if row.close && deal.stage === 'escrow'}
+														<Button
+															variant="primary"
+															size="compact"
+															disabled={closing}
+															onclick={close}>Closed: add to My doors</Button
+														>
+													{/if}
 													{#if row.custom}
 														<Button
 															variant="ghost-quiet"
@@ -259,8 +290,18 @@
 										</li>
 									{/each}
 								</ol>
+								{#if group.id === deal.stage && group.done === group.rows.length && NEXT_STAGE[group.id]}
+									<div class="deal__actions">
+										<Button
+											variant="primary"
+											size="compact"
+											onclick={() => move(NEXT_STAGE[group.id])}
+											>Move to {labelOf(NEXT_STAGE[group.id])}</Button
+										>
+									</div>
+								{/if}
 								<form class="deal__inline" onsubmit={(e) => addSubIssue(e, group.id)}>
-									<Input label="Add a sub-issue to {group.label}" bind:value={drafts[group.id]} />
+									<Input label="Add your own step to {group.label}" bind:value={drafts[group.id]} />
 									<Button type="submit" variant="tint" size="compact">Add</Button>
 								</form>
 							</div>

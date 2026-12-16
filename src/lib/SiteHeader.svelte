@@ -10,12 +10,14 @@
 	import { getProfile, adoptAccountPhoto, accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
 	import {
+		MENU_TAB,
 		SECTIONS,
+		SITE_MAP,
 		activeSection,
-		moreLinks as navMoreLinks,
 		profilePath,
 		withInviteCount
 	} from '#lib/nav.js';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { squad } from '#lib/squad/squad.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
@@ -24,13 +26,12 @@
 	import { registerSlot } from '#lib/brief/dock.svelte.js';
 	import { brief, setLive } from '#lib/brief/player.svelte.js';
 	import { calcFocus, quietBrief } from '#lib/calcFocus.svelte.js';
-	import { openRail } from '#lib/rail.svelte.js';
-
-	const TABS_ROW = 52;
+	import { openRail, siteMenu, toggleSiteMenu } from '#lib/rail.svelte.js';
 
 	const ctx = useClerkContext();
 
 	const sections = $derived(withInviteCount(SECTIONS, squad.received.length));
+	const deskSections = $derived([MENU_TAB, ...sections]);
 
 	const active = $derived(activeSection(page.url.pathname));
 
@@ -46,10 +47,6 @@
 		const timer = setTimeout(() => (briefRowMounted = false), 340);
 		return () => clearTimeout(timer);
 	});
-
-	const moreLinks = $derived(
-		navMoreLinks({ feedback: BETA ? feedbackHref(page.url.pathname) : null })
-	);
 
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
@@ -68,7 +65,7 @@
 
 	$effect(() => {
 		const hiding = hidden && !onCalculator;
-		const top = hiding || !deskHeaderHeight ? 0 : Math.max(deskHeaderHeight - TABS_ROW, 0);
+		const top = hiding || !deskHeaderHeight ? 0 : deskHeaderHeight;
 		document.documentElement.style.setProperty('--rail-top', `${top}px`);
 	});
 
@@ -178,14 +175,15 @@
 		variant="desktop"
 		banner={BETA ? 'Every feature is free while we test.' : ''}
 		bannerLink={BETA ? { label: 'Send feedback', href: feedbackHref(page.url.pathname) } : null}
-		{sections}
+		sections={deskSections}
 		{active}
+		menuOpen={siteMenu.open}
+		onmenu={toggleSiteMenu}
 		{account}
 		freeLeft={null}
 		{avatar}
 		{avatarSeed}
 		{live}
-		{moreLinks}
 		squadInvites={squad.received.length}
 		onsquad={() => squad.openSheet()}
 		onsearchopen={() => (searchOpen = true)}
@@ -196,6 +194,15 @@
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
 	>
+		{#snippet searchEnd()}
+			<a
+				class="site-header__map"
+				href={SITE_MAP.href}
+				aria-current={page.url.pathname === SITE_MAP.href ? 'page' : undefined}
+			>
+				<Icon name={SITE_MAP.icon} size={16} />{SITE_MAP.label}
+			</a>
+		{/snippet}
 		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>
 </div>
@@ -276,13 +283,27 @@
 		display: none;
 	}
 
+	.site-header__map {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: var(--rt-weight-semibold);
+		color: var(--rt-ink-2);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.site-header__map:hover,
+	.site-header__map:focus-visible,
+	.site-header__map[aria-current='page'] {
+		color: var(--rt-ink);
+	}
+
 	@media (min-width: 768px) {
-		.site-header--desktop {
+		:global(.app-shell--menu-open) .site-header--desktop {
 			margin-left: calc(var(--rail-width) * -1);
 			width: calc(100% + var(--rail-width));
-		}
-		.site-header--desktop :global(.rt-masthead__sections) {
-			padding-left: calc(var(--rail-width) + var(--rt-gutter));
 		}
 	}
 

@@ -10,7 +10,7 @@
 	import { BETA } from '#lib/beta.js';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import RailHost from '#lib/RailHost.svelte';
-	import { rail } from '#lib/rail.svelte.js';
+	import { rail, siteMenu } from '#lib/rail.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import DealsSync from '#lib/vault/DealsSync.svelte';
 	import MemberSync from '#lib/MemberSync.svelte';
@@ -115,7 +115,11 @@
 	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<GuestGate />
 	<div class="app-frame">
-		<div class="app-shell" class:app-shell--rail-open={rail.open}>
+		<div
+			class="app-shell"
+			class:app-shell--rail-open={rail.open}
+			class:app-shell--menu-open={siteMenu.open && !chromeless}
+		>
 			{#if !chromeless}<RailHost />{/if}
 			<div class="app-shell__main">
 				{#if !chromeless}<SiteHeader />{/if}
@@ -204,13 +208,16 @@
 		overflow-x: clip;
 	}
 	.app-shell {
-		--rail-width: 15rem;
+		--rail-width: 0px;
 		display: flex;
 		flex-direction: row;
 		flex: 1 0 auto;
 		width: 100%;
 		max-width: 100%;
 		overflow-x: clip;
+	}
+	.app-shell--menu-open {
+		--rail-width: 15rem;
 	}
 	@media (max-width: 767px) {
 		.app-shell:has(:global(.site-header__brief--open)) {

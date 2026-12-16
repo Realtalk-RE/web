@@ -89,8 +89,8 @@ export const LIBRARY = [
 				'track-your-doors',
 				'Track your properties',
 				'home',
-				'My doors',
-				'My doors keeps your properties in one place, so you can see what each one is worth, what it earns and how your portfolio is growing.',
+				'Deal funnel',
+				'Deal funnel keeps your properties in one place, so you can see what each one is worth, what it earns and how your portfolio is growing.',
 				[
 					s('What you can do', [
 						'Add each property you own.',
@@ -98,13 +98,13 @@ export const LIBRARY = [
 						'Plan your next purchase with Build a portfolio.'
 					]),
 					s('Go there', [
-						{ label: 'My doors', href: '/portfolio' },
+						{ label: 'Deal funnel', href: '/portfolio' },
 						{ label: 'Build a portfolio', href: '/analyze/build-a-portfolio' }
 					])
 				],
 				[],
 				'',
-				{ label: 'Open My doors', href: '/portfolio' }
+				{ label: 'Open Deal funnel', href: '/portfolio' }
 			),
 			t(
 				'learn-here',
