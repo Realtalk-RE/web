@@ -127,9 +127,6 @@
 	"src/lib/forums/Verdict.svelte": {
 		"raw-element": 1
 	},
-	"src/lib/home/FeedPage.svelte": {
-		"raw-element": 2
-	},
 	"src/lib/learn/lesson/Knob.svelte": {
 		"raw-element": 1
 	},

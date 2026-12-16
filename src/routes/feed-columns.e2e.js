@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 const SIZES = [
-	{ name: 'mobile, one column', width: 390, height: 900, board: false },
-	{ name: 'laptop, board', width: 1200, height: 900, board: true },
-	{ name: 'wide, board', width: 1600, height: 900, board: true }
+	{ name: 'mobile, one feed', width: 390, height: 900, feeds: 1 },
+	{ name: 'laptop, two feeds', width: 1200, height: 900, feeds: 2 },
+	{ name: 'wide, three feeds', width: 1600, height: 900, feeds: 3 }
 ];
 
 for (const size of SIZES) {
@@ -17,10 +17,14 @@ for (const size of SIZES) {
 			}
 		});
 
-		test('uses a board only from 1024px', async ({ page }) => {
+		test('lays the three feeds out in the right number of columns', async ({ page }) => {
 			await page.goto('/');
-			await expect(page.locator('.feed__board')).toHaveCount(size.board ? 1 : 0);
-			await expect(page.locator('.feed__columns')).toHaveCount(size.board ? 0 : 1);
+			await expect(page.locator('.feed__columns')).toHaveAttribute(
+				'data-feeds',
+				String(size.feeds)
+			);
+			await expect(page.locator('.feed__group')).toHaveCount(size.feeds);
+			await expect(page.locator('.feed__board')).toHaveCount(0);
 		});
 
 		test('each feed filter opens a menu that starts with All', async ({ page }) => {
@@ -37,7 +41,7 @@ for (const size of SIZES) {
 			const span = page.locator('.feed__span').first();
 			if (!(await span.isVisible())) test.skip(true, 'rates are not published');
 			const spanBox = await span.boundingBox();
-			const feedsBox = await page.locator('.feed__board, .feed__columns').boundingBox();
+			const feedsBox = await page.locator('.feed__columns').boundingBox();
 			expect(spanBox.x).toBeCloseTo(feedsBox.x, 0);
 			expect(spanBox.width).toBeCloseTo(feedsBox.width, 0);
 		});
