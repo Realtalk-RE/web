@@ -739,8 +739,8 @@
 						{targetCenter ? 'Remove target' : 'Set target'}
 					</Button>
 				</span>
-				<span class="map__research">
-					<Button variant="tint" size="compact" onclick={() => (marketsOpen = true)}>
+				<span class="map__research" class:map__research--top={isDesktop}>
+					<Button variant="primary" onclick={() => (marketsOpen = true)}>
 						<Icon name="chart" size={18} />
 						Research markets
 					</Button>
@@ -786,9 +786,15 @@
 
 	.map__research {
 		position: absolute;
-		right: var(--rt-gutter);
-		bottom: var(--rt-space-4);
+		top: calc(var(--rt-space-8) + var(--rt-space-4));
+		left: var(--rt-gutter);
 		z-index: var(--rt-z-raised);
+	}
+
+	.map__research--top {
+		top: var(--rt-space-4);
+		left: 50%;
+		transform: translateX(-50%);
 	}
 
 	.map__target-toggle {
