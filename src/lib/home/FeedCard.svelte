@@ -10,11 +10,13 @@
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { relativeTime } from '#lib/forums/api.js';
 	import { COMPANY_NOTE } from '#lib/companies.js';
+	import { ROLES } from '#lib/member.js';
 	import { countdown } from './feedCards.js';
 
 	let { item } = $props();
 
 	const d = $derived(item.data);
+	const roleTitle = (id) => ROLES.find((role) => role.id === id)?.title ?? id;
 	const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 	const count = (n, one, many) => `${(n ?? 0).toLocaleString('en-US')} ${n === 1 ? one : many}`;
 	const dateLabel = (at) =>
@@ -181,7 +183,7 @@
 			<FollowRow
 				name={m.displayName || m.handle}
 				handle={`@${m.handle}`}
-				bio={[m.role, m.location].filter(Boolean).join(' · ')}
+				bio={[roleTitle(m.role), m.location].filter(Boolean).join(' · ')}
 				avatarSrc={m.avatarSrc}
 				href={`/profile/${encodeURIComponent(m.handle)}`}
 				followable={false}

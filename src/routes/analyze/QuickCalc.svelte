@@ -304,7 +304,7 @@
 	});
 	const index = $derived(order.findIndex((f) => f.key === field.key));
 	const missing = $derived(FIELDS.filter((f) => !f.optional && !filled(f)));
-	const canMove = $derived(filled(field));
+	const canMove = $derived(filled(field) || (!!field.guess && !has(field.key)));
 	const zeroBlocked = $derived(has(field.key) && !canMove);
 	let assumed = $state('');
 
@@ -649,6 +649,13 @@
 	}
 
 	const outcomes = $derived(Object.fromEntries(methods.map((m) => [m.id, outcomeFor(m)])));
+
+	function figureFor(id) {
+		if (outcomes[id].state === 'idle') return '—';
+		if (id === calculator.id) return `${up ? '' : '−'}${money(Math.abs(r.cashFlow))}/mo`;
+		const { value, format, per } = outcomes[id].summary;
+		return `${formatValue(value, format)}${(per ?? '').trim()}`;
+	}
 
 	function selectMethod(id) {
 		applyMethod(id);
@@ -1109,19 +1116,21 @@
 				{/each}
 			</div>
 		{/if}
-		<div class="quick__pad-actions">
-			<Button variant="outline" disabled={index === 0} onclick={() => move(-1)}>Back</Button>
-			<Button variant="secondary" disabled={!canMove} onclick={() => move(1)}
-				>{completes || (index === order.length - 1 && ready) ? 'See result' : 'Next'}</Button
-			>
-		</div>
-		<div class="quick__reset">
-			<Button variant="ghost" size="small" disabled={!has(active)} onclick={clearField}
-				>Clear</Button
-			>
-			<Button variant={resetArmed ? 'destructive' : 'ghost'} size="small" onclick={resetAll}
-				>{resetArmed ? 'Tap again to reset' : 'Reset all'}</Button
-			>
+		<div class="quick__pad-foot">
+			<div class="quick__pad-actions">
+				<Button variant="outline" disabled={index === 0} onclick={() => move(-1)}>Back</Button>
+				<Button variant="secondary" disabled={!canMove} onclick={() => move(1)}
+					>{completes || (index === order.length - 1 && ready) ? 'See result' : 'Next'}</Button
+				>
+			</div>
+			<div class="quick__reset">
+				<Button variant="ghost" size="small" disabled={!has(active)} onclick={clearField}
+					>Clear</Button
+				>
+				<Button variant={resetArmed ? 'destructive' : 'ghost'} size="small" onclick={resetAll}
+					>{resetArmed ? 'Tap again to reset' : 'Reset all'}</Button
+				>
+			</div>
 		</div>
 	{/if}
 {/snippet}
@@ -1145,7 +1154,10 @@
 				}}
 			>
 				<span class="quick__chip-icon" aria-hidden="true"><Icon name={m.icon} size={18} /></span>
-				{m.name}
+				<span class="quick__chip-text">
+					{m.name}
+					<span class="quick__chip-value">{figureFor(m.id)}</span>
+				</span>
 			</button>
 		{/each}
 	</div>
@@ -1591,11 +1603,72 @@
 			min-height: 24rem;
 			overflow-y: auto;
 		}
+		.quick .quick__pad {
+			padding-bottom: 0;
+		}
+		.quick__pad .quick__pad-foot {
+			position: sticky;
+			bottom: 0;
+			padding-bottom: var(--rt-space-4);
+			background: var(--rt-wash);
+		}
 		.quick__pad .quick__keys {
 			grid-auto-rows: minmax(2.75rem, 1fr);
 		}
 		.quick__pad .quick__key {
 			min-height: 2.75rem;
+		}
+	}
+	@media (min-width: 1024px) and (max-height: 60rem) {
+		.quick .quick__pad {
+			gap: var(--rt-space-2);
+		}
+		.quick__pad .quick__pad-value {
+			padding: var(--rt-space-2) 0 0;
+		}
+		.quick__pad .quick__keys {
+			grid-auto-rows: minmax(2.5rem, 1fr);
+		}
+		.quick__pad .quick__key {
+			min-height: 2.5rem;
+		}
+	}
+	@media (min-width: 1024px) and (max-height: 50rem) {
+		.quick__pad .quick__pad-hint {
+			display: none;
+		}
+		.quick .quick__pad > :first-child {
+			margin-top: var(--rt-space-4);
+		}
+		.quick__pad .quick__pad-value {
+			padding: 0;
+		}
+		.quick__pad .quick__keys {
+			grid-auto-rows: minmax(2.25rem, 1fr);
+		}
+		.quick__pad .quick__key {
+			min-height: 2.25rem;
+		}
+		.quick__pad .quick__pad-foot {
+			gap: var(--rt-space-1);
+			padding-bottom: var(--rt-space-2);
+		}
+	}
+	@media (min-width: 1024px) and (max-height: 46rem) {
+		.quick .quick__pad {
+			gap: var(--rt-space-1);
+		}
+		.quick__pad .quick__pad-value {
+			font-size: var(--rt-display-size);
+		}
+		.quick__pad .quick__keys {
+			gap: var(--rt-space-1);
+			grid-auto-rows: minmax(2rem, 1fr);
+		}
+		.quick__pad .quick__key {
+			min-height: 2rem;
+			font-size: var(--rt-title-size);
+			line-height: var(--rt-title-line);
 		}
 	}
 	.quick__top {
@@ -2038,6 +2111,16 @@
 	.quick__chip-icon {
 		display: inline-flex;
 	}
+	.quick__chip-text {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.quick__chip-value {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-variant-numeric: tabular-nums;
+	}
 	.quick__chip .quick__chip-icon :global(svg) {
 		color: currentColor;
 	}
@@ -2369,6 +2452,11 @@
 		translate: -50% -100%;
 		color: var(--rt-cta);
 		pointer-events: none;
+	}
+	.quick__pad-foot {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-3);
 	}
 	.quick__pad-actions {
 		margin-top: auto;

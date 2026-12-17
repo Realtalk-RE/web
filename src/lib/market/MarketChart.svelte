@@ -1,13 +1,16 @@
 <script>
-	let { data, active = 'price', onpick } = $props();
+	let { data, active = 'price' } = $props();
 
-	const H = 240;
-	const PAD = { top: 12, right: 64, bottom: 26, left: 48 };
-	const innerH = H - PAD.top - PAD.bottom;
-	const clipId = `mchart-${Math.random().toString(36).slice(2, 8)}`;
+	const PAD = { top: 12, right: 56, bottom: 28, left: 0 };
+	const uid = $props.id();
+	const clipId = `mchart-clip-${uid}`;
+	const dotsId = `mchart-dots-${uid}`;
+	const fadeId = `mchart-fade-${uid}`;
 
 	let width = $state(640);
 	const W = $derived(Math.max(280, width));
+	const H = $derived(W < 520 ? 230 : 300);
+	const innerH = $derived(H - PAD.top - PAD.bottom);
 	const innerW = $derived(W - PAD.left - PAD.right);
 
 	let hover = $state(null);
@@ -23,12 +26,7 @@
 		const hi = hi0 + pad;
 		const span = hi - lo || 1;
 		const step = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100].find((s) => span / s <= 5) ?? 100;
-		return { lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step, step };
-	});
-	const ticks = $derived.by(() => {
-		const out = [];
-		for (let v = scale.lo; v <= scale.hi + 1e-9; v += scale.step) out.push(Math.round(v * 10) / 10);
-		return out;
+		return { lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step };
 	});
 	const x = (i) => PAD.left + (n > 1 ? (i / (n - 1)) * innerW : innerW / 2);
 	const y = (v) => PAD.top + ((scale.hi - v) / (scale.hi - scale.lo || 1)) * innerH;
@@ -47,10 +45,14 @@
 		return d;
 	}
 
-	const ordered = $derived([
-		...data.series.filter((s) => s.id !== active),
-		...data.series.filter((s) => s.id === active)
-	]);
+	function band(values) {
+		const points = values.flatMap((v, i) => (v === null ? [] : [[x(i), y(v)]]));
+		if (points.length < 2) return '';
+		const line = points.map(([px, py]) => `L${px.toFixed(1)},${py.toFixed(1)}`).join('');
+		const zero = y(0).toFixed(1);
+		return `M${points[0][0].toFixed(1)},${zero}${line}L${points.at(-1)[0].toFixed(1)},${zero}Z`;
+	}
+
 	const picked = $derived(data.series.find((s) => s.id === active) ?? null);
 	const lastIndex = (s) => s.pct.findLastIndex((v) => v !== null);
 	const pct = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
@@ -66,34 +68,14 @@
 </script>
 
 <figure class="mchart" bind:clientWidth={width}>
-	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<svg
 		viewBox="0 0 {W} {H}"
 		class="mchart__svg"
 		role="img"
-		aria-label="Percent change since {data.labels[0]} for {data.series
-			.map((s) => s.label)
-			.join(', ')}"
+		aria-label="{picked?.label}, percent change since {data.labels[0]}"
 		onpointermove={move}
 		onpointerleave={() => (hover = null)}
 	>
-		{#each ticks as t (t)}
-			<line
-				class="mchart__grid"
-				class:mchart__grid--zero={t === 0}
-				x1={PAD.left}
-				x2={W - PAD.right}
-				y1={y(t)}
-				y2={y(t)}
-			/>
-			<text
-				class="mchart__axis"
-				x={PAD.left - 8}
-				y={y(t)}
-				text-anchor="end"
-				dominant-baseline="middle">{t > 0 ? '+' : ''}{t}%</text
-			>
-		{/each}
 		{#each xTicks as i (i)}
 			<text
 				class="mchart__axis"
@@ -104,21 +86,39 @@
 		{/each}
 
 		<defs>
+			<pattern id={dotsId} width="14" height="14" patternUnits="userSpaceOnUse">
+				<circle class="mchart__dot-bg" cx="7" cy="7" r="1" />
+			</pattern>
+			<radialGradient id={fadeId} cx="50%" cy="50%" r="50%">
+				<stop class="mchart__fade-in" offset="0%" />
+				<stop class="mchart__fade-out" offset="100%" />
+			</radialGradient>
 			<clipPath id={clipId}>
-				<rect x={PAD.left} y={PAD.top - 4} width={innerW + 8} height={innerH + 8} />
+				<rect
+					class="mchart__reveal"
+					x={PAD.left}
+					y={PAD.top - 4}
+					width={innerW + 8}
+					height={innerH + 8}
+				/>
 			</clipPath>
 		</defs>
-		{#each ordered as s (s.id)}
+		<rect x={PAD.left} y={PAD.top} width={innerW} height={innerH} fill="url(#{dotsId})" />
+		<rect x={PAD.left} y={PAD.top} width={innerW} height={innerH} fill="url(#{fadeId})" />
+		{#if picked}
+			<path
+				clip-path="url(#{clipId})"
+				class="mchart__band"
+				d={band(picked.pct)}
+				style:--chart-color={picked.color}
+			/>
 			<path
 				clip-path="url(#{clipId})"
 				class="mchart__line"
-				class:mchart__line--on={s.id === active}
-				d={path(s.pct)}
-				stroke={s.color}
-				onclick={() => onpick?.(s.id)}
+				d={path(picked.pct)}
+				stroke={picked.color}
 			/>
-		{/each}
-
+		{/if}
 		{#if picked && lastIndex(picked) >= 0}
 			{@const i = lastIndex(picked)}
 			<circle class="mchart__end" cx={x(i)} cy={y(picked.pct[i])} r="4.5" fill={picked.color} />
@@ -127,42 +127,35 @@
 			>
 		{/if}
 
-		{#if hover !== null}
+		{#if hover !== null && picked && picked.pct[hover] !== null}
 			<line class="mchart__cross" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={H - PAD.bottom} />
-			{#each ordered as s (s.id)}
-				{#if s.pct[hover] !== null}
-					<circle
-						class="mchart__dot"
-						cx={x(hover)}
-						cy={y(s.pct[hover])}
-						r={s.id === active ? 4.5 : 3.5}
-						fill={s.color}
-					/>
-				{/if}
-			{/each}
+			<circle
+				class="mchart__dot"
+				cx={x(hover)}
+				cy={y(picked.pct[hover])}
+				r="4.5"
+				fill={picked.color}
+			/>
 		{/if}
 	</svg>
 
-	{#if hover !== null}
+	{#if hover !== null && picked && picked.raw[hover] !== null}
 		<div
 			class="mchart__tip"
 			style:left="{(x(hover) / W) * 100}%"
 			class:mchart__tip--flip={hover > n / 2}
 		>
 			<p class="mchart__tip-month">{data.labels[hover]}</p>
-			{#each data.series as s (s.id)}
-				<p class="mchart__tip-row" class:mchart__tip-row--on={s.id === active}>
-					<span class="mchart__swatch" style:background={s.color}></span>
-					<span class="mchart__tip-name">{s.label}</span>
-					<span class="mchart__tip-value">{s.raw[hover] === null ? '—' : s.long(s.raw[hover])}</span
-					>
-				</p>
-			{/each}
+			<p class="mchart__tip-row">
+				<span class="mchart__swatch" style:background={picked.color}></span>
+				{picked.label}
+			</p>
+			<p class="mchart__tip-value">{picked.long(picked.raw[hover])}</p>
 		</div>
 	{/if}
 
 	<figcaption class="mchart__caption">
-		Change since {data.labels[0]}, all four on one scale
+		{picked?.label}, change since {data.labels[0]}
 	</figcaption>
 
 	<table class="mchart__table">
@@ -193,17 +186,31 @@
 	.mchart__svg {
 		display: block;
 		width: 100%;
-		height: 15rem;
 		overflow: visible;
 		touch-action: pan-y;
 	}
-	.mchart__grid {
-		stroke: var(--rt-line);
-		stroke-width: 1;
+	.mchart__dot-bg {
+		fill: color-mix(in srgb, var(--rt-ink) 22%, transparent);
 	}
-	.mchart__grid--zero {
-		stroke: var(--rt-ink-2);
-		stroke-opacity: 0.5;
+	.mchart__fade-in {
+		stop-color: var(--rt-paper);
+		stop-opacity: 0;
+	}
+	.mchart__fade-out {
+		stop-color: var(--rt-paper);
+		stop-opacity: 1;
+	}
+	.mchart__band {
+		fill: color-mix(in srgb, var(--chart-color) 14%, transparent);
+		pointer-events: none;
+	}
+	.mchart__reveal {
+		animation: mchart-reveal var(--rt-motion-slow) var(--rt-motion-ease) both;
+	}
+	@keyframes mchart-reveal {
+		from {
+			width: 0;
+		}
 	}
 	.mchart__axis {
 		fill: var(--rt-ink-2);
@@ -213,18 +220,9 @@
 	}
 	.mchart__line {
 		fill: none;
-		stroke-width: 1.5;
-		stroke-opacity: 0.45;
+		stroke-width: 2.25;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-		cursor: pointer;
-		transition:
-			stroke-opacity var(--rt-motion),
-			stroke-width var(--rt-motion);
-	}
-	.mchart__line--on {
-		stroke-width: 3;
-		stroke-opacity: 1;
 	}
 	.mchart__end,
 	.mchart__dot {
@@ -247,7 +245,7 @@
 		position: absolute;
 		top: 0;
 		z-index: var(--rt-z-raised);
-		min-width: 13rem;
+		white-space: nowrap;
 		padding: var(--rt-space-2) var(--rt-space-3);
 		border: 1px solid var(--rt-line);
 		border-radius: var(--rt-radius-card);
@@ -276,12 +274,11 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
-	.mchart__tip-row--on {
+	.mchart__tip .mchart__tip-value {
 		color: var(--rt-ink);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 		font-weight: var(--rt-title-weight);
-	}
-	.mchart__tip-value {
-		margin-left: auto;
 		font-variant-numeric: tabular-nums;
 	}
 	.mchart__swatch {
@@ -294,6 +291,11 @@
 		margin-top: var(--rt-space-1);
 		font-size: var(--rt-meta-size);
 		color: var(--rt-ink-2);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.mchart__reveal {
+			animation: none;
+		}
 	}
 	.mchart__table {
 		position: absolute;

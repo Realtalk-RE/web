@@ -5,6 +5,7 @@
 	import RadioCard from '#lib/components/RadioCard/RadioCard.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Select from '#lib/components/Select/Select.svelte';
+	import Logo from '#lib/components/Logo/Logo.svelte';
 	import CityPicker from '#lib/market/CityPicker.svelte';
 	import CalculatorProgress from '#lib/components/Calculator/CalculatorProgress.svelte';
 	import {
@@ -16,6 +17,7 @@
 		saveMemberCities
 	} from '#lib/member.js';
 	import { pushMember } from '#lib/memberApi.js';
+	import IntroStage from './IntroStage.svelte';
 	import { DOOR_OPTIONS } from './flow.js';
 	import { goalFor, seedFeedPrefs } from './feedSeed.js';
 	import { marketForCityId } from '#lib/market/findMarket.js';
@@ -44,8 +46,14 @@
 		'goals',
 		'why'
 	];
+	const INTRO = {
+		title: 'We show the math. You make the call.',
+		sub: 'News, maps, deal calculators and real owners, in one place.'
+	};
 	const saved = readJourney();
+	const firstVisit = !saved.experience;
 
+	let intro = $state(firstVisit);
 	let step = $state(0);
 	let experience = $state(saved.experience);
 	let goals = $state(saved.goals);
@@ -79,11 +87,15 @@
 		},
 		goals: { title: 'What do you want out of it?', sub: 'Pick as many as you like.' }
 	};
-	const title = $derived(id === 'why' ? why.headline : questions[id].title);
-	const sub = $derived(id === 'why' ? why.lede : questions[id].sub);
+	const copy = $derived.by(() => {
+		if (intro) return INTRO;
+		return id === 'why' ? { title: why.headline, sub: why.lede } : questions[id];
+	});
+	const { title, sub } = $derived(copy);
+	const canGoBack = $derived(!intro && (step > 0 || firstVisit));
 
 	$effect(() => {
-		void step;
+		void [intro, step];
 		heading?.focus({ preventScroll: true });
 	});
 
@@ -135,6 +147,7 @@
 
 	function back() {
 		if (step > 0) step -= 1;
+		else intro = firstVisit;
 	}
 
 	function finish(href) {
@@ -144,17 +157,21 @@
 
 <div class="onboarding">
 	<header class="onboarding__bar">
-		{#if step > 0}
+		{#if canGoBack}
 			<Button variant="ghost" shape="circle" aria-label="Back" onclick={back}>
 				<Icon name="arrow-left" size={22} />
 			</Button>
 		{/if}
 		<div class="onboarding__progress">
-			<CalculatorProgress
-				total={STEPS.length}
-				reached={step + 1}
-				label="Step {step + 1} of {STEPS.length}"
-			/>
+			{#if intro}
+				<Logo kind="lockup" tone="ink" size={24} />
+			{:else}
+				<CalculatorProgress
+					total={STEPS.length}
+					reached={step + 1}
+					label="Step {step + 1} of {STEPS.length}"
+				/>
+			{/if}
 		</div>
 		{#if onskip}
 			<Button variant="link" onclick={onskip}>Skip</Button>
@@ -167,7 +184,9 @@
 	</div>
 
 	<div class="onboarding__body">
-		{#if id === 'location'}
+		{#if intro}
+			<IntroStage />
+		{:else if id === 'location'}
 			<Input
 				label="Town or city"
 				placeholder="Phoenix, AZ"
@@ -245,8 +264,12 @@
 		{/if}
 	</div>
 
-	<footer class="onboarding__foot">
-		{#if id === 'why'}
+	<footer class="onboarding__foot" class:onboarding__foot--pinned={intro}>
+		{#if intro}
+			<Button variant="primary" size="large" style="width: 100%" onclick={() => (intro = false)}>
+				Get started
+			</Button>
+		{:else if id === 'why'}
 			<Button
 				variant="primary"
 				size="large"
@@ -291,6 +314,11 @@
 	}
 	.onboarding__progress {
 		flex: 1;
+		display: grid;
+		justify-items: start;
+	}
+	.onboarding__progress > :global(:not(.rt-logo)) {
+		justify-self: stretch;
 	}
 	.onboarding__head {
 		display: flex;
@@ -313,6 +341,7 @@
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
+		text-wrap: balance;
 	}
 	.onboarding__body {
 		flex: 1;
@@ -367,5 +396,18 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-2);
+	}
+	.onboarding__foot--pinned {
+		position: sticky;
+		bottom: 0;
+		padding-block: var(--rt-space-2);
+		background: var(--rt-paper);
+	}
+	.onboarding__foot--pinned::after {
+		content: '';
+		position: absolute;
+		inset: 100% 0 auto;
+		height: var(--rt-space-6);
+		background: var(--rt-paper);
 	}
 </style>
