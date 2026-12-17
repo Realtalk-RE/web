@@ -4,6 +4,7 @@ export const SECTIONS = [
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
+	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'podcasts' }
 ];
 
@@ -76,6 +77,7 @@ const MENU_ITEMS = {
 		{ label: 'Construction', href: '/learn/construction' },
 		{ label: 'Support services', href: '/learn?tab=support-services' }
 	],
+	forums: [{ label: 'All forums', href: '/forums' }],
 	podcasts: [
 		{ label: 'All episodes', href: '/podcasts' },
 		{ label: 'The Greene Room (live)', href: '/live' },
@@ -122,7 +124,7 @@ export function footerColumns({ beta = false } = {}) {
 	return [
 		{
 			title: 'Read',
-			links: [section('feed'), section('podcasts')]
+			links: [section('feed'), section('forums'), section('podcasts')]
 		},
 		{
 			title: 'Tools',
