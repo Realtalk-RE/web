@@ -197,38 +197,29 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 
 ## 8. Forum channels
 
-**Proposal (David to approve):** channels by purpose instead of property type:
+**Website: built.** `/forums` is a directory of topic forums under five headings, and `/forums?forum=<id>` is one forum. The list lives in `src/lib/forums/channels.js`:
 
-- `analyze-my-deal`: calculator posts land here
-- `ask-seeing-greene`
-- `just-closed`
-- `financing`
-- `contractor-bids`
-- `general`
+- Getting started: `general`, `financing`, `ask-seeing-greene`
+- Strategies: `house-hacking`, `brrrr`, `long-distance`, `short-and-mid-term-rentals`, `multifamily-and-commercial`, `flips-and-fixers`, `land-and-new-builds`
+- Running rentals: `tenants-and-leases`, `property-management`, `contractor-bids`
+- Money and legal: `taxes`, `legal-and-insurance`
+- Deals: `analyze-my-deal`, `just-closed`, `partners-wanted`
 
-Strategy channels (David, December 10, 2026), so members can follow the strategy they use:
+The seed file `docs/seed/forum-seed-threads.json` already uses these ids. Until the server filters by forum, the page loads the latest 100 posts and sorts them into forums itself. Old posts show under the matching forum: a post with a calculation goes to `analyze-my-deal`, `fixers` to `flips-and-fixers`, `land` to `land-and-new-builds`, `multifamily` to `multifamily-and-commercial`, `short-term` to `short-and-mid-term-rentals` and `single-family` to `general`.
 
-- `house-hacking` (seeded with 8 advice threads from David plus 2 discussion threads)
-- `brrrr`
-- `long-distance`
-- `short-and-mid-term-rentals`
-- `multifamily-and-commercial`
-
-The seed file `docs/seed/forum-seed-threads.json` already uses these channel ids.
-
-Property type becomes a separate `property_type` field used as a filter.
+For now, new posts from the forums page still send an old category, from `serverCategory` in `channels.js`. Forums with an old match keep their posts (for example `flips-and-fixers` sends `fixers`). Posts written in any other forum, such as `taxes`, show under the property type the writer picked, or under `general`, until the server accepts forum ids. Once it does, send `category` as the forum id and `property_type` as the picked type, and delete `serverCategory`.
 
 **Server:**
 
-- accept the new category ids and `property_type` on `POST /posts`
-- filter `GET /posts?category=&property_type=`
-- migrate existing posts: current category becomes `property_type`, and the new category is `analyze-my-deal` if the post has a calculation, otherwise `general`
+- accept the forum ids above as `category`, and `property_type`, on `POST /posts`
+- filter `GET /posts?category=&property_type=`, and return post counts and the latest post time per forum
+- migrate existing posts with the mapping above, keeping the old category as `property_type`
 
 **Website after:**
 
-- new channel icons in `CategoryTabs` (Design system)
-- `FORUM_FOR` in `src/lib/calculators/reviewDeal.js` becomes `analyze-my-deal`
-- a property type filter in the feed
+- `FORUM_FOR` in `src/lib/calculators/reviewDeal.js` sends calculator posts to `analyze-my-deal`
+- a forum name on each post card in "Latest in every forum" (needs a slot on the design system's `PostCard`)
+- forum icons for `CategoryTabs` (design system), if the forums get icons
 
 ## 9. Greene Room (Spaces)
 

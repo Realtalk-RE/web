@@ -2,9 +2,10 @@ import { featureOn } from '#lib/features.js';
 
 export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
-	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
+	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
+	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'podcasts' }
 ];
@@ -79,6 +80,7 @@ const MENU_ITEMS = {
 		{ label: 'Construction', href: '/learn/construction' },
 		{ label: 'Property management', href: '/learn/property-management' }
 	],
+	forums: [{ label: 'All forums', href: '/forums' }],
 	podcasts: [
 		{ label: 'All episodes', href: '/podcasts' },
 		{ label: 'The Greene Room (live)', href: '/live' },
@@ -125,7 +127,7 @@ export function footerColumns({ beta = false } = {}) {
 	return [
 		{
 			title: 'Read',
-			links: [section('feed'), section('podcasts')]
+			links: [section('feed'), section('forums'), section('podcasts')]
 		},
 		{
 			title: 'Tools',
