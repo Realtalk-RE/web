@@ -5,6 +5,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
 	import * as api from '#lib/forums/api.js';
 
@@ -36,7 +37,21 @@
 <main class="alerts">
 	<h1 class="alerts__title">Notifications</h1>
 	{#if !ctx.isLoaded || (ctx.auth.userId && loading)}
-		<Skeleton kind="text" count={4} label="Loading notifications" />
+		<SkeletonGroup label="Loading notifications">
+			<ul class="alerts__list">
+				{#each { length: 5 }, i (i)}
+					<li>
+						<span class="alerts__item">
+							<Skeleton kind="circle" />
+							<span class="alerts__text alerts__text--loading">
+								<Skeleton width="70%" />
+								<small><Skeleton width="3rem" /></small>
+							</span>
+						</span>
+					</li>
+				{/each}
+			</ul>
+		</SkeletonGroup>
 	{:else if !ctx.auth.userId}
 		<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 	{:else if error}
@@ -105,6 +120,9 @@
 		text-decoration: none;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
+	}
+	.alerts__text--loading {
+		flex: 1;
 	}
 	.alerts__text small {
 		display: block;

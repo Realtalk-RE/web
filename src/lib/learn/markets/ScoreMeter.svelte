@@ -1,10 +1,6 @@
 <script>
-	/**
-	 * A 1–10 market score (scores.js) as ten bars that fill with color up to the score. 'large'
-	 * adds the number and its word; 'small' is the row for cards and lists, with `name` (such as
-	 * "Cash flow") in front. With no score the bars stay empty and say so.
-	 */
-	let { score = null, size = 'small', name = '', label = 'Score' } = $props();
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	let { score = null, size = 'small', name = '', label = 'Score', loading = false } = $props();
 	const heat = $derived(score);
 
 	const filled = $derived(heat ? Math.round(heat.score) : 0);
@@ -30,10 +26,17 @@
 	</span>
 	{#if size === 'large'}
 		<span class="heat__read" aria-hidden="true">
-			{#if heat}<b>{heat.score.toFixed(1)}</b> / 10 · {heat.label}{:else}Not scored yet{/if}
+			{#if loading}<b><Skeleton width="1.5rem" /></b> / 10{:else if heat}<b
+					>{heat.score.toFixed(1)}</b
+				>
+				/ 10 · {heat.label}{:else}Not scored yet{/if}
 		</span>
 	{:else}
-		<span class="heat__small" aria-hidden="true">{heat ? heat.score.toFixed(1) : '—'}</span>
+		<span class="heat__small" aria-hidden="true"
+			>{#if loading}<Skeleton width="1.75rem" />{:else}{heat
+					? heat.score.toFixed(1)
+					: '—'}{/if}</span
+		>
 	{/if}
 </div>
 

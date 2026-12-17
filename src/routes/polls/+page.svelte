@@ -1,12 +1,6 @@
 <script>
 	import Seo from '#lib/Seo.svelte';
-	/**
-	 * Would you buy this? — canvas artboard 11 "Deal poll", as a page. Deals posted by
-	 * members; vote Buy, Pass or Counter, then see how everyone voted and why. The fastest way
-	 * for someone who's never bought a rental to learn what a good deal looks like. Polls,
-	 * votes and reasons come from /api/v1/deal-polls (#lib/polls); voting needs a session.
-	 */
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -40,7 +34,6 @@
 		polls = polls.map((p) => (p.id === fresh.id ? fresh : p));
 	}
 
-	// DealPoll sets `pick` itself; save it, and put the poll back as it was if that fails.
 	async function setPick(poll, answer) {
 		if (answer === poll.pick) return;
 		if (!signedIn) {
@@ -87,13 +80,11 @@
 				oncomment={(text) => comment(poll, text)}
 			/>
 		{/each}
+		{#if !loaded}
+			<SkeletonGroup label="Loading deals" count={2}><DealPoll loading /></SkeletonGroup>
+		{/if}
 	</div>
-	{#if !loaded}
-		<div class="polls">
-			<Skeleton kind="card" height="14rem" count={1} label="Loading deals" />
-			<Skeleton kind="card" height="14rem" count={1} label="Loading deals" />
-		</div>
-	{:else if !polls.length}
+	{#if loaded && !polls.length}
 		<EmptyState
 			fill
 			icon="poll"

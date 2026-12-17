@@ -7,6 +7,15 @@ import {
 } from './member.js';
 import { fromServer, planSync, toServer } from './memberSync.js';
 
+const listeners = new Set();
+
+export function onMemberPulled(listener) {
+	listeners.add(listener);
+	return () => listeners.delete(listener);
+}
+
+const sameAnswers = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
 async function request(method, body) {
 	const headers = {};
 	if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -41,8 +50,10 @@ export async function pullMember() {
 		if (!body) return false;
 		const plan = planSync(fromServer(body), localAnswers());
 		if (plan.adopt) {
+			const before = localAnswers();
 			saveMemberAnswers(plan.adopt);
 			saveMemberCities(plan.adopt.cities);
+			if (!sameAnswers(before, localAnswers())) listeners.forEach((listener) => listener());
 			return true;
 		}
 		if (plan.push) await pushMember();

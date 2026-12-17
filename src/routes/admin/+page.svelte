@@ -13,6 +13,8 @@
 
 	const ctx = useClerkContext();
 
+	const BUSIEST_PAGES = 12;
+
 	let status = $state('checking');
 	let pages = $state([]);
 	let windowDays = $state(30);
@@ -64,7 +66,7 @@
 		[...graph.nodes]
 			.filter((node) => node.views > 0)
 			.sort((a, b) => b.views - a.views)
-			.slice(0, 12)
+			.slice(0, BUSIEST_PAGES)
 	);
 	const chosen = $derived(graph.nodes.find((node) => node.id === selected));
 	const total = $derived(pages.reduce((sum, p) => sum + p.views, 0));
@@ -82,7 +84,15 @@
 	intro="Every RealTalk page, linked the way the site is built. Brighter means more views, a thicker ring means more people. Last {windowDays} days."
 >
 	{#if status === 'checking'}
-		<Skeleton kind="card" label="Loading the site map" />
+		<div class="admin">
+			<div class="admin__graph"><Skeleton kind="block" label="Loading the site map" /></div>
+			<aside class="admin__panel" aria-label="Page details">
+				<h2 class="admin__title">Busiest pages</h2>
+				<ol class="admin__list" aria-hidden="true">
+					{#each { length: BUSIEST_PAGES }, i (i)}<li><ListRow compact loading /></li>{/each}
+				</ol>
+			</aside>
+		</div>
 	{:else if status === 'denied'}
 		<EmptyState
 			icon="lock"

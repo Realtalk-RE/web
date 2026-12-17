@@ -4,6 +4,7 @@
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { listArticles } from '#lib/articles.js';
 	import { getMarketTrend } from '#lib/market/data.js';
 
@@ -43,7 +44,10 @@
 				Source · <a href={trend.sourceHref} target="_blank" rel="noopener">{trend.source}</a>
 			</p>
 		{:else}
-			<Skeleton kind="text" count={3} label="Loading the market" />
+			<SkeletonGroup label="Loading the market">
+				<TrendChart loading />
+				<p class="map-news__source"><Skeleton width="10rem" /></p>
+			</SkeletonGroup>
 		{/if}
 	</div>
 
@@ -69,7 +73,13 @@
 				note="We publish once a story checks out. Check back soon."
 			/>
 		{:else}
-			<Skeleton kind="text" count={4} label="Loading stories" />
+			<SkeletonGroup label="Loading stories">
+				<div class="map-news__list">
+					{#each { length: STORY_COUNT }, i (i)}
+						<Story variant="compact" loading divider={i > 0} />
+					{/each}
+				</div>
+			</SkeletonGroup>
 		{/if}
 	</div>
 </section>

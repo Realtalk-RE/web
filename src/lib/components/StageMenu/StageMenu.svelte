@@ -2,7 +2,7 @@
 	import Icon from '../Icon/Icon.svelte';
 	import StageMark from './StageMark.svelte';
 
-	let { stages = [], value = '', onchange, removeLabel = '', onremove } = $props();
+	let { stages = [], value = '', onchange, removeLabel = '', onremove, quiet = false } = $props();
 
 	const id = $props.id();
 	let button = $state();
@@ -68,7 +68,7 @@
 	aria-label="Stage: {current}"
 	title={current}
 >
-	<StageMark stage={value} />
+	<StageMark stage={value} {quiet} />
 </button>
 
 <div

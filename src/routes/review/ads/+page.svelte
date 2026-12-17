@@ -1,6 +1,7 @@
 <script>
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import AdCard from '#lib/components/AdCard/AdCard.svelte';
@@ -62,7 +63,20 @@
 	intro="Approve ads that are honest, match their topic and link to a real https page. Reject the rest."
 >
 	{#if !ctx.isLoaded || loading}
-		<Skeleton kind="card" height="14rem" count={1} label="Loading ads" />
+		<SkeletonGroup label="Loading ads">
+			<ul class="review__list">
+				{#each { length: 2 }, i (i)}
+					<li class="review__item">
+						<AdCard loading />
+						<p class="review__meta"><Skeleton width="80%" /></p>
+						<div class="review__actions">
+							<Button variant="secondary">Approve</Button>
+							<Button variant="outline">Reject</Button>
+						</div>
+					</li>
+				{/each}
+			</ul>
+		</SkeletonGroup>
 	{:else if forbidden}
 		<EmptyState
 			fill

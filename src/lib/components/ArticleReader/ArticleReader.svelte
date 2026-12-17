@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import { highlight } from '../Highlight/highlight.js';
 	import { tick } from 'svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
@@ -47,6 +48,7 @@
 		note = '',
 		verified = false,
 		saved = false,
+		loading = false,
 		onback,
 		onsave,
 		onshare,
@@ -65,6 +67,7 @@
 				: []
 	);
 
+	const LOADING_PARAGRAPHS = 4;
 	const MISSING_IMAGE_TEXT = 'Add an image';
 	let pendingFocus = null;
 	let dragged = null;
@@ -241,20 +244,22 @@
 	{#if authorHref}
 		<a class="rt-reader__author-link" href={authorHref}><b>{author}</b></a>
 	{:else}
-		<b>{author}</b>
+		<b>{#if loading}<Skeleton width="7rem" />{:else}{author}{/if}</b>
 	{/if}
 {/snippet}
 
 {#snippet authorBar()}
 	<div class="rt-reader__author">
-		{#if avatarSrc}
+		{#if loading}
+			<Skeleton kind="circle" height={thread ? '2rem' : '2.5rem'} />
+		{:else if avatarSrc}
 			<Avatar src={avatarSrc} seed={author} alt="" size={thread ? 32 : 40} />
 		{:else}
 			<span class="rt-reader__mark" aria-hidden="true"
 				><Logo kind="tile" size={thread ? 32 : 40} /></span
 			>
 		{/if}
-		<span class="rt-reader__who">{@render authorName()}<span>{meta}</span></span>
+		<span class="rt-reader__who">{@render authorName()}<span>{#if loading}<Skeleton width="9rem" />{:else}{meta}{/if}</span></span>
 		{#if thread}
 			{#if sourcesLabel}
 				<a class="rt-reader__sources" href={sourcesHref}
@@ -302,7 +307,7 @@
 			use:editable={{ get: () => headline, set: (value) => (headline = value) }}
 		></h1>
 	{:else}
-		<h1 class="rt-reader__headline" bind:this={headlineEl}><span class="rt-highlight" use:highlight>{headline}</span></h1>
+		<h1 class="rt-reader__headline" bind:this={headlineEl}>{#if loading}<Skeleton lines={2} />{:else}<span class="rt-highlight" use:highlight>{headline}</span>{/if}</h1>
 	{/if}
 {/snippet}
 
@@ -315,6 +320,8 @@
 			data-placeholder="Summary"
 			use:editable={{ get: () => dek, set: (value) => (dek = value) }}
 		></p>
+	{:else if loading}
+		<p class="rt-reader__dek"><Skeleton lines={2} /></p>
 	{:else if dek}
 		<p class="rt-reader__dek">{dek}</p>
 	{/if}
@@ -614,6 +621,10 @@
 		{@render addSectionBar(0)}
 		{#each articleSections as block, i (block)}{@render editBlock(block, i)}{/each}
 		<input bind:this={fileInput} type="file" accept="image/*" hidden onchange={onFileChosen} />
+	{:else if loading}
+		{#each { length: LOADING_PARAGRAPHS }, i (i)}
+			<p class="rt-reader__body"><Skeleton lines={4} /></p>
+		{/each}
 	{:else}
 		{#each articleSections as block, i (i)}{@render blockView(block)}{/each}
 	{/if}
@@ -650,17 +661,20 @@
 			{@render headlineView()}
 			{@render dekView()}
 			<div class="rt-reader__author">
-				{#if avatarSrc}
+				{#if loading}
+					<Skeleton kind="circle" height="2.75rem" />
+				{:else if avatarSrc}
 					<Avatar src={avatarSrc} seed={author} alt="" size={44} />
 				{:else}
 					<span class="rt-reader__mark" aria-hidden="true"><Logo kind="tile" size={44} /></span>
 				{/if}
 				<span class="rt-reader__who"
-					><span class="rt-reader__name">{@render authorName()}{#if verified}<Badge kind="verified-owner" />{/if}</span><span>{meta}</span></span
+					><span class="rt-reader__name">{@render authorName()}{#if verified}<Badge kind="verified-owner" />{/if}</span><span>{#if loading}<Skeleton width="9rem" />{:else}{meta}{/if}</span></span
 				>
 			</div>
 		</div>
-		{#if image}<img class="rt-reader__bleed" src={image} alt={imageAlt} />{/if}
+		{#if loading}<span class="rt-reader__bleed"><Skeleton kind="block" /></span>
+		{:else if image}<img class="rt-reader__bleed" src={image} alt={imageAlt} />{/if}
 		<div class="rt-reader__text">
 			{@render articleBody()}
 			{@render children?.()}

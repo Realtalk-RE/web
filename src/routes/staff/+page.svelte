@@ -1,5 +1,5 @@
 <script>
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import ProfileHeader from '#lib/components/ProfileHeader/ProfileHeader.svelte';
@@ -79,9 +79,15 @@
 				name={STAFF_NAME}
 				handle="@{STAFF_HANDLE}"
 				bio={STAFF_BIO}
-				meta={[
-					...(status === 'ready' ? [{ icon: 'today', label: storiesLabel(articles.length) }] : [])
-				]}
+				meta={status === 'error'
+					? []
+					: [
+							{
+								icon: 'today',
+								label: storiesLabel(articles.length),
+								loading: status === 'loading'
+							}
+						]}
 				actions={false}
 			/>
 			<div class="staff__tabs">
@@ -91,7 +97,11 @@
 			{#if tab !== 'stories'}
 				<div class="staff__stories">
 					{#if tabLoading}
-						<Skeleton kind="post" count={2} label="Loading {tab}" />
+						<SkeletonGroup label="Loading {tab}" count={2}>
+							{#snippet children(i)}
+								<PostCard loading shares={0} views={0} divider={i === 0} />
+							{/snippet}
+						</SkeletonGroup>
 					{:else}
 						{#each posts as p, i (p.id)}
 							<PostCard
@@ -99,7 +109,6 @@
 								handle={p.handle}
 								handleHref={profileHref(p.handle)}
 								time={forums.relativeTime(p.createdAt)}
-								cityLabel={p.cityLabel}
 								body={p.body}
 								likes={p.likes}
 								comments={p.comments}
@@ -114,7 +123,11 @@
 					{/if}
 				</div>
 			{:else if status === 'loading'}
-				<Skeleton kind="post" count={3} label="Loading stories" />
+				<div class="staff__stories">
+					<SkeletonGroup label="Loading stories" count={4}>
+						{#snippet children(i)}<Story variant="row" loading divider={i > 0} />{/snippet}
+					</SkeletonGroup>
+				</div>
 			{:else if status === 'error'}
 				<EmptyState
 					icon="refresh"

@@ -2,18 +2,24 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { MENU, MENU_EXTRAS } from '#lib/nav.js';
 
-	let { active = '', feedback = '' } = $props();
+	let { active = '', current = '', feedback = '' } = $props();
 
 	const more = $derived([
 		...MENU_EXTRAS,
 		...(feedback ? [{ label: 'Send feedback', href: feedback }] : [])
 	]);
+
+	const holdsCurrent = (items) => items.some((item) => item.href === current);
+	const currentPage = (href) => (href === current ? 'page' : undefined);
 </script>
 
 <nav class="site-menu" aria-label="Menu">
 	{#each MENU as group (group.id)}
-		<details class="site-menu__group" open={group.id === active}>
-			<summary class="site-menu__head">
+		<details class="site-menu__group" open={group.id === active || holdsCurrent(group.items)}>
+			<summary
+				class="site-menu__head"
+				aria-current={group.id === active && !current ? 'true' : undefined}
+			>
 				<Icon name={group.icon} size={16} />
 				<span class="site-menu__label">{group.label}</span>
 				<span class="site-menu__caret"><Icon name="chevron-down" size={16} /></span>
@@ -21,15 +27,18 @@
 			<ul class="site-menu__list">
 				{#each group.items as item (item.href)}
 					<li>
-						<a class="site-menu__link" class:site-menu__link--step={item.step} href={item.href}
-							>{item.label}</a
+						<a
+							class="site-menu__link"
+							class:site-menu__link--step={item.step}
+							href={item.href}
+							aria-current={currentPage(item.href)}>{item.label}</a
 						>
 					</li>
 				{/each}
 			</ul>
 		</details>
 	{/each}
-	<details class="site-menu__group">
+	<details class="site-menu__group" open={holdsCurrent(more)}>
 		<summary class="site-menu__head">
 			<Icon name="more" size={16} />
 			<span class="site-menu__label">More</span>
@@ -38,12 +47,14 @@
 		<ul class="site-menu__list">
 			{#each more as item (item.href)}
 				<li>
-					<a class="site-menu__link" href={item.href}>{item.label}</a>
+					<a class="site-menu__link" href={item.href} aria-current={currentPage(item.href)}
+						>{item.label}</a
+					>
 				</li>
 			{/each}
 		</ul>
 	</details>
-	<a class="site-menu__all" href="/site-map">
+	<a class="site-menu__all" href="/site-map" aria-current={currentPage('/site-map')}>
 		<Icon name="layers" size={16} />
 		See the whole site map
 	</a>
@@ -112,23 +123,26 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		font-weight: var(--rt-weight-semibold);
-		color: var(--rt-cta);
+		color: var(--rt-blue-text);
 		text-decoration: none;
 	}
 	.site-menu__head:hover,
 	.site-menu__link:hover,
 	.site-menu__head:focus-visible,
-	.site-menu__link:focus-visible {
-		background: var(--rt-screen-tint);
+	.site-menu__link:focus-visible,
+	.site-menu__all:hover,
+	.site-menu__all:focus-visible,
+	.site-menu [aria-current] {
+		background: var(--rt-wash);
 		border-radius: var(--rt-radius-well);
 	}
 	.site-menu__link:hover,
-	.site-menu__link:focus-visible {
+	.site-menu__link:focus-visible,
+	.site-menu__link[aria-current] {
 		color: var(--rt-ink);
 	}
-	.site-menu__all:hover,
-	.site-menu__all:focus-visible {
-		text-decoration: underline;
+	.site-menu__link[aria-current] {
+		font-weight: var(--rt-weight-semibold);
 	}
 	.site-menu__link--step {
 		padding-left: var(--rt-space-8);

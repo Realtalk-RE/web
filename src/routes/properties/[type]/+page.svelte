@@ -4,7 +4,7 @@
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import { goto } from '$app/navigation';
 	import { propertyTypes, propertyTypeFor, homesOfType } from '#lib/properties/types.js';
@@ -48,9 +48,9 @@
 	<h2 class="property__head">For sale in our markets</h2>
 	{#if loading}
 		<div class="property__homes">
-			{#each { length: 6 }, index (index)}
-				<Skeleton kind="card" label="Loading homes" />
-			{/each}
+			<SkeletonGroup label="Loading homes" count={6}
+				><PropertyCard size="compact" loading /></SkeletonGroup
+			>
 		</div>
 	{:else if homes.length}
 		<div class="property__homes">

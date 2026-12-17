@@ -73,7 +73,7 @@
 				bind:this={input}
 				id={inputId}
 				type={kind === 'search' ? 'search' : type}
-				placeholder={kind === 'search' || !label || focused ? placeholder : ''}
+				placeholder={kind === 'search' ? placeholder || label : !label || focused ? placeholder : ''}
 				{disabled}
 				{inputmode}
 				{autocomplete}
@@ -151,6 +151,7 @@
 		padding: 0 3rem 0 1rem;
 		border: 0;
 		border-radius: inherit;
+		corner-shape: inherit;
 		outline: none;
 		background: transparent;
 		font: inherit;
@@ -167,6 +168,7 @@
 		padding: 0.75rem 1rem;
 		border: 0;
 		border-radius: inherit;
+		corner-shape: inherit;
 		outline: none;
 		background: transparent;
 		font: inherit;

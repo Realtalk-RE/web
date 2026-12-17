@@ -1,5 +1,4 @@
 <script>
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { signInHref } from '#lib/auth';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -142,7 +141,7 @@
 
 	function billingRows({ status, plan }) {
 		if (status === 'loading') {
-			return [{ id: 'plan', kind: 'link', icon: 'star', label: 'RealTalk Plus', value: '' }];
+			return [{ id: 'plan', kind: 'link', icon: 'star', label: 'RealTalk Plus', loading: true }];
 		}
 		if (status === 'failed') {
 			return [
@@ -239,12 +238,13 @@
 	const openProfile = () => ctx.clerk?.openUserProfile();
 
 	let profile = $state(null);
+	let profileFailed = $state(false);
 
 	$effect(() => {
 		if (!ctx.auth.userId || profile) return;
 		forum.ensureProfile().then(
 			(p) => (profile = p),
-			() => {}
+			() => (profileFailed = true)
 		);
 	});
 
@@ -279,6 +279,7 @@
 					icon: 'account',
 					label: 'Handle',
 					value: profile ? `@${profile.handle}` : '',
+					loading: !profile && !profileFailed,
 					sub: 'Change it on your profile, with your name, bio and photo',
 					onclick: () => goto('/me/profile')
 				},
@@ -289,6 +290,7 @@
 					label: 'Email',
 					value: emailVerified ? 'Verified' : 'Not verified',
 					sub: email,
+					loading: !ctx.isLoaded,
 					onclick: openProfile
 				},
 				{
@@ -396,25 +398,25 @@
 <svelte:head><title>{sections[selectedId]?.label ?? 'Settings'} · RealTalk</title></svelte:head>
 
 <main class="settings">
-	{#if !ctx.isLoaded}
-		<Skeleton kind="text" count={3} label="Loading settings" />
-	{:else if !ctx.auth.userId}
+	{#if ctx.isLoaded && !ctx.auth.userId}
 		<Card>
 			<h1 class="settings__title">You’re signed out</h1>
 			<p class="settings__body">Sign in to change your settings.</p>
 			<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 		</Card>
 	{:else}
-		{#if viewport.variant === 'desktop'}
-			<SettingsList
-				variant="desktop"
-				groups={navGroups}
-				{selectedId}
-				section={sections[selectedId]}
-			/>
-		{:else}
-			<SettingsList section={sections[selectedId]} onback={() => goto('/me')} />
-		{/if}
+		<div inert={!ctx.isLoaded} aria-busy={!ctx.isLoaded}>
+			{#if viewport.variant === 'desktop'}
+				<SettingsList
+					variant="desktop"
+					groups={navGroups}
+					{selectedId}
+					section={sections[selectedId]}
+				/>
+			{:else}
+				<SettingsList section={sections[selectedId]} onback={() => goto('/me')} />
+			{/if}
+		</div>
 	{/if}
 </main>
 

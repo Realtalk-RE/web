@@ -3,7 +3,7 @@
 	import Seo from '#lib/Seo.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import MarketGate from '#lib/learn/markets/MarketGate.svelte';
 	import ResearchBody from '#lib/learn/markets/ResearchBody.svelte';
 	import SourceLine from '#lib/learn/markets/SourceLine.svelte';
@@ -45,7 +45,9 @@
 		</nav>
 
 		{#if !loaded}
-			<Skeleton kind="card" count={2} label="Loading neighborhood" />
+			<SkeletonGroup label="Loading neighborhood"
+				><ResearchBody loading hood place={title} /></SkeletonGroup
+			>
 		{:else if !hood}
 			<EmptyState
 				icon="map"

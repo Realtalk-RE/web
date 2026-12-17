@@ -1,23 +1,16 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Surface from '../Surface/Surface.svelte';
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk AdCard — canvas artboard 05 "Ads". A Squircle 40 card outlined in Line (never
-	 * Lift — ads don't float above content), 12px inset. A 16:9 media (a photo, or up to two
-	 * icon tiles on Wash), an optional "Sponsored · …" label, the headline in Title, an optional
-	 * line, and one full-width action. Sponsored actions are the screen's one cta; house
-	 * promos use the quiet outlined action.
-	 *
-	 * tiles: [{ icon, tone: 'up' | 'ink' }]
-	 */
 	let {
 		image = '',
 		imageAlt = '',
 		tiles = [],
-		sponsor = '', // e.g. 'Lender' → "Sponsored · Lender"
+		sponsor = '',
 		title = '',
 		body = '',
 		actionLabel = '',
+		loading = false,
 		onaction
 	} = $props();
 </script>
@@ -37,11 +30,15 @@
 	{/if}
 	<div class="rt-ad__body">
 		<div class="rt-ad__words">
-			{#if sponsor}<span class="rt-ad__sponsor">Sponsored · {sponsor}</span>{/if}
-			<span class="rt-ad__title">{title}</span>
-			{#if body}<span class="rt-ad__text">{body}</span>{/if}
+			{#if loading}<span class="rt-ad__sponsor"><Skeleton width="9rem" /></span>
+			{:else if sponsor}<span class="rt-ad__sponsor">Sponsored · {sponsor}</span>{/if}
+			<span class="rt-ad__title">{#if loading}<Skeleton width="80%" />{:else}{title}{/if}</span>
+			{#if loading}<span class="rt-ad__text"><Skeleton lines={2} /></span>
+			{:else if body}<span class="rt-ad__text">{body}</span>{/if}
 		</div>
-		{#if actionLabel}
+		{#if loading}
+			<Skeleton kind="block" height="3rem" />
+		{:else if actionLabel}
 			<button
 				type="button"
 				class="rt-ad__action"
@@ -63,13 +60,13 @@
 		height: 100%;
 		padding: 0.75rem;
 		border-radius: inherit;
+		corner-shape: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);
 	}
 
-	/* Media radius = card radius − its 12px inset. */
 	.rt-ad__media {
 		display: block;
 		width: 100%;
@@ -130,7 +127,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* A full-width button in a card takes a squircle, not a pill (shape rule). */
 	.rt-ad__action {
 		height: 3rem;
 		border: 0;

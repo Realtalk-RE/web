@@ -1,5 +1,6 @@
 <script>
-	let { data, active = 'price' } = $props();
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	let { data, active = 'price', loading = false } = $props();
 
 	const PAD = { top: 12, right: 56, bottom: 28, left: 0 };
 	const uid = $props.id();
@@ -67,116 +68,123 @@
 	}
 </script>
 
-<figure class="mchart" bind:clientWidth={width}>
-	<svg
-		viewBox="0 0 {W} {H}"
-		class="mchart__svg"
-		role="img"
-		aria-label="{picked?.label}, percent change since {data.labels[0]}"
-		onpointermove={move}
-		onpointerleave={() => (hover = null)}
-	>
-		{#each xTicks as i (i)}
-			<text
-				class="mchart__axis"
-				x={x(i)}
-				y={H - 6}
-				text-anchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>{data.labels[i]}</text
-			>
-		{/each}
-
-		<defs>
-			<pattern id={dotsId} width="14" height="14" patternUnits="userSpaceOnUse">
-				<circle class="mchart__dot-bg" cx="7" cy="7" r="1" />
-			</pattern>
-			<radialGradient id={fadeId} cx="50%" cy="50%" r="50%">
-				<stop class="mchart__fade-in" offset="0%" />
-				<stop class="mchart__fade-out" offset="100%" />
-			</radialGradient>
-			<clipPath id={clipId}>
-				<rect
-					class="mchart__reveal"
-					x={PAD.left}
-					y={PAD.top - 4}
-					width={innerW + 8}
-					height={innerH + 8}
-				/>
-			</clipPath>
-		</defs>
-		<rect x={PAD.left} y={PAD.top} width={innerW} height={innerH} fill="url(#{dotsId})" />
-		<rect x={PAD.left} y={PAD.top} width={innerW} height={innerH} fill="url(#{fadeId})" />
-		{#if picked}
-			<path
-				clip-path="url(#{clipId})"
-				class="mchart__band"
-				d={band(picked.pct)}
-				style:--chart-color={picked.color}
-			/>
-			<path
-				clip-path="url(#{clipId})"
-				class="mchart__line"
-				d={path(picked.pct)}
-				stroke={picked.color}
-			/>
-		{/if}
-		{#if picked && lastIndex(picked) >= 0}
-			{@const i = lastIndex(picked)}
-			<circle class="mchart__end" cx={x(i)} cy={y(picked.pct[i])} r="4.5" fill={picked.color} />
-			<text class="mchart__end-label" x={x(i) + 9} y={y(picked.pct[i])} dominant-baseline="middle"
-				>{pct(picked.pct[i])}</text
-			>
-		{/if}
-
-		{#if hover !== null && picked && picked.pct[hover] !== null}
-			<line class="mchart__cross" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={H - PAD.bottom} />
-			<circle
-				class="mchart__dot"
-				cx={x(hover)}
-				cy={y(picked.pct[hover])}
-				r="4.5"
-				fill={picked.color}
-			/>
-		{/if}
-	</svg>
-
-	{#if hover !== null && picked && picked.raw[hover] !== null}
-		<div
-			class="mchart__tip"
-			style:left="{(x(hover) / W) * 100}%"
-			class:mchart__tip--flip={hover > n / 2}
+{#if loading}
+	<figure class="mchart">
+		<span class="mchart__svg mchart__svg--loading"><Skeleton kind="block" /></span>
+		<figcaption class="mchart__caption"><Skeleton width="18rem" /></figcaption>
+	</figure>
+{:else}
+	<figure class="mchart" bind:clientWidth={width}>
+		<svg
+			viewBox="0 0 {W} {H}"
+			class="mchart__svg"
+			role="img"
+			aria-label="{picked?.label}, percent change since {data.labels[0]}"
+			onpointermove={move}
+			onpointerleave={() => (hover = null)}
 		>
-			<p class="mchart__tip-month">{data.labels[hover]}</p>
-			<p class="mchart__tip-row">
-				<span class="mchart__swatch" style:background={picked.color}></span>
-				{picked.label}
-			</p>
-			<p class="mchart__tip-value">{picked.long(picked.raw[hover])}</p>
-		</div>
-	{/if}
-
-	<figcaption class="mchart__caption">
-		{picked?.label}, change since {data.labels[0]}
-	</figcaption>
-
-	<table class="mchart__table">
-		<caption>Your market by month</caption>
-		<thead>
-			<tr>
-				<th scope="col">Month</th>
-				{#each data.series as s (s.id)}<th scope="col">{s.label}</th>{/each}
-			</tr>
-		</thead>
-		<tbody>
-			{#each data.labels as label, i (label)}
-				<tr>
-					<th scope="row">{label}</th>
-					{#each data.series as s (s.id)}<td>{s.raw[i] === null ? '—' : s.long(s.raw[i])}</td
-						>{/each}
-				</tr>
+			{#each xTicks as i (i)}
+				<text
+					class="mchart__axis"
+					x={x(i)}
+					y={H - 6}
+					text-anchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>{data.labels[i]}</text
+				>
 			{/each}
-		</tbody>
-	</table>
-</figure>
+
+			<defs>
+				<pattern id={dotsId} width="14" height="14" patternUnits="userSpaceOnUse">
+					<circle class="mchart__dot-bg" cx="7" cy="7" r="1" />
+				</pattern>
+				<radialGradient id={fadeId} cx="50%" cy="50%" r="50%">
+					<stop class="mchart__fade-in" offset="0%" />
+					<stop class="mchart__fade-out" offset="100%" />
+				</radialGradient>
+				<clipPath id={clipId}>
+					<rect
+						class="mchart__reveal"
+						x={PAD.left}
+						y={PAD.top - 4}
+						width={innerW + 8}
+						height={innerH + 8}
+					/>
+				</clipPath>
+			</defs>
+			<rect x={PAD.left} y={PAD.top} width={innerW} height={innerH} fill="url(#{dotsId})" />
+			<rect x={PAD.left} y={PAD.top} width={innerW} height={innerH} fill="url(#{fadeId})" />
+			{#if picked}
+				<path
+					clip-path="url(#{clipId})"
+					class="mchart__band"
+					d={band(picked.pct)}
+					style:--chart-color={picked.color}
+				/>
+				<path
+					clip-path="url(#{clipId})"
+					class="mchart__line"
+					d={path(picked.pct)}
+					stroke={picked.color}
+				/>
+			{/if}
+			{#if picked && lastIndex(picked) >= 0}
+				{@const i = lastIndex(picked)}
+				<circle class="mchart__end" cx={x(i)} cy={y(picked.pct[i])} r="4.5" fill={picked.color} />
+				<text class="mchart__end-label" x={x(i) + 9} y={y(picked.pct[i])} dominant-baseline="middle"
+					>{pct(picked.pct[i])}</text
+				>
+			{/if}
+
+			{#if hover !== null && picked && picked.pct[hover] !== null}
+				<line class="mchart__cross" x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={H - PAD.bottom} />
+				<circle
+					class="mchart__dot"
+					cx={x(hover)}
+					cy={y(picked.pct[hover])}
+					r="4.5"
+					fill={picked.color}
+				/>
+			{/if}
+		</svg>
+
+		{#if hover !== null && picked && picked.raw[hover] !== null}
+			<div
+				class="mchart__tip"
+				style:left="{(x(hover) / W) * 100}%"
+				class:mchart__tip--flip={hover > n / 2}
+			>
+				<p class="mchart__tip-month">{data.labels[hover]}</p>
+				<p class="mchart__tip-row">
+					<span class="mchart__swatch" style:background={picked.color}></span>
+					{picked.label}
+				</p>
+				<p class="mchart__tip-value">{picked.long(picked.raw[hover])}</p>
+			</div>
+		{/if}
+
+		<figcaption class="mchart__caption">
+			{picked?.label}, change since {data.labels[0]}
+		</figcaption>
+
+		<table class="mchart__table">
+			<caption>Your market by month</caption>
+			<thead>
+				<tr>
+					<th scope="col">Month</th>
+					{#each data.series as s (s.id)}<th scope="col">{s.label}</th>{/each}
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.labels as label, i (label)}
+					<tr>
+						<th scope="row">{label}</th>
+						{#each data.series as s (s.id)}<td>{s.raw[i] === null ? '—' : s.long(s.raw[i])}</td
+							>{/each}
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</figure>
+{/if}
 
 <style>
 	.mchart {
@@ -188,6 +196,9 @@
 		width: 100%;
 		overflow: visible;
 		touch-action: pan-y;
+	}
+	.mchart__svg--loading {
+		height: 18.75rem;
 	}
 	.mchart__dot-bg {
 		fill: color-mix(in srgb, var(--rt-ink) 22%, transparent);
@@ -291,6 +302,11 @@
 		margin-top: var(--rt-space-1);
 		font-size: var(--rt-meta-size);
 		color: var(--rt-ink-2);
+	}
+	@container (max-width: 32.5rem) {
+		.mchart__svg--loading {
+			height: 14.375rem;
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.mchart__reveal {

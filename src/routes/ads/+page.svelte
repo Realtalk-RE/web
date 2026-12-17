@@ -1,6 +1,7 @@
 <script>
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -132,9 +133,7 @@
 		pricePerView * 1000
 	)} per 1,000 views. Clicks are free. We never use member data to pick who sees your ad."
 >
-	{#if !ctx.isLoaded}
-		<Skeleton kind="card" height="14rem" count={1} label="Loading" />
-	{:else if !signedIn}
+	{#if ctx.isLoaded && !signedIn}
 		<EmptyState
 			fill
 			icon="home"
@@ -154,88 +153,111 @@
 			</p>
 		{/if}
 
-		{#if !loaded}
-			<Skeleton kind="card" height="14rem" count={1} label="Loading your ads" />
-		{:else}
-			<section class="ads__section" aria-label="Balance">
-				<SectionHead title="Balance" />
-				<p class="ads__balance">{dollars(balanceCents)}</p>
-				<p class="ads__note">
-					{viewsLeft.toLocaleString('en-US')} views left. Ads stop when this reaches $0.
-				</p>
+		<section class="ads__section" aria-label="Balance">
+			<SectionHead title="Balance" />
+			<p class="ads__balance">
+				{#if loaded}{dollars(balanceCents)}{:else}<Skeleton
+						width="6rem"
+						label="Loading your balance"
+					/>{/if}
+			</p>
+			<p class="ads__note">
+				{#if loaded}{viewsLeft.toLocaleString('en-US')}{:else}<Skeleton width="3rem" />{/if} views left.
+				Ads stop when this reaches $0.
+			</p>
+			{#if !loaded}
+				<SkeletonGroup label="Loading amounts">
+					<ChoiceList label="Amount to add" loading />
+				</SkeletonGroup>
+			{:else}
 				<ChoiceList
 					label="Amount to add"
 					options={amountOptions}
 					selected={[String(amount)]}
 					onpick={(id) => (amount = Number(id))}
 				/>
-				<div class="ads__actions">
-					<Button variant="primary" disabled={topUpBusy || !amount} onclick={addCredit}>
-						Add {dollars(amount)}
-					</Button>
-				</div>
-			</section>
+			{/if}
+			<div class="ads__actions">
+				<Button variant="primary" disabled={topUpBusy || !amount} onclick={addCredit}>
+					{amount ? `Add ${dollars(amount)}` : 'Add credit'}
+				</Button>
+			</div>
+		</section>
 
-			<section class="ads__section" aria-label="New ad">
-				<SectionHead title="New ad" />
-				<div class="ads__compose">
-					<form class="ads__form" onsubmit={submit}>
-						<Input label="Headline ({headline.length}/{LIMITS.headline})" bind:value={headline} />
-						<Input kind="multiline" label="Text ({body.length}/{LIMITS.body})" bind:value={body} />
-						<Input label="Button label ({cta.length}/{LIMITS.cta})" bind:value={cta} />
-						<Input label="Link (https only)" inputmode="url" bind:value={url} />
-						<ChoiceList
-							label="Show it next to"
-							options={TOPICS}
-							selected={[topic]}
-							onpick={(id) => (topic = id)}
-						/>
-						<div class="ads__actions">
-							<Button variant="primary" type="submit" disabled={saving}>Send for review</Button>
-						</div>
-					</form>
-					<div class="ads__preview" aria-label="Preview">
-						<AdCard
-							sponsor={previewHost}
-							title={headline || 'Your headline'}
-							body={body || 'One line about what you offer.'}
-							actionLabel={cta || 'Learn more'}
-						/>
+		<section class="ads__section" aria-label="New ad">
+			<SectionHead title="New ad" />
+			<div class="ads__compose">
+				<form class="ads__form" onsubmit={submit}>
+					<Input label="Headline ({headline.length}/{LIMITS.headline})" bind:value={headline} />
+					<Input kind="multiline" label="Text ({body.length}/{LIMITS.body})" bind:value={body} />
+					<Input label="Button label ({cta.length}/{LIMITS.cta})" bind:value={cta} />
+					<Input label="Link (https only)" inputmode="url" bind:value={url} />
+					<ChoiceList
+						label="Show it next to"
+						options={TOPICS}
+						selected={[topic]}
+						onpick={(id) => (topic = id)}
+					/>
+					<div class="ads__actions">
+						<Button variant="primary" type="submit" disabled={saving || !loaded}
+							>Send for review</Button
+						>
 					</div>
+				</form>
+				<div class="ads__preview" aria-label="Preview">
+					<AdCard
+						sponsor={previewHost}
+						title={headline || 'Your headline'}
+						body={body || 'One line about what you offer.'}
+						actionLabel={cta || 'Learn more'}
+					/>
 				</div>
-			</section>
+			</div>
+		</section>
 
-			<section class="ads__section" aria-label="Your ads">
-				<SectionHead title="Your ads" />
-				{#if ads.length}
+		<section class="ads__section" aria-label="Your ads">
+			<SectionHead title="Your ads" />
+			{#if !loaded}
+				<SkeletonGroup label="Loading your ads">
 					<ul class="ads__list">
-						{#each ads as ad (ad.id)}
+						{#each { length: 2 }, i (i)}
 							<li class="ads__row">
 								<div class="ads__row-words">
-									<span class="ads__row-title">{ad.headline}</span>
-									<span class="ads__note">
-										{STATUS_LABELS[ad.status]} · {ad.topic} · {ad.views.toLocaleString('en-US')} views
-										· {ad.clicks.toLocaleString('en-US')} clicks · {ad.spent} spent
-									</span>
+									<span class="ads__row-title"><Skeleton width="12rem" /></span>
+									<span class="ads__note"><Skeleton width="18rem" /></span>
 								</div>
-								{#if ad.status === 'active' || ad.status === 'paused'}
-									<Button variant="outline" size="compact" onclick={() => toggle(ad)}>
-										{ad.status === 'active' ? 'Pause' : 'Resume'}
-									</Button>
-								{/if}
 							</li>
 						{/each}
 					</ul>
-				{:else}
-					<EmptyState
-						fill
-						icon="home"
-						title="No ads yet"
-						note="Write your first ad above. It goes live once we approve it and you have credit."
-					/>
-				{/if}
-			</section>
-		{/if}
+				</SkeletonGroup>
+			{:else if ads.length}
+				<ul class="ads__list">
+					{#each ads as ad (ad.id)}
+						<li class="ads__row">
+							<div class="ads__row-words">
+								<span class="ads__row-title">{ad.headline}</span>
+								<span class="ads__note">
+									{STATUS_LABELS[ad.status]} · {ad.topic} · {ad.views.toLocaleString('en-US')} views ·
+									{ad.clicks.toLocaleString('en-US')} clicks · {ad.spent} spent
+								</span>
+							</div>
+							{#if ad.status === 'active' || ad.status === 'paused'}
+								<Button variant="outline" size="compact" onclick={() => toggle(ad)}>
+									{ad.status === 'active' ? 'Pause' : 'Resume'}
+								</Button>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<EmptyState
+					fill
+					icon="home"
+					title="No ads yet"
+					note="Write your first ad above. It goes live once we approve it and you have credit."
+				/>
+			{/if}
+		</section>
 	{/if}
 </PageSheet>
 

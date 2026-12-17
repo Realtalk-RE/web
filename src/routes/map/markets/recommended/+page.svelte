@@ -5,6 +5,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
 	import MarketCard from '#lib/learn/markets/MarketCard.svelte';
 	import MarketGate from '#lib/learn/markets/MarketGate.svelte';
@@ -36,7 +37,17 @@
 	<div class="rr">
 		<MarketGate>
 			{#if !result}
-				<Skeleton kind="card" count={2} label="Loading our picks" />
+				<SkeletonGroup label="Loading our picks">
+					<ol class="rr__list">
+						{#each { length: 3 }, i (i)}
+							<li>
+								<div class="rr__mix"><Skeleton kind="block" width="5rem" height="1.75rem" /></div>
+								<MarketCard loading />
+								<p class="rr__why"><Skeleton lines={3} /></p>
+							</li>
+						{/each}
+					</ol>
+				</SkeletonGroup>
 			{:else if !result.picks.length}
 				<EmptyState
 					icon="star"

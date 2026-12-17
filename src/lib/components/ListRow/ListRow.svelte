@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	let {
 		title = '',
 		sub = '',
@@ -7,6 +8,7 @@
 		amountTone = 'quiet',
 		divider = true,
 		compact = false,
+		loading = false,
 		href = undefined,
 		onclick = undefined,
 		leading,
@@ -28,10 +30,13 @@
 >
 	{#if leading}<span class="rt-list-row__lead">{@render leading()}</span>{/if}
 	<span class="rt-list-row__words">
-		<span class="rt-list-row__title">{title}</span>
-		{#if sub}<span class="rt-list-row__sub">{sub}</span>{/if}
+		<span class="rt-list-row__title">{#if loading}<Skeleton width="60%" />{:else}{title}{/if}</span>
+		{#if loading}<span class="rt-list-row__sub"><Skeleton width="40%" /></span>
+		{:else if sub}<span class="rt-list-row__sub">{sub}</span>{/if}
 	</span>
-	{#if amount || amountSub}
+	{#if loading}
+		<span class="rt-list-row__amounts"><span class="rt-list-row__amount"><Skeleton width="4rem" /></span></span>
+	{:else if amount || amountSub}
 		<span class="rt-list-row__amounts">
 			{#if amount}<span class="rt-list-row__amount">{amount}</span>{/if}
 			{#if amountSub}

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { featureOn } from '../../src/lib/features.js';
 import {
 	DEAL_STAGES,
 	FUNNEL_TABS,
@@ -9,7 +10,8 @@ import {
 	SECTIONS,
 	SITE_MAP,
 	MAP_TABS,
-	activeSection
+	activeSection,
+	currentMenuHref
 } from '../../src/lib/nav.js';
 
 test('the menu skips Feed, and keeps the other tabs in tab order', () => {
@@ -47,10 +49,13 @@ test('the Deal funnel pages share three tabs, Deal pipeline first', () => {
 	assert.equal(SECTIONS.find((section) => section.id === 'doors').href, '/deals');
 });
 
-test('today’s rates sit with the other pages, not under Map', () => {
+test('today’s rates show with the other pages only once they are switched on', () => {
 	const map = MENU.find((group) => group.id === 'map');
 	assert.ok(!map.items.some((item) => item.href === '/rates'));
-	assert.ok(MENU_EXTRAS.some((item) => item.href === '/rates'));
+	assert.equal(
+		MENU_EXTRAS.some((item) => item.href === '/rates'),
+		featureOn('rates')
+	);
 });
 
 test('Map lists Markets, and My doors is now Deal funnel', () => {
@@ -89,4 +94,18 @@ test('Map has its own tabs, with Markets second', () => {
 		['Map', 'Markets', 'Compare', 'RealTalk Recommends']
 	);
 	assert.equal(MAP_TABS[1].href, '/map/markets');
+});
+
+test('the menu selects the one link that best matches the address', () => {
+	const selected = (path) => currentMenuHref(new URL(path, 'https://example.test'));
+	assert.equal(selected('/analyze/cash-flow'), '/analyze/cash-flow');
+	assert.equal(selected('/analyze/cash-flow?method=brrrr'), '/analyze/cash-flow?method=brrrr');
+	assert.equal(selected('/deals'), '/deals');
+	assert.equal(selected('/deals#offer'), '/deals#offer');
+	assert.equal(selected('/map/markets/compare'), '/map/markets/compare');
+	assert.equal(selected('/markets/AUS'), '/markets');
+	assert.equal(selected('/guides'), '/guides');
+	assert.equal(selected('/site-map'), '/site-map');
+	assert.equal(selected('/map'), '');
+	assert.equal(selected('/'), '');
 });

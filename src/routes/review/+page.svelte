@@ -1,11 +1,5 @@
 <script>
-	/**
-	 * Article review (ENG-687). The worker writes every rewritten story as pending_review; a
-	 * reviewer (ARTICLE_REVIEWERS on the server) publishes or rejects it here, and published
-	 * stories show on the front page. Anyone else gets a 403 from the API and a plain notice
-	 * here. Each story links to its original source so the rewrite can be checked against it.
-	 */
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
 	import { getToken, useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
@@ -51,7 +45,6 @@
 		busy = new Set(busy).add(article.id);
 		try {
 			await setReviewStatus(await getToken(), article.id, status);
-			// It no longer belongs on this tab.
 			articles = articles.filter((a) => a.id !== article.id);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Could not update this story.';
@@ -62,7 +55,6 @@
 		}
 	}
 
-	// What each tab can do with a story.
 	const actions = {
 		pending_review: [
 			{ status: 'published', label: 'Publish', variant: 'secondary' },
@@ -82,9 +74,7 @@
 <svelte:head><title>Review stories · RealTalk</title></svelte:head>
 
 <main class="review">
-	{#if !ctx.isLoaded}
-		<Skeleton kind="post" count={3} label="Loading stories" />
-	{:else if !ctx.auth.userId}
+	{#if ctx.isLoaded && !ctx.auth.userId}
 		<p class="review__status">Sign in to review stories.</p>
 		<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 	{:else if forbidden}
@@ -106,7 +96,20 @@
 		{/if}
 
 		{#if loading}
-			<Skeleton kind="post" count={3} label="Loading stories" />
+			<SkeletonGroup label="Loading stories">
+				<ul class="review__list">
+					{#each { length: 3 }, i (i)}
+						<li class="review__item">
+							<Story variant="standard" loading />
+							<div class="review__actions">
+								{#each actions[tab] as act (act.status)}
+									<Button variant={act.variant} size="compact">{act.label}</Button>
+								{/each}
+							</div>
+						</li>
+					{/each}
+				</ul>
+			</SkeletonGroup>
 		{:else if !articles.length}
 			<p class="review__status">{empty[tab]}</p>
 		{:else}

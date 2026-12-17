@@ -21,6 +21,7 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"design:check": "node scripts/check-design.js",
 		"design:baseline": "node scripts/check-design.js --update",
+		"pages:check": "node scripts/check-pages.js",
 		"lint": "pnpm sync:check && pnpm design:check && prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:e2e": "playwright install && playwright test",

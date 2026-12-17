@@ -228,7 +228,13 @@
 		max-width: 100%;
 		overflow-x: clip;
 	}
+	@property --rail-width {
+		syntax: '<length>';
+		inherits: true;
+		initial-value: 0px;
+	}
 	.app-shell {
+		--rail-open-width: 15rem;
 		--rail-width: 0px;
 		display: flex;
 		flex-direction: row;
@@ -238,7 +244,12 @@
 		overflow-x: clip;
 	}
 	.app-shell--menu-open {
-		--rail-width: 15rem;
+		--rail-width: var(--rail-open-width);
+	}
+	@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+		.app-shell {
+			transition: --rail-width var(--rt-motion-slow) var(--rt-motion-ease-out);
+		}
 	}
 	@media (max-width: 767px) {
 		.app-shell:has(:global(.site-header__brief--open)) {

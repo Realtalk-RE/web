@@ -1,7 +1,4 @@
 export const MARKET_TOPICS = ['Market', 'Rates', 'Policy'];
-export const CHAPTER_SIZES = [10];
-
-export const BREAKS = [{ id: 'fed', span: 2 }];
 
 export const FED_MEETINGS = [
 	{ start: '2027-01-26', end: '2027-01-27', decision: true },
@@ -103,6 +100,7 @@ export const INFLUENCES = [
 		'trending',
 		MARKET_NEWS,
 		MARKET_NEWS,
+		'fed',
 		TALK,
 		'calendar',
 		DAVID_ON_MARKETS,
@@ -203,6 +201,7 @@ export function buildColumns({
 	markets = null,
 	rents = null,
 	rates = null,
+	fed = null,
 	wins = [],
 	property = null,
 	fact = null,
@@ -244,6 +243,7 @@ export function buildColumns({
 		markets: one(markets),
 		rents: one(rents),
 		rates: one(rates),
+		fed: one(fed),
 		win: wins,
 		property: one(property),
 		fact: one(fact),
@@ -297,15 +297,29 @@ export function foldColumns(columns, count) {
 	return [alternate(columns)];
 }
 
-export function chapterFeeds(feeds, sizes = CHAPTER_SIZES) {
-	const chapters = [];
-	let from = 0;
-	for (const size of sizes) {
-		chapters.push(feeds.map((items) => items.slice(from, from + size)));
-		from += size;
+const ROUGH_HEIGHTS = { tool: 105, post: 170, story: 110, video: 350, ad: 480 };
+const DEAL_POST_HEIGHT = 660;
+const PICTURE_STORY_HEIGHT = 370;
+const OTHER_HEIGHT = 270;
+
+export function roughHeight(item) {
+	if (item.kind === 'post' && isDealPost(item.data)) return DEAL_POST_HEIGHT;
+	if (item.kind === 'story' && item.data?.image) return PICTURE_STORY_HEIGHT;
+	return ROUGH_HEIGHTS[item.kind] ?? OTHER_HEIGHT;
+}
+
+export function balanceEnds(columns) {
+	const out = columns.map((items) => [...items]);
+	const heights = out.map((items) => items.reduce((sum, item) => sum + roughHeight(item), 0));
+	for (;;) {
+		const tallest = heights.indexOf(Math.max(...heights));
+		const shortest = heights.indexOf(Math.min(...heights));
+		const last = out[tallest]?.at(-1);
+		if (!last || heights[tallest] - heights[shortest] <= roughHeight(last)) return out;
+		out[shortest].push(out[tallest].pop());
+		heights[tallest] -= roughHeight(last);
+		heights[shortest] += roughHeight(last);
 	}
-	chapters.push(feeds.map((items) => items.slice(from)));
-	return chapters.filter((chapter, index) => index === 0 || chapter.some((items) => items.length));
 }
 
 const dayOf = (iso) => Date.UTC(...iso.split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0)));
@@ -320,14 +334,11 @@ const dayLabel = (iso, options) =>
 
 export function fedWatch(now = new Date()) {
 	const today = isoToday(now);
-	const ahead = FED_MEETINGS.filter((m) => m.end >= today && m.decision);
-	const next = ahead[0];
+	const next = FED_MEETINGS.find((m) => m.end >= today && m.decision);
 	if (!next) return null;
 	const days = Math.round((dayOf(next.end) - dayOf(today)) / 86400000);
 	return {
 		decision: dayLabel(next.end, { weekday: 'short', month: 'short', day: 'numeric' }),
-		meeting: `${dayLabel(next.start, { month: 'short', day: 'numeric' })}–${dayLabel(next.end, { day: 'numeric' })}`,
-		days,
-		after: ahead[1] ? dayLabel(ahead[1].end, { month: 'short', day: 'numeric' }) : ''
+		days
 	};
 }

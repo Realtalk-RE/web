@@ -6,6 +6,7 @@
 		closeLabel = '',
 		tone = 'paper',
 		fit = false,
+		tall = false,
 		placement = 'auto',
 		onclose,
 		children
@@ -38,6 +39,7 @@
 		bind:this={dialog}
 		class="rt-sheet rt-sheet--{tone}"
 		class:rt-sheet--fit={fit}
+		class:rt-sheet--tall={tall}
 		class:rt-sheet--center={placement === 'center'}
 		aria-label={label || undefined}
 		onclose={dismiss}
@@ -181,6 +183,10 @@
 			margin: auto 0 0;
 			border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
 			padding-bottom: env(safe-area-inset-bottom);
+		}
+		dialog.rt-sheet--tall {
+			height: 90dvh;
+			max-height: 90dvh;
 		}
 		dialog.rt-sheet[open] {
 			animation-name: rt-sheet-up;

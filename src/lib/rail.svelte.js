@@ -6,4 +6,5 @@ export const toggleRail = () => (rail.open = !rail.open);
 
 export const siteMenu = $state({ open: false });
 
+export const closeSiteMenu = () => (siteMenu.open = false);
 export const toggleSiteMenu = () => (siteMenu.open = !siteMenu.open);

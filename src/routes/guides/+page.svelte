@@ -22,12 +22,14 @@
 						<GuidePaper {guide} />
 						<h2 class="guide__title">{guide.title}</h2>
 						<p class="guide__note">{guide.note}</p>
-						<p class="guide__meta">{guide.pages} pages · PDF</p>
-						{#if guideHref(guide)}
-							<GuideDownload {guide} />
-						{:else}
-							<Tag label="Coming soon" />
-						{/if}
+						<div class="guide__foot">
+							<p class="guide__meta">{guide.pages} pages · PDF</p>
+							{#if guideHref(guide)}
+								<GuideDownload {guide} />
+							{:else}
+								<Tag label="Coming soon" />
+							{/if}
+						</div>
 					</div>
 				</Card>
 			</li>
@@ -52,6 +54,13 @@
 		gap: 0.5rem;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
+	}
+	.guide__foot {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--rt-space-2);
+		margin-top: auto;
 	}
 	.guide__title {
 		margin: 0;

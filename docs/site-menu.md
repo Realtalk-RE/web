@@ -1,14 +1,19 @@
 # Site menu and site map
 
 On computers and tablets (768px and wider) the first tab in the header is **Menu**. Clicking it opens
-a column down the left side, under the header, and the page moves over to make room; clicking Menu
-again (or pressing Escape) closes it. It stays open while you move between pages. The column lists
+a column that slides in from the left, under the header, while the page moves over to make room;
+clicking Menu again (or pressing Escape) slides it back out. With reduced motion on, it opens and
+closes at once. It stays open while you move between pages. The column lists
 Map, Calculators, Deal funnel, Learn and Podcasts as headings that open to show the specific
 features under each, then a **More** group (Today's rates, Free guides, Ask David, Mentorship,
 People, What did you pay?, Manager reviews, How we check, RealTalk Plus, Send feedback), then a link
 to the whole site map. Feed is left out on purpose. Deal funnel holds the Deal
 pipeline with its four buying stages (Watchlist, Analyze, Offer, Escrow, each linking to its
-column on `/deals#<stage>`), My doors, Support services and Wishlist. The tab for the page you are on starts open; the rest start closed.
+column on `/deals#<stage>`), My doors, Support services and Wishlist. The group holding the page you are on starts open; the rest start closed.
+
+The page you are on has a filled background in the menu, and so does any item you point at. Only one
+item is selected at a time: `currentMenuHref` in `src/lib/nav.js` picks the closest match. A tab's own
+page that has no item, such as `/map`, selects the group's heading instead.
 
 The tabs give the broad sections; the menu gives the specific places inside them. For example, Map
 opens to Markets, Compare cities on the map, Discover markets, Compare markets and RealTalk

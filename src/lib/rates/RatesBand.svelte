@@ -2,9 +2,9 @@
 	import Ticker from '#lib/components/Ticker/Ticker.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import { LENDING_NOTICE } from '#lib/companies.js';
+	import { featureOn } from '#lib/features.js';
 	import { asOfLabel, loadRates, pct } from './rates.js';
 
-	/** "Today's rates" on the home feed. Renders nothing until the rates exist. */
 	let rates = $state(null);
 
 	$effect(() => {
@@ -23,7 +23,7 @@
 					value={pct(r.rate)}
 					change={r.change == null ? '' : Math.abs(r.change).toFixed(3)}
 					up={r.change != null && r.change > 0}
-					href="/rates"
+					href={featureOn('rates') ? '/rates' : undefined}
 				/>
 			{/each}
 		</div>

@@ -116,6 +116,7 @@ export const LIBRARY = [
 					s('How it works', [
 						'Learn gives you a path of short lessons. Start at the top and work down.',
 						'Answer a few questions and we pick the lessons that fit you, or choose any subject under the path.',
+						'David reacts to your answers as you go. You can turn him off in Settings.',
 						'Most lessons link to the calculator that goes with them.'
 					]),
 					s('Go there', [

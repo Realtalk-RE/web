@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import AvatarGroup from '../Avatar/AvatarGroup.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -18,6 +19,7 @@
 		actions = true,
 		messageable = true,
 		followable = true,
+		loading = false,
 		onedit,
 		onshare,
 		onsettings,
@@ -34,7 +36,11 @@
 <div class="rt-profile-header">
 	<div class="rt-profile-header__body">
 		<div class="rt-profile-header__top">
-			{#if onphoto}
+			{#if loading}
+				<span class="rt-profile-header__avatar"
+					><Skeleton kind="circle" height="var(--rt-profile-avatar)" /></span
+				>
+			{:else if onphoto}
 				<button
 					type="button"
 					class="rt-profile-header__avatar rt-profile-header__avatar--button"
@@ -75,22 +81,30 @@
 
 		<div class="rt-profile-header__who">
 			<h1 class="rt-profile-header__name">
-				{name}
+				{#if loading && !name}<Skeleton width="10rem" />{:else}{name}{/if}
 				{#if staff}<span class="rt-profile-header__verified" role="img" aria-label="Verified"
 						><Icon name="verify" size={24} /></span
 					>{/if}
 			</h1>
-			{#if handle}<span class="rt-profile-header__soft">{handle}</span>{/if}
+			{#if loading && !handle}<span class="rt-profile-header__soft"><Skeleton width="7rem" /></span
+				>{:else if handle}<span class="rt-profile-header__soft">{handle}</span>{/if}
 		</div>
 
-		{#if bio}<p class="rt-profile-header__bio">{bio}</p>{/if}
+		{#if loading}<p class="rt-profile-header__bio"><Skeleton width="80%" /></p>{:else if bio}<p
+				class="rt-profile-header__bio">{bio}</p
+			>{/if}
 
-		{#if meta.length}
+		{#if loading}
+			<div class="rt-profile-header__meta">
+				<span><Skeleton width="8rem" /></span>
+				<span><Skeleton width="5rem" /></span>
+			</div>
+		{:else if meta.length}
 			<div class="rt-profile-header__meta">
 				{#each meta as item, i (i)}
 					<span>
 						{#if typeof item === 'object' && item.icon}<Icon name={item.icon} size={16} />{/if}
-						{typeof item === 'object' ? item.label : item}
+						{#if item.loading}<Skeleton width="5rem" />{:else}{typeof item === 'object' ? item.label : item}{/if}
 					</span>
 				{/each}
 			</div>
@@ -105,6 +119,9 @@
 					/>
 				{/if}
 				<span class="rt-profile-header__soft">
+					{#if loading}
+						<Skeleton width="12rem" />
+					{:else}
 					{#if onfollowers}
 						<button type="button" class="rt-profile-header__count" onclick={onfollowers}>
 							<b>{followers.toLocaleString('en-US')}</b> followers
@@ -119,6 +136,7 @@
 						</button>
 					{:else}
 						<b>{following.toLocaleString('en-US')}</b> following
+					{/if}
 					{/if}
 				</span>
 			</div>{/if}

@@ -1,3 +1,5 @@
+import { featureOn } from '#lib/features.js';
+
 export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
 	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
@@ -177,7 +179,7 @@ export const MENU = SECTIONS.filter((s) => MENU_ITEMS[s.id]).map((s) => ({
 }));
 
 export const MENU_EXTRAS = [
-	{ label: 'Today’s rates', href: '/rates' },
+	...(featureOn('rates') ? [{ label: 'Today’s rates', href: '/rates' }] : []),
 	PAGES.guides,
 	PAGES.ask,
 	PAGES.mentorship,
@@ -187,3 +189,20 @@ export const MENU_EXTRAS = [
 	PAGES.trust,
 	PAGES.membership
 ];
+
+export function currentMenuHref(url) {
+	const links = [...MENU.flatMap((group) => group.items), ...MENU_EXTRAS, SITE_MAP];
+	let best = { href: '', score: [0, 0] };
+	for (const { href } of links) {
+		const link = new URL(href, url);
+		if (!within(url.pathname, link.pathname)) continue;
+		if (link.hash && link.hash !== url.hash) continue;
+		const params = [...link.searchParams];
+		if (!params.every(([key, value]) => url.searchParams.get(key) === value)) continue;
+		const score = [link.pathname.length, params.length + (link.hash ? 1 : 0)];
+		const closer =
+			score[0] > best.score[0] || (score[0] === best.score[0] && score[1] > best.score[1]);
+		if (closer) best = { href, score };
+	}
+	return best.href;
+}

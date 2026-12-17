@@ -7,6 +7,7 @@
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import MarketGate from '#lib/learn/markets/MarketGate.svelte';
 	import ScoreMeter from '#lib/learn/markets/ScoreMeter.svelte';
@@ -132,7 +133,6 @@
 			}))
 	);
 
-	/** How far along a big employer's project is, in plain words. */
 	const STAGE = {
 		open: 'Open',
 		under_construction: 'Being built',
@@ -142,7 +142,6 @@
 		cancelled: 'Cancelled'
 	};
 
-	/** Short-term rental rule levels (scripts/research/str-regulations.json), in plain words. */
 	const STR_LEVEL = {
 		open: 'Open',
 		permit: 'Permit needed',
@@ -193,7 +192,12 @@
 		</nav>
 
 		{#if !loaded}
-			<Skeleton kind="card" count={2} label="Loading market" />
+			<p class="mp__tier"><Skeleton width="8rem" label="Loading market" /></p>
+			<Button variant="tint" size="compact" href="/map/markets/compare?ids={data.id}">
+				Compare with other markets
+			</Button>
+			<MarketCharts loading />
+			<SkeletonGroup label="Loading scores"><ResearchBody loading place="" /></SkeletonGroup>
 		{:else if !market}
 			<EmptyState
 				icon="map"

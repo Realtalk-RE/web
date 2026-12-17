@@ -12,7 +12,7 @@
 
 <PageSheet
 	title="Research markets"
-	intro="Where should you buy? Spin the globe, search any city or zip code, take a two-minute quiz for markets that fit you, or browse every market with its cash flow and growth scores."
+	intro="Find where to buy. Every market is scored on cash flow and growth."
 >
 	{#snippet toolbar()}
 		<MapTabs active="markets" />

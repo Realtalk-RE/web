@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import TownWidget from '#lib/components/TownWidget/TownWidget.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import WorldMap from '#lib/world/WorldMap.svelte';
@@ -17,6 +18,7 @@
 		summary,
 		source = '',
 		canAdd = true,
+		loading = false,
 		shareable = false,
 		expanded = $bindable(false),
 		dock,
@@ -112,24 +114,34 @@
 </script>
 
 {#snippet world(full)}
-	<WorldMap
-		bind:this={worldRef}
-		districts={townDistricts}
-		{selectedIndex}
-		{ownedIds}
-		layerIds={WORLD_LAYER_IDS}
-		showLayers={full}
-		spanMeters={HOME_SPAN_METERS}
-		onselect={pick}
-	/>
+	{#if loading}
+		<Skeleton kind="block" />
+	{:else}
+		<WorldMap
+			bind:this={worldRef}
+			districts={townDistricts}
+			{selectedIndex}
+			{ownedIds}
+			layerIds={WORLD_LAYER_IDS}
+			showLayers={full}
+			spanMeters={HOME_SPAN_METERS}
+			onselect={pick}
+		/>
+	{/if}
 {/snippet}
 
 {#snippet footer(addHome)}
 	<div class="homes-world__foot">
 		<div class="homes-world__summary">
-			<p class="homes-world__title">{summary.title}</p>
-			{#if summary.detail}<p class="homes-world__detail">{summary.detail}</p>{/if}
-			{#if source}<p class="homes-world__detail">{source}</p>{/if}
+			{#if loading}
+				<p class="homes-world__title"><Skeleton width="10rem" /></p>
+				<p class="homes-world__detail"><Skeleton width="8rem" /></p>
+				<p class="homes-world__detail"><Skeleton width="9rem" /></p>
+			{:else}
+				<p class="homes-world__title">{summary.title}</p>
+				{#if summary.detail}<p class="homes-world__detail">{summary.detail}</p>{/if}
+				{#if source}<p class="homes-world__detail">{source}</p>{/if}
+			{/if}
 		</div>
 		<div class="homes-world__actions">
 			{#if selected}
@@ -137,7 +149,7 @@
 					Open {selected.title}
 				</Button>
 			{/if}
-			{#if shareable && me.handle}
+			{#if shareable && (loading || me.handle)}
 				<Button variant="outline" size="compact" onclick={() => (shareOpen = true)}>Share</Button>
 			{/if}
 			{#if canAdd && onadd}
@@ -161,7 +173,7 @@
 	{summary}
 	{source}
 	{canAdd}
-	{world}
+	world={loading || townDistricts.length ? world : undefined}
 	{footer}
 	{dock}
 	{onadd}

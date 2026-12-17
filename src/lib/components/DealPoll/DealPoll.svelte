@@ -3,7 +3,6 @@
 	import pass from './icons/pass.svg';
 	import counter from './icons/counter.svg';
 
-	/** The poll's answers from canvas artboard 11, with their illustrated icons. */
 	export const pollAnswers = [
 		{ id: 'buy', label: 'Buy', icon: buy },
 		{ id: 'pass', label: 'Pass', icon: pass },
@@ -12,17 +11,8 @@
 </script>
 
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Surface from '../Surface/Surface.svelte';
-	/**
-	 * RealTalk DealPoll — canvas artboard 11 "Deal poll". A post that asks "Would you buy
-	 * this?": the author row (Verified owner seal, time, market), the question, the linked
-	 * property, then
-	 *  - before you vote: 52px outlined pills with the illustrated answers;
-	 *  - after: result bars (the leading answer on a Blue wash in Blue Text), a check on your
-	 *    answer, "Change vote", a one-line "Say why" composer, and others' reasons tagged
-	 *    with their answer.
-	 * Percentages come from `counts`, so they always add up.
-	 */
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Badge from '../Badge/Badge.svelte';
 	import Tag from '../Tag/Tag.svelte';
@@ -37,13 +27,14 @@
 		cityLabel = '',
 		prompt = '',
 		question = 'Would you buy this?',
-		property = null, // { image, imageAlt, price, was, specs, href }
+		property = null,
 		answers = pollAnswers,
-		counts = {}, // { buy: 61, pass: 88, counter: 47 } — before your vote
+		counts = {},
 		pick = $bindable(''),
 		daysLeft = 0,
-		reasons = [], // [{ avatarSrc, who, answer: 'pass', text }]
+		reasons = [],
 		canChange = true,
+		loading = false,
 		oncomment
 	} = $props();
 
@@ -68,19 +59,31 @@
 <Surface padded={false} fill>
 
 <article class="rt-deal-poll">
-	<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
+	{#if loading}
+		<Skeleton kind="circle" />
+	{:else}
+		<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
+	{/if}
 	<div class="rt-deal-poll__main">
 		<div class="rt-deal-poll__ask">
 			<span class="rt-deal-poll__head">
-				<b>{handle}</b>
+				<b>{#if loading}<Skeleton width="7rem" />{:else}{handle}{/if}</b>
 				{#if verified}<Badge kind="verified-owner" />{/if}
 				{#if time}<span class="rt-deal-poll__soft">{time}</span>{/if}
 				{#if cityLabel}<Tag kind="city" size="plain" label={cityLabel} href="#{cityLabel}" />{/if}
 			</span>
-			<span>{prompt}</span>
+			<span>{#if loading}<Skeleton width="100%" lines={2} />{:else}{prompt}{/if}</span>
 		</div>
 
-		{#if property}
+		{#if loading}
+			<span class="rt-deal-poll__property">
+				<Skeleton kind="block" width="4rem" height="4rem" />
+				<span class="rt-deal-poll__property-words">
+					<b><Skeleton width="6rem" /></b>
+					<span class="rt-deal-poll__soft"><Skeleton width="9rem" /></span>
+				</span>
+			</span>
+		{:else if property}
 			<a class="rt-deal-poll__property" href={property.href ?? '#'}>
 				<img src={property.image} alt={property.imageAlt ?? ''} />
 				<span class="rt-deal-poll__property-words">
@@ -127,7 +130,7 @@
 		{/if}
 
 		<div class="rt-deal-poll__foot">
-			<span>{total.toLocaleString('en-US')} votes · {daysLeft} days left</span>
+			<span>{#if loading}<Skeleton width="9rem" />{:else}{total.toLocaleString('en-US')} votes · {daysLeft} days left{/if}</span>
 			{#if pick && canChange}
 				<button type="button" onclick={() => (pick = '')}>Change vote</button>
 			{/if}
@@ -178,6 +181,7 @@
 		gap: 0.75rem;
 		padding: var(--rt-space-5) 1.5rem;
 		border-radius: inherit;
+		corner-shape: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -210,7 +214,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Linked property: an outlined pill, photo at its radius − 6. */
 	.rt-deal-poll__property {
 		display: flex;
 		align-items: center;

@@ -9,17 +9,23 @@
 	import { accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
 	import { listProfiles } from '#lib/market/markets.js';
+	import { onMemberPulled } from '#lib/memberApi.js';
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
-	import { PAGES, activeSection, profilePath } from '#lib/nav.js';
-	import { rail, closeRail, openRail, siteMenu } from '#lib/rail.svelte.js';
+	import { PAGES, activeSection, currentMenuHref, profilePath } from '#lib/nav.js';
+	import { rail, closeRail, closeSiteMenu, openRail, siteMenu } from '#lib/rail.svelte.js';
 	import SiteMenu from '#lib/SiteMenu.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
 
 	const SWIPE_EDGE = 32;
 	const SWIPE_DISTANCE = 56;
+	const SLIDE_MS = 420;
 
 	const ctx = useClerkContext();
+
+	const stayForSlide = () => ({
+		duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : SLIDE_MS
+	});
 
 	let profiles = $state({});
 
@@ -76,6 +82,8 @@
 		...(BETA ? [{ label: 'Send feedback', href: feedbackHref(page.url.pathname) }] : [])
 	]);
 
+	onMount(() => onMemberPulled(loadWatchlist));
+
 	onMount(async () => {
 		loadWatchlist();
 		profiles = await listProfiles();
@@ -112,19 +120,26 @@
 	});
 
 	$effect(() => {
-		if (!rail.open) return;
-		const onKey = (event) => event.key === 'Escape' && closeRail();
+		if (!rail.open && !siteMenu.open) return;
+		const onKey = (event) => {
+			if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+			closeRail();
+			closeSiteMenu();
+		};
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
 	});
 </script>
 
 {#if siteMenu.open}
-	<aside class="rail-desktop" aria-label="Menu">
-		<SiteMenu
-			active={activeSection(page.url.pathname)}
-			feedback={BETA ? feedbackHref(page.url.pathname) : ''}
-		/>
+	<aside class="rail-desktop" aria-label="Menu" out:stayForSlide>
+		<div class="rail-desktop__panel">
+			<SiteMenu
+				active={activeSection(page.url.pathname)}
+				current={currentMenuHref(page.url)}
+				feedback={BETA ? feedbackHref(page.url.pathname) : ''}
+			/>
+		</div>
 	</aside>
 {/if}
 
@@ -157,7 +172,9 @@
 
 	@media (min-width: 768px) {
 		.rail-desktop {
-			display: block;
+			display: flex;
+			justify-content: flex-end;
+			overflow: clip;
 			position: sticky;
 			top: var(--rail-top, 0px);
 			z-index: calc(var(--rt-z-menu) + 1);
@@ -166,6 +183,12 @@
 			width: var(--rail-width);
 			height: calc(100dvh - var(--rail-top, 0px));
 			margin-top: var(--rail-top, 0px);
+		}
+
+		.rail-desktop__panel {
+			flex: none;
+			width: var(--rail-open-width);
+			height: 100%;
 			box-sizing: border-box;
 			border-right: 1px solid var(--rt-line);
 			background: var(--rt-screen);

@@ -1,5 +1,5 @@
 <script>
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
@@ -584,12 +584,10 @@
 				<ArticleDiscussion {article} />
 			{/if}
 		{:else}
-			<div class="story__loading">
-				<Skeleton kind="card" height="18rem" label="Loading the story" /><Skeleton
-					kind="text"
-					count={2}
-					label="Loading the story"
-				/>
+			<div class="story__sheet">
+				<SkeletonGroup label="Loading the story">
+					<ArticleReader variant={phone ? 'phone' : 'thread'} loading />
+				</SkeletonGroup>
 			</div>
 		{/if}
 	</main>
@@ -788,12 +786,6 @@
 	.story > .story__deal {
 		padding: var(--rt-space-5) var(--rt-space-4);
 		border-bottom: 1px solid var(--rt-line);
-	}
-
-	.story__loading {
-		display: grid;
-		gap: var(--rt-space-5);
-		padding: var(--rt-space-6);
 	}
 
 	.rail {

@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 
 	let {
@@ -10,22 +11,30 @@
 		avatarSrc = '',
 		subtitle = '',
 		time = '',
+		loading = false,
 		onclick
 	} = $props();
 </script>
 
 <a {href} class="rt-feed-item" {onclick}>
-	{#if image}
+	{#if loading}
+		<span class="rt-feed-item__media"><Skeleton kind="block" /></span>
+	{:else if image}
 		<span class="rt-feed-item__media"><img src={image} alt={imageAlt} loading="lazy" /></span>
 	{/if}
 
-	<span class="rt-feed-item__headline">{headline}</span>
+	<span class="rt-feed-item__headline">{#if loading}<Skeleton width="100%" lines={2} />{:else}{headline}{/if}</span>
 
 	<span class="rt-feed-item__meta">
+		{#if loading}
+			<Skeleton kind="circle" height="1.25rem" />
+			<Skeleton width="9rem" />
+		{:else}
 		<Avatar src={avatarSrc} alt={author} initials={author.slice(0, 1)} seed={author} size={20} />
 		<span class="rt-feed-item__author">{author}</span>
 		{#if time}<span class="rt-feed-item__dot">·</span><span class="rt-feed-item__time">{time}</span>{/if}
 		{#if subtitle}<span class="rt-feed-item__dot">·</span><span class="rt-feed-item__subtitle">{subtitle}</span>{/if}
+		{/if}
 	</span>
 </a>
 

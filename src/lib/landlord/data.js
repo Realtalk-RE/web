@@ -33,6 +33,19 @@ const reviewDate = (iso) =>
 		? `reviewed ${new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
 		: '';
 
+const STAT_LABELS = ['out of 5', 'months paid late', 'owners reviewed'];
+const RATING_LABELS = [
+	'Pays owners on time',
+	'No surprise fees',
+	'Answers within a day',
+	'Finds good tenants'
+];
+
+export const loadingManager = {
+	stats: STAT_LABELS.map((label) => ({ label })),
+	ratings: RATING_LABELS.map((label) => ({ label }))
+};
+
 export function toManager(m) {
 	const reviewed = m.reviews > 0;
 	return {
@@ -41,16 +54,16 @@ export function toManager(m) {
 		name: m.name,
 		meta: [m.area, m.fees].filter(Boolean).join(' · '),
 		stats: [
-			{ label: 'out of 5', value: reviewed ? m.overall.toFixed(1) : '—' },
-			{ label: 'months paid late', value: lateLabel(m.late_months, m.months) },
-			{ label: m.reviews === 1 ? 'owner reviewed' : 'owners reviewed', value: String(m.reviews) }
+			{ label: STAT_LABELS[0], value: reviewed ? m.overall.toFixed(1) : '—' },
+			{ label: STAT_LABELS[1], value: lateLabel(m.late_months, m.months) },
+			{ label: m.reviews === 1 ? 'owner reviewed' : STAT_LABELS[2], value: String(m.reviews) }
 		],
 		ratings: reviewed
 			? [
-					{ label: 'Pays owners on time', value: m.ratings.pays_on_time },
-					{ label: 'No surprise fees', value: m.ratings.no_surprise_fees },
-					{ label: 'Answers within a day', value: m.ratings.answers_fast },
-					{ label: 'Finds good tenants', value: m.ratings.good_tenants }
+					{ label: RATING_LABELS[0], value: m.ratings.pays_on_time },
+					{ label: RATING_LABELS[1], value: m.ratings.no_surprise_fees },
+					{ label: RATING_LABELS[2], value: m.ratings.answers_fast },
+					{ label: RATING_LABELS[3], value: m.ratings.good_tenants }
 				]
 			: [],
 		review: m.featured

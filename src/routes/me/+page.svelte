@@ -1,5 +1,4 @@
 <script>
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { signInHref } from '#lib/auth';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
@@ -70,25 +69,26 @@
 <svelte:head><title>Your profile · RealTalk</title></svelte:head>
 
 <main class="me">
-	{#if !ctx.isLoaded}
-		<Skeleton kind="post" count={2} label="Loading your profile" />
-	{:else if !ctx.auth.userId}
+	{#if ctx.isLoaded && !ctx.auth.userId}
 		<Card plainOnPhone>
 			<h1 class="me__title">You're signed out</h1>
 			<p class="me__body">Sign in to see your account.</p>
 			<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 		</Card>
 	{:else}
-		<SettingsList
-			title="Settings"
-			profile={{
-				name: displayName,
-				handle: handle ? `@${handle}` : email,
-				avatarSrc: forum.myAvatar(ctx.user),
-				onclick: () => goto('/me/profile')
-			}}
-			{groups}
-		/>
+		<div inert={!ctx.isLoaded} aria-busy={!ctx.isLoaded}>
+			<SettingsList
+				title="Settings"
+				loading={!ctx.isLoaded}
+				profile={{
+					name: displayName,
+					handle: handle ? `@${handle}` : email,
+					avatarSrc: forum.myAvatar(ctx.user),
+					onclick: () => goto('/me/profile')
+				}}
+				{groups}
+			/>
+		</div>
 	{/if}
 </main>
 
@@ -103,12 +103,6 @@
 			max-width: var(--rt-width-narrow);
 			padding: var(--rt-space-6) var(--rt-gutter);
 		}
-	}
-	.me__status {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		letter-spacing: var(--rt-body-tracking);
-		color: var(--rt-ink-2);
 	}
 	.me__title {
 		margin: 0 0 var(--rt-space-2);

@@ -1,8 +1,11 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Tag from '../Tag/Tag.svelte';
 	import { cities } from '../Tag/cities.js';
 
-	let { parts = [], label = '' } = $props();
+	let { parts = [], label = '', loading = false } = $props();
+
+	const LOADING_PARTS = 2;
 
 	const FALLBACKS = ['var(--rt-ink)', 'var(--rt-blue)', 'var(--rt-ink-2)', 'var(--rt-line)'];
 	const inkOf = (part, index) => cities[part.label]?.ink ?? FALLBACKS[index % FALLBACKS.length];
@@ -10,6 +13,17 @@
 </script>
 
 <div class="rt-allocation">
+	{#if loading}
+		<div class="rt-allocation__bar"><Skeleton kind="block" height="0.5rem" /></div>
+		<ul class="rt-allocation__legend">
+			{#each { length: LOADING_PARTS }, i (i)}
+				<li>
+					<span class="rt-allocation__label"><Skeleton kind="block" width="6rem" height="2rem" /></span>
+					<b class="rt-allocation__share"><Skeleton /></b>
+				</li>
+			{/each}
+		</ul>
+	{:else}
 	<div class="rt-allocation__bar" role="img" aria-label={summary}>
 		{#each parts as part, i (part.label)}
 			<span
@@ -30,6 +44,7 @@
 			</li>
 		{/each}
 	</ul>
+	{/if}
 </div>
 
 <style>

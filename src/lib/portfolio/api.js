@@ -74,12 +74,15 @@ export const toWholeDollars = (value) => {
 	return Number.isFinite(n) ? Math.round(n) : 0;
 };
 
-/** @param {Record<string, string>} draft */
+const BODY_FIELDS = Object.keys(emptyDraft());
+
 function toBody(draft) {
-	/** @type {Record<string, string | number>} */
-	const body = { ...draft };
-	for (const field of NUMBER_FIELDS) body[field] = toWholeDollars(draft[field]);
-	return body;
+	return Object.fromEntries(
+		BODY_FIELDS.map((field) => [
+			field,
+			NUMBER_FIELDS.includes(field) ? toWholeDollars(draft[field]) : (draft[field] ?? '')
+		])
+	);
 }
 
 /** @param {any} property */

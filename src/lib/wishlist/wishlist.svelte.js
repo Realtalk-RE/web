@@ -1,3 +1,4 @@
+import { untrack } from 'svelte';
 import { listWishlist, removeHome, saveHome } from './api.js';
 
 /** @type {Array<{ id: string, market: string, title: string, specs: string, image: string, price: number, savedAt: string }>} */
@@ -20,7 +21,8 @@ export const wishlist = {
 		return items.some((item) => item.id === id);
 	},
 	async load() {
-		if (status === 'loading' || status === 'loaded') return;
+		const current = untrack(() => status);
+		if (current === 'loading' || current === 'loaded') return;
 		status = 'loading';
 		error = '';
 		try {

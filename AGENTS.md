@@ -19,11 +19,24 @@ Before any UI change:
 - No `padding-inline`, `margin-inline`, or negative margins in screens. Full-bleed rows (tabs,
   pill rails, charts) use `.rt-bleed`, and their rules and scrollers run edge to edge.
 - Charts are never in a card. Menu and search are one icon-button everywhere.
+- Skeletons match the element: copy the layout of the one dynamic element that is loading (container, columns, gaps, image ratio, line count, height) through its component's `loading` prop. Known titles, tabs, labels and buttons render for real. Never skeleton a whole page or use a generic shape where a component is coming. Change the skeleton in the same edit as the layout.
 - Reuse a design-system component before writing one. Add missing ones to `../../systems/design/`.
 - Size to the parent: `width: 100%`, never `100vw` or `calc(50% - 50vw)`. The sidebar lives inside
   the page shell and every page sits beside it.
 - Done means a 390px and a 1440px screenshot in the real app shell, left and right edges aligned
   down the whole screen, nothing overlapping the sidebar, and no sideways scroll.
+
+`pnpm pages:check` opens every page at 390px and 1440px on the mock site, starting server-mock and
+web-mock itself if they are off, and fails on off-center pills, dead or broken links, broken pictures,
+blank search boxes, uneven cards or buttons in a row, sideways scroll, crashes and "undefined"
+text. No UI change is done until it passes. Add new pages to the list in `scripts/check-pages.js`.
+When the owner reports a visual fault it missed, teach `scripts/page-faults.js` to catch it, with a
+planted example, in the same change as the fix.
+
+`.githooks/pre-push` runs it on every push and stops the push when it fails. It takes several
+minutes, so push in the background or with a 10 minute timeout. Never skip it with `--no-verify`;
+fix the page. It checks the files on disk, including unsaved work from other chats. A fresh clone
+turns it on once with `git config core.hooksPath .githooks`.
 
 `.claude/hooks/enforce-layout.cjs` blocks the mechanical cases. This replaces the old rule that
 rows own their padding.

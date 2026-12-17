@@ -1,13 +1,13 @@
 <script>
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import { getSnapshot } from './data.js';
 	import SourceLine from './SourceLine.svelte';
-	import { chartSources, trendCharts } from './trendCharts.js';
+	import { CHART_TABS, chartSources, trendCharts } from './trendCharts.js';
 
-	let { id, place = '' } = $props();
+	let { id = '', place = '', loading = false } = $props();
 
 	let loaded = $state(false);
 	let charts = $state([]);
@@ -19,6 +19,7 @@
 	$effect(() => {
 		const wanted = id;
 		loaded = false;
+		if (loading) return;
 		getSnapshot([wanted]).then((snapshot) => {
 			if (wanted !== id) return;
 			charts = trendCharts(snapshot?.markets?.[0]?.figures);
@@ -37,7 +38,16 @@
 </script>
 
 {#if !loaded}
-	<Skeleton kind="block" height="12rem" label="Loading {place} trends" />
+	<section class="charts" aria-label="{place} trends">
+		<SectionHead title="Market trends" level={2} size="title" />
+		<SkeletonGroup label="Loading {place} trends">
+			<TopicRail variant="chips" topics={CHART_TABS} active={CHART_TABS[0].id} />
+			<div class="charts__panel">
+				<TrendChart size="large" title={CHART_TABS[0].label} loading />
+			</div>
+			<SourceLine loading />
+		</SkeletonGroup>
+	</section>
 {:else if charts.length}
 	<section class="charts" aria-label="{place} trends">
 		<SectionHead title="Market trends" level={2} size="title" />

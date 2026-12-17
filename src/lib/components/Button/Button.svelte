@@ -205,11 +205,6 @@
 		background-size: 220% 100%;
 		background-position: 130% 0;
 	}
-	@media (hover: hover) {
-		.rt-button--primary:hover:not(:disabled) {
-			background-color: var(--rt-blue);
-		}
-	}
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-button--primary:hover:not(:disabled, .rt-button--circle, .rt-button--glyph),
 		.rt-button--primary:focus-visible:not(:disabled, .rt-button--circle, .rt-button--glyph) {

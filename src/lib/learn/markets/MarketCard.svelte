@@ -1,17 +1,21 @@
 <script>
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
 	import ScoreMeter from './ScoreMeter.svelte';
-	import { TIERS, cardStats } from './metrics.js';
+	import { CARD_STAT_LABELS, TIERS, cardStats } from './metrics.js';
 	import { placeName } from './data.js';
 
-	/** A market in a grid: name, tier, its two scores and a few numbers. `near` names its parent. */
-	let { market, near = '', nearby = 0 } = $props();
+	let { market = {}, near = '', nearby = 0, loading = false } = $props();
 
-	const stats = $derived([
-		...cardStats(market.metrics),
-		...(market.rental ? [{ label: 'Rentals', value: market.rental.label }] : [])
-	]);
+	const stats = $derived(
+		loading
+			? CARD_STAT_LABELS.map((label) => ({ label }))
+			: [
+					...cardStats(market.metrics),
+					...(market.rental ? [{ label: 'Rentals', value: market.rental.label }] : [])
+				]
+	);
 	const nearbyLabel = $derived(
 		nearby ? `${nearby} smaller ${nearby === 1 ? 'market' : 'markets'} nearby` : ''
 	);
@@ -20,8 +24,12 @@
 <Card>
 	<div class="mc">
 		<div class="mc__head">
-			<a class="mc__name" href="/map/markets/{market.id}">{placeName(market)}</a>
-			<Tag label={TIERS[market.tier]?.label ?? market.tier} />
+			{#if loading}
+				<span class="mc__name"><Skeleton width="10rem" /></span>
+			{:else}
+				<a class="mc__name" href="/map/markets/{market.id}">{placeName(market)}</a>
+				<Tag label={TIERS[market.tier]?.label ?? market.tier} />
+			{/if}
 		</div>
 		{#if near}<p class="mc__meta">
 				Near {near}{#if market.distance_mi}&nbsp;· {market.distance_mi} mi{/if}
@@ -29,11 +37,13 @@
 		<ScoreMeter
 			score={market.scores?.cashflow}
 			name="Cash flow"
+			{loading}
 			label="{placeName(market)} cash flow score"
 		/>
 		<ScoreMeter
 			score={market.scores?.growth}
 			name="Growth"
+			{loading}
 			label="{placeName(market)} growth score"
 		/>
 		{#if stats.length}
@@ -41,12 +51,16 @@
 				{#each stats as s (s.label)}
 					<div>
 						<dt>{s.label}</dt>
-						<dd>{s.value}</dd>
+						<dd>
+							{#if loading}<Skeleton width="4rem" />{:else}{s.value}{/if}
+						</dd>
 					</div>
 				{/each}
 			</dl>
 		{/if}
-		{#if nearbyLabel}<p class="mc__meta">{nearbyLabel}</p>{/if}
+		{#if loading && nearby}
+			<p class="mc__meta"><Skeleton width="10rem" /></p>
+		{:else if nearbyLabel}<p class="mc__meta">{nearbyLabel}</p>{/if}
 	</div>
 </Card>
 

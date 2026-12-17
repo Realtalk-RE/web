@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 
@@ -17,6 +18,7 @@
 		progress = 0,
 		locked = false,
 		lockLabel = 'Mentees',
+		loading = false,
 		onplay
 	} = $props();
 
@@ -51,7 +53,11 @@
 		{...linkAttributes}
 	>
 		<span class="rt-video-card__thumb">
-			<img src={image} alt="" />
+			{#if loading}
+				<span class="rt-video-card__frame"><Skeleton kind="block" /></span>
+			{:else}
+				<img src={image} alt="" />
+			{/if}
 			<span class="rt-video__play" data-theme="light"
 				><Icon name="play" size={variant === 'tile' ? 14 : 22} /></span
 			>
@@ -65,8 +71,8 @@
 		<span class="rt-video-card__about">
 			{#if channelAvatarSrc}<Avatar src={channelAvatarSrc} seed={channel} alt="" size={40} />{/if}
 			<span class="rt-video-card__words">
-				<b>{title}</b>
-				<span class="rt-video__meta">{line}</span>
+				<b>{#if loading}<Skeleton width="100%" lines={2} />{:else}{title}{/if}</b>
+				<span class="rt-video__meta">{#if loading}<Skeleton width="8rem" />{:else}{line}{/if}</span>
 			</span>
 		</span>
 	</svelte:element>
@@ -114,7 +120,8 @@
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);
 	}
-	.rt-video-card__thumb img {
+	.rt-video-card__thumb img,
+	.rt-video-card__frame {
 		display: block;
 		width: 100%;
 		aspect-ratio: 16 / 9;
@@ -227,6 +234,11 @@
 	.rt-video-row__words {
 		display: flex;
 		flex-direction: column;
+	}
+
+	.rt-video-card__words {
+		flex: 1;
+		min-width: 0;
 	}
 
 	.rt-video-row {

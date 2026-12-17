@@ -11,6 +11,8 @@ const CHARTS = [
 	{ id: 'dom', title: 'Days on market', format: (n) => `${int(n)} days` }
 ];
 
+export const CHART_TABS = CHARTS.map(({ id, title }) => ({ id, label: title }));
+
 const MIN_POINTS = 2;
 const YEAR = 12;
 

@@ -90,7 +90,7 @@ export function toHomeCard(l) {
 		specs: [l.specs, l.address].filter(Boolean).join(' · '),
 		rent: l.rent,
 		caption: l.listingSite ? `Listed on ${l.listingSite}` : '',
-		sourcesHref: l.listingUrl || '#',
+		sourcesHref: l.listingUrl ?? '',
 		date: daysListed ? `${daysListed} ${Number(daysListed) === 1 ? 'day' : 'days'} listed` : ''
 	};
 }

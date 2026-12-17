@@ -1,5 +1,5 @@
 <script>
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
 	import { goto } from '$app/navigation';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
@@ -242,6 +242,8 @@
 		onshare: () => sharePost(p),
 		ondelete: () => askDelete(p)
 	});
+
+	const LOADING_TAKES = 3;
 </script>
 
 <section class="discussion" id="discussion" aria-label={label}>
@@ -270,9 +272,11 @@
 	{/if}
 
 	{#if repliesStatus === 'loading' && !takes.length}
-		<div class="discussion__empty">
-			<Skeleton kind="post" count={3} label="Loading the discussion" />
-		</div>
+		<SkeletonGroup label="Loading the discussion" count={LOADING_TAKES}>
+			{#snippet children(i)}
+				<PostCard loading shares={0} views={0} divider={i < LOADING_TAKES - 1} />
+			{/snippet}
+		</SkeletonGroup>
 	{:else if repliesStatus === 'error'}
 		<EmptyState
 			icon="refresh"
@@ -344,10 +348,6 @@
 <style>
 	.discussion__tabs {
 		border-bottom: 1px solid var(--rt-line);
-	}
-
-	.discussion__empty {
-		padding: var(--rt-space-6);
 	}
 
 	.discussion__more {

@@ -52,6 +52,7 @@
 		height: 100%;
 		padding: 0 var(--rt-space-5) 0 0.5rem;
 		border-radius: inherit;
+		corner-shape: inherit;
 		color: inherit;
 		text-decoration: none;
 	}

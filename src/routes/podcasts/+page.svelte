@@ -8,13 +8,17 @@
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import { ALL_EPISODES, listShows, listEpisodes } from '#lib/podcasts/data.js';
 
 	const PAGE_SIZE = 24;
 	const FIRST_SKELETONS = 12;
 
+	const LOADING_SHOWS = 3;
+
 	let shows = $state([]);
+	let showsLoading = $state(true);
 	let episodes = $state([]);
 	let loading = $state(true);
 	let failed = $state(false);
@@ -30,7 +34,9 @@
 		activeId === ALL_EPISODES ? episode.date : `${activeShow?.name ?? ''} · ${episode.date}`;
 
 	$effect(() => {
-		listShows().then((loaded) => (shows = loaded));
+		listShows()
+			.then((loaded) => (shows = loaded))
+			.finally(() => (showsLoading = false));
 	});
 
 	$effect(() => {
@@ -77,7 +83,18 @@
 <PageSheet>
 	{#if activeId === ALL_EPISODES || !activeShow}<h1 class="podcasts__sr-title">{headTitle}</h1>{/if}
 
-	{#if options.length}
+	{#if showsLoading}
+		<div class="podcasts__shows">
+			<SkeletonGroup label="Loading shows">
+				<Button variant={activeId === ALL_EPISODES ? 'secondary' : 'outline'} size="small"
+					>All</Button
+				>
+				{#each { length: LOADING_SHOWS }, i (i)}
+					<Button variant="outline" size="small"><Skeleton width="8rem" /></Button>
+				{/each}
+			</SkeletonGroup>
+		</div>
+	{:else if options.length}
 		<div class="podcasts__shows" bind:this={showsStrip} role="group" aria-label="Shows">
 			{#each [{ id: ALL_EPISODES, label: 'All' }, ...options.filter((o) => o.id !== ALL_EPISODES)] as option (option.id)}
 				<Button
@@ -99,10 +116,13 @@
 
 	{#if loading}
 		<div class="podcasts__frame">
-			<div class="podcasts__grid" aria-busy="true">
-				{#each { length: Math.min(episodes.length, PAGE_SIZE) || FIRST_SKELETONS }, index (index)}
-					<div class="podcasts__cell"><Skeleton kind="card" label="Loading episodes" /></div>
-				{/each}
+			<div class="podcasts__grid">
+				<SkeletonGroup
+					label="Loading episodes"
+					count={Math.min(episodes.length, PAGE_SIZE) || FIRST_SKELETONS}
+				>
+					<div class="podcasts__cell"><VideoCard variant="tile" loading /></div>
+				</SkeletonGroup>
 			</div>
 		</div>
 	{:else if failed}

@@ -189,10 +189,10 @@
 	},
 	"src/routes/learn/+page.svelte": {
 		"raw-element": 4,
-		"radius": 2,
+		"radius": 1,
 		"letter-spacing": 9,
-		"color": 14,
-		"shadow": 6,
+		"color": 12,
+		"shadow": 5,
 		"line-height": 4
 	},
 	"src/routes/map/+page.svelte": {
