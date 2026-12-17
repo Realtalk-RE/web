@@ -11,6 +11,8 @@ export const SECTIONS = [
 
 export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' };
 
+export const ADMIN_MAP = { label: 'Admin site map', href: '/admin' };
+
 export const MENU_TAB = { id: 'menu', label: 'Menu', icon: 'menu', menu: true };
 
 export const DEAL_STAGES = [
@@ -191,7 +193,7 @@ export const MENU_EXTRAS = [
 ];
 
 export function currentMenuHref(url) {
-	const links = [...MENU.flatMap((group) => group.items), ...MENU_EXTRAS, SITE_MAP];
+	const links = [...MENU.flatMap((group) => group.items), ...MENU_EXTRAS, SITE_MAP, ADMIN_MAP];
 	let best = { href: '', score: [0, 0] };
 	for (const { href } of links) {
 		const link = new URL(href, url);

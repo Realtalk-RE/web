@@ -45,7 +45,7 @@
 			line: read('--rt-line'),
 			ink: read('--rt-ink'),
 			quiet: read('--rt-ink-2'),
-			glow: read('--rt-blue'),
+			visited: read('--rt-blue'),
 			ring: read('--rt-gold-3'),
 			font: read('--rt-font-family')
 		};
@@ -180,7 +180,7 @@
 		for (const { source, target } of edges) {
 			const lit = focus && (source.id === focus || target.id === focus);
 			ctx.globalAlpha = lit ? 0.9 : focus ? 0.12 : 0.45;
-			ctx.strokeStyle = lit ? palette.glow : palette.line;
+			ctx.strokeStyle = lit ? palette.visited : palette.line;
 			const a = wobble(source);
 			const b = wobble(target);
 			ctx.beginPath();
@@ -193,25 +193,11 @@
 			const dim = faded(node);
 			const h = heat(node);
 			const w = warmth(node);
-			const pulse = reduced ? 1 : 1 + 0.14 * h * Math.sin(time * 2 + node.phase);
 			const r = radiusOf(node) * (node.id === focus ? 1.15 : 1);
 			const at = wobble(node);
 			ctx.globalAlpha = dim ? 0.15 : 1;
 
-			if (h > 0) {
-				const reach = r + 8 + h * 56 * pulse;
-				const glow = ctx.createRadialGradient(at.x, at.y, r * 0.4, at.x, at.y, reach);
-				glow.addColorStop(0, palette.glow);
-				glow.addColorStop(1, 'transparent');
-				ctx.globalAlpha = (dim ? 0.08 : 0.25 + 0.55 * h) * pulse;
-				ctx.fillStyle = glow;
-				ctx.beginPath();
-				ctx.arc(at.x, at.y, reach, 0, Math.PI * 2);
-				ctx.fill();
-				ctx.globalAlpha = dim ? 0.15 : 1;
-			}
-
-			ctx.fillStyle = h > 0 ? palette.glow : palette.quiet;
+			ctx.fillStyle = h > 0 ? palette.visited : palette.quiet;
 			ctx.beginPath();
 			ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
 			ctx.fill();

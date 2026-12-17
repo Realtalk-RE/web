@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { featureOn } from '../../src/lib/features.js';
 import {
+	ADMIN_MAP,
 	DEAL_STAGES,
 	FUNNEL_TABS,
 	MENU,
@@ -88,6 +89,12 @@ test('Site map is a link beside the search bar, not a tab', () => {
 	assert.ok(!MENU.some((group) => group.href === '/site-map'));
 });
 
+test('the admin site map stays out of the lists everyone sees', () => {
+	const shared = [...MENU.flatMap((group) => group.items), ...MENU_EXTRAS];
+	assert.equal(ADMIN_MAP.href, '/admin');
+	assert.ok(!shared.some((item) => item.href === ADMIN_MAP.href));
+});
+
 test('Map has its own tabs, with Markets second', () => {
 	assert.deepEqual(
 		MAP_TABS.map((tab) => tab.label),
@@ -106,6 +113,7 @@ test('the menu selects the one link that best matches the address', () => {
 	assert.equal(selected('/markets/AUS'), '/markets');
 	assert.equal(selected('/guides'), '/guides');
 	assert.equal(selected('/site-map'), '/site-map');
+	assert.equal(selected('/admin'), '/admin');
 	assert.equal(selected('/map'), '');
 	assert.equal(selected('/'), '');
 });

@@ -27,6 +27,11 @@ bottom. The spot beside the search bar is a `searchEnd` slot added to the header
 (`src/lib/components/Masthead/Masthead.svelte`); that change also has to be made in
 `systems/design` or the next `pnpm design:sync` will undo it.
 
+**Admin site map** (`/admin`) shows views and visitors for every page over the last 30 days. Only
+editors can open it: people whose verified email is in the server's `ARTICLE_EDITOR_EMAILS`, or whose
+account is in `ARTICLE_REVIEWERS`. They see a link to it at the end of the More group, and in the
+phone drawer. Nobody else sees the link.
+
 Code: the lists are `MENU` and `MENU_EXTRAS` in `src/lib/nav.js`. The column is
 `src/lib/SiteMenu.svelte`, placed by `src/lib/RailHost.svelte`; whether it is open lives in
 `siteMenu` in `src/lib/rail.svelte.js`.

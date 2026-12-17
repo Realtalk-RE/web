@@ -1,9 +1,10 @@
 <script>
 	import { onMount } from 'svelte';
-	import { useClerkContext } from 'svelte-clerk';
+	import { getToken, useClerkContext } from 'svelte-clerk';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { signInHref } from '#lib/auth';
+	import { isEditor } from '#lib/articles.js';
 	import { BETA, feedbackHref } from '#lib/beta.js';
 	import SideRail from '#lib/components/SideRail/SideRail.svelte';
 	import { accountPhoto } from '#lib/forums/api.js';
@@ -11,7 +12,7 @@
 	import { listProfiles } from '#lib/market/markets.js';
 	import { onMemberPulled } from '#lib/memberApi.js';
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
-	import { PAGES, activeSection, currentMenuHref, profilePath } from '#lib/nav.js';
+	import { ADMIN_MAP, PAGES, activeSection, currentMenuHref, profilePath } from '#lib/nav.js';
 	import { rail, closeRail, closeSiteMenu, openRail, siteMenu } from '#lib/rail.svelte.js';
 	import SiteMenu from '#lib/SiteMenu.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -41,6 +42,23 @@
 			() => {}
 		);
 	});
+
+	let editorId = $state('');
+
+	$effect(() => {
+		const id = userId;
+		if (!id || editorId === id || !(rail.open || siteMenu.open)) return;
+		getToken()
+			.then(isEditor)
+			.then(
+				(allowed) => {
+					if (allowed) editorId = id;
+				},
+				() => {}
+			);
+	});
+
+	const editor = $derived(!!userId && editorId === userId);
 
 	const canSubscribe = $derived(!(userId && subscribed.userId === userId && subscribed.value));
 	const subscribe = $derived(canSubscribe ? 'Subscribe' : null);
@@ -77,7 +95,12 @@
 			: null
 	);
 
-	const resources = [PAGES.guides, PAGES.ask, PAGES.mentorship];
+	const resources = $derived([
+		PAGES.guides,
+		PAGES.ask,
+		PAGES.mentorship,
+		...(editor ? [ADMIN_MAP] : [])
+	]);
 	const footer = $derived([
 		...(BETA ? [{ label: 'Send feedback', href: feedbackHref(page.url.pathname) }] : [])
 	]);
@@ -137,6 +160,7 @@
 			<SiteMenu
 				active={activeSection(page.url.pathname)}
 				current={currentMenuHref(page.url)}
+				{editor}
 				feedback={BETA ? feedbackHref(page.url.pathname) : ''}
 			/>
 		</div>

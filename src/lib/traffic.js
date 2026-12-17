@@ -42,6 +42,7 @@ export async function trafficSummary(token) {
 	const res = await fetch('/api/v1/traffic/summary', {
 		headers: { Authorization: `Bearer ${token}` }
 	});
+	if (res.status === 403) return { access: 'denied' };
 	if (!res.ok) throw new Error('Could not load traffic.');
-	return res.json();
+	return { access: 'allowed', ...(await res.json()) };
 }

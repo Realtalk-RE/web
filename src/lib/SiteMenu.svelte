@@ -1,12 +1,13 @@
 <script>
 	import Icon from '#lib/components/Icon/Icon.svelte';
-	import { MENU, MENU_EXTRAS } from '#lib/nav.js';
+	import { ADMIN_MAP, MENU, MENU_EXTRAS } from '#lib/nav.js';
 
-	let { active = '', current = '', feedback = '' } = $props();
+	let { active = '', current = '', feedback = '', editor = false } = $props();
 
 	const more = $derived([
 		...MENU_EXTRAS,
-		...(feedback ? [{ label: 'Send feedback', href: feedback }] : [])
+		...(feedback ? [{ label: 'Send feedback', href: feedback }] : []),
+		...(editor ? [ADMIN_MAP] : [])
 	]);
 
 	const holdsCurrent = (items) => items.some((item) => item.href === current);

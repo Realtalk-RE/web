@@ -61,10 +61,13 @@
 		if (!open || variant !== 'desktop') return null;
 		const rect = origin?.()?.getBoundingClientRect();
 		if (!rect) return null;
+		const room = document.documentElement.clientWidth - VIEWPORT_MARGIN_PX * 2;
+		const width = Math.min(Math.max(rect.width + BAR_INSET_X_PX * 2, DESKTOP_WIDTH_PX), room);
+		const centered = rect.left + rect.width / 2 - width / 2;
 		return {
-			left: Math.max(rect.left - BAR_INSET_X_PX, VIEWPORT_MARGIN_PX),
+			left: Math.min(Math.max(centered, VIEWPORT_MARGIN_PX), VIEWPORT_MARGIN_PX + room - width),
 			top: rect.top + (rect.height - FIELD_HEIGHT_PX) / 2 - BAR_INSET_Y_PX,
-			width: rect.width + BAR_INSET_X_PX * 2
+			width
 		};
 	});
 
@@ -126,6 +129,7 @@
 	const BAR_INSET_Y_PX = 8;
 	const FIELD_HEIGHT_PX = 40;
 	const VIEWPORT_MARGIN_PX = 8;
+	const DESKTOP_WIDTH_PX = 768;
 	const DIALOG_RADIUS_PX = 24;
 
 	function prefersReducedMotion() {
@@ -518,7 +522,7 @@
 	}
 
 	.rt-search--desktop .rt-search__dialog {
-		width: min(35rem, calc(100% - 2rem));
+		width: min(48rem, calc(100% - 2rem));
 		max-height: calc(100vh - 2rem);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
