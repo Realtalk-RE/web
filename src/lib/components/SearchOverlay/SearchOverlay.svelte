@@ -582,7 +582,7 @@
 		margin: 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
-		font-weight: var(--rt-weight-medium);
+		font-weight: var(--rt-weight-semibold);
 	}
 
 	.rt-search__field {
@@ -639,7 +639,7 @@
 		font: inherit;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: var(--rt-weight-medium);
+		font-weight: var(--rt-weight-semibold);
 		cursor: pointer;
 		transition:
 			background var(--rt-motion-press) var(--rt-motion-ease),
@@ -667,7 +667,7 @@
 		font: inherit;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		font-weight: var(--rt-weight-medium);
+		font-weight: var(--rt-weight-semibold);
 		cursor: pointer;
 		transition:
 			background var(--rt-motion-press) var(--rt-motion-ease),
@@ -743,7 +743,7 @@
 
 	.rt-search__hit-words b {
 		overflow: hidden;
-		font-weight: var(--rt-weight-medium);
+		font-weight: var(--rt-weight-semibold);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -772,7 +772,7 @@
 		background: none;
 		color: var(--rt-blue-text);
 		font: inherit;
-		font-weight: var(--rt-weight-medium);
+		font-weight: var(--rt-weight-semibold);
 		cursor: pointer;
 	}
 
@@ -836,7 +836,7 @@
 	}
 
 	.rt-search__market-top b {
-		font-weight: var(--rt-weight-medium);
+		font-weight: var(--rt-weight-semibold);
 	}
 
 	.rt-search__market-metric {
@@ -990,7 +990,7 @@
 	.rt-search__story-words b {
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
-		font-weight: var(--rt-weight-medium);
+		font-weight: var(--rt-weight-semibold);
 	}
 
 	.rt-search__story-words span {

@@ -66,7 +66,7 @@
 		type="button"
 		class="rt-sort-menu__trigger"
 		class:rt-sort-menu__trigger--heading={heading}
-		class:rt-sort-menu__trigger--title={size === 'title'}
+		class:rt-sort-menu__trigger--body={size === 'body'}
 		class:rt-sort-menu__trigger--open={open}
 		aria-haspopup="listbox"
 		aria-expanded={open}
@@ -75,7 +75,7 @@
 		onclick={() => (open = !open)}
 	>
 		<span>{current || label}</span>
-		<span class="rt-sort-menu__chevron"><Icon name="chevron-down" size={heading ? 24 : size === 'title' ? 20 : 16} /></span>
+		<span class="rt-sort-menu__chevron"><Icon name="chevron-down" size={heading ? 24 : 16} /></span>
 	</button>
 {/snippet}
 
@@ -172,20 +172,20 @@
 		letter-spacing: var(--rt-display-tracking);
 	}
 
-	.rt-sort-menu__trigger--title {
+	.rt-sort-menu__trigger--body {
 		height: auto;
 		padding: var(--rt-space-1) var(--rt-space-2);
 		gap: var(--rt-space-1);
 		background: transparent;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: 400;
-		letter-spacing: var(--rt-title-tracking);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: var(--rt-body-weight);
+		letter-spacing: var(--rt-body-tracking);
 	}
-	.rt-sort-menu__trigger--title:hover,
-	.rt-sort-menu__trigger--title.rt-sort-menu__trigger--open {
+	.rt-sort-menu__trigger--body:hover,
+	.rt-sort-menu__trigger--body.rt-sort-menu__trigger--open {
 		background: var(--rt-wash);
 	}
 

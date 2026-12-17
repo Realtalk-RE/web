@@ -341,7 +341,7 @@
 	<div class="feed__filter">
 		<span class="feed__filter-label">{feed.label}</span>
 		<SortMenu
-			size="title"
+			size="body"
 			label={`Show in ${feed.label}`}
 			options={[{ id: 'all', label: 'All' }, ...feed.options]}
 			selected={everything ? ['all', ...chosen] : chosen}
@@ -576,19 +576,20 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--rt-space-4);
+		gap: var(--rt-space-3);
 		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__filter {
 		display: flex;
 		align-items: center;
-		gap: var(--rt-space-2);
+		gap: var(--rt-space-1);
 	}
 	.feed__filter-label {
 		color: var(--rt-ink-2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		white-space: nowrap;
 	}
 	.feed__columns {
 		display: grid;

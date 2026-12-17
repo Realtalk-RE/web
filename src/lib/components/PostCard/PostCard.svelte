@@ -302,7 +302,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--rt-space-1);
 	}
 	.rt-post-card__handle {
 		font-weight: 600;
