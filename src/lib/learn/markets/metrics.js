@@ -87,6 +87,20 @@ export const GROUPS = [
 		]
 	},
 	{
+		id: 'schools',
+		title: 'Schools',
+		metrics: [
+			{
+				key: 'school_rank',
+				label: 'Public school test scores',
+				format: (n) => `Better than ${n}% of the state`,
+				help: 'Reading and math results on the state test at public schools here, ranked against every public school in the same state and weighted by students tested. 50% is the state middle. From federal EDFacts data for the school year shown; newer years are not yet in the free federal mirror.'
+			},
+			{ key: 'schools_counted', label: 'Public schools counted', format: fmt.int },
+			{ key: 'school_year', label: 'School year of the test results', format: fmt.text }
+		]
+	},
+	{
 		id: 'people',
 		title: 'People',
 		metrics: [
@@ -136,6 +150,24 @@ export const GROUPS = [
 				help: 'Price ÷ a year’s rent. Lower is better for rentals; under about 15 tends to cash flow.'
 			},
 			{ key: 'price_growth_1y', label: 'Home prices, 1 year', format: fmt.signedPct },
+			{
+				key: 'price_growth_10y',
+				label: 'Home values, last 10 years, per year',
+				format: fmt.signedPct,
+				up: true
+			},
+			{
+				key: 'home_value_history',
+				label: 'Home values, long run',
+				format: fmt.text,
+				help: 'Zillow home values from the first year it has for this metro to now, as a yearly rate.'
+			},
+			{
+				key: 'rent_history',
+				label: 'Asking rents, long run',
+				format: fmt.text,
+				help: 'Zillow asking rents from the first year it has for this metro to now, as a yearly rate.'
+			},
 			{
 				key: 'rent_growth_1y',
 				label: 'Asking rents, last 12 months',

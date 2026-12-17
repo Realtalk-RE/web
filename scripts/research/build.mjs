@@ -38,6 +38,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { typicalRental } from '../../src/lib/learn/markets/cashflow.js';
 import { addExtras } from './extras.mjs';
+import { addSchools, SCHOOL_SOURCE } from './schools.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CACHE = join(ROOT, '.cache', 'research');
@@ -1294,6 +1295,7 @@ async function main() {
 	};
 	await mkdir(dirname(OUT), { recursive: true });
 	await addExtras(body);
+	await addSchools(body, { hoods });
 	await writeFile(OUT, JSON.stringify(body));
 	await writeFile(
 		HOODS_OUT,
@@ -1303,7 +1305,8 @@ async function main() {
 				{
 					name: `U.S. Census Bureau American Community Survey (${ACS5_YEAR - 4}–${ACS5_YEAR} 5-year, by zip code)`,
 					url: 'https://www.census.gov/programs-surveys/acs.html'
-				}
+				},
+				SCHOOL_SOURCE
 			],
 			hoods
 		})

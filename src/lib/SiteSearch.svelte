@@ -7,6 +7,7 @@
 	import { allMarkets, listProfiles } from '#lib/market/markets.js';
 	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
 	import { listFeed, searchPeople } from '#lib/forums/api.js';
+	import { placeName, searchPlaces } from '#lib/learn/markets/data.js';
 	import { ALL_EPISODES, listEpisodes, listShows } from '#lib/podcasts/data.js';
 	import { topics } from '#lib/topics.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
@@ -36,6 +37,7 @@
 	let profiles = $state({});
 	let people = $state([]);
 	let cityHits = $state([]);
+	let researchHits = $state([]);
 	let shows = $state([]);
 	let episodes = $state([]);
 	let loaded = false;
@@ -158,6 +160,34 @@
 		};
 	});
 
+	$effect(() => {
+		const words = query.trim();
+		if (!open || words.length < 2) {
+			researchHits = [];
+			return;
+		}
+		let live = true;
+		const timer = setTimeout(async () => {
+			const found = await searchPlaces(words).catch(() => []);
+			if (live) researchHits = found.filter((r) => r.kind === 'market').slice(0, 3);
+		}, 200);
+		return () => {
+			live = false;
+			clearTimeout(timer);
+		};
+	});
+
+	const researchItems = $derived(
+		researchHits.map((r) => ({
+			id: `research:${r.id}`,
+			kind: 'Market research',
+			title: placeName(r),
+			meta: 'David’s take, scores, jobs, schools and neighborhoods',
+			href: `/map/markets/${r.id}`,
+			haystack: normalize(`${r.name} ${r.state} market research city`)
+		}))
+	);
+
 	const cityItems = $derived(
 		cityHits
 			.filter(
@@ -200,6 +230,7 @@
 					...ranked(propertyItems),
 					...ranked(articleItems),
 					...ranked(forumItems),
+					...ranked(researchItems),
 					...ranked(marketItems),
 					...ranked(cityItems),
 					...ranked(peopleItems),

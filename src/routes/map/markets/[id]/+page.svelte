@@ -15,6 +15,8 @@
 	import ResearchBody from '#lib/learn/markets/ResearchBody.svelte';
 	import SourceLine from '#lib/learn/markets/SourceLine.svelte';
 	import { TIERS, fmt } from '#lib/learn/markets/metrics.js';
+	import { STATES } from '#lib/learn/markets/quiz.js';
+	import { jobMarket } from '#lib/learn/markets/jobs.js';
 	import {
 		childrenOf,
 		getMarket,
@@ -45,14 +47,51 @@
 	});
 
 	const place = $derived(placeName(market));
-	const chain = $derived(market ? lineage(all, market) : []);
-	const nearby = $derived(market ? childrenOf(all, market.id) : []);
-	// Usually all one tier; a major metro can also have small towns with no bigger city close by.
-	const nearbyTitle = $derived.by(() => {
-		const tiers = new Set(nearby.map((m) => m.tier));
-		const label = tiers.size === 1 ? TIERS[[...tiers][0]]?.plural : 'Smaller markets';
-		return `${label ?? 'Markets'} near ${market?.name ?? ''}`;
+	const jobText = $derived(
+		market
+			? jobMarket({
+					name: market.name,
+					industries: market.industries,
+					metrics: market.metrics,
+					employers: market.employers
+				})
+			: []
+	);
+	const pageSources = $derived.by(() => {
+		const mine = STATES[market?.state] ?? '';
+		return (market?.sources ?? []).filter(
+			(s) =>
+				!s.name.includes('FBI') ||
+				(mine && s.name.includes(mine)) ||
+				!Object.values(STATES).some((n) => s.name.includes(n))
+		);
 	});
+	const summaryMonth = $derived.by(() => {
+		const m = market?.summary?.as_of;
+		return m
+			? new Date(`${m}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+			: '';
+	});
+	const chain = $derived(market ? lineage(all, market) : []);
+	const NEAR_MILES = 120;
+	const rad = (d) => (d * Math.PI) / 180;
+	function milesTo(a, b) {
+		const h =
+			Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
+			Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
+		return 3959 * 2 * Math.asin(Math.sqrt(h));
+	}
+	const here = $derived(all.find((m) => m.id === market?.id));
+	const around = $derived.by(() => {
+		if (!isNum(here?.lat) || !isNum(here?.lon)) return [];
+		return all
+			.filter((m) => m.id !== here.id && isNum(m.lat) && isNum(m.lon))
+			.map((m) => ({ ...m, distance_mi: Math.round(milesTo(here, m)) }))
+			.filter((m) => m.distance_mi <= NEAR_MILES)
+			.sort((a, b) => a.distance_mi - b.distance_mi);
+	});
+	let shown = $state({ secondary: false, tertiary: false });
+	const NEAR_TIERS = ['secondary', 'tertiary'];
 	const parent = $derived(chain.at(-1));
 	const tier = $derived(TIERS[market?.tier]);
 	const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
@@ -61,6 +100,8 @@
 		{ id: 'size', label: 'Most people first' },
 		{ id: 'cashflow', label: 'Best cash flow' },
 		{ id: 'ptr', label: 'Lowest price to rent' },
+		{ id: 'schools', label: 'Best school scores' },
+		{ id: 'renters', label: 'Most renters' },
 		{ id: 'name', label: 'Zip code' },
 		{ id: 'age', label: 'Newest homes first' },
 		{ id: 'rent', label: 'Highest rent first' }
@@ -73,6 +114,10 @@
 			if (hoodSort === 'rent') return (b.metrics?.median_rent ?? 0) - (a.metrics?.median_rent ?? 0);
 			if (hoodSort === 'ptr')
 				return (a.metrics?.price_to_rent ?? 999) - (b.metrics?.price_to_rent ?? 999);
+			if (hoodSort === 'schools')
+				return (b.metrics?.school_rank ?? -1) - (a.metrics?.school_rank ?? -1);
+			if (hoodSort === 'renters')
+				return (b.metrics?.renter_share ?? -1) - (a.metrics?.renter_share ?? -1);
 			if (hoodSort === 'cashflow')
 				return (b.scores?.cashflow?.score ?? -1) - (a.scores?.cashflow?.score ?? -1);
 			return (b.metrics?.population ?? 0) - (a.metrics?.population ?? 0);
@@ -137,7 +182,7 @@
 		: 'Real estate market research for investors.'}
 />
 
-<PageSheet title={place || 'Market'} intro={market?.summary || tier?.note || ''}>
+<PageSheet title={place || 'Market'} intro={market?.summary?.verdict || tier?.note || ''}>
 	<div class="mp">
 		<nav class="mp__crumbs" aria-label="Breadcrumb">
 			<a href="/map">Map</a> ›
@@ -171,7 +216,80 @@
 			</Button>
 
 			<MarketGate>
+				{#if market.summary}
+					<section aria-label="David’s take on {place}" class="mp__section">
+						<SectionHead title="David’s take" level={2} size="title" />
+						<div class="mp__take">
+							{#each market.summary.text.split(/\n\s*\n/) as para, i (i)}
+								<p>{para}</p>
+							{/each}
+						</div>
+						<p class="mp__muted">
+							AI summary in David’s voice, written only from the numbers on this page{summaryMonth
+								? `, as of ${summaryMonth}`
+								: ''}. Run your own numbers before you buy.
+						</p>
+					</section>
+				{/if}
+
 				<MarketCharts id={market.id} {place} />
+
+				{#if jobText.length || industries.length || market.employers?.length}
+					<section aria-label="{market.name} job market" class="mp__section">
+						<SectionHead title="Job market" level={2} size="title" />
+						{#if jobText.length}
+							<div class="mp__take">
+								{#each jobText as para, i (i)}
+									<p>{para}</p>
+								{/each}
+							</div>
+						{/if}
+						{#if !market.preview}
+							<div class="mp__pair">
+								{#if industries.length}
+									<section aria-label="Biggest industries" class="mp__section">
+										<SectionHead title="Biggest industries" level={2} size="title" />
+										<Card><FigureList figures={industries} /></Card>
+									</section>
+								{/if}
+								{#if market.employers?.length}
+									<section aria-label="Big employers moving in" class="mp__section">
+										<SectionHead title="Big employers moving in" level={2} size="title" />
+										<Card>
+											<ul class="mp__employers">
+												{#each market.employers as e, i (`${e.name}-${i}`)}
+													<li>
+														<span class="mp__employer">
+															{#if e.url}<a href={e.url} rel="noopener" target="_blank">{e.name}</a
+																>{:else}{e.name}{/if}
+															<span class="mp__muted"
+																>{[
+																	e.city,
+																	STAGE[e.status],
+																	e.opens
+																		? `${e.status === 'open' ? 'opened' : 'opens'} ${e.opens}`
+																		: ''
+																]
+																	.filter(Boolean)
+																	.join(' · ')}</span
+															>
+														</span>
+														{#if isNum(e.jobs)}<span class="mp__muted">{fmt.int(e.jobs)} jobs</span
+															>{/if}
+													</li>
+												{/each}
+											</ul>
+											<p class="mp__muted">
+												From company and state announcements since 2023. Each one links to its
+												source.
+											</p>
+										</Card>
+									</section>
+								{/if}
+							</div>
+						{/if}
+					</section>
+				{/if}
 
 				<ResearchBody
 					{place}
@@ -190,50 +308,6 @@
 							? `, all ${market.hood_count} zip-code neighborhoods`
 							: ''} and side-by-side comparisons with any market."
 					/>
-				{/if}
-
-				{#if !market.preview && (industries.length || market.employers?.length)}
-					<div class="mp__pair">
-						{#if industries.length}
-							<section aria-label="Biggest industries" class="mp__section">
-								<SectionHead title="Biggest industries" level={2} size="title" />
-								<Card><FigureList figures={industries} /></Card>
-							</section>
-						{/if}
-						{#if market.employers?.length}
-							<section aria-label="Big employers moving in" class="mp__section">
-								<SectionHead title="Big employers moving in" level={2} size="title" />
-								<Card>
-									<ul class="mp__employers">
-										{#each market.employers as e, i (`${e.name}-${i}`)}
-											<li>
-												<span class="mp__employer">
-													{#if e.url}<a href={e.url} rel="noopener" target="_blank">{e.name}</a
-														>{:else}{e.name}{/if}
-													<span class="mp__muted"
-														>{[
-															e.city,
-															STAGE[e.status],
-															e.opens
-																? `${e.status === 'open' ? 'opened' : 'opens'} ${e.opens}`
-																: ''
-														]
-															.filter(Boolean)
-															.join(' · ')}</span
-													>
-												</span>
-												{#if isNum(e.jobs)}<span class="mp__muted">{fmt.int(e.jobs)} jobs</span
-													>{/if}
-											</li>
-										{/each}
-									</ul>
-									<p class="mp__muted">
-										From company and state announcements since 2023. Each one links to its source.
-									</p>
-								</Card>
-							</section>
-						{/if}
-					</div>
 				{/if}
 
 				{#if !market.preview && market.str_rules?.length}
@@ -266,18 +340,41 @@
 					</section>
 				{/if}
 
-				{#if nearby.length}
-					<section aria-label="Markets nearby" class="mp__section">
-						<SectionHead title={nearbyTitle} level={2} size="title" />
-						<ul class="mp__grid">
-							{#each nearby as m (m.id)}
-								<li>
-									<MarketCard market={m} near={market.name} nearby={childrenOf(all, m.id).length} />
-								</li>
-							{/each}
-						</ul>
-					</section>
-				{/if}
+				<section aria-label="Markets near {market.name}" class="mp__section">
+					<SectionHead title="Markets near {market.name}" level={2} size="title" />
+					<div class="mp__near-actions">
+						{#each NEAR_TIERS as t (t)}
+							{@const count = around.filter((m) => m.tier === t).length}
+							<Button
+								variant={shown[t] ? 'primary' : 'tint'}
+								size="compact"
+								disabled={!count}
+								aria-pressed={shown[t]}
+								onclick={() => (shown = { ...shown, [t]: !shown[t] })}
+							>
+								{shown[t] ? 'Hide' : 'Show'}
+								{TIERS[t].plural.toLowerCase()} · {count}
+							</Button>
+						{/each}
+					</div>
+					<p class="mp__muted">Within {NEAR_MILES} miles of {market.name}, closest first.</p>
+					{#each NEAR_TIERS as t (t)}
+						{#if shown[t]}
+							<SectionHead title={TIERS[t].plural} level={3} size="title" />
+							<ul class="mp__grid">
+								{#each around.filter((m) => m.tier === t) as m (m.id)}
+									<li>
+										<MarketCard
+											market={m}
+											near={market.name}
+											nearby={childrenOf(all, m.id).length}
+										/>
+									</li>
+								{/each}
+							</ul>
+						{/if}
+					{/each}
+				</section>
 
 				{#if !market.preview}
 					<section aria-label="Neighborhoods" class="mp__section">
@@ -301,7 +398,31 @@
 								{#each showAllHoods ? hoods : hoods.slice(0, HOOD_PAGE) as h (h.id)}
 									<li>
 										<a class="mp__hood" href="/map/markets/{market.id}/{h.id}">
-											<span class="mp__hood-name">{h.name}</span>
+											<span class="mp__hood-text">
+												<span class="mp__hood-name">{h.name}</span>
+												<span class="mp__hood-facts">
+													{[
+														isNum(h.metrics?.median_price) &&
+															`${fmt.money(h.metrics.median_price)} median value`,
+														isNum(h.metrics?.median_rent) &&
+															`${fmt.rent(h.metrics.median_rent)} rent`,
+														isNum(h.metrics?.price_to_rent) &&
+															`price to rent ${fmt.ratio(h.metrics.price_to_rent)}`,
+														isNum(h.metrics?.rent_growth_1y) &&
+															`${fmt.signedPct(h.metrics.rent_growth_1y)} rent, 1 yr`,
+														isNum(h.metrics?.renter_share) &&
+															`${Math.round(h.metrics.renter_share)}% renters`,
+														isNum(h.metrics?.rental_vacancy_rate) &&
+															`${h.metrics.rental_vacancy_rate}% of rentals empty`,
+														isNum(h.metrics?.school_rank) &&
+															`schools beat ${h.metrics.school_rank}% of ${market.state}`,
+														isNum(h.metrics?.median_home_age) &&
+															`homes ${Math.round(h.metrics.median_home_age)} yrs old`
+													]
+														.filter(Boolean)
+														.join(' · ')}
+												</span>
+											</span>
 											{#if h.scores?.cashflow}
 												<span class="mp__hood-heat"
 													><ScoreMeter
@@ -311,20 +432,6 @@
 													/></span
 												>
 											{/if}
-											<span class="mp__hood-facts">
-												{[
-													isNum(h.metrics?.median_rent) &&
-														`${fmt.rent(h.metrics.median_rent)} rent`,
-													isNum(h.metrics?.price_to_rent) &&
-														`price to rent ${fmt.ratio(h.metrics.price_to_rent)}`,
-													isNum(h.metrics?.rent_growth_1y) &&
-														`${fmt.signedPct(h.metrics.rent_growth_1y)} rent, 1 yr`,
-													isNum(h.metrics?.median_home_age) &&
-														`homes ${Math.round(h.metrics.median_home_age)} yrs old`
-												]
-													.filter(Boolean)
-													.join(' · ')}
-											</span>
 										</a>
 									</li>
 								{/each}
@@ -344,7 +451,7 @@
 					</section>
 				{/if}
 
-				<SourceLine sources={market.sources ?? []} asOf={market.as_of} />
+				<SourceLine sources={pageSources} asOf={market.as_of} collapsed />
 			</MarketGate>
 		{/if}
 	</div>
@@ -380,6 +487,23 @@
 		font-weight: var(--rt-title-weight);
 		color: var(--rt-blue-text);
 		margin-top: -1rem;
+	}
+	.mp__take {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-3);
+		max-width: var(--rt-width-wide);
+	}
+	.mp__take p {
+		margin: 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink);
+	}
+	.mp__near-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--rt-space-2);
 	}
 	.mp__section {
 		display: flex;
@@ -437,8 +561,8 @@
 	}
 	.mp__hood {
 		display: grid;
-		grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 12rem) minmax(0, 2fr);
-		gap: 1rem;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--rt-space-4);
 		align-items: center;
 		padding: var(--rt-space-4) 0.5rem;
 		border-bottom: 1px solid var(--rt-line);
@@ -449,6 +573,12 @@
 		.mp__hood:hover {
 			background: var(--rt-motion-tint);
 		}
+	}
+	.mp__hood-text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-1);
+		min-width: 0;
 	}
 	.mp__hood-name {
 		font-weight: var(--rt-title-weight);
