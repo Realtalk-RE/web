@@ -120,11 +120,24 @@ function declarationsIn(text, firstLine) {
 }
 
 const RAW_ELEMENT = /<(button|input|select|textarea|dialog)\b/g;
+const BREAKPOINTS_PX = [768, 1024, 1280];
+const MEDIA_WIDTH = /\((?:min|max)-width\s*:\s*(\d*\.?\d+)(px|rem|em)\s*\)/g;
+const FRAME_MAX_PX = 640;
+
+function isBreakpoint(amount, unit) {
+	const px = toPx(amount, unit);
+	return BREAKPOINTS_PX.some((edge) => Math.abs(px - edge) < 1 || Math.abs(px - (edge - 1)) < 0.5);
+}
+
+function lineAt(text, index, firstLine) {
+	return firstLine + text.slice(0, index).split('\n').length - 1;
+}
 
 function scanFile(file) {
 	const source = fs.readFileSync(file, 'utf8');
 	const hits = [];
 	const isComponent = file.includes(`${path.sep}src${path.sep}lib${path.sep}components${path.sep}`);
+	const isRoute = /\+(page|layout|error)\.svelte$/.test(file);
 	if (!isComponent) {
 		const markup = source.replace(/<(style|script)[\s\S]*?<\/\1>/g, (block) =>
 			block.replace(/[^\n]/g, ' ')
@@ -140,6 +153,27 @@ function scanFile(file) {
 		for (const decl of declarationsIn(block[1], firstLine)) {
 			for (const rule of violationsFor(decl.property, decl.value)) {
 				hits.push({ rule, line: decl.line, text: `${decl.property}: ${decl.value.trim()}` });
+			}
+			if (isRoute && decl.property === 'max-width') {
+				const wide = [...stripFunctions(decl.value).matchAll(LENGTH)].some(
+					(match) => toPx(Number(match[1]), match[2]) > FRAME_MAX_PX
+				);
+				if (wide)
+					hits.push({
+						rule: 'page-frame',
+						line: decl.line,
+						text: `max-width: ${decl.value.trim()}`
+					});
+			}
+		}
+		for (const media of block[1].matchAll(/@media[^{]*/g)) {
+			for (const width of media[0].matchAll(MEDIA_WIDTH)) {
+				if (isBreakpoint(Number(width[1]), width[2])) continue;
+				hits.push({
+					rule: 'breakpoint',
+					line: lineAt(block[1], media.index, firstLine),
+					text: media[0].trim()
+				});
 			}
 		}
 	}

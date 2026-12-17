@@ -97,8 +97,8 @@
 	.site-menu__link {
 		display: block;
 		padding: var(--rt-space-2) var(--rt-space-3) var(--rt-space-2) var(--rt-space-7);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
+		font-size: var(--rt-small-size);
+		line-height: var(--rt-small-line);
 		color: var(--rt-ink-2);
 		text-decoration: none;
 		border-radius: var(--rt-radius-well);

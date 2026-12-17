@@ -1,6 +1,6 @@
 <script>
 	let {
-		padding = '0.75rem',
+		padding = 'var(--rt-space-5)',
 		plainOnPhone = false,
 		flat = false,
 		media,

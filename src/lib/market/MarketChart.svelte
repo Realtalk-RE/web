@@ -2,7 +2,7 @@
 	let { data, active = 'price', onpick } = $props();
 
 	const H = 240;
-	const PAD = { top: 12, right: 64, bottom: 26, left: 48 };
+	const PAD = { top: 24, right: 0, bottom: 26, left: 0 };
 	const innerH = H - PAD.top - PAD.bottom;
 	const clipId = `mchart-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -86,13 +86,7 @@
 				y1={y(t)}
 				y2={y(t)}
 			/>
-			<text
-				class="mchart__axis"
-				x={PAD.left - 8}
-				y={y(t)}
-				text-anchor="end"
-				dominant-baseline="middle">{t > 0 ? '+' : ''}{t}%</text
-			>
+			<text class="mchart__axis" x={PAD.left} y={y(t) - 6}>{t > 0 ? '+' : ''}{t}%</text>
 		{/each}
 		{#each xTicks as i (i)}
 			<text
@@ -105,7 +99,7 @@
 
 		<defs>
 			<clipPath id={clipId}>
-				<rect x={PAD.left} y={PAD.top - 4} width={innerW + 8} height={innerH + 8} />
+				<rect x={PAD.left - 4} y={PAD.top - 4} width={innerW + 8} height={innerH + 8} />
 			</clipPath>
 		</defs>
 		{#each ordered as s (s.id)}
@@ -122,7 +116,7 @@
 		{#if picked && lastIndex(picked) >= 0}
 			{@const i = lastIndex(picked)}
 			<circle class="mchart__end" cx={x(i)} cy={y(picked.pct[i])} r="4.5" fill={picked.color} />
-			<text class="mchart__end-label" x={x(i) + 9} y={y(picked.pct[i])} dominant-baseline="middle"
+			<text class="mchart__end-label" x={x(i)} y={y(picked.pct[i]) - 12} text-anchor="end"
 				>{pct(picked.pct[i])}</text
 			>
 		{/if}

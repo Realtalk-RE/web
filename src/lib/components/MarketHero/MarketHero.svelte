@@ -41,7 +41,7 @@
 		width: 100%;
 		min-height: min(34rem, 70vh);
 		overflow: hidden;
-		background: var(--rt-wash);
+		background: var(--rt-ink);
 		font-family: var(--rt-font-family);
 		color: var(--rt-on-cta);
 	}
@@ -94,7 +94,7 @@
 	}
 	@media (max-width: 767px) {
 		.rt-market-hero {
-			min-height: min(48rem, 88svh);
+			min-height: min(28rem, 60svh);
 		}
 		.rt-market-hero__blur-step {
 			-webkit-mask-image: linear-gradient(to top, var(--rt-ink) var(--rt-blur-solid), transparent var(--rt-blur-end));
@@ -132,9 +132,7 @@
 		gap: 0.5rem;
 		box-sizing: border-box;
 		width: 100%;
-		max-width: 64rem;
-		margin-inline: auto;
-		padding: var(--rt-space-8) var(--rt-gutter) 3rem;
+		padding: var(--rt-space-8) var(--rt-frame-inset) var(--rt-space-7);
 	}
 	.rt-market-hero__mark {
 		display: inline-flex;
