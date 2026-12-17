@@ -127,10 +127,10 @@ nothing moves to a different place. Each line is a size, spacing, colour or surf
 
 ### Feed
 
-- [ ] Use the 16px phone edge and the shared desktop frame instead of its own 12px edge.
-- [ ] Filter row: the value ("All") is 20px beside a 12px label. Make both one size.
-- [ ] Start here tiles: drop the outline, keep the icon and text.
-- [ ] Posts and stories: plain rows, one separator, no box.
+- [x] Use the 16px phone edge and the shared desktop frame instead of its own 12px edge.
+- [x] Filter row: the value ("All") is 20px beside a 12px label. Make both one size.
+- [x] Start here tiles: drop the outline, keep the icon and text.
+- [x] Posts and stories: plain rows, one separator, no box.
 - [ ] Tool cards ("Run the numbers on a deal"): an outlined card with a grey box inside it and
       an outlined button inside that. Three nested surfaces. Reduce to one.
 - [ ] Loading skeletons: match the shape of the rows they stand in for.
@@ -145,14 +145,14 @@ a break between sections. Inside it, the dates strip has a grey outline on the g
 its two stories are divided by rules. On desktop a white tool card sits flush against it with
 a vertical rule between.
 
-- [ ] Give it space on all sides: 32px above and below on phones, 48px on desktop, and the
+- [x] Give it space on all sides: 32px above and below on phones, 48px on desktop, and the
       page gutter left and right, so the feed visibly stops and starts again.
-- [ ] Make it one rounded block (card radius) instead of an edge-to-edge band.
-- [ ] Colour: replace the flat grey with the accent wash the tokens already define
+- [x] Make it one rounded block (card radius) instead of an edge-to-edge band.
+- [x] Colour: replace the flat grey with the accent wash the tokens already define
       (`--rt-screen-tint` over paper), so it reads as a RealTalk moment, not a disabled area.
-- [ ] Dates strip: no outline. Larger date, quiet label.
-- [ ] Stories inside it: no rules between them.
-- [ ] The side tool card shares the block's top and bottom edges, with a gap, not a rule.
+- [x] Dates strip: no outline. Larger date, quiet label.
+- [x] Stories inside it: no rules between them.
+- [x] The side tool card shares the block's top and bottom edges, with a gap, not a rule.
 - [ ] Apply the same treatment to every other break and spanning widget in the feed.
 
 ### Map
@@ -164,30 +164,30 @@ a vertical rule between.
 
 ### Calculators
 
-- [ ] Mode buttons (Cash flow, BRRRR, DSCR loan) are their own raised style. Use the standard
+- [x] Mode buttons (Cash flow, BRRRR, DSCR loan) are their own raised style. Use the standard
       segmented control or tabs.
-- [ ] The right column is nine outlined boxes in a row, every label 20px semibold. Make it a
+- [x] The right column is nine outlined boxes in a row, every label 20px semibold. Make it a
       plain list: Body-size label, value right-aligned, one separator.
-- [ ] The left wizard card is a tall grey box with its content floating in the middle (about
+- [x] The left wizard card is a tall grey box with its content floating in the middle (about
       150px of empty grey above the first line on phones). Size it to its content.
-- [ ] "Skip" and "Continue" share a row at equal weight. One main, one quiet.
+- [x] "Skip" and "Continue" share a row at equal weight. One main, one quiet.
 
 ### Deal funnel, My doors, Support services
 
-- [ ] Sub-tabs sit 16px right of the title and at two different heights. Put them on the
+- [x] Sub-tabs sit 16px right of the title and at two different heights. Put them on the
       title's edge at one height.
 - [ ] Board columns are fixed width, so wide screens show a large empty area to the right.
       Let the four columns share the frame.
 - [ ] Empty columns are tall grey boxes that fill the screen. Size to content with a minimum.
 - [ ] The "How the watchlist works" disclosure uses the browser's default triangle.
-- [ ] My doors: the illustration band starts at 24px while the title starts at 48px.
+- [x] My doors: the illustration band starts at 24px while the title starts at 48px.
 - [ ] Support services: two small cards alone at the left of a wide page. Size to the frame.
 
 ### Research markets, Discover Markets, market page
 
 - [ ] Research markets: the map sits in an outlined card. The layout rule says charts are
       never in a card. Remove the outline.
-- [ ] Discover Markets is the only main page on a grey ground. Use the paper ground, and
+- [x] Discover Markets is the only main page on a grey ground. Use the paper ground, and
       lighten the outlined tiles to plain rows or borderless tiles.
 - [ ] Market page: the hero and body are inset 227px while everything else is at 24 or 48.
       On phones the hero fills the whole first screen before the city name appears.
@@ -212,7 +212,7 @@ a vertical rule between.
 
 ### Site-wide
 
-- [ ] There is no error page. A missing page shows "404 Not Found" in plain text at the far
+- [x] There is no error page. A missing page shows "404 Not Found" in plain text at the far
       left with no frame. Add `src/routes/+error.svelte` on the frame, using the one error state.
 - [ ] Header, menu and footer: see sections 3 and 11.
 
@@ -278,6 +278,21 @@ footer brand share one left edge and one right edge.
   over the page and does not push it.
 - A chart's plot area starts and ends on the same edges as the heading above it. Background,
   line, and first and last axis labels share those edges. Charts stay out of cards.
+
+## Progress
+
+2026-12-17, branch `claude/layout-text-sizing-m2g2ag` (web and design):
+
+- Phase 1 tokens are in: gutter 16/24/32, `--rt-frame-inset` centers content at 1216px,
+  Heading 24/32, Small 14/20, Body 16/24 from 1024px, Display 28/36 on phones,
+  `--rt-section-gap` 32/48. No `PageFrame` component yet: `PageSheet` and `.rt-frame` carry
+  the frame for now.
+- Phase 2: header rows, footer, newsletter band, install band and disclosure sit on the frame.
+  Search is centered. The hole right of "Sign in" is the Subscribe button held while the account
+  loads, so it stays.
+- Phase 3: every `PageSheet` page, the Feed, Calculators and Discover Markets sit on the frame
+  with one title style and one gap above it. Error page added.
+- Phase 4 items checked above. Learn's dark panel is untouched until the owner decides.
 
 ## The work, in order
 

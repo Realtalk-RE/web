@@ -29,7 +29,7 @@
 
 		{#each groups as group (group.country)}
 			<section class="discover__section" aria-label={group.country}>
-				<h3 class="discover__country">{group.country}</h3>
+				<h2 class="discover__country">{group.country}</h2>
 				<div class="discover__grid">
 					{#each group.cities as city (city.code)}
 						<CategoryTile
@@ -50,19 +50,19 @@
 
 <style>
 	.discover-page {
-		background: var(--rt-wash);
+		background: var(--rt-paper);
 	}
 	.discover {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-7);
+		gap: var(--rt-section-gap);
 		box-sizing: border-box;
-		padding: var(--rt-space-7) var(--rt-gutter) var(--rt-space-8);
+		padding: var(--rt-space-6) var(--rt-frame-inset) var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
 	.discover__display {
-		margin: 0 0 var(--rt-space-4);
+		margin: 0 0 var(--rt-space-2);
 		font-size: var(--rt-display-size);
 		line-height: var(--rt-display-line);
 		font-weight: var(--rt-display-weight);
@@ -82,34 +82,32 @@
 	}
 	.discover__country {
 		margin: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-title-weight);
-		letter-spacing: var(--rt-title-tracking);
+		font-size: var(--rt-heading-size);
+		line-height: var(--rt-heading-line);
+		font-weight: var(--rt-heading-weight);
+		letter-spacing: var(--rt-heading-tracking);
 	}
 	.discover__grid {
 		display: grid;
 		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: var(--rt-space-4);
 	}
-	@media (max-width: 1023px) {
+	@media (max-width: 1279px) {
 		.discover__grid {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
-	@media (max-width: 767px) {
+	@media (max-width: 1023px) {
 		.discover__grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
-	@media (max-width: 40rem) {
-		.discover__grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
 	@media (max-width: 767px) {
 		.discover {
-			padding-inline: 1rem;
+			padding-top: var(--rt-space-4);
+		}
+		.discover__grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>
