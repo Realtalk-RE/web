@@ -110,12 +110,12 @@ export const LIBRARY = [
 				'learn-here',
 				'Learn at your own pace',
 				'graduation-cap',
-				'Training mode, Learning mode and free guides',
+				'Your learning path and free guides',
 				'Learn covers every part of investing, from your first 90 days to construction, markets, financing and negotiating.',
 				[
 					s('How it works', [
-						'Pick a section at the top, then a subject, then a lesson.',
-						'Training mode is the guided version with ATLAS, your training co-pilot. Learning mode is the plain version. Switch at the top of the Learn page.',
+						'Learn gives you a path of short lessons. Start at the top and work down.',
+						'Answer a few questions and we pick the lessons that fit you, or choose any subject under the path.',
 						'Most lessons link to the calculator that goes with them.'
 					]),
 					s('Go there', [

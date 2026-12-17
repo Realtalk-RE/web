@@ -1,12 +1,22 @@
 <script>
 	import { onMount } from 'svelte';
-	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
-	import { hydrateProgress, isDone } from './progress.svelte.js';
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import { hydrateProgress, isDone, lessonKey } from './progress.svelte.js';
 	import { play } from '#lib/feedback/sound.js';
 	import LessonArt from './iso/LessonArt.svelte';
+	import LessonDock from './LessonDock.svelte';
 
-	let { subjectId, topics, readHref } = $props();
+	let {
+		subjectId = '',
+		topics = [],
+		readHref,
+		loading = 0,
+		label = 'Lessons',
+		current,
+		query = '',
+		dock = true
+	} = $props();
 
 	const SWAY = [0, 1, 1.4, 1, 0, -1, -1.4, -1];
 	const ROW = 10;
@@ -17,13 +27,21 @@
 		ready = true;
 	});
 
+	const subjectOf = (topic) => topic.subjectId ?? subjectId;
+	const keyOf = (topic) => lessonKey(subjectOf(topic), topic.id);
+	const hrefOf = (topic) => `/learn/play/${keyOf(topic)}${query}`;
+
 	const done = $derived(
-		ready ? topics.map((t) => isDone(subjectId, t.id)) : topics.map(() => false)
+		ready ? topics.map((t) => isDone(subjectOf(t), t.id)) : topics.map(() => false)
 	);
 	const doneCount = $derived(done.filter(Boolean).length);
-	const nextIndex = $derived(done.indexOf(false));
+	const firstOpen = $derived(done.indexOf(false));
+	const nextIndex = $derived(
+		current === undefined ? firstOpen : topics.findIndex((topic) => keyOf(topic) === current)
+	);
 	const xOf = (i) => 50 + SWAY[i % SWAY.length] * 18;
 	const yOf = (i) => (i + 0.5) * ROW;
+	const roomOf = (i) => 2 * Math.min(xOf(i), 100 - xOf(i));
 
 	function curve(count) {
 		let d = `M ${xOf(0)},${yOf(0)}`;
@@ -34,16 +52,24 @@
 		return d;
 	}
 
-	const fullPath = $derived(curve(topics.length));
-	const reached = $derived(nextIndex === -1 ? topics.length : nextIndex + 1);
+	const rows = $derived(loading || topics.length);
+	const fullPath = $derived(curve(rows));
+	const reached = $derived(
+		firstOpen === -1 ? topics.length : firstOpen === nextIndex ? firstOpen + 1 : firstOpen
+	);
 	const progressPath = $derived(curve(reached));
 </script>
 
 <div class="path-wrap">
-	<ol class="path" style:--rows={topics.length} aria-label="Lessons">
+	<ol
+		class="path"
+		style:--rows={rows}
+		aria-label={label}
+		aria-hidden={loading ? 'true' : undefined}
+	>
 		<svg
 			class="path__line"
-			viewBox="0 0 100 {topics.length * ROW}"
+			viewBox="0 0 100 {rows * ROW}"
 			preserveAspectRatio="none"
 			aria-hidden="true"
 		>
@@ -51,12 +77,24 @@
 			{#if reached > 1}<path d={progressPath} class="trail" pathLength="1" />{/if}
 		</svg>
 
-		{#each topics as topic, i (topic.id)}
+		{#each { length: loading }, i (i)}
+			<li class="node" style:--x="{xOf(i)}%" style:--y={i} style:--i={i}>
+				<span class="node__button"><Skeleton kind="block" width="7.5rem" height="4.75rem" /></span>
+				<span class="node__label"><Skeleton width="7rem" /></span>
+			</li>
+		{/each}
+		{#each topics as topic, i (keyOf(topic))}
 			{@const state = done[i] ? 'done' : i === nextIndex ? 'next' : 'later'}
-			<li class="node node--{state}" style:--x="{xOf(i)}%" style:--y={i} style:--i={i}>
+			<li
+				class="node node--{state}"
+				style:--x="{xOf(i)}%"
+				style:--y={i}
+				style:--i={i}
+				style:--room="{roomOf(i)}cqi"
+			>
 				<a
 					class="node__button"
-					href="/learn/play/{subjectId}/{topic.id}"
+					href={hrefOf(topic)}
 					aria-label="{topic.name}{done[i] ? ', done' : ''}"
 					onpointerdown={() => play('tap')}
 				>
@@ -100,22 +138,9 @@
 		{/each}
 	</ol>
 
-	{#if ready && nextIndex !== -1}
+	{#if ready && dock && nextIndex !== -1}
 		{@const next = topics[nextIndex]}
-		<div class="dock">
-			<span class="dock__head">
-				<span class="dock__art"><LessonArt icon={next.icon} size={44} still /></span>
-				<span class="dock__text">
-					<span class="dock__eyebrow">{doneCount ? 'Up next' : 'Start here'}</span>
-					<b class="dock__title">{next.name}</b>
-				</span>
-			</span>
-			<span class="shine">
-				<Button href="/learn/play/{subjectId}/{next.id}" onpointerdown={() => play('tap')}
-					>{doneCount ? 'Continue' : 'Start'}</Button
-				>
-			</span>
-		</div>
+		<LessonDock name={next.name} icon={next.icon} href={hrefOf(next)} started={doneCount > 0} />
 	{/if}
 </div>
 
@@ -128,90 +153,9 @@
 		max-width: var(--rt-width-narrow);
 		margin: 0 auto;
 	}
-	.dock {
-		position: sticky;
-		bottom: calc(var(--app-bottom-space, 0px) + var(--rt-space-3));
-		z-index: calc(var(--rt-z-raised) + 1);
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-3);
-		padding: var(--rt-space-4);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-wash);
-		box-shadow:
-			var(--rt-shadow-lift),
-			0 0 4rem color-mix(in srgb, var(--rt-blue) 18%, transparent);
-	}
-	.dock__head {
-		display: flex;
-		align-items: center;
-		gap: var(--rt-space-3);
-	}
-	.dock__art {
-		display: grid;
-		place-items: center;
-		flex-shrink: 0;
-	}
-	.dock__text {
-		display: flex;
-		flex-direction: column;
-		flex: 1;
-		min-width: 0;
-	}
-	.dock__eyebrow {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: 600;
-		color: var(--rt-blue-text);
-	}
-	.dock__title {
-		font-weight: 600;
-		color: var(--rt-ink);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.shine {
-		position: relative;
-		display: flex;
-		border-radius: var(--rt-radius-pill);
-		overflow: hidden;
-		isolation: isolate;
-		box-shadow: 0 4px 0 color-mix(in srgb, var(--rt-cta) 55%, var(--rt-ink));
-		transition:
-			translate var(--rt-motion-press) ease,
-			box-shadow var(--rt-motion-press) ease;
-	}
-	.shine:active {
-		translate: 0 3px;
-		box-shadow: 0 1px 0 color-mix(in srgb, var(--rt-cta) 55%, var(--rt-ink));
-	}
-	.shine :global(.rt-button) {
-		flex: 1;
-	}
-	.shine::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		background: linear-gradient(
-			115deg,
-			transparent 0 38%,
-			color-mix(in srgb, var(--rt-on-cta) 30%, transparent) 38% 47%,
-			transparent 47% 50%,
-			color-mix(in srgb, var(--rt-on-cta) 30%, transparent) 50% 55%,
-			transparent 55%
-		);
-		translate: -110% 0;
-	}
-	@media (min-width: 768px) {
-		.dock {
-			bottom: var(--rt-space-4);
-		}
-	}
 	.path {
 		--row: 12.5rem;
+		container-type: inline-size;
 		position: relative;
 		list-style: none;
 		margin: 0;
@@ -390,6 +334,10 @@
 		pointer-events: none;
 	}
 	.node__label {
+		box-sizing: border-box;
+		width: max-content;
+		max-width: calc(var(--room, 100%) + 2 * var(--rt-gutter));
+		white-space: nowrap;
 		padding: var(--rt-space-1) var(--rt-space-2);
 		border-radius: var(--rt-radius-squircle-24);
 		background: var(--rt-screen);
@@ -401,6 +349,9 @@
 		line-height: var(--rt-meta-line);
 	}
 	.node__label b {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		font-weight: 600;
 		color: var(--rt-ink);
 	}
@@ -429,39 +380,6 @@
 		}
 		.node__start {
 			animation: bob var(--rt-motion-slow) ease-in-out infinite;
-		}
-		.shine::before {
-			animation: sweep var(--rt-motion-slow) ease-in-out var(--rt-motion-slow) infinite;
-		}
-		.shine:hover::before,
-		.shine:focus-within::before {
-			animation: glint var(--rt-motion-slow) ease-in-out var(--rt-motion-press) both;
-		}
-		.dock {
-			animation: rise var(--rt-motion-slow) var(--rt-motion-ease) var(--rt-motion) backwards;
-		}
-	}
-	@keyframes sweep {
-		0% {
-			translate: -110% 0;
-		}
-		18%,
-		100% {
-			translate: 110% 0;
-		}
-	}
-	@keyframes glint {
-		from {
-			translate: -110% 0;
-		}
-		to {
-			translate: 110% 0;
-		}
-	}
-	@keyframes rise {
-		from {
-			opacity: 0;
-			translate: 0 1.5rem;
 		}
 	}
 	@keyframes draw {

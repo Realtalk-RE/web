@@ -30,7 +30,13 @@
 			{#each points.slice(0, shown) as p, i (p)}
 				<li style:--i={i}>
 					<span class="learn__dot" aria-hidden="true"></span>
-					<span>{p}</span>
+					{#if typeof p === 'string'}
+						<span>{p}</span>
+					{:else if p.href.startsWith('http')}
+						<a href={p.href} target="_blank" rel="noopener">{p.label}</a>
+					{:else}
+						<a href={p.href}>{p.label}</a>
+					{/if}
 				</li>
 			{/each}
 		</ol>
@@ -63,6 +69,9 @@
 		align-items: baseline;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
+	}
+	.learn__points a {
+		color: var(--rt-blue-text);
 	}
 	.learn__dot {
 		flex: none;

@@ -67,14 +67,13 @@ const MENU_ITEMS = {
 		{ label: 'Wishlist', href: '/wishlist' }
 	],
 	learn: [
-		{ label: 'Start here', href: '/learn?tab=start-here' },
-		{ label: 'Training paths', href: '/learn/training' },
-		{ label: 'Strategies', href: '/learn?tab=strategies' },
-		{ label: 'Analyzing deals', href: '/learn?tab=analyzing' },
-		{ label: 'Fundamentals', href: '/learn?tab=fundamentals' },
-		{ label: 'The economy', href: '/learn?tab=economy' },
+		{ label: 'Your learning path', href: '/learn' },
+		{ label: 'Ways to invest', href: '/learn/strategies' },
+		{ label: 'Analyzing a deal', href: '/learn/deal-analysis' },
+		{ label: 'Financing', href: '/learn/financing' },
+		{ label: 'Economics', href: '/learn/economics' },
 		{ label: 'Construction', href: '/learn/construction' },
-		{ label: 'Support services', href: '/learn?tab=support-services' }
+		{ label: 'Property management', href: '/learn/property-management' }
 	],
 	podcasts: [
 		{ label: 'All episodes', href: '/podcasts' },
