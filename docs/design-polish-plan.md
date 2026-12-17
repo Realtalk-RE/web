@@ -79,11 +79,142 @@ above its first line.
 768px is the main one, but 480, 639, 640, 832, 1023, 1024, 1025, 1199, 1280 and others also
 appear. Layouts change at slightly different widths from page to page.
 
+### 9. Too many lines, and cards inside the feed
+
+Added 2026-12-17 after the owner's review. The site has 143 hairline border rules. On the
+Feed at 1440px one screen shows: a rule under the header, a rule under the filter row, two
+vertical rules between the three feeds, a rule under each item, an outline on each Start here
+tile, an outline on the search box and on "Open market", and grey boxes with their own radius
+for the empty states. Feed items are separated by a rule and some are also boxed
+(`FeedCard` draws a grey rounded box, and one variant adds a blue left bar). An item in a
+feed should not also be a card.
+
+### 10. Toggles come in several designs
+
+The design system has one `Toggle` (44 by 24px track). The Learn page hand-builds its own
+"Training mode / Learning mode" switch in a different size and a different blue. Elsewhere the
+same two-way choice is drawn as a segmented control (Monthly / Yearly), as underlined text
+tabs with dividers (Deal pipeline | My doors), as raised buttons (calculator modes) and as
+pill tabs over the map (Cash flow, Growth). Five looks for "pick one of these".
+
+### 11. The menu is three different things
+
+- Desktop "Menu" opens a left column of sections that pushes the page right, so the page
+  title moves from 48px to 288px and the deal board is cut off at the right edge.
+- The phone menu button opens a drawer with different content: Log in, Subscribe, five
+  markets, Free guides, Ask David, Mentorship. None of the six main sections are in it.
+- "Site map" in the header and a layers icon at the top of the Feed are two more ways in.
+- The drawer stacks "Log in" and "Subscribe" as two equal full-width blue buttons.
+
+### 12. The chart does not line up with the text around it
+
+On the Feed the rent chart's line runs from one column edge to the other, but its dotted
+background starts a few pixels in and stops a few pixels short, and there is no left axis or
+value scale, so the line, the dots and the heading above do not share edges. On phones the
+Feed uses a 12px edge while every other page uses 16px, so the chart also sits off the page's
+own grid. Only the Feed rent chart was seen with data; the other charts still need checking.
+
 ### Phones
 
 Phones are in better shape: almost every page uses a 16px edge and nothing scrolls sideways.
 Left to fix: three pages with an 8px right edge (My doors, Rentals, Funnel), the nav row that
 cuts off "Learn" with no fade, and the same title, spacing and control-size issues as desktop.
+
+## Feature by feature
+
+Added 2026-12-17. What each main feature needs. No words, data or features change, and
+nothing moves to a different place. Each line is a size, spacing, colour or surface fix.
+
+### Feed
+
+- [ ] Use the 16px phone edge and the shared desktop frame instead of its own 12px edge.
+- [ ] Filter row: the value ("All") is 20px beside a 12px label. Make both one size.
+- [ ] Start here tiles: drop the outline, keep the icon and text.
+- [ ] Posts and stories: plain rows, one separator, no box.
+- [ ] Tool cards ("Run the numbers on a deal"): an outlined card with a grey box inside it and
+      an outlined button inside that. Three nested surfaces. Reduce to one.
+- [ ] Loading skeletons: match the shape of the rows they stand in for.
+- [ ] "Didn't load" boxes: one style, same radius on phone and desktop.
+- [ ] The scroll track and layers icon at the far left edge: move onto the frame or remove.
+
+### Fed watch (the break across the feeds)
+
+Today it is a grey band (`--rt-wash`) that runs edge to edge with 0px above, below and beside
+it. It touches the feed items above and below, so it reads as a patch laid over the forum, not
+a break between sections. Inside it, the dates strip has a grey outline on the grey band, and
+its two stories are divided by rules. On desktop a white tool card sits flush against it with
+a vertical rule between.
+
+- [ ] Give it space on all sides: 32px above and below on phones, 48px on desktop, and the
+      page gutter left and right, so the feed visibly stops and starts again.
+- [ ] Make it one rounded block (card radius) instead of an edge-to-edge band.
+- [ ] Colour: replace the flat grey with the accent wash the tokens already define
+      (`--rt-screen-tint` over paper), so it reads as a RealTalk moment, not a disabled area.
+- [ ] Dates strip: no outline. Larger date, quiet label.
+- [ ] Stories inside it: no rules between them.
+- [ ] The side tool card shares the block's top and bottom edges, with a gap, not a rule.
+- [ ] Apply the same treatment to every other break and spanning widget in the feed.
+
+### Map
+
+- [ ] The Map | Markets | Compare tabs start at 40px. Put them on the frame.
+- [ ] Bottom left: the info button overlaps the "Set target" pill.
+- [ ] Right-side controls sit at two different insets (the compare button and the zoom stack).
+- [ ] Floating panels (search, "0 homes in this area") share one radius and one shadow.
+
+### Calculators
+
+- [ ] Mode buttons (Cash flow, BRRRR, DSCR loan) are their own raised style. Use the standard
+      segmented control or tabs.
+- [ ] The right column is nine outlined boxes in a row, every label 20px semibold. Make it a
+      plain list: Body-size label, value right-aligned, one separator.
+- [ ] The left wizard card is a tall grey box with its content floating in the middle (about
+      150px of empty grey above the first line on phones). Size it to its content.
+- [ ] "Skip" and "Continue" share a row at equal weight. One main, one quiet.
+
+### Deal funnel, My doors, Support services
+
+- [ ] Sub-tabs sit 16px right of the title and at two different heights. Put them on the
+      title's edge at one height.
+- [ ] Board columns are fixed width, so wide screens show a large empty area to the right.
+      Let the four columns share the frame.
+- [ ] Empty columns are tall grey boxes that fill the screen. Size to content with a minimum.
+- [ ] The "How the watchlist works" disclosure uses the browser's default triangle.
+- [ ] My doors: the illustration band starts at 24px while the title starts at 48px.
+- [ ] Support services: two small cards alone at the left of a wide page. Size to the frame.
+
+### Research markets, Discover Markets, market page
+
+- [ ] Research markets: the map sits in an outlined card. The layout rule says charts are
+      never in a card. Remove the outline.
+- [ ] Discover Markets is the only main page on a grey ground. Use the paper ground, and
+      lighten the outlined tiles to plain rows or borderless tiles.
+- [ ] Market page: the hero and body are inset 227px while everything else is at 24 or 48.
+      On phones the hero fills the whole first screen before the city name appears.
+- [ ] Market page hero: when the photo fails, phones show the browser's broken-image icon.
+
+### Learn and Training
+
+- [ ] Learn's dark panel is a separate visual language (monospace caps, neon blue, its own
+      switch). Owner decides: keep as a deliberate special, or restyle with site tokens.
+- [ ] Training uses a third tab style (four wide tabs with a thick underline).
+- [ ] Training rows are grey boxes with their own "Start" button style.
+
+### Podcasts, articles, forums, profile
+
+- [ ] Not seen with data. Screenshot with stubbed data in Phase 0, then list fixes here.
+- [ ] Podcasts' "didn't load" state is a third empty-state layout.
+
+### Membership
+
+- [ ] The plan picker is drawn as a pop-up with a close button, but it is a page.
+- [ ] "Could not load pricing" is small red text at the bottom left of the card.
+
+### Site-wide
+
+- [ ] There is no error page. A missing page shows "404 Not Found" in plain text at the far
+      left with no frame. Add `src/routes/+error.svelte` on the frame, using the one error state.
+- [ ] Header, menu and footer: see sections 3 and 11.
 
 ## The target
 
@@ -134,6 +265,20 @@ footer brand share one left edge and one right edge.
 - One empty state and one error state.
 - Three breakpoints: 768, 1024, 1280.
 
+### Lines, feeds, choices, menu and charts
+
+- A list separates items one way only. Feed items are plain rows divided by space, or by one
+  hairline, never both, and never inside a box. A card is for a single thing that stands on
+  its own (a result, a plan, a tile you tap).
+- Space does the separating first. A rule is added only where space is not enough. No rule
+  sits directly next to another rule or a card outline.
+- Two controls for choosing: `Toggle` for on or off, `SegmentedControl` for picking one of
+  a few. Page-level sub-tabs use one tab style. Nothing else.
+- One menu. The same sections, in the same order, on desktop and phone. On desktop it opens
+  over the page and does not push it.
+- A chart's plot area starts and ends on the same edges as the heading above it. Background,
+  line, and first and last axis labels share those edges. Charts stay out of cards.
+
 ## The work, in order
 
 Each phase ends with 390px and 1440px screenshots of the pages it touched, `pnpm lint` and
@@ -160,6 +305,8 @@ Done in `systems/design` in the hub repo, then `pnpm design:sync`. Never in the 
 - Header: put it on the frame, center the search, close the hole right of "Sign in", one left
   inset for both rows, fade on the phone nav row.
 - Footer and newsletter band: on the frame.
+- Menu: one set of sections for desktop and phone, opened as an overlay. Fold "Site map" and
+  the Feed's layers icon into it. In the drawer, one main button and one quiet one.
 - This alone fixes the top and bottom of every page.
 
 ### Phase 3. Move pages onto the frame (large, done in batches)
@@ -181,6 +328,15 @@ see them:
 - Buttons, chips, tabs and inputs to the three heights. Fold the calculator mode buttons into
   the standard tab or segmented control.
 - All cards to the one card style and radius.
+- Fed watch and the other feed breaks: space on all sides, one rounded block, accent wash
+  (see "Feature by feature").
+- Feed: take the box off `FeedCard` and its variants so items are plain rows. Remove doubled
+  rules (header plus filter row, item rule plus column rule).
+- Stroke pass: go through the 143 hairline rules and delete each one that space can replace.
+- Choices: replace the Learn page switch with `Toggle`, and move every pick-one control to
+  `SegmentedControl` or the one tab style.
+- Charts: one inset rule in `MarketChart`, `PriceChart` and `TrendChart` so plot, background
+  and axis labels share the heading's edges.
 - One empty state and one error state everywhere.
 - Tables and lists: one row height and one cell padding.
 
