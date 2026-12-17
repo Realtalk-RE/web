@@ -754,7 +754,7 @@
 
 <style>
 	.map-tabs-row {
-		padding: var(--rt-space-2) var(--rt-gutter) 0;
+		padding: var(--rt-space-2) var(--rt-frame-inset) 0;
 	}
 	:global(.app-shell__content:has(> .map)) {
 		max-width: none;
@@ -779,8 +779,8 @@
 
 	.map__target-toggle {
 		position: absolute;
-		left: var(--rt-gutter);
-		bottom: var(--rt-space-4);
+		left: calc(var(--rt-gutter) + 2.25rem + var(--rt-space-2));
+		bottom: var(--rt-gutter);
 		z-index: var(--rt-z-raised);
 	}
 
@@ -799,14 +799,16 @@
 	}
 	.map__list {
 		position: absolute;
-		left: 50%;
+		right: var(--rt-gutter);
 		bottom: calc(var(--app-bottom-space, 0px) + var(--map-peek-height) + var(--rt-space-4));
-		transform: translateX(-50%);
 		z-index: calc(var(--rt-z-raised) + 4);
 	}
 	@media (min-width: 768px) {
 		.map__list {
+			right: auto;
+			left: 50%;
 			bottom: var(--rt-space-6);
+			transform: translateX(-50%);
 		}
 	}
 	.map__scrim {

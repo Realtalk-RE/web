@@ -11,7 +11,8 @@
 		subscribe = null,
 		onnavigate,
 		onsignin,
-		onsubscribe
+		onsubscribe,
+		children
 	} = $props();
 
 	const percent = (value) => `${value >= 0 ? '+' : '−'}${Math.abs(value).toFixed(1)}%`;
@@ -32,7 +33,7 @@
 					</p>
 				{/if}
 			{:else}
-				<Button variant="primary" onclick={() => onsignin?.()}>Log in</Button>
+				<Button variant="outline" onclick={() => onsignin?.()}>Log in</Button>
 			{/if}
 		</div>
 	{/if}
@@ -42,6 +43,8 @@
 			<Button variant="primary" onclick={() => (onsubscribe?.(), onnavigate?.())}>{subscribe}</Button>
 		</div>
 	{/if}
+
+	{@render children?.()}
 
 	{#if markets.length}
 		<section class="rt-side-rail__block" aria-label="Markets">

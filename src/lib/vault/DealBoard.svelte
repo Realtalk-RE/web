@@ -214,6 +214,9 @@
 				<details class="board__guide">
 					<summary>
 						{guide.length ? `${guide.length} steps in ${column.label}` : 'How the watchlist works'}
+						<span class="board__chevron" aria-hidden="true"
+							><Icon name="chevron-down" size={16} /></span
+						>
 					</summary>
 					<p class="board__guide-note">{column.note}</p>
 					{#if guide.length}
@@ -376,7 +379,7 @@
 		grid-auto-flow: column;
 		grid-auto-columns: 19rem;
 		align-items: stretch;
-		min-height: max(20rem, calc(100dvh - var(--board-top) - var(--rt-space-4)));
+		min-height: 20rem;
 		gap: var(--rt-space-3);
 		overflow-x: auto;
 		scroll-snap-type: x proximity;
@@ -408,9 +411,24 @@
 		color: var(--rt-ink-2);
 	}
 	.board__guide summary {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-1);
+		list-style: none;
 		cursor: pointer;
 		font-weight: var(--rt-weight-semibold);
 		color: var(--rt-ink);
+	}
+	.board__guide summary::-webkit-details-marker {
+		display: none;
+	}
+	.board__chevron {
+		display: flex;
+		color: var(--rt-ink-2);
+		transition: transform var(--rt-motion-press) ease-out;
+	}
+	.board__guide[open] .board__chevron {
+		transform: rotate(180deg);
 	}
 	.board__guide-note {
 		margin: var(--rt-space-2) 0 0;
@@ -502,7 +520,15 @@
 		border-bottom: 1px solid var(--rt-line);
 	}
 
-	@media (max-width: 40rem) {
+	@media (min-width: 1024px) {
+		.board__columns {
+			grid-auto-flow: row;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			overflow-x: visible;
+		}
+	}
+
+	@media (max-width: 767px) {
 		.board__columns {
 			grid-auto-columns: 85%;
 			scroll-snap-type: x mandatory;

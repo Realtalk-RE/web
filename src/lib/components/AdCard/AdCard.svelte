@@ -136,8 +136,8 @@
 		border: 0;
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow: inset 0 0 0 1px var(--rt-line);
+		background: var(--rt-wash);
+		box-shadow: none;
 		color: var(--rt-ink);
 		font: inherit;
 		font-weight: 600;

@@ -10,8 +10,8 @@
 	import { me } from '#lib/forums/me.svelte.js';
 	import { listProfiles } from '#lib/market/markets.js';
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
-	import { PAGES, activeSection, profilePath } from '#lib/nav.js';
-	import { rail, closeRail, openRail, siteMenu } from '#lib/rail.svelte.js';
+	import { activeSection, profilePath } from '#lib/nav.js';
+	import { rail, closeRail, openRail, siteMenu, closeSiteMenu } from '#lib/rail.svelte.js';
 	import SiteMenu from '#lib/SiteMenu.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
@@ -71,7 +71,6 @@
 			: null
 	);
 
-	const resources = [PAGES.guides, PAGES.ask, PAGES.mentorship];
 	const footer = $derived([
 		...(BETA ? [{ label: 'Send feedback', href: feedbackHref(page.url.pathname) }] : [])
 	]);
@@ -82,7 +81,25 @@
 	});
 
 	$effect(() => {
-		if (page.url.pathname) closeRail();
+		if (page.url.pathname) {
+			closeRail();
+			closeSiteMenu();
+		}
+	});
+
+	let desk = $state();
+
+	$effect(() => {
+		if (!siteMenu.open) return;
+		const onDown = (event) => {
+			if (desk?.contains(event.target)) return;
+			if (event.target.closest?.('.rt-masthead')) return;
+			closeSiteMenu();
+		};
+		document.addEventListener('pointerdown', onDown);
+		return () => {
+			document.removeEventListener('pointerdown', onDown);
+		};
 	});
 
 	$effect(() => {
@@ -120,7 +137,7 @@
 </script>
 
 {#if siteMenu.open}
-	<aside class="rail-desktop" aria-label="Menu">
+	<aside class="rail-desktop" aria-label="Menu" bind:this={desk}>
 		<SiteMenu
 			active={activeSection(page.url.pathname)}
 			feedback={BETA ? feedbackHref(page.url.pathname) : ''}
@@ -131,7 +148,6 @@
 <aside class="rail-drawer" class:rail-drawer--open={rail.open} inert={!rail.open} aria-label="Menu">
 	<SideRail
 		variant="drawer"
-		{resources}
 		{footer}
 		{subscribe}
 		{member}
@@ -139,7 +155,9 @@
 		onnavigate={closeRail}
 		onsignin={() => goto(signInHref())}
 		onsubscribe={subscribeNow}
-	/>
+	>
+		<SiteMenu active={activeSection(page.url.pathname)} />
+	</SideRail>
 </aside>
 
 {#if rail.open}
@@ -161,14 +179,14 @@
 			position: sticky;
 			top: var(--rail-top, 0px);
 			z-index: calc(var(--rt-z-menu) + 1);
-			flex: none;
-			align-self: flex-start;
-			width: var(--rail-width);
+			align-self: start;
+			justify-self: start;
+			width: 17.5rem;
 			height: calc(100dvh - var(--rail-top, 0px));
 			margin-top: var(--rail-top, 0px);
 			box-sizing: border-box;
-			border-right: 1px solid var(--rt-line);
-			background: var(--rt-screen);
+			background: var(--rt-paper);
+			box-shadow: var(--rt-shadow-lift);
 		}
 	}
 
@@ -181,6 +199,12 @@
 			background: var(--rt-screen);
 			visibility: hidden;
 			transition: visibility 0s linear var(--rt-motion);
+		}
+
+		.rail-drawer :global(.site-menu) {
+			height: auto;
+			padding: 0;
+			overflow: visible;
 		}
 
 		.rail-drawer--open {

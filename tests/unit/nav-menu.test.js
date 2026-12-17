@@ -76,7 +76,7 @@ test('there is no Deals tab: the deal pipeline lives under Deal funnel', () => {
 	assert.equal(activeSection('/portfolio'), 'doors');
 });
 
-test('Site map is a link beside the search bar, not a tab', () => {
+test('Site map is reached from the menu, not a tab', () => {
 	assert.equal(SITE_MAP.label, 'Site map');
 	assert.equal(SITE_MAP.href, '/site-map');
 	assert.ok(!SECTIONS.some((section) => section.href === '/site-map'));

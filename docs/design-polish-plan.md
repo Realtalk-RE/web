@@ -131,11 +131,11 @@ nothing moves to a different place. Each line is a size, spacing, colour or surf
 - [x] Filter row: the value ("All") is 20px beside a 12px label. Make both one size.
 - [x] Start here tiles: drop the outline, keep the icon and text.
 - [x] Posts and stories: plain rows, one separator, no box.
-- [ ] Tool cards ("Run the numbers on a deal"): an outlined card with a grey box inside it and
+- [x] Tool cards ("Run the numbers on a deal"): an outlined card with a grey box inside it and
       an outlined button inside that. Three nested surfaces. Reduce to one.
-- [ ] Loading skeletons: match the shape of the rows they stand in for.
-- [ ] "Didn't load" boxes: one style, same radius on phone and desktop.
-- [ ] The scroll track and layers icon at the far left edge: move onto the frame or remove.
+- [x] Loading skeletons: match the shape of the rows they stand in for.
+- [x] "Didn't load" boxes: one style, same radius on phone and desktop.
+- [x] The scroll track and layers icon at the far left edge: move onto the frame or remove.
 
 ### Fed watch (the break across the feeds)
 
@@ -153,14 +153,14 @@ a vertical rule between.
 - [x] Dates strip: no outline. Larger date, quiet label.
 - [x] Stories inside it: no rules between them.
 - [x] The side tool card shares the block's top and bottom edges, with a gap, not a rule.
-- [ ] Apply the same treatment to every other break and spanning widget in the feed.
+- [x] Apply the same treatment to every other break and spanning widget in the feed.
 
 ### Map
 
-- [ ] The Map | Markets | Compare tabs start at 40px. Put them on the frame.
-- [ ] Bottom left: the info button overlaps the "Set target" pill.
-- [ ] Right-side controls sit at two different insets (the compare button and the zoom stack).
-- [ ] Floating panels (search, "0 homes in this area") share one radius and one shadow.
+- [x] The Map | Markets | Compare tabs start at 40px. Put them on the frame.
+- [x] Bottom left: the info button overlaps the "Set target" pill.
+- [x] Right-side controls sit at two different insets (the compare button and the zoom stack).
+- [x] Floating panels (search, "0 homes in this area") share one radius and one shadow.
 
 ### Calculators
 
@@ -176,45 +176,45 @@ a vertical rule between.
 
 - [x] Sub-tabs sit 16px right of the title and at two different heights. Put them on the
       title's edge at one height.
-- [ ] Board columns are fixed width, so wide screens show a large empty area to the right.
+- [x] Board columns are fixed width, so wide screens show a large empty area to the right.
       Let the four columns share the frame.
-- [ ] Empty columns are tall grey boxes that fill the screen. Size to content with a minimum.
-- [ ] The "How the watchlist works" disclosure uses the browser's default triangle.
+- [x] Empty columns are tall grey boxes that fill the screen. Size to content with a minimum.
+- [x] The "How the watchlist works" disclosure uses the browser's default triangle.
 - [x] My doors: the illustration band starts at 24px while the title starts at 48px.
-- [ ] Support services: two small cards alone at the left of a wide page. Size to the frame.
+- [x] Support services: two small cards alone at the left of a wide page. Size to the frame.
 
 ### Research markets, Discover Markets, market page
 
-- [ ] Research markets: the map sits in an outlined card. The layout rule says charts are
+- [x] Research markets: the map sits in an outlined card. The layout rule says charts are
       never in a card. Remove the outline.
 - [x] Discover Markets is the only main page on a grey ground. Use the paper ground, and
       lighten the outlined tiles to plain rows or borderless tiles.
-- [ ] Market page: the hero and body are inset 227px while everything else is at 24 or 48.
+- [x] Market page: the hero and body are inset 227px while everything else is at 24 or 48.
       On phones the hero fills the whole first screen before the city name appears.
-- [ ] Market page hero: when the photo fails, phones show the browser's broken-image icon.
+- [x] Market page hero: when the photo fails, phones show the browser's broken-image icon.
 
 ### Learn and Training
 
 - [ ] Learn's dark panel is a separate visual language (monospace caps, neon blue, its own
       switch). Owner decides: keep as a deliberate special, or restyle with site tokens.
-- [ ] Training uses a third tab style (four wide tabs with a thick underline).
-- [ ] Training rows are grey boxes with their own "Start" button style.
+- [x] Training uses a third tab style (four wide tabs with a thick underline).
+- [x] Training rows are grey boxes with their own "Start" button style.
 
 ### Podcasts, articles, forums, profile
 
 - [ ] Not seen with data. Screenshot with stubbed data in Phase 0, then list fixes here.
-- [ ] Podcasts' "didn't load" state is a third empty-state layout.
+- [x] Podcasts' "didn't load" state is a third empty-state layout.
 
 ### Membership
 
-- [ ] The plan picker is drawn as a pop-up with a close button, but it is a page.
-- [ ] "Could not load pricing" is small red text at the bottom left of the card.
+- [x] The plan picker is drawn as a pop-up with a close button, but it is a page.
+- [x] "Could not load pricing" is small red text at the bottom left of the card.
 
 ### Site-wide
 
 - [x] There is no error page. A missing page shows "404 Not Found" in plain text at the far
       left with no frame. Add `src/routes/+error.svelte` on the frame, using the one error state.
-- [ ] Header, menu and footer: see sections 3 and 11.
+- [x] Header, menu and footer: see sections 3 and 11.
 
 ## The target
 
@@ -293,6 +293,21 @@ footer brand share one left edge and one right edge.
 - Phase 3: every `PageSheet` page, the Feed, Calculators and Discover Markets sit on the frame
   with one title style and one gap above it. Error page added.
 - Phase 4 items checked above. Learn's dark panel is untouched until the owner decides.
+- Training's sub-tabs use the one tab style (`TopicRail` nav) and its rows are plain rows with a
+  hairline between them and a 32px "Start" pill. The Learn mode choice and the calculator time
+  horizon use `SegmentedControl`.
+- Membership is a page: no close button, a hairline card with no shadow, and the pricing error
+  sits under the main button.
+- Menu: the desktop menu opens over the page and no longer pushes it, closing on navigation,
+  Escape or a click outside. The phone drawer shows the same sections, with "Subscribe" as the one
+  main button and "Log in" as the quiet one. "Site map" left the header and lives at the foot of
+  the menu. The Feed's layers icon stays: it is the scroll-all-feeds handle, not a way into the
+  site.
+- Charts: `MarketChart` and `TrendChart` draw the plot, background and first and last axis labels
+  on the same edges as the heading above them. `PriceChart` is the plan picker, not a data chart.
+- Phase 5: `pnpm design:check` now fails on media queries outside 768, 1024 and 1280 (and the
+  767, 1023 and 1279 max-width pairs) and on a `max-width` wider than 640px in a route file.
+  Existing breakpoints are in the baseline and can only go down.
 
 ## The work, in order
 
