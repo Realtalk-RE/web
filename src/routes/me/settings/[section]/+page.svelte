@@ -16,6 +16,7 @@
 		soundsMuted,
 		setSoundsMuted
 	} from '#lib/feedback/index.js';
+	import { charactersOn, setCharactersOn } from '#lib/characters/director.js';
 	import SettingsList from '#lib/components/SettingsList/SettingsList.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
@@ -171,6 +172,7 @@
 
 	let soundsOn = $state(!soundsMuted());
 	let vibrationOn = $state(hapticsOn());
+	let davidShown = $state(charactersOn());
 
 	function setSounds(on) {
 		soundsOn = on;
@@ -182,6 +184,11 @@
 		vibrationOn = on;
 		setHapticsOn(on);
 		if (on) feedback('select');
+	}
+
+	function setDavidShown(on) {
+		davidShown = on;
+		setCharactersOn(on);
 	}
 
 	let saving = $state(false);
@@ -348,6 +355,15 @@
 					sub: 'A light tap on your phone when you press buttons',
 					checked: vibrationOn,
 					onchange: setVibration
+				},
+				{
+					id: 'show-david',
+					kind: 'toggle',
+					icon: 'account',
+					label: 'Show David',
+					sub: 'David reacts to your answers in lessons',
+					checked: davidShown,
+					onchange: setDavidShown
 				}
 			]
 		}
