@@ -1,10 +1,10 @@
 export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
-	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
+	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
+	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
-	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'podcasts' }
 ];
 
