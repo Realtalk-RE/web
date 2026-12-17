@@ -335,15 +335,14 @@
 	.rt-property-card__stats {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		padding: 0.75rem 0;
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
 	}
 	.rt-property-card__stat {
 		display: flex;
 		flex-direction: column;
 		padding: 0 1rem;
+	}
+	.rt-property-card__stat:first-child {
+		padding-left: 0;
 	}
 	.rt-property-card__stat + .rt-property-card__stat {
 		border-left: 1px solid var(--rt-line);
@@ -396,10 +395,7 @@
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
 	}
-	.rt-property-card--compact .rt-property-card__stats {
-		padding: 0.5rem 0;
-	}
-	.rt-property-card--compact .rt-property-card__stat {
+	.rt-property-card--compact .rt-property-card__stat:not(:first-child) {
 		padding: 0 0.75rem;
 	}
 	.rt-property-card--compact .rt-property-card__city {

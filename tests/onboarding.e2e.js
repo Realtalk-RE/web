@@ -24,9 +24,17 @@ const TIERS = [
 	}
 ];
 
-async function openWelcome(page) {
+const INTRO = 'We show the math. You make the call.';
+
+async function openIntro(page) {
 	await page.goto('/welcome');
-	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+	await expect(page.getByRole('heading', { level: 1, name: INTRO })).toBeFocused();
+}
+
+async function openWelcome(page) {
+	await openIntro(page);
+	await page.getByRole('button', { name: 'Get started' }).click();
+	await expect(page.getByRole('heading', { name: 'Where are you located?' })).toBeFocused();
 }
 
 for (const size of SIZES) {
@@ -112,4 +120,52 @@ test('finishing the questions seeds the feed and keeps the answers', async ({ pa
 		timeline: 'now',
 		experience: 'some'
 	});
+});
+
+test('the intro shows the site at work, and back from the first question returns to it', async ({
+	page
+}) => {
+	await openIntro(page);
+	const stage = page.getByRole('img', { name: /An example of RealTalk at work/ });
+	for (const beat of ['map', 'numbers', 'owners', 'news']) {
+		await expect(stage).toHaveAttribute('data-beat', beat, { timeout: 10000 });
+	}
+	await page.getByRole('button', { name: 'Get started' }).click();
+	await page.getByRole('button', { name: 'Back' }).click();
+	await expect(page.getByRole('heading', { name: INTRO })).toBeFocused();
+});
+
+test('the intro can be paused', async ({ page }) => {
+	await openIntro(page);
+	await page.getByRole('button', { name: 'Pause the example' }).click();
+	const stage = page.getByRole('img', { name: /An example of RealTalk at work/ });
+	const beat = await stage.getAttribute('data-beat');
+	await page.waitForTimeout(5000);
+	await expect(stage).toHaveAttribute('data-beat', beat);
+	await expect(page.getByRole('button', { name: 'Play the example' })).toBeVisible();
+});
+
+test('the intro can be skipped', async ({ page }) => {
+	await openIntro(page);
+	await page.getByRole('button', { name: 'Skip' }).click();
+	await expect(page).not.toHaveURL(/welcome/);
+});
+
+test('reduced motion shows the finished picture with nothing moving', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await openIntro(page);
+	await expect(page.getByRole('img', { name: /An example of RealTalk at work/ })).toHaveAttribute(
+		'data-beat',
+		'owners'
+	);
+	await expect(page.getByRole('button', { name: 'Pause the example' })).toHaveCount(0);
+});
+
+test('a member who already answered goes straight to the questions', async ({ page }) => {
+	await page.addInitScript(() =>
+		localStorage.setItem('rt-member-journey', JSON.stringify({ experience: 'new', goals: [] }))
+	);
+	await page.goto('/welcome');
+	await expect(page.getByRole('heading', { name: 'Where are you located?' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0);
 });

@@ -4,7 +4,11 @@
 
 	let { bars = [], label = 'Where the money goes' } = $props();
 
+	const MONTHLY_INCOME = new Set(['Rent', 'Bookings']);
 	const income = $derived(bars.find((bar) => bar.kind === 'income'));
+	const caption = $derived(
+		MONTHLY_INCOME.has(income?.label) ? `Total monthly ${lowerLabel(income.label)}` : income?.label
+	);
 	const sumOf = (kind) =>
 		bars.filter((bar) => bar.kind === kind).reduce((sum, bar) => sum + bar.amount, 0);
 	const parts = $derived(
@@ -25,7 +29,7 @@
 <div class="stack" role="img" aria-label={label}>
 	{#if income}
 		<div class="stack__head">
-			<span class="stack__caption">Total monthly {lowerLabel(income.label)}</span>
+			<span class="stack__caption">{caption}</span>
 			<span class="stack__total">{money(income.amount)}</span>
 		</div>
 	{/if}

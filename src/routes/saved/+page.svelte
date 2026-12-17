@@ -1,9 +1,4 @@
 <script>
-	/**
-	 * Saved: stories, episodes and Behind the Shine issues bookmarked in the home Feed (Master
-	 * Spec, October 24). Kept in this browser until the server keeps them on the account
-	 * (docs/server-todo.md §14).
-	 */
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import StoryRow from '#lib/components/StoryRow/StoryRow.svelte';
@@ -23,12 +18,12 @@
 
 <Seo title="Saved" noindex />
 
-<PageSheet title="Saved" intro="Stories and episodes you bookmarked in the Feed.">
+<PageSheet title="Saved" intro="News stories you bookmarked.">
 	{#if ready && !saved.items.length}
 		<EmptyState
 			icon="bookmark"
 			title="Nothing saved yet"
-			note="Tap the bookmark on a story or episode in the Feed to keep it here."
+			note="Open a news story and tap the bookmark to keep it here."
 		>
 			{#snippet action()}
 				<Button variant="outline" size="compact" href="/">Go to the Feed</Button>

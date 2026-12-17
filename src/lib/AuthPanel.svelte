@@ -367,6 +367,7 @@
 		}
 		.auth__main {
 			position: relative;
+			min-height: 0;
 			padding: var(--rt-space-6);
 		}
 		.auth__scrim {

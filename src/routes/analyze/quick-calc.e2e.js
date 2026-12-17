@@ -1,20 +1,20 @@
 import { expect, test } from '@playwright/test';
+import { open, visitAsGuest } from '../../../tests/support/visitor.js';
 
 const filled =
 	'/analyze/cash-flow?address=12+Elm+St&sqft=1600&beds=3&homeBaths=2&price=100000&down=25&rate=6.75&term=30&rent=3000&picked=1';
 
-async function open(page, url) {
-	await page.goto(url);
-	await page.waitForLoadState('networkidle');
-}
-
 test.beforeEach(async ({ page }) => {
+	await visitAsGuest(page);
 	await page.addInitScript(() => sessionStorage.clear());
 });
 
 test('arrow navigation can return to the address field', async ({ page }) => {
 	await open(page, filled);
-	await page.locator('.quick__row').filter({ hasText: 'Purchase price' }).click();
+	await page
+		.locator('.quick__row')
+		.filter({ hasText: /^Square footage/ })
+		.click();
 	await page.keyboard.press('ArrowUp');
 	await expect(page.getByLabel('Property address')).toBeFocused();
 });
@@ -34,16 +34,29 @@ test('estimated expenses fill in and complete the flow', async ({ page }) => {
 	await open(page, filled);
 	await page.locator('.quick__row').filter({ hasText: 'Property tax' }).click();
 	await page.keyboard.press('Enter');
-	await page.keyboard.press('Enter');
 	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
-	await expect(page.locator('.bars__row')).toHaveCount(6);
-	await expect(page.locator('.bars__track').first()).toBeVisible();
+	await expect(page.locator('.stack__item dt')).toHaveText([
+		'Debt service',
+		'Costs + Reserves',
+		'Left over'
+	]);
+	await expect(page.locator('.stack__segment').first()).toBeVisible();
 });
+
+for (const name of ['Closing costs', 'PMI', 'Property tax', 'Insurance'])
+	test(`the ${name} estimate can be kept without typing it`, async ({ page }) => {
+		await open(page, filled);
+		await page.locator('.quick__row').filter({ hasText: name }).click();
+		const next = page.locator('.quick__pad-actions').getByRole('button').last();
+		await expect(next).toBeEnabled();
+		await next.click();
+		await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
+	});
 
 test('the chart switch stays below both chart views', async ({ page }) => {
 	await open(page, filled);
 	const chartSwitch = page.getByRole('group', { name: 'Chart style' });
-	const bars = await page.locator('.bars').boundingBox();
+	const bars = await page.locator('.stack').boundingBox();
 	const belowBars = await chartSwitch.boundingBox();
 	expect(belowBars.y).toBeGreaterThan(bars.y + bars.height);
 	await chartSwitch.getByRole('button', { name: 'Over time' }).click();
@@ -78,7 +91,7 @@ test('no chart draws until the numbers are in', async ({ page }) => {
 		'/analyze/cash-flow?address=12+Elm+St&sqft=1600&beds=3&homeBaths=2&price=100000&picked=1'
 	);
 	await expect(page.locator('.result-chart__empty')).toContainText('Rent');
-	await expect(page.locator('.bars')).toHaveCount(0);
+	await expect(page.locator('.stack')).toHaveCount(0);
 	await expect(page.locator('.strategy-chart')).toHaveCount(0);
 });
 
@@ -91,10 +104,13 @@ test('every deal calculator gets a breakdown chart in the same place', async ({ 
 	await page.keyboard.press('Enter');
 	await page.keyboard.type('320000');
 	await page.keyboard.press('Enter');
-	await page.keyboard.type('6');
-	await page.keyboard.press('Enter');
-	await expect(page.locator('.result-chart .bars__row').first()).toBeVisible();
-	await expect(page.locator('.result-chart .bars__row')).toHaveCount(6);
+	await expect(page.locator('.result-chart .stack__bar')).toBeVisible();
+	await expect(page.locator('.result-chart .stack__caption')).toHaveText('Sale price/ARV');
+	await expect(page.locator('.result-chart .stack__total')).toHaveText('$320,000');
+	await expect(page.locator('.result-chart .stack__item dt')).toHaveText([
+		'Costs + Reserves',
+		'Left over'
+	]);
 });
 
 test('every strategy line can be switched off', async ({ page }) => {

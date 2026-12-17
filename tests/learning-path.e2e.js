@@ -91,6 +91,7 @@ for (const size of SIZES) {
 		test('onboarding ends on the path, and a finished lesson is ticked on it', async ({ page }) => {
 			await page.goto('/welcome?next=/learn');
 			await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+			await page.getByRole('button', { name: 'Get started' }).click();
 			for (let skipped = 0; skipped < 6; skipped += 1) {
 				await page.getByRole('button', { name: 'Skip this one' }).click();
 			}

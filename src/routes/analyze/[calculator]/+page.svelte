@@ -255,7 +255,7 @@
 		.filter(Boolean)
 		.map((c) => ({ id: c.id, label: c.name, icon: c.icon }));
 	const tabs = $derived(TAB_IDS.includes(data.id) ? dealTabs : []);
-	const pickTab = (id) => goto(`/analyze/${id}`, { noScroll: true });
+	const pickTab = (id) => goto(`/analyze/${id}`, { reset: false });
 	let subTo = $state(false);
 	let adu = $state(false);
 	let bedroom = $state(false);

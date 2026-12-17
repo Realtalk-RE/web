@@ -120,7 +120,7 @@
 		/>
 		{#if lines}
 			<div role="group" aria-label={FIGURES[figure].label}>
-				<MarketChart data={lines} active={figure} onpick={(id) => (figure = id)} />
+				<MarketChart data={lines} active={figure} />
 			</div>
 		{/if}
 		<p class="your-market__fine">
