@@ -161,7 +161,7 @@
 	{summary}
 	{source}
 	{canAdd}
-	{world}
+	world={townDistricts.length ? world : undefined}
 	{footer}
 	{dock}
 	{onadd}

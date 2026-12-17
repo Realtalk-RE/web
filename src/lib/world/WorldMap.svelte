@@ -174,7 +174,7 @@
 	});
 
 	$effect(() => {
-		if (!scene || !built || built.length !== districtList.length) return;
+		if (!scene || !built?.length || built.length !== districtList.length) return;
 		scene.build({
 			districts: districtList.map((district, index) => ({
 				code: district.code,
