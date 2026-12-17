@@ -7,9 +7,11 @@
 	import Tag from '#lib/components/Tag/Tag.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
+	import FedWatch from '#lib/components/FedWatch/FedWatch.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { relativeTime } from '#lib/forums/api.js';
 	import { COMPANY_NOTE } from '#lib/companies.js';
+	import { FED_SCHEDULE_SOURCE } from '#lib/news/fed.js';
 	import { countdown } from './feedCards.js';
 
 	let { item } = $props();
@@ -109,6 +111,14 @@
 		</ul>
 		{#if d.mine}<p class="fc__meta">Your cities first.</p>{/if}
 	</section>
+{:else if item.kind === 'fed'}
+	<FedWatch
+		rate={d.rate}
+		decision={d.decision}
+		days={d.days}
+		calendarHref={FED_SCHEDULE_SOURCE}
+		learnHref="/learn/the-fed"
+	/>
 {:else if item.kind === 'rates'}
 	<div class="fc"><RatesBand /></div>
 {:else if item.kind === 'win'}

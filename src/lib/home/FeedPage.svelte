@@ -11,19 +11,21 @@
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
 	import MixedStream from './MixedStream.svelte';
-	import ToolCard from './ToolCard.svelte';
-	import FeedItem from '#lib/components/FeedItem/FeedItem.svelte';
-	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
-	import Button from '#lib/components/Button/Button.svelte';
-	import Icon from '#lib/components/Icon/Icon.svelte';
-	import { scrollAll } from './scrollAll.js';
+	import FeedCard from './FeedCard.svelte';
 	import {
+		FEED_BANNERS,
+		isCovered,
+		layoutBanners,
+		placedKinds,
+		splitAtBanners
+	} from './feedBanners.js';
+	import {
+		balanceEnds,
 		buildColumns,
 		foldColumns,
-		chapterFeeds,
 		hotMarkets,
 		fedWatch,
-		BREAKS,
+		roughHeight,
 		SITE_NEWS
 	} from './feedChapters.js';
 	import {
@@ -37,9 +39,9 @@
 	} from './feedCards.js';
 	import * as sources from './feedSources.js';
 	import { loadRates } from '#lib/rates/rates.js';
+	import { currentFedRate } from '#lib/news/fed.js';
 	import { readMemberAnswers, readMemberCities } from '#lib/member.js';
 	import { readIntent } from '#lib/intent.js';
-	import { TOOL_CARDS } from './toolCards.js';
 	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
 	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
 	import { subjectFor } from '#lib/learn/library.js';
@@ -48,6 +50,14 @@
 	import { mixFeed } from './feedMix.js';
 	import { toolCardsFor } from './toolCards.js';
 	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
+	import {
+		linkOptions,
+		linkSelection,
+		linkSummary,
+		linkedIndexes,
+		scrollLinked
+	} from './feedLink.js';
+	import { feedLinks, loadFeedLinks, chooseFeedLink } from './feedLinkPrefs.svelte.js';
 	import { listArticles } from '#lib/articles.js';
 	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
 	import {
@@ -78,6 +88,7 @@
 	const EPISODES_LOADED = 12;
 	const FORUM_POSTS_LOADED = 40;
 	const RENT_ROWS = 6;
+	const YOUR_MARKET_HEIGHT = 200;
 
 	let { title = 'Feed', topic = undefined, market = null } = $props();
 
@@ -111,6 +122,7 @@
 	const feedCount = $derived(
 		feedCountFor(viewWidth - (siteMenu.open && viewWidth >= 768 ? MENU_WIDTH : 0))
 	);
+	const sideBySide = $derived(feedCount > 1);
 	const marketColumn = $derived(feedCount > 1 ? 1 : 0);
 	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -227,6 +239,23 @@
 			.map((m) => ({ label: m.name, value: money(profiles[m.code].median_rent) }))
 	);
 
+	const fed = fedWatch();
+	const bannerItems = {
+		fed: fed ? card('fed', { id: 'next', rate: currentFedRate(), ...fed }) : null
+	};
+	const layout = $derived(
+		layoutBanners(topic ? [] : FEED_BANNERS.filter(({ kind }) => bannerItems[kind]), feedCount)
+	);
+	const inFeed = (kind) => (placedKinds(layout).includes(kind) ? null : bannerItems[kind]);
+	const feedsIn = (lane) => Array.from({ length: lane.span }, (_, i) => lane.start + i);
+	const feedsInside = (lane) => feedsIn(lane).join(' ');
+	const rowsIn = (lane) =>
+		splitAtBanners(
+			feedsIn(lane).map((index) => feeds[index]),
+			lane.banners,
+			roughHeight,
+			feedsIn(lane).map((index) => (index === marketColumn ? YOUR_MARKET_HEIGHT : 0))
+		);
 	const streamPending = $derived(!fetched || (!topic && (forumPending || episodesPending)));
 	const mixed = $derived(topic ? mixFeed({ stories: pool }) : []);
 	const columns = $derived.by(() => {
@@ -246,6 +275,7 @@
 				showsDetail('rents') && rentFigures.length
 					? card('rents', { id: 'rents', figures: rentFigures })
 					: null,
+			fed: inFeed('fed'),
 			rates: showsDetail('rates') && rates ? card('rates', { id: 'today' }) : null,
 			wins: server.wins.map((w) => card('win', w)),
 			property: propertyCard(server.betterGuests, server.getaway),
@@ -268,13 +298,9 @@
 			now
 		});
 	});
-	const chapters = $derived(
-		topic ? [dealToFeeds(mixed, feedCount)] : chapterFeeds(foldColumns(columns, feedCount))
+	const feeds = $derived(
+		topic ? dealToFeeds(mixed, feedCount) : balanceEnds(foldColumns(columns, feedCount))
 	);
-	const railed = $derived(feedCount > 1);
-	const fed = fedWatch();
-	const fedStories = $derived(allArticles.filter((a) => a.topicLabel === 'Rates').slice(0, 2));
-	const fedSide = TOOL_CARDS.find((card) => card.id === 'numbers');
 
 	function loadArticles() {
 		fetched = false;
@@ -322,6 +348,7 @@
 		hydrateProgress();
 		loadRecent();
 		loadPrefs();
+		loadFeedLinks();
 		loadArticles();
 		listEpisodes(ALL_EPISODES, EPISODES_LOADED)
 			.then((found) => (episodes = found.filter((episode) => episode.image)))
@@ -351,48 +378,23 @@
 	</div>
 {/snippet}
 
-{#snippet pause(brk)}
-	{#if brk?.id === 'fed' && fed}
-		<div
-			class="feed__break feed__break--2"
-			style:--feed-count={feedCount}
-			class:feed__break--railed={railed}
-		>
-			<section class="feed__break-body feed__fed" aria-label="Fed watch">
-				<SectionHead title="Fed watch" level={2} size="title" />
-				<StatStrip
-					stats={[
-						{ label: 'Next rate decision', value: fed.decision },
-						{ label: 'Days away', value: String(fed.days) },
-						...(fed.after ? [{ label: 'The one after', value: fed.after }] : [])
-					]}
-				/>
-				{#each fedStories as story (story.id)}
-					<FeedItem
-						href={story.href}
-						headline={story.headline}
-						image={story.image}
-						imageAlt={story.imageAlt}
-						author={story.outlet || story.author}
-						subtitle={story.topicLabel}
-						time={story.time}
-					/>
-				{/each}
-				<p class="feed__fine">
-					The Fed meets {fed.meeting} and announces its decision on the second day. Dates from the Federal
-					Reserve’s 2027 calendar.
-				</p>
-				<div>
-					<Button variant="outline" size="compact" href="/learn/the-fed">
-						How the Fed moves mortgage rates
-					</Button>
-				</div>
-			</section>
-			{#if feedCount > 1 && fedSide}
-				<div class="feed__break-side"><ToolCard card={fedSide} /></div>
-			{/if}
+{#snippet stream(items, index, first, last)}
+	{#if !topic && first && index === marketColumn}
+		<div class="feed__market">
+			<YourMarket />
 		</div>
 	{/if}
+	<MixedStream
+		{items}
+		pending={streamPending}
+		{error}
+		fill={!last}
+		endnote={last}
+		onretry={loadArticles}
+		onlike={toggleLike}
+		onrepost={toggleRepost}
+		onshare={sharePost}
+	/>
 {/snippet}
 
 <main class="feed">
@@ -426,69 +428,91 @@
 			</section>
 		{/if}
 
-		{#if !topic}
+		{#if !topic || sideBySide}
 			<div class="feed__filters">
-				{#each FEEDS as feed (feed.id)}
-					{@render feedFilter(feed)}
-				{/each}
+				{#if !topic}
+					{#each FEEDS as feed (feed.id)}
+						{@render feedFilter(feed)}
+					{/each}
+				{/if}
+				{#if sideBySide}
+					<div class="feed__filter">
+						<span class="feed__filter-label">Scroll together</span>
+						<SortMenu
+							size="body"
+							label="Scroll together"
+							options={linkOptions(feedCount)}
+							selected={linkSelection(feedLinks.linked, feedCount)}
+							summary={linkSummary(feedLinks.linked, feedCount)}
+							onchange={(id) => chooseFeedLink(id, feedCount)}
+						/>
+					</div>
+				{/if}
 			</div>
 		{/if}
 
-		{#each chapters as chapter, c (c)}
-			<div
-				class="feed__columns"
-				class:feed__columns--railed={railed}
-				data-feeds={feedCount}
-				style:--feed-count={feedCount}
-			>
-				{#if railed}
+		<div
+			class="feed__columns"
+			class:feed__columns--apart={sideBySide}
+			data-feeds={feedCount}
+			style:--feed-count={feedCount}
+			use:scrollLinked={linkedIndexes(feedLinks.linked, feedCount)}
+		>
+			{#each layout.top as banner (banner.kind)}
+				<div class="feed__banner" style:grid-column="{banner.start + 1} / span {banner.span}">
+					<FeedCard item={bannerItems[banner.kind]} />
+				</div>
+			{/each}
+			{#each layout.lanes as lane (lane.start)}
+				{@const beside = layout.top.length > 0 && !isCovered(layout.top, lane)}
+				{#if lane.banners.length}
+					{@const rows = rowsIn(lane)}
+					{@const firstFeeds = rows.findIndex((row) => row.feeds)}
 					<div
-						class="feed__rail"
-						role="scrollbar"
-						aria-label="Scroll all the feeds together"
-						aria-orientation="vertical"
-						aria-controls={chapter.map((_, index) => `feed-${c}-${index}`).join(' ')}
-						aria-valuemin="0"
-						aria-valuemax="100"
-						aria-valuenow="0"
-						data-idle
-						tabindex="0"
-						use:scrollAll
+						class="feed__lane"
+						class:feed__lane--beside={beside}
+						style:grid-column="{lane.start + 1} / span {lane.span}"
+						style:--lane-span={lane.span}
+						data-feeds-inside={feedsInside(lane)}
 					>
-						<Icon name="layers" size={16} />
-						<span class="feed__track"><span class="feed__thumb"></span></span>
+						{#each rows as row, at (at)}
+							{#if row.banner}
+								<div class="feed__banner">
+									<FeedCard item={bannerItems[row.banner.kind]} />
+								</div>
+							{:else}
+								<div class="feed__row">
+									{#each row.feeds as items, offset (offset)}
+										{@const index = lane.start + offset}
+										{@const first = at === firstFeeds}
+										{@const last = at === rows.length - 1}
+										<section
+											class="feed__col"
+											class:feed__col--cut={!last}
+											id={first ? `feed-${index}` : undefined}
+											aria-label={`Feed ${index + 1}${first ? '' : ', continued'}`}
+										>
+											{@render stream(items, index, first, last)}
+										</section>
+									{/each}
+								</div>
+							{/if}
+						{/each}
 					</div>
-				{/if}
-				{#each chapter as items, index (index)}
+				{:else}
 					<section
 						class="feed__col"
-						id="feed-{c}-{index}"
-						aria-label={c === 0 ? `Feed ${index + 1}` : `Feed ${index + 1}, part ${c + 1}`}
+						class:feed__col--beside={beside}
+						style:grid-column={lane.start + 1}
+						data-feeds-inside={lane.start}
+						id="feed-{lane.start}"
+						aria-label={`Feed ${lane.start + 1}`}
 					>
-						{#if !topic && c === 0 && index === marketColumn}
-							<div class="feed__market">
-								<YourMarket />
-							</div>
-						{/if}
-						{#if c === 0 || items.length}
-							<MixedStream
-								{items}
-								pending={streamPending}
-								{error}
-								endnote={c === chapters.length - 1}
-								onretry={loadArticles}
-								onlike={toggleLike}
-								onrepost={toggleRepost}
-								onshare={sharePost}
-							/>
-						{/if}
+						{@render stream(feeds[lane.start], lane.start, true, true)}
 					</section>
-				{/each}
-			</div>
-			{#if !topic && c < chapters.length - 1}
-				{@render pause(BREAKS[c])}
-			{/if}
-		{/each}
+				{/if}
+			{/each}
+		</div>
 	</div>
 </main>
 
@@ -534,7 +558,7 @@
 	.feed__jump {
 		display: grid;
 		grid-template-rows: 1fr;
-		padding: 2rem 0 2rem var(--rt-gutter);
+		padding: var(--rt-space-4) 0 var(--rt-space-3) var(--rt-gutter);
 		transition:
 			grid-template-rows var(--rt-motion-slow) var(--rt-motion-ease),
 			padding var(--rt-motion-slow) var(--rt-motion-ease),
@@ -552,17 +576,11 @@
 	.feed__jump--leaving .feed__jump-body {
 		overflow: hidden;
 	}
-	@media (min-width: 1024px) {
-		.feed__jump {
-			padding-block: var(--rt-space-7);
-		}
-	}
 	.feed__market {
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-6);
-		padding-bottom: var(--rt-space-5);
-		margin-bottom: var(--rt-space-3);
+		padding: var(--rt-space-5) 0;
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__span {
@@ -596,104 +614,60 @@
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
 		gap: 0;
 		min-width: 0;
-		border-bottom: 1px solid var(--rt-line);
-	}
-	.feed__columns--railed {
-		grid-template-columns: var(--rt-space-6) repeat(var(--feed-count, 1), minmax(0, 1fr));
 	}
 	.feed__col {
 		min-width: 0;
-		padding: var(--rt-space-3);
+		padding: 0 var(--rt-gutter) var(--rt-space-5);
 		box-sizing: border-box;
 		background: var(--rt-paper);
 	}
-	.feed__col + .feed__col {
-		border-inline-start: 1px solid var(--rt-line);
+	.feed__columns--apart {
+		--feed-view: calc(100dvh - var(--rail-top, 0px));
+
+		grid-template-rows: auto var(--feed-view);
 	}
-	.feed__rail {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--rt-space-2);
-		padding: var(--rt-space-4) 0;
-		color: var(--rt-ink-2);
-		cursor: ns-resize;
-		touch-action: none;
-		user-select: none;
+	.feed__columns--apart > .feed__col,
+	.feed__lane {
+		grid-row: 2;
+		height: var(--feed-view);
+		overflow-y: auto;
 	}
-	.feed__rail[data-idle] {
-		opacity: var(--rt-disabled-opacity);
-		cursor: default;
-	}
-	.feed__rail:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
-	}
-	.feed__track {
-		position: relative;
-		flex: 1 1 auto;
-		width: var(--rt-space-1);
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-line);
-	}
-	.feed__thumb {
-		position: absolute;
-		left: 0;
-		right: 0;
-		height: var(--rt-space-8);
-		top: calc(var(--lanes-at, 0) * (100% - var(--rt-space-8)));
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-ink-2);
-	}
-	.feed__break {
-		display: flex;
-		flex-direction: column;
+	.feed__lane {
 		min-width: 0;
-		background: var(--rt-wash);
-		border-bottom: 1px solid var(--rt-line);
-	}
-	.feed__break-body {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-4);
-		min-width: 0;
-		padding: var(--rt-space-6) var(--rt-gutter);
-	}
-	.feed__break-side {
-		min-width: 0;
-		padding: var(--rt-space-3);
 		background: var(--rt-paper);
 	}
-	.feed__fine {
-		margin: 0;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
+	.feed__row {
+		display: grid;
+		grid-template-columns: repeat(var(--lane-span), minmax(0, 1fr));
 	}
-	@media (min-width: 1024px) {
-		.feed__col {
-			max-height: 100dvh;
-			overflow-y: auto;
-		}
-		.feed__break {
-			display: grid;
-			grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
-		}
-		.feed__break--railed {
-			grid-template-columns: var(--rt-space-6) repeat(var(--feed-count, 1), minmax(0, 1fr));
-		}
-		.feed__break--railed .feed__break-body {
-			grid-column: 2 / -1;
-		}
-		.feed__break--2 .feed__break-body {
-			grid-column: 1 / -2;
-		}
-		.feed__break--2.feed__break--railed .feed__break-body {
-			grid-column: 2 / -2;
-		}
-		.feed__break-side {
-			border-inline-start: 1px solid var(--rt-line);
-		}
+	.feed__col--cut {
+		display: flex;
+		flex-direction: column;
+		padding-bottom: 0;
+	}
+	.feed__row + .feed__banner {
+		border-top: 1px solid var(--rt-line);
+	}
+	.feed__columns--apart > .feed__col--beside,
+	.feed__lane--beside {
+		position: sticky;
+		top: var(--rail-top, 0px);
+		grid-row: 1 / span 2;
+	}
+	.feed__banner {
+		grid-row: 1;
+		min-width: 0;
+		padding: var(--rt-space-5) var(--rt-gutter);
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed__columns > .feed__banner + .feed__banner,
+	.feed__columns > .feed__lane + .feed__col,
+	.feed__columns > .feed__col + .feed__lane,
+	.feed__columns > .feed__lane + .feed__lane {
+		border-inline-start: 1px solid var(--rt-line);
+	}
+	.feed__col + .feed__col {
+		border-inline-start: 1px solid var(--rt-line);
 	}
 	@media (max-width: 767px) {
 		.feed__frame {

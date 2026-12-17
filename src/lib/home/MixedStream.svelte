@@ -19,7 +19,7 @@
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import { pageAt, hasMoreAt } from './feedPaging.js';
 
-	const PRELOAD_DISTANCE = '800px 0px';
+	const PRELOAD_BELOW_AND_CATCH_UP_ABOVE = '1000000px 0px 800px 0px';
 	const PREVIEW_CHARS = 140;
 
 	let {
@@ -27,6 +27,7 @@
 		pending = false,
 		error = '',
 		endnote = true,
+		fill = false,
 		onretry,
 		onlike,
 		onrepost,
@@ -95,13 +96,13 @@
 			(entries) => {
 				if (entries[0].isIntersecting && started && !loading) next();
 			},
-			{ root: scrollParent(sentinel), rootMargin: PRELOAD_DISTANCE }
+			{ root: scrollParent(sentinel), rootMargin: PRELOAD_BELOW_AND_CATCH_UP_ABOVE }
 		);
 		observer.observe(sentinel);
 		return () => observer.disconnect();
 	});
 
-	const postProps = (post, last) => ({
+	const postProps = (post) => ({
 		avatarSrc: post.avatarSrc,
 		handle: post.handle,
 		handleHref: post.mock ? undefined : profileHref(post.handle),
@@ -118,7 +119,7 @@
 		shares: post.shares,
 		liked: post.myReaction === 'like',
 		reposted: post.reposted,
-		divider: !last,
+		divider: false,
 		onview: post.mock ? undefined : () => recordView(post.id),
 		onlike: post.mock ? undefined : () => onlike?.(post),
 		onrepost: post.mock ? undefined : () => onrepost?.(post),
@@ -147,8 +148,8 @@
 {/snippet}
 
 {#if shown.length}
-	<div class="feed-mix">
-		{#each shown as item, index (item.key)}
+	<div class="feed-mix" class:feed-mix--fill={fill}>
+		{#each shown as item (item.key)}
 			<div class="feed-mix__item feed-mix__item--{item.kind}">
 				{#if item.kind === 'story'}
 					<FeedItem
@@ -161,12 +162,13 @@
 						time={item.data.time}
 					/>
 				{:else if item.kind === 'post'}
-					{#if item.data.embed || item.data.poll}
-						<PostCard {...postProps(item.data, index === shown.length - 1)}>
-							{#snippet embed()}{@render attachments(item.data)}{/snippet}
+					{@const post = item.data}
+					{#if post.embed || post.poll}
+						<PostCard {...postProps(post)}>
+							{#snippet embed()}{@render attachments(post)}{/snippet}
 						</PostCard>
 					{:else}
-						<PostCard {...postProps(item.data, index === shown.length - 1)} />
+						<PostCard {...postProps(post)} />
 					{/if}
 				{:else if item.kind === 'video'}
 					<VideoCard
@@ -193,15 +195,19 @@
 		{/each}
 	</div>
 {:else if error}
-	<NewsPlaceholder label="Stories didn’t load" note="Check your connection and try again.">
-		{#snippet action()}
-			<Button variant="outline" size="compact" onclick={onretry}>Try again</Button>
-		{/snippet}
-	</NewsPlaceholder>
+	<div class="feed-mix__note">
+		<NewsPlaceholder label="Stories didn’t load" note="Check your connection and try again.">
+			{#snippet action()}
+				<Button variant="outline" size="compact" onclick={onretry}>Try again</Button>
+			{/snippet}
+		</NewsPlaceholder>
+	</div>
 {:else if pending || !started}
 	<NewsPlaceholder kind="standard" />
 {:else}
-	<NewsPlaceholder label="Nothing here yet" note="Check back soon." />
+	<div class="feed-mix__note">
+		<NewsPlaceholder label="Nothing here yet" note="Check back soon." />
+	</div>
 {/if}
 
 {#if loading && shown.length}<NewsPlaceholder kind="standard" />{/if}
@@ -216,11 +222,35 @@
 	.feed-mix {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-3);
 		min-width: 0;
+		--rt-container-inset: 0;
 	}
 	.feed-mix__item {
 		min-width: 0;
+		padding: var(--rt-space-5) 0;
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed-mix--fill {
+		flex: 1;
+	}
+	.feed-mix--fill .feed-mix__item {
+		flex: 1 0 auto;
+	}
+	.feed-mix--fill .feed-mix__item:last-child {
+		border-bottom: 0;
+	}
+	.feed-mix__item--post {
+		padding: 0;
+	}
+	.feed-mix__item--tool {
+		padding: var(--rt-space-4) 0;
+	}
+	.feed-mix__item > :global(.rt-feed-item) {
+		padding: 0;
+		border-bottom: 0;
+	}
+	.feed-mix__note {
+		padding: var(--rt-space-5) 0;
 	}
 	.feed-mix__embed {
 		display: flex;
@@ -255,6 +285,7 @@
 	}
 	.feed-mix__end {
 		margin: 0;
+		padding-top: var(--rt-space-5);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);

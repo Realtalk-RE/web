@@ -115,9 +115,8 @@ export const siteCard = (news) =>
 		{
 			id: `site-${news.title}`,
 			icon: 'star',
-			title: `New on RealTalk: ${news.title}`,
+			title: `New: ${news.title}`,
 			body: news.note,
-			actionLabel: 'Try it',
 			href: news.href
 		},
 		`site-${news.title}`
