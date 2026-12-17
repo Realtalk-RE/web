@@ -66,6 +66,7 @@ function launch({ command, args, env, needs, name }) {
 		stdio: ['ignore', log, log]
 	});
 	child.on('error', () => {});
+	child.unref();
 	process.once('exit', () => {
 		try {
 			process.kill(-child.pid, 'SIGTERM');
