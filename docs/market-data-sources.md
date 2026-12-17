@@ -27,3 +27,26 @@ Started December 16, 2026.
 
 Rebuilding the data downloads every Census, Zillow and Realtor.com file again (none are cached on
 this computer), so the first full rebuild takes a while and refreshes every number.
+
+## David's take (AI summary)
+
+Each market page opens with a one-line verdict under the city name and a short "David's take" written in David's voice by Claude Opus 5.5. The writer only sees the numbers on that market's page (scores, figures, every industry's share of jobs, employers moving in, long-run home value and rent growth). Its job is to tell an investor what to expect there. Jobs get the most room: what the biggest industries mean for who rents there. It also names 2 to 4 zip codes worth a look (lowest price to rent, plus strong school scores), suggests MLS filters and search words drawn from the numbers, and describes the layouts common for the era most homes were built in and the changes that usually make them work. It also says whether appreciation or rent has paid owners more over the long run, and which strategies today's numbers favor, without forecasting, and its instructions forbid outside facts, predictions, buy or sell instructions, and any description of residents (fair housing).
+
+- Run `pnpm research:summaries` after `research:build`. It needs `ANTHROPIC_API_KEY` in `.env`, and rewrites only markets whose numbers changed. `--only id,id` writes a few, `--limit n` caps the run, `--force` rewrites all, `--facts id` prints what the writer sees.
+- Output goes to `src/lib/server/research/summaries.json`. Small and mid-size markets go live as soon as they are written. Major metros wait for David: `pnpm research:summaries --approve id,id` (or `all`). A rewrite of a major metro needs approval again.
+- Everyone who can open a market sees the summary, free members included.
+- Refused requests fall back to another Claude model on the server (`fallbacks: "default"`).
+
+## Long-run price and rent history
+
+`extras.mjs` reads Zillow's full metro files (home values from 2000, rents from 2015) and adds three rows to Prices: home values over the last 10 years per year, home values since Zillow's first year for the metro, and asking rents since Zillow's first year (only when it covers at least 5 years). 858 of 925 markets have them.
+
+## School scores
+
+`scripts/research/schools.mjs` (also run by `research:build`) ranks every public school on its state's reading and math tests against the rest of the state, weighted by students tested, then averages schools by zip code and by metro (from the metro's zip codes when the school file uses an older metro code). The result is "better than N% of the state" on market and zip pages, a "Best school scores" sort on each market's zip list, and a fact the AI summary can cite. 918 markets and 15,584 zip codes have scores.
+
+The data is the 2018-19 school year from the federal EDFacts files, through the Urban Institute's free Education Data Portal. ed.gov has newer years but blocks automated downloads; to update, download the newer school-level files by hand and point the script at them. Each state uses its own test, so scores only compare schools within one state.
+
+## Every city page
+
+Every market page, whether opened from the Markets tab, a search on that tab or the site search bar ("Market research" results), has the same layout: the verdict, David's take, the trend chart, a Job market section (written from the data by `src/lib/learn/markets/jobs.js`: biggest industries, who that means renters are, pay, job growth and employers moving in), the scores and figures, short-term rental rules, "Show secondary markets" and "Show tertiary markets" buttons (markets of that size within 120 miles, closest first), the zip-code list, and the sources folded into one line.

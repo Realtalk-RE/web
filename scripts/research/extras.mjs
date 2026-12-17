@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { URLS as ZILLOW_URLS } from '../../src/lib/server/research/trendBuild.js';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -22,6 +23,8 @@ const ACS5_YEAR = 2024;
 const TRENDS = join(ROOT, 'src', 'lib', 'server', 'research', 'trends.json');
 
 const URLS = {
+	zhvi: ZILLOW_URLS.zhvi,
+	zori: ZILLOW_URLS.zori,
 	pop: `https://www2.census.gov/programs-surveys/popest/datasets/2020-${POP_YEAR}/metro/totals/cbsa-est${POP_YEAR}-alldata.csv`,
 	redfinMetros: `${REDFIN}/redfin_data_center/housing_market/monthly/all_metros.csv`,
 	redfinCash: `${REDFIN}/redfin_data_center/all_cash_loan_types/all_metros.csv`,
@@ -38,6 +41,10 @@ const URLS = {
 };
 
 export const EXTRA_SOURCES = [
+	{
+		name: 'Zillow Research: home values since 2000 and rents since 2015',
+		url: 'https://www.zillow.com/research/data/'
+	},
 	{
 		name: `Redfin Data Center: sale-to-list, homes sold over asking, months of supply, all-cash and investor purchases`,
 		url: 'https://www.redfin.com/news/data-center/'
@@ -418,6 +425,44 @@ async function readEvictions(counties) {
 	return { metros: out, year: latest };
 }
 
+const zillowSlug = (s) =>
+	s
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+const zillowKey = (city, st) => `${zillowSlug(city)}|${(st ?? '').trim()}`;
+
+async function readZillowHistory(url, file) {
+	const rows = await csv(await download(url, file));
+	const months = Object.keys(rows[0] ?? {}).filter((h) => /^\d{4}-\d{2}-\d{2}$/.test(h));
+	const out = new Map();
+	for (const r of rows) {
+		if (r.RegionType !== 'msa') continue;
+		const [city, st] = r.RegionName.split(/,\s*/);
+		const line = months
+			.map((h) => [h.slice(0, 7), num(r[h])])
+			.filter(([, v]) => v !== undefined && v > 0);
+		if (line.length > 24) out.set(zillowKey(city.split('-')[0], st), line);
+	}
+	return out;
+}
+
+function yearlyGrowth(line, months) {
+	const span = months ? line.slice(-months - 1) : line;
+	if (months && span.length < months + 1) return undefined;
+	const years = (span.length - 1) / 12;
+	return round(((span.at(-1)[1] / span[0][1]) ** (1 / years) - 1) * 100, 1);
+}
+
+async function readLongRun() {
+	return {
+		price: await readZillowHistory(URLS.zhvi, 'zillow-zhvi-metro-full.csv'),
+		rent: await readZillowHistory(URLS.zori, 'zillow-zori-metro-full.csv')
+	};
+}
+
 async function readRentPace() {
 	if (!(await exists(TRENDS))) return new Map();
 	const trends = JSON.parse(await readFile(TRENDS, 'utf8'));
@@ -450,6 +495,7 @@ export async function addExtras(data) {
 	const forces = await readArmedForces();
 	const pace = await readRentPace();
 	const evictions = await readEvictions(counties);
+	const longRun = await readLongRun();
 
 	const counts = {
 		redfin: 0,
@@ -460,7 +506,8 @@ export async function addExtras(data) {
 		colleges: 0,
 		forces: 0,
 		pace: 0,
-		evictions: 0
+		evictions: 0,
+		history: 0
 	};
 	for (const m of data.markets) {
 		const metrics = (m.metrics ??= {});
@@ -507,6 +554,23 @@ export async function addExtras(data) {
 			counts.pace++;
 			metrics.rent_pace_6m = rentPace;
 		}
+		const keys = [
+			zillowKey(m.full_name.split(/,\s*/)[0].split(/--|-/)[0].split('/')[0], m.state),
+			zillowKey(m.name, m.state)
+		];
+		const price = keys.map((k) => longRun.price.get(k)).find(Boolean);
+		const rent = keys.map((k) => longRun.rent.get(k)).find(Boolean);
+		const since = (line, minYears) => {
+			if (!line || line.length < minYears * 12 + 1) return undefined;
+			const g = yearlyGrowth(line);
+			return `${g >= 0 ? '+' : ''}${g}% a year since ${line[0][0].slice(0, 4)}`;
+		};
+		if (price) {
+			counts.history++;
+			metrics.price_growth_10y = yearlyGrowth(price, 120);
+			metrics.home_value_history = since(price, 15);
+		}
+		metrics.rent_history = since(rent, 5);
 		const cap = capRate(metrics);
 		if (cap !== undefined) {
 			counts.cap++;
@@ -519,7 +583,7 @@ export async function addExtras(data) {
 		...EXTRA_SOURCES
 	];
 	console.log(
-		`  extras: Redfin ${counts.redfin} (${redfin.month}), FEMA ${counts.hazards}, CFPB ${counts.cfpb} (${cfpb.month}), cap rate ${counts.cap}, Opportunity Zones ${counts.oz}, colleges ${counts.colleges}, armed forces ${counts.forces}, rent pace ${counts.pace}, evictions ${counts.evictions} (${evictions.year}) of ${data.markets.length}`
+		`  extras: Redfin ${counts.redfin} (${redfin.month}), FEMA ${counts.hazards}, CFPB ${counts.cfpb} (${cfpb.month}), cap rate ${counts.cap}, Opportunity Zones ${counts.oz}, colleges ${counts.colleges}, armed forces ${counts.forces}, rent pace ${counts.pace}, evictions ${counts.evictions} (${evictions.year}), long-run history ${counts.history} of ${data.markets.length}`
 	);
 	return data;
 }

@@ -4,8 +4,9 @@
  * from free public data by scripts/research/build.mjs.
  *
  *   GET /api/v1/research/markets                     every market: scores and a few numbers
- *   GET /api/v1/research/markets/{id}                one market: the top for everyone, the
- *                                                    full report for Plus and Elite
+ *   GET /api/v1/research/markets/{id}                one market: the top and the AI summary
+ *                                                    for everyone, the full report for Plus
+ *                                                    and Elite
  *   GET /api/v1/research/markets/{id}/neighborhoods/{zip}    one zip code (Plus and Elite)
  *   GET /api/v1/research/search?q=                   cities and zip codes
  *   GET /api/v1/research/recommended                 RealTalk Recommends (see recommended.js)
@@ -24,6 +25,7 @@ import { ASSUMPTIONS, cashFlowShare } from '#lib/learn/markets/cashflow.js';
 import data from './markets.json';
 import hoodData from './hoods.json';
 import { RECOMMENDED } from './recommended.js';
+import summaryData from './summaries.json';
 import { BETA } from '#lib/beta.js';
 import { nearMe, snapshot } from './snapshot.js';
 import { trendsNow } from './live.js';
@@ -122,6 +124,11 @@ async function rateNow(apiOrigin) {
 }
 
 /** A neighborhood follows its market's short-term rental rules (they're set by city and county). */
+function summaryFor(id) {
+	const s = summaryData.markets[id];
+	return s?.approved ? { verdict: s.verdict, text: s.text, as_of: s.as_of } : null;
+}
+
 function withRules(hood, market) {
 	const level = market.metrics?.str_rules_level;
 	return level === undefined
@@ -338,6 +345,7 @@ export async function serveResearch({ request, url }, apiOrigin) {
 		viewer,
 		rate,
 		scores,
+		summary: summaryFor(market.id),
 		as_of: data.as_of,
 		sources: data.sources
 	};

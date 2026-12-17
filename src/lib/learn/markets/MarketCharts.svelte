@@ -43,7 +43,7 @@
 		<SectionHead title="Market trends" level={2} size="title" />
 		{#if tabs.length > 1}
 			<TopicRail
-				variant="tabs"
+				variant="chips"
 				topics={tabs}
 				active={chart.id}
 				onchange={(next) => (picked = next)}
