@@ -22,7 +22,7 @@
 	);
 	const stacked = $derived(parts.filter((part) => part.kind !== 'loss' && part.amount > 0));
 	const total = $derived(stacked.reduce((sum, part) => sum + part.amount, 0) || 1);
-	const share = (amount) => (amount / total) * 100;
+	const share = (amount) => (amount / (income?.amount || total)) * 100;
 	const percent = (amount) => `${share(amount).toFixed(1)}%`;
 </script>
 

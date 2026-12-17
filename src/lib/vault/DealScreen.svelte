@@ -51,7 +51,7 @@
 					deal.numbers.down && { label: 'Down payment', value: `${deal.numbers.down}%` },
 					deal.numbers.rate && { label: 'Rate', value: `${deal.numbers.rate}%` },
 					deal.numbers.rent && { label: 'Expected rent', value: `${money(deal.numbers.rent)}/mo` },
-					deal.value && { label: deal.sub, value: deal.value }
+					deal.value && { label: deal.valueLabel, value: deal.value }
 				].filter(Boolean)
 			: []
 	);

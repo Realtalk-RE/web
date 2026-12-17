@@ -58,6 +58,21 @@ export const removeResult = (at) => write(listResults().filter((r) => r.at !== a
 
 export const clearResults = () => write([]);
 
-/** Reopens the calculator with the result's numbers filled in, already run. */
-export const resultHref = (r) =>
-	`/analyze/${r.id}?${new URLSearchParams({ ...r.values, from: 'result' })}`;
+export const DEAL_METHODS = [
+	'cash-flow',
+	'brrrr',
+	'dscr',
+	'house-hack',
+	'flip',
+	'short-term',
+	'mid-term'
+];
+
+export function resultHref(r, { address = '', dealId = '' } = {}) {
+	const isMethod = DEAL_METHODS.includes(r.id);
+	const params = new URLSearchParams({ ...r.values, from: 'result' });
+	if (isMethod) params.set('method', r.id);
+	if (address) params.set('address', address);
+	if (dealId) params.set('deal', dealId);
+	return `/analyze/${isMethod ? 'cash-flow' : r.id}?${params}`;
+}

@@ -9,7 +9,9 @@
 	import { GROWTH_RATE, LENDER_MINIMUM } from '#lib/calculators/dealScore.js';
 	import { moneyRain } from '#lib/components/Confetti/Confetti.svelte';
 	import { goto } from '$app/navigation';
-	import { trackResult } from '#lib/vault/deals.js';
+	import { BOARD, getDeal, saveAnalysis } from '#lib/vault/deals.js';
+	import { addressKey } from '#lib/calculators/savedProperties.js';
+	import { HOUSE_KEYS } from '#lib/calculators/house.js';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -74,6 +76,7 @@
 	let hud = $state(null);
 
 	const ZERO_OK = ['tax', 'ins'];
+	const aboutTheHouse = (key) => HOUSE_KEYS.includes(key);
 
 	const FIELDS = $derived(
 		current.steps.map((s) => ({
@@ -303,8 +306,12 @@
 		return [...FIELDS.slice(lead), ...FIELDS.slice(0, lead)];
 	});
 	const index = $derived(order.findIndex((f) => f.key === field.key));
-	const missing = $derived(FIELDS.filter((f) => !f.optional && !filled(f)));
-	const canMove = $derived(filled(field) || (!!field.guess && !has(field.key)));
+	const missing = $derived(
+		FIELDS.filter((f) => !f.optional && !aboutTheHouse(f.key) && !filled(f))
+	);
+	const canMove = $derived(
+		filled(field) || ((!!field.guess || aboutTheHouse(field.key)) && !has(field.key))
+	);
 	const zeroBlocked = $derived(has(field.key) && !canMove);
 	let assumed = $state('');
 
@@ -387,6 +394,10 @@
 	}
 
 	function save() {
+		if (title || streetAddress) {
+			keepDeal(title);
+			return;
+		}
 		draftName = title;
 		const from = document.querySelector('dialog.rt-sheet[open]');
 		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -419,21 +430,47 @@
 		}, 220);
 	}
 
-	function seeSaved() {
+	let dealId = $state('');
+	let dealAddress = $state('');
+	const streetAddress = $derived(/^\d+\s+\S/.test(address.trim()) ? address.trim() : '');
+	const openDealId = $derived(addressKey(dealAddress) === addressKey(address) ? dealId : '');
+	const saveLabel = $derived(openDealId ? 'Update my deal' : 'Add to Deals');
+
+	function seeInDeals() {
 		sheetId = '';
-		goto('/portfolio');
+		goto(`/deals#${getDeal(dealId)?.stage ?? 'analyze'}`);
 	}
 
-	function confirmName() {
-		const name = draftName.trim();
-		if (!name) return;
+	function addToDeals() {
+		if (title || streetAddress) {
+			keepDeal(title);
+			return;
+		}
+		naming = true;
+		sheetId = methodId;
+	}
+
+	function keepDeal(name) {
 		const [entry] = recordResult(current, values, name);
-		if (entry) trackResult(entry);
-		notify(`Saved “${name}”`, { href: '/deals', actionLabel: 'View', record: false });
+		if (!entry) return;
+		dealId = saveAnalysis(entry, { dealId: openDealId, address: streetAddress });
+		dealAddress = address;
+		const { stage } = getDeal(dealId);
+		const column = BOARD.find((s) => s.id === stage)?.label ?? 'Deals';
+		notify(`Saved to ${column} in Deals`, {
+			href: `/deals#${stage}`,
+			actionLabel: 'View',
+			record: false
+		});
 		title = name;
 		saved = true;
 		naming = false;
 		sheetId = '';
+	}
+
+	function confirmName() {
+		const name = draftName.trim();
+		if (name) keepDeal(name);
 	}
 
 	async function post(text) {
@@ -480,21 +517,34 @@
 	let compared = $state([]);
 
 	const SESSION_KEY = 'rt-quick-calc';
+	const linkCarriesDeal = untrack(() => {
+		const params = page.url.searchParams;
+		const from = params.get('from');
+		return params.has('picked') || params.has('address') || (!!from && from !== 'rehab');
+	});
 	let sessionReady = $state(false);
 
 	onMount(() => {
 		try {
 			const kept = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null');
-			if (kept && !page.url.searchParams.has('picked') && !page.url.searchParams.has('address')) {
+			if (kept && !linkCarriesDeal) {
 				if (!linkedMethod && methods.some((m) => m.id === kept.methodId)) methodId = kept.methodId;
 				values = { ...values, ...kept.values };
 				address = kept.address ?? '';
 				title = kept.title ?? '';
+				dealId = getDeal(kept.dealId)?.id ?? '';
+				dealAddress = kept.dealAddress ?? '';
 				addressSet = !!kept.addressSet;
 				if (kept.active) active = kept.active;
 			}
 		} catch {
 			sessionStorage.removeItem(SESSION_KEY);
+		}
+		const opened = getDeal(page.url.searchParams.get('deal') ?? '');
+		if (opened) {
+			dealId = opened.id;
+			dealAddress = address;
+			title = opened.name;
 		}
 		const rehab = returnedRehab(page.url);
 		if (rehab && FIELDS.some((f) => f.key === 'rehab')) {
@@ -509,7 +559,16 @@
 		try {
 			sessionStorage.setItem(
 				SESSION_KEY,
-				JSON.stringify({ methodId, values, address, title, addressSet, active })
+				JSON.stringify({
+					methodId,
+					values,
+					address,
+					title,
+					addressSet,
+					active,
+					dealId,
+					dealAddress
+				})
 			);
 		} catch {
 			return;
@@ -636,7 +695,9 @@
 		const calc = method.calc;
 		if (!calc) return { state: 'idle', needs: [] };
 		const needs = calc.steps
-			.filter((s) => !s.canSkip && !s.options && s.key !== 'down' && !has(s.key))
+			.filter(
+				(s) => !s.canSkip && !s.options && s.key !== 'down' && !aboutTheHouse(s.key) && !has(s.key)
+			)
 			.map((s) => s.label);
 		if (needs.length) return { state: 'idle', needs };
 		if (method.id === calculator.id) return { state: good ? 'works' : 'fails', needs: [] };
@@ -651,10 +712,11 @@
 	const outcomes = $derived(Object.fromEntries(methods.map((m) => [m.id, outcomeFor(m)])));
 
 	function figureFor(id) {
-		if (outcomes[id].state === 'idle') return '—';
+		if (outcomes[id].state === 'idle') return '';
 		if (id === calculator.id) return `${up ? '' : '−'}${money(Math.abs(r.cashFlow))}/mo`;
-		const { value, format, per } = outcomes[id].summary;
-		return `${formatValue(value, format)}${(per ?? '').trim()}`;
+		const { value, format, per, up: works } = outcomes[id].summary;
+		const signed = format === 'money' && !works ? -Math.abs(value) : value;
+		return `${formatValue(signed, format)}${(per ?? '').trim()}`;
 	}
 
 	function selectMethod(id) {
@@ -672,6 +734,8 @@
 			(st) => !st.canSkip && !st.options && st.key !== 'down' && !has(st.key)
 		);
 		active = (first ?? calc.steps[0]).key;
+		if (seeded && !compared.includes(id) && series.some((s) => s.id === id && s.works !== null))
+			compared = [...compared, id];
 	}
 
 	const resultGood = $derived(isCash ? good : outcomes[methodId]?.state === 'works');
@@ -794,7 +858,7 @@
 	});
 
 	$effect(() => {
-		if (!sheetId || rained || !untrack(() => view?.good)) return;
+		if (!sheetId || rained || !untrack(() => view?.good && !naming)) return;
 		rained = true;
 		moneyRain();
 	});
@@ -812,7 +876,8 @@
 		if (f.options) return f.options.find((o) => o.value === String(raw))?.label ?? '';
 		if (f.key === 'tax' && raw === '' && !f.guess) return `${money(r.tax)}${f.suffix}`;
 		if (f.key === 'ins' && raw === '' && !f.guess) return `${money(r.ins)}${f.suffix}`;
-		if (f.key === 'down') return `${downPercent}% · ${money(cashIn)}`;
+		if (f.key === 'down')
+			return `${downPercent}% · ${money(((Number(values.price) || 0) * downPercent) / 100)}`;
 		if ((raw === '' || raw == null) && f.guess) return `${money(f.guess(values))}${f.suffix}`;
 		if ((raw === '' || raw == null) && f.optional && f.placeholder)
 			return `${f.prefix === '$' ? '$' : ''}${f.placeholder}${f.suffix}`;
@@ -861,6 +926,9 @@
 		sheetId = '';
 		fix = null;
 		saved = false;
+		dealId = '';
+		dealAddress = '';
+		title = '';
 		message = '';
 		active = FIELDS[0].key;
 	}
@@ -1011,8 +1079,6 @@
 				/>
 			</span>
 		{/if}
-	{:else}
-		<span class="quick__big"><FlipNumber text="$0" /><span class="quick__per"> /mo</span></span>
 	{/if}
 {/snippet}
 
@@ -1156,7 +1222,9 @@
 				<span class="quick__chip-icon" aria-hidden="true"><Icon name={m.icon} size={18} /></span>
 				<span class="quick__chip-text">
 					{m.name}
-					<span class="quick__chip-value">{figureFor(m.id)}</span>
+					{#if figureFor(m.id)}
+						<span class="quick__chip-value">{figureFor(m.id)}</span>
+					{/if}
 				</span>
 			</button>
 		{/each}
@@ -1310,11 +1378,19 @@
 			bind:selected={compared}
 			loading={!history && !historyError}
 			error={historyError}
+			focus={methodId}
 		>
 			{#snippet figure()}
 				{@render resultFigure()}
 			{/snippet}
 		</ResultChart>
+		{#if ready}
+			<div class="quick__keep">
+				<Button variant="primary" onclick={saved ? seeInDeals : addToDeals}
+					>{saved ? 'See it in Deals' : saveLabel}</Button
+				>
+			</div>
+		{/if}
 	</section>
 
 	{#if ideas.length}
@@ -1411,7 +1487,7 @@
 			class:quick__sheet-body--fading={fading}
 		>
 			<h2>Name it</h2>
-			<p class="quick__sheet-lead">It will be kept in Saved, under Past results, like this.</p>
+			<p class="quick__sheet-lead">It goes to the Analyze column in Deals, like this.</p>
 			<Surface tone="well" padded={false} style="align-self: stretch">
 				<div class="quick__preview">
 					<b>{draftName.trim() || 'Untitled deal'}</b>
@@ -1483,8 +1559,8 @@
 					onclick={resetFromSheet}><Icon name="back-10" size={24} /></Button
 				>
 				{#if view.good || !view.current}
-					<Button variant="primary" size="large" onclick={saved ? seeSaved : save}
-						>{saved ? 'Done' : 'Save'}</Button
+					<Button variant="primary" size="large" onclick={saved ? seeInDeals : save}
+						>{saved ? 'See it in Deals' : saveLabel}</Button
 					>
 					<Button
 						variant="outline"
@@ -1500,7 +1576,7 @@
 						size="large"
 						shape="circle"
 						disabled={saved}
-						aria-label={saved ? 'Saved' : 'Save'}
+						aria-label={saved ? 'Saved to Deals' : saveLabel}
 						onclick={save}><Icon name="bookmark" size={24} /></Button
 					>
 				{/if}
@@ -2091,11 +2167,14 @@
 		min-width: 0;
 		scroll-margin-top: var(--rt-space-3);
 	}
+	.quick__keep {
+		padding-top: var(--rt-space-5);
+	}
 	.quick__chips {
 		position: relative;
 		z-index: var(--rt-z-raised);
 		display: flex;
-		align-items: flex-start;
+		align-items: stretch;
 		gap: var(--rt-space-2);
 		padding-top: var(--rt-space-1);
 		padding-bottom: var(--rt-space-2);
@@ -2110,6 +2189,9 @@
 	}
 	.quick__chip-icon {
 		display: inline-flex;
+	}
+	.quick__chips .quick__chip {
+		height: auto;
 	}
 	.quick__chip-text {
 		display: flex;

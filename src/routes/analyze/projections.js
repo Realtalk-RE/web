@@ -1,34 +1,35 @@
-import { calculators, defaults } from '#lib/components/Calculator/calculators.js';
+import { findCalculator } from '#lib/calculators/index.js';
 import {
-	estimates,
 	hoaDues,
 	monthlyPayment,
 	setAsideShare,
 	termYears
 } from '#lib/components/Calculator/cashFlow.js';
 import { loanBalance } from '#lib/calculators/dealScore.js';
+import { closingOn, pmiFor } from '#lib/calculators/loan.js';
+import { BRRRR } from '#lib/calculators/brrrr.js';
+import { FLIP } from '#lib/calculators/flip.js';
+import { OWNER_LIVES_THERE, withCostsFilled } from '#lib/calculators/costs.js';
 
 export const horizons = [5, 10, 20, 30];
 
 const HISTORY_URL = '/data/market-history.json';
 const LOW_PERCENTILE = 0.1;
 const HIGH_PERCENTILE = 0.9;
+const TYPICAL_PERCENTILE = 0.5;
+const PMI_ENDS_AT = 0.8;
 
-const LENDER_MINIMUM = 1.25;
-
-const strategyOrder = ['cash-flow', 'brrrr', 'dscr', 'house-hack', 'flip'];
+const strategyOrder = ['cash-flow', 'brrrr', 'house-hack', 'flip'];
 
 const requiredKeys = {
 	'cash-flow': ['price', 'rent'],
 	brrrr: ['price', 'rehab', 'arv'],
-	dscr: ['price', 'rent'],
 	'house-hack': ['price', 'rent'],
 	flip: ['price', 'rehab', 'arv']
 };
 
 const loanDefaults = {
 	'cash-flow': { down: 25, rate: 6.75 },
-	dscr: { down: 25, rate: 7.5 },
 	'house-hack': { down: 3.5, rate: 6.75 }
 };
 
@@ -66,8 +67,7 @@ function normalizeValues(values) {
 }
 
 function labelFor(id, key) {
-	const calculator = calculators.find((c) => c.id === id);
-	return calculator.steps.find((s) => s.key === key)?.label ?? key;
+	return findCalculator(id).steps.find((s) => s.key === key)?.label ?? key;
 }
 
 function missingInputs(id, values) {
@@ -83,190 +83,108 @@ function growthAt(series, start, offset) {
 	return series[(start + offset) % series.length];
 }
 
-function rentalInputs(id, values, history, start) {
-	const price = num(values.price);
+function rentalInputs(id, values) {
+	const filled = withCostsFilled(values, !OWNER_LIVES_THERE.includes(id));
+	const price = num(filled.price);
 	const fallback = loanDefaults[id];
-	const downShare = fallback ? num(values.down, fallback.down) / 100 : 0;
-	const rate = fallback ? num(values.rate, fallback.rate) : 0;
+	const downShare = num(filled.down, fallback.down) / 100;
 	const loan = price * (1 - downShare);
-	const term = termYears(values);
 	return {
 		startValue: price,
 		loan,
-		rate,
-		term,
-		outOfPocket: price * downShare,
-		rent: num(values.rent),
-		tax: blank(values.tax) ? estimates.tax : num(values.tax),
-		ins: blank(values.ins) ? estimates.ins : num(values.ins),
-		hoa: hoaDues(values),
-		reserveShare: setAsideShare(values),
-		amortizes: true,
-		history,
-		start
+		rate: num(filled.rate, fallback.rate),
+		term: termYears(filled),
+		outOfPocket: price * downShare + closingOn(loan, filled),
+		rent: num(filled.rent),
+		tax: num(filled.tax),
+		ins: num(filled.ins),
+		pmi: pmiFor(findCalculator(id), filled),
+		hoa: hoaDues(filled),
+		reserveShare: setAsideShare(filled)
 	};
 }
 
-function brrrrInputs(values, history, start) {
-	const price = num(values.price);
-	const rehab = num(values.rehab);
-	const arv = num(values.arv);
-	const ltv = blank(values.ltv) ? defaults.ltv : num(values.ltv);
-	const cashIn = price + rehab + price * (defaults.buyCosts / 100);
-	const loan = arv * (ltv / 100);
-	const rent = num(values.rent);
+function brrrrInputs(values) {
+	const f = findCalculator('brrrr').figures(values);
 	return {
-		startValue: arv,
-		loan,
-		rate: history.mortgageRate[start % history.mortgageRate.length],
-		term: termYears(values),
-		outOfPocket: cashIn - loan,
-		rent,
-		tax: blank(values.tax) ? estimates.tax : num(values.tax),
-		ins: blank(values.ins) ? estimates.ins : num(values.ins),
-		hoa: hoaDues(values),
-		reserveShare: setAsideShare(values),
-		amortizes: rent > 0,
-		history,
-		start
+		startValue: f.arv,
+		loan: f.loan,
+		rate: f.refiRate,
+		term: BRRRR.term,
+		outOfPocket: -f.back,
+		rent: f.rent,
+		tax: f.tax,
+		ins: f.ins,
+		pmi: 0,
+		hoa: f.hoa,
+		reserveShare: setAsideShare(values)
 	};
 }
 
-function rentalPath(inputs, years) {
-	const {
-		startValue,
-		loan,
-		rate,
-		term,
-		outOfPocket,
-		rent,
-		tax,
-		ins,
-		hoa,
-		reserveShare,
-		amortizes,
-		history,
-		start
-	} = inputs;
+function rentalPath(inputs, history, start, years) {
+	const { startValue, loan, rate, term, outOfPocket, rent, tax, ins, pmi, hoa, reserveShare } =
+		inputs;
 	const payment = loan > 0 ? monthlyPayment(loan, rate, term) : 0;
 	const points = [startValue - loan - outOfPocket];
 	let value = startValue;
 	let monthlyRent = rent;
-	let monthlyTax = tax;
-	let monthlyIns = ins;
-	let monthlyHoa = hoa;
+	let monthlyBills = tax + ins + hoa;
+	let balance = loan;
 	let cumulative = 0;
 	for (let year = 1; year <= years; year++) {
 		const paidMonths = Math.min(12, Math.max(0, term * 12 - (year - 1) * 12));
-		const operating =
-			monthlyRent * (1 - reserveShare) * 12 - (monthlyTax + monthlyIns + monthlyHoa) * 12;
-		const hasIncome = rent > 0;
-		cumulative += hasIncome ? operating - (amortizes ? payment * paidMonths : 0) : 0;
+		const pmiDue = balance > startValue * PMI_ENDS_AT ? pmi * 12 : 0;
+		if (rent > 0)
+			cumulative +=
+				monthlyRent * (1 - reserveShare) * 12 - monthlyBills * 12 - payment * paidMonths - pmiDue;
 		const growth = year - 1;
 		value *= 1 + growthAt(history.appreciation, start, growth) / 100;
 		monthlyRent *= 1 + growthAt(history.rentGrowth, start, growth) / 100;
-		const inflation = 1 + growthAt(history.inflation, start, growth) / 100;
-		monthlyTax *= inflation;
-		monthlyIns *= inflation;
-		monthlyHoa *= inflation;
-		const balance = amortizes
-			? loanBalance(loan, rate, payment, Math.min(year * 12, term * 12))
-			: loan;
+		monthlyBills *= 1 + growthAt(history.inflation, start, growth) / 100;
+		balance = loan > 0 ? loanBalance(loan, rate, payment, Math.min(year, term) * 12) : 0;
 		points.push(value - balance - outOfPocket + cumulative);
 	}
 	return points;
 }
 
 function flipPath(values, years) {
-	const price = num(values.price);
-	const rehab = num(values.rehab);
-	const arv = num(values.arv);
-	const months = blank(values.months) ? defaults.months : num(values.months);
-	const closing = price * (defaults.buyCosts / 100) + arv * (defaults.sellCosts / 100);
-	const holding = price * (defaults.holdingRate / 100) * months;
-	const profit = arv - price - rehab - closing - holding;
-	const soldInYear = Math.max(1, Math.ceil(months / 12));
+	const { profit, months } = findCalculator('flip').figures(values);
+	const soldInYear = Math.max(1, Math.ceil((months || FLIP.months) / 12));
 	return Array.from({ length: years + 1 }, (_, year) => (year >= soldInYear ? profit : 0));
 }
 
-function worksFor(id, values, calculator) {
-	if (id !== 'dscr') return Boolean(calculator.run(values).up);
-	const inputs = rentalInputs(id, values, null, 0);
-	const payment = monthlyPayment(inputs.loan, inputs.rate, inputs.term) + inputs.tax + inputs.ins;
-	return payment > 0 && inputs.rent / payment >= LENDER_MINIMUM;
+function pathsFor(id, values, history, years) {
+	if (id === 'flip') return [flipPath(values, years)];
+	const inputs = id === 'brrrr' ? brrrrInputs(values) : rentalInputs(id, values);
+	return windowStarts(history, years).map((start) => rentalPath(inputs, history, start, years));
 }
 
-function pathFor(id, values, history, start, years) {
-	if (id === 'flip') return flipPath(values, years);
-	if (id === 'brrrr') return rentalPath(brrrrInputs(values, history, start), years);
-	return rentalPath(rentalInputs(id, values, history, start), years);
-}
-
-function band(paths, years) {
-	const low = [];
-	const high = [];
-	for (let year = 0; year <= years; year++) {
-		const sorted = paths.map((path) => path[year]).sort((a, b) => a - b);
-		low.push(percentile(sorted, LOW_PERCENTILE));
-		high.push(percentile(sorted, HIGH_PERCENTILE));
-	}
-	return { low, high };
-}
-
-function noteFor(id, values, years, startYear, windowCount) {
-	const span = `${startYear} to ${startYear + years} real market path`;
-	const base = `${span}; band is the middle 80% of ${windowCount} ${years}-year windows`;
-	if (id === 'flip') return `One-time profit after fees, booked at sale. ${base}`;
-	if (id === 'brrrr' && !(num(values.rent) > 0)) {
-		return `Equity and cash back only. Add rent to include cash flow. ${base}`;
-	}
-	if (id === 'brrrr') return `Refinanced at the ${startYear} 30-year average. ${base}`;
-	if (id === 'house-hack')
-		return `Rent from the other units only; your own housing cost is not credited. ${base}`;
-	return base;
-}
-
-export function compareStrategies({ values, history, years = 10, startYear } = {}) {
-	const safe = normalizeValues(values);
-	const lastStart = Math.max(history.years.length - years, 0);
-	const requested = history.years.indexOf(startYear);
-	const start = requested === -1 ? lastStart : Math.min(requested, lastStart);
-	const actualStartYear = history.years[start];
-	const starts = windowStarts(history, years);
-
-	return strategyOrder.map((id) => {
-		const calculator = calculators.find((c) => c.id === id);
-		const needs = missingInputs(id, safe);
-		const ready = needs.length === 0;
-		if (!ready) {
-			const zeros = Array.from({ length: years + 1 }, () => 0);
-			return {
-				id,
-				name: calculator.name,
-				works: null,
-				needs,
-				points: zeros,
-				low: zeros,
-				high: zeros,
-				total: 0,
-				note: `Add ${needs.join(' and ')} to see this strategy`
-			};
-		}
-		const points = pathFor(id, safe, history, start, years);
-		const { low, high } = band(
-			starts.map((windowStart) => pathFor(id, safe, history, windowStart, years)),
-			years
+function spread(paths, years) {
+	const at = (share) =>
+		Array.from({ length: years + 1 }, (_, year) =>
+			percentile(
+				paths.map((path) => path[year]).sort((a, b) => a - b),
+				share
+			)
 		);
+	return {
+		points: at(TYPICAL_PERCENTILE),
+		low: at(LOW_PERCENTILE),
+		high: at(HIGH_PERCENTILE)
+	};
+}
+
+export function compareStrategies({ values, history, years = 10 }) {
+	const safe = normalizeValues(values);
+	return strategyOrder.map((id) => {
+		const calculator = findCalculator(id);
+		const needs = missingInputs(id, safe);
+		const series = { id, name: calculator.name, needs };
+		if (needs.length) return { ...series, works: null, points: [], low: [], high: [] };
 		return {
-			id,
-			name: calculator.name,
-			works: worksFor(id, safe, calculator),
-			needs,
-			points,
-			low,
-			high,
-			total: points[points.length - 1],
-			note: noteFor(id, safe, years, actualStartYear, starts.length)
+			...series,
+			works: Boolean(calculator.run(safe).up),
+			...spread(pathsFor(id, safe, history, years), years)
 		};
 	});
 }

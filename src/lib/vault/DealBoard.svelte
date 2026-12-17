@@ -7,7 +7,6 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import Button from '#lib/components/Button/Button.svelte';
 	import DealCard from '#lib/components/DealCard/DealCard.svelte';
-	import DealCalc from '#lib/calculators/DealCalc.svelte';
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import BoardColumn from '#lib/components/BoardColumn/BoardColumn.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
@@ -51,7 +50,6 @@
 	let slotHeight = $state(0);
 	let columnsTop = $state(0);
 	let adding = $state(false);
-	let running = $state(null);
 	let openId = $state('');
 	let guideStage = $state('');
 	let mounted = $state(false);
@@ -273,7 +271,9 @@
 									title={deal.title}
 									href={dealHref(deal)}
 									sub={deal.sub}
-									value={deal.value}
+									value={deal.kind === 'property' && deal.value
+										? `${deal.valueLabel}: ${deal.value}`
+										: deal.value}
 									showImage={deal.kind === 'property'}
 									image={deal.image}
 									imageAlt="Photo of {deal.title}"
@@ -297,7 +297,7 @@
 											size="glyph"
 											aria-label="Run numbers"
 											title="Run numbers"
-											onclick={() => (running = deal)}
+											href={deal.href}
 										>
 											<Icon name="calculator" size={16} />
 										</Button>
@@ -344,21 +344,6 @@
 			oncancel={() => (adding = false)}
 		/>
 	</div>
-</Sheet>
-
-<Sheet open={!!running} onclose={() => (running = null)} placement="center" label="Run numbers">
-	{#if running}
-		<div class="board__dialog">
-			<SheetHeader title={running.title} onclose={() => (running = null)} />
-			<DealCalc
-				property={{
-					price: Number(running.numbers.price) || 0,
-					rent: Number(running.numbers.rent) || 0,
-					address: running.kind === 'property' ? running.title : ''
-				}}
-			/>
-		</div>
-	{/if}
 </Sheet>
 
 <Sheet open={!!opened} onclose={() => (openId = '')} tall label="Steps for this deal">

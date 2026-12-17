@@ -9,8 +9,8 @@
 		selected = $bindable([]),
 		loading = false,
 		error = '',
-		format = compactMoney,
-		lead
+		focus = '',
+		format = compactMoney
 	} = $props();
 
 	const uid = $props.id();
@@ -29,7 +29,8 @@
 		{ color: 'var(--rt-blue)', dash: '2 4' }
 	];
 
-	const margin = { left: 0, right: 0, top: 12, bottom: 12 };
+	const margin = { left: 0, right: 0, top: 28, bottom: 28 };
+	const LABEL_GAP = 6;
 
 	let width = $state(0);
 	let hoverIndex = $state(null);
@@ -83,7 +84,7 @@
 		series.filter((s) => selected.includes(s.id) && s.works !== null && s.points?.length > 1)
 	);
 	const ranked = $derived([...drawn].sort((a, b) => finalValue(b) - finalValue(a)));
-	const best = $derived(ranked[0] ?? null);
+	const best = $derived(drawn.find((s) => s.id === focus) ?? ranked[0] ?? null);
 	const count = $derived(Math.max(years + 1, ...drawn.map((s) => s.points.length), 2));
 	const lastIndex = $derived(count - 1);
 
@@ -105,8 +106,16 @@
 		const step = niceStep((hi - lo) / 4);
 		const min = Math.floor(lo / step) * step;
 		const max = Math.ceil(hi / step) * step;
-		return { min, max };
+		const ticks = Array.from(
+			{ length: Math.round((max - min) / step) + 1 },
+			(_, i) => min + i * step
+		);
+		return { min, max, ticks };
 	});
+
+	const yearMarks = $derived([0, 0.5, 1].map((share) => Math.round(share * years)));
+	const yearLabel = (year) => (year === 0 ? 'Today' : `Year ${year}`);
+	const anchorAt = (i) => ['start', 'middle', 'end'][i];
 
 	function x(i) {
 		return margin.left + (i / lastIndex) * plotW;
@@ -152,14 +161,19 @@
 	const tooltipLeft = $derived(pointer.x > width / 2);
 	const summary = $derived(
 		best
-			? `Projected net gain over ${years} years. ${best.name} ends highest at ${format(finalValue(best))}.`
+			? `Projected net gain over ${years} years. ${best.name} ends at ${format(finalValue(best))}.`
 			: 'Projected net gain by strategy'
 	);
 </script>
 
 <div class="strategy-chart">
 	<div class="strategy-chart__head">
-		{#if lead}<div class="strategy-chart__lead">{@render lead()}</div>{/if}
+		<span class="strategy-chart__caption"
+			>What you’d be ahead after {years} years, in a typical market</span
+		>
+		{#if best && !loading && !error}
+			<b class="strategy-chart__total">{format(finalValue(best))} with {best.name}</b>
+		{/if}
 	</div>
 
 	{#if error}
@@ -232,6 +246,26 @@
 						pointer-events="none"
 					></rect>
 
+					{#each scale.ticks as tick (tick)}
+						<line
+							class="strategy-chart__grid"
+							class:strategy-chart__grid--zero={tick === 0}
+							x1="0"
+							x2={width}
+							y1={y(tick)}
+							y2={y(tick)}
+						/>
+						<text class="strategy-chart__label" x="0" y={y(tick) - LABEL_GAP}>{format(tick)}</text>
+					{/each}
+					{#each yearMarks as year, i (year)}
+						<text
+							class="strategy-chart__label"
+							x={x(year)}
+							y={height - LABEL_GAP}
+							text-anchor={anchorAt(i)}>{yearLabel(year)}</text
+						>
+					{/each}
+
 					<g clip-path="url(#{clipId})">
 						{#if best}
 							<path
@@ -292,7 +326,7 @@
 						style:left="{pointer.x}px"
 						style:top="{pointer.y}px"
 					>
-						<span class="strategy-chart__tip-year">Year {hoverIndex}</span>
+						<span class="strategy-chart__tip-year">{yearLabel(hoverIndex)}</span>
 						<ul class="strategy-chart__tip-list">
 							{#each tooltipRows as row (row.s.id)}
 								<li class="strategy-chart__tip-row">
@@ -315,6 +349,12 @@
 				{/if}
 			{/if}
 		</div>
+	{/if}
+
+	{#if drawn.length && !loading && !error}
+		<p class="strategy-chart__caption">
+			The shaded area is the usual range for {best.name}, from US markets since 1982.
+		</p>
 	{/if}
 
 	{#if horizons.length || series.length}
@@ -383,13 +423,30 @@
 	}
 	.strategy-chart__head {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: var(--rt-space-3);
+		flex-direction: column;
+		gap: var(--rt-space-1);
 	}
-	.strategy-chart__lead {
-		flex: none;
+	.strategy-chart__caption {
+		margin: 0;
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+	}
+	.strategy-chart__total {
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: 600;
+	}
+	.strategy-chart__grid {
+		stroke: var(--rt-line);
+		stroke-width: 1;
+	}
+	.strategy-chart__grid--zero {
+		stroke: var(--rt-ink-2);
+	}
+	.strategy-chart__label {
+		fill: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
 	}
 	.strategy-chart__foot {
 		display: flex;
@@ -403,6 +460,14 @@
 		align-self: stretch;
 		width: 1px;
 		background: var(--rt-line);
+	}
+	@media (max-width: 40rem) {
+		.strategy-chart__divider {
+			display: none;
+		}
+		.strategy-chart .strategy-chart__toggles {
+			justify-content: flex-start;
+		}
 	}
 	.strategy-chart__horizons {
 		flex: 1;

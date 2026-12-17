@@ -10,8 +10,10 @@
 		const stage = decodeURIComponent(location.hash.slice(1));
 		if (!stage) return;
 		const column = document.querySelector(`[data-stage="${CSS.escape(stage)}"]`);
-		if (column) column.scrollIntoView({ block: 'start', inline: 'start', behavior: 'smooth' });
-		else if (tries) requestAnimationFrame(() => showStage(tries - 1));
+		if (column) {
+			column.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'instant' });
+			window.scrollTo({ top: 0, behavior: 'instant' });
+		} else if (tries) requestAnimationFrame(() => showStage(tries - 1));
 	}
 
 	afterNavigate(() => showStage());

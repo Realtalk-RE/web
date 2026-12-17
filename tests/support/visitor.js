@@ -18,6 +18,7 @@ function stubSignIn(page, userId) {
 			session,
 			user,
 			load: () => Promise.resolve(),
+			__internal_updateProps: () => {},
 			addListener: (listener) => {
 				listener({ client: {}, session, user, organization: null });
 				window.siteIsReady = true;

@@ -71,7 +71,7 @@
 	import { guideFor, guideHref } from '#lib/guides.js';
 	import { currentPartner } from '#lib/calculators/partners.js';
 	import { tryNextFor } from '#lib/calculators/tryNext.js';
-	import { recordResult } from '#lib/calculators/pastResults.js';
+	import { DEAL_METHODS as TAB_IDS, recordResult } from '#lib/calculators/pastResults.js';
 	import { canMakeItWork, isEliteMember } from '#lib/calculators/makeItWork.js';
 	import { onMount, tick, mount, unmount } from 'svelte';
 	import AllFields from '../AllFields.svelte';
@@ -250,10 +250,10 @@
 			? (findCalculator(method) ?? calculator)
 			: calculator
 	);
-	const TAB_IDS = ['cash-flow', 'brrrr', 'dscr', 'house-hack', 'flip', 'short-term', 'mid-term'];
 	const dealTabs = TAB_IDS.map((id) => findCalculator(id))
 		.filter(Boolean)
 		.map((c) => ({ id: c.id, label: c.name, icon: c.icon }));
+	const dealSteps = TAB_IDS.flatMap((id) => findCalculator(id)?.steps ?? []);
 	const tabs = $derived(TAB_IDS.includes(data.id) ? dealTabs : []);
 	const pickTab = (id) => goto(`/analyze/${id}`, { reset: false });
 	let subTo = $state(false);
@@ -591,6 +591,7 @@
 		const rent = page.url.searchParams.get('rent');
 		const opened = withUnitRents(base, plain.units);
 		const filled = {
+			...(TAB_IDS.includes(base.id) ? prefill({ steps: dealSteps }) : {}),
 			...prefill(opened),
 			...(count && rent && /^\d+(\.\d+)?$/.test(rent) ? splitRent(rent, count) : {})
 		};

@@ -17,6 +17,14 @@ const calcHref = (id, numbers) => {
 	return calc ? prefillHref(calc, numbers) : '/analyze';
 };
 
+const methodHref = (deal, method) => {
+	if (!deal.href?.startsWith('/analyze/cash-flow?')) return calcHref(method, deal.numbers);
+	const [path, query] = deal.href.split('?');
+	const params = new URLSearchParams(query);
+	params.set('method', method);
+	return `${path}?${params}`;
+};
+
 const COAST_TO_COAST = 'https://coasttocoastgetaways.com';
 
 export function stepsFor(deal, stage) {
@@ -32,8 +40,8 @@ export function stepsFor(deal, stage) {
 				title: 'Run the numbers',
 				note: 'Check the cash flow with the strategy you plan to use.',
 				actions: [
-					{ label: 'Cash flow', href: deal.href || calcHref('cash-flow', deal.numbers) },
-					{ label: 'Short-term rental', href: calcHref('short-term', deal.numbers) },
+					{ label: 'Cash flow', href: methodHref(deal, 'cash-flow') },
+					{ label: 'Short-term rental', href: methodHref(deal, 'short-term') },
 					{ label: 'Section 8', href: calcHref('section-8-cash-flow', deal.numbers) }
 				]
 			},
