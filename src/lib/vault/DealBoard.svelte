@@ -24,17 +24,15 @@
 		SIGN_UP_HREF,
 		tidyAddress
 	} from '#lib/calculators/savedProperties.js';
-	import { addProperty as addToAccount, emptyDraft } from '#lib/portfolio/api.js';
-	import { addGuest, setPortfolioMode } from '#lib/portfolio/guest.js';
-	import { hasErrors, validateDraft } from '#lib/portfolio/validate.js';
+	import { closeDeal } from './closeDeal.js';
 	import { dragCard } from './dragCard.js';
+	import { nextStep, stepsFor } from './steps.js';
 	import {
 		BOARD,
 		CHECKLISTS,
 		clearPassedDeals,
-		doorDraftFrom,
-		holdVaultDraft,
 		listDeals,
+		NEXT_STAGE,
 		removeDeal,
 		setStage,
 		tidySavedAddresses,
@@ -67,6 +65,8 @@
 		CHECKLISTS[step].filter((item) => deal.checks?.[item]).length +
 		added(deal, step).filter((sub) => sub.done).length;
 	const totalCount = (deal, step) => CHECKLISTS[step].length + added(deal, step).length;
+	const GUIDE_DEAL = { numbers: {}, checks: {}, kind: 'property', title: '', href: '' };
+	const nextLabel = (stage) => BOARD.find((s) => s.id === NEXT_STAGE[stage])?.label ?? '';
 
 	function measureTop(node) {
 		const measure = () => (columnsTop = node.getBoundingClientRect().top + window.scrollY);
@@ -115,29 +115,15 @@
 		}
 	}
 
-	async function addDoor(deal) {
-		const draft = { ...emptyDraft(), ...doorDraftFrom(deal) };
-		if (hasErrors(validateDraft(draft))) {
-			holdVaultDraft(draft);
-			return;
-		}
-		try {
-			if (ctx.auth.userId) await addToAccount(draft);
-			else addGuest(draft);
-			setPortfolioMode('mine');
-		} catch {
-			holdVaultDraft(draft);
-		}
-	}
-
 	async function move(deal, stage) {
 		if (!deal || deal.stage === stage) return;
 		setStage(deal.id, stage);
-		if (stage === 'vault') {
-			await addDoor(deal);
-			goto('/portfolio');
-		}
 		refresh();
+	}
+
+	async function close(deal) {
+		await closeDeal(deal, !!ctx.auth.userId);
+		goto('/portfolio');
 	}
 
 	function dragOptions(deal) {
@@ -224,6 +210,36 @@
 					{#if column.id === 'watch'}{@render addAction()}{/if}
 				{/snippet}
 
+				{@const guide = stepsFor(GUIDE_DEAL, column.id)}
+				<details class="board__guide">
+					<summary>
+						{guide.length ? `${guide.length} steps in ${column.label}` : 'How the watchlist works'}
+					</summary>
+					<p class="board__guide-note">{column.note}</p>
+					{#if guide.length}
+						<ol class="board__steps">
+							{#each guide as step, i (step.id)}
+								<li>
+									<b>{i + 1}. {step.title}</b>
+									<span>{step.note}</span>
+									{#if step.actions.length}
+										<span class="board__links">
+											{#each step.actions.filter((a) => !a.href.startsWith('mailto:')) as action (action.label)}
+												<a href={action.href}>{action.label}</a>
+											{/each}
+										</span>
+									{/if}
+								</li>
+							{/each}
+						</ol>
+						<p class="board__guide-note">Open a deal to tick off its steps and email for help.</p>
+					{:else}
+						<p class="board__guide-note">
+							When a property looks worth a closer look, move it to Analyze.
+						</p>
+					{/if}
+				</details>
+
 				{#each column.rows as deal (deal.id)}
 					<div
 						animate:flip={{ duration: prefersReducedMotion.current ? 0 : 200, easing: cubicOut }}
@@ -250,7 +266,7 @@
 											stages={BOARD}
 											value={column.id}
 											onchange={(stage) => move(deal, stage)}
-											removeLabel={column.id === 'vault' ? 'Remove' : 'Pass'}
+											removeLabel="Pass"
 											onremove={() => remove(deal)}
 										/>
 									{/snippet}
@@ -267,6 +283,34 @@
 										</Button>
 									{/snippet}
 								</DealCard>
+								<div class="board__next">
+									{#if column.id === 'watch'}
+										<Button variant="ghost" size="compact" onclick={() => move(deal, 'analyze')}
+											>Start analyzing</Button
+										>
+									{:else}
+										{@const next = nextStep(deal, column.id)}
+										{#if next && !next.close}
+											<span>Next: {next.title}</span>
+										{:else if column.id === 'escrow'}
+											<Button variant="tint" size="compact" onclick={() => close(deal)}
+												>Closed: add to My doors</Button
+											>
+										{:else}
+											<Button
+												variant="tint"
+												size="compact"
+												onclick={() => move(deal, NEXT_STAGE[column.id])}
+												>Move to {nextLabel(column.id)}</Button
+											>
+										{/if}
+										{#if column.id === 'escrow' && next && !next.close}
+											<Button variant="ghost" size="compact" onclick={() => close(deal)}
+												>Closed</Button
+											>
+										{/if}
+									{/if}
+								</div>
 							</div>
 						{/if}
 					</div>
@@ -347,6 +391,57 @@
 		-webkit-user-select: none;
 		-webkit-touch-callout: none;
 	}
+	.board__next {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--rt-space-2);
+		padding-top: var(--rt-space-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+
+	.board__guide {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.board__guide summary {
+		cursor: pointer;
+		font-weight: var(--rt-weight-semibold);
+		color: var(--rt-ink);
+	}
+	.board__guide-note {
+		margin: var(--rt-space-2) 0 0;
+	}
+	.board__steps {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-3);
+		margin: var(--rt-space-3) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.board__steps li {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-1);
+	}
+	.board__steps b {
+		color: var(--rt-ink);
+		font-weight: var(--rt-weight-semibold);
+	}
+	.board__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--rt-space-1) var(--rt-space-3);
+	}
+	.board__links a {
+		color: var(--rt-ink);
+		font-weight: var(--rt-weight-semibold);
+	}
+
 	.board__slot {
 		box-sizing: border-box;
 		border: 1px solid var(--rt-line);

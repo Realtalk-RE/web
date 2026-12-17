@@ -10,8 +10,9 @@
 	import { me } from '#lib/forums/me.svelte.js';
 	import { listProfiles } from '#lib/market/markets.js';
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
-	import { PAGES, profilePath } from '#lib/nav.js';
-	import { rail, closeRail, openRail } from '#lib/rail.svelte.js';
+	import { PAGES, activeSection, profilePath } from '#lib/nav.js';
+	import { rail, closeRail, openRail, siteMenu } from '#lib/rail.svelte.js';
+	import SiteMenu from '#lib/SiteMenu.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
 
@@ -118,9 +119,14 @@
 	});
 </script>
 
-<aside class="rail-desktop" aria-label="Site">
-	<SideRail {resources} {footer} markets={marketRows} />
-</aside>
+{#if siteMenu.open}
+	<aside class="rail-desktop" aria-label="Menu">
+		<SiteMenu
+			active={activeSection(page.url.pathname)}
+			feedback={BETA ? feedbackHref(page.url.pathname) : ''}
+		/>
+	</aside>
+{/if}
 
 <aside class="rail-drawer" class:rail-drawer--open={rail.open} inert={!rail.open} aria-label="Menu">
 	<SideRail

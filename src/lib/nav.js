@@ -2,22 +2,99 @@ export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
 	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
-	{ id: 'doors', label: 'My doors', href: '/portfolio', icon: 'key' },
-	{ id: 'deals', label: 'Deals', href: '/deals', icon: 'briefcase' },
+	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'podcasts' }
 ];
+
+export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' };
+
+export const MENU_TAB = { id: 'menu', label: 'Menu', icon: 'menu', menu: true };
+
+export const DEAL_STAGES = [
+	{ id: 'watch', label: 'Watchlist' },
+	{ id: 'analyze', label: 'Analyze' },
+	{ id: 'offer', label: 'Offer' },
+	{ id: 'escrow', label: 'Escrow' }
+];
+
+export const MAP_TABS = [
+	{ id: 'map', label: 'Map', href: '/map' },
+	{ id: 'markets', label: 'Markets', href: '/map/markets' },
+	{ id: 'compare', label: 'Compare', href: '/map/markets/compare' },
+	{ id: 'recommended', label: 'RealTalk Recommends', href: '/map/markets/recommended' }
+];
+
+export const FUNNEL_TABS = [
+	{ id: 'pipeline', label: 'Deal pipeline', href: '/deals' },
+	{ id: 'doors', label: 'My doors', href: '/portfolio' },
+	{ id: 'services', label: 'Support services', href: '/services' }
+];
+
+const calc = (id, label) => ({ label, href: `/analyze/${id}` });
+
+const MENU_ITEMS = {
+	map: [
+		{ label: 'Markets', href: '/map/markets' },
+		{ label: 'Compare cities on the map', href: '/map?compare=AUS' },
+		{ label: 'Discover markets', href: '/markets' },
+		{ label: 'Compare markets', href: '/map/markets/compare' },
+		{ label: 'RealTalk Recommends', href: '/map/markets/recommended' }
+	],
+	analyze: [
+		calc('cash-flow', 'Cash flow'),
+		{ label: 'BRRRR', href: '/analyze/cash-flow?method=brrrr' },
+		{ label: 'Flip', href: '/analyze/cash-flow?method=flip' },
+		{ label: 'House hack', href: '/analyze/cash-flow?method=house-hack' },
+		calc('afford', 'What can I afford?'),
+		calc('max-offer', 'Max offer'),
+		calc('rehab', 'Rehab estimator'),
+		calc('short-term', 'Short-term rental'),
+		calc('section-8-cash-flow', 'Section 8'),
+		calc('refinance', 'Refinance or cash-out'),
+		calc('sell-or-keep', 'Sell or keep'),
+		calc('freedom-number', 'Your freedom number'),
+		calc('taxes', 'Income taxes'),
+		calc('look-it-up', 'Look up a property'),
+		calc('build-a-portfolio', 'Build a portfolio'),
+		calc('saved', 'Saved calculations')
+	],
+	doors: [
+		{ label: 'Deal pipeline', href: '/deals' },
+		...DEAL_STAGES.map((stage) => ({ label: stage.label, href: `/deals#${stage.id}`, step: true })),
+		{ label: 'My doors', href: '/portfolio' },
+		{ label: 'Support services', href: '/services' },
+		{ label: 'Wishlist', href: '/wishlist' }
+	],
+	learn: [
+		{ label: 'Start here', href: '/learn?tab=start-here' },
+		{ label: 'Training paths', href: '/learn/training' },
+		{ label: 'Strategies', href: '/learn?tab=strategies' },
+		{ label: 'Analyzing deals', href: '/learn?tab=analyzing' },
+		{ label: 'Fundamentals', href: '/learn?tab=fundamentals' },
+		{ label: 'The economy', href: '/learn?tab=economy' },
+		{ label: 'Construction', href: '/learn/construction' },
+		{ label: 'Support services', href: '/learn?tab=support-services' }
+	],
+	podcasts: [
+		{ label: 'All episodes', href: '/podcasts' },
+		{ label: 'The Greene Room (live)', href: '/live' },
+		{ label: 'Behind the Shine', href: '/behind-the-shine' }
+	]
+};
 
 const within = (path, root) => path === root || path.startsWith(`${root}/`);
 
 export function activeSection(path) {
 	if (path === '/' || within(path, '/news') || within(path, '/topics')) return 'feed';
-	if (within(path, '/doors')) return 'doors';
+	if (['/doors', '/deals', '/portfolio', '/services'].some((root) => within(path, root))) {
+		return 'doors';
+	}
 	return SECTIONS.find((s) => s.href !== '/' && within(path, s.href))?.id ?? '';
 }
 
 export const PAGES = {
-	research: { label: 'Research markets', href: '/map#research' },
+	research: { label: 'Research markets', href: '/map/markets' },
 	guides: { label: 'Free guides', href: '/guides' },
 	people: { label: 'People', href: '/people' },
 	ask: { label: 'Ask David', href: '/ask' },
@@ -36,7 +113,7 @@ export const PAGES = {
 
 export function withInviteCount(sections, count) {
 	if (!count) return sections;
-	return sections.map((s) => (s.id === 'deals' ? { ...s, label: `${s.label} · ${count}` } : s));
+	return sections.map((s) => (s.id === 'doors' ? { ...s, label: `${s.label} · ${count}` } : s));
 }
 
 const section = (id) => SECTIONS.find((s) => s.id === id);
@@ -94,3 +171,20 @@ export function moreLinks({ feedback = null } = {}) {
 export function profilePath(handle) {
 	return handle ? `/profile/${encodeURIComponent(handle)}` : '/me/profile';
 }
+
+export const MENU = SECTIONS.filter((s) => MENU_ITEMS[s.id]).map((s) => ({
+	...s,
+	items: MENU_ITEMS[s.id]
+}));
+
+export const MENU_EXTRAS = [
+	{ label: 'Today’s rates', href: '/rates' },
+	PAGES.guides,
+	PAGES.ask,
+	PAGES.mentorship,
+	PAGES.people,
+	PAGES.prices,
+	PAGES.managers,
+	PAGES.trust,
+	PAGES.membership
+];

@@ -43,9 +43,10 @@ export const VAULT_STEP = {
 	id: 'vault',
 	num: 4,
 	label: 'Owned',
-	note: 'It’s yours. It moves to My doors.'
+	note: 'It closed and moved to My doors.'
 };
-export const BOARD = [WATCH_STEP, ...STEPS, VAULT_STEP];
+export const BOARD = [WATCH_STEP, ...STEPS];
+export const NEXT_STAGE = { watch: 'analyze', analyze: 'offer', offer: 'escrow' };
 
 const OLD_STAGES = {
 	analyzed: 'analyze',
@@ -55,11 +56,12 @@ const OLD_STAGES = {
 };
 
 export const CHECKLISTS = {
+	analyze: ['numbers', 'repairs', 'prices', 'manager', 'second-opinion'],
 	offer: ['preapproval', 'agent', 'offer'],
 	escrow: ['inspection', 'appraisal', 'loan', 'insurance', 'walkthrough']
 };
 
-const stageIds = new Set(BOARD.map((s) => s.id));
+const stageIds = new Set([...BOARD, VAULT_STEP].map((s) => s.id));
 
 function readRecords() {
 	try {

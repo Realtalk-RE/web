@@ -13,6 +13,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import BetterGuestsAd from '#lib/ads/BetterGuestsAd.svelte';
 	import ToolCard from './ToolCard.svelte';
+	import FeedCard from './FeedCard.svelte';
 	import { withLoadedPictures } from '#lib/articles.js';
 	import { relativeTime, recordView } from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
@@ -21,7 +22,16 @@
 	const PRELOAD_DISTANCE = '800px 0px';
 	const PREVIEW_CHARS = 140;
 
-	let { items = [], pending = false, error = '', onretry, onlike, onrepost, onshare } = $props();
+	let {
+		items = [],
+		pending = false,
+		error = '',
+		endnote = true,
+		onretry,
+		onlike,
+		onrepost,
+		onshare
+	} = $props();
 
 	let shown = $state([]);
 	let loading = $state(false);
@@ -49,9 +59,14 @@
 		loading = true;
 		const page = pageAt(items, cursor);
 		const stories = page.filter((item) => item.kind === 'story').map((item) => item.data);
-		const ready = new Set((await withLoadedPictures(stories)).map((story) => story.id));
+		const checked = new Map((await withLoadedPictures(stories)).map((story) => [story.id, story]));
 		if (mine !== run) return;
-		shown = [...shown, ...page.filter((item) => item.kind !== 'story' || ready.has(item.data.id))];
+		shown = [
+			...shown,
+			...page.map((item) =>
+				item.kind === 'story' ? { ...item, data: checked.get(item.data.id) ?? item.data } : item
+			)
+		];
 		cursor += page.length;
 		loading = false;
 		started = true;
@@ -171,6 +186,8 @@
 						<SectionHead title="Median rent by market" level={3} href="/markets" />
 						<FigureList figures={item.data.figures} />
 					</section>
+				{:else}
+					<FeedCard {item} />
 				{/if}
 			</div>
 		{/each}
@@ -191,7 +208,7 @@
 
 {#if started && !finished}
 	<div class="feed-mix__sentinel" bind:this={sentinel}></div>
-{:else if shown.length}
+{:else if shown.length && endnote}
 	<p class="feed-mix__end">You’re all caught up.</p>
 {/if}
 
@@ -210,6 +227,22 @@
 		flex-direction: column;
 		gap: var(--rt-space-2);
 		min-width: 0;
+		container-type: inline-size;
+	}
+	@container (max-width: 22rem) {
+		.feed-mix__embed :global(.rt-property-card__stats) {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--rt-space-2);
+		}
+		.feed-mix__embed :global(.rt-property-card__stat) {
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: baseline;
+			gap: var(--rt-space-2);
+		}
+		.feed-mix__embed :global(.rt-property-card__stat + .rt-property-card__stat) {
+			border-left: 0;
+		}
 	}
 	.feed-mix__rents {
 		display: flex;

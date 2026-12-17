@@ -1,6 +1,6 @@
 <script>
 	import SearchMap from '#lib/components/SearchMap/SearchMap.svelte';
-	import MarketTiersSheet from '#lib/learn/markets/MarketTiersSheet.svelte';
+	import MapTabs from '#lib/MapTabs.svelte';
 	import MapTools from '#lib/components/MapTools/MapTools.svelte';
 	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
 	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
@@ -525,10 +525,10 @@
 	}
 
 	let listOpen = $state(false);
-	let marketsOpen = $state(false);
-
 	$effect(() => {
-		if (page.url.hash === '#research') marketsOpen = true;
+		if (page.url.hash === '#research') {
+			goto(`/map/markets${page.url.search}`, { replaceState: true });
+		}
 	});
 	let mapEl = $state();
 
@@ -680,12 +680,6 @@
 	/>
 {/snippet}
 
-<Sheet bind:open={marketsOpen} label="Research markets" closeLabel="Close">
-	{#if marketsOpen}
-		<MarketTiersSheet />
-	{/if}
-</Sheet>
-
 <Sheet bind:open={listOpen} label="List a home" closeLabel="Close">
 	{#if listOpen}
 		<AddPropertyForm
@@ -696,6 +690,8 @@
 		/>
 	{/if}
 </Sheet>
+
+<div class="map-tabs-row"><MapTabs active="map" /></div>
 
 <main class="map" bind:this={mapEl} class:map--full={isDesktop || !selectedListing}>
 	{#if selectedListing && !isDesktop}
@@ -739,12 +735,6 @@
 						{targetCenter ? 'Remove target' : 'Set target'}
 					</Button>
 				</span>
-				<span class="map__research">
-					<Button variant="tint" size="compact" onclick={() => (marketsOpen = true)}>
-						<Icon name="chart" size={18} />
-						Research markets
-					</Button>
-				</span>
 			</div>
 		</div>
 		{#if !isDesktop}
@@ -763,6 +753,9 @@
 </main>
 
 <style>
+	.map-tabs-row {
+		padding: var(--rt-space-2) var(--rt-gutter) 0;
+	}
 	:global(.app-shell__content:has(> .map)) {
 		max-width: none;
 	}
@@ -782,13 +775,6 @@
 
 	.map__stage {
 		position: relative;
-	}
-
-	.map__research {
-		position: absolute;
-		right: var(--rt-gutter);
-		bottom: var(--rt-space-4);
-		z-index: var(--rt-z-raised);
 	}
 
 	.map__target-toggle {

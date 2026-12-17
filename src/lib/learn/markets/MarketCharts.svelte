@@ -1,6 +1,7 @@
 <script>
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import { getSnapshot } from './data.js';
 	import SourceLine from './SourceLine.svelte';
@@ -10,6 +11,10 @@
 
 	let loaded = $state(false);
 	let charts = $state([]);
+	let picked = $state('');
+
+	const tabs = $derived(charts.map((c) => ({ id: c.id, label: c.title })));
+	const chart = $derived(charts.find((c) => c.id === picked) ?? charts[0]);
 
 	$effect(() => {
 		const wanted = id;
@@ -36,9 +41,19 @@
 {:else if charts.length}
 	<section class="charts" aria-label="{place} trends">
 		<SectionHead title="Market trends" level={2} size="title" />
-		<div class="charts__grid">
-			{#each charts as chart (chart.id)}
+		{#if tabs.length > 1}
+			<TopicRail
+				variant="tabs"
+				topics={tabs}
+				active={chart.id}
+				onchange={(next) => (picked = next)}
+				label="{place} trend to show"
+			/>
+		{/if}
+		<div class="charts__panel" role="tabpanel" aria-label={chart.title}>
+			{#key chart.id}
 				<TrendChart
+					size="large"
 					title={chart.title}
 					value={chart.value}
 					change={chart.change}
@@ -48,7 +63,7 @@
 					tips={chart.tips}
 					label={chart.label}
 				/>
-			{/each}
+			{/key}
 		</div>
 		<SourceLine {sources} {asOf} />
 	</section>
@@ -61,9 +76,7 @@
 		gap: var(--rt-space-5);
 		width: 100%;
 	}
-	.charts__grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-		gap: var(--rt-space-6);
+	.charts__panel {
+		min-width: 0;
 	}
 </style>

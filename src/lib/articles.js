@@ -105,7 +105,9 @@ export async function withLoadedPictures(articles) {
 	const loaded = await Promise.all(
 		articles.map((article) => (article.image ? pictureLoads(article.image) : false))
 	);
-	return articles.filter((_, index) => loaded[index]);
+	return articles.map((article, index) =>
+		article.image && !loaded[index] ? { ...article, image: '', imageAlt: '' } : article
+	);
 }
 
 export async function listArticles() {

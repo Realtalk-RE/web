@@ -1,0 +1,136 @@
+<script>
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import { MENU, MENU_EXTRAS } from '#lib/nav.js';
+
+	let { active = '', feedback = '' } = $props();
+
+	const more = $derived([
+		...MENU_EXTRAS,
+		...(feedback ? [{ label: 'Send feedback', href: feedback }] : [])
+	]);
+</script>
+
+<nav class="site-menu" aria-label="Menu">
+	{#each MENU as group (group.id)}
+		<details class="site-menu__group" open={group.id === active}>
+			<summary class="site-menu__head">
+				<Icon name={group.icon} size={16} />
+				<span class="site-menu__label">{group.label}</span>
+				<span class="site-menu__caret"><Icon name="chevron-down" size={16} /></span>
+			</summary>
+			<ul class="site-menu__list">
+				{#each group.items as item (item.href)}
+					<li>
+						<a class="site-menu__link" class:site-menu__link--step={item.step} href={item.href}
+							>{item.label}</a
+						>
+					</li>
+				{/each}
+			</ul>
+		</details>
+	{/each}
+	<details class="site-menu__group">
+		<summary class="site-menu__head">
+			<Icon name="more" size={16} />
+			<span class="site-menu__label">More</span>
+			<span class="site-menu__caret"><Icon name="chevron-down" size={16} /></span>
+		</summary>
+		<ul class="site-menu__list">
+			{#each more as item (item.href)}
+				<li>
+					<a class="site-menu__link" href={item.href}>{item.label}</a>
+				</li>
+			{/each}
+		</ul>
+	</details>
+	<a class="site-menu__all" href="/site-map">
+		<Icon name="layers" size={16} />
+		See the whole site map
+	</a>
+</nav>
+
+<style>
+	.site-menu {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		overflow-y: auto;
+		padding: var(--rt-space-3) var(--rt-space-2);
+		box-sizing: border-box;
+	}
+	.site-menu__group + .site-menu__group {
+		border-top: 1px solid var(--rt-line);
+	}
+	.site-menu__head {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-3);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: var(--rt-weight-semibold);
+		color: var(--rt-ink);
+		cursor: pointer;
+		list-style: none;
+	}
+	.site-menu__head::-webkit-details-marker {
+		display: none;
+	}
+	.site-menu__label {
+		flex: 1 1 auto;
+	}
+	.site-menu__caret {
+		display: inline-flex;
+		color: var(--rt-ink-2);
+		transition: transform var(--rt-motion) ease-out;
+	}
+	.site-menu__group[open] .site-menu__caret {
+		transform: rotate(180deg);
+	}
+	.site-menu__list {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		padding: 0 0 var(--rt-space-3);
+		list-style: none;
+	}
+	.site-menu__link {
+		display: block;
+		padding: var(--rt-space-2) var(--rt-space-3) var(--rt-space-2) var(--rt-space-7);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+		text-decoration: none;
+		border-radius: var(--rt-radius-well);
+	}
+	.site-menu__all {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-3);
+		border-top: 1px solid var(--rt-line);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: var(--rt-weight-semibold);
+		color: var(--rt-cta);
+		text-decoration: none;
+	}
+	.site-menu__head:hover,
+	.site-menu__link:hover,
+	.site-menu__head:focus-visible,
+	.site-menu__link:focus-visible {
+		background: var(--rt-screen-tint);
+		border-radius: var(--rt-radius-well);
+	}
+	.site-menu__link:hover,
+	.site-menu__link:focus-visible {
+		color: var(--rt-ink);
+	}
+	.site-menu__all:hover,
+	.site-menu__all:focus-visible {
+		text-decoration: underline;
+	}
+	.site-menu__link--step {
+		padding-left: var(--rt-space-8);
+	}
+</style>

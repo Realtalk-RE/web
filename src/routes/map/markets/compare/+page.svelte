@@ -2,8 +2,8 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
+	import MapTabs from '#lib/MapTabs.svelte';
 	import Seo from '#lib/Seo.svelte';
-	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Select from '#lib/components/Select/Select.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
@@ -82,9 +82,10 @@
 	title="Compare markets"
 	intro="Put up to three markets side by side. The best number in each row is marked, where it’s clear which way is better for an investor."
 >
+	{#snippet toolbar()}
+		<MapTabs active="compare" />
+	{/snippet}
 	<div class="cp">
-		<Button variant="link" size="compact" href="/map#research">← All markets</Button>
-
 		<MarketGate>
 			{#if result?.viewerTier === 'free'}
 				<MarketGate

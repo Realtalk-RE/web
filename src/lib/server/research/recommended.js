@@ -1,7 +1,7 @@
 /**
  * RealTalk Recommends: the markets RealTalk points investors to, a mix of cash flow, growth and
- * safety, weighted toward where people are moving. Elite members see the whole list; everyone
- * else gets one look a month.
+ * safety, weighted toward where people are moving. Only Elite members see
+ * the list.
  *
  * `approved: false` keeps it off the live site (local and test builds show it as a draft) until
  * David approves the picks. `mix` is which goal the pick serves: cashflow, growth or balanced.

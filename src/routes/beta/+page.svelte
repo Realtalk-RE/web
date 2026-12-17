@@ -13,14 +13,14 @@
 			href: '/analyze'
 		},
 		{
-			name: 'My doors',
+			name: 'Deal funnel',
 			note: 'A deal board from watchlist to closing, and the doors you own',
 			href: '/portfolio'
 		},
 		{
 			name: 'Markets',
 			note: 'Search any city, Find my market, cash flow and growth scores, neighborhoods, Compare',
-			href: '/map#research'
+			href: '/map/markets'
 		},
 		{
 			name: 'Learn › Construction',

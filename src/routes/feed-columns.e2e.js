@@ -20,11 +20,9 @@ for (const size of SIZES) {
 
 		test('lays the three feeds out in the right number of columns', async ({ page }) => {
 			await page.goto('/');
-			await expect(page.locator('.feed__columns')).toHaveAttribute(
-				'data-feeds',
-				String(size.feeds)
-			);
-			await expect(page.locator('.feed__col')).toHaveCount(size.feeds);
+			const first = page.locator('.feed__columns').first();
+			await expect(first).toHaveAttribute('data-feeds', String(size.feeds));
+			await expect(first.locator('.feed__col')).toHaveCount(size.feeds);
 		});
 
 		test('each feed filter opens a menu that starts with All', async ({ page }) => {
@@ -38,12 +36,16 @@ for (const size of SIZES) {
 
 		test('the feeds touch, with no gap between them', async ({ page }) => {
 			await page.goto('/');
-			const boxes = await page.locator('.feed__col').evaluateAll((els) =>
-				els.map((el) => {
-					const { x, width } = el.getBoundingClientRect();
-					return { x, width };
-				})
-			);
+			const boxes = await page
+				.locator('.feed__columns')
+				.first()
+				.locator('.feed__col')
+				.evaluateAll((els) =>
+					els.map((el) => {
+						const { x, width } = el.getBoundingClientRect();
+						return { x, width };
+					})
+				);
 			for (let i = 1; i < boxes.length; i++) {
 				expect(boxes[i].x).toBeCloseTo(boxes[i - 1].x + boxes[i - 1].width, 0);
 			}
@@ -54,9 +56,24 @@ for (const size of SIZES) {
 			const span = page.locator('.feed__span').first();
 			if (!(await span.isVisible())) test.skip(true, 'rates are not published');
 			const spanBox = await span.boundingBox();
-			const feedsBox = await page.locator('.feed__columns').boundingBox();
+			const feedsBox = await page.locator('.feed__columns').first().boundingBox();
 			expect(spanBox.x).toBeCloseTo(feedsBox.x, 0);
 			expect(spanBox.width).toBeCloseTo(feedsBox.width, 0);
+		});
+
+		test('Fed watch breaks across the feeds', async ({ page }) => {
+			await page.goto('/');
+			await expect(page.getByRole('region', { name: 'Fed watch' })).toBeVisible();
+		});
+
+		test('one track scrolls every feed together when there are two or more', async ({ page }) => {
+			await page.goto('/');
+			const rails = page.getByRole('scrollbar', { name: 'Scroll all the feeds together' });
+			if (size.feeds === 1) {
+				await expect(rails).toHaveCount(0);
+				return;
+			}
+			await expect(rails.first()).toBeVisible();
 		});
 
 		test('has no sideways page scroll', async ({ page }) => {

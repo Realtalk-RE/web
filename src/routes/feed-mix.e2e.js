@@ -67,7 +67,8 @@ test.describe('feed breakpoints', () => {
 		{ width: 390, feeds: 1 },
 		{ width: 1023, feeds: 1 },
 		{ width: 1024, feeds: 2 },
-		{ width: 1439, feeds: 2 },
+		{ width: 1199, feeds: 2 },
+		{ width: 1200, feeds: 3 },
 		{ width: 1440, feeds: 3 },
 		{ width: 1920, feeds: 3 }
 	]) {

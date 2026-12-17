@@ -1,0 +1,92 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+	DEAL_STAGES,
+	FUNNEL_TABS,
+	MENU,
+	MENU_EXTRAS,
+	MENU_TAB,
+	SECTIONS,
+	SITE_MAP,
+	MAP_TABS,
+	activeSection
+} from '../../src/lib/nav.js';
+
+test('the menu skips Feed, and keeps the other tabs in tab order', () => {
+	assert.deepEqual(
+		MENU.map((group) => group.id),
+		['map', 'analyze', 'doors', 'learn', 'podcasts']
+	);
+	for (const group of MENU) assert.ok(group.items.length, group.label);
+});
+
+test('Deal funnel holds the pipeline and its stages, My doors and Support services', () => {
+	const funnel = MENU.find((group) => group.id === 'doors');
+	const labels = funnel.items.map((item) => item.label);
+	assert.ok(labels.indexOf('Deal pipeline') < labels.indexOf('My doors'));
+	assert.ok(labels.indexOf('My doors') < labels.indexOf('Support services'));
+	for (const stage of DEAL_STAGES) {
+		assert.ok(funnel.items.some((item) => item.href === `/deals#${stage.id}` && item.step));
+	}
+	assert.deepEqual(
+		DEAL_STAGES.map((stage) => stage.label),
+		['Watchlist', 'Analyze', 'Offer', 'Escrow']
+	);
+});
+
+test('the Deal funnel pages share three tabs, Deal pipeline first', () => {
+	assert.deepEqual(
+		FUNNEL_TABS.map((tab) => [tab.label, tab.href]),
+		[
+			['Deal pipeline', '/deals'],
+			['My doors', '/portfolio'],
+			['Support services', '/services']
+		]
+	);
+	for (const tab of FUNNEL_TABS) assert.equal(activeSection(tab.href), 'doors');
+	assert.equal(SECTIONS.find((section) => section.id === 'doors').href, '/deals');
+});
+
+test('today’s rates sit with the other pages, not under Map', () => {
+	const map = MENU.find((group) => group.id === 'map');
+	assert.ok(!map.items.some((item) => item.href === '/rates'));
+	assert.ok(MENU_EXTRAS.some((item) => item.href === '/rates'));
+});
+
+test('Map lists Markets, and My doors is now Deal funnel', () => {
+	const map = MENU.find((group) => group.id === 'map');
+	assert.ok(map.items.some((item) => item.label === 'Markets' && item.href === '/map/markets'));
+	assert.equal(SECTIONS.find((section) => section.id === 'doors').label, 'Deal funnel');
+	assert.ok(!SECTIONS.some((section) => section.label === 'My doors'));
+});
+
+test('no link shows twice in the menu', () => {
+	const hrefs = [...MENU.flatMap((group) => group.items), ...MENU_EXTRAS].map((item) => item.href);
+	assert.equal(new Set(hrefs).size, hrefs.length);
+});
+
+test('the Menu tab opens a dropdown instead of a page', () => {
+	assert.equal(MENU_TAB.menu, true);
+	assert.equal(MENU_TAB.label, 'Menu');
+});
+
+test('there is no Deals tab: the deal pipeline lives under Deal funnel', () => {
+	assert.ok(!SECTIONS.some((section) => section.id === 'deals'));
+	assert.equal(activeSection('/deals'), 'doors');
+	assert.equal(activeSection('/portfolio'), 'doors');
+});
+
+test('Site map is a link beside the search bar, not a tab', () => {
+	assert.equal(SITE_MAP.label, 'Site map');
+	assert.equal(SITE_MAP.href, '/site-map');
+	assert.ok(!SECTIONS.some((section) => section.href === '/site-map'));
+	assert.ok(!MENU.some((group) => group.href === '/site-map'));
+});
+
+test('Map has its own tabs, with Markets second', () => {
+	assert.deepEqual(
+		MAP_TABS.map((tab) => tab.label),
+		['Map', 'Markets', 'Compare', 'RealTalk Recommends']
+	);
+	assert.equal(MAP_TABS[1].href, '/map/markets');
+});

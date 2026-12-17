@@ -157,9 +157,6 @@
 	"src/lib/learn/markets/MarketFinder.svelte": {
 		"raw-element": 2
 	},
-	"src/lib/learn/markets/MarketResearch.svelte": {
-		"line-height": 1
-	},
 	"src/lib/podcasts/ShowsGrid.svelte": {
 		"raw-element": 1
 	},

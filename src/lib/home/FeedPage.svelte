@@ -12,14 +12,42 @@
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
 	import MixedStream from './MixedStream.svelte';
+	import ToolCard from './ToolCard.svelte';
+	import FeedItem from '#lib/components/FeedItem/FeedItem.svelte';
+	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import { scrollAll } from './scrollAll.js';
+	import {
+		buildColumns,
+		foldColumns,
+		chapterFeeds,
+		hotMarkets,
+		fedWatch,
+		BREAKS,
+		SITE_NEWS
+	} from './feedChapters.js';
+	import {
+		card,
+		calendarCard,
+		btsCard,
+		liveCard,
+		factCard,
+		propertyCard,
+		siteCard
+	} from './feedCards.js';
+	import * as sources from './feedSources.js';
+	import { loadRates } from '#lib/rates/rates.js';
+	import { readMemberAnswers, readMemberCities } from '#lib/member.js';
+	import { readIntent } from '#lib/intent.js';
+	import { TOOL_CARDS } from './toolCards.js';
 	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
 	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
 	import { subjectFor } from '#lib/learn/library.js';
-	import { viewportVariant } from '#lib/viewport.svelte.js';
-	import { dealToFeeds } from './feedLayout.js';
+	import { siteMenu } from '#lib/rail.svelte.js';
+	import { MENU_WIDTH, dealToFeeds, feedCountFor } from './feedLayout.js';
 	import { mixFeed } from './feedMix.js';
 	import { toolCardsFor } from './toolCards.js';
-	import { SPONSORED_POSITION } from '#lib/ads/data.js';
 	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
 	import { listArticles } from '#lib/articles.js';
 	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
@@ -49,7 +77,6 @@
 	];
 
 	const EPISODES_LOADED = 12;
-	const RENTS_POSITION = 5;
 	const FORUM_POSTS_LOADED = 40;
 	const RENT_ROWS = 6;
 
@@ -63,12 +90,29 @@
 	let forumPending = $state(true);
 	let episodesPending = $state(true);
 	let profiles = $state({});
+	let rates = $state(null);
+	let interests = $state({ cities: [], strategies: [] });
+	let server = $state({
+		trending: null,
+		bts: null,
+		calendar: [],
+		live: [],
+		x: [],
+		shorts: [],
+		wins: [],
+		deal: null,
+		quiz: null,
+		facts: [],
+		betterGuests: null,
+		getaway: null,
+		members: []
+	});
 
-	const desktop = viewportVariant(1024);
-	const wide = viewportVariant(1440);
+	let viewWidth = $state(typeof window !== 'undefined' ? window.innerWidth : 0);
 	const feedCount = $derived(
-		wide.variant === 'desktop' ? 3 : desktop.variant === 'desktop' ? 2 : 1
+		feedCountFor(viewWidth - (siteMenu.open && viewWidth >= 768 ? MENU_WIDTH : 0))
 	);
+	const marketColumn = $derived(feedCount > 1 ? 1 : 0);
 	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	let dismissed = $state([]);
@@ -129,7 +173,7 @@
 					market
 				)
 			: allArticles.filter((a) => newsLabels.includes(a.topicLabel))
-		).filter((a) => a.image)
+		).filter((a) => !topic || a.image)
 	);
 	const showsDetail = (id) => prefs.details.includes(id);
 
@@ -185,31 +229,53 @@
 	);
 
 	const streamPending = $derived(!fetched || (!topic && (forumPending || episodesPending)));
-	const feeds = $derived(
-		dealToFeeds(
-			mixFeed({
-				stories: pool,
-				posts: topic || !showsDetail('forums') ? [] : forumPosts,
-				videos: topic || !showsDetail('podcast') ? [] : episodes,
-				toolCards: topic ? [] : toolCardsFor(prefs.tools),
-				pinned: topic
-					? []
-					: [
-							{ at: SPONSORED_POSITION, kind: 'ad', data: { id: 'better-guests' } },
-							...(showsDetail('rents') && rentFigures.length
-								? [
-										{
-											at: RENTS_POSITION,
-											kind: 'rents',
-											data: { id: 'rents', figures: rentFigures }
-										}
-									]
-								: [])
-						]
-			}),
-			feedCount
-		)
+	const mixed = $derived(topic ? mixFeed({ stories: pool }) : []);
+	const columns = $derived.by(() => {
+		if (topic) return [];
+		const now = Date.now();
+		const markets = hotMarkets(profiles, interests);
+		return buildColumns({
+			stories: pool.map((s) => card('story', s)),
+			posts: showsDetail('forums') ? forumPosts.map((p) => card('post', p)) : [],
+			videos: showsDetail('podcast') ? episodes.map((e) => card('video', e)) : [],
+			tools: toolCardsFor(prefs.tools).map((t) => card('tool', t)),
+			site: SITE_NEWS.map(siteCard),
+			markets: markets.length
+				? card('markets', { id: 'hot', markets, mine: interests.cities.length > 0 })
+				: null,
+			rents:
+				showsDetail('rents') && rentFigures.length
+					? card('rents', { id: 'rents', figures: rentFigures })
+					: null,
+			rates: showsDetail('rates') && rates ? card('rates', { id: 'today' }) : null,
+			wins: server.wins.map((w) => card('win', w)),
+			property: propertyCard(server.betterGuests, server.getaway),
+			fact: factCard(server.facts, interests.strategies, now),
+			deal: server.deal ? card('deal', server.deal) : null,
+			trending: server.trending ? card('trending', server.trending) : null,
+			calendar: calendarCard(server.calendar, now),
+			bts: btsCard(server.bts, now),
+			members: server.members.length
+				? card('members', { id: 'new', members: server.members })
+				: null,
+			quiz: server.quiz ? card('quiz', server.quiz) : null,
+			xPosts: server.x.map((post) => card('x', post)),
+			shorts: server.shorts.length
+				? card('shorts', { id: server.shorts[0].id, shorts: server.shorts.slice(0, 4) })
+				: null,
+			live: liveCard(server.live, now),
+			ad: card('ad', { id: 'better-guests' }),
+			interests,
+			now
+		});
+	});
+	const chapters = $derived(
+		topic ? [dealToFeeds(mixed, feedCount)] : chapterFeeds(foldColumns(columns, feedCount))
 	);
+	const railed = $derived(feedCount > 1);
+	const fed = fedWatch();
+	const fedStories = $derived(allArticles.filter((a) => a.topicLabel === 'Rates').slice(0, 2));
+	const fedSide = TOOL_CARDS.find((card) => card.id === 'numbers');
 
 	function loadArticles() {
 		fetched = false;
@@ -218,6 +284,32 @@
 			.then((list) => (allArticles = list))
 			.catch((err) => (error = err instanceof Error ? err.message : 'Could not load articles.'))
 			.finally(() => (fetched = true));
+	}
+
+	function loadExtras() {
+		const answers = readMemberAnswers();
+		const intentCity = readIntent()?.city;
+		interests = {
+			strategies: answers.strategies ?? [],
+			cities: [...readMemberCities(), ...(intentCity ? [intentCity] : [])]
+		};
+		loadRates()
+			.then((r) => (rates = r))
+			.catch(() => (rates = null));
+		const set = (key) => (value) => (server[key] = value ?? server[key]);
+		sources.loadTrending().then(set('trending'));
+		sources.loadBehindTheShine().then(set('bts'));
+		sources.loadCalendar().then(set('calendar'));
+		sources.loadLiveEvents().then(set('live'));
+		sources.loadXPosts().then(set('x'));
+		sources.loadShorts().then(set('shorts'));
+		sources.loadMemberWins().then(set('wins'));
+		sources.loadDealOfTheWeek().then(set('deal'));
+		sources.loadQuiz().then(set('quiz'));
+		sources.loadFacts().then(set('facts'));
+		sources.loadBetterGuests().then(set('betterGuests'));
+		sources.loadGetawayPick().then(set('getaway'));
+		sources.listNewMembers().then(set('members'));
 	}
 
 	function loadForums() {
@@ -238,8 +330,11 @@
 			.finally(() => (episodesPending = false));
 		listProfiles().then((found) => (profiles = found));
 		loadForums();
+		if (!topic) loadExtras();
 	});
 </script>
+
+<svelte:window bind:innerWidth={viewWidth} />
 
 {#snippet feedFilter(feed)}
 	{@const chosen = prefs[feed.id]}
@@ -257,14 +352,54 @@
 	</div>
 {/snippet}
 
+{#snippet pause(brk)}
+	{#if brk?.id === 'fed' && fed}
+		<div
+			class="feed__break feed__break--2"
+			style:--feed-count={feedCount}
+			class:feed__break--railed={railed}
+		>
+			<section class="feed__break-body feed__fed" aria-label="Fed watch">
+				<SectionHead title="Fed watch" level={2} size="title" />
+				<StatStrip
+					stats={[
+						{ label: 'Next rate decision', value: fed.decision },
+						{ label: 'Days away', value: String(fed.days) },
+						...(fed.after ? [{ label: 'The one after', value: fed.after }] : [])
+					]}
+				/>
+				{#each fedStories as story (story.id)}
+					<FeedItem
+						href={story.href}
+						headline={story.headline}
+						image={story.image}
+						imageAlt={story.imageAlt}
+						author={story.outlet || story.author}
+						subtitle={story.topicLabel}
+						time={story.time}
+					/>
+				{/each}
+				<p class="feed__fine">
+					The Fed meets {fed.meeting} and announces its decision on the second day. Dates from the Federal
+					Reserve’s 2027 calendar.
+				</p>
+				<div>
+					<Button variant="outline" size="compact" href="/learn/the-fed">
+						How the Fed moves mortgage rates
+					</Button>
+				</div>
+			</section>
+			{#if feedCount > 1 && fedSide}
+				<div class="feed__break-side"><ToolCard card={fedSide} /></div>
+			{/if}
+		</div>
+	{/if}
+{/snippet}
+
 <main class="feed">
 	<div class="feed__frame">
 		{#if !topic}
 			<h1 class="feed__sr-title">{title}</h1>
-			<div class="feed__market">
-				<YourMarket />
-				<CityRent />
-			</div>
 			<BreakingBar />
 		{/if}
 		{#if !topic && jumpItems.length}
@@ -286,7 +421,7 @@
 			</header>
 		{/if}
 
-		{#if showsDetail('rates')}
+		{#if topic && showsDetail('rates')}
 			<section class="feed__span" aria-label="Across all feeds">
 				<RatesBand />
 			</section>
@@ -300,21 +435,62 @@
 			</div>
 		{/if}
 
-		<div class="feed__columns" data-feeds={feedCount} style:--feed-count={feedCount}>
-			{#each feeds as items, index (index)}
-				<section class="feed__col" aria-label={`Feed ${index + 1}`}>
-					<MixedStream
-						{items}
-						pending={streamPending}
-						{error}
-						onretry={loadArticles}
-						onlike={toggleLike}
-						onrepost={toggleRepost}
-						onshare={sharePost}
-					/>
-				</section>
-			{/each}
-		</div>
+		{#each chapters as chapter, c (c)}
+			<div
+				class="feed__columns"
+				class:feed__columns--railed={railed}
+				data-feeds={feedCount}
+				style:--feed-count={feedCount}
+			>
+				{#if railed}
+					<div
+						class="feed__rail"
+						role="scrollbar"
+						aria-label="Scroll all the feeds together"
+						aria-orientation="vertical"
+						aria-controls={chapter.map((_, index) => `feed-${c}-${index}`).join(' ')}
+						aria-valuemin="0"
+						aria-valuemax="100"
+						aria-valuenow="0"
+						data-idle
+						tabindex="0"
+						use:scrollAll
+					>
+						<Icon name="layers" size={16} />
+						<span class="feed__track"><span class="feed__thumb"></span></span>
+					</div>
+				{/if}
+				{#each chapter as items, index (index)}
+					<section
+						class="feed__col"
+						id="feed-{c}-{index}"
+						aria-label={c === 0 ? `Feed ${index + 1}` : `Feed ${index + 1}, part ${c + 1}`}
+					>
+						{#if !topic && c === 0 && index === marketColumn}
+							<div class="feed__market">
+								<YourMarket />
+								<CityRent />
+							</div>
+						{/if}
+						{#if c === 0 || items.length}
+							<MixedStream
+								{items}
+								pending={streamPending}
+								{error}
+								endnote={c === chapters.length - 1}
+								onretry={loadArticles}
+								onlike={toggleLike}
+								onrepost={toggleRepost}
+								onshare={sharePost}
+							/>
+						{/if}
+					</section>
+				{/each}
+			</div>
+			{#if !topic && c < chapters.length - 1}
+				{@render pause(BREAKS[c])}
+			{/if}
+		{/each}
 	</div>
 </main>
 
@@ -387,7 +563,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-6);
-		padding: var(--rt-space-5) var(--rt-gutter);
+		padding-bottom: var(--rt-space-5);
+		margin-bottom: var(--rt-space-3);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__span {
@@ -420,6 +597,10 @@
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
 		gap: 0;
 		min-width: 0;
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed__columns--railed {
+		grid-template-columns: var(--rt-space-6) repeat(var(--feed-count, 1), minmax(0, 1fr));
 	}
 	.feed__col {
 		min-width: 0;
@@ -430,14 +611,89 @@
 	.feed__col + .feed__col {
 		border-inline-start: 1px solid var(--rt-line);
 	}
+	.feed__rail {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-4) 0;
+		color: var(--rt-ink-2);
+		cursor: ns-resize;
+		touch-action: none;
+		user-select: none;
+	}
+	.feed__rail[data-idle] {
+		opacity: var(--rt-disabled-opacity);
+		cursor: default;
+	}
+	.feed__rail:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+	.feed__track {
+		position: relative;
+		flex: 1 1 auto;
+		width: var(--rt-space-1);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-line);
+	}
+	.feed__thumb {
+		position: absolute;
+		left: 0;
+		right: 0;
+		height: var(--rt-space-8);
+		top: calc(var(--lanes-at, 0) * (100% - var(--rt-space-8)));
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-ink-2);
+	}
+	.feed__break {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		background: var(--rt-wash);
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed__break-body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		min-width: 0;
+		padding: var(--rt-space-6) var(--rt-gutter);
+	}
+	.feed__break-side {
+		min-width: 0;
+		padding: var(--rt-space-3);
+		background: var(--rt-paper);
+	}
+	.feed__fine {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
 	@media (min-width: 1024px) {
-		.feed__columns {
-			height: 100dvh;
-		}
 		.feed__col {
-			height: 100%;
+			max-height: 100dvh;
 			overflow-y: auto;
-			overscroll-behavior: contain;
+		}
+		.feed__break {
+			display: grid;
+			grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
+		}
+		.feed__break--railed {
+			grid-template-columns: var(--rt-space-6) repeat(var(--feed-count, 1), minmax(0, 1fr));
+		}
+		.feed__break--railed .feed__break-body {
+			grid-column: 2 / -1;
+		}
+		.feed__break--2 .feed__break-body {
+			grid-column: 1 / -2;
+		}
+		.feed__break--2.feed__break--railed .feed__break-body {
+			grid-column: 2 / -2;
+		}
+		.feed__break-side {
+			border-inline-start: 1px solid var(--rt-line);
 		}
 	}
 	@media (max-width: 767px) {
