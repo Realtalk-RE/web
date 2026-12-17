@@ -1,3 +1,4 @@
+import { untrack } from 'svelte';
 import * as api from './api.js';
 import { emptySquad } from './squad.js';
 
@@ -60,7 +61,8 @@ export const squad = {
 		return busy;
 	},
 	async load(force = false) {
-		if (!force && (status === 'loading' || status === 'loaded')) return;
+		const current = untrack(() => status);
+		if (!force && (current === 'loading' || current === 'loaded')) return;
 		status = 'loading';
 		error = '';
 		try {
