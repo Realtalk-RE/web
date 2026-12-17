@@ -96,7 +96,7 @@ export const WHY = {
 				body: 'Members share their actual rents, repairs and manager fees.'
 			}
 		],
-		cta: { label: 'Practice on a real deal', href: '/polls' }
+		cta: { label: 'Start my learning path', href: '/learn' }
 	},
 	some: {
 		headline: 'Make the next deal better than the last.',
@@ -123,11 +123,11 @@ export const WHY = {
 				body: 'Read manager reviews and what members pay for rent and repairs.'
 			}
 		],
-		cta: { label: 'Open the calculators', href: '/analyze' }
+		cta: { label: 'Start my learning path', href: '/learn' }
 	},
 	expert: {
 		headline: 'Your portfolio, your markets and your news in one morning check.',
-		lede: 'You do not need another lesson. You need less time chasing numbers and more time on the calls that matter.',
+		lede: 'You know the basics, so your lessons skip them. Spend less time chasing numbers and more time on the calls that matter.',
 		points: [
 			{
 				icon: 'house-split',
@@ -150,7 +150,7 @@ export const WHY = {
 				body: 'Ask a hard question and get answers from people running real portfolios.'
 			}
 		],
-		cta: { label: 'Open My doors', href: '/portfolio' }
+		cta: { label: 'Start my learning path', href: '/learn' }
 	}
 };
 

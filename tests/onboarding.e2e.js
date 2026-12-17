@@ -10,19 +10,24 @@ const TIERS = [
 	{
 		pick: 'I’m new',
 		headline: 'You don’t have to risk money to learn this.',
-		cta: 'Practice on a real deal'
+		cta: 'Start my learning path'
 	},
 	{
 		pick: 'I’ve done a deal or two',
 		headline: 'Make the next deal better than the last.',
-		cta: 'Open the calculators'
+		cta: 'Start my learning path'
 	},
 	{
 		pick: 'I run a portfolio',
 		headline: 'Your portfolio, your markets and your news in one morning check.',
-		cta: 'Open My doors'
+		cta: 'Start my learning path'
 	}
 ];
+
+async function openWelcome(page) {
+	await page.goto('/welcome');
+	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+}
 
 for (const size of SIZES) {
 	test.describe(size.name, () => {
@@ -30,7 +35,7 @@ for (const size of SIZES) {
 
 		for (const tier of TIERS) {
 			test(`${tier.pick} sees their why`, async ({ page }) => {
-				await page.goto('/welcome');
+				await openWelcome(page);
 				for (let skipped = 0; skipped < 6; skipped += 1) {
 					await page.getByRole('button', { name: 'Skip this one' }).click();
 				}
@@ -52,7 +57,7 @@ for (const size of SIZES) {
 }
 
 test('continue is disabled until an experience is picked', async ({ page }) => {
-	await page.goto('/welcome');
+	await openWelcome(page);
 	for (let skipped = 0; skipped < 6; skipped += 1) {
 		await page.getByRole('button', { name: 'Skip this one' }).click();
 	}
@@ -62,7 +67,7 @@ test('continue is disabled until an experience is picked', async ({ page }) => {
 test('the first questions are asked in order with a type dropdown that has Other', async ({
 	page
 }) => {
-	await page.goto('/welcome');
+	await openWelcome(page);
 	await expect(page.getByRole('heading', { name: 'Where are you located?' })).toBeVisible();
 	await page.getByRole('button', { name: 'Skip this one' }).click();
 	await expect(
@@ -79,7 +84,7 @@ test('the first questions are asked in order with a type dropdown that has Other
 });
 
 test('finishing the questions seeds the feed and keeps the answers', async ({ page }) => {
-	await page.goto('/welcome');
+	await openWelcome(page);
 	await page.getByLabel('Town or city').fill('Phoenix, AZ');
 	await page.getByRole('button', { name: 'Continue' }).click();
 	await page.getByRole('button', { name: 'Skip this one' }).click();

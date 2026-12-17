@@ -19,6 +19,8 @@ function choice(title, prompt, correct, distractors, explain, seed) {
 	return { kind: 'choice', title, prompt, options, answer: options.indexOf(correct), explain };
 }
 
+const textPoints = (section) => section.points.filter((point) => typeof point === 'string');
+
 function termPairs(points) {
 	return points
 		.map((p) => p.match(TERM))
@@ -38,10 +40,11 @@ function fromSections(subject, topic) {
 	];
 
 	for (const section of sections) {
-		const pairs = termPairs(section.points);
-		if (SEQUENCE_TITLES.has(section.title) && section.points.length >= 3) {
+		const texts = textPoints(section);
+		const pairs = termPairs(texts);
+		if (SEQUENCE_TITLES.has(section.title) && texts.length >= 3) {
 			steps.push(learn(section.title, { points: section.points }));
-			const items = section.points.slice(0, 6).map((p) => p.split(/[,:.]/)[0].trim());
+			const items = texts.slice(0, 6).map((p) => p.split(/[,:.]/)[0].trim());
 			if (new Set(items).size === items.length) {
 				steps.push({
 					kind: 'order',
@@ -65,13 +68,15 @@ function fromSections(subject, topic) {
 		}
 	}
 
-	if (sections.length >= 2) {
+	const quizzable = sections.filter((section) => textPoints(section).length);
+	if (quizzable.length >= 2) {
 		const rand = seeded(seed);
-		const asked = shuffle(sections, `${seed}-q`).slice(0, Math.min(3, sections.length));
+		const asked = shuffle(quizzable, `${seed}-q`).slice(0, Math.min(3, quizzable.length));
 		for (const section of asked) {
-			const point = section.points[Math.floor(rand() * section.points.length)];
+			const texts = textPoints(section);
+			const point = texts[Math.floor(rand() * texts.length)];
 			const correct = section.title;
-			const others = sections.filter((s) => s !== section).map((s) => s.title);
+			const others = quizzable.filter((s) => s !== section).map((s) => s.title);
 			steps.push(
 				choice(
 					'Which idea does this belong to?',
@@ -83,10 +88,10 @@ function fromSections(subject, topic) {
 				)
 			);
 		}
-	} else if (sections.length === 1 && termPairs(sections[0].points).length < 4) {
-		const own = sections[0].points[0];
+	} else if (quizzable.length === 1 && termPairs(textPoints(quizzable[0])).length < 4) {
+		const own = textPoints(quizzable[0])[0];
 		const elsewhere = LIBRARY.filter((s) => s.id !== subject.id)
-			.flatMap((s) => s.topics.flatMap((t) => (t.sections ?? []).flatMap((x) => x.points)))
+			.flatMap((s) => s.topics.flatMap((t) => (t.sections ?? []).flatMap(textPoints)))
 			.filter((p) => !p.includes(':'));
 		const decoys = pickFrom(elsewhere, 2, seed);
 		steps.push(
