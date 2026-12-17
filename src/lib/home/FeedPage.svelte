@@ -67,9 +67,14 @@
 		setReaction,
 		withRepost,
 		setRepost,
-		share
+		share,
+		myAvatar,
+		myAvatarSeed
 	} from '#lib/forums/api.js';
 	import { withMockPosts } from '#lib/forums/mockFeed.js';
+	import NewPost from '#lib/forums/NewPost.svelte';
+	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
+	import FloatingAction from '#lib/components/FloatingAction/FloatingAction.svelte';
 	import { topics } from '#lib/topics.js';
 	import { storiesInMarket } from '#lib/market/feed.js';
 	import { markets, listProfiles } from '#lib/market/markets.js';
@@ -194,6 +199,26 @@
 	const signedIn = $derived(!!clerk.auth?.userId);
 
 	const latestPost = (post) => changedPosts[post.id] ?? post;
+
+	const attachTools = [
+		{ id: 'calc', label: 'Calculation', icon: 'calculator' },
+		{ id: 'poll', label: 'Poll', icon: 'poll' },
+		{ id: 'listing', label: 'Property', icon: 'home' }
+	];
+	let newPost = $state();
+	let attached = $state([]);
+
+	$effect(() => {
+		if (!attached.length || !newPost) return;
+		const tools = [...attached];
+		attached = [];
+		newPost.start({ tools });
+	});
+
+	function addPosted(created) {
+		forumPosts = [created, ...forumPosts];
+		notify('Posted.', { icon: 'check', href: `/forums/${created.id}`, actionLabel: 'View' });
+	}
 
 	function replacePost(next) {
 		changedPosts[next.id] = next;
@@ -440,6 +465,18 @@
 			</section>
 		{/if}
 
+		{#if !topic}
+			<PostComposer
+				avatarSrc={myAvatar(clerk.user)}
+				avatarSeed={myAvatarSeed(clerk.user)}
+				placeholder="Add a post"
+				attachments={attachTools}
+				bind:attached
+				onpost={() => newPost.start()}
+				onopen={() => newPost.start()}
+			/>
+		{/if}
+
 		{#if !topic || sideBySide}
 			<div class="feed__filters">
 				{#if !topic}
@@ -527,6 +564,11 @@
 		</div>
 	</div>
 </main>
+
+{#if !topic}
+	<NewPost bind:this={newPost} onposted={addPosted} />
+	<FloatingAction label="Add a post" onclick={() => newPost.start()} />
+{/if}
 
 <style>
 	.feed {

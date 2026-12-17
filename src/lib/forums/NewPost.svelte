@@ -1,0 +1,168 @@
+<script>
+	import { goto } from '$app/navigation';
+	import { useClerkContext } from 'svelte-clerk';
+	import { signInHref } from '#lib/auth';
+	import ThreadComposer from '#lib/components/ThreadComposer/ThreadComposer.svelte';
+	import { FORUMS, serverCategory } from '#lib/forums/channels.js';
+	import {
+		createListing,
+		listListings,
+		lookupProperty,
+		uploadListingPhoto
+	} from '#lib/listings/data.js';
+	import { inferHomeMarket } from '#lib/intent.js';
+	import * as api from '#lib/forums/api.js';
+
+	let { forum = '', onposted, onedited, oncancel } = $props();
+
+	const PENDING_POST_KEY = 'rt-pending-post';
+
+	const ctx = useClerkContext();
+	const signedIn = $derived(!!ctx.auth?.userId);
+
+	let profile = $state(null);
+	let open = $state(false);
+	let mode = $state('new');
+	let body = $state('');
+	let sentiment = $state('');
+	let tools = $state([]);
+	let editing = $state(null);
+	let busy = $state(false);
+	let error = $state('');
+	let listings = $state([]);
+
+	const category = $derived(forum || FORUMS[0]?.id || 'general');
+	const listingsById = $derived(Object.fromEntries(listings.map((l) => [l.id, l])));
+	const composerListings = $derived(
+		listings.map((l) => ({
+			id: l.id,
+			title: l.title,
+			specs: l.specs,
+			price: l.price,
+			originalPrice: l.originalPrice,
+			caption: l.monthlyDelta ? `About ${l.monthlyDelta} after every bill.` : ''
+		}))
+	);
+
+	$effect(() => {
+		listListings().then((list) => (listings = list));
+	});
+
+	$effect(() => {
+		if (ctx.auth?.userId && !profile) ensureProfile();
+	});
+
+	$effect(() => {
+		if (!signedIn) return;
+		try {
+			const pending = sessionStorage.getItem(PENDING_POST_KEY);
+			if (!pending) return;
+			sessionStorage.removeItem(PENDING_POST_KEY);
+			start({ body: pending });
+		} catch {
+			return;
+		}
+	});
+
+	function stashPending(text) {
+		try {
+			sessionStorage.setItem(PENDING_POST_KEY, text);
+		} catch {
+			return;
+		}
+	}
+
+	async function ensureProfile() {
+		if (profile) return true;
+		try {
+			profile = await api.ensureProfile();
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	export function start({ body: startBody = '', tools: startTools = [] } = {}) {
+		mode = 'new';
+		body = startBody;
+		tools = startTools;
+		sentiment = '';
+		error = '';
+		editing = null;
+		open = true;
+	}
+
+	export function edit(post) {
+		mode = 'edit';
+		body = post.body;
+		sentiment = post.sentiment;
+		tools = [];
+		error = '';
+		editing = post;
+		open = true;
+	}
+
+	async function submit(draft) {
+		busy = true;
+		error = '';
+		try {
+			if (mode === 'edit') {
+				onedited?.(
+					await api.editPost(editing.id, { body: draft.body, sentiment: draft.sentiment })
+				);
+			} else {
+				if (!signedIn) {
+					stashPending(draft.body);
+					goto(signInHref());
+					return;
+				}
+				if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
+				const created = await api.createPost({
+					...api.toCreateRequest(draft, listingsById),
+					category: serverCategory(category, draft.category)
+				});
+				onposted?.(created);
+			}
+			open = false;
+		} catch (err) {
+			error = err.message;
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function createProperty(fields) {
+		if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
+		const listing = await createListing(fields);
+		listings = [listing, ...listings];
+		return {
+			id: listing.id,
+			title: listing.title,
+			specs: listing.specs,
+			price: listing.price,
+			rent: listing.rent,
+			image: listing.image,
+			imageAlt: listing.imageAlt
+		};
+	}
+</script>
+
+<ThreadComposer
+	bind:open
+	{mode}
+	avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
+	handle={profile?.handle ?? ''}
+	{category}
+	cityLabel={mode === 'new' ? (inferHomeMarket()?.code ?? '') : ''}
+	{body}
+	{sentiment}
+	listings={composerListings}
+	lookupProperty={signedIn ? lookupProperty : undefined}
+	createProperty={signedIn ? createProperty : undefined}
+	uploadPropertyPhoto={signedIn ? uploadListingPhoto : undefined}
+	{tools}
+	{busy}
+	{error}
+	onsubmit={submit}
+	{oncancel}
+/>

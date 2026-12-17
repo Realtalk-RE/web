@@ -96,3 +96,24 @@ test.describe('feed breakpoints', () => {
 		});
 	}
 });
+
+test.describe('adding a post from the feed', () => {
+	for (const width of [390, 1440]) {
+		test(`the top row and the plus both open New thread at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
+			await page.goto('/');
+			const dialog = page.getByRole('dialog', { name: 'New thread' });
+			const buttons = page.getByRole('button', { name: 'Add a post' });
+			await expect(buttons).toHaveCount(2);
+
+			await buttons.first().click();
+			await expect(dialog).toBeVisible();
+			await dialog.getByRole('button', { name: 'Cancel' }).click();
+			await expect(dialog).toBeHidden();
+
+			await buttons.last().click();
+			await expect(dialog).toBeVisible();
+		});
+	}
+});
