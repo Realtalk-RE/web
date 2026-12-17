@@ -37,7 +37,7 @@ const {
 } = await import('../../src/lib/vault/deals.js');
 const { listSaved, saveProperty, setSavedImage, tidyAddress } =
 	await import('../../src/lib/calculators/savedProperties.js');
-const { nextStep, stepsFor } = await import('../../src/lib/vault/steps.js');
+const { stepGroups, stepProgress, stepsFor } = await import('../../src/lib/vault/steps.js');
 
 const ELM = '12 Elm St, Mesa, AZ 85201';
 const OAK = '34 Oak St, Mesa, AZ 85201';
@@ -314,7 +314,23 @@ test('Analyze, Offer and Escrow each have steps with help, and the last Escrow s
 	assert.deepEqual(stepsFor(deal, 'watch'), []);
 	assert.ok(stepsFor(deal, 'analyze').every((step) => step.actions.length));
 	assert.equal(stepsFor(deal, 'escrow').at(-1).close, true);
-	assert.equal(nextStep(deal, 'analyze').id, 'numbers');
+	assert.equal(stepGroups(deal)[0].done, 0);
 	setCheck(deal.id, 'numbers', true);
-	assert.equal(nextStep(getDeal(deal.id), 'analyze').id, 'repairs');
+	const [analyze] = stepGroups(getDeal(deal.id));
+	assert.equal(analyze.done, 1);
+	assert.equal(analyze.rows.find((row) => !row.done).id, 'repairs');
+});
+
+test('a deal names the first step that is not done in its stage', () => {
+	saveProperty({ address: '9 Oak St, Mesa, AZ 85201', price: '300000', rent: '2100' });
+	const [deal] = listDeals();
+	const at = (stage) => stepProgress(getDeal(deal.id), stage);
+	assert.equal(at('watch'), null);
+	assert.deepEqual(at('analyze'), { done: 0, total: 5, step: 1, name: 'Run the numbers' });
+	setCheck(deal.id, 'numbers', true);
+	assert.deepEqual(at('analyze'), { done: 1, total: 5, step: 2, name: 'Estimate repairs' });
+	for (const item of CHECKLISTS.offer) setCheck(deal.id, item, true);
+	assert.deepEqual(at('offer'), { done: 3, total: 3, step: 0, name: '' });
+	addSub(deal.id, 'offer', 'Call the seller');
+	assert.deepEqual(at('offer'), { done: 3, total: 4, step: 4, name: 'Call the seller' });
 });

@@ -239,6 +239,7 @@
 			justify-content: space-between;
 			align-items: baseline;
 			gap: var(--rt-space-2);
+			padding: 0;
 		}
 		.feed-mix__embed :global(.rt-property-card__stat + .rt-property-card__stat) {
 			border-left: 0;

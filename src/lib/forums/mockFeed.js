@@ -161,7 +161,6 @@ function embedFor(i, city, now) {
 				rent,
 				costs,
 				cashFlow: rent - costs,
-				caption: `${city.split(',')[0]} deal`,
 				date: new Date(now).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 			}
 		};

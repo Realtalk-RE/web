@@ -11,11 +11,13 @@
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import BoardColumn from '#lib/components/BoardColumn/BoardColumn.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import ProgressRing from '#lib/components/ProgressRing/ProgressRing.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
 	import StageMark from '#lib/components/StageMenu/StageMark.svelte';
 	import StageMenu from '#lib/components/StageMenu/StageMenu.svelte';
+	import { STAGE_MARKS } from '#lib/components/StageMenu/stages.js';
 	import { lookupProperty } from '#lib/listings/data.js';
 	import {
 		canSave,
@@ -26,15 +28,16 @@
 	} from '#lib/calculators/savedProperties.js';
 	import { closeDeal } from './closeDeal.js';
 	import { dragCard } from './dragCard.js';
-	import { nextStep, stepsFor } from './steps.js';
+	import DealSteps from './DealSteps.svelte';
+	import { stepProgress, stepsFor } from './steps.js';
 	import {
 		BOARD,
-		CHECKLISTS,
 		clearPassedDeals,
 		listDeals,
 		NEXT_STAGE,
 		removeDeal,
 		setStage,
+		STEPS,
 		tidySavedAddresses,
 		trackResult,
 		untrackedResults
@@ -49,23 +52,29 @@
 	let columnsTop = $state(0);
 	let adding = $state(false);
 	let running = $state(null);
+	let openId = $state('');
+	let guideStage = $state('');
 	let mounted = $state(false);
 
 	const member = $derived(mounted && canSave(!!ctx.auth.userId));
 	const columns = $derived(
 		BOARD.map((stage) => {
 			const own = deals.filter((d) => d.stage === stage.id);
-			return { ...stage, deals: own, rows: rowsFor(stage.id, own) };
+			return {
+				...stage,
+				deals: own,
+				rows: rowsFor(stage.id, own),
+				tone: STAGE_MARKS[stage.id].ink,
+				guide: guideFor(stage.id, own)
+			};
 		})
 	);
 	const dealHref = (deal) => `/deals/${encodeURIComponent(deal.id)}`;
 	const plural = (n) => `${n} ${n === 1 ? 'deal' : 'deals'}`;
-	const added = (deal, step) => deal.subs.filter((sub) => sub.stage === step);
-	const doneCount = (deal, step) =>
-		CHECKLISTS[step].filter((item) => deal.checks?.[item]).length +
-		added(deal, step).filter((sub) => sub.done).length;
-	const totalCount = (deal, step) => CHECKLISTS[step].length + added(deal, step).length;
-	const GUIDE_DEAL = { numbers: {}, checks: {}, kind: 'property', title: '', href: '' };
+	const GUIDE_DEAL = { numbers: {}, checks: {}, subs: [], kind: 'property', title: '', href: '' };
+	const opened = $derived(deals.find((d) => d.id === openId) ?? null);
+	const stepsStage = (stage) =>
+		STEPS.filter((s) => s.id === (stage === 'watch' ? 'analyze' : stage));
 	const nextLabel = (stage) => BOARD.find((s) => s.id === NEXT_STAGE[stage])?.label ?? '';
 
 	function measureTop(node) {
@@ -74,6 +83,20 @@
 		observer.observe(document.body);
 		measure();
 		return { destroy: () => observer.disconnect() };
+	}
+
+	function guideFor(stageId, own) {
+		const steps = stepsFor(GUIDE_DEAL, stageId).length;
+		if (!steps) return null;
+		const each = own.map((deal) => stepProgress(deal, stageId));
+		const done = each.reduce((sum, p) => sum + p.done, 0);
+		const total = each.reduce((sum, p) => sum + p.total, 0);
+		return { steps, done, total };
+	}
+
+	function cardProgress(deal, column) {
+		const progress = stepProgress(deal, column.id);
+		return progress && { ...progress, tone: column.tone };
 	}
 
 	function rowsFor(stageId, own) {
@@ -191,7 +214,12 @@
 {/snippet}
 
 <section class="board" aria-label="Deal board">
-	<div class="board__columns" style:--board-top="{columnsTop}px" use:measureTop data-scroller>
+	<div
+		class="board__columns rt-bleed"
+		style:--board-top="{columnsTop}px"
+		use:measureTop
+		data-scroller
+	>
 		{#each columns as column (column.id)}
 			<BoardColumn
 				id={column.id}
@@ -207,38 +235,27 @@
 			>
 				{#snippet mark()}<StageMark stage={column.id} />{/snippet}
 				{#snippet action()}
-					{#if column.id === 'watch'}{@render addAction()}{/if}
-				{/snippet}
-
-				{@const guide = stepsFor(GUIDE_DEAL, column.id)}
-				<details class="board__guide">
-					<summary>
-						{guide.length ? `${guide.length} steps in ${column.label}` : 'How the watchlist works'}
-					</summary>
-					<p class="board__guide-note">{column.note}</p>
-					{#if guide.length}
-						<ol class="board__steps">
-							{#each guide as step, i (step.id)}
-								<li>
-									<b>{i + 1}. {step.title}</b>
-									<span>{step.note}</span>
-									{#if step.actions.length}
-										<span class="board__links">
-											{#each step.actions.filter((a) => !a.href.startsWith('mailto:')) as action (action.label)}
-												<a href={action.href}>{action.label}</a>
-											{/each}
-										</span>
-									{/if}
-								</li>
-							{/each}
-						</ol>
-						<p class="board__guide-note">Open a deal to tick off its steps and email for help.</p>
-					{:else}
-						<p class="board__guide-note">
-							When a property looks worth a closer look, move it to Analyze.
-						</p>
+					{#if column.id === 'watch'}
+						{@render addAction()}
+					{:else if column.guide}
+						<Button
+							variant="tertiary"
+							size="small"
+							style="font-size: var(--rt-meta-size)"
+							aria-label="{column.guide.steps} steps in {column.label}{column.guide.total
+								? `, ${column.guide.done} of ${column.guide.total} done`
+								: ''}"
+							onclick={() => (guideStage = column.id)}
+						>
+							{column.guide.steps} steps
+							<ProgressRing
+								done={column.guide.done}
+								total={column.guide.total}
+								tone={column.tone}
+							/>
+						</Button>
 					{/if}
-				</details>
+				{/snippet}
 
 				{#each column.rows as deal (deal.id)}
 					<div
@@ -249,6 +266,10 @@
 						{:else}
 							<div class="board__card" use:dragCard={dragOptions(deal)}>
 								<DealCard
+									nextLabel="Move to {nextLabel(column.id)}"
+									onnext={NEXT_STAGE[column.id]
+										? () => move(deal, NEXT_STAGE[column.id])
+										: undefined}
 									title={deal.title}
 									href={dealHref(deal)}
 									sub={deal.sub}
@@ -256,13 +277,12 @@
 									showImage={deal.kind === 'property'}
 									image={deal.image}
 									imageAlt="Photo of {deal.title}"
-									progress={CHECKLISTS[column.id]
-										? { done: doneCount(deal, column.id), total: totalCount(deal, column.id) }
-										: null}
-									onprogress={() => goto(dealHref(deal))}
+									progress={cardProgress(deal, column)}
+									onopen={() => (openId = deal.id)}
 								>
 									{#snippet status()}
 										<StageMenu
+											quiet
 											stages={BOARD}
 											value={column.id}
 											onchange={(stage) => move(deal, stage)}
@@ -283,34 +303,13 @@
 										</Button>
 									{/snippet}
 								</DealCard>
-								<div class="board__next">
-									{#if column.id === 'watch'}
-										<Button variant="ghost" size="compact" onclick={() => move(deal, 'analyze')}
-											>Start analyzing</Button
+								{#if column.id === 'escrow'}
+									<div class="board__close">
+										<Button variant="tint" size="compact" onclick={() => close(deal)}
+											>Closed: add to My doors</Button
 										>
-									{:else}
-										{@const next = nextStep(deal, column.id)}
-										{#if next && !next.close}
-											<span>Next: {next.title}</span>
-										{:else if column.id === 'escrow'}
-											<Button variant="tint" size="compact" onclick={() => close(deal)}
-												>Closed: add to My doors</Button
-											>
-										{:else}
-											<Button
-												variant="tint"
-												size="compact"
-												onclick={() => move(deal, NEXT_STAGE[column.id])}
-												>Move to {nextLabel(column.id)}</Button
-											>
-										{/if}
-										{#if column.id === 'escrow' && next && !next.close}
-											<Button variant="ghost" size="compact" onclick={() => close(deal)}
-												>Closed</Button
-											>
-										{/if}
-									{/if}
-								</div>
+									</div>
+								{/if}
 							</div>
 						{/if}
 					</div>
@@ -362,6 +361,35 @@
 	{/if}
 </Sheet>
 
+<Sheet open={!!opened} onclose={() => (openId = '')} tall label="Steps for this deal">
+	{#if opened}
+		<div class="board__dialog">
+			<SheetHeader title={opened.title} onclose={() => (openId = '')} />
+			<DealSteps deal={opened} stages={stepsStage(opened.stage)} onchange={refresh} />
+			<div class="board__actions">
+				{#if opened.stage === 'watch'}
+					<Button variant="primary" size="compact" onclick={() => move(opened, 'analyze')}
+						>Start analyzing</Button
+					>
+				{/if}
+				<Button variant="ghost" size="compact" href={dealHref(opened)}>Notes and details</Button>
+			</div>
+		</div>
+	{/if}
+</Sheet>
+
+<Sheet open={!!guideStage} onclose={() => (guideStage = '')} tall label="Steps">
+	{#if guideStage}
+		<div class="board__dialog">
+			<SheetHeader
+				title="{BOARD.find((s) => s.id === guideStage)?.label} steps"
+				onclose={() => (guideStage = '')}
+			/>
+			<DealSteps deal={GUIDE_DEAL} stages={stepsStage(guideStage)} guide />
+		</div>
+	{/if}
+</Sheet>
+
 <style>
 	.board {
 		display: flex;
@@ -369,6 +397,12 @@
 		gap: var(--rt-space-4);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
+	}
+
+	@media (min-width: 768px) {
+		.board {
+			--rt-bleed: calc(2 * var(--rt-gutter));
+		}
 	}
 
 	.board__columns {
@@ -380,6 +414,7 @@
 		gap: var(--rt-space-3);
 		overflow-x: auto;
 		scroll-snap-type: x proximity;
+		scroll-padding-inline: var(--rt-bleed, 0rem);
 		scrollbar-width: none;
 	}
 	.board__columns::-webkit-scrollbar {
@@ -391,55 +426,8 @@
 		-webkit-user-select: none;
 		-webkit-touch-callout: none;
 	}
-	.board__next {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--rt-space-2);
+	.board__close {
 		padding-top: var(--rt-space-2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-
-	.board__guide {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-	.board__guide summary {
-		cursor: pointer;
-		font-weight: var(--rt-weight-semibold);
-		color: var(--rt-ink);
-	}
-	.board__guide-note {
-		margin: var(--rt-space-2) 0 0;
-	}
-	.board__steps {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-3);
-		margin: var(--rt-space-3) 0 0;
-		padding: 0;
-		list-style: none;
-	}
-	.board__steps li {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-1);
-	}
-	.board__steps b {
-		color: var(--rt-ink);
-		font-weight: var(--rt-weight-semibold);
-	}
-	.board__links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--rt-space-1) var(--rt-space-3);
-	}
-	.board__links a {
-		color: var(--rt-ink);
-		font-weight: var(--rt-weight-semibold);
 	}
 
 	.board__slot {
@@ -479,6 +467,12 @@
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		padding: var(--rt-space-5);
+	}
+
+	.board__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--rt-space-2);
 	}
 
 	.board__group {
