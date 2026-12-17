@@ -48,6 +48,11 @@ const LIST_METRICS = [
 /** The numbers every member sees at the top of a market page; Plus gets the rest. */
 const TOP_METRICS = [
 	...LIST_METRICS,
+	'natural_hazard_risk',
+	'flood_risk',
+	'hurricane_risk',
+	'wildfire_risk',
+	'cap_rate',
 	'net_migration',
 	'unemployment_rate',
 	'median_household_income',

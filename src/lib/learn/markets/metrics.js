@@ -22,7 +22,13 @@ export const fmt = {
 	text: (s) => String(s)
 };
 
-const LEVEL = { low: 'Low', moderate: 'Moderate', high: 'High' };
+const LEVEL = {
+	very_low: 'Very low',
+	low: 'Low',
+	moderate: 'Moderate',
+	high: 'High',
+	very_high: 'Very high'
+};
 const LANDLORD = {
 	friendly: 'Landlord-friendly',
 	balanced: 'Balanced',
@@ -96,7 +102,15 @@ export const GROUPS = [
 				label: 'People moving in, net per year',
 				format: fmt.signedInt,
 				up: true
-			}
+			},
+			{
+				key: 'college_students_per_1000',
+				label: 'College students per 1,000 residents',
+				format: fmt.ratio,
+				help: 'In-person students, not online-only (fall 2023). Colleges and military bases bring a steady stream of renters.'
+			},
+			{ key: 'biggest_college', label: 'Biggest college', format: fmt.text },
+			{ key: 'armed_forces_share', label: 'Adults serving in the military', format: fmt.pct }
 		]
 	},
 	{
@@ -129,12 +143,24 @@ export const GROUPS = [
 				up: true
 			},
 			{
+				key: 'rent_pace_6m',
+				label: 'Asking rents, last 6 months at a yearly pace',
+				format: fmt.signedPct,
+				up: true,
+				help: 'Where rents are heading lately: the last 6 months of Zillow asking rents, stretched to a year. It isn’t a forecast.'
+			},
+			{
 				key: 'rent_forecast_1y',
 				label: 'Rents, expected next 12 months',
 				format: fmt.signedPct,
 				up: true
 			},
-			{ key: 'cap_rate', label: 'Typical cap rate', format: fmt.pct }
+			{
+				key: 'cap_rate',
+				label: 'Typical cap rate',
+				format: fmt.pct,
+				help: 'A year’s rent at the median home, less vacancy, property tax, insurance and repairs, as a share of the price. Investors who buy below the median do better.'
+			}
 		]
 	},
 	{
@@ -246,7 +272,35 @@ export const GROUPS = [
 				up: true,
 				help: 'Homes under contract in the latest month (Realtor.com). It counts contracts signed, not closings, so closed sales run a little behind.'
 			},
-			{ key: 'pending_per_1000', label: 'Sales a month per 1,000 people', format: fmt.ratio }
+			{ key: 'pending_per_1000', label: 'Sales a month per 1,000 people', format: fmt.ratio },
+			{
+				key: 'sale_to_list',
+				label: 'Sale price as a share of asking',
+				format: fmt.pct,
+				help: 'Redfin, latest month. Under 100% means buyers are getting discounts.'
+			},
+			{
+				key: 'sold_above_list_share',
+				label: 'Homes sold over asking',
+				format: fmt.pct
+			},
+			{
+				key: 'all_cash_share',
+				label: 'Homes bought with all cash',
+				format: fmt.pct
+			},
+			{
+				key: 'investor_share',
+				label: 'Homes bought by investors',
+				format: fmt.pct,
+				help: 'Redfin’s count for the biggest metros: a high share means more competition from other investors.'
+			},
+			{
+				key: 'mortgages_90_days_late',
+				label: 'Mortgages 90+ days late',
+				format: fmt.pct,
+				help: 'Consumer Financial Protection Bureau. A rising share can mean more distressed sellers.'
+			}
 		]
 	},
 	{
@@ -335,7 +389,19 @@ export const GROUPS = [
 			{ key: 'rent_control', label: 'Rent control', format: fmt.text },
 			{ key: 'str_rules', label: 'Short-term rentals', format: fmt.text },
 			{ key: 'property_tax_rate', label: 'Property tax rate', format: fmt.pct },
-			{ key: 'insurance_change_1y', label: 'Home insurance cost, 1 year', format: fmt.signedPct }
+			{ key: 'insurance_change_1y', label: 'Home insurance cost, 1 year', format: fmt.signedPct },
+			{
+				key: 'eviction_filing_rate',
+				label: 'Eviction filings per 100 renter homes (2018)',
+				format: fmt.ratio,
+				help: 'Princeton Eviction Lab’s latest county estimates. High filing rates often mean quick, routine filings, not just bad tenants.'
+			},
+			{
+				key: 'opportunity_zones',
+				label: 'Opportunity Zone neighborhoods',
+				format: fmt.int,
+				help: 'Census tracts named Qualified Opportunity Zones from 2027. Investing gains in them can defer and cut capital gains tax; ask a tax advisor.'
+			}
 		]
 	},
 	{
@@ -360,10 +426,17 @@ export const GROUPS = [
 				help: 'Some police departments don’t report to the FBI; the rates cover only the ones that do.'
 			},
 			{ key: 'school_rating', label: 'School rating', format: fmt.outOf10 },
+			{
+				key: 'natural_hazard_risk',
+				label: 'Natural disaster risk, overall',
+				format: (v) => LEVEL[v] ?? v,
+				help: 'FEMA’s expected yearly damage to buildings for every hazard, as a share of what the buildings are worth, compared with every U.S. county. It drives insurance costs.'
+			},
 			{ key: 'flood_risk', label: 'Flood risk', format: (v) => LEVEL[v] ?? v },
+			{ key: 'hurricane_risk', label: 'Hurricane risk', format: (v) => LEVEL[v] ?? v },
 			{ key: 'wildfire_risk', label: 'Wildfire risk', format: (v) => LEVEL[v] ?? v },
-			{ key: 'heat_risk', label: 'Extreme heat risk', format: (v) => LEVEL[v] ?? v },
-			{ key: 'hurricane_risk', label: 'Hurricane risk', format: (v) => LEVEL[v] ?? v }
+			{ key: 'tornado_risk', label: 'Tornado risk', format: (v) => LEVEL[v] ?? v },
+			{ key: 'earthquake_risk', label: 'Earthquake risk', format: (v) => LEVEL[v] ?? v }
 		]
 	}
 ];

@@ -37,6 +37,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { typicalRental } from '../../src/lib/learn/markets/cashflow.js';
+import { addExtras } from './extras.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CACHE = join(ROOT, '.cache', 'research');
@@ -1292,6 +1293,7 @@ async function main() {
 		markets
 	};
 	await mkdir(dirname(OUT), { recursive: true });
+	await addExtras(body);
 	await writeFile(OUT, JSON.stringify(body));
 	await writeFile(
 		HOODS_OUT,

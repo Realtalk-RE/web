@@ -81,14 +81,6 @@
 </script>
 
 <div class="mk">
-	<header class="mk__head">
-		<h2>Research markets</h2>
-		<p>
-			Where should you buy? Spin the globe, search any city or zip code, take a two-minute quiz for
-			markets that fit you, or browse every market with its cash flow and growth scores.
-		</p>
-	</header>
-
 	<MarketGate>
 		{#if result?.markets.length}
 			<div class="mk__explore">
@@ -239,19 +231,6 @@
 		grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
 		gap: 1rem;
 		width: 100%;
-	}
-	.mk__head h2 {
-		margin: 0 0 var(--rt-space-2);
-		font-size: var(--rt-display-size, 2rem);
-		line-height: 1.15;
-		font-weight: var(--rt-title-weight);
-	}
-	.mk__head p {
-		margin: 0;
-		max-width: 44rem;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
 	}
 	.mk {
 		display: flex;
