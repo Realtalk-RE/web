@@ -68,17 +68,3 @@ export async function getMarketTrend(code = 'PHX', months = 12) {
 		return null;
 	}
 }
-
-export async function getPlaceTrend(place, months = 12) {
-	try {
-		const body = await cached(`market:rent:place:${place}:${months}`, async () => {
-			const params = new URLSearchParams({ place, months: String(months) });
-			const res = await fetch(`/api/v1/rents?${params}`);
-			if (!res.ok) throw new Error('Could not load market data.');
-			return res.json();
-		});
-		return body?.points?.length > 1 ? toTrend(body) : null;
-	} catch {
-		return null;
-	}
-}

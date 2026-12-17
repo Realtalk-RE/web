@@ -2,7 +2,6 @@
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import YourMarket from '#lib/market/YourMarket.svelte';
-	import CityRent from '#lib/market/CityRent.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
@@ -467,7 +466,6 @@
 						{#if !topic && c === 0 && index === marketColumn}
 							<div class="feed__market">
 								<YourMarket />
-								<CityRent />
 							</div>
 						{/if}
 						{#if c === 0 || items.length}
