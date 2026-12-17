@@ -133,17 +133,15 @@
 		min-width: 0;
 		min-height: 3.5rem;
 		box-sizing: border-box;
-		padding: var(--rt-space-3);
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
+		padding: var(--rt-space-2) 0;
+		border: 0;
+		background: none;
 		color: inherit;
 		text-decoration: none;
 	}
 	@media (hover: hover) {
 		.rt-jump__card:hover {
-			background: var(--rt-wash);
+			text-decoration: underline;
 		}
 	}
 	.rt-jump__card:focus-visible {

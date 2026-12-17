@@ -56,7 +56,7 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: var(--rt-space-2);
-		padding: 0 var(--rt-gutter) var(--rt-space-5);
+		padding: 0 var(--rt-frame-inset) var(--rt-space-5);
 		font-family: var(--rt-font-family);
 	}
 	.install__steps {

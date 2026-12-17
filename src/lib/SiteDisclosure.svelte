@@ -11,7 +11,7 @@
 <style>
 	.disclosure {
 		margin: 0;
-		padding: 0 2rem 1.5rem;
+		padding: 0 var(--rt-frame-inset) var(--rt-space-5);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);

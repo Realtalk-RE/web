@@ -216,6 +216,10 @@
 		text-decoration-thickness: 2px;
 	}
 
+	.rt-topic-rail__link:first-of-type {
+		padding-left: 0;
+	}
+
 	.rt-topic-rail__link + .rt-topic-rail__link::before {
 		content: '';
 		position: absolute;

@@ -57,7 +57,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-3);
-		padding: var(--rt-space-6) var(--rt-gutter);
+		padding: var(--rt-space-6) var(--rt-frame-inset);
 		border-top: 1px solid var(--rt-line);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
