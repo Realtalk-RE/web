@@ -8,6 +8,7 @@ import {
 	MENU_TAB,
 	SECTIONS,
 	SITE_MAP,
+	MAP_TABS,
 	activeSection
 } from '../../src/lib/nav.js';
 
@@ -52,11 +53,9 @@ test('today’s rates sit with the other pages, not under Map', () => {
 	assert.ok(MENU_EXTRAS.some((item) => item.href === '/rates'));
 });
 
-test('Map lists Market research, and My doors is now Deal funnel', () => {
+test('Map lists Markets, and My doors is now Deal funnel', () => {
 	const map = MENU.find((group) => group.id === 'map');
-	assert.ok(
-		map.items.some((item) => item.label === 'Market research' && item.href === '/map#research')
-	);
+	assert.ok(map.items.some((item) => item.label === 'Markets' && item.href === '/map/markets'));
 	assert.equal(SECTIONS.find((section) => section.id === 'doors').label, 'Deal funnel');
 	assert.ok(!SECTIONS.some((section) => section.label === 'My doors'));
 });
@@ -82,4 +81,12 @@ test('Site map is a link beside the search bar, not a tab', () => {
 	assert.equal(SITE_MAP.href, '/site-map');
 	assert.ok(!SECTIONS.some((section) => section.href === '/site-map'));
 	assert.ok(!MENU.some((group) => group.href === '/site-map'));
+});
+
+test('Map has its own tabs, with Markets second', () => {
+	assert.deepEqual(
+		MAP_TABS.map((tab) => tab.label),
+		['Map', 'Markets', 'Compare', 'RealTalk Recommends']
+	);
+	assert.equal(MAP_TABS[1].href, '/map/markets');
 });

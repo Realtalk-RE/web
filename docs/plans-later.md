@@ -22,7 +22,7 @@ posting).
 | Markets: zip-code neighborhoods                                      |                      | ✓                | ✓                |
 | Markets: Compare                                                     |                      | ✓                | ✓                |
 | Find my market (the quiz)                                            | Top match            | Full ranked list | Full ranked list |
-| RealTalk Recommends                                                  | 1 look a month       | 1 look a month   | Unlimited        |
+| RealTalk Recommends                                                  |                      |                  | ✓                |
 
 Open questions for David: prices for Plus and Elite, whether Plus is renamed Pro, and whether
 the market limits above are right.
@@ -35,7 +35,7 @@ the market limits above are right.
   and `isEliteMember()` in `src/lib/calculators/makeItWork.js`.
 - Markets: `tierOf()` in `src/lib/server/research/serve.js` (what the server sends) and
   `MarketGate` in `src/lib/learn/markets/MarketGate.svelte` (what the page shows).
-- RealTalk Recommends monthly look: `src/routes/learn/markets/recommended/+page.svelte`.
+- RealTalk Recommends, Elite only: `src/routes/map/markets/recommended/+page.svelte`.
 - The header's Subscribe button opens the plans again (`src/lib/SiteHeader.svelte`); during the
   beta it goes to `/beta`.
 
@@ -44,5 +44,5 @@ the market limits above are right.
 - `GET /api/v1/me/membership` → `{ tier: 'free' | 'plus' | 'elite' }` for the signed-in member.
   Every check above reads it. Until it exists, everyone counts as free.
 - An Elite plan in checkout and on the plans screen (only Plus exists today).
-- Count RealTalk Recommends looks and Make it work tries on the account, not in the browser.
+- Count Make it work tries on the account, not in the browser.
 - Details for markets are in `docs/server-todo.md` §11.

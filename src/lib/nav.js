@@ -18,6 +18,13 @@ export const DEAL_STAGES = [
 	{ id: 'escrow', label: 'Escrow' }
 ];
 
+export const MAP_TABS = [
+	{ id: 'map', label: 'Map', href: '/map' },
+	{ id: 'markets', label: 'Markets', href: '/map/markets' },
+	{ id: 'compare', label: 'Compare', href: '/map/markets/compare' },
+	{ id: 'recommended', label: 'RealTalk Recommends', href: '/map/markets/recommended' }
+];
+
 export const FUNNEL_TABS = [
 	{ id: 'pipeline', label: 'Deal pipeline', href: '/deals' },
 	{ id: 'doors', label: 'My doors', href: '/portfolio' },
@@ -28,7 +35,7 @@ const calc = (id, label) => ({ label, href: `/analyze/${id}` });
 
 const MENU_ITEMS = {
 	map: [
-		{ label: 'Market research', href: '/map#research' },
+		{ label: 'Markets', href: '/map/markets' },
 		{ label: 'Compare cities on the map', href: '/map?compare=AUS' },
 		{ label: 'Discover markets', href: '/markets' },
 		{ label: 'Compare markets', href: '/map/markets/compare' },
@@ -87,7 +94,7 @@ export function activeSection(path) {
 }
 
 export const PAGES = {
-	research: { label: 'Research markets', href: '/map#research' },
+	research: { label: 'Research markets', href: '/map/markets' },
 	guides: { label: 'Free guides', href: '/guides' },
 	people: { label: 'People', href: '/people' },
 	ask: { label: 'Ask David', href: '/ask' },

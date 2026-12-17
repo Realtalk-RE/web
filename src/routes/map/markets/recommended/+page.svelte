@@ -1,5 +1,6 @@
 <script>
 	import PageSheet from '#lib/PageSheet.svelte';
+	import MapTabs from '#lib/MapTabs.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
@@ -9,33 +10,12 @@
 	import MarketGate from '#lib/learn/markets/MarketGate.svelte';
 	import { recommended } from '#lib/learn/markets/data.js';
 
-	// Elite members see RealTalk Recommends whenever they like. Everyone else gets one look a
-	// month: counted in this browser until apps/server counts it on the account
-	// (docs/server-todo.md §11). Reloading during the same visit doesn't use it up.
 	const MIX = { cashflow: 'Cash flow', growth: 'Growth', balanced: 'Balanced' };
 
 	let result = $state(null);
-	let lookAllowed = $state(true);
-
-	function useMonthlyLook() {
-		const month = new Date().toISOString().slice(0, 7);
-		const key = `rt-recommended-look:${month}`;
-		try {
-			if (sessionStorage.getItem(key)) return true;
-			if (localStorage.getItem(key)) return false;
-			localStorage.setItem(key, '1');
-			sessionStorage.setItem(key, '1');
-		} catch {
-			// storage blocked: let them look
-		}
-		return true;
-	}
 
 	$effect(() => {
-		recommended().then((r) => {
-			result = r;
-			if (r.viewerTier !== 'elite' && r.picks.length) lookAllowed = useMonthlyLook();
-		});
+		recommended().then((r) => (result = r));
 	});
 
 	const tier = $derived(result?.viewerTier ?? 'free');
@@ -50,9 +30,10 @@
 	title="RealTalk Recommends"
 	intro="The markets we’d look at now: a mix of cash flow, growth and safety, weighted toward where people are moving."
 >
+	{#snippet toolbar()}
+		<MapTabs active="recommended" />
+	{/snippet}
 	<div class="rr">
-		<Button variant="link" size="compact" href="/map#research">← All markets</Button>
-
 		<MarketGate>
 			{#if !result}
 				<Skeleton kind="card" count={2} label="Loading our picks" />
@@ -63,24 +44,19 @@
 					note="In the meantime, take the quiz to find the markets that fit you."
 				>
 					{#snippet action()}
-						<Button variant="primary" href="/map?ask=1#research">Find my market</Button>
+						<Button variant="primary" href="/map/markets?ask=1">Find my market</Button>
 					{/snippet}
 				</EmptyState>
-			{:else if tier !== 'elite' && !lookAllowed}
+			{:else if tier !== 'elite'}
 				<MarketGate
 					need="elite"
 					{tier}
-					title="RealTalk Recommends is part of Elite"
-					note="You’ve used this month’s free look. Elite members see our picks whenever they like, with why we picked each one."
+					title="RealTalk Recommends is for Elite members"
+					note="Elite members see our picks whenever they like, with why we picked each one."
 				/>
 			{:else}
 				{#if !result.approved}
 					<p class="rr__draft">Draft: not on the live site until David approves the list.</p>
-				{/if}
-				{#if tier !== 'elite'}
-					<p class="rr__note">
-						This is your free look for this month. Elite members see our picks anytime.
-					</p>
 				{/if}
 				<ol class="rr__list">
 					{#each result.picks as p (p.id)}
@@ -120,7 +96,6 @@
 		gap: 0.5rem;
 	}
 	.rr__why,
-	.rr__note,
 	.rr__draft {
 		margin: 0;
 		font-size: var(--rt-body-size);

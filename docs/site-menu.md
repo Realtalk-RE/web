@@ -11,7 +11,7 @@ pipeline with its four buying stages (Watchlist, Analyze, Offer, Escrow, each li
 column on `/deals#<stage>`), My doors, Support services and Wishlist. The tab for the page you are on starts open; the rest start closed.
 
 The tabs give the broad sections; the menu gives the specific places inside them. For example, Map
-opens to Market research, Compare cities on the map, Discover markets, Compare markets and RealTalk
+opens to Markets, Compare cities on the map, Discover markets, Compare markets and RealTalk
 Recommends.
 
 On phones the menu button opens the slide-out drawer as before.
@@ -31,11 +31,19 @@ The site map page is `src/routes/site-map/+page.svelte`, drawn by `src/lib/SiteM
 
 There is no Deals tab. The Deal funnel tab opens `/deals` and covers three pages, which share a row
 of tabs at the top (`src/lib/vault/FunnelTabs.svelte`, list `FUNNEL_TABS` in `src/lib/nav.js`):
-Deal pipeline (`/deals`, the five buying stages), My doors (`/portfolio`) and Support services
+Deal pipeline (`/deals`, the four buying stages), My doors (`/portfolio`) and Support services
 (`/services`). Support services lists paid help members will be able to buy, such as direct mail
 and finding owner addresses (`src/lib/vault/services.js`); each one says "Coming soon" until it can
 be bought. All three pages are headed "Deal funnel"; the browser tab names the page. On My doors, the
 Demo / My portfolio picker sits beside the tabs. Squad invite counts now show on the Deal funnel tab.
+
+The Map tab works the same way. Four pages share a row of tabs (`src/lib/MapTabs.svelte`, list
+`MAP_TABS` in `src/lib/nav.js`): Map (`/map`), Markets (`/map/markets`), Compare
+(`/map/markets/compare`) and RealTalk Recommends (`/map/markets/recommended`). Markets is the full
+market research page (`src/lib/learn/markets/MarketResearch.svelte`): the globe and the two-minute
+quiz, city and zip search, our picks, and the primary, secondary and tertiary markets with their
+scores, sort and Compare. It replaces the Research markets pop-up that used to float over the map.
+Old `/map#research`, `/learn/markets` and `/map/markets/find` links open it.
 
 ## Deal pipeline steps
 

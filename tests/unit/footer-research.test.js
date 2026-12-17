@@ -6,5 +6,5 @@ test('the footer Tools column links to market research on the Map, right after M
 	const tools = footerColumns().find((column) => column.title === 'Tools');
 	const labels = tools.links.map((link) => link.label);
 	assert.equal(labels[labels.indexOf('Map') + 1], 'Research markets');
-	assert.equal(tools.links.find((link) => link.label === 'Research markets').href, '/map#research');
+	assert.equal(tools.links.find((link) => link.label === 'Research markets').href, '/map/markets');
 });

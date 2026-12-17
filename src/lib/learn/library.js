@@ -56,7 +56,7 @@ export const LIBRARY = [
 					]),
 					s('Go there', [
 						{ label: 'Map', href: '/map' },
-						{ label: 'Research markets', href: '/map#research' }
+						{ label: 'Research markets', href: '/map/markets' }
 					])
 				],
 				[],
@@ -3420,7 +3420,7 @@ export const LIBRARY = [
 				],
 				[],
 				'',
-				{ label: 'Research markets', href: '/map#research' }
+				{ label: 'Research markets', href: '/map/markets' }
 			),
 			t(
 				'rent-to-price',
@@ -3488,7 +3488,7 @@ export const LIBRARY = [
 				],
 				[],
 				'',
-				{ label: 'Research markets', href: '/map#research' }
+				{ label: 'Research markets', href: '/map/markets' }
 			),
 			t(
 				'using-research-markets',
@@ -3506,7 +3506,7 @@ export const LIBRARY = [
 				],
 				[],
 				'',
-				{ label: 'Open Research markets', href: '/map#research' }
+				{ label: 'Open Research markets', href: '/map/markets' }
 			)
 		]
 	},
