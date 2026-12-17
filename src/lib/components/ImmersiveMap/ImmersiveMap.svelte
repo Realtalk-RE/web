@@ -512,7 +512,7 @@
 	.rt-immersive-map :global(.maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show)) {
 		width: 2.25rem;
 		height: 2.25rem;
-		margin: 0 0 var(--rt-gutter) var(--rt-gutter);
+		margin: 1rem;
 		padding: 0;
 	}
 	.rt-immersive-map :global(.maplibregl-ctrl-attrib-button) {

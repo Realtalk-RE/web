@@ -1,13 +1,14 @@
 <script>
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import CourseRow from '#lib/components/CourseRow/CourseRow.svelte';
+	import FeedTabs from '#lib/components/FeedTabs/FeedTabs.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
-	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import LessonArt from '#lib/learn/lesson/iso/LessonArt.svelte';
 	import { PATHS } from '#lib/learn/subjects.js';
 	import {
@@ -54,7 +55,6 @@
 	onMount(() => {
 		reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		sound = soundOn();
-		shown = active.id;
 		if (page.url.searchParams.get('tab'))
 			brief(briefing(active, activeIndex, PATHS.length), active.id);
 		else brief(greeting(), 'greeting');
@@ -75,16 +75,15 @@
 		}
 	}
 
-	let shown = $state('');
-
-	$effect(() => {
-		const id = active.id;
-		if (!shown) return;
-		if (id === shown) return;
-		shown = id;
+	function pickTab(id) {
+		if (id === active.id) return;
 		if (sound) sfx.open();
-		brief(briefing(active, activeIndex, PATHS.length), id);
-	});
+		const url = new URL(page.url);
+		url.searchParams.set('tab', id);
+		goto(url, { replaceState: true, noScroll: true, keepFocus: true }).then(() =>
+			brief(briefing(active, activeIndex, PATHS.length), active.id)
+		);
+	}
 </script>
 
 <Seo
@@ -113,24 +112,22 @@
 		</div>
 	</Card>
 
-	<section class="pick" aria-label="Subjects">
-		<div class="tabs" data-sveltekit-noscroll data-sveltekit-replacestate data-sveltekit-keepfocus>
-			<TopicRail
-				variant="nav"
-				topics={PATHS.map((p) => ({ id: p.id, label: p.name, href: `?tab=${p.id}` }))}
-				active={active.id}
-				label="Training sections"
-			/>
-		</div>
+	<div class="tabs">
+		<FeedTabs
+			tabs={PATHS.map((p) => ({ id: p.id, label: p.name }))}
+			active={active.id}
+			onchange={pickTab}
+			label="Training sections"
+		/>
+	</div>
 
-		<ul class="subjects">
-			{#each active.subjects as subject (subject.id)}
-				<CourseRow name={subject.name} detail={subject.note} href={subject.href} action="Start">
-					{#snippet mark()}<LessonArt icon={subject.icon} size={48} still />{/snippet}
-				</CourseRow>
-			{/each}
-		</ul>
-	</section>
+	<ul class="subjects">
+		{#each active.subjects as subject (subject.id)}
+			<CourseRow name={subject.name} detail={subject.note} href={subject.href} action="Start">
+				{#snippet mark()}<LessonArt icon={subject.icon} size={48} still />{/snippet}
+			</CourseRow>
+		{/each}
+	</ul>
 </PageSheet>
 
 <style>
@@ -166,18 +163,15 @@
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);
 	}
-	.pick {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-2);
+	.tabs {
+		overflow-x: auto;
+		scrollbar-width: none;
 	}
-	.tabs :global(.rt-topic-rail__lead) {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+	.tabs::-webkit-scrollbar {
+		display: none;
+	}
+	.tabs :global(.rt-feed-tabs) {
+		min-width: 32rem;
 	}
 	.subjects {
 		list-style: none;
@@ -185,8 +179,9 @@
 		padding: 0;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
+		gap: var(--rt-space-3);
 	}
-	@media (max-width: 767px) {
+	@media (max-width: 40rem) {
 		.host {
 			grid-template-columns: auto 1fr;
 		}

@@ -184,6 +184,7 @@
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		overflow: hidden;
+		border: 1px solid var(--rt-line);
 	}
 	.mg__map > :global(.rt-immersive-map) {
 		position: absolute;
@@ -191,28 +192,28 @@
 	}
 	.mg__top {
 		position: absolute;
-		top: var(--rt-space-4);
-		left: var(--rt-space-4);
-		right: var(--rt-space-4);
+		top: 0.75rem;
+		left: 0.75rem;
+		right: 0.75rem;
 		display: flex;
 		justify-content: center;
 	}
 	.mg__controls {
 		position: absolute;
-		right: var(--rt-space-4);
+		right: 0.75rem;
 		top: 50%;
 		transform: translateY(-50%);
 	}
 	.mg__legend {
 		position: absolute;
-		left: var(--rt-space-4);
-		bottom: var(--rt-space-4);
+		left: 0.75rem;
+		bottom: 0.75rem;
 	}
 	.mg__card {
 		position: absolute;
-		left: var(--rt-space-4);
-		right: var(--rt-space-4);
-		bottom: var(--rt-space-4);
+		left: 0.75rem;
+		right: 0.75rem;
+		bottom: 0.75rem;
 		max-width: 22rem;
 		margin-left: auto;
 		display: flex;

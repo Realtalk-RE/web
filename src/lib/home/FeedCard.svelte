@@ -320,17 +320,16 @@
 		padding-left: var(--rt-space-5);
 		list-style: disc;
 	}
-	.fc__strips {
-		gap: 0;
-	}
 	.fc__strip {
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-1);
-		padding: var(--rt-space-3) 0;
+		padding: var(--rt-space-3);
+		border-radius: var(--rt-radius-card);
+		background: var(--rt-wash);
 	}
-	.fc__strip + .fc__strip {
-		border-top: 1px solid var(--rt-line);
+	.fc__strip--high {
+		border-left: var(--rt-space-1) solid var(--rt-blue);
 	}
 	.fc__image {
 		width: 100%;

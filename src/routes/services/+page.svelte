@@ -31,7 +31,7 @@
 <style>
 	.services {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
 		gap: var(--rt-space-4);
 		margin: 0;
 		padding: 0;

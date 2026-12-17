@@ -1,9 +1,8 @@
 # Site menu and site map
 
 On computers and tablets (768px and wider) the first tab in the header is **Menu**. Clicking it opens
-a panel down the left side, under the header, that sits over the page; the page does not move.
-Clicking Menu again, pressing Escape, clicking outside the panel or going to another page closes it.
-The panel lists
+a column down the left side, under the header, and the page moves over to make room; clicking Menu
+again (or pressing Escape) closes it. It stays open while you move between pages. The column lists
 Map, Calculators, Deal funnel, Learn and Podcasts as headings that open to show the specific
 features under each, then a **More** group (Today's rates, Free guides, Ask David, Mentorship,
 People, What did you pay?, Manager reviews, How we check, RealTalk Plus, Send feedback), then a link
@@ -15,17 +14,16 @@ The tabs give the broad sections; the menu gives the specific places inside them
 opens to Markets, Compare cities on the map, Discover markets, Compare markets and RealTalk
 Recommends.
 
-On phones the menu button opens the slide-out drawer. It has the same sections in the same order,
-under the account row: "Subscribe" is the one main button and "Log in" the quiet one. Your watched
-markets and Send feedback follow the sections.
+On phones the menu button opens the slide-out drawer as before.
 
-**Site map** (`/site-map`) is the link at the foot of the menu, not a tab. It opens a page that
+**Site map** (`/site-map`) is a link to the right of the search bar, not a tab. It opens a page that
 shows the same lists all at once, one column per tab, with the pages that fit no tab along the
-bottom.
+bottom. The spot beside the search bar is a `searchEnd` slot added to the header component
+(`src/lib/components/Masthead/Masthead.svelte`); that change also has to be made in
+`systems/design` or the next `pnpm design:sync` will undo it.
 
-Code: the lists are `MENU` and `MENU_EXTRAS` in `src/lib/nav.js`. The sections are
-`src/lib/SiteMenu.svelte`, placed by `src/lib/RailHost.svelte` in the desktop panel and inside the
-phone drawer (`SideRail`); whether it is open lives in
+Code: the lists are `MENU` and `MENU_EXTRAS` in `src/lib/nav.js`. The column is
+`src/lib/SiteMenu.svelte`, placed by `src/lib/RailHost.svelte`; whether it is open lives in
 `siteMenu` in `src/lib/rail.svelte.js`.
 The site map page is `src/routes/site-map/+page.svelte`, drawn by `src/lib/SiteMap.svelte`.
 

@@ -111,7 +111,7 @@
 					<a href="https://www.maxmind.com" target="_blank" rel="noopener">maxmind.com</a>.{/if}
 			</p>
 		{/if}
-		<StatStrip {stats} size="body" bare />
+		<StatStrip {stats} size="body" />
 		<SegmentedControl
 			{options}
 			active={figure}
@@ -152,12 +152,6 @@
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		min-width: 0;
-		container-type: inline-size;
-	}
-	@container (max-width: 30rem) {
-		.your-market :global(.rt-stat-strip) {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
 	}
 	.your-market__text {
 		margin: 0;

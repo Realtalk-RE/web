@@ -1,5 +1,4 @@
 <script>
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 
 	let {
@@ -321,14 +320,20 @@
 	{#if horizons.length || series.length}
 		<div class="strategy-chart__foot">
 			{#if horizons.length}
-				<div class="strategy-chart__horizons">
-					<SegmentedControl
-						label="Time horizon"
-						size="compact"
-						options={horizons.map((h) => ({ id: h, label: `${h} yr` }))}
-						active={years}
-						onchange={(h) => !loading && onhorizon(h)}
-					/>
+				<div class="strategy-chart__horizons" role="radiogroup" aria-label="Time horizon">
+					{#each horizons as h (h)}
+						<button
+							type="button"
+							role="radio"
+							aria-checked={h === years}
+							class="strategy-chart__horizon"
+							class:strategy-chart__horizon--on={h === years}
+							disabled={loading}
+							onclick={() => onhorizon(h)}
+						>
+							{h} yr
+						</button>
+					{/each}
 				</div>
 			{/if}
 			<span class="strategy-chart__divider" aria-hidden="true"></span>
@@ -402,6 +407,36 @@
 	.strategy-chart__horizons {
 		flex: 1;
 		display: flex;
+		gap: var(--rt-space-5);
+		padding: 0;
+	}
+	.strategy-chart__horizon {
+		padding: 0 0 var(--rt-space-1);
+		border: 0;
+		border-bottom: 2px solid transparent;
+		background: transparent;
+		color: var(--rt-ink-2);
+		font: inherit;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+		cursor: pointer;
+		transition:
+			color var(--rt-motion-press) ease,
+			border-color 0.15s ease;
+	}
+	@media (hover: hover) {
+		.strategy-chart__horizon:hover:not(:disabled) {
+			color: var(--rt-ink);
+		}
+	}
+	.strategy-chart__horizon--on {
+		border-bottom-color: var(--rt-ink);
+		color: var(--rt-ink);
+	}
+	.strategy-chart__horizon:disabled {
+		opacity: var(--rt-disabled-opacity);
+		cursor: not-allowed;
 	}
 	.strategy-chart__toggle {
 		display: inline-flex;
@@ -661,6 +696,7 @@
 		.strategy-chart__bone {
 			animation: none;
 		}
+		.strategy-chart__horizon,
 		.strategy-chart__toggle {
 			transition: none;
 		}

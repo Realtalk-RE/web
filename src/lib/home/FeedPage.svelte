@@ -43,7 +43,8 @@
 	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
 	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
 	import { subjectFor } from '#lib/learn/library.js';
-	import { dealToFeeds, feedCountFor } from './feedLayout.js';
+	import { siteMenu } from '#lib/rail.svelte.js';
+	import { MENU_WIDTH, dealToFeeds, feedCountFor } from './feedLayout.js';
 	import { mixFeed } from './feedMix.js';
 	import { toolCardsFor } from './toolCards.js';
 	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
@@ -107,7 +108,9 @@
 	});
 
 	let viewWidth = $state(typeof window !== 'undefined' ? window.innerWidth : 0);
-	const feedCount = $derived(feedCountFor(viewWidth));
+	const feedCount = $derived(
+		feedCountFor(viewWidth - (siteMenu.open && viewWidth >= 768 ? MENU_WIDTH : 0))
+	);
 	const marketColumn = $derived(feedCount > 1 ? 1 : 0);
 	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -338,7 +341,7 @@
 	<div class="feed__filter">
 		<span class="feed__filter-label">{feed.label}</span>
 		<SortMenu
-			size="body"
+			size="title"
 			label={`Show in ${feed.label}`}
 			options={[{ id: 'all', label: 'All' }, ...feed.options]}
 			selected={everything ? ['all', ...chosen] : chosen}
@@ -358,7 +361,6 @@
 			<section class="feed__break-body feed__fed" aria-label="Fed watch">
 				<SectionHead title="Fed watch" level={2} size="title" />
 				<StatStrip
-					bare
 					stats={[
 						{ label: 'Next rate decision', value: fed.decision },
 						{ label: 'Days away', value: String(fed.days) },
@@ -523,7 +525,7 @@
 		white-space: nowrap;
 	}
 	.feed__head {
-		padding: var(--rt-space-4) var(--rt-frame-inset) 0;
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__head :global(.rt-section-head) {
@@ -532,7 +534,7 @@
 	.feed__jump {
 		display: grid;
 		grid-template-rows: 1fr;
-		padding: var(--rt-space-6) var(--rt-frame-inset);
+		padding: 2rem 0 2rem var(--rt-gutter);
 		transition:
 			grid-template-rows var(--rt-motion-slow) var(--rt-motion-ease),
 			padding var(--rt-motion-slow) var(--rt-motion-ease),
@@ -564,7 +566,7 @@
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__span {
-		padding: var(--rt-space-3) var(--rt-frame-inset);
+		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__span:not(:has(*)) {
@@ -574,8 +576,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--rt-space-5);
-		padding: var(--rt-space-3) var(--rt-frame-inset);
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__filter {
@@ -585,31 +587,24 @@
 	}
 	.feed__filter-label {
 		color: var(--rt-ink-2);
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 	}
 	.feed__columns {
 		display: grid;
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
 		gap: 0;
 		min-width: 0;
-		padding: 0 var(--rt-frame-inset);
+		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__columns--railed {
 		grid-template-columns: var(--rt-space-6) repeat(var(--feed-count, 1), minmax(0, 1fr));
-		padding-left: calc(var(--rt-frame-inset) - var(--rt-space-6));
 	}
 	.feed__col {
 		min-width: 0;
-		padding: var(--rt-space-4) var(--rt-space-5);
+		padding: var(--rt-space-3);
 		box-sizing: border-box;
 		background: var(--rt-paper);
-	}
-	.feed__col:first-of-type {
-		padding-left: 0;
-	}
-	.feed__col:last-child {
-		padding-right: 0;
 	}
 	.feed__col + .feed__col {
 		border-inline-start: 1px solid var(--rt-line);
@@ -652,25 +647,21 @@
 	.feed__break {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-4);
 		min-width: 0;
-		padding: var(--rt-space-6) var(--rt-frame-inset);
+		background: var(--rt-wash);
+		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__break-body {
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		min-width: 0;
-		padding: var(--rt-space-5);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-screen-tint), var(--rt-paper);
-	}
-	.feed__fed :global(.rt-feed-item) {
-		border-bottom: 0;
+		padding: var(--rt-space-6) var(--rt-gutter);
 	}
 	.feed__break-side {
 		min-width: 0;
+		padding: var(--rt-space-3);
+		background: var(--rt-paper);
 	}
 	.feed__fine {
 		margin: 0;
@@ -686,13 +677,9 @@
 		.feed__break {
 			display: grid;
 			grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
-			gap: 0;
-			padding-top: var(--rt-space-7);
-			padding-bottom: var(--rt-space-7);
 		}
 		.feed__break--railed {
 			grid-template-columns: var(--rt-space-6) repeat(var(--feed-count, 1), minmax(0, 1fr));
-			padding-left: calc(var(--rt-frame-inset) - var(--rt-space-6));
 		}
 		.feed__break--railed .feed__break-body {
 			grid-column: 2 / -1;
@@ -704,7 +691,7 @@
 			grid-column: 2 / -2;
 		}
 		.feed__break-side {
-			padding-left: var(--rt-space-5);
+			border-inline-start: 1px solid var(--rt-line);
 		}
 	}
 	@media (max-width: 767px) {

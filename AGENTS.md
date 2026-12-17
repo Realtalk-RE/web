@@ -8,12 +8,12 @@ See `../../AGENTS.md` for the full rule: all UI here must be built by importing
 components and tokens from `../../systems/design/` (copied into `src/lib/components/` by `pnpm design:sync`; never edit the copies) — never
 hand-rolled colors, fonts, radii, shadows, or duplicate one-off primitives. A `PreToolUse`
 hook in this directory's `.claude/settings.json` mechanically blocks the raw-value cases;
-see `../../systems/design/README.md` for the component list and `../../systems/design/tokens/*.md` for
+see `../../systems/design/README.md` for the component list and `../../systems/design/tokens/sveltekit/tokens.css` for
 the tokens.
 
 ## Layout rule
 
-Read `../../systems/design/tokens/layout.md` before any UI change. Short version:
+Before any UI change:
 
 - One gutter, `--rt-gutter`. Spacing only from `--rt-space-1` to `--rt-space-8`.
 - No `padding-inline`, `margin-inline`, or negative margins in screens. Full-bleed rows (tabs,

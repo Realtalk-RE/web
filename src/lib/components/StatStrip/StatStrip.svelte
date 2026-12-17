@@ -1,9 +1,9 @@
 <script>
-	let { stats = [], size = 'title', bare = false } = $props();
+	let { stats = [], size = 'title' } = $props();
 </script>
 
 {#if stats.length}
-	<dl class="rt-stat-strip rt-stat-strip--{size}" class:rt-stat-strip--bare={bare} style:--rt-stat-count={stats.length}>
+	<dl class="rt-stat-strip rt-stat-strip--{size}" style:--rt-stat-count={stats.length}>
 		{#each stats as stat (stat.label)}
 			<div class="rt-stat-strip__stat">
 				<dt>{stat.label}</dt>
@@ -55,25 +55,6 @@
 	.rt-stat-strip__value--up {
 		color: var(--rt-up);
 	}
-	.rt-stat-strip--bare {
-		gap: var(--rt-space-5);
-		padding: 0;
-		border: 0;
-		border-radius: 0;
-	}
-	.rt-stat-strip--bare .rt-stat-strip__stat {
-		gap: var(--rt-space-1);
-		padding: 0;
-	}
-	.rt-stat-strip--bare .rt-stat-strip__stat + .rt-stat-strip__stat {
-		border-left: 0;
-	}
-	.rt-stat-strip--bare.rt-stat-strip--title dd {
-		font-size: var(--rt-heading-size);
-		line-height: var(--rt-heading-line);
-		letter-spacing: var(--rt-heading-tracking);
-	}
-
 	dt {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);

@@ -1,5 +1,5 @@
 <script>
-	import EmptyState from '../EmptyState/EmptyState.svelte';
+	import Icon from '../Icon/Icon.svelte';
 
 	let { kind = 'standard', label = '', note = '', icon = 'today', action } = $props();
 
@@ -9,7 +9,13 @@
 </script>
 
 {#if message}
-	<EmptyState {icon} title={label} {note} {action} />
+	<div class="rt-news-placeholder rt-news-placeholder--message">
+		{#if label}
+			<p class="rt-news-placeholder__label"><Icon name={icon} size={20} />{label}</p>
+		{/if}
+		{#if note}<p class="rt-news-placeholder__note">{note}</p>{/if}
+		{#if action}<div class="rt-news-placeholder__action">{@render action()}</div>{/if}
+	</div>
 {:else}
 	<div
 		class="rt-news-placeholder rt-news-placeholder--{kind}"
@@ -42,6 +48,7 @@
 		{:else}
 			<span class="rt-news-placeholder__shape rt-news-placeholder__shape--picture"></span>
 			{#if kind !== 'video'}
+				<span class="rt-news-placeholder__shape" style:width="24%"></span>
 				<span
 					class="rt-news-placeholder__shape rt-news-placeholder__shape--headline"
 					style:width="92%"
@@ -71,6 +78,16 @@
 	.rt-news-placeholder--list {
 		gap: 1.5rem;
 	}
+	.rt-news-placeholder--message {
+		align-items: center;
+		gap: var(--rt-space-2);
+		margin-block: auto;
+		text-align: center;
+		padding: var(--rt-space-5);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+	}
 
 	.rt-news-placeholder__post {
 		display: flex;
@@ -92,7 +109,7 @@
 		background: var(--rt-wash);
 	}
 	.rt-news-placeholder__shape--headline {
-		height: var(--rt-body-size);
+		height: var(--rt-title-size);
 	}
 	.rt-news-placeholder--lead .rt-news-placeholder__shape--headline {
 		height: var(--rt-display-size);
@@ -115,6 +132,24 @@
 		height: 13.75rem;
 	}
 
+	.rt-news-placeholder__label,
+	.rt-news-placeholder__note {
+		margin: 0;
+	}
+	.rt-news-placeholder__label {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		font-weight: 600;
+	}
+	.rt-news-placeholder__note {
+		color: var(--rt-ink-2);
+		text-wrap: pretty;
+	}
+	.rt-news-placeholder__action {
+		margin-top: var(--rt-space-3);
+	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-news-placeholder__shape {
@@ -137,4 +172,11 @@
 		}
 	}
 
+	@media (max-width: 767px) {
+		.rt-news-placeholder--message,
+		.rt-news-placeholder__shape--picture,
+		.rt-news-placeholder__shape--plot {
+			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
+		}
+	}
 </style>

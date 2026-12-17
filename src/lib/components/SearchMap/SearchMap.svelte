@@ -533,8 +533,8 @@
 	.rt-search-map__notice {
 		position: absolute;
 		z-index: calc(var(--rt-z-raised) + 3);
-		left: var(--rt-gutter);
-		right: var(--rt-gutter);
+		left: 1rem;
+		right: 1rem;
 		bottom: 5rem;
 		display: flex;
 		justify-content: center;
@@ -544,16 +544,16 @@
 		pointer-events: auto;
 	}
 	.rt-search-map--desktop .rt-search-map__notice {
-		bottom: var(--rt-gutter);
-		left: calc(var(--rt-gutter) + 22rem + var(--rt-space-4));
-		right: calc(var(--rt-gutter) + 22rem + var(--rt-space-4));
+		bottom: 1.5rem;
+		left: calc(1.5rem + 22rem + 1rem);
+		right: calc(1.5rem + 22rem + 1rem);
 	}
 
 	.rt-search-map__bar {
 		position: absolute;
-		top: var(--rt-gutter);
-		left: var(--rt-gutter);
-		right: var(--rt-gutter);
+		top: 1rem;
+		left: 1rem;
+		right: 1rem;
 		z-index: calc(var(--rt-z-raised) + 2);
 		display: flex;
 		align-items: center;
@@ -565,9 +565,9 @@
 	}
 	.rt-search-map__results {
 		position: absolute;
-		top: calc(var(--rt-gutter) + 3rem + var(--rt-space-2));
-		left: var(--rt-gutter);
-		right: var(--rt-gutter);
+		top: calc(1rem + 3rem + var(--rt-space-2));
+		left: 1rem;
+		right: 1rem;
 		z-index: calc(var(--rt-z-raised) + 5);
 		list-style: none;
 		margin: 0;
@@ -615,8 +615,8 @@
 		padding: var(--rt-space-3) var(--rt-space-4);
 	}
 	.rt-search-map--desktop .rt-search-map__results {
-		top: calc(var(--rt-gutter) + 3rem + var(--rt-space-2));
-		left: var(--rt-gutter);
+		top: calc(1.5rem + 3rem + var(--rt-space-2));
+		left: 1.5rem;
 		right: auto;
 		width: 22rem;
 	}
@@ -640,8 +640,8 @@
 
 	.rt-search-map__controls {
 		position: absolute;
-		top: calc(var(--rt-gutter) * 2 + 3rem);
-		right: var(--rt-gutter);
+		top: 5rem;
+		right: 1rem;
 		z-index: calc(var(--rt-z-raised) + 2);
 	}
 
@@ -797,8 +797,8 @@
 
 	.rt-search-map__legend {
 		position: absolute;
-		top: calc(var(--rt-gutter) + 3rem + var(--rt-space-2));
-		left: var(--rt-gutter);
+		top: 4.5rem;
+		left: 1rem;
 		right: 4.5rem;
 		z-index: calc(var(--rt-z-raised) + 2);
 	}
@@ -822,8 +822,8 @@
 		min-height: 0;
 	}
 	.rt-search-map--desktop .rt-search-map__bar {
-		top: var(--rt-gutter);
-		left: var(--rt-gutter);
+		top: 1.5rem;
+		left: 1.5rem;
 		right: auto;
 		width: 22rem;
 	}
@@ -831,9 +831,9 @@
 	/* Desktop legend — centered in the space between the left column and the controls. */
 	.rt-search-map__legend-slot {
 		position: absolute;
-		top: var(--rt-gutter);
-		left: calc(var(--rt-gutter) + 22rem + var(--rt-space-4));
-		right: calc(var(--rt-gutter) + 22rem + var(--rt-space-4));
+		top: 1.5rem;
+		left: calc(1.5rem + 22rem + 1rem);
+		right: calc(1.5rem + 22rem + 1rem);
 		z-index: calc(var(--rt-z-raised) + 2);
 		display: flex;
 		justify-content: center;
@@ -847,9 +847,9 @@
 
 	.rt-search-map__side {
 		position: absolute;
-		top: var(--rt-gutter);
-		right: var(--rt-gutter);
-		bottom: var(--rt-gutter);
+		top: 1.5rem;
+		right: 1.5rem;
+		bottom: 1.5rem;
 		z-index: calc(var(--rt-z-raised) + 2);
 		width: 22rem;
 		display: flex;
@@ -867,15 +867,15 @@
 	}
 	.rt-search-map__view {
 		position: absolute;
-		right: var(--rt-gutter);
-		bottom: var(--rt-gutter);
+		right: 1rem;
+		bottom: 1rem;
 		z-index: calc(var(--rt-z-raised) + 3);
 	}
 
 	.rt-search-map__panel {
 		position: absolute;
-		top: calc(var(--rt-gutter) + 3rem + var(--rt-space-4));
-		left: var(--rt-gutter);
+		top: 5.5rem;
+		left: 1.5rem;
 		z-index: calc(var(--rt-z-raised) + 2);
 		width: 22rem;
 		max-height: calc(100% - 7rem);

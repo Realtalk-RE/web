@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_FEEDS, dealToFeeds, feedCountFor } from '../../src/lib/home/feedLayout.js';
+import { MAX_FEEDS, MENU_WIDTH, dealToFeeds, feedCountFor } from '../../src/lib/home/feedLayout.js';
 
 test('phones and tablets get one feed', () => {
 	assert.equal(feedCountFor(390), 1);
@@ -17,6 +17,12 @@ test('wide screens get three feeds, never more', () => {
 	assert.equal(feedCountFor(1200), 3);
 	assert.equal(feedCountFor(3840), 3);
 	assert.equal(MAX_FEEDS, 3);
+});
+
+test('with the menu open, a laptop drops to two feeds until there is room for three', () => {
+	assert.equal(feedCountFor(1280 - MENU_WIDTH), 2);
+	assert.equal(feedCountFor(1440 - MENU_WIDTH), 3);
+	assert.equal(feedCountFor(1100 - MENU_WIDTH), 1);
 });
 
 test('items are dealt one at a time across the feeds, keeping their order', () => {

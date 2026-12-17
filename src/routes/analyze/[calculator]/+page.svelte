@@ -1036,7 +1036,7 @@
 		margin: 1rem auto 0;
 	}
 	.calculator {
-		padding: var(--rt-space-6) var(--rt-frame-inset) var(--rt-space-8);
+		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
 	}
 	.calculator__related {
 		max-width: var(--rt-width-max);
@@ -1084,7 +1084,7 @@
 	}
 	@media (max-width: 40rem) {
 		.calculator {
-			padding: var(--rt-space-4) var(--rt-frame-inset) var(--rt-space-7);
+			padding: var(--rt-space-5) var(--rt-space-4) var(--rt-space-7);
 		}
 	}
 </style>

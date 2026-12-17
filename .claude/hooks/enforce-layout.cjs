@@ -80,7 +80,7 @@ for (const match of text.matchAll(spacingDeclaration)) {
 }
 
 const typeDeclaration = /(?:^|[\s;{"'])(font-size|line-height)\s*:\s*([^;}"']+)/g;
-const typeToken = /var\(\s*--rt-(?:display|heading|title|body|small|meta)-(?:size|line)\s*\)/;
+const typeToken = /var\(\s*--rt-(?:display|title|body|meta)-(?:size|line)\s*\)/;
 
 for (const match of text.matchAll(typeDeclaration)) {
 	const property = match[1];
@@ -88,7 +88,7 @@ for (const match of text.matchAll(typeDeclaration)) {
 	const isInherited = ['inherit', 'normal', '1'].includes(value);
 	if (!isInherited && !typeToken.test(value)) {
 		findings.push(
-			`${property}: ${value} is a literal. Use the display, heading, title, body, small or meta tokens, e.g. var(--rt-body-size)`
+			`${property}: ${value} is a literal. Use the display, title, body or meta tokens, e.g. var(--rt-body-size)`
 		);
 	}
 }
@@ -125,5 +125,5 @@ if (findings.length === 0) finish('allow');
 
 finish(
 	'deny',
-	`Blocked: ${path.basename(filePath)} breaks the layout rules.\n\n- ${findings.join('\n- ')}\n\nSee systems/design/tokens/layout.md.`
+	`Blocked: ${path.basename(filePath)} breaks the layout rules.\n\n- ${findings.join('\n- ')}\n\nSee the layout rule in apps/web/AGENTS.md.`
 );

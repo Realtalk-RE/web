@@ -67,7 +67,6 @@
 		class="rt-sort-menu__trigger"
 		class:rt-sort-menu__trigger--heading={heading}
 		class:rt-sort-menu__trigger--title={size === 'title'}
-		class:rt-sort-menu__trigger--body={size === 'body'}
 		class:rt-sort-menu__trigger--open={open}
 		aria-haspopup="listbox"
 		aria-expanded={open}
@@ -185,20 +184,6 @@
 		font-weight: 400;
 		letter-spacing: var(--rt-title-tracking);
 	}
-	.rt-sort-menu__trigger--body {
-		height: auto;
-		padding: var(--rt-space-1) var(--rt-space-2);
-		gap: var(--rt-space-1);
-		background: transparent;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		color: var(--rt-ink);
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		letter-spacing: var(--rt-body-tracking);
-	}
-	.rt-sort-menu__trigger--body:hover,
-	.rt-sort-menu__trigger--body.rt-sort-menu__trigger--open,
 	.rt-sort-menu__trigger--title:hover,
 	.rt-sort-menu__trigger--title.rt-sort-menu__trigger--open {
 		background: var(--rt-wash);

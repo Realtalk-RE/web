@@ -1,6 +1,6 @@
 /*
   RealTalk design tokens — "Nothing left to subtract."
-  1 accent, 9 colors, 1 typeface, 6 sizes, 3 radii, 2 shadows, 6 rules.
+  1 accent, 9 colors, 1 typeface, 4 sizes, 3 radii, 2 shadows, 6 rules.
   See systems/design/tokens/*.md for the source of truth these mirror.
 */
 
@@ -60,11 +60,6 @@
 	--rt-display-weight: 600;
 	--rt-display-tracking: -0.022em;
 
-	--rt-heading-size: 1.5rem;
-	--rt-heading-line: 2rem;
-	--rt-heading-weight: 600;
-	--rt-heading-tracking: -0.019em;
-
 	--rt-title-size: 1.25rem; /* 20px */
 	--rt-title-line: 1.75rem; /* 28px */
 	--rt-title-weight: 600;
@@ -74,9 +69,6 @@
 	--rt-body-line: 1.25rem;
 	--rt-body-weight: 400;
 	--rt-body-tracking: -0.011em;
-
-	--rt-small-size: 0.875rem;
-	--rt-small-line: 1.25rem;
 
 	--rt-meta-size: 0.75rem;
 	--rt-meta-line: 1rem;
@@ -96,8 +88,8 @@
 	--rt-radius-squircle-24: 1.5rem;
 	--rt-radius-squircle-40: 2.5rem;
 	--rt-radius-pill: 9999px;
-	--rt-radius-card: 1.5rem;
-	--rt-radius-well: 1rem;
+	--rt-radius-card: 1.75rem;
+	--rt-radius-well: 1.25rem;
 
 	/* Shape — the canvas draws squircles with `corner-shape: squircle` on top of these radii.
 	   Browsers without it fall back to the plain radius. */
@@ -123,8 +115,6 @@
 	--rt-space-7: 3rem;
 	--rt-space-8: 4rem;
 	--rt-gutter: 1rem;
-	--rt-frame-inset: max(var(--rt-gutter), calc((100% - var(--rt-width-max)) / 2));
-	--rt-section-gap: var(--rt-space-6);
 
 	--rt-width-narrow: 30rem;
 	--rt-width-read: 40rem;
@@ -142,40 +132,19 @@
 	--rt-z-toast: 80;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
 	:root,
 	[data-theme='light'] {
 		--rt-gutter: 1.5rem;
 	}
 }
 
-@media (min-width: 1024px) {
-	:root,
-	[data-theme='light'] {
-		--rt-gutter: 2rem;
-		--rt-section-gap: var(--rt-space-7);
-		--rt-body-size: 1rem;
-		--rt-body-line: 1.5rem;
-	}
-}
-
 @media (max-width: 767px) {
 	:root,
 	[data-theme='light'] {
-		--rt-display-size: 1.75rem;
-		--rt-display-line: 2.25rem;
 		--rt-radius-squircle-24: 1rem;
-		--rt-radius-card: 1rem;
-		--rt-radius-well: 0.75rem;
 		--rt-radius-squircle-40: 1.75rem;
 	}
-}
-
-.rt-frame {
-	box-sizing: border-box;
-	width: 100%;
-	padding-left: var(--rt-frame-inset);
-	padding-right: var(--rt-frame-inset);
 }
 
 .rt-bleed {
@@ -249,6 +218,15 @@ html {
 	overflow-x: clip;
 	touch-action: pan-y pinch-zoom;
 	overscroll-behavior-x: none;
+}
+
+@media (max-width: 767px) {
+	:root {
+		--rt-display-size: clamp(1.625rem, 7.4vw, 2rem);
+		--rt-display-line: calc(var(--rt-display-size) * 1.2);
+		--rt-title-size: clamp(1.0625rem, 4.8vw, 1.25rem);
+		--rt-title-line: calc(var(--rt-title-size) * 1.4);
+	}
 }
 
 body {

@@ -104,17 +104,14 @@
 	{#if variant === 'desktop'}
 		<div
 			class="rt-pricing rt-pricing--desktop"
-			class:rt-pricing--page={!overlay}
 			role="dialog"
 			aria-label="Pick your plan"
 			aria-modal={overlay || undefined}
 			tabindex="-1"
 		>
-			{#if onclose}
-				<button type="button" class="rt-pricing__close" onclick={onclose} aria-label="Close">
-					<Icon name="x" size={20} />
-				</button>
-			{/if}
+			<button type="button" class="rt-pricing__close" onclick={onclose} aria-label="Close">
+				<Icon name="x" size={20} />
+			</button>
 			<div class="rt-pricing__head">
 				<h2 class="rt-pricing__title">
 					Pick your plan{#if price}<span class="rt-pricing__title-price">{price}</span>{/if}
@@ -156,38 +153,24 @@
 				<span class="rt-pricing__note">{note}</span>
 				<span class="rt-pricing__actions">
 					<Button variant="primary" onclick={onstart} disabled={busy}>{startLabel}</Button>
-					{#if error}<span class="rt-pricing__error" role="alert">{error}</span>{/if}
 				</span>
 			</div>
+			{#if error}<span class="rt-pricing__error" role="alert">{error}</span>{/if}
 		</div>
 	{:else}
 		<div
 			class="rt-pricing rt-pricing--mobile"
-			class:rt-pricing--page={!overlay}
 			role="dialog"
 			aria-label="RealTalk Plus"
 			aria-modal={overlay || undefined}
 			tabindex="-1"
 		>
-			{#if onclose || onrestore}
-				<div class="rt-pricing__bar">
-					{#if onclose}
-						<button
-							type="button"
-							class="rt-pricing__icon-button"
-							onclick={onclose}
-							aria-label="Close"
-						>
-							<Icon name="x" size={22} />
-						</button>
-					{:else}
-						<span></span>
-					{/if}
-					{#if onrestore}
-						<button type="button" class="rt-pricing__restore" onclick={onrestore}>Restore</button>
-					{/if}
-				</div>
-			{/if}
+			<div class="rt-pricing__bar">
+				<button type="button" class="rt-pricing__icon-button" onclick={onclose} aria-label="Close">
+					<Icon name="x" size={22} />
+				</button>
+				<button type="button" class="rt-pricing__restore" onclick={onrestore}>Restore</button>
+			</div>
 			<div class="rt-pricing__scroll">
 				<div class="rt-pricing__hero">
 					<span class="rt-pricing__glow"><Logo kind="tile" size={64} /></span>
@@ -297,22 +280,6 @@
 		corner-shape: var(--rt-corner-shape);
 		box-shadow: var(--rt-shadow-lift);
 	}
-	.rt-pricing--mobile.rt-pricing--page {
-		height: auto;
-		background: none;
-	}
-	.rt-pricing--page .rt-pricing__scroll {
-		padding: 0;
-	}
-	.rt-pricing--page .rt-pricing__sticky {
-		padding: var(--rt-space-5) 0 0;
-		background: none;
-	}
-	.rt-pricing--desktop.rt-pricing--page {
-		box-shadow: none;
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-card);
-	}
 	.rt-pricing__close {
 		position: absolute;
 		top: 1.25rem;
@@ -404,9 +371,8 @@
 	}
 	.rt-pricing__actions {
 		display: flex;
-		flex-direction: column;
-		align-items: flex-end;
-		gap: var(--rt-space-2);
+		align-items: center;
+		gap: 0.75rem;
 	}
 	/* Mobile sheet */
 	.rt-pricing--mobile {
@@ -546,8 +512,8 @@
 		text-align: center;
 	}
 	.rt-pricing__error {
-		font-size: var(--rt-small-size);
-		line-height: var(--rt-small-line);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 		color: var(--rt-error);
 	}
 	.rt-pricing:focus {

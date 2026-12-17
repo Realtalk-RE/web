@@ -271,7 +271,6 @@
 				/>
 				<kbd aria-hidden="true">⌘K</kbd>
 			</form>
-			<div class="rt-masthead__end">
 			{#if searchEnd}<div class="rt-masthead__search-end">{@render searchEnd()}</div>{/if}
 			<MastheadAccount
 				{account}
@@ -328,7 +327,6 @@
 					{/if}
 				</div>
 			{/if}
-			</div>
 		</div>
 		</div>
 
@@ -422,7 +420,7 @@
 	}
 
 	.rt-masthead__row {
-		padding: 0 var(--rt-frame-inset);
+		padding: 0 var(--rt-gutter);
 		box-sizing: border-box;
 		display: flex;
 		align-items: center;
@@ -442,25 +440,8 @@
 	}
 
 	.rt-masthead__top {
-		padding: var(--rt-space-4) var(--rt-frame-inset) var(--rt-space-2);
+		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
 		gap: var(--rt-space-5);
-	}
-
-	.rt-masthead__top {
-		display: grid;
-		grid-template-columns: 1fr minmax(0, 35rem) 1fr;
-	}
-
-	.rt-masthead__top > .rt-masthead__lockup {
-		justify-self: start;
-	}
-
-	.rt-masthead__end {
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		gap: var(--rt-space-5);
-		min-width: 0;
 	}
 
 	.rt-masthead__lockup {
@@ -479,7 +460,9 @@
 
 	.rt-masthead__search {
 		position: relative;
-		min-width: 0;
+		flex: 1;
+		max-width: 35rem;
+		margin: 0 auto;
 	}
 
 	.rt-masthead__search-end {
@@ -669,7 +652,7 @@
 
 	.rt-masthead__sections {
 		height: 3.25rem;
-		padding: 0 calc(var(--rt-frame-inset) - var(--rt-space-3));
+		padding: 0 var(--rt-gutter);
 		align-items: stretch;
 		gap: 0.25rem;
 		overflow-x: auto;
@@ -941,9 +924,10 @@
 		white-space: nowrap;
 	}
 
-	@media (min-width: 768px) and (max-width: 1023px) {
-		.rt-masthead__top {
-			grid-template-columns: auto minmax(0, 1fr) auto;
+	@media (min-width: 768px) and (max-width: 1199px) {
+		.rt-masthead__search {
+			margin: 0;
+			max-width: none;
 		}
 	}
 

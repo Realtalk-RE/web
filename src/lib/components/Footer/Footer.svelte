@@ -49,7 +49,7 @@
 	.rt-footer {
 		width: 100%;
 		margin: 0;
-		padding: var(--rt-space-7) var(--rt-frame-inset) var(--rt-space-5);
+		padding: var(--rt-space-7) var(--rt-gutter) var(--rt-space-5);
 		box-sizing: border-box;
 		background: var(--rt-paper);
 		border-top: 1px solid var(--rt-line);

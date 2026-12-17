@@ -9,7 +9,15 @@
 	import { clampScroll, nextScrollHide } from '#lib/scrollHide.js';
 	import { getProfile, adoptAccountPhoto, accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
-	import { MENU_TAB, SECTIONS, activeSection, profilePath, withInviteCount } from '#lib/nav.js';
+	import {
+		MENU_TAB,
+		SECTIONS,
+		SITE_MAP,
+		activeSection,
+		profilePath,
+		withInviteCount
+	} from '#lib/nav.js';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { squad } from '#lib/squad/squad.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
@@ -186,6 +194,15 @@
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
 	>
+		{#snippet searchEnd()}
+			<a
+				class="site-header__map"
+				href={SITE_MAP.href}
+				aria-current={page.url.pathname === SITE_MAP.href ? 'page' : undefined}
+			>
+				<Icon name={SITE_MAP.icon} size={16} />{SITE_MAP.label}
+			</a>
+		{/snippet}
 		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>
 </div>
@@ -264,6 +281,30 @@
 
 	.site-header--mobile {
 		display: none;
+	}
+
+	.site-header__map {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: var(--rt-weight-semibold);
+		color: var(--rt-ink-2);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.site-header__map:hover,
+	.site-header__map:focus-visible,
+	.site-header__map[aria-current='page'] {
+		color: var(--rt-ink);
+	}
+
+	@media (min-width: 768px) {
+		:global(.app-shell--menu-open) .site-header--desktop {
+			margin-left: calc(var(--rail-width) * -1);
+			width: calc(100% + var(--rail-width));
+		}
 	}
 
 	.site-header__brief {

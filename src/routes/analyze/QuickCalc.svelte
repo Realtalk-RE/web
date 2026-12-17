@@ -1036,8 +1036,8 @@
 		</button>
 		{#if locationNote}<span class="quick__meta" role="status">{locationNote}</span>{/if}
 		<div class="quick__pad-actions">
-			<Button variant="ghost" onclick={skipAddress}>Skip</Button>
-			<Button variant="primary" disabled={!address.trim()} onclick={continueFromAddress}
+			<Button variant="outline" onclick={skipAddress}>Skip</Button>
+			<Button variant="secondary" disabled={!address.trim()} onclick={continueFromAddress}
 				>Continue</Button
 			>
 		</div>
@@ -1587,7 +1587,8 @@
 			position: sticky;
 			top: calc(var(--quick-header-bottom, 0px) + var(--rt-space-6));
 			box-sizing: border-box;
-			max-height: calc(100dvh - var(--quick-pad-top, 0px) - var(--rt-space-6));
+			height: calc(100dvh - var(--quick-pad-top, 0px) - var(--rt-space-6));
+			min-height: 24rem;
 			overflow-y: auto;
 		}
 		.quick__pad .quick__keys {
@@ -1749,7 +1750,7 @@
 	}
 	.quick__rows {
 		display: grid;
-		gap: 0;
+		gap: var(--rt-space-2);
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -1761,14 +1762,16 @@
 		justify-content: space-between;
 		gap: var(--rt-space-4);
 		width: 100%;
-		min-height: 3rem;
-		padding: var(--rt-space-3) 0;
-		--quick-row-radius: 0;
-		--quick-row-line: 1px;
+		min-height: 3.5rem;
+		padding: var(--rt-space-3) var(--rt-space-4);
+		--quick-row-radius: 1rem;
+		--quick-ring-gap: 3px;
+		--quick-row-line: 2px;
 		border: 0;
-		border-radius: 0;
+		border-radius: var(--quick-row-radius);
+		corner-shape: superellipse(1.6);
 		background: transparent;
-		box-shadow: inset 0 calc(-1 * var(--quick-row-line)) 0 var(--rt-line);
+		box-shadow: inset 0 0 0 var(--quick-row-line) var(--rt-line);
 		color: inherit;
 		font: inherit;
 		text-align: left;
@@ -1779,16 +1782,12 @@
 			opacity 160ms ease-out;
 	}
 	@media (hover: hover) {
-		.quick__row:hover .quick__row-name {
-			color: var(--rt-blue-text);
+		.quick__row:hover {
+			background: var(--rt-wash);
 		}
 	}
 	.quick__row--total,
 	.quick__row--total:hover {
-		margin-top: var(--rt-space-3);
-		padding: var(--rt-space-3) var(--rt-space-4);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
 		cursor: default;
 		background: var(--rt-wash);
 		box-shadow: none;
@@ -1800,7 +1799,16 @@
 	.quick__row--on,
 	.quick__row--on:hover {
 		background: transparent;
-		box-shadow: inset 0 -2px 0 var(--rt-blue);
+		box-shadow: inset 0 0 0 var(--quick-row-line) var(--rt-line);
+	}
+	.quick__row--on::after {
+		content: '';
+		position: absolute;
+		inset: calc(-1 * (var(--quick-ring-gap) + var(--quick-row-line)));
+		border: var(--quick-row-line) solid var(--rt-line);
+		border-radius: calc(var(--quick-row-radius) + var(--quick-ring-gap) + var(--quick-row-line));
+		corner-shape: superellipse(1.6);
+		pointer-events: none;
 	}
 	:global(::view-transition-group(rt-pad)) {
 		animation-duration: var(--rt-motion-slow);
@@ -2041,10 +2049,11 @@
 		gap: var(--rt-space-2);
 		width: fit-content;
 		height: fit-content;
-		min-height: 2.5rem;
+		min-height: 3rem;
 		padding: var(--rt-space-2) var(--rt-space-4);
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-pill);
+		border: 2px solid var(--rt-line);
+		border-bottom-width: 4px;
+		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-paper);
 		color: var(--rt-ink);
@@ -2062,7 +2071,7 @@
 	.quick__chip::after {
 		content: '';
 		position: absolute;
-		inset: -1px;
+		inset: -2px -2px -4px;
 		border-radius: inherit;
 		corner-shape: inherit;
 		box-shadow: 0 0 0 2px var(--rt-cta);
@@ -2080,6 +2089,7 @@
 	.quick__chip--on,
 	.quick__chip--on:hover {
 		border-color: var(--rt-cta);
+		border-bottom-color: color-mix(in srgb, var(--rt-cta) 72%, black);
 		background: var(--rt-cta);
 		color: var(--rt-on-cta);
 	}
@@ -2088,10 +2098,10 @@
 	}
 	.quick__ping {
 		position: absolute;
-		inset: auto 0 0;
-		height: 2px;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-cta);
+		inset: 0;
+		border-radius: var(--quick-row-radius);
+		corner-shape: superellipse(1.6);
+		box-shadow: 0 0 0 2px var(--rt-cta);
 		opacity: 0;
 		pointer-events: none;
 	}
@@ -2104,14 +2114,17 @@
 		0%,
 		100% {
 			opacity: 0;
+			box-shadow: 0 0 0 10px var(--rt-cta);
 		}
 		50% {
 			opacity: 0.9;
+			box-shadow: 0 0 0 2px var(--rt-cta);
 		}
 	}
 	.quick__chip--works:not(.quick__chip--on),
 	.quick__chip--fails:not(.quick__chip--on) {
 		border-color: var(--chip-color);
+		border-bottom-color: var(--chip-color);
 		background: color-mix(in srgb, var(--chip-color) 16%, var(--rt-paper));
 		color: var(--chip-color);
 	}
@@ -2130,6 +2143,7 @@
 	.quick__chip.quick__chip--shake,
 	.quick__chip.quick__chip--shake:hover {
 		border-color: var(--rt-error);
+		border-bottom-color: color-mix(in srgb, var(--rt-error) 72%, black);
 		background: var(--rt-error);
 		color: var(--rt-paper);
 		box-shadow: none;
@@ -2167,14 +2181,14 @@
 		background: var(--rt-wash);
 	}
 	.quick__row-name {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		font-weight: 400;
+		font-size: var(--rt-title-size);
+		line-height: 1.75rem;
+		font-weight: 600;
 		color: var(--rt-ink);
 	}
 	.quick__row-value {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
+		font-size: var(--rt-title-size);
+		line-height: 1.75rem;
 		font-weight: 600;
 		color: var(--rt-ink);
 		text-align: right;
@@ -2634,11 +2648,9 @@
 		.quick--intro .quick__ideas {
 			display: none;
 		}
-		.quick--intro {
-			grid-template-areas: 'methods' 'pad';
-		}
 		.quick--intro .quick__pad {
-			justify-content: flex-start;
+			min-height: calc(100dvh - 12rem);
+			justify-content: center;
 		}
 		.quick {
 			--quick-sheet: 80dvh;
@@ -2747,13 +2759,16 @@
 			text-overflow: ellipsis;
 		}
 		.quick {
-			gap: var(--rt-section-gap);
+			gap: var(--rt-space-8);
 		}
 		.quick__top {
 			gap: var(--rt-space-3);
 		}
 		.quick__who {
 			padding-bottom: var(--rt-space-6);
+		}
+		.quick__rows {
+			gap: var(--rt-space-3);
 		}
 		.quick--working:not(.quick--ready) .quick__ideas,
 		.quick--working:not(.quick--ready) .quick__numbers :global(.today-rate) {

@@ -232,6 +232,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
+		margin-inline: calc(-1 * var(--rt-bleed, 0rem));
 		color: var(--rt-ink);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -252,6 +253,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.125rem;
+		padding-inline: var(--rt-bleed, 0rem);
 	}
 
 	.rt-trend-chart__head b {
@@ -414,8 +416,8 @@
 
 	.rt-trend-chart__x {
 		position: absolute;
-		left: 0;
-		right: 0;
+		left: var(--rt-bleed, 0rem);
+		right: var(--rt-bleed, 0rem);
 		bottom: 0;
 		height: 1.5rem;
 		font-size: var(--rt-meta-size);

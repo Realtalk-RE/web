@@ -5,7 +5,6 @@
 	import Seo from '#lib/Seo.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import CourseGroup from '#lib/components/CourseGroup/CourseGroup.svelte';
 	import CourseRow from '#lib/components/CourseRow/CourseRow.svelte';
 	import LessonArt from '#lib/learn/lesson/iso/LessonArt.svelte';
@@ -158,16 +157,32 @@
 />
 
 {#snippet modeSwitch()}
-	<div class="mode-pick">
-		<SegmentedControl
-			label="How do you want to learn?"
-			options={[
-				{ id: 'training', label: 'Training mode' },
-				{ id: 'learning', label: 'Learning mode' }
-			]}
-			active={mode}
-			onchange={setMode}
-		/>
+	<div class="mode-pick" role="group" aria-label="How do you want to learn?">
+		<div class="mode-pick__row">
+			<button
+				type="button"
+				class="mode-pick__side"
+				class:mode-pick__side--on={mode === 'training'}
+				onclick={() => setMode('training')}>Training mode</button
+			>
+			<button
+				type="button"
+				role="switch"
+				class="mode-pill"
+				class:mode-pill--right={mode === 'learning'}
+				aria-checked={mode === 'learning'}
+				aria-label="Learning mode"
+				onclick={() => setMode(mode === 'training' ? 'learning' : 'training')}
+			>
+				<span class="mode-pill__knob"></span>
+			</button>
+			<button
+				type="button"
+				class="mode-pick__side"
+				class:mode-pick__side--on={mode === 'learning'}
+				onclick={() => setMode('learning')}>Learning mode</button
+			>
+		</div>
 	</div>
 {/snippet}
 
@@ -365,8 +380,14 @@
 
 	/* Learning mode: the site's standard white look */
 	.mode-pick {
+		--pill: #5aaec4;
+		--pill-bright: #6fd3ee;
 		display: flex;
-		justify-content: center;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 0 auto var(--rt-space-5, var(--rt-space-5));
+		font-family: var(--rt-font-family);
 	}
 	.paths {
 		display: grid;
@@ -379,6 +400,76 @@
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
+	.mode-pick__row {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--rt-space-5);
+	}
+	.mode-pick__side {
+		border: 0;
+		background: none;
+		padding: 0.5rem 0.25rem;
+		font: inherit;
+		font-size: var(--rt-body-size);
+		font-weight: 600;
+		color: var(--rt-ink-2, #6b7280);
+		cursor: pointer;
+		transition: color var(--rt-motion);
+	}
+	.mode-pick__side--on {
+		color: var(--pill);
+		font-weight: 600;
+	}
+	.mode-pill {
+		position: relative;
+		flex: none;
+		width: 1.875rem;
+		height: 0.9375rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: linear-gradient(180deg, var(--pill-bright), var(--pill));
+		box-shadow:
+			0 0 0 1px rgba(111, 211, 238, 0.35),
+			0 0 8px rgba(111, 211, 238, 0.75),
+			inset 0 1px 2px rgba(255, 255, 255, 0.35);
+		cursor: pointer;
+		transition: box-shadow var(--rt-motion);
+	}
+	.mode-pill:hover {
+		box-shadow:
+			0 0 0 2px rgba(111, 211, 238, 0.5),
+			0 0 12px rgba(111, 211, 238, 0.95),
+			inset 0 1px 2px rgba(255, 255, 255, 0.35);
+	}
+	.mode-pill:focus-visible {
+		outline: 3px solid var(--rt-ink);
+		outline-offset: 4px;
+	}
+	.mode-pill__knob {
+		position: absolute;
+		top: 0.094rem;
+		left: 0.094rem;
+		width: 0.75rem;
+		height: 0.75rem;
+		border-radius: 50%;
+		background: #fff;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+		transition: transform var(--rt-motion) var(--rt-motion-ease);
+	}
+	.mode-pill--right .mode-pill__knob {
+		transform: translateX(0.9375rem);
+	}
+	@media (max-width: 480px) {
+		.mode-pick__side {
+			font-size: var(--rt-body-size);
+		}
+		.mode-pick__row {
+			gap: 0.75rem;
+		}
+	}
+
 	/* Host */
 	.host {
 		display: grid;

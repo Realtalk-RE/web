@@ -36,11 +36,6 @@
 	let feed = $state({ stories: [], homes: [], pins: [], priceCuts: 0, homeCount: 0 });
 	let feedLoaded = $state(false);
 	let now = $state(new Date());
-	let coverFailed = $state(false);
-
-	function watchCover(img) {
-		if (img.complete && img.naturalWidth === 0) coverFailed = true;
-	}
 
 	const related = $derived(relatedLinks({ kind: 'market', market }));
 	const neighbours = $derived(neighbouringMarkets(market).map((p) => placeLinks(p).storefront));
@@ -104,21 +99,14 @@
 
 <MarketHero
 	eyebrow="What's happening in"
-	credit={market.photo && !coverFailed ? photoCredit : undefined}
+	credit={market.photo ? photoCredit : undefined}
 	name={market.name}
 	localTime={localTimeLabel(market.timeZone, now)}
 	description={profile?.plain ?? `Stories, homes for sale and charts for ${market.place}.`}
 >
 	{#snippet backdrop()}
-		{#if market.photo && !coverFailed}
-			<img
-				class="market__cover"
-				src={photoSrc(market)}
-				alt=""
-				fetchpriority="high"
-				onerror={() => (coverFailed = true)}
-				use:watchCover
-			/>
+		{#if market.photo}
+			<img class="market__cover" src={photoSrc(market)} alt="" fetchpriority="high" />
 		{:else}
 			<span class="market__cover market__cover--plain"></span>
 		{/if}
@@ -278,7 +266,9 @@
 		gap: var(--rt-space-6);
 		box-sizing: border-box;
 		width: 100%;
-		padding: var(--rt-space-6) var(--rt-frame-inset) var(--rt-space-8);
+		max-width: var(--rt-width-wide);
+		margin: 0 auto;
+		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
