@@ -105,9 +105,13 @@
 		{/if}
 		<p class="your-market__text">{summary(market)}</p>
 		{#if guessed}
-			<p class="your-market__fine">Showing {market.name} because it’s near you.</p>
+			<p class="your-market__fine">
+				Showing {market.name} because it’s near you.{#if guessed.via === 'ip'}
+					This product includes GeoLite data created by MaxMind, available from
+					<a href="https://www.maxmind.com" target="_blank" rel="noopener">maxmind.com</a>.{/if}
+			</p>
 		{/if}
-		<StatStrip {stats} size="body" />
+		<StatStrip {stats} size="body" bare />
 		<SegmentedControl
 			{options}
 			active={figure}
@@ -148,6 +152,12 @@
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		min-width: 0;
+		container-type: inline-size;
+	}
+	@container (max-width: 30rem) {
+		.your-market :global(.rt-stat-strip) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 	.your-market__text {
 		margin: 0;

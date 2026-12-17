@@ -27,14 +27,14 @@ server sends `/api/v1/feed/x-posts`.
 Every column also takes items from the others' pools, and when its favorites run out it falls back
 to whatever is left, so no column is ever only one kind of thing.
 
-The Your market and Rent in your city charts sit at the top of the middle column, not across the
-whole feed. With two columns they top the second one; with one column, the top of the feed.
+The Your market chart sits at the top of the middle column, not across the whole feed. With two
+columns it tops the second one; with one column, the top of the feed.
 
 A full-width break (Fed watch) sits between the first and second sections. Screens 1200px and wider
 show three columns. From 1024px to 1199px there are two: the right column's items are split between
 them, one in every three slots, so both keep their lean, stay the same length and still get a light
-item every few. Below 1024px all three take turns in one feed. When the Menu column is open, its 240px
-comes off first, so the feed counts only the space it really has.
+item every few. Below 1024px all three take turns in one feed. The Menu opens over the page, so it
+does not change the count.
 
 Code: `INFLUENCES` and `buildColumns` in `src/lib/home/feedChapters.js`. Stories are sorted into market
 and fun news by `storyLean` from their topic and headline words.

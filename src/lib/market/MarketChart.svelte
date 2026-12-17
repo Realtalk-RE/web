@@ -86,7 +86,6 @@
 				y1={y(t)}
 				y2={y(t)}
 			/>
-			<text class="mchart__axis" x={PAD.left} y={y(t) - 6}>{t > 0 ? '+' : ''}{t}%</text>
 		{/each}
 		{#each xTicks as i (i)}
 			<text
@@ -111,6 +110,9 @@
 				stroke={s.color}
 				onclick={() => onpick?.(s.id)}
 			/>
+		{/each}
+		{#each ticks as t (t)}
+			<text class="mchart__axis" x={PAD.left} y={y(t) - 6}>{t > 0 ? '+' : ''}{t}%</text>
 		{/each}
 
 		{#if picked && lastIndex(picked) >= 0}
@@ -201,6 +203,10 @@
 	}
 	.mchart__axis {
 		fill: var(--rt-ink-2);
+		stroke: var(--rt-paper);
+		stroke-width: 4px;
+		stroke-linejoin: round;
+		paint-order: stroke;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		font-variant-numeric: tabular-nums;
