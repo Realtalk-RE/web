@@ -11,14 +11,14 @@ pnpm dev
 
 `pnpm dev` and `pnpm build` first run `pnpm sync`, which copies the design system and the map library into this repo. In `pnpm dev`, Vite forwards `/api/*` to the Rust API on `localhost:8080`.
 
-| Command            | What it does                                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `pnpm lint`        | `sync:check`, `design:check`, `comments:check`, prettier and eslint                                              |
-| `pnpm format`      | prettier, writing the fixes                                                                                      |
-| `pnpm test`        | runs `test:unit`, then builds the site, serves it on port 4173 and runs the Playwright tests in `tests/*.e2e.js` |
-| `pnpm test:unit`   | `node --test tests/unit/*.test.js`                                                                               |
-| `pnpm pages:check` | opens every page at 390px and 1440px on the mock site and fails on visual faults; pre-push runs it too           |
-| `pnpm build`       | the production build, started with `pnpm start`                                                                  |
+| Command            | What it does                                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`        | `sync:check`, `design:check`, `comments:check`, prettier and eslint                                                                       |
+| `pnpm format`      | prettier, writing the fixes                                                                                                               |
+| `pnpm test`        | runs `test:unit`, then builds the site, serves it on port 4173 and runs every Playwright `*.e2e.js` file under `tests/` and `src/routes/` |
+| `pnpm test:unit`   | `node --test tests/unit/*.test.js`                                                                                                        |
+| `pnpm pages:check` | opens every page at 390px and 1440px on the mock site and fails on visual faults; pre-push runs it too                                    |
+| `pnpm build`       | the production build, started with `pnpm start`                                                                                           |
 
 ## Market research data
 
