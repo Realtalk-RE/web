@@ -26,7 +26,6 @@
 		box-sizing: border-box;
 		padding: 1rem;
 		border-radius: inherit;
-		corner-shape: inherit;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 		text-decoration: none;

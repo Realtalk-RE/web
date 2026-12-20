@@ -109,7 +109,6 @@
 		column-gap: var(--rt-space-2);
 		padding: 2px;
 		border-radius: inherit;
-		corner-shape: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);

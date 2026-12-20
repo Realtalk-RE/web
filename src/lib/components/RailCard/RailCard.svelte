@@ -21,7 +21,6 @@
 	.rt-rail-card {
 		overflow: hidden;
 		border-radius: inherit;
-		corner-shape: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
