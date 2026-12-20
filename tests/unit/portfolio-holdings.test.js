@@ -1,6 +1,8 @@
+import './support/stubClerk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
+
+const {
 	RANGES,
 	cellOf,
 	chartCoverage,
@@ -21,7 +23,7 @@ import {
 	sortNote,
 	totalsOf,
 	unvaluedNote
-} from '../../src/lib/portfolio/holdings.js';
+} = await import('../../src/lib/portfolio/holdings.js');
 
 const NOW = Date.parse('2026-12-01T12:00:00Z');
 const range = (id) => RANGES.find((r) => r.id === id);
@@ -324,8 +326,9 @@ test('a single property headline needs no coverage counts', () => {
 
 test('chart value labels shorten from six figures so they fit beside the line', () => {
 	const ticks = (low, high) => chartOf(points(['2026-11-01', low], ['2026-12-01', high])).yTicks;
-	assert.deepEqual(ticks(900_000_000, 987_654_321), ['$987.7M', '$943.8M', '$900M']);
-	assert.deepEqual(ticks(180_000, 231_429), ['$231.4K', '$205.7K', '$180K']);
-	assert.deepEqual(ticks(5_000_000, 5_000_004), ['$5,000,004', '$5,000,002', '$5,000,000']);
-	assert.deepEqual(ticks(80_000, 90_000), ['$90,000', '$85,000', '$80,000']);
+	assert.deepEqual(ticks(900_000_000, 987_654_321), ['$1B', '$900M', '$800M']);
+	assert.deepEqual(ticks(180_000, 231_429), ['$250K', '$200K', '$150K']);
+	assert.deepEqual(ticks(5_000_000, 5_000_004), ['$5,000,005', '$5,000,000', '$4,999,995']);
+	assert.deepEqual(ticks(80_000, 90_000), ['$100K', '$80K', '$60K']);
+	assert.deepEqual(ticks(40_000, 45_000), ['$50,000', '$40,000', '$30,000']);
 });

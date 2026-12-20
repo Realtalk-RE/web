@@ -26,7 +26,8 @@
 		"lint": "pnpm sync:check && pnpm design:check && pnpm comments:check && prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:e2e": "playwright install && playwright test",
-		"test": "npm run test:e2e",
+		"test:unit": "node --test tests/unit/*.test.js",
+		"test": "npm run test:unit && npm run test:e2e",
 		"research:build": "node scripts/research/build.mjs",
 		"research:trends": "node scripts/research/trends.mjs",
 		"research:summaries": "node --env-file-if-exists=.env scripts/research/summaries.mjs"

@@ -1,3 +1,4 @@
+import './support/stubClerk.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -6,7 +7,8 @@ import {
 	layoutCity,
 	sideFor
 } from '../../src/lib/components/PortfolioCity/city.js';
-import { cityOf, citySummary, totalsOf } from '../../src/lib/portfolio/holdings.js';
+
+const { cityOf, citySummary, totalsOf } = await import('../../src/lib/portfolio/holdings.js');
 
 const home = (id, extra = {}) => ({ id, type: 'single-family', units: 1, rented: true, ...extra });
 const homes = (count) => Array.from({ length: count }, (_, i) => home(`p${i}`));
