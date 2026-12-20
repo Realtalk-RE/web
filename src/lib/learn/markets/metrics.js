@@ -1,9 +1,3 @@
-/**
- * The numbers a market or neighborhood page shows, in groups, with how to format each one.
- * Every value comes from the server (docs/server-todo.md, "Market research"); a metric the
- * server doesn't send is left off the page, never filled in.
- */
-
 const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
 
 export const fmt = {

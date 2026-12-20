@@ -1,14 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 	import { cities } from '../Tag/cities.js';
-	/**
-	 * RealTalk MarketMenu — canvas artboard 05 "Markets". A Lift menu of markets: each row is
-	 * a 64px Squircle 24 tile with the market's skyline on an 8% tint of its ink, then the
-	 * name and a one-line note. `nearby` adds the "Markets around you" row in Blue Text.
-	 * The current row sits on Wash.
-	 *
-	 * markets: [{ code: 'PHX', name: 'Phoenix, AZ', note: 'Your home market', href }]
-	 */
 	let { title = 'Suggested markets', markets = [], nearby = true, current = '', onpick } = $props();
 </script>
 
@@ -80,7 +72,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Row radius = menu radius − its 8px inset. */
 	.rt-market-menu__row {
 		display: flex;
 		align-items: center;

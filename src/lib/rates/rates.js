@@ -1,9 +1,5 @@
 import { featureOn } from '#lib/features.js';
 
-// The One Brokerage's daily rates: entered once each morning by its staff, shown on the home
-// feed, the rates page and filled into the calculators. Hidden until the server has them
-// (feature "rates"; docs/server-todo.md "Daily rates").
-
 export const RATE_TYPES = [
 	{ id: 'dscr', label: 'DSCR', apr: false },
 	{ id: 'flip', label: 'Fix and flip', apr: false },
@@ -12,7 +8,8 @@ export const RATE_TYPES = [
 	{ id: 'heloc', label: 'HELOC', apr: true }
 ];
 
-/** Which daily rate fills each calculator's rate box. Anything else with a rate uses DSCR. */
+const DEFAULT_RATE_TYPE = 'dscr';
+
 const RATE_FOR = {
 	'house-hack': 'primary',
 	'home-cost': 'primary',
@@ -20,7 +17,7 @@ const RATE_FOR = {
 	rehab: 'flip'
 };
 
-export const rateTypeFor = (calculatorId) => RATE_FOR[calculatorId] ?? 'dscr';
+export const rateTypeFor = (calculatorId) => RATE_FOR[calculatorId] ?? DEFAULT_RATE_TYPE;
 
 const STALE_DAYS = 3;
 let cache = null;
@@ -49,7 +46,6 @@ function toRates(body) {
 	return rates.length ? { asOf, rates, history: body.history ?? [] } : null;
 }
 
-/** GET /api/v1/rates: today's rates, or null when they're off, missing or stale. */
 export async function loadRates() {
 	if (!featureOn('rates')) return null;
 	if (cache) return cache;

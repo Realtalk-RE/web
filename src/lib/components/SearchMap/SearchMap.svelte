@@ -14,7 +14,7 @@
 		searchValue = $bindable(''),
 		placeholder = 'Search location',
 		onfilter,
-		pins = [], // [{ x, y (0-100), callout?, calloutDirection? }]
+		pins = [],
 		homesCount = 0,
 		listings = [],
 		center = { lat: 33.4152, lon: -111.8315 },
@@ -42,19 +42,15 @@
 	} = $props();
 
 	let isDesktop = $derived(variant === 'desktop');
-	// Desktop with Map tools: Compare replaces the layers button.
 	let hasTools = $derived(isDesktop && !!tools);
 
 	let layersOpen = $state(false);
 	let info = $derived(infoViews.find((v) => v.id === activeInfoView) ?? null);
 
-	/** A view's ramp stops: its named info-view ramp, else its [low, high] token pair. */
 	const stopsOf = (view) => infoRamp(view?.rampName) ?? view?.ramp ?? null;
 	let infoStops = $derived(stopsOf(info));
 	let look = $derived(info?.look === 'buildings' ? 'buildings' : 'haze');
 
-	// The metric grid covers the same area the pins are laid across.
-	// Certain data: the buildings and roads in the area carry the color.
 	let coloring = $derived(
 		look === 'buildings' && info?.values?.length
 			? {
@@ -69,7 +65,6 @@
 	);
 	let stations = $derived(info?.stations ? { kind: info.stations } : null);
 
-	// Uncertain data: a soft field on the ground.
 	let targetOverlays = $derived(
 		target
 			? (() => {
@@ -94,7 +89,6 @@
 			cellMeters: (info.spanMeters ?? areaMeters) / cols,
 			value: (r, c) => info.values[r][c]
 		});
-		// On the ground: under the roads, so streets and buildings stay white on top.
 		const ramp = info.rampName && infoStops?.length ? [infoStops[0], infoStops.at(-1)] : info.ramp;
 		return [{ id: 'info-view', type: 'area', field, ramp, opacity: 0.85, beneath: 'roads' }];
 	});
@@ -196,7 +190,6 @@
 		dragHeight = null;
 	}
 
-	// x/y pins (0–100) spread across an area this many meters wide around `center`.
 	const areaMeters = 9000;
 	const startCamera = $derived({ ...center, zoom: zoomToFit(center.lat, areaMeters, variant === 'desktop' ? 760 : 380), bearing: 0, pitch: 0 });
 
@@ -748,7 +741,6 @@
 		padding-bottom: var(--rt-space-8);
 	}
 
-	/* Layers picker — a small card beside the control stack. */
 	.rt-search-map__layers {
 		position: absolute;
 		top: 0;
@@ -815,8 +807,6 @@
 		width: auto;
 	}
 
-	/* Desktop — full bleed map. Left column: search + filters, then the homes card (or Map
-	   tools) under it. Right edge: the control stack. Top center: the info-view legend. */
 	.rt-search-map--desktop {
 		border-radius: 0;
 		min-height: 0;
@@ -828,7 +818,6 @@
 		width: 22rem;
 	}
 
-	/* Desktop legend — centered in the space between the left column and the controls. */
 	.rt-search-map__legend-slot {
 		position: absolute;
 		top: 1.5rem;

@@ -1,8 +1,5 @@
 import { formatValue } from '#lib/components/Calculator/calculators.js';
 
-// Every time someone runs a calculator, its answer and the numbers behind it go into this
-// browser's past results, newest first, so the Saved tab can list and reopen them. Kept in
-// localStorage like saved properties; Jason will need to move both to the account.
 const STORE = 'rt_analyze_results';
 const KEEP = 50;
 
@@ -29,7 +26,6 @@ const filled = (values) =>
 		Object.entries(values ?? {}).filter(([, v]) => v !== '' && v != null && typeof v !== 'object')
 	);
 
-/** Record a run. Running the same calculator with the same numbers again just moves it up. */
 export function recordResult(calculator, values, title = '') {
 	let summary;
 	try {

@@ -1,17 +1,4 @@
 <script>
-	/**
-	 * RealTalk IsometricMap — the map-comparison screen's map, drawn as an info view: the real
-	 * city (ImmersiveMap, OpenStreetMap world data) turned white, with the metric painted on
-	 * the ground as one soft color field — high and low areas melt into each other with
-	 * blurred edges, the way a city-builder's info view reads. Streets and buildings stay
-	 * white on top (with their shading) so the city keeps its shape. The field's color runs
-	 * between two existing tokens (`rampStart` → `rampEnd`; maps and scores only).
-	 * The camera starts tilted and turned 45°, and it pans, zooms, tilts and rotates.
-	 *
-	 * grid: { value: 0..1 }[][] (rows of cells)
-	 * pins: { row, col, label, direction?: 'up' | 'down' }[]
-	 * center: { lat, lon } the grid is laid around (Phoenix east valley by default)
-	 */
 	import ImmersiveMap from '../ImmersiveMap/ImmersiveMap.svelte';
 	import MapPin from '../ImmersiveMap/MapPin.svelte';
 	import { areaField, zoomToFit } from '../ImmersiveMap/overlays.js';

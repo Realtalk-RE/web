@@ -1,13 +1,4 @@
 <script>
-	/**
-	 * RealTalk CalculatorNextSteps — canvas artboard N4b, "next steps on top". After a result,
-	 * four plain questions, one at a time: "Next steps" in Title with "Question 3 of 4", the
-	 * progress bars, each answered question (Ink 2) with its answer (600) — an "Estimated" tag
-	 * and our assumption when the answer was "I don't know" — then the current question on a
-	 * Wash Squircle 32 with answer chips (and a $ field with Next when it takes a number).
-	 * When all four are in: a verdict and a numbered three-step plan on the accent wash,
-	 * with Copy plan, a plain-English version, and Start over.
-	 */
 	import Button from '../Button/Button.svelte';
 	import Tag from '../Tag/Tag.svelte';
 	import CalculatorProgress from './CalculatorProgress.svelte';
@@ -16,7 +7,7 @@
 	let {
 		values = {},
 		questions = nextStepQuestions,
-		answers = $bindable([]), // [{ answer, estimated }]
+		answers = $bindable([]),
 		oncopy,
 		onsend
 	} = $props();
@@ -172,7 +163,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Squircle 32 = Squircle 40 − 8px. */
 	.rt-next-steps__ask,
 	.rt-next-steps__plan {
 		display: flex;

@@ -1,12 +1,4 @@
 <script>
-	/**
-	 * RealTalk ActivityRow — canvas artboard 09, a post or reply in someone's history. A 40px
-	 * avatar, then either the handle · time · market chip (a post) or "Replying to @who"
-	 * (a reply), the words, and an optional meta line ("41 likes · 14 replies"). Line under.
-	 * Trust marks (artboard 11): `verified` (owner seal), `proLabel` ("Agent" disclosure),
-	 * `closeProof` (a Verified close chip with when it was recorded). `cityStyle` 'tinted'
-	 * uses the market's own tag; 'chip' (default) is the quiet Wash chip of artboard 09.
-	 */
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Badge from '../Badge/Badge.svelte';
 	import Tag from '../Tag/Tag.svelte';
@@ -17,11 +9,11 @@
 		time = '',
 		cityLabel = '',
 		cityHref = '#',
-		cityStyle = 'chip', // 'chip' | 'tinted'
+		cityStyle = 'chip',
 		verified = false,
 		proLabel = '',
-		closeProof = '', // e.g. 'recorded Nov 3, 2026'
-		replyTo = '', // '@marcus_brrrr' makes it a reply
+		closeProof = '',
+		replyTo = '',
 		replyHref = '#',
 		text = '',
 		meta = ''

@@ -21,7 +21,6 @@
 		useTry
 	} from '#lib/calculators/makeItWork.js';
 
-	/** "Make it work" under a rental's result: pick the return you want, see what has to change. */
 	let { calculator, values = $bindable(), elite = false, runs = 0 } = $props();
 
 	let open = $state(false);
@@ -60,7 +59,6 @@
 		}
 		if (!elite) used = useTry();
 		open = true;
-		// Suggestions show right away, at the suggested return; they can change the goal after.
 		solve();
 		await tick();
 		panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });

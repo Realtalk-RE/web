@@ -1,8 +1,4 @@
 <script>
-	/**
-	 * RealTalk CalculatorProgress — canvas artboards N4a / N4b. One 4px pill per question,
-	 * 4px apart, sharing the width: Ink once reached, Line ahead.
-	 */
 	let { total = 0, reached = 0, label = '' } = $props();
 </script>
 

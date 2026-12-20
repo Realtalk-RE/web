@@ -1,8 +1,3 @@
-// Update emails a member can turn on from the Saved tab: reasons to come back without us
-// posting anything new. The switches are saved in this browser for now.
-//
-// For Jason: store these on the account and send them from the server (see RULES.md, "Update
-// emails"). Nothing is emailed from here.
 export const ALERTS = [
 	{
 		id: 'deals',

@@ -2,24 +2,13 @@ import { getToken } from 'svelte-clerk';
 import { errorMessage } from './errors.js';
 
 export class PortfolioError extends Error {
-	/**
-	 * @param {string} message
-	 * @param {number} status
-	 */
 	constructor(message, status) {
 		super(message);
 		this.status = status;
 	}
 }
 
-/**
- * @param {'list' | 'property' | 'save' | 'delete'} action
- * @param {string} method
- * @param {string} path
- * @param {any} [body]
- */
 async function request(action, method, path, body) {
-	/** @type {Record<string, string>} */
 	const headers = {};
 	if (body !== undefined) headers['Content-Type'] = 'application/json';
 	const token = await getToken().catch(() => null);
@@ -68,7 +57,6 @@ const NUMBER_FIELDS = [
 	'monthly_expenses'
 ];
 
-/** @param {string} value */
 export const toWholeDollars = (value) => {
 	const n = Number(String(value).replace(/[^0-9.]/g, ''));
 	return Number.isFinite(n) ? Math.round(n) : 0;
@@ -85,66 +73,44 @@ function toBody(draft) {
 	);
 }
 
-/** @param {any} property */
 export function toDraft(property) {
 	const draft = emptyDraft();
 	for (const key of Object.keys(draft)) {
 		const value = property[key];
-		/** @type {any} */ (draft)[key] = NUMBER_FIELDS.includes(key)
-			? value
-				? String(value)
-				: ''
-			: (value ?? '');
+		draft[key] = NUMBER_FIELDS.includes(key) ? (value ? String(value) : '') : (value ?? '');
 	}
 	return draft;
 }
 
-/** @param {'list' | 'property'} [action] */
 export async function listPortfolio(action = 'list') {
 	const body = await request(action, 'GET', '/portfolio');
 	if (!Array.isArray(body?.properties)) throw new PortfolioError(errorMessage(action, 200), 200);
 	return body;
 }
 
-/** @param {Record<string, string>} draft */
 export async function addProperty(draft) {
 	await request('save', 'POST', '/portfolio', toBody(draft));
 }
 
-/**
- * @param {string} id
- * @param {Record<string, string>} draft
- */
 export async function editProperty(id, draft) {
 	await request('save', 'PUT', `/portfolio/${encodeURIComponent(id)}`, toBody(draft));
 }
 
-/** @param {string} id */
 export async function removeProperty(id) {
 	await request('delete', 'DELETE', `/portfolio/${encodeURIComponent(id)}`);
 }
 
-/**
- * @param {string} id
- * @param {boolean} isPublic
- */
 export async function setDoorPublic(id, isPublic) {
 	await request('save', 'PUT', `/portfolio/${encodeURIComponent(id)}/public`, { public: isPublic });
 }
 
-/** @param {string} id */
 export const getPublicDoor = (id) => request('property', 'GET', `/doors/${encodeURIComponent(id)}`);
 
-/** @param {string} handle */
 export async function listPublicDoors(handle) {
 	const body = await request('list', 'GET', `/profiles/${encodeURIComponent(handle)}/doors`);
 	return Array.isArray(body?.doors) ? body.doors : [];
 }
 
-/**
- * @param {string} id
- * @param {{ lat: number, lon: number } | null} spot
- */
 export async function setPropertyLocation(id, spot) {
 	await request('save', 'PUT', `/portfolio/${encodeURIComponent(id)}/location`, {
 		latitude: spot ? spot.lat : null,
@@ -157,12 +123,10 @@ export async function getTownShare() {
 	return body?.visibility ?? null;
 }
 
-/** @param {'area' | 'exact' | null} visibility */
 export async function setTownShare(visibility) {
 	await request('save', 'PUT', '/portfolio/town', { visibility });
 }
 
-/** @param {string} handle */
 export async function getPublicTown(handle) {
 	try {
 		return await request('list', 'GET', `/profiles/${encodeURIComponent(handle)}/town`);

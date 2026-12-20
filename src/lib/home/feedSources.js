@@ -1,7 +1,3 @@
-// Where the Feed's server-made items come from. Every one is optional: until apps/server
-// answers a route, its loader returns null or [] and that item stays out of the Feed. The
-// routes and their shapes are written up in docs/server-todo.md §14.
-
 async function getJson(path) {
 	try {
 		const res = await fetch(path);
@@ -14,7 +10,6 @@ async function getJson(path) {
 
 const list = (value) => (Array.isArray(value) ? value : []);
 
-/** The red breaking news bar: `{ id, headline, href, time }`, or null when it's off. */
 export async function loadBreaking() {
 	const body = await getJson('/api/v1/feed/breaking');
 	const b = body?.breaking;
@@ -23,7 +18,6 @@ export async function loadBreaking() {
 		: null;
 }
 
-/** Trending now: the team's own write-up of the day's biggest story. */
 export async function loadTrending() {
 	const t = (await getJson('/api/v1/feed/trending'))?.trending;
 	if (!t?.headline) return null;
@@ -43,7 +37,6 @@ export async function loadTrending() {
 	};
 }
 
-/** The newest Behind the Shine issue. */
 export async function loadBehindTheShine() {
 	const i = (await getJson('/api/v1/textletter/issues/latest'))?.issue;
 	if (!i?.url || !i?.sent_at) return null;
@@ -57,7 +50,6 @@ export async function loadBehindTheShine() {
 	};
 }
 
-/** Upcoming market reports (Fed decisions, inflation, jobs, home prices), soonest first. */
 export async function loadCalendar() {
 	const body = await getJson('/api/v1/feed/calendar');
 	return list(body?.events)
@@ -74,7 +66,6 @@ export async function loadCalendar() {
 		.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
 }
 
-/** Greene Room recordings and other live sessions coming up. */
 export async function loadLiveEvents() {
 	const body = await getJson('/api/v1/events/upcoming');
 	return list(body?.events)
@@ -88,7 +79,6 @@ export async function loadLiveEvents() {
 		}));
 }
 
-/** David's latest posts on X (@davidgreene24), newest first. */
 export async function loadXPosts() {
 	const body = await getJson('/api/v1/feed/x-posts');
 	return list(body?.posts)
@@ -105,7 +95,6 @@ export async function loadXPosts() {
 		}));
 }
 
-/** Real Talk Shorts: 30 to 60 second clips from each new episode. */
 export async function loadShorts() {
 	const body = await getJson('/api/v1/shorts');
 	return list(body?.shorts)
@@ -122,7 +111,6 @@ export async function loadShorts() {
 		}));
 }
 
-/** Member wins: members' real deals, approved by David's team. */
 export async function loadMemberWins() {
 	const body = await getJson('/api/v1/member-wins');
 	return list(body?.wins)
@@ -140,7 +128,6 @@ export async function loadMemberWins() {
 		}));
 }
 
-/** This week's Deal of the Week: a real listing (city and numbers, no address). */
 export async function loadDealOfTheWeek() {
 	const d = (await getJson('/api/v1/deal-of-the-week'))?.deal;
 	if (!d?.id || !d?.city) return null;
@@ -157,7 +144,6 @@ export async function loadDealOfTheWeek() {
 	};
 }
 
-/** Today's one-question quiz. The answer comes with it; points stay off for now. */
 export async function loadQuiz() {
 	const q = (await getJson('/api/v1/feed/quiz'))?.quiz;
 	const options = list(q?.options).filter((o) => o?.id && o?.label);
@@ -172,7 +158,6 @@ export async function loadQuiz() {
 	};
 }
 
-/** "Did you know" facts, each tagged by topic and with its source. */
 export async function loadFacts() {
 	const body = await getJson('/api/v1/feed/facts');
 	return list(body?.facts)
@@ -186,7 +171,6 @@ export async function loadFacts() {
 		}));
 }
 
-/** Better-Guests (better-guests.com): the property of the week and newly listed homes. */
 export async function loadBetterGuests() {
 	const body = await getJson('/api/v1/better-guests/properties');
 	const toProperty = (p) =>
@@ -207,10 +191,6 @@ export async function loadBetterGuests() {
 	};
 }
 
-/**
- * Coast to Coast Getaways' property of the week, picked by Angela, for the Wanna getaway?
- * tile: `{ property: { id, name, town, special, url } | null }`.
- */
 export async function loadGetawayPick() {
 	const p = (await getJson('/api/v1/coast-to-coast/property-of-the-week'))?.property;
 	return p?.id && p?.name && p?.url
@@ -218,7 +198,6 @@ export async function loadGetawayPick() {
 		: null;
 }
 
-/** GET /api/v1/members/recent: people who just joined. */
 export async function listNewMembers(limit = 6) {
 	const body = await getJson(`/api/v1/members/recent?limit=${limit}`);
 	return list(body?.members)

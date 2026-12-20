@@ -1,21 +1,3 @@
-/**
- * Serves Learn › Markets research from this web service, so it works before apps/server has
- * its own version (docs/server-todo.md §11). The data is markets.json and hoods.json, built
- * from free public data by scripts/research/build.mjs.
- *
- *   GET /api/v1/research/markets                     every market: scores and a few numbers
- *   GET /api/v1/research/markets/{id}                one market: the top and the AI summary
- *                                                    for everyone, the full report for Plus
- *                                                    and Elite
- *   GET /api/v1/research/markets/{id}/neighborhoods/{zip}    one zip code (Plus and Elite)
- *   GET /api/v1/research/search?q=                   cities and zip codes
- *   GET /api/v1/research/recommended                 RealTalk Recommends (see recommended.js)
- *
- * Signed-in members only, except near-me and snapshot (Your market on the public feed). Every answer says who's asking: `viewer: { tier }`, one of free, plus
- * or elite, from apps/server (GET /api/v1/me/membership → { tier }). Until apps/server answers
- * that, everyone is free. On a build with no Clerk key (local dev, the test build) nobody can
- * sign in, so it answers as Elite; the header x-preview-tier: free|plus previews the others.
- */
 import { env } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
 import { verifyToken } from 'svelte-clerk/server';
@@ -31,12 +13,11 @@ import { nearMe, snapshot } from './snapshot.js';
 import { trendsNow } from './live.js';
 
 const PREFIX = '/api/v1/research';
+const SURVEY_YEARS_ARE_IN_SOURCES = '';
 
-// Start the live market lines as soon as the service is up, not on the first visit.
 trendsNow(data.markets);
 const TIERS = ['free', 'plus', 'elite'];
 
-/** The numbers the market list shows (and Find my market uses). */
 const LIST_METRICS = [
 	'population',
 	'median_price',
@@ -47,7 +28,6 @@ const LIST_METRICS = [
 	'violent_crime_per_1000'
 ];
 
-/** The numbers every member sees at the top of a market page; Plus gets the rest. */
 const TOP_METRICS = [
 	...LIST_METRICS,
 	'natural_hazard_risk',
@@ -88,11 +68,6 @@ const pick = (metrics, keys) =>
 
 const byId = new Map(data.markets.map((m) => [m.id, m]));
 
-/**
- * The mortgage rate the cash-flow numbers use: The One Brokerage's investment-property rate from
- * GET /api/v1/rates (docs/server-todo.md §6), checked once an hour, or 7% while that's missing or
- * more than 3 days old (David, December 4, 2026).
- */
 const RATE_CHECK_MS = 60 * 60 * 1000;
 const RATE_STALE_DAYS = 3;
 let rateCache = { at: 0, rate: { percent: ASSUMPTIONS.ratePercent, as_of: null, source: '' } };
@@ -116,20 +91,17 @@ async function rateNow(apiOrigin) {
 					};
 			}
 		}
-	} catch {
-		// keep the default
-	}
+	} catch {}
 	rateCache = { at: Date.now(), rate };
 	return rate;
 }
 
-/** A neighborhood follows its market's short-term rental rules (they're set by city and county). */
 function summaryFor(id) {
 	const s = summaryData.markets[id];
 	return s?.approved ? { verdict: s.verdict, text: s.text, as_of: s.as_of } : null;
 }
 
-function withRules(hood, market) {
+function withMarketStrRules(hood, market) {
 	const level = market.metrics?.str_rules_level;
 	return level === undefined
 		? hood
@@ -138,7 +110,6 @@ function withRules(hood, market) {
 
 function scored(m, ratePercent = ASSUMPTIONS.ratePercent, hoods = null) {
 	const base = { ...m.metrics };
-	// The share of neighborhoods that cash flow was built at the default rate; redo it at today's.
 	if (hoods && ratePercent !== ASSUMPTIONS.ratePercent) {
 		const share = cashFlowShare(
 			hoods.map((h) => h.metrics),
@@ -150,7 +121,6 @@ function scored(m, ratePercent = ASSUMPTIONS.ratePercent, hoods = null) {
 	return { scores: scoresFor(metrics), rental: rentalDemand(metrics), metrics };
 }
 
-// Worked out once per rate: the scores need every metric, but the list only sends the results.
 const listFor = (ratePercent) =>
 	data.markets.map((m) => {
 		const { scores, metrics } = scored(m, ratePercent, hoodData.hoods[m.id] ?? []);
@@ -178,8 +148,6 @@ function marketsAt(percent) {
 }
 marketsAt(ASSUMPTIONS.ratePercent);
 
-// Search: every market by name ("Atlanta", "Atlanta, GA"), and every zip code by number or by
-// the town it's named for.
 const searchIndex = [
 	...data.markets.map((m) => ({
 		kind: 'market',
@@ -205,11 +173,10 @@ function search(q) {
 	const words = q.toLowerCase().replace(/,/g, ' ').split(/\s+/).filter(Boolean);
 	if (!words.length) return [];
 	const hits = searchIndex.filter((e) => words.every((w) => e.text.includes(w)));
-	// Markets first (names that start with what was typed first), then zip codes.
-	const rank = (e) =>
+	const marketsThenZips = (e) =>
 		e.kind === 'market' ? (e.text.startsWith(words[0]) ? 0 : 1) : e.id.startsWith(words[0]) ? 2 : 3;
 	return hits
-		.sort((a, b) => rank(a) - rank(b))
+		.sort((a, b) => marketsThenZips(a) - marketsThenZips(b))
 		.slice(0, 12)
 		.map((e) => {
 			const { text, ...rest } = e;
@@ -221,7 +188,6 @@ function search(q) {
 const json = (body, status = 200) =>
 	Response.json(body, { status, headers: { 'cache-control': 'private, no-store' } });
 
-/** The signed-in member's session token, checked with Clerk; null when signed out. */
 async function signedIn(request) {
 	const header = request.headers.get('authorization') ?? '';
 	const cookie = (request.headers.get('cookie') ?? '').match(/(?:^|;\s*)__session=([^;]+)/);
@@ -235,10 +201,9 @@ async function signedIn(request) {
 	}
 }
 
-/** free | plus | elite. During the beta every signed-in member gets everything. */
-async function tierOf(request, apiOrigin, token, open) {
-	if (BETA && !(open && request.headers.get('x-preview-tier'))) return 'elite';
-	if (open) {
+async function tierOf(request, apiOrigin, token, nobodyCanSignIn) {
+	if (BETA && !(nobodyCanSignIn && request.headers.get('x-preview-tier'))) return 'elite';
+	if (nobodyCanSignIn) {
 		const preview = request.headers.get('x-preview-tier');
 		return TIERS.includes(preview) ? preview : 'elite';
 	}
@@ -258,7 +223,6 @@ async function tierOf(request, apiOrigin, token, open) {
 
 export const isResearch = (pathname) => pathname === PREFIX || pathname.startsWith(`${PREFIX}/`);
 
-// Newest big-employer announcements across every market, for the news page. Public: it's news.
 const ACTIVE = new Set(['announced', 'under_construction', 'open', 'delayed']);
 const newestEmployers = data.markets
 	.flatMap((m) =>
@@ -272,15 +236,14 @@ const newestEmployers = data.markets
 export async function serveResearch({ request, url }, apiOrigin) {
 	if (request.method !== 'GET') return json({ error: 'Not allowed.' }, 405);
 	if (url.pathname === `${PREFIX}/employers`) return json({ employers: newestEmployers });
-	// Your market sits on the public feed: anyone gets their city's snapshot, signed in or not.
 	if (url.pathname === `${PREFIX}/near-me`) return json(await nearMe(data.markets, request, url));
 	if (url.pathname === `${PREFIX}/snapshot`)
 		return json(snapshot(byId, data.sources, url, data.markets));
 
-	const open = !publicEnv.PUBLIC_CLERK_PUBLISHABLE_KEY;
-	const token = open ? null : await signedIn(request);
-	if (!open && !token) return json({ error: 'Sign in to research markets.' }, 401);
-	const tier = await tierOf(request, apiOrigin, token, open);
+	const nobodyCanSignIn = !publicEnv.PUBLIC_CLERK_PUBLISHABLE_KEY;
+	const token = nobodyCanSignIn ? null : await signedIn(request);
+	if (!nobodyCanSignIn && !token) return json({ error: 'Sign in to research markets.' }, 401);
+	const tier = await tierOf(request, apiOrigin, token, nobodyCanSignIn);
 	const viewer = { tier };
 	const paid = tier !== 'free';
 	const rate = await rateNow(apiOrigin);
@@ -295,12 +258,11 @@ export async function serveResearch({ request, url }, apiOrigin) {
 	if (parts[0] === 'search') return json({ results: search(url.searchParams.get('q') ?? '') });
 
 	if (parts[0] === 'recommended') {
-		// Until David approves the list, only local and test builds show it (as a draft).
-		const show = RECOMMENDED.approved || open;
+		const approvedOrLocalDraft = RECOMMENDED.approved || nobodyCanSignIn;
 		return json({
 			viewer,
 			approved: RECOMMENDED.approved,
-			picks: show
+			picks: approvedOrLocalDraft
 				? RECOMMENDED.picks
 						.filter((p) => listById.has(p.id))
 						.map((p) => ({ ...listById.get(p.id), why: p.why, mix: p.mix }))
@@ -322,12 +284,11 @@ export async function serveResearch({ request, url }, apiOrigin) {
 		if (!paid) return json({ error: 'Neighborhoods are part of RealTalk Plus.', viewer }, 402);
 		return json({
 			...hood,
-			...scored(withRules(hood, market), rate.percent),
+			...scored(withMarketStrRules(hood, market), rate.percent),
 			viewer,
 			rate,
 			market: { id: market.id, name: market.name, state: market.state },
-			// The source line names the survey years; a single "as of" month would mislead.
-			as_of: '',
+			as_of: SURVEY_YEARS_ARE_IN_SOURCES,
 			sources: hoodData.sources
 		});
 	}
@@ -357,6 +318,9 @@ export async function serveResearch({ request, url }, apiOrigin) {
 		industries: market.industries ?? [],
 		employers: market.projects ?? [],
 		str_rules: market.str_rules ?? [],
-		neighborhoods: hoods.map((h) => ({ ...h, ...scored(withRules(h, market), rate.percent) }))
+		neighborhoods: hoods.map((h) => ({
+			...h,
+			...scored(withMarketStrRules(h, market), rate.percent)
+		}))
 	});
 }

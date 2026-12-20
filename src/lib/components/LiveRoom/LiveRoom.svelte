@@ -1,20 +1,10 @@
 <script>
 	import Avatar from '../Avatar/Avatar.svelte';
-	/**
-	 * RealTalk LiveRoom — canvas N0 "Live · in the bar". The live-room pill that leads the
-	 * markets strip: the host's initials and two listener faces (36px, each tucked under the one
-	 * before it), a white LIVE badge, "+1.2k · title", and a waveform — on the cta fill with
-	 * white text in both modes. It is a link, not a second filled button (rule 01).
-	 * `full` stretches it to the row and truncates the title (the mobile bar, N6). `onclick`
-	 * mirrors the Swift `action` / Kotlin `onClick`: when set, the tap is handled in place.
-	 *
-	 * The LIVE pill is Error red with a blinking dot — the one place red means something other
-	 * than an error, at the owner's call (2026-11-12); everything else stays rule 02. The dot
-	 * holds still under prefers-reduced-motion.
-	 * A title too long for the pill scrolls like a music player's now-playing line: it holds,
-	 * glides left until its end shows, holds, and glides back, edges faded. Short titles sit
-	 * still. The waveform sits at the far right end of a `full` pill.
-	 */
+
+	const MARQUEE_PX_PER_SECOND = 40;
+	const MARQUEE_HOLD_SECONDS = 5;
+	const MARQUEE_MIN_SECONDS = 8;
+
 	let {
 		host = '',
 		initials = '',
@@ -23,25 +13,23 @@
 		title = '',
 		href = '#',
 		full = false,
-		external = false, // the room lives off-site (a YouTube stream): open it in a new tab
-		onclick // optional: handle the tap in place (e.g. open the room in a dock) instead of following href
+		external = false,
+		onclick
 	} = $props();
 
-	// How far the title overflows its box, in px (0 when it fits). Drives the scroll.
 	let box = $state();
 	let line = $state();
-	let overflow = $state(0);
+	let titleOverflowPx = $state(0);
 	$effect(() => {
 		if (!box || !line) return;
-		const measure = () => (overflow = Math.max(0, Math.ceil(line.scrollWidth - box.clientWidth)));
+		const measure = () => (titleOverflowPx = Math.max(0, Math.ceil(line.scrollWidth - box.clientWidth)));
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(box);
 		observer.observe(line);
 		return () => observer.disconnect();
 	});
-	// ~40px a second while moving, plus the holds at each end.
-	const duration = $derived(Math.max(8, (overflow / 40) * 2 + 5));
+	const duration = $derived(Math.max(MARQUEE_MIN_SECONDS, (titleOverflowPx / MARQUEE_PX_PER_SECOND) * 2 + MARQUEE_HOLD_SECONDS));
 </script>
 
 <a
@@ -60,7 +48,6 @@
 	aria-label="{host} is live: {title}">
 	<span class="rt-live-room__faces" aria-hidden="true">
 		{#if initials}
-			<!-- The initials disc and LIVE badge are drawn in light Ink on white in both modes. -->
 			<span
 				class="rt-live-room__face rt-live-room__face--initials"
 				data-theme="light"
@@ -78,9 +65,9 @@
 	>
 	<span
 		class="rt-live-room__text"
-		class:rt-live-room__text--scroll={overflow > 0}
+		class:rt-live-room__text--scroll={titleOverflowPx > 0}
 		bind:this={box}
-		style:--rt-live-room-shift="-{overflow}px"
+		style:--rt-live-room-shift="-{titleOverflowPx}px"
 		style:--rt-live-room-duration="{duration}s"
 		><span class="rt-live-room__line" bind:this={line}
 			>{#if count}<b>{count}</b>{' · '}{/if}{title}</span
@@ -197,7 +184,6 @@
 		display: inline-block;
 	}
 
-	/* Too long to fit: hold, glide to the end, hold, glide back — edges faded. */
 	.rt-live-room__text--scroll {
 		text-overflow: clip;
 		mask-image: linear-gradient(

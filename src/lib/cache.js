@@ -1,7 +1,3 @@
-// Lightweight client-side cache for data that's safe to show stale briefly while a fresh
-// fetch resolves — sessionStorage survives reloads within a tab, the in-memory map avoids
-// reparsing JSON on every call within the same session. No new dependency on purpose: this
-// is native caching for UX speed, not a data-fetching abstraction layer.
 const memory = new Map();
 
 export async function cached(key, fetcher, { ttlMs = 60_000 } = {}) {
@@ -18,9 +14,7 @@ export async function cached(key, fetcher, { ttlMs = 60_000 } = {}) {
 					memory.set(key, stored);
 					return stored.value;
 				}
-			} catch {
-				// corrupt cache entry — fall through to a fresh fetch
-			}
+			} catch {}
 		}
 	}
 
@@ -30,19 +24,14 @@ export async function cached(key, fetcher, { ttlMs = 60_000 } = {}) {
 	if (typeof sessionStorage !== 'undefined') {
 		try {
 			sessionStorage.setItem(key, JSON.stringify(entry));
-		} catch {
-			// storage full/unavailable — in-memory cache still works
-		}
+		} catch {}
 	}
 	return value;
 }
 
-/** Drop one cached entry, e.g. after an edit makes it stale. */
 export function forget(key) {
 	memory.delete(key);
 	try {
 		sessionStorage?.removeItem(key);
-	} catch {
-		// storage unavailable — the in-memory entry is gone, which is what matters
-	}
+	} catch {}
 }

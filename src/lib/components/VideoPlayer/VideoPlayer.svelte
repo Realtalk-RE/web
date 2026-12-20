@@ -2,16 +2,6 @@
 	import Icon from '../Icon/Icon.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Button from '../Button/Button.svelte';
-	/**
-	 * RealTalk VideoPlayer — canvas artboard 10 "Player". A 16:9 stage (Squircle 32 on Ink) with
-	 * the poster; paused shows a frosted 80px play button. Along the bottom, over a dark
-	 * gradient: the caption, a scrubber split into chapter segments with a thumb, then Play,
-	 * Back 10, time · chapter, CC, speed and Full screen. Under the stage: the title, meta with
-	 * the market link, the channel with Follow, and a Chapters list beside it.
-	 *
-	 * chapters: [{ at: seconds, title, caption? }] — the caption shows while CC is on.
-	 * Without a video source the player runs the timeline itself, as the canvas does.
-	 */
 	let {
 		posterSrc = '',
 		title = '',
@@ -23,7 +13,7 @@
 		channelAvatarSrc = '',
 		followers = 0,
 		isFollowing = false,
-		duration = 0, // seconds
+		duration = 0,
 		chapters = [],
 		time = $bindable(0),
 		playing = $bindable(false),
@@ -204,7 +194,6 @@
 		color: var(--rt-ink);
 	}
 
-	/* Stage: pinned to the light palette so Ink is always the dark scrim. */
 	.rt-video-player__stage {
 		position: relative;
 		aspect-ratio: 16 / 9;
@@ -421,7 +410,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Chapters: an outlined panel, rows at its radius − 8. */
 	.rt-video-player__chapters {
 		display: flex;
 		flex-direction: column;

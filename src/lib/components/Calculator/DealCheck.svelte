@@ -1,23 +1,4 @@
 <script>
-	/**
-	 * RealTalk DealCheck — "Have a deal?" One set of numbers checked every way at once: a
-	 * long-term rental, rented by the room, a BRRRR and a flip (./dealCheck.js). A modal dialog
-	 * (a Squircle 40 card on Lift; a sheet from the bottom on phones) in three stages:
-	 *  1. describe — the person writes the deal in their own words. "Fill in the numbers" reads
-	 *     it with rules (./dealParse.js — no model, same words → same numbers), each number
-	 *     flagged "From your words". Any number the rules couldn't place is named so the person
-	 *     can type it in.
-	 *  2. numbers — every field at once; blanks fall back to the defaults the result lists.
-	 *  3. result — the strategies ranked by yearly return on the cash you put in, most
-	 *     profitable first ("Most profitable rented by the room: 18% a year on your cash."),
-	 *     the top one marked "Most profitable". Each row: the verdict Tag (rule 02: Works in Up
-	 *     green, Doesn't work in Ink), the deciding figure, its return on cash, and why. Under
-	 *     it, what we assumed (rule 03: every number has a source).
-	 * An algorithm, not a model: the same numbers always give the same ranking.
-	 *
-	 * onrun:     () => Promise<boolean> | boolean — return false to keep the result hidden
-	 *            (the free meter).
-	 */
 	import Button from '../Button/Button.svelte';
 	import Tag from '../Tag/Tag.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -34,7 +15,7 @@
 	let description = $state('');
 	let values = $state(blankValues());
 	let filled = $state([]);
-	let unplaced = $state([]); // numbers the rules couldn't place
+	let unplaced = $state([]);
 	let busy = $state(false);
 	let error = $state('');
 	let dialog;
@@ -112,8 +93,6 @@
 		close();
 	}}
 >
-	<!-- The scrim darkens the page in light Ink, in both modes (like Paywall's). Escape and the
-	     close button are the keyboard ways out; a click here is the pointer one. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div class="rt-deal__scrim" data-theme="light" aria-hidden="true" onclick={close}></div>
 	<div class="rt-deal__card">
@@ -243,7 +222,6 @@
 </dialog>
 
 <style>
-	/* The dialog fills the viewport; the scrim and the card sit inside it. */
 	.rt-deal {
 		width: 100vw;
 		max-width: 100vw;
@@ -474,7 +452,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Phones: a sheet from the bottom, the full width. */
 	@media (max-width: 639px) {
 		.rt-deal {
 			padding: 2rem 0 0;

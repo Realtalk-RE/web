@@ -1,19 +1,4 @@
 #!/usr/bin/env node
-/**
- * Downloads FBI crime counts for every law enforcement agency (FBI Crime Data Explorer API) and
- * adds them up by county, for the market research build (scripts/research/build.mjs).
- *
- *   node scripts/research/crime.mjs            # resume: only asks for agencies not yet saved
- *   node scripts/research/crime.mjs --refresh  # start over
- *
- * Needs DATA_GOV_API_KEY in .env (free key from https://api.data.gov/signup/). There's no bulk
- * file, so it asks about each agency (about 18,000, twice each: violent and property crime).
- * Each answer is saved in .cache/research/fbi/, so it can stop and pick up again. When it
- * finishes it writes .cache/research/crime-by-county.json, which build.mjs reads.
- *
- * The window is the latest 12 months the FBI has. An agency counts when it reported at least
- * MIN_MONTHS of them; its total is scaled to a full year.
- */
 import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,9 +10,7 @@ const OUT = join(CACHE, 'crime-by-county.json');
 const API = 'https://api.usa.gov/crime/fbi/cde';
 const REFRESH = process.argv.includes('--refresh');
 const PARALLEL = 2;
-/** At most one request every GAP_MS across all workers (about 2 a second). Faster got blocked. */
-const GAP_MS = 500;
-/** When the FBI refuses (blocked or down), wait this long, up to BLOCK_TRIES times. */
+const UNBLOCKED_GAP_MS = 500;
 const BLOCK_WAIT_MS = 10 * 60_000;
 const BLOCK_TRIES = 12;
 const MIN_MONTHS = 6;
@@ -40,9 +23,7 @@ const STATES =
 
 try {
 	process.loadEnvFile(join(ROOT, '.env'));
-} catch {
-	// no .env
-}
+} catch {}
 const KEY = process.env.DATA_GOV_API_KEY;
 if (!KEY) {
 	console.error('DATA_GOV_API_KEY is missing from .env (free key: https://api.data.gov/signup/)');
@@ -60,14 +41,10 @@ let nextAt = 0;
 async function turn() {
 	const now = Date.now();
 	const at = Math.max(now, nextAt);
-	nextAt = at + GAP_MS;
+	nextAt = at + UNBLOCKED_GAP_MS;
 	if (at > now) await sleep(at - now);
 }
 
-/**
- * GET with the key, paced to GAP_MS. A refusal (403, 429, 5xx, network) waits BLOCK_WAIT_MS and
- * tries again, so a temporary block pauses the download instead of ending it.
- */
 async function get(path) {
 	for (let attempt = 0; ; attempt++) {
 		await turn();
@@ -89,7 +66,6 @@ async function get(path) {
 	}
 }
 
-/** "MM-YYYY" for the latest 12 months the FBI has data for (saved, so a resume keeps it). */
 async function window() {
 	const file = join(DIR, 'window.json');
 	if (await exists(file)) return JSON.parse(await readFile(file, 'utf8'));
@@ -107,14 +83,12 @@ async function askWindow() {
 	return { from: fmt(start), to: fmt(end) };
 }
 
-/** "LaSalle County" or the FBI's "LA SALLE" → "LASALLE" (same as build.mjs's countyKey). */
 const countyKey = (name) =>
 	name
 		.toUpperCase()
 		.replace(/ (COUNTY|PARISH|BOROUGH|CENSUS AREA|MUNICIPALITY|CITY AND BOROUGH)$/, '')
 		.replace(/[^A-Z]/g, '');
 
-/** "ST|COUNTYKEY" for every county inside a metro or micro area (from build.mjs's download). */
 async function marketCounties() {
 	const file = join(CACHE, 'cbsa-est2025.csv');
 	if (!(await exists(file))) return null;
@@ -128,7 +102,6 @@ async function marketCounties() {
 	return out;
 }
 
-/** Every agency in a county that's part of a market (all of them if that list is missing). */
 async function agencies() {
 	const keep = await marketCounties();
 	const all = [];
@@ -149,7 +122,8 @@ async function agencies() {
 	return all;
 }
 
-/** { months, offenses, population } for one agency and kind, or null if it reported too little. */
+const scaledToFullYear = (total, monthsReported) => (total * 12) / monthsReported;
+
 function summarize(body, name) {
 	const counts = body?.offenses?.actuals?.[`${name} Offenses`];
 	const pops = body?.populations?.population?.[name];
@@ -160,7 +134,7 @@ function summarize(body, name) {
 	const population = Math.max(...Object.values(pops).filter((v) => typeof v === 'number'), 0);
 	return {
 		months: reported.length,
-		offenses: (total * 12) / reported.length,
+		offenses: scaledToFullYear(total, reported.length),
 		population
 	};
 }
@@ -203,7 +177,6 @@ async function main() {
 	started = Date.now();
 	await Promise.all(Array.from({ length: PARALLEL }, worker));
 
-	// Add up by county (an agency in several counties counts toward the first one listed).
 	const byCounty = {};
 	for (const a of list) {
 		const file = join(DIR, `${a.ori}.json`);
@@ -212,9 +185,9 @@ async function main() {
 		const v = saved['violent-crime'];
 		const p = saved['property-crime'];
 		if (!v || !p || !v.population) continue;
-		const county = (a.counties ?? '').split(',')[0].trim();
-		if (!county) continue;
-		const key = `${a.state_abbr}|${county.toUpperCase()}`;
+		const firstCountyListed = (a.counties ?? '').split(',')[0].trim();
+		if (!firstCountyListed) continue;
+		const key = `${a.state_abbr}|${firstCountyListed.toUpperCase()}`;
 		const c = (byCounty[key] ??= { violent: 0, property: 0, population: 0, agencies: 0 });
 		c.violent += v.offenses;
 		c.property += p.offenses;

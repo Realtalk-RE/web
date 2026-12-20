@@ -1,6 +1,3 @@
-// Old addresses that should land somewhere on the new site, sent as permanent (301) redirects
-// by src/hooks.server.js. Keys have no trailing slash. The old WordPress pages below come from
-// the Internet Archive's record of realtalkrealestate.com; add any others David or Jason know.
 export const REDIRECTS = {
 	'/privacy-policy': '/privacy',
 	'/terms-conditions': '/terms',
@@ -17,7 +14,6 @@ export const REDIRECTS = {
 	'/freebies': '/guides'
 };
 
-/** Where an old path should go now, or null. */
 export function redirectFor(pathname) {
 	const key = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
 	return REDIRECTS[key.toLowerCase()] ?? null;

@@ -1,10 +1,4 @@
 <script>
-	/**
-	 * RealTalk SpouseLink — canvas artboard 12 "Spouse link". What a partner sees from a shared
-	 * link, no account needed: the small lockup and "No account needed", who sent it, the
-	 * photo (Squircle 40 − 8), the cost in one Display sentence, the plain breakdown, the
-	 * "why buy it anyway" line, and one Ink action pinned to the bottom (radius 40 − 24).
-	 */
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Logo from '../Logo/Logo.svelte';
 
@@ -15,7 +9,7 @@
 		image = '',
 		imageAlt = '',
 		statement = '',
-		breakdown = [], // [{ label, value }]
+		breakdown = [],
 		caption = '',
 		ctaLabel = 'Text a question',
 		onclick
@@ -127,7 +121,6 @@
 		padding: 1rem 1.5rem 2rem;
 		border-top: 1px solid var(--rt-line);
 	}
-	/* A full-width action at the screen's edge: radius 40 − its 24px inset. */
 	.rt-spouse-link__cta {
 		width: 100%;
 		height: 3rem;

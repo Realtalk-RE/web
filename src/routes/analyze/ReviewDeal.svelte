@@ -6,7 +6,6 @@
 	import { REVIEW_PROMPT } from '#lib/calculators/reviewDeal.js';
 	import { featureOn } from '#lib/features.js';
 
-	/** "Review my deal" under a result: post the receipt to the forums for other investors to check. */
 	let { forum = 'Single-family', onpost } = $props();
 
 	let open = $state(false);

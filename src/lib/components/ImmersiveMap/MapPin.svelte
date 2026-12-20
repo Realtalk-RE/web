@@ -1,15 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 	import Landmark from '../Landmark/Landmark.svelte';
-	/**
-	 * RealTalk MapPin — the marker ImmersiveMap draws over a place: a price pill (paper at
-	 * rest, ink when selected) with an optional bold trend icon for a price cut or rise, or a
-	 * round house pin. Its tip sits on the marker's point, so it stands above the place.
-	 *
-	 * variant: 'price' | 'house'
-	 * direction: 'up' | 'down' | undefined (price only)
-	 * lift: extra px between a price pill's tip and its point (to clear a house pin under it)
-	 */
 	let {
 		variant = 'price',
 		label = '',

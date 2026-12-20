@@ -1,20 +1,15 @@
-/**
- * Behind the Shine signup: saves the email and mobile number to Kit, adds the person to the
- * Behind the Shine form, and tags them for the newsletter and the text list.
- * Needs KIT_API_KEY (a Kit v4 API key) on the web service. Lives outside /api/ because
- * hooks.server.js sends everything under /api/ to the RealTalk API.
- */
 import { json } from '@sveltejs/kit';
 import { KIT_API_KEY } from '$app/env/private';
 
 const KIT = 'https://api.kit.com/v4';
-const FORM_ID = 10130083; // Behind the Shine – Textletter (current issue)
-const TAG_IDS = [
-	3452372, // BehindTheShine Newsletter (the main Behind the Shine list)
-	25302029, // SMS – Behind the Shine opt-in
-	25302028, // Newsletter – Seeing Greene
-	25302034 // Source – Website/Podcast
-];
+const TEXTLETTER_FORM_ID = 10130083;
+const KIT_TAG = {
+	behindTheShineNewsletter: 3452372,
+	behindTheShineSmsOptIn: 25302029,
+	seeingGreeneNewsletter: 25302028,
+	sourceWebsiteOrPodcast: 25302034
+};
+const TAG_IDS = Object.values(KIT_TAG);
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const tries = new Map();
@@ -28,7 +23,6 @@ function tooMany(ip) {
 	return recent.length > 5;
 }
 
-/** US numbers become +1XXXXXXXXXX; numbers that already start with + are kept. */
 function normalizePhone(raw) {
 	const text = String(raw ?? '').trim();
 	const digits = text.replace(/\D/g, '');
@@ -83,7 +77,7 @@ export async function POST({ request, getClientAddress }) {
 			key
 		);
 		await kit(
-			`/forms/${FORM_ID}/subscribers`,
+			`/forms/${TEXTLETTER_FORM_ID}/subscribers`,
 			{ email_address: email, referrer: 'https://realtalkrealestate.com/behind-the-shine' },
 			key
 		);

@@ -1,24 +1,9 @@
-/**
- * Learn › Construction: how a house is put together and how to fix what usually breaks, written
- * for investors walking a property or planning a rehab. Topics run in the order a house is built.
- *
- * Each topic:
- *  - how: short paragraphs on how the system works
- *  - parts: [term, plain-English meaning]
- *  - lifespans: typical useful life, as ranges (climate, install and upkeep move them)
- *  - redFlags: what to look for at a showing or in an inspection report
- *  - repairs: common fixes with who should do them ('diy' | 'handy' | 'pro') and a cost level 1–4
- *  - tips: how it changes the deal
- */
-
-/** Who should do a repair. */
 export const WHO = {
 	diy: 'DIY-friendly',
 	handy: 'Handy owner',
 	pro: 'Hire a licensed pro'
 };
 
-/** Cost levels, so we never quote a price that's wrong for your market. */
 export const COST = {
 	1: { mark: '$', note: 'A hardware-store run' },
 	2: { mark: '$$', note: 'A service call or a few hundred in parts' },
@@ -26,7 +11,6 @@ export const COST = {
 	4: { mark: '$$$$', note: 'A major capital expense' }
 };
 
-/** The order a house goes up in, for the Construction page. */
 export const BUILD_ORDER = [
 	[
 		'Site and foundation',

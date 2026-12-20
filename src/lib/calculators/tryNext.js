@@ -1,9 +1,5 @@
 import { ALIASES, findCalculator, pages } from './index.js';
 
-// "Try next" under every result: three tools that pick up where this one stops.
-// Each link carries the numbers already typed into any box the next tool also asks for,
-// so the visitor keeps going without typing them again. `label` replaces the heading;
-// `carry(calculator, values)` adds numbers worked out from this result.
 export const TRY_NEXT = {
 	'cash-flow': { to: ['rental-strategy', 'dscr', 'freedom-number'] },
 	'cap-rate': { to: ['cash-flow', 'commercial', 'max-offer'] },
@@ -35,23 +31,17 @@ export const TRY_NEXT = {
 	taxes: { to: ['better-than-cash-flow', 'sell-or-keep', 'cash-flow'] }
 };
 
-// A box that shares a name but not a meaning (House hack's rent is only the other units',
-// Refinance's rate is the new loan's) is listed as null in ALIASES and never carried.
-// The same number under a different name: the next tool's box ← this tool's boxes,
-// first one typed wins.
 const SAME_AS = {
 	rent: ['rent', 'ltrRent', 'marketRent'],
 	ltrRent: ['ltrRent', 'rent', 'marketRent'],
 	marketRent: ['marketRent', 'rent', 'ltrRent'],
 	value: ['value', 'arv'],
-	// Cash you'd put into deals counts as equity for the freedom number.
 	equity: ['equity', 'cash'],
 	saved: ['saved', 'cash']
 };
 
 const isNumber = (v) => /^\d+(\.\d+)?$/.test(String(v ?? ''));
 
-/** The Try next links for a calculator's result, each with its numbers carried over. */
 export function tryNextFor(calculator, values) {
 	const plan = TRY_NEXT[calculator?.id];
 	if (!plan) return null;

@@ -4,10 +4,6 @@ import { devUnlocked } from './devAccess.js';
 import { BETA } from '#lib/beta.js';
 import { closingOn } from './loan.js';
 
-// Make it work: the visitor names the return they want, as cash flow or as equity, and we work
-// out what has to change in the offer to get there. Each answer changes one thing (price, rate
-// with a buydown, rent, down payment), plus one mix of a lower offer and a seller credit.
-
 const money = (v) => formatValue(v, 'money');
 
 export const ELITE_PREVIEW_PARAM = 'elite';
@@ -22,8 +18,6 @@ export function isEliteMember(status) {
 	}
 }
 
-// Everyone gets a few tries before it's an Elite feature. Counted in this browser for now; Jason
-// should count them on the account so a new browser doesn't reset them.
 export const FREE_TRIES = 3;
 const TRIES_STORE = 'rt_make_it_work_tries';
 
@@ -51,13 +45,12 @@ export const GOALS = {
 };
 export const SUGGESTED_GROWTH = 4;
 
-const SELLER_CREDIT_CAP = 0.02; // the most lenders usually let a seller credit on a rental
-const RATE_PER_POINT = 0.25; // one point (1% of the loan) buys about 0.25% off the rate
+const SELLER_CREDIT_CAP = 0.02;
+const RATE_PER_POINT = 0.25;
 const MOST_POINTS = 4;
 const LOWEST_PRICE = 0.3;
-const LOWEST_DOWN = 15; // the least most investor loans allow
+const LOWEST_DOWN = 15;
 
-// Where each calculator keeps its monthly rent, and whether its result is a year's cash flow.
 const SOLVABLE = {
 	'cash-flow': { rent: 'rent' },
 	'mid-term': { rent: 'mtrRent' },
@@ -72,14 +65,11 @@ const isFlip = (c) => c?.id === 'flip';
 
 const pct = (v) => `${Number.isFinite(v) ? v.toFixed(1) : '0'}%`;
 
-// What a flip aims for: dollars of profit, or profit ÷ everything it cost (the receipt's
-// "Return on cost").
 export const FLIP_GOALS = {
 	profit: { label: 'Profit', suggest: 30000, unit: '$' },
 	roc: { label: 'Return on cost', suggest: 15, unit: '%' }
 };
 
-/** The goal tabs for this calculator: [{ id, label, suggest, unit }]. */
 export const goalsFor = (calculator) =>
 	Object.entries(isFlip(calculator) ? FLIP_GOALS : GOALS).map(([id, g]) => ({
 		id,
@@ -87,12 +77,10 @@ export const goalsFor = (calculator) =>
 		...g
 	}));
 
-/** Where the deal stands now, by every goal this calculator offers. */
 export function standing(calculator, values, opts = {}) {
 	return isFlip(calculator) ? flipReturns(calculator, values) : returns(calculator, values, opts);
 }
 
-/** The line on the closed card: what it makes now, and the nudge. */
 export function headline(calculator, now) {
 	if (isFlip(calculator))
 		return Number.isFinite(now.profit) && now.profit < 0
@@ -105,7 +93,6 @@ export function headline(calculator, now) {
 		: 'Not the return you want?';
 }
 
-/** "Right now" under the goal tabs. */
 export function explain(calculator, kind, now) {
 	if (kind === 'profit')
 		return `Profit is the sale price minus the purchase, rehab, closing to buy and sell and holding costs. Right now: ${money(now.profit)}.`;
@@ -116,7 +103,6 @@ export function explain(calculator, kind, now) {
 	return `Equity return is a year of appreciation plus the loan you pay down ÷ the cash you put in. Right now: ${pct(now.equity)}, about ${money(now.equityGain)} on ${money(now.cashIn)}.`;
 }
 
-/** "To earn 8% cash on cash", "To make $30,000 profit". */
 export function want(kind, target) {
 	if (kind === 'profit') return `To make ${money(target)} profit`;
 	if (kind === 'roc') return `To earn ${target}% on cost`;
@@ -142,7 +128,6 @@ export function monthlyCashFlow(calculator, values) {
 	}
 }
 
-// Principal paid off in the first year of the loan.
 function paydownYearOne(loan, rate, years) {
 	const i = rate / 1200;
 	const n = years * 12;
@@ -153,11 +138,6 @@ function paydownYearOne(loan, rate, years) {
 	return loan - (loan * grown - (pmt * (grown - 1)) / i);
 }
 
-/**
- * The deal's returns. `points` are paid at closing (they add to cash in); `credit` is the
- * seller's closing cost credit (it comes off cash in). `value` stays what the house is worth
- * when you offer less, so a lower price adds equity on day one.
- */
 export function returns(calculator, values, { value, growth, points = 0, credit = 0 } = {}) {
 	const cfg = SOLVABLE[calculator.id] ?? {};
 	const price = numberFor(calculator, values, 'price');
@@ -185,7 +165,6 @@ export function returns(calculator, values, { value, growth, points = 0, credit 
 	};
 }
 
-// The value of x between lo and hi where test flips, assuming it only flips once.
 function edge(test, lo, hi, wantHigh) {
 	if (!test(wantHigh ? lo : hi)) return null;
 	if (test(wantHigh ? hi : lo)) return wantHigh ? hi : lo;
@@ -197,14 +176,9 @@ function edge(test, lo, hi, wantHigh) {
 	return wantHigh ? lo : hi;
 }
 
-/**
- * What it takes to hit `target`% a year. kind 'cash' is cash flow ÷ cash in (cash on cash);
- * kind 'equity' is first-year appreciation plus loan paydown ÷ cash in.
- */
 export function makeItWork(calculator, values, { kind = 'cash', target, growth } = {}) {
 	if (isFlip(calculator)) return makeFlipWork(calculator, values, { kind, target });
 	const cfg = SOLVABLE[calculator.id] ?? {};
-	// Blank boxes run on the calculator's suggestions, the same numbers its receipt used.
 	const base = Object.fromEntries(calculator.steps.map((s) => [s.key, values[s.key] ?? '']));
 	Object.assign(base, values);
 	for (const key of ['price', 'down', 'rate'])
@@ -231,8 +205,6 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 		result.tips.push(
 			`This deal already earns ${now[kind].toFixed(1)}% ${kind === 'cash' ? 'cash on cash' : 'in equity'} on the ${money(now.cashIn)} you’d put in.`
 		);
-		// Still worth knowing: how far the price can go before it stops working.
-		// Cash flow only: on equity, paying over what it's worth costs you equity on day one.
 		if (kind === 'cash' && has(calculator, 'price') && now.price > 0) {
 			const p = edge((x) => meets(at('price', x)), now.price, now.price * 2, true);
 			const most = p == null ? null : Math.floor(p / 1000) * 1000;
@@ -253,7 +225,6 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 		return result;
 	}
 
-	// 1. A lower offer.
 	if (has(calculator, 'price') && now.price > 0) {
 		const p = edge((x) => meets(at('price', x)), now.price * LOWEST_PRICE, now.price, true);
 		if (p != null) {
@@ -275,7 +246,6 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 		}
 	}
 
-	// 2. Buy the rate down. Each point is 1% of the loan paid at closing, so it adds to cash in.
 	if (has(calculator, 'rate') && now.rate > 1) {
 		let found = null;
 		for (let eighths = 1; eighths <= MOST_POINTS * RATE_PER_POINT * 8; eighths++) {
@@ -309,7 +279,6 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 		}
 	}
 
-	// 3. More rent or other income. Only cash flow changes with rent.
 	if (kind === 'cash' && has(calculator, cfg.rent)) {
 		const rentNow = numberFor(calculator, base, cfg.rent);
 		const r = edge((x) => meets(at(cfg.rent, x)), rentNow, Math.max(rentNow, 1) * 4, false);
@@ -332,7 +301,6 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 		}
 	}
 
-	// 4. Down payment. Less down raises the equity return but lowers cash flow.
 	if (kind === 'equity' && has(calculator, 'down') && now.down > LOWEST_DOWN) {
 		const d = edge((x) => meets(at('down', x)), LOWEST_DOWN, now.down, true);
 		if (d != null) {
@@ -351,8 +319,6 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 		}
 	}
 
-	// 5. The mix: a seller credit pays for the points, and the offer comes down only as far as
-	// it still has to.
 	if (kind === 'cash' && has(calculator, 'price') && has(calculator, 'rate') && now.rate > 1) {
 		let offer = now.price;
 		let mix = null;
@@ -380,12 +346,10 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 			);
 	}
 
-	// No single change gets there: put the changes together so there's always something to try.
 	if (!result.levers.length) result.levers.push(...together(calculator, base, cfg, now, result));
 	return result;
 }
 
-/** A lower offer with a full buydown (and, for cash flow, more rent) as one change. */
 function together(calculator, base, cfg, now, result) {
 	const { kind, target, growth } = result;
 	const worth = now.price;
@@ -433,7 +397,6 @@ function together(calculator, base, cfg, now, result) {
 		}
 	}
 
-	// Even that falls short: show the closest a realistic deal gets, and that as the goal.
 	const offer = has(calculator, 'price') ? Math.floor((now.price * 0.85) / 1000) * 1000 : null;
 	const v = withRate(offer ? { price: String(offer) } : {});
 	const rentKey = kind === 'cash' && has(calculator, cfg.rent) ? cfg.rent : null;
@@ -469,7 +432,7 @@ function together(calculator, base, cfg, now, result) {
 		: [];
 }
 
-const FLIP_RULE = 0.7; // the 70% rule: pay no more than 70% of the sale price, minus rehab
+const SEVENTY_PERCENT_RULE = 0.7;
 
 const FLIP_BLANK_OK = ['months', 'loanClosing', 'sellClosing'];
 
@@ -525,7 +488,7 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 	const at = (key, x) => ({ ...base, [key]: String(x) });
 	const shown = (v) => (kind === 'profit' ? money(v) : pct(v));
 	const result = { kind, target, now: now[kind], levers: [], tips: [] };
-	const rule = Math.floor((now.arv * FLIP_RULE - now.rehab) / 1000) * 1000;
+	const rule = Math.floor((now.arv * SEVENTY_PERCENT_RULE - now.rehab) / 1000) * 1000;
 	const ruleTip =
 		rule > 0
 			? `The 70% rule says pay no more than ${money(rule)} (70% of the ${money(now.arv)} sale price, minus rehab). You’re ${now.price <= rule ? 'under it' : `${money(now.price - rule)} over it`}.`
@@ -570,7 +533,6 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 	result.review = flipReview(now, rule, loanCosts);
 	result.tips.push(...result.review);
 
-	// 1. A lower offer.
 	const p = edge((x) => meets(at('price', x)), 0, now.price, true);
 	if (p != null && p > 0) {
 		const offer = Math.floor(p / 1000) * 1000;
@@ -586,7 +548,6 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 		);
 	}
 
-	// 2. A tighter rehab.
 	if (now.rehab > 0) {
 		const r = edge((x) => meets(at('rehab', x)), 0, now.rehab, true);
 		if (r != null) {
@@ -605,7 +566,6 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 		}
 	}
 
-	// 2b. Cheaper money.
 	if (now.loan > 0) {
 		const pts = edge((x) => meets(at('points', x)), 0, now.points, true);
 		if (pts != null && pts < now.points) {
@@ -640,7 +600,6 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 		}
 	}
 
-	// 2c. A cheaper sale.
 	if (now.sellClosing > 0) {
 		const c = edge((x) => meets(at('sellClosing', x)), 0, now.sellClosing, true);
 		const floor = Math.round(now.arv * 0.02);
@@ -664,7 +623,6 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 		}
 	}
 
-	// 3. A higher sale price, only if the comps hold it up.
 	const a = edge((x) => meets(at('arv', x)), now.arv, now.arv * 2, false);
 	if (a != null && a > now.arv) {
 		const sale = Math.ceil(a / 1000) * 1000;
@@ -681,7 +639,6 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 		);
 	}
 
-	// 4. A faster flip.
 	if (now.months > 1) {
 		const m = edge((x) => meets(at('months', x)), 1, now.months, true);
 		const months = m == null ? null : Math.floor(m);
@@ -699,7 +656,6 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 		}
 	}
 
-	// Nothing alone: a lower offer with a 15% leaner rehab, or the closest it gets.
 	if (!result.levers.length) {
 		const leaner = Math.floor((now.rehab * 0.85) / 1000) * 1000;
 		const q = edge(

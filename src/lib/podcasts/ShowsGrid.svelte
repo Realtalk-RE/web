@@ -2,7 +2,6 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 
-	/** Every show in the network as a card, plus the network's other places. */
 	let { shows = [], onpick } = $props();
 
 	const more = [

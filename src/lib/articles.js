@@ -1,9 +1,5 @@
 import { cached, forget } from '#lib/cache.js';
 
-/**
- * An article's URL name: the headline's first eight words, then its id. Mirrors Slug() in
- * apps/server/internal/articles/http.go, for an API too old to send `slug`.
- */
 export function slugFor(headline, id) {
 	const words = String(headline ?? '')
 		.toLowerCase()
@@ -15,7 +11,6 @@ export function slugFor(headline, id) {
 	return words.length ? `${words.join('-')}-${id}` : String(id);
 }
 
-/** The id at the end of a slug (a bare id is a slug too, so old /news/<id> links work). */
 export function idFromSlug(slug) {
 	const match = /(?:^|-)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(
 		slug ?? ''
@@ -119,10 +114,8 @@ export async function listArticles() {
 	return (body.articles ?? []).map(toArticle);
 }
 
-/**
- * One published article by slug, or null if there's none (unknown, or not published yet).
- * Falls back to the feed when the API has no single-article route yet.
- */
+const OUR_OWN_404 = 'article not found';
+
 export async function getArticle(slug) {
 	const id = idFromSlug(slug);
 	if (!id) return null;
@@ -130,8 +123,7 @@ export async function getArticle(slug) {
 	if (res.ok) return toArticle((await res.json()).article);
 	if (res.status === 404) {
 		const body = await res.json().catch(() => ({}));
-		// Our 404 says "article not found"; anything else is an API without the route.
-		if (body?.error === 'article not found') return null;
+		if (body?.error === OUR_OWN_404) return null;
 	} else if (res.status !== 401) {
 		throw new Error('Could not load this story.');
 	}
@@ -139,10 +131,6 @@ export async function getArticle(slug) {
 	return articles.find((a) => a.id === id) ?? null;
 }
 
-/**
- * Share a story: the system share sheet where there is one, else copy the link. Resolves true
- * when the link was copied (so the page can say "Link copied"); closing the sheet isn't an error.
- */
 export async function shareStory(title, url = window.location.href) {
 	try {
 		if (navigator.share) {
@@ -156,7 +144,6 @@ export async function shareStory(title, url = window.location.href) {
 	}
 }
 
-/** A review request failed; `status` is the HTTP status (403 = not a reviewer). */
 export class ReviewError extends Error {
 	constructor(message, status) {
 		super(message);
@@ -177,22 +164,15 @@ async function reviewRequest(token, method, path, body, url = `/api/v1/review/ar
 	return data;
 }
 
-/** The review queue for one status: 'pending_review' | 'published' | 'rejected'. */
 export async function listReview(token, status) {
 	const body = await reviewRequest(token, 'GET', `?status=${encodeURIComponent(status)}`);
 	return (body.articles ?? []).map((a) => ({ ...toArticle(a), status: a.status }));
 }
 
-/** Publish, reject, or send a story back to the queue. */
 export function setReviewStatus(token, id, status) {
 	return reviewRequest(token, 'PATCH', `/${encodeURIComponent(id)}`, { status });
 }
 
-/**
- * Whether the signed-in person may edit stories on the site (their verified email is on the
- * server's ARTICLE_EDITOR_EMAILS, or their account on ARTICLE_REVIEWERS). False on any error,
- * so a reader never sees Edit by mistake; the server checks again on save anyway.
- */
 export async function isEditor(token) {
 	if (!token) return false;
 	try {

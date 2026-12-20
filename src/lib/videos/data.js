@@ -1,9 +1,5 @@
-// The channel's finished videos from apps/server's GET /api/v1/videos (the same YouTube
-// check that drives the live banner), shaped like VideoRail's `videos` prop. Empty when the
-// channel isn't configured or YouTube can't be reached, so the rail simply hides.
 import { cached } from '#lib/cache.js';
 
-/** One /api/v1/videos item → a VideoRail video. */
 export function toVideo(v) {
 	return {
 		image: v.thumbnail,
@@ -45,7 +41,6 @@ export function embedUrl(url) {
 	return `https://www.youtube-nocookie.com/embed/${id}?${params}`;
 }
 
-/** The channel's latest videos, newest first, or [] when they can't load. */
 export async function listVideos(limit = 6) {
 	try {
 		const body = await cached(`videos:latest:${limit}`, async () => {

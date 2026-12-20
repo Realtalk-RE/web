@@ -1106,15 +1106,12 @@ const REHAB_LABOR_SHARE = {
 	exteriorPaint: 0.8
 };
 
-// Rough national installed cost: rooms per sq ft (walls, trim, doors, lights; floors and
-// paint are separate sections), kitchens and baths per room.
 const REHAB_LEVELS = {
 	cosmetic: { label: 'Cosmetic', perSqft: 4, kitchen: 12000, bath: 6000 },
 	moderate: { label: 'Moderate', perSqft: 16, kitchen: 25000, bath: 12000 },
 	full: { label: 'Full gut', perSqft: 40, kitchen: 45000, bath: 22000 }
 };
 
-// Flooring: rough national installed cost per sq ft, and the labor share of it.
 const REHAB_FLOORS = {
 	vinyl: { label: 'Vinyl plank', installed: 5, share: 0.5 },
 	thickVinyl: { label: 'Thick vinyl plank', installed: 6, share: 0.45 },
@@ -1122,20 +1119,16 @@ const REHAB_FLOORS = {
 	carpet: { label: 'Carpet', installed: 4, share: 0.5 }
 };
 
-// Paint and outdoor work: rough national installed cost per unit. The labor part is
-// this × the labor share × local labor; materials are priced at Home Depot like the rest.
 const REHAB_INSTALLED = {
-	interiorPaint: 3, // per sq ft of floor
-	fence: 35, // per foot, 6 ft wood privacy fence
-	patio: 20, // per sq ft, pavers on gravel
-	lawn: 1.5, // per sq ft, sod with prep
-	rock: 3, // per sq ft, rock over weed barrier
-	exteriorPaint: 3 // per sq ft of living space
+	interiorPaint: 3,
+	fence: 35,
+	patio: 20,
+	lawn: 1.5,
+	rock: 3,
+	exteriorPaint: 3
 };
 
-// Typical sizes used when a size box is left blank.
 const REHAB_SIZES = { bedroomSize: 150, livingSize: 300 };
-// Used when the house or basement size is left blank; matches those boxes' suggestions.
 const REHAB_GUESS = { sqft: 1600, basementSqft: 800 };
 
 export const SPACE_TYPES = {
@@ -1200,21 +1193,19 @@ const SPACE_BATH = {
 	full: { label: 'A full bathroom', say: 'a full bathroom', installed: 12000 }
 };
 const SPACE_COST = {
-	finish: { installed: 28, share: 0.6 }, // per sq ft: framing, insulation, drywall, wiring, lights
+	finish: { installed: 28, share: 0.6 },
 	extra: { share: 0.5 },
 	doorWall: { share: 0.55 },
-	newWall: { installed: 150, share: 0.55 }, // per foot: framed, sheathed, sided, insulated
-	bareWall: { installed: 5, share: 0.55 }, // per sq ft of floor: foam board and furring
-	window: { installed: 1200, share: 0.5 }, // each, cut in and trimmed
+	newWall: { installed: 150, share: 0.55 },
+	bareWall: { installed: 5, share: 0.55 },
+	window: { installed: 1200, share: 0.5 },
 	egress: { share: 0.6 },
-	plumbingRun: { installed: 3000, share: 0.7 }, // new water and drain lines to the bath
-	ejector: { installed: 2500, share: 0.5 }, // pumps a basement bath up to the sewer
+	plumbingRun: { installed: 3000, share: 0.7 },
+	ejector: { installed: 2500, share: 0.5 },
 	permit: 1500
 };
 const spaceWallFeet = (sqft) => 3 * Math.sqrt(sqft);
 
-// The parts of the house the user picks from, and the questions each one asks (on top
-// of the ZIP, local labor and contingency, which every rehab asks).
 export const REHAB_SECTIONS = [
 	{ id: 'interior', label: 'Whole interior', asks: ['sqft', 'level'] },
 	{ id: 'kitchen', label: 'Kitchen', asks: ['level', 'kitchens'] },
@@ -1245,9 +1236,7 @@ export const REHAB_SECTIONS = [
 	}
 ];
 const REHAB_ALWAYS = new Set(['zip', 'sqft', 'beds', 'homeBaths', 'labor', 'contingency']);
-// What the page starts with before anything is picked: the old whole-house rehab.
 const REHAB_DEFAULT = ['interior', 'kitchen', 'baths', 'flooring', 'paint'];
-// Whole interior already covers the bedrooms and living areas, so they can't both be on.
 const REHAB_OVERLAP = {
 	interior: ['bedrooms', 'living'],
 	bedrooms: ['interior'],
@@ -1263,7 +1252,6 @@ export function rehabSections(values) {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const sqftText = (n) => Math.round(n).toLocaleString('en-US');
-// "a 1,600" but "an 800", "an 11,000" or "an 18,000".
 const aSqft = (n) => {
 	const t = sqftText(n);
 	return `${/^(8|11|18)(,|$)/.test(t) || t.startsWith('8') ? 'an' : 'a'} ${t}`;
@@ -1281,7 +1269,6 @@ const rehabCalculator = {
 	title: 'Your rehab',
 	source:
 		'Materials priced at Home Depot, labor adjusted to local contractor pay from the Bureau of Labor Statistics, plus a contingency',
-	// The "What's in the rehab?" buttons above the questions (drawn by the calculator page).
 	picker: {
 		key: 'sections',
 		title: 'What’s in the rehab?',
@@ -1554,12 +1541,10 @@ const rehabCalculator = {
 		const on = (id) => picked.includes(id);
 		const sections = REHAB_SECTIONS.filter((s) => on(s.id));
 		const asked = new Set(sections.flatMap((s) => s.asks));
-		// Answers to hidden questions are ignored. A blank room count means one.
 		const amount = (k) => (asked.has(k) ? num(values[k]) : 0);
 		const count = (k) => (asked.has(k) ? num(values[k], 1) : 0);
 		const size = (k) => (asked.has(k) ? num(values[k], REHAB_SIZES[k]) : 0);
 
-		// A blank house or basement size uses the size the box suggests.
 		const guess = (k) => asked.has(k) && blank(values[k]);
 		const sqftEstimated = guess('sqft');
 		const sqft = sqftEstimated ? REHAB_GUESS.sqft : amount('sqft');
@@ -1594,7 +1579,6 @@ const rehabCalculator = {
 		const bathKey = SPACE_BATH[values.spaceBath] ? values.spaceBath : 'none';
 		const spaceBath = spaceOn ? SPACE_BATH[bathKey] : SPACE_BATH.none;
 
-		// Floor area of the rooms picked; flooring and paint default to it when left blank.
 		const roomsSqft = on('interior')
 			? sqft
 			: bedroomCount * bedroomSize + livingSize + basementSqft;
@@ -1843,7 +1827,6 @@ const rehabCalculator = {
 			contingencyEstimated,
 			contingency,
 			cushion,
-			// Cost per square foot only makes sense when the whole house is in the rehab.
 			perSqftBase: on('interior') ? sqft : 0,
 			total: subtotal + contingency
 		};

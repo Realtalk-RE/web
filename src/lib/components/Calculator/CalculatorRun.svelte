@@ -1,10 +1,4 @@
 <script>
-	/**
-	 * RealTalk CalculatorRun — canvas artboard N6 "Analyze · Recent runs". A past run as one
-	 * link: a 52px photo raised in a 3px Paper frame, the home in Body 600, the calculator,
-	 * estimates and date in meta Ink 2, and the answer at the end (rule 02: Up green when
-	 * positive, Ink when not).
-	 */
 	import { money } from './cashFlow.js';
 
 	let { href = '#', image = '', title = '', meta = '', cashFlow = 0 } = $props();
@@ -37,7 +31,6 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 
-	/* A 19px frame 3px around a 16px photo (nested radius: outer − inset). */
 	.rt-calc-run__frame {
 		flex: none;
 		padding: var(--rt-space-1);

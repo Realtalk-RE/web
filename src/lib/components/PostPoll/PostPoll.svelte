@@ -1,20 +1,11 @@
 <script>
-	/**
-	 * RealTalk PostPoll — a poll inside a post, made in the ThreadComposer ("Yes" / "No",
-	 * up to four options). Before you vote: one 44px outlined pill per option. After you vote,
-	 * or once it ends: result bars filled to each option's share — the leader on a 10% Blue
-	 * wash in Blue Text 600 (the DealPoll convention), the rest in a faint Ink wash — with a
-	 * check on your pick. A Meta line under it: "128 votes · Ends in 23h", or "Final results".
-	 * Percentages are rounded from `options[].votes`. `onvote(id)` votes or changes a vote;
-	 * `onunvote()` takes it back while the poll is open.
-	 */
 	import Icon from '../Icon/Icon.svelte';
 
 	let {
-		options = [], // [{ id, label, votes }]
+		options = [],
 		myVote = '',
 		closed = false,
-		endsLabel = '', // e.g. 'Ends in 23h'
+		endsLabel = '',
 		onvote,
 		onunvote
 	} = $props();

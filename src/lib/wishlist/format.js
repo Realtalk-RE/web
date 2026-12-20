@@ -2,11 +2,6 @@ const MAX_TITLE = 200;
 const MAX_SPECS = 120;
 const MAX_IMAGE = 2048;
 
-/**
- * @param {'list' | 'save' | 'remove'} action
- * @param {number} status
- * @param {string} [detail]
- */
 export function errorMessage(action, status, detail = '') {
 	const what = { list: 'load your wishlist', save: 'save this home', remove: 'remove this home' }[
 		action
@@ -18,7 +13,6 @@ export function errorMessage(action, status, detail = '') {
 	return `Couldn’t ${what}. The server returned error ${status}. Try again.`;
 }
 
-/** @param {any} item */
 export function toSaved(item) {
 	return {
 		id: item.listing_id,
@@ -31,10 +25,6 @@ export function toSaved(item) {
 	};
 }
 
-/**
- * @param {string} market
- * @param {{ title?: string, specs?: string, image?: string, price: number }} listing
- */
 export function toSaveBody(market, listing) {
 	const image = listing.image ?? '';
 	return {

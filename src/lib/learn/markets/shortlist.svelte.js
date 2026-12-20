@@ -1,5 +1,3 @@
-// Markets a member saved while exploring, kept in this browser (later: on the account, see
-// docs/server-todo.md §11). Compare opens with up to three of them.
 const KEY = 'rt-market-shortlist';
 export const SHORTLIST_MAX = 12;
 
@@ -15,7 +13,6 @@ function load() {
 export const shortlist = $state({ ids: [] });
 let loaded = false;
 
-/** Reads the saved list once, in the browser. */
 export function loadShortlist() {
 	if (loaded || typeof window === 'undefined') return;
 	loaded = true;
@@ -26,7 +23,7 @@ function save() {
 	try {
 		localStorage.setItem(KEY, JSON.stringify(shortlist.ids));
 	} catch {
-		// storage blocked: the list still works until the page closes
+		return;
 	}
 }
 
@@ -39,6 +36,7 @@ export function toggleSaved(id) {
 	save();
 }
 
-/** The compare page with the first three saved markets. */
+const COMPARE_MAX = 3;
+
 export const compareHref = (ids = shortlist.ids) =>
-	`/map/markets/compare?ids=${ids.slice(0, 3).map(encodeURIComponent).join(',')}`;
+	`/map/markets/compare?ids=${ids.slice(0, COMPARE_MAX).map(encodeURIComponent).join(',')}`;

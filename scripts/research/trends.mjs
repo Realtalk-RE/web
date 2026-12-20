@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-/**
- * Builds src/lib/server/research/trends.json, the monthly lines Your market charts: Zillow home
- * values and rent, and Realtor.com days on market, homes for sale and new listings (all free).
- * The copy it writes ships with the site, so charts work the moment it starts; the live web
- * service then re-reads the same sources every day (src/lib/server/research/live.js).
- *
- *   pnpm research:trends              uses downloads cached in .cache/research
- *   pnpm research:trends --refresh    downloads fresh copies first (run it monthly)
- */
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

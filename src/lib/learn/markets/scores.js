@@ -1,54 +1,15 @@
-/**
- * The market scores, each 1–10 and worked out from the market's own numbers so anyone can see
- * why it scored what it did:
- *
- * - Cash flow (long-term rentals): the likelihood of finding a cash-flowing rental (the share of
- *   neighborhoods where a typical rental cash flows, and the market's typical cash flow), low
- *   crime, and rents and values rising; then jobs, industry diversity, wages and population.
- * - Growth: jobs, people moving in, population, and rent and home value growth.
- * - Short-term rental: only the likelihood of finding a cash-flowing short-term rental and the
- *   risk of regulations shutting it down (David, December 4, 2026). Not safety, not long-term
- *   rent. Until real short-term rental income is available (paid, docs/paid-services.md), it
- *   stands in with vacation demand (vacation homes, lodging jobs per 1,000 residents) against
- *   home prices, so it shows demand, not income. Regulations come in once the list exists.
- * - Flip: in David's order (December 4, 2026): homes sell fast; higher-priced homes that are
- *   selling (more margin); enough inventory and sales to buy and sell; older homes (more that
- *   need updating); low crime (the buyer is a homeowner). Then jobs, wages and, once there's a
- *   source, school scores.
- * - BRRRR: a BRRRR has to cash flow when it's done and should get all its money back on a 100%
- *   refinance (David, December 4, 2026). So it's the long-term rental score (60%) plus the
- *   refinance odds (40%): lots of homes that still need a rehab, and a big gap between what a
- *   cheap home costs and what a typical one is worth. Higher prices don't count. A market where
- *   rentals rarely cash flow, or where the gap is too small to refinance everything out, is
- *   capped at 4 (BRRRR below).
- * - Safety: violent and property crime. Not shown as its own meter; Find my market and
- *   RealTalk Recommends use it.
- *
- * Crime (David, December 4, 2026): violent crime scores 0 at 5.5 per 1,000 residents (about the
- * worst 5% of markets) and property crime at 25, so high-crime markets actually lose points.
- *
- * Each factor scores 0–10 between a weak and a strong value, then the factors are averaged by
- * weight. A factor counts only when the number exists; a score needs its `required` factor and
- * at least `min` factors, otherwise it's null instead of a guess. The cut-offs are a starting
- * point to tune with David.
- */
 const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
-/** People moving in, net, per 1,000 residents (worked out from the server's numbers). */
 export const migrationRate = (m = {}) =>
 	isNum(m.net_migration) && m.population > 0 ? (m.net_migration / m.population) * 1000 : undefined;
 
 export const SCORES = {
-	// Long-term rentals (David, December 4, 2026): the likelihood of finding a cash-flowing
-	// property that doesn't have a lot of crime and is likely to get better over time. Secondary:
-	// employment, industry diversity, wage growth and population growth.
 	cashflow: {
 		title: 'Cash flow',
 		required: 'cash_flow_monthly',
 		min: 3,
 		factors: [
-			// Primary: finding a property that cash flows
 			{
 				key: 'cash_flow_zip_share',
 				label: 'Neighborhoods where rentals cash flow',
@@ -63,7 +24,6 @@ export const SCORES = {
 				strong: 300,
 				weight: 1.5
 			},
-			// Primary: not a lot of crime
 			{
 				key: 'violent_crime_per_1000',
 				label: 'Violent crime',
@@ -78,10 +38,8 @@ export const SCORES = {
 				strong: 10,
 				weight: 0.5
 			},
-			// Primary: getting better over time
 			{ key: 'rent_growth_1y', label: 'Rents rising', weak: -2, strong: 5, weight: 1 },
 			{ key: 'price_growth_1y', label: 'Home values rising', weak: -3, strong: 6, weight: 0.75 },
-			// Secondary
 			{ key: 'job_growth_1y', label: 'Job growth', weak: -0.5, strong: 2.5, weight: 0.5 },
 			{ key: 'unemployment_rate', label: 'Unemployment', weak: 7, strong: 3, weight: 0.25 },
 			{
@@ -92,7 +50,6 @@ export const SCORES = {
 				weight: 0.5
 			},
 			{ key: 'wage_growth_1y', label: 'Wage growth', weak: 0, strong: 5, weight: 0.5 },
-			// Where wages are likely to rise next: higher-paying employers on the way.
 			{
 				key: 'higher_pay_jobs_per_1000',
 				lift: true,
@@ -111,9 +68,6 @@ export const SCORES = {
 		],
 		labels: ['Weak', 'Fair', 'Good', 'Strong']
 	},
-	// Big employers moving in count too (David, December 4, 2026): announced chip plants, data
-	// centers, warehouses, factories and headquarters, per 1,000 residents, and the money behind
-	// them. They only count where something was announced (`lift`).
 	growth: {
 		title: 'Growth',
 		min: 2,
@@ -153,9 +107,6 @@ export const SCORES = {
 		],
 		labels: ['Low', 'Fair', 'Good', 'Strong']
 	},
-	// Weights are percentages of the whole (David, December 4, 2026): days on market 30,
-	// higher-priced homes that sell 22, inventory and sales 18, older homes 12, low crime 8,
-	// jobs and wages 10. Until crime numbers arrive, the rest share its 8%.
 	flip: {
 		title: 'Flip',
 		required: 'days_on_market',
@@ -198,10 +149,6 @@ export const SCORES = {
 		],
 		labels: ['Weak', 'Fair', 'Good', 'Strong']
 	},
-	// The odds of a 100% refinance on a BRRRR (David, December 4, 2026): homes that still need a
-	// rehab, and a big gap between buying cheap and the value after the rehab. Lenders lend about
-	// 75% of the value after repairs, so buying in the cheapest third and putting in a rehab of
-	// about a quarter of the price needs a typical home worth about 67% more than a cheap one.
 	refi: {
 		title: '100% refinance odds',
 		required: 'value_gap',
@@ -257,7 +204,6 @@ export const SCORES = {
 	}
 };
 
-/** Weak / Fair / Good / Strong (or the score's own words) for a 1–10 score. */
 export function scoreLabel(kind, score) {
 	const [low, fair, good, high] = SCORES[kind].labels;
 	if (score >= 7.5) return high;
@@ -266,7 +212,6 @@ export function scoreLabel(kind, score) {
 	return low;
 }
 
-/** { score: 1–10 with one decimal, label, factors: [{ label, points }] } or null. */
 export function score(kind, metrics = {}) {
 	const def = SCORES[kind];
 	const m = { ...metrics, migration_per_1000: migrationRate(metrics) };
@@ -278,14 +223,11 @@ export function score(kind, metrics = {}) {
 		.filter((f) => !f.lift && isNum(m[f.key]))
 		.map((f) => ({ ...f, points: points(f) }));
 	if (base.length < def.min) return null;
-	// A `lift` factor (big employers moving in) only ever raises a score: it counts when the
-	// market has some and it beats the market's other numbers. The list isn't complete, so
-	// having none found, or a small one, mustn't count against a market.
-	const lifts = def.factors
+	const liftsThatRaiseTheScore = def.factors
 		.filter((f) => f.lift && isNum(m[f.key]) && m[f.key] > 0)
 		.map((f) => ({ ...f, points: points(f) }))
 		.filter((f) => f.points > average(base));
-	const scored = [...base, ...lifts];
+	const scored = [...base, ...liftsThatRaiseTheScore];
 	const raw = average(scored);
 	const value = Math.round(clamp(1 + (raw / 10) * 9, 1, 10) * 10) / 10;
 	return {
@@ -296,26 +238,20 @@ export function score(kind, metrics = {}) {
 }
 
 export const BRRRR = {
-	// A BRRRR is still a long-term rental, so crime counts on its own too (David, December 4, 2026).
 	rentalShare: 0.5,
 	refiShare: 0.3,
 	safetyShare: 0.2,
-	/** Under this gap (in percent), even a home with no rehab can't refinance all the money out. */
 	minValueGap: 33,
-	/** Under this share of neighborhoods where rentals cash flow, the score is capped. */
 	minCashFlowZips: 10,
-	/** Where neighborhoods can't be counted: a typical rental losing more than this a month. */
 	minTypicalCashFlow: -400,
 	cap: 4,
 	title: 'BRRRR',
 	labels: ['Weak', 'Fair', 'Good', 'Strong']
 };
 
-/** The BRRRR score from the long-term rental and refinance scores, with the two checks. */
 export function brrrrScore(rental, refi, metrics = {}, safety = null) {
 	if (!rental || !refi) return null;
 	const b = BRRRR;
-	// Without crime numbers, the other two keep their proportions rather than guessing.
 	const parts = [
 		{ label: 'Long-term rental score', s: rental, share: b.rentalShare },
 		{ label: '100% refinance odds', s: refi, share: b.refiShare },
@@ -360,12 +296,6 @@ export function brrrrScore(rental, refi, metrics = {}, safety = null) {
 	};
 }
 
-/**
- * Short-term rental rules only ever lower the STR score (David, December 4, 2026): open changes
- * nothing, a permit takes a little off, owner-occupied only, caps or minimum stays cap it at 6,
- * and a ban caps it at 3. `str_rules_level` is the most permissive researched place in the
- * market (0 banned … 3 open); unresearched markets keep their demand score.
- */
 export const STR_RULES = {
 	levels: ['banned', 'restricted', 'permit', 'open'],
 	permit: { minus: 0.3 },
@@ -389,7 +319,6 @@ export function strRulesApplied(str, metrics = {}) {
 	return { ...str, score: value, label: scoreLabel('str', value), note: why };
 }
 
-/** Every score for a market or neighborhood. */
 export function scoresFor(metrics = {}) {
 	const out = {
 		cashflow: score('cashflow', metrics),

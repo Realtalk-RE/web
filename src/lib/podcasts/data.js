@@ -8,7 +8,6 @@ const dateLabel = (iso) =>
 		? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 		: '';
 
-/** @param {any} e */
 export function toEpisode(e) {
 	return {
 		id: e.id,
@@ -27,7 +26,6 @@ export function toEpisode(e) {
 	};
 }
 
-/** @returns {Promise<{ id: string, name: string, note: string }[]>} */
 export async function listShows() {
 	try {
 		const body = await cached('podcasts:index', async () => {
@@ -35,7 +33,7 @@ export async function listShows() {
 			if (!res.ok) throw new Error('Could not load podcasts.');
 			return res.json();
 		});
-		return (body?.shows ?? []).map((/** @type {any} */ s) => ({
+		return (body?.shows ?? []).map((s) => ({
 			id: s.id,
 			name: s.name,
 			note: s.note
@@ -45,7 +43,6 @@ export async function listShows() {
 	}
 }
 
-/** @param {string} showId */
 export async function listEpisodes(showId, limit = 200) {
 	const body = await cached(`podcasts:episodes:${showId}:${limit}`, async () => {
 		const res = await fetch(

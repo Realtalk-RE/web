@@ -2,11 +2,6 @@ import QRCode from 'qrcode';
 import { formatValue } from '#lib/components/Calculator/calculators.js';
 import { calculationFor, calculationHref } from './reviewDeal.js';
 
-// A shareable image of a calculator result: 1080 × 1350 (a 4:5 social post). It shows the
-// calculator, the headline number and up to three figures behind it, never a street address,
-// and a QR code that opens the same calculator with the same numbers. Drawn in the browser
-// from the design tokens, so it always matches the site.
-
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;
 const PRIVATE_KEYS = ['address'];
@@ -27,13 +22,11 @@ function tokens() {
 	};
 }
 
-/** A CSS color as #rrggbb, which the QR library needs. */
 function hex(ctx, color) {
 	ctx.fillStyle = color;
 	return ctx.fillStyle.startsWith('#') ? ctx.fillStyle : '#000000';
 }
 
-/** The calculator link the QR code opens: same calculator, same numbers, no address. */
 export function cardLink(origin, calculator, values) {
 	const safe = Object.fromEntries(
 		Object.entries(values ?? {}).filter(([key]) => !PRIVATE_KEYS.includes(key))
@@ -51,7 +44,6 @@ function fitText(ctx, text, maxWidth, size, weight, font) {
 	return s;
 }
 
-/** Draws the card and resolves to a PNG Blob. */
 export async function drawDealCard({ calculator, values, summary, city = '', origin }) {
 	const canvas = document.createElement('canvas');
 	canvas.width = CARD_WIDTH;

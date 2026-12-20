@@ -31,8 +31,6 @@
 
 	const hintFor = (group) => group.steps.find((s) => s.key === focusKey)?.hint ?? group.hint;
 
-	// The last box's hint stays up after you leave it. Clearing it on blur moved the form up
-	// mid-click, so pressing Run straight from a box missed the button.
 	function tidy(s) {
 		if (s.options || draft[s.key] == null) return;
 		const next = pretty(s, draft[s.key]);

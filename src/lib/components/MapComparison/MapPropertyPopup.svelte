@@ -1,10 +1,5 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk MapPropertyPopup — the floating card a map pin opens: image, price (w/
-	 * strikethrough), specs, Rent/Costs/Cash flow row, similar-homes thumbnails, View home
-	 * CTA. Lives alongside MapComparison, not reused elsewhere.
-	 */
 	let {
 		price,
 		originalPrice,
@@ -12,7 +7,7 @@
 		rent,
 		costs,
 		cashFlow,
-		similar = [], // [{ price }]
+		similar = [],
 		onclose,
 		onviewhome
 	} = $props();
