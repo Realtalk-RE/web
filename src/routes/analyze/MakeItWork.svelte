@@ -80,6 +80,13 @@
 		});
 	}
 
+	function solveOnEnter(e) {
+		if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+		e.preventDefault();
+		e.stopPropagation();
+		solve();
+	}
+
 	function tryIt(lever) {
 		if (!original) original = { ...values };
 		const set = lever.set ?? { [lever.key]: lever.value };
@@ -196,13 +203,7 @@
 				e.preventDefault();
 				solve();
 			}}
-			onkeydowncapture={(e) => {
-				// The design-system Input moves to the next box on Enter; here Enter means Show me.
-				if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
-				e.preventDefault();
-				e.stopPropagation();
-				solve();
-			}}
+			onkeydowncapture={solveOnEnter}
 		>
 			<Input
 				label={goalNow.unit === '$' ? 'Profit you want ($)' : 'Return you want (%)'}

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'svelte/compiler';
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -20,7 +21,7 @@ const hashed = { quotes: '"\'' };
 
 const SCRIPT_TYPES = new Set(['.js', '.cjs', '.mjs', '.ts']);
 const MARKUP_TYPES = new Set(['.html', '.svg']);
-const HASH_TYPES = new Set(['.py', '.sh', '.yaml', '.yml', '.toml']);
+const HASH_TYPES = new Set(['.py', '.sh', '.yaml', '.yml', '.toml', '.txt']);
 const HASH_NAMES = new Set([
 	'Dockerfile',
 	'.gitignore',
@@ -135,21 +136,18 @@ function commentsInMarkup(source) {
 }
 
 function commentsInSvelte(source) {
-	const found = [];
-	const block = new RegExp('<(script|style)\\b[^>]*>([\\s\\S]*?)</\\1>', 'g');
-	let template = source;
-	for (const match of source.matchAll(block)) {
-		const bodyStart = match.index + match[0].indexOf('>') + 1;
-		const language = match[1] === 'style' ? styles : script;
-		for (const comment of commentsInCode(match[2], language)) {
-			found.push({ index: bodyStart + comment.index, text: comment.text });
+	const ast = parse(source, { modern: true });
+	const found = ast.comments.map((comment) => ({ index: comment.start, text: comment.value }));
+	JSON.stringify(ast.fragment, (key, node) => {
+		if (node?.type === 'Comment') found.push({ index: node.start, text: node.data });
+		return node;
+	});
+	if (ast.css) {
+		for (const comment of commentsInCode(ast.css.content.styles, styles)) {
+			found.push({ index: ast.css.content.start + comment.index, text: comment.text });
 		}
-		template =
-			template.slice(0, match.index) +
-			match[0].replace(new RegExp('[^\\n]', 'g'), ' ') +
-			template.slice(match.index + match[0].length);
 	}
-	return found.concat(commentsInMarkup(template));
+	return found;
 }
 
 function commentsAfterHash(source) {
@@ -186,8 +184,8 @@ function commentsIn(file, source) {
 	return [];
 }
 
-function isAllowed(comment) {
-	if (comment.index === 0 && comment.text.startsWith('!')) return true;
+function isAllowed(comment, source) {
+	if (comment.index === 0 && source.startsWith('#!')) return true;
 	const text = comment.text.replace(new RegExp('^[\\s*!]+'), '');
 	return ALLOWED_STARTS.some((start) => text.startsWith(start));
 }
@@ -211,7 +209,7 @@ for (const file of files) {
 	const comments = commentsIn(file, source);
 	scanned++;
 	for (const comment of comments) {
-		if (isAllowed(comment)) continue;
+		if (isAllowed(comment, source)) continue;
 		const excerpt = comment.text.replace(new RegExp('\\s+', 'g'), ' ').trim().slice(0, 70);
 		failures.push(`${file}:${lineOf(source, comment.index)} comment: ${excerpt}`);
 	}
