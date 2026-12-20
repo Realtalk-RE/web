@@ -181,6 +181,7 @@
 		gap: 0.75rem;
 		padding: var(--rt-space-5) 1.5rem;
 		border-radius: inherit;
+		corner-shape: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);

@@ -28,6 +28,7 @@
 		height: 100%;
 		padding: var(--rt-space-5);
 		border-radius: inherit;
+		corner-shape: inherit;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
