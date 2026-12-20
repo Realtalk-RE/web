@@ -6,6 +6,11 @@
 	import ThreadView from '#lib/forums/ThreadView.svelte';
 	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
 	import { relatedLinks } from '#lib/related.js';
+	import FeedbackDone from '#lib/vault/FeedbackDone.svelte';
+	import { dealForPost } from '#lib/vault/deals.js';
+	import { browser } from '$app/environment';
+
+	const deal = $derived(browser ? dealForPost(page.params.id) : null);
 
 	let title = $state('Thread');
 	const home = () => goto(resolve('/'));
@@ -15,6 +20,11 @@
 	<FeedColumn {title} framed>
 		<a class="thread__back" href={resolve('/')}>Back to the feed</a>
 		<ThreadView id={page.params.id} bind:title onback={home} />
+		{#if deal}
+			<div class="thread__deal">
+				{#key deal.id}<FeedbackDone {deal} />{/key}
+			</div>
+		{/if}
 		<div class="thread__related">
 			<RelatedLinks links={relatedLinks({ kind: 'thread' })} />
 		</div>
@@ -31,6 +41,9 @@
 	}
 	.thread :global(.rt-feed-column) {
 		width: min(100%, 40rem);
+	}
+	.thread__deal {
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
 	}
 	.thread__related {
 		padding: var(--rt-space-4) var(--rt-gutter) 0;

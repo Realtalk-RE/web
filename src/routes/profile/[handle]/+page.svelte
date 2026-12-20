@@ -22,6 +22,7 @@
 	import FollowList from '#lib/forums/FollowList.svelte';
 	import * as api from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
+	import { dealProperty } from '#lib/forums/dealEmbed.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import { listPublicDoors } from '#lib/portfolio/api.js';
@@ -279,6 +280,8 @@
 		{#if p.embed?.kind === 'property'}
 			<PropertyCard {...p.embed.property} cityLabel={p.cityLabel} />
 		{:else if p.embed?.kind === 'calculation'}
+			{@const dealCard = dealProperty(p.embed.calculation)}
+			{#if dealCard}<PropertyCard {...dealCard} cityLabel={p.cityLabel} />{/if}
 			<ReceiptPrinter animate={false} label="Shared calculation">
 				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
 			</ReceiptPrinter>

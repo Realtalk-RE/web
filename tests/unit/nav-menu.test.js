@@ -26,11 +26,11 @@ test('Deal funnel holds the pipeline and its stages, My doors and Support servic
 	assert.ok(labels.indexOf('Deal pipeline') < labels.indexOf('My doors'));
 	assert.ok(labels.indexOf('My doors') < labels.indexOf('Support services'));
 	for (const stage of DEAL_STAGES) {
-		assert.ok(funnel.items.some((item) => item.href === `/deals#${stage.id}` && item.step));
+		assert.ok(funnel.items.some((item) => item.href === `/deals/stage/${stage.id}` && item.step));
 	}
 	assert.deepEqual(
 		DEAL_STAGES.map((stage) => stage.label),
-		['Watchlist', 'Analyze', 'Offer', 'Escrow']
+		['Watchlist', 'Analyze', 'Offer', 'Escrow', 'Post closing']
 	);
 });
 

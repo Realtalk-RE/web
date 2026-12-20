@@ -84,8 +84,11 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 	await page.getByLabel('Add your own step to Offer').fill('Ask about the roof');
 	await page.getByRole('button', { name: 'Add', exact: true }).first().click();
 	await expect(page.getByText('Ask about the roof')).toBeVisible();
-	await page.getByText('Get pre-approved').click();
-	await expect(page.getByText('1 of 14 steps done')).toBeVisible();
+	await page.getByRole('button', { name: 'Mark done' }).click();
+	await expect(page.getByRole('heading', { name: 'Get an agent', level: 3 })).toBeVisible();
+	await expect(
+		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /Offer/ })
+	).toContainText('1 of 4 done');
 
 	await page.goto('/deals');
 	await moveTo('Offer, 1 deal', 'Escrow');

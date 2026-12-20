@@ -1,5 +1,7 @@
 <script>
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
+	import ReminderList from '#lib/vault/ReminderList.svelte';
+	import { reminders } from '#lib/vault/reminders.svelte.js';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import YourMarket from '#lib/market/YourMarket.svelte';
 	import CityRent from '#lib/market/CityRent.svelte';
@@ -401,6 +403,9 @@
 		{#if !topic}
 			<h1 class="feed__sr-title">{title}</h1>
 			<BreakingBar />
+			{#if reminders.all.length}
+				<div class="feed__reminders"><ReminderList heading="Your reminders" limit={3} /></div>
+			{/if}
 		{/if}
 		{#if !topic && jumpItems.length}
 			<div class="feed__jump" class:feed__jump--leaving={leaving} ontransitionend={onRailHidden}>
@@ -515,6 +520,9 @@
 		flex-direction: column;
 		min-height: 0;
 		background: var(--rt-paper);
+	}
+	.feed__reminders {
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
 	}
 	.feed__sr-title {
 		position: absolute;

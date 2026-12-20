@@ -5,7 +5,7 @@ export const SECTIONS = [
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
 	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
-	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'podcasts' }
+	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'podcasts' }
 ];
 
 export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' };
@@ -16,7 +16,8 @@ export const DEAL_STAGES = [
 	{ id: 'watch', label: 'Watchlist' },
 	{ id: 'analyze', label: 'Analyze' },
 	{ id: 'offer', label: 'Offer' },
-	{ id: 'escrow', label: 'Escrow' }
+	{ id: 'escrow', label: 'Escrow' },
+	{ id: 'prep', label: 'Post closing' }
 ];
 
 export const MAP_TABS = [
@@ -62,7 +63,11 @@ const MENU_ITEMS = {
 	],
 	doors: [
 		{ label: 'Deal pipeline', href: '/deals' },
-		...DEAL_STAGES.map((stage) => ({ label: stage.label, href: `/deals#${stage.id}`, step: true })),
+		...DEAL_STAGES.map((stage) => ({
+			label: stage.label,
+			href: `/deals/stage/${stage.id}`,
+			step: true
+		})),
 		{ label: 'My doors', href: '/portfolio' },
 		{ label: 'Support services', href: '/services' },
 		{ label: 'Wishlist', href: '/wishlist' }

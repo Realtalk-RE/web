@@ -27,6 +27,7 @@
 		"test": "npm run test:e2e",
 		"research:build": "node scripts/research/build.mjs",
 		"research:trends": "node scripts/research/trends.mjs",
+		"research:zip-prices": "node scripts/research/zip-prices.mjs --refresh",
 		"research:summaries": "node --env-file-if-exists=.env scripts/research/summaries.mjs"
 	},
 	"devDependencies": {

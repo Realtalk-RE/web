@@ -288,7 +288,7 @@ export const section8CashFlowCalculator = {
 			],
 			totalNote: 'cash flow per month',
 			ratios: [
-				{ label: 'Cash on cash', value: f.coc, format: 'percent', up: f.coc >= 0 },
+				{ label: 'Cash-on-cash', value: f.coc, format: 'percent', up: f.coc >= 0 },
 				...(f.hasMarket
 					? [
 							{

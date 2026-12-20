@@ -1,20 +1,24 @@
 export const FORUM_GROUPS = [
 	{
 		id: 'start',
+		icon: 'graduation-cap',
 		title: 'Getting started',
 		forums: [
 			{
 				id: 'general',
+				icon: 'help',
 				label: 'New investor questions',
 				blurb: 'Ask anything. No question is too basic.'
 			},
 			{
 				id: 'financing',
+				icon: 'currency-dollar',
 				label: 'Financing and lending',
 				blurb: 'Loans, rates, down payments and finding a lender.'
 			},
 			{
 				id: 'ask-seeing-greene',
+				icon: 'mic',
 				label: 'Ask David',
 				blurb: 'Questions for David to answer on Seeing Greene.'
 			}
@@ -22,36 +26,48 @@ export const FORUM_GROUPS = [
 	},
 	{
 		id: 'strategies',
+		icon: 'layers',
 		title: 'Strategies',
 		forums: [
 			{
 				id: 'house-hacking',
+				icon: 'house-split',
 				label: 'House hacking',
 				blurb: 'Live in one unit or room and rent out the rest.'
 			},
-			{ id: 'brrrr', label: 'BRRRR', blurb: 'Buy, rehab, rent, refinance and repeat.' },
+			{
+				id: 'brrrr',
+				icon: 'refresh',
+				label: 'BRRRR',
+				blurb: 'Buy, rehab, rent, refinance and repeat.'
+			},
 			{
 				id: 'long-distance',
+				icon: 'map',
 				label: 'Long-distance investing',
 				blurb: 'Buying and running rentals in another city.'
 			},
 			{
 				id: 'short-and-mid-term-rentals',
+				icon: 'calendar',
 				label: 'Short-term and mid-term rentals',
 				blurb: 'Vacation, furnished and travel-nurse rentals.'
 			},
 			{
 				id: 'multifamily-and-commercial',
+				icon: 'grid',
 				label: 'Multifamily and commercial',
 				blurb: 'Duplexes up to apartment buildings, plus commercial.'
 			},
 			{
 				id: 'flips-and-fixers',
+				icon: 'wrench',
 				label: 'Flips and fixers',
 				blurb: 'Buying, fixing and selling, and big rehabs.'
 			},
 			{
 				id: 'land-and-new-builds',
+				icon: 'pin',
 				label: 'Land and new builds',
 				blurb: 'Lots, building and new construction.'
 			}
@@ -59,20 +75,24 @@ export const FORUM_GROUPS = [
 	},
 	{
 		id: 'running',
+		icon: 'key',
 		title: 'Running rentals',
 		forums: [
 			{
 				id: 'tenants-and-leases',
+				icon: 'people',
 				label: 'Tenants and leases',
 				blurb: 'Screening, leases, collecting rent and move-outs.'
 			},
 			{
 				id: 'property-management',
+				icon: 'briefcase',
 				label: 'Property management',
 				blurb: 'Managing it yourself or hiring a manager.'
 			},
 			{
 				id: 'contractor-bids',
+				icon: 'receipt',
 				label: 'Repairs and contractor bids',
 				blurb: 'Post a bid and ask if the price is fair.'
 			}
@@ -80,15 +100,18 @@ export const FORUM_GROUPS = [
 	},
 	{
 		id: 'money',
+		icon: 'bank',
 		title: 'Money and legal',
 		forums: [
 			{
 				id: 'taxes',
+				icon: 'percent',
 				label: 'Taxes',
 				blurb: 'Depreciation, write-offs, 1031 exchanges and tax pros.'
 			},
 			{
 				id: 'legal-and-insurance',
+				icon: 'shield',
 				label: 'Legal, LLCs and insurance',
 				blurb: 'Entities, contracts, liability and coverage.'
 			}
@@ -96,20 +119,24 @@ export const FORUM_GROUPS = [
 	},
 	{
 		id: 'deals',
+		icon: 'tag',
 		title: 'Deals',
 		forums: [
 			{
 				id: 'analyze-my-deal',
-				label: 'Analyze my deal',
+				icon: 'calculator',
+				label: 'Review my deal',
 				blurb: 'Post your numbers and let investors vote: would you buy it?'
 			},
 			{
 				id: 'just-closed',
+				icon: 'check',
 				label: 'Just closed',
 				blurb: 'Share a deal you closed and what you learned.'
 			},
 			{
 				id: 'partners-wanted',
+				icon: 'chat',
 				label: 'Deals and partners wanted',
 				blurb: 'Deals for sale, and partners or money wanted.'
 			}

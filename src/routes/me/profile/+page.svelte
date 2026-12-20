@@ -32,6 +32,8 @@
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import { listPublicDoors } from '#lib/portfolio/api.js';
 	import { publicDoorRow } from '#lib/portfolio/holdings.js';
+	import WorkWindows from '#lib/vault/WorkWindows.svelte';
+	import ReminderList from '#lib/vault/ReminderList.svelte';
 
 	const ctx = useClerkContext();
 	const wide = viewportVariant(1024);
@@ -403,6 +405,10 @@
 					onphoto={openPhoto}
 				/>
 				<SocialLinks {profile} />
+				<div class="me-profile__work" id="reminders">
+					<ReminderList heading="Your reminders" limit={20} hideWhenEmpty={false} />
+				</div>
+				<div class="me-profile__work"><WorkWindows /></div>
 				<div class="me-profile__tabs">
 					<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
 				</div>
@@ -541,6 +547,9 @@
 		margin: 0;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
+	}
+	.me-profile__work {
+		padding: var(--rt-space-4) var(--rt-gutter);
 	}
 	.me-profile__feed {
 		--rt-container-inset: var(--rt-gutter);

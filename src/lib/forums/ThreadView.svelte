@@ -16,6 +16,7 @@
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
+	import { dealProperty } from '#lib/forums/dealEmbed.js';
 	import Verdict from '#lib/forums/Verdict.svelte';
 	import ReportButton from '#lib/forums/ReportButton.svelte';
 	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
@@ -243,6 +244,8 @@
 		{#if p.embed?.kind === 'property'}
 			<PropertyCard {...p.embed.property} cityLabel={p.cityLabel} />
 		{:else if p.embed?.kind === 'calculation'}
+			{@const dealCard = dealProperty(p.embed.calculation)}
+			{#if dealCard}<PropertyCard {...dealCard} cityLabel={p.cityLabel} />{/if}
 			<ReceiptPrinter animate={false} label="Shared calculation">
 				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
 			</ReceiptPrinter>

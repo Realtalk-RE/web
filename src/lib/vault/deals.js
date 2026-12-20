@@ -9,6 +9,7 @@ import {
 	tidyAddress
 } from '#lib/calculators/savedProperties.js';
 import { listResults, resultHref } from '#lib/calculators/pastResults.js';
+import { HREF_LIMIT, linkHref } from './linkHref.js';
 import { monthlyPayment } from '#lib/components/Calculator/cashFlow.js';
 
 const STORE = 'rt_vault_deals';
@@ -31,6 +32,12 @@ export const STEPS = [
 		num: 3,
 		label: 'Escrow',
 		note: 'Your offer was accepted. Inspect, appraise, fund and close.'
+	},
+	{
+		id: 'prep',
+		num: 4,
+		label: 'Post closing',
+		note: 'You own it. Finish the work, rent it out and add it to your vault.'
 	}
 ];
 export const WATCH_STEP = {
@@ -41,12 +48,13 @@ export const WATCH_STEP = {
 };
 export const VAULT_STEP = {
 	id: 'vault',
-	num: 4,
+	num: 5,
 	label: 'Owned',
 	note: 'It closed and moved to My doors.'
 };
 export const BOARD = [WATCH_STEP, ...STEPS];
-export const NEXT_STAGE = { watch: 'analyze', analyze: 'offer', offer: 'escrow' };
+export const markOf = (stage) => (stage === 'prep' ? 'vault' : stage);
+export const NEXT_STAGE = { watch: 'analyze', analyze: 'offer', offer: 'escrow', escrow: 'prep' };
 
 const OLD_STAGES = {
 	analyzed: 'analyze',
@@ -56,9 +64,10 @@ const OLD_STAGES = {
 };
 
 export const CHECKLISTS = {
-	analyze: ['numbers', 'repairs', 'prices', 'manager', 'second-opinion'],
+	analyze: ['numbers', 'repairs', 'second-opinion', 'forum-test'],
 	offer: ['preapproval', 'agent', 'offer'],
-	escrow: ['inspection', 'appraisal', 'loan', 'insurance', 'walkthrough']
+	escrow: ['inspection', 'appraisal', 'loan', 'insurance', 'walkthrough'],
+	prep: ['rehab-done', 'advertised', 'tenant', 'vault']
 };
 
 const stageIds = new Set([...BOARD, VAULT_STEP].map((s) => s.id));
@@ -122,6 +131,7 @@ function fromProperty(p) {
 		value: '',
 		href: calcHref(p),
 		numbers: { price: p.price, rent: p.rent, down: p.down, rate: p.rate, term: p.term },
+		details: p.details ?? null,
 		addedAt: p.savedAt ?? ''
 	};
 }
@@ -163,7 +173,10 @@ export function listDeals() {
 				checks: { ...(rec.pursue ?? {}), ...(rec.checks ?? {}) },
 				subs: Array.isArray(rec.subs) ? rec.subs : [],
 				notes: typeof rec.notes === 'string' ? rec.notes : '',
+				contact: cleanContact(rec.contact),
 				links: Array.isArray(rec.links) ? rec.links : [],
+				forumPost: typeof rec.forumPost?.id === 'string' ? rec.forumPost : null,
+				records: rec.records && typeof rec.records === 'object' ? rec.records : {},
 				hidden: !!rec.hidden,
 				updatedAt: rec.updatedAt ?? deal.addedAt
 			};
@@ -189,13 +202,60 @@ export function setCheck(id, item, done) {
 	return update(id, { checks: { ...current, [item]: done } });
 }
 
+export function setForumPost(id, postId) {
+	update(id, { forumPost: { id: String(postId), at: new Date().toISOString() } });
+	return setCheck(id, 'second-opinion', true);
+}
+
+export function setRecord(id, stepId, record) {
+	const deal = getDeal(id);
+	if (!deal) return null;
+	const records = Object.fromEntries(
+		Object.entries(deal.records).filter(([key]) => key !== stepId)
+	);
+	if (record) records[stepId] = { ...record, at: new Date().toISOString() };
+	update(id, { records });
+	setCheck(id, stepId, stepId === 'offer' ? record?.status === 'Accepted' : !!record);
+	if (stepId === 'offer' && record?.status === 'Accepted' && deal.stage === 'offer')
+		setStage(id, 'escrow');
+	return getDeal(id);
+}
+
+export const forumPostHref = (deal) =>
+	deal?.forumPost ? `/forums/${encodeURIComponent(deal.forumPost.id)}` : '';
+
+export const dealForPost = (postId) =>
+	listDeals().find((deal) => deal.forumPost?.id === String(postId)) ?? null;
+
+export const passedForumTest = (deal) => !!deal?.checks?.['forum-test'];
+
+export function passForumTest(id) {
+	const deal = getDeal(id);
+	if (!deal) return null;
+	setCheck(id, 'forum-test', true);
+	if (deal.stage === 'watch' || deal.stage === 'analyze') setStage(id, 'offer');
+	return getDeal(id);
+}
+
+export function forumPostBody(deal) {
+	return `Review my deal: ${deal.title}. Does the purchase price hold up? Check my numbers and my rehab estimate.`;
+}
+
 export const getDeal = (id) => listDeals().find((deal) => deal.id === id) ?? null;
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
 const own = (id) => readRecords()[id] ?? {};
 
-export const LIMITS = { subs: 100, links: 50, subTitle: 200, label: 200, href: 2000, notes: 10000 };
+export const LIMITS = {
+	subs: 100,
+	links: 50,
+	subTitle: 200,
+	label: 200,
+	href: HREF_LIMIT,
+	notes: 10000,
+	contact: 200
+};
 
 export function addSub(id, stage, title) {
 	const text = title.trim().slice(0, LIMITS.subTitle);
@@ -216,18 +276,26 @@ export function removeSub(id, subId) {
 
 export const setNotes = (id, notes) => update(id, { notes: notes.slice(0, LIMITS.notes) });
 
-export function linkHref(raw) {
-	const text = raw.trim();
-	if (!text) return '';
-	const candidate = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`;
-	try {
-		const url = new URL(candidate);
-		const allowed = ['http:', 'https:', 'mailto:'].includes(url.protocol);
-		return allowed && url.href.length <= LIMITS.href ? url.href : '';
-	} catch {
-		return '';
-	}
+const CONTACT_ROLES = new Set(['agent', 'owner']);
+
+function cleanContact(raw) {
+	if (!raw || typeof raw !== 'object') return null;
+	const text = (value) =>
+		String(value ?? '')
+			.trim()
+			.slice(0, LIMITS.contact);
+	const contact = {
+		role: CONTACT_ROLES.has(raw.role) ? raw.role : 'agent',
+		name: text(raw.name),
+		email: text(raw.email),
+		phone: text(raw.phone)
+	};
+	return contact.name || contact.email || contact.phone ? contact : null;
 }
+
+export const setContact = (id, contact) => update(id, { contact: cleanContact(contact) });
+
+export { linkHref };
 
 export function setImage(id, url) {
 	if (!id.startsWith('property:')) return null;

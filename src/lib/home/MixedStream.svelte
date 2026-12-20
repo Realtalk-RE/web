@@ -17,6 +17,7 @@
 	import { withLoadedPictures } from '#lib/articles.js';
 	import { relativeTime, recordView } from '#lib/forums/api.js';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
+	import { dealProperty } from '#lib/forums/dealEmbed.js';
 	import { pageAt, hasMoreAt } from './feedPaging.js';
 
 	const PRELOAD_DISTANCE = '800px 0px';
@@ -139,6 +140,8 @@
 		{#if post.embed?.kind === 'property'}
 			<PropertyCard {...post.embed.property} cityLabel={post.cityLabel} />
 		{:else if post.embed?.kind === 'calculation'}
+			{@const dealCard = dealProperty(post.embed.calculation)}
+			{#if dealCard}<PropertyCard {...dealCard} cityLabel={post.cityLabel} />{/if}
 			<ReceiptPrinter animate={false} label="Shared calculation">
 				<CalculatorReceipt {...calcReceipt(post.embed.calculation, post.createdAt)} />
 			</ReceiptPrinter>

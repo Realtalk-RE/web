@@ -9,8 +9,14 @@
 	import { GROWTH_RATE, LENDER_MINIMUM } from '#lib/calculators/dealScore.js';
 	import { moneyRain } from '#lib/components/Confetti/Confetti.svelte';
 	import { goto } from '$app/navigation';
-	import { trackResult } from '#lib/vault/deals.js';
+	import { getDeal, trackResult } from '#lib/vault/deals.js';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
+	import ListRow from '#lib/components/ListRow/ListRow.svelte';
+	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
+	import { openPlans } from '#lib/membership/plans.svelte.js';
+	import { isPlusMember } from '#lib/calculators/savedProperties.js';
+	import { FREE_LOOKS, useLook } from './freeLooks.js';
+	import AddToFunnel from './AddToFunnel.svelte';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import { userPlace } from '#lib/place.svelte.js';
@@ -31,6 +37,9 @@
 	import { REHAB_FOR, rehabHref, returnedRehab } from '#lib/calculators/rehabReturn.js';
 	import { lowerLabel } from './lowerLabel.js';
 	import DealPrompt from './DealPrompt.svelte';
+	import SalePriceHelp from './SalePriceHelp.svelte';
+	import DealNext from './DealNext.svelte';
+	import { addedSpaceValue } from '#lib/calculators/addedSpace.js';
 	import { loanFor } from '#lib/calculators/loan.js';
 	import { stateFrom } from '#lib/calculators/costs.js';
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
@@ -134,6 +143,11 @@
 	let shareBusy = $state(false);
 	let shareError = $state('');
 	let saved = $state(false);
+	const fromDeal = untrack(() => {
+		const id = page.url.searchParams.get('deal');
+		return id && typeof localStorage !== 'undefined' ? getDeal(id) : null;
+	});
+	const funnelHref = fromDeal ? `/deals/stage/${fromDeal.stage}` : '/deals/stage/watch';
 	let naming = $state(false);
 	let title = $state('');
 	let draftName = $state('');
@@ -421,7 +435,7 @@
 
 	function seeSaved() {
 		sheetId = '';
-		goto('/portfolio');
+		goto(funnelHref);
 	}
 
 	function confirmName() {
@@ -429,7 +443,11 @@
 		if (!name) return;
 		const [entry] = recordResult(current, values, name);
 		if (entry) trackResult(entry);
-		notify(`Saved “${name}”`, { href: '/deals', actionLabel: 'View', record: false });
+		notify(`Added “${name}” to your deal funnel`, {
+			href: '/deals/stage/watch',
+			actionLabel: 'View',
+			record: false
+		});
 		title = name;
 		saved = true;
 		naming = false;
@@ -474,6 +492,17 @@
 		const allIn = price + (methodId === 'brrrr' ? Number(values.rehab) || 0 : 0);
 		return `${((capRate * price) / allIn).toFixed(1)}% cap rate`;
 	});
+	const addedSpace = $derived(addedSpaceValue(values));
+	function cashOnCashOf(calc) {
+		try {
+			const row = calc
+				?.receipt?.(values)
+				?.ratios?.find((ratio) => /^cash.on.cash/i.test(ratio.label));
+			return row && Number.isFinite(row.value) ? row : null;
+		} catch {
+			return null;
+		}
+	}
 	let history = $state(null);
 	let historyError = $state('');
 	let horizon = $state(10);
@@ -485,7 +514,7 @@
 	onMount(() => {
 		try {
 			const kept = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null');
-			if (kept && !page.url.searchParams.has('picked') && !page.url.searchParams.has('address')) {
+			if (kept && !['picked', 'address', 'from'].some((key) => page.url.searchParams.has(key))) {
 				if (!linkedMethod && methods.some((m) => m.id === kept.methodId)) methodId = kept.methodId;
 				values = { ...values, ...kept.values };
 				address = kept.address ?? '';
@@ -545,6 +574,12 @@
 		}
 	});
 	const chartBars = $derived(breakdownBars(chartSummary));
+	const unitRents = $derived(
+		Object.keys(values)
+			.filter((key) => /^unitRent\d+$/.test(key) && Number(values[key]) > 0)
+			.sort()
+			.map((key, i) => ({ label: `Unit ${i + 1}`, amount: Number(values[key]) }))
+	);
 	const chartBanner = $derived(verdictBanner(methodId, chartSummary, resultGood));
 	const rentalBest = $derived(ready ? rentalPick(values) : null);
 
@@ -669,6 +704,110 @@
 
 	const resultGood = $derived(isCash ? good : outcomes[methodId]?.state === 'works');
 	const summaryNow = $derived(outcomes[methodId]?.summary ?? null);
+	const dealNextTitle = $derived(
+		isCash
+			? `This deal cash flows (+${money(Math.abs(r.cashFlow))}/mo).`
+			: `The ${methods.find((m) => m.id === methodId)?.name ?? 'numbers'} numbers work${
+					summaryNow
+						? ` (${summaryNow.label}: ${formatValue(summaryNow.value, summaryNow.format)}${summaryNow.per ?? ''})`
+						: ''
+				}.`
+	);
+	const returnStat = $derived(ready ? returnOf(methodId) : null);
+
+	let member = $state(false);
+	let maximized = $state(false);
+	onMount(() => {
+		member = isPlusMember();
+	});
+	const everyResult = $derived(
+		methods.map((m) => {
+			const outcome = outcomes[m.id];
+			const own = m.id === calculator.id;
+			const summary = own
+				? ready
+					? { value: r.cashFlow, format: 'money', per: '/mo', up }
+					: null
+				: (outcome?.summary ?? null);
+			return {
+				id: m.id,
+				name: m.name,
+				icon: m.icon,
+				state: own ? (ready ? (good ? 'works' : 'fails') : 'idle') : (outcome?.state ?? 'idle'),
+				needs: outcome?.needs ?? [],
+				figure: summary ? `${formatValue(summary.value, summary.format)}${summary.per ?? ''}` : '',
+				label: own ? 'Cash flow' : (summary?.label ?? ''),
+				ret: returnOf(m.id)
+			};
+		})
+	);
+
+	function pickMethod(id) {
+		maximized = false;
+		selectMethod(id);
+	}
+
+	const pickKey = $derived(`${values.price}|${values.rent}|${address}`);
+	let pickOpen = $state(true);
+	$effect(() => {
+		if (!rentalBest || !ready) return;
+		const key = pickKey;
+		pickOpen = member || useLook(key);
+	});
+
+	function investedText(calc) {
+		let base = cashIn;
+		try {
+			const own = calc?.figures?.(values)?.cashIn;
+			if (Number.isFinite(own) && own > 0) base = own;
+		} catch {
+			base = cashIn;
+		}
+		return base > 0 ? `on ${money(base)} invested` : 'on your cash invested';
+	}
+
+	function returnOf(id) {
+		const method = methods.find((m) => m.id === id);
+		const calc = method?.calc;
+		const own = id === calculator.id;
+		const summary = outcomes[id]?.summary ?? null;
+		if (id === 'flip') {
+			try {
+				const f = calc?.figures?.(values);
+				if (f && f.cashIn > 0 && Number.isFinite(f.profit))
+					return {
+						label: 'ROI',
+						value: (f.profit / f.cashIn) * 100,
+						detail: `on ${money(f.cashIn)} invested`
+					};
+			} catch {
+				return null;
+			}
+			return null;
+		}
+		if (own)
+			return cashIn > 0 && Number.isFinite(cashOnCash)
+				? {
+						label: 'Cash-on-Cash return',
+						value: cashOnCash,
+						detail: `on ${money(cashIn)} invested`
+					}
+				: null;
+		const row = cashOnCashOf(calc);
+		if (row)
+			return {
+				label: 'Cash-on-Cash return',
+				value: row.value,
+				detail: investedText(calc)
+			};
+		if (summary?.per?.includes('mo') && cashIn > 0)
+			return {
+				label: 'Cash-on-Cash return',
+				value: ((summary.value * 12) / cashIn) * 100,
+				detail: `on ${money(cashIn)} invested`
+			};
+		return null;
+	}
 	const summaryFigure = $derived(
 		summaryNow ? formatValue(summaryNow.value, summaryNow.format) : ''
 	);
@@ -713,25 +852,8 @@
 		};
 	});
 
-	function present(id) {
-		if (outcomes[id].state !== 'fails') {
-			sheetId = id;
-			return;
-		}
-		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		chipShaking = id;
-		setTimeout(
-			() => {
-				chipShaking = '';
-				sheetId = id;
-			},
-			calm ? 150 : 520
-		);
-	}
-
 	function openMethod(id) {
 		selectMethod(id);
-		if (outcomes[id].state !== 'idle') present(id);
 	}
 
 	const view = $derived.by(() => {
@@ -751,6 +873,7 @@
 		const method = methods.find((m) => m.id === sheetId);
 		const summary = outcomes[sheetId]?.summary;
 		if (!method || !summary) return null;
+		const coc = cashOnCashOf(method.calc);
 		const works = summary.up;
 		return {
 			current: false,
@@ -771,6 +894,18 @@
 					detail: formatValue(row.value ?? row.amount, row.format ?? 'money'),
 					ok: null
 				}))
+				.concat(
+					coc
+						? [
+								{
+									key: 'coc',
+									title: coc.label,
+									detail: `${formatValue(coc.value, 'percent')} on the cash you put in.`,
+									ok: null
+								}
+							]
+						: []
+				)
 				.concat(
 					capRateText
 						? [
@@ -975,13 +1110,48 @@
 
 <svelte:window {onkeydown} />
 
+{#snippet maximize()}
+	<span class="quick__max">
+		<Button variant="tint" size="compact" onclick={() => (maximized = true)}
+			><Icon name="fullscreen" size={16} /> Maximize</Button
+		>
+		<span class="quick__meta">See this deal in every calculator</span>
+	</span>
+{/snippet}
+
+{#snippet returnBox()}
+	{#if returnStat}
+		<span class="quick__return" class:quick__return--down={returnStat.value < 0}>
+			<b>{formatValue(returnStat.value, 'percent')}</b>
+			<span class="quick__return-words">
+				<span class="quick__return-label">{returnStat.label}</span>
+				<span class="quick__return-detail">{returnStat.detail}</span>
+			</span>
+		</span>
+	{/if}
+{/snippet}
+
+{#snippet david(good)}
+	<img
+		class="quick__david"
+		src={good ? '/brand/david-happy.png' : '/brand/david-unhappy.png'}
+		alt={good ? 'David gives this deal a thumbs up' : 'David gives this deal a thumbs down'}
+		width="160"
+		height="160"
+	/>
+{/snippet}
+
 {#snippet resultFigure()}
 	{#if ready && !isCash && summaryNow}
-		<span class="quick__big"
-			><FlipNumber text={summaryFigure} /><span class="quick__per">
-				{summaryNow.per ?? ''}</span
-			></span
-		>
+		<span class="quick__headline">
+			<span class="quick__big" class:quick__big--down={summaryNow.value < 0}
+				><FlipNumber text={summaryFigure} /><span class="quick__per">
+					{summaryNow.per ?? ''}</span
+				></span
+			>
+			{@render david(summaryNow.value >= 0)}
+		</span>
+		{@render returnBox()}
 		{#if !chartBanner}
 			<span class="quick__change" class:quick__up={summaryNow.up}>
 				<FlipNumber
@@ -990,11 +1160,15 @@
 			</span>
 		{/if}
 	{:else if ready}
-		<span class="quick__big"
-			><FlipNumber text="{up ? '' : '−'}{money(Math.abs(r.cashFlow))}" /><span class="quick__per">
-				/mo</span
-			></span
-		>
+		<span class="quick__headline">
+			<span class="quick__big" class:quick__big--down={!up}
+				><FlipNumber text="{up ? '' : '−'}{money(Math.abs(r.cashFlow))}" /><span class="quick__per">
+					/mo</span
+				></span
+			>
+			{@render david(up)}
+		</span>
+		{@render returnBox()}
 		{#if !chartBanner}
 			<span class="quick__change" class:quick__up={up}>
 				<FlipNumber
@@ -1220,6 +1394,28 @@
 						</button>
 					{/if}
 				</li>
+				{#if f.key === 'arv'}
+					<li class="quick__item">
+						<SalePriceHelp bind:values {address} />
+					</li>
+				{/if}
+				{#if f.key === 'addSqft' && addedSpace}
+					<li class="quick__item">
+						<DealPrompt
+							icon="growth"
+							title="Could add about {money(addedSpace.value)} in value"
+							note="Roughly {money(addedSpace.low)} to {money(
+								addedSpace.high
+							)}: {addedSpace.added.toLocaleString(
+								'en-US'
+							)} sq ft at half to three quarters of the {money(
+								addedSpace.perSqft
+							)} a square foot this house is worth on its {addedSpace.basis}. Finished basements, attics and garages usually sell for less than the main floor."
+							label="Price the work"
+							href={rehabHref(methodId, values, address)}
+						/>
+					</li>
+				{/if}
 				{#if f.key === 'rehab' && REHAB_FOR[methodId]}
 					<li class="quick__item">
 						<DealPrompt
@@ -1290,6 +1486,10 @@
 			missing={missing.map((f) => f.name)}
 			bars={chartBars}
 			pick={rentalBest}
+			pickLocked={!pickOpen}
+			freeLooks={FREE_LOOKS}
+			onunlock={() => openPlans()}
+			units={unitRents}
 			banner={chartBanner}
 			{series}
 			years={horizon}
@@ -1302,27 +1502,77 @@
 			{#snippet figure()}
 				{@render resultFigure()}
 			{/snippet}
+			{#snippet tools()}
+				{@render maximize()}
+			{/snippet}
 		</ResultChart>
+		<DealNext good={ready && resultGood} title={dealNextTitle} />
 	</section>
 
-	{#if ideas.length}
-		<section class="quick__ideas" aria-label="What you could do">
-			<h2 class="quick__ideas-title">What you could do</h2>
-			<ul class="quick__rows">
-				{#each ideas as idea (idea.key)}
-					<li>
-						<button type="button" class="quick__row quick__idea" onclick={() => applyIdea(idea)}>
-							<span class="quick__idea-text">
-								<b>{idea.title}</b>
-								<span class="quick__meta">{idea.detail}</span>
-							</span>
-							<span class="quick__idea-use">Use</span>
-						</button>
-					</li>
-				{/each}
-			</ul>
+	{#if ideas.length || ready}
+		<section class="quick__ideas" aria-label="Ways to improve">
+			{#if ready}
+				<div class="quick__funnel">
+					<AddToFunnel calculator={current} {values} title={title || address} />
+				</div>
+			{/if}
+			{#if ideas.length}
+				<h2 class="quick__ideas-title">Ways to improve</h2>
+				<ul class="quick__rows">
+					{#each ideas as idea (idea.key)}
+						<li>
+							<button type="button" class="quick__row quick__idea" onclick={() => applyIdea(idea)}>
+								<span class="quick__idea-text">
+									<b>{idea.title}</b>
+									<span class="quick__meta">{idea.detail}</span>
+								</span>
+								<span class="quick__idea-use">Use</span>
+							</button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		</section>
 	{/if}
+
+	<Sheet bind:open={maximized} placement="center" label="Every calculator">
+		<div class="quick__max-sheet">
+			<SheetHeader title="This deal in every calculator" onclose={() => (maximized = false)} />
+			{#if member}
+				<div class="quick__max-list">
+					{#each everyResult as row, i (row.id)}
+						<ListRow
+							title={row.name}
+							sub={row.state === 'idle'
+								? row.needs.length
+									? `Needs ${lowerLabel(row.needs.join(', '))}`
+									: 'Not run yet'
+								: row.label}
+							amount={row.figure}
+							amountSub={row.ret
+								? `${formatValue(row.ret.value, 'percent')} ${row.ret.label === 'ROI' ? 'ROI' : 'cash-on-cash'}`
+								: ''}
+							amountTone={row.ret ? (row.ret.value < 0 ? 'quiet' : 'up') : 'quiet'}
+							divider={i < everyResult.length - 1}
+							onclick={() => pickMethod(row.id)}
+						>
+							{#snippet leading()}
+								<span class="quick__max-icon quick__max-icon--{row.state}"
+									><Icon name={row.icon} size={18} /></span
+								>
+							{/snippet}
+						</ListRow>
+					{/each}
+				</div>
+			{:else}
+				<p>
+					Maximize shows this deal in every calculator at once: cash flow, BRRRR, flip, house hack,
+					short-term, mid-term, Section 8 and DSCR. It’s part of RealTalk Plus.
+				</p>
+				<Button variant="primary" onclick={() => openPlans()}>See RealTalk Plus</Button>
+			{/if}
+		</div>
+	</Sheet>
 
 	{#if mobile && working}
 		<Sheet modal={false} tone="wash" label="Edit numbers" bind:open={padOpen}>
@@ -1399,7 +1649,7 @@
 			class:quick__sheet-body--fading={fading}
 		>
 			<h2>Name it</h2>
-			<p class="quick__sheet-lead">It will be kept in Saved, under Past results, like this.</p>
+			<p class="quick__sheet-lead">It goes on the Watchlist in your deal funnel, like this.</p>
 			<Surface tone="well" padded={false} style="align-self: stretch">
 				<div class="quick__preview">
 					<b>{draftName.trim() || 'Untitled deal'}</b>
@@ -1420,7 +1670,9 @@
 			/>
 			<div class="quick__sheet-actions">
 				<Button variant="outline" onclick={() => (naming = false)}>Back</Button>
-				<Button variant="primary" disabled={!draftName.trim()} onclick={confirmName}>Save</Button>
+				<Button variant="primary" disabled={!draftName.trim()} onclick={confirmName}
+					>Add to deal funnel</Button
+				>
 			</div>
 		</div>
 	{:else if view}
@@ -1471,8 +1723,8 @@
 					onclick={resetFromSheet}><Icon name="back-10" size={24} /></Button
 				>
 				{#if view.good || !view.current}
-					<Button variant="primary" size="large" onclick={saved ? seeSaved : save}
-						>{saved ? 'Done' : 'Save'}</Button
+					<Button variant="primary" size="large" onclick={saved || fromDeal ? seeSaved : save}
+						>{saved || fromDeal ? 'See it in your deal funnel' : 'Add to deal funnel'}</Button
 					>
 					<Button
 						variant="outline"
@@ -1488,7 +1740,7 @@
 						size="large"
 						shape="circle"
 						disabled={saved}
-						aria-label={saved ? 'Saved' : 'Save'}
+						aria-label={saved ? 'Added to your deal funnel' : 'Add to deal funnel'}
 						onclick={save}><Icon name="bookmark" size={24} /></Button
 					>
 				{/if}
@@ -1669,10 +1921,29 @@
 		font-weight: 600;
 	}
 	.quick__big {
+		color: color-mix(
+			in oklch,
+			color-mix(in oklch, var(--rt-blue) 70%, var(--rt-up)) 85%,
+			var(--rt-ink)
+		);
 		font-size: calc(var(--rt-display-size) * 1.5);
 		line-height: calc(var(--rt-display-line) * 1.4);
 		font-weight: 600;
 		letter-spacing: -0.035em;
+	}
+	.quick__headline {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-4);
+	}
+	.quick__david {
+		flex: none;
+		width: auto;
+		height: calc(var(--rt-space-8) * 1.5);
+		object-fit: contain;
+	}
+	.quick__big--down {
+		color: var(--rt-error);
 	}
 	.quick__per {
 		font-size: var(--rt-title-size);
@@ -2012,6 +2283,83 @@
 		line-height: var(--rt-display-line);
 		font-weight: var(--rt-display-weight);
 		letter-spacing: var(--rt-display-tracking);
+	}
+	.quick__max {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-2);
+	}
+	.quick__funnel {
+		padding-bottom: var(--rt-space-4);
+	}
+	.quick__max-sheet {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-5);
+	}
+	.quick__max-sheet p {
+		margin: 0;
+		color: var(--rt-ink-2);
+	}
+	.quick__max-icon {
+		display: grid;
+		place-items: center;
+		width: var(--rt-space-7);
+		height: var(--rt-space-7);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-wash);
+		color: var(--rt-ink-2);
+	}
+	.quick__max-icon--works {
+		background: color-mix(in srgb, var(--rt-up) 14%, transparent);
+		color: var(--rt-up);
+	}
+	.quick__max-icon--fails {
+		background: color-mix(in srgb, var(--rt-error) 14%, transparent);
+		color: var(--rt-error);
+	}
+	.quick__return {
+		display: flex;
+		align-items: center;
+		align-self: stretch;
+		gap: var(--rt-space-3);
+		padding: var(--rt-space-3) var(--rt-space-4);
+		border: 2px solid var(--rt-up);
+		border-radius: var(--rt-radius-well);
+		background: color-mix(in srgb, var(--rt-up) 10%, var(--rt-paper));
+		box-shadow: var(--rt-shadow-lift);
+		color: var(--rt-ink);
+	}
+	.quick__return--down {
+		border-color: var(--rt-error);
+		background: color-mix(in srgb, var(--rt-error) 10%, var(--rt-paper));
+	}
+	.quick__return b {
+		color: var(--rt-up);
+		font-size: var(--rt-value-size);
+		line-height: var(--rt-value-line);
+		letter-spacing: var(--rt-value-tracking);
+		font-weight: var(--rt-weight-semibold);
+		font-variant-numeric: tabular-nums;
+	}
+	.quick__return--down b {
+		color: var(--rt-error);
+	}
+	.quick__return-words {
+		display: flex;
+		flex-direction: column;
+	}
+	.quick__return-label {
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-weight-semibold);
+	}
+	.quick__return-detail {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 	}
 	.quick__methods {
 		grid-area: methods;

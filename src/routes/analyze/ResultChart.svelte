@@ -1,5 +1,6 @@
 <script>
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
 	import BreakdownBars from './BreakdownBars.svelte';
@@ -10,6 +11,10 @@
 		missing = [],
 		bars = [],
 		pick = null,
+		pickLocked = false,
+		freeLooks = 3,
+		onunlock = () => {},
+		units = [],
 		banner = null,
 		series = [],
 		years = 10,
@@ -18,7 +23,8 @@
 		selected = $bindable([]),
 		loading = false,
 		error = '',
-		figure
+		figure,
+		tools
 	} = $props();
 
 	let view = $state('bars');
@@ -71,15 +77,34 @@
 				</span>
 			</div>
 		{:else if shown === 'bars'}
-			<BreakdownBars {bars} />
+			<BreakdownBars {bars} {units} />
 		{:else}
 			<StrategyChart {series} {years} {horizons} {onhorizon} bind:selected {loading} {error} />
 		{/if}
 	</div>
 
+	{#if ready && tools}
+		<div class="result-chart__tools">{@render tools()}</div>
+	{/if}
+
 	{#if ready && pick}
-		<div class="result-chart__pick" role="group" aria-label="Best way to rent it">
+		<div
+			class="result-chart__pick"
+			class:result-chart__pick--locked={pickLocked}
+			role="group"
+			aria-label="Best way to rent it"
+		>
 			<span class="result-chart__pick-head">Best way to rent it</span>
+			{#if pickLocked}
+				<div class="result-chart__lock">
+					<Icon name="lock" size={20} />
+					<span>
+						<b>You’ve used your {freeLooks} free looks.</b>
+						See the best way to rent every deal with RealTalk Plus.
+					</span>
+					<Button variant="primary" size="compact" onclick={onunlock}>See RealTalk Plus</Button>
+				</div>
+			{/if}
 			{#each pick.rows as row (row.key)}
 				{@const best = row.key === pick.best.key}
 				<div class="result-chart__pick-row" class:result-chart__pick-row--best={best}>
@@ -262,5 +287,29 @@
 		.result-chart__pick-bar {
 			transition: none;
 		}
+	}
+	.result-chart__pick--locked {
+		position: relative;
+	}
+	.result-chart__pick--locked .result-chart__pick-row {
+		filter: blur(6px);
+		user-select: none;
+		pointer-events: none;
+	}
+	.result-chart__lock {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-2) var(--rt-space-3);
+		padding: var(--rt-space-3);
+		border-radius: var(--rt-radius-well);
+		background: var(--rt-wash);
+		color: var(--rt-ink);
+	}
+	.result-chart__lock span {
+		flex: 1;
+		min-width: 12rem;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 	}
 </style>

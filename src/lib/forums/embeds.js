@@ -1,6 +1,7 @@
 import { findCalculator } from '#lib/calculators/index.js';
 import { calculationHref } from '#lib/calculators/reviewDeal.js';
 import { money } from '#lib/components/Calculator/cashFlow.js';
+import { withoutDeal } from './dealEmbed.js';
 
 // Older posts carry only Cash flow's numbers; newer ones name their calculator.
 const RECEIPT_CALCULATOR = 'cash-flow';
@@ -13,7 +14,7 @@ const receiptDate = (when) => {
 };
 
 export function calcReceipt(calculation, createdAt) {
-	const { calculator: id, ...typed } = calculation ?? {};
+	const { calculator: id, ...typed } = withoutDeal(calculation);
 	const calculator = findCalculator(id) ?? findCalculator(RECEIPT_CALCULATOR);
 	// Blank boxes are sent as missing; the calculators expect them as ''.
 	const values = { ...Object.fromEntries(calculator.steps.map((s) => [s.key, ''])), ...typed };

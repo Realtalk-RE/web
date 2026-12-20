@@ -11,7 +11,8 @@
 		onclick,
 		target,
 		rel,
-		strong = false
+		strong = false,
+		extra
 	} = $props();
 </script>
 
@@ -24,6 +25,7 @@
 	<Button variant={strong ? 'primary' : 'tint'} size="compact" {href} {target} {rel} {onclick}
 		>{label}</Button
 	>
+	{@render extra?.()}
 </aside>
 
 <style>

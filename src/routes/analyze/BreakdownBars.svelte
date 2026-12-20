@@ -1,53 +1,70 @@
 <script>
-	import { lowerLabel } from './lowerLabel.js';
 	import { money } from '#lib/components/Calculator/cashFlow.js';
 
-	let { bars = [], label = 'Where the money goes' } = $props();
+	let { bars = [], units = [], label = 'Where the money goes' } = $props();
 
-	const income = $derived(bars.find((bar) => bar.kind === 'income'));
-	const sumOf = (kind) =>
-		bars.filter((bar) => bar.kind === kind).reduce((sum, bar) => sum + bar.amount, 0);
+	const sumOf = (...kinds) =>
+		bars.filter((bar) => kinds.includes(bar.kind)).reduce((sum, bar) => sum + bar.amount, 0);
+	const income = $derived(sumOf('income'));
+	const debt = $derived(sumOf('debt'));
+	const other = $derived(sumOf('cost'));
+	const flow = $derived(income - debt - other);
+	const scale = $derived(Math.max(income, debt + other) || 1);
+	const width = (amount) => `${(Math.max(amount, 0) / scale) * 100}%`;
+	const percent = (amount) => (income > 0 ? `${((amount / income) * 100).toFixed(1)}%` : '');
+	const wide = (amount) => amount / scale >= 0.09;
+	const incomeLabel = $derived(bars.find((bar) => bar.kind === 'income')?.label ?? 'Rent');
+	const sources = $derived(units.length > 1 ? units : [{ label: incomeLabel, amount: income }]);
+	const lost = $derived(Math.max(-flow, 0));
+	const debtPaid = $derived(lost ? Math.min(debt, income) : debt);
+	const otherPaid = $derived(lost ? Math.min(other, Math.max(income - debt, 0)) : other);
 	const parts = $derived(
 		[
-			{ label: 'Debt service', amount: sumOf('debt'), kind: 'debt', tone: 'debt' },
-			{ label: 'Costs + Reserves', amount: sumOf('cost'), kind: 'cost', tone: 'cost' },
-			...bars
-				.filter((bar) => bar.kind === 'profit' || bar.kind === 'loss')
-				.map((bar) => ({ ...bar, tone: bar.kind }))
+			{ key: 'debt', amount: debtPaid },
+			{ key: 'other', amount: otherPaid },
+			{ key: 'flow', amount: flow },
+			{ key: 'lost', amount: lost, text: `−${money(lost)}` }
 		].filter((part) => part.amount > 0)
 	);
-	const stacked = $derived(parts.filter((part) => part.kind !== 'loss' && part.amount > 0));
-	const total = $derived(stacked.reduce((sum, part) => sum + part.amount, 0) || 1);
-	const share = (amount) => (amount / total) * 100;
-	const percent = (amount) => `${share(amount).toFixed(1)}%`;
+	const legend = $derived([
+		{ key: 'debt', label: 'Debt service', text: money(debt) },
+		{ key: 'other', label: 'Other expenses', text: money(other) },
+		lost
+			? { key: 'lost', label: 'Money lost', text: `−${money(lost)}`, short: true }
+			: { key: 'flow', label: 'Cash flow', text: money(flow) }
+	]);
 </script>
 
-<div class="stack" role="img" aria-label={label}>
-	{#if income}
-		<div class="stack__head">
-			<span class="stack__caption">Total monthly {lowerLabel(income.label)}</span>
-			<span class="stack__total">{money(income.amount)}</span>
-		</div>
-	{/if}
-
-	<div class="stack__bar">
-		{#each stacked as part, i (part.label)}
-			<span
-				class="stack__segment stack__segment--{part.tone}"
-				style:flex-grow={part.amount}
-				style:--i={i}
-			>
-				{#if share(part.amount) >= 9}{percent(part.amount)}{/if}
+<div class="stack">
+	<p class="stack__income">
+		<span class="stack__income-label">Income</span>
+		<b>{money(income)}<span class="stack__per">/mo</span></b>
+		{#if sources.length > 1}
+			<span class="stack__sources">
+				{#each sources as source, i (source.label)}{i ? ' + ' : ''}{source.label}
+					{money(source.amount)}{/each}
 			</span>
-		{/each}
+		{/if}
+	</p>
+	<div class="stack__rows" role="img" aria-label={label}>
+		<div class="stack__bar">
+			{#each parts as part, i (part.key)}
+				<span
+					class="stack__segment stack__segment--{part.key}"
+					style:width={width(part.amount)}
+					style:--i={i + 1}
+					>{#if wide(part.amount)}{part.text ?? percent(part.amount)}{/if}</span
+				>
+			{/each}
+		</div>
 	</div>
 
 	<dl class="stack__legend">
-		{#each parts as part (part.label)}
+		{#each legend as item (item.key)}
 			<div class="stack__item">
-				<span class="stack__dot stack__segment--{part.tone}" aria-hidden="true"></span>
-				<dt>{part.label}</dt>
-				<dd>{part.kind === 'loss' ? '−' : ''}{money(part.amount)}</dd>
+				<span class="stack__dot stack__segment--{item.key}" aria-hidden="true"></span>
+				<dt>{item.label}</dt>
+				<dd class:stack__short={item.short}>{item.text}</dd>
 			</div>
 		{/each}
 	</dl>
@@ -60,31 +77,20 @@
 		gap: var(--rt-space-4);
 		font-variant-numeric: tabular-nums;
 	}
-	.stack__head {
+	.stack__rows {
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-1);
 	}
-	.stack__caption {
-		color: var(--rt-ink-2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-	}
-	.stack__total {
-		color: var(--rt-ink);
-		font-size: var(--rt-title-size, var(--rt-body-size));
-		line-height: var(--rt-title-line, var(--rt-body-line));
-		font-weight: 600;
-	}
 	.stack__bar {
 		display: flex;
 		gap: var(--rt-space-1);
-		height: var(--rt-space-8);
+		height: var(--rt-space-7);
 	}
 	.stack__segment {
 		display: grid;
 		place-items: center;
-		flex-basis: 0;
+		flex: none;
 		min-width: var(--rt-space-2);
 		overflow: hidden;
 		border-radius: var(--rt-space-2);
@@ -103,29 +109,70 @@
 		border-start-end-radius: var(--rt-space-4);
 		border-end-end-radius: var(--rt-space-4);
 	}
-	.stack__segment--debt {
-		background: var(--rt-cta);
+	.stack__income {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--rt-space-1) var(--rt-space-3);
+		margin: 0;
 	}
-	.stack__segment--cost {
+	.stack__income-label {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-weight-semibold);
+	}
+	.stack__income b {
+		color: color-mix(
+			in oklch,
+			color-mix(in oklch, var(--rt-blue) 70%, var(--rt-up)) 85%,
+			var(--rt-ink)
+		);
+		font-size: var(--rt-display-size);
+		line-height: var(--rt-display-line);
+		letter-spacing: var(--rt-display-tracking);
+		font-weight: var(--rt-weight-semibold);
+		font-variant-numeric: tabular-nums;
+	}
+	.stack__per {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+	}
+	.stack__sources {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-variant-numeric: tabular-nums;
+	}
+	.stack__segment--debt {
 		background: var(--rt-error);
 	}
-	.stack__segment--profit {
+	.stack__segment--other {
+		background: var(--rt-gold-3);
+	}
+	.stack__segment--flow {
 		background: var(--rt-up);
 	}
-	.stack__segment--loss {
-		background: var(--rt-error);
+	.stack__segment--lost {
+		background: repeating-linear-gradient(
+			-45deg,
+			var(--rt-error) 0 var(--rt-space-2),
+			color-mix(in oklch, var(--rt-error) 70%, var(--rt-ink)) var(--rt-space-2) var(--rt-space-4)
+		);
+		box-shadow: inset 0 0 0 2px var(--rt-ink);
 	}
 	.stack__legend {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-		gap: var(--rt-space-3) var(--rt-space-4);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-2) var(--rt-space-5);
 		margin: 0;
 	}
 	.stack__item {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
+		display: flex;
 		align-items: center;
-		column-gap: var(--rt-space-2);
+		gap: var(--rt-space-2);
+		white-space: nowrap;
 	}
 	.stack__dot {
 		width: var(--rt-space-3);
@@ -138,12 +185,14 @@
 		line-height: var(--rt-meta-line);
 	}
 	.stack__item dd {
-		grid-column: 2;
 		margin: 0;
 		color: var(--rt-ink);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		font-weight: 600;
+	}
+	.stack__item dd.stack__short {
+		color: var(--rt-error);
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.stack__segment {

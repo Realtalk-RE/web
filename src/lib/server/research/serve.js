@@ -10,8 +10,9 @@
  *   GET /api/v1/research/markets/{id}/neighborhoods/{zip}    one zip code (Plus and Elite)
  *   GET /api/v1/research/search?q=                   cities and zip codes
  *   GET /api/v1/research/recommended                 RealTalk Recommends (see recommended.js)
+ *   GET /api/v1/research/zip-price/{zip}             asking price a square foot in one zip code
  *
- * Signed-in members only, except near-me and snapshot (Your market on the public feed). Every answer says who's asking: `viewer: { tier }`, one of free, plus
+ * Signed-in members only, except near-me, snapshot and zip-price (Your market on the public feed). Every answer says who's asking: `viewer: { tier }`, one of free, plus
  * or elite, from apps/server (GET /api/v1/me/membership → { tier }). Until apps/server answers
  * that, everyone is free. On a build with no Clerk key (local dev, the test build) nobody can
  * sign in, so it answers as Elite; the header x-preview-tier: free|plus previews the others.
@@ -29,6 +30,8 @@ import summaryData from './summaries.json';
 import { BETA } from '#lib/beta.js';
 import { nearMe, snapshot } from './snapshot.js';
 import { trendsNow } from './live.js';
+import zipData from './zip-prices.json';
+import { zipPrice } from './zipPrices.js';
 
 const PREFIX = '/api/v1/research';
 
@@ -274,6 +277,13 @@ export async function serveResearch({ request, url }, apiOrigin) {
 	if (url.pathname === `${PREFIX}/employers`) return json({ employers: newestEmployers });
 	// Your market sits on the public feed: anyone gets their city's snapshot, signed in or not.
 	if (url.pathname === `${PREFIX}/near-me`) return json(await nearMe(data.markets, request, url));
+	const zipMatch = url.pathname.match(/^\/api\/v1\/research\/zip-price\/(\d{5})$/);
+	if (zipMatch) {
+		const found = zipPrice(zipData, zipMatch[1]);
+		return found
+			? json({ price: found })
+			: json({ error: 'No listing prices for this zip code yet.' }, 404);
+	}
 	if (url.pathname === `${PREFIX}/snapshot`)
 		return json(snapshot(byId, data.sources, url, data.markets));
 

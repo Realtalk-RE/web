@@ -746,6 +746,18 @@ turns on the "Read the recap" button.
 
 **Check:** sign in on a phone, pick Phoenix and Milwaukee on `/welcome?step=cities`, and open the feed. "Rent in your city" opens on Phoenix, and tapping AUS or typing Austin switches the chart.
 
+## 18. Deal funnel forum test and profile windows (December 18, 2026)
+
+- The link between a deal and its Review my deal post is saved on the member's device only (`forumPost` on the deal record in `src/lib/vault/deals.js`). The server should store it with the deal so it follows the member across devices, and `exportDeals` should send it.
+- Comments on your posts reads `/me/notifications` and keeps kinds that contain `repl` or `comment` with a `/forums/` link. Confirm the kind names the server sends.
+- A post holds one attachment. A dropped deal sends its property (address, photo, beds, baths, square feet) inside the calculation attachment as `deal_address`, `deal_photo` and `deal_specs`, and the site draws the property card from them. If the server rejects those keys, the post goes out with the receipt only. Better: let a post hold a property card and a receipt together.
+- Sale price estimates: the calculators show an asking-price estimate from Realtor.com zip data, Zillow's zip-code values for the top third of homes and by bedroom count, (`/api/v1/research/zip-price/{zip}`, served by this web service) and an estimate from comps the member types in. A value estimate for each house with its comparable sales would come from RentCast's value estimate, which uses a RentCast lookup per house. It needs David's OK on a lookup budget and who gets it, and an apps/server endpoint.
+- Upcoming webinars reads `src/lib/webinars.js`, which is empty. It needs a real source: a list from David or a server endpoint with `id`, `title`, `startsAt` and `href`.
+
+- **Step records:** each Offer, Escrow and Post closing prep step can save a small record on the deal (`records[stepId]`: lender, amounts, dates, offer status, agent contact, links to the letter, report, receipt or listing). They live only on the device, like `forumPost`, because the deal sync (`exportDeals` / `importDeal`) has no field for them. To sync them, the deals API needs a `records` object (string values only, about 300 characters each) on each deal, and both functions need to carry it.
+- **Watchlist contacts:** each Watchlist home can save one contact on the deal (`contact`: `role` of `agent` or `owner`, plus `name`, `email` and `phone`, about 200 characters each) from the Contact details column on `/deals/watchlist`. Like step records, it lives only on the device because `exportDeals` / `importDeal` have no field for it, and it needs a `contact` object on each deal to sync. Separately, `GET /api/v1/listings/lookup` could fill it in: RentCast's sale listings carry the listing agent's name, phone and email, and its property records carry the owner's name. If the lookup returned those as `listingAgent` and `ownerName`, the Add a property form could save them as the home's contact. This is groundwork for the owner follow-up system.
+- **Reminders:** Set reminder on a Watchlist home saves `{ id, dealId, title, place, href, at, done }` in `rt_reminders` on the device (`src/lib/vault/reminders.svelte.js`). Alerts only fire while the site is open in a tab. To remind members when the site is closed, the server needs to store reminders (`GET/PUT/DELETE /api/v1/reminders`), send them as notifications (the Notifications feature) and as web push or email at the due time, and the website would sync with it.
+
 ## Design system changes (Jason's `systems/design`)
 
 The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:

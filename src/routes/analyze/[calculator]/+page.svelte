@@ -73,9 +73,13 @@
 	import { tryNextFor } from '#lib/calculators/tryNext.js';
 	import { recordResult } from '#lib/calculators/pastResults.js';
 	import { canMakeItWork, isEliteMember } from '#lib/calculators/makeItWork.js';
-	import { onMount, tick, mount, unmount } from 'svelte';
+	import { onMount, tick, mount, unmount, untrack } from 'svelte';
 	import AllFields from '../AllFields.svelte';
 	import QuickCalc from '../QuickCalc.svelte';
+	import DealStepBar from '../DealStepBar.svelte';
+	import AddToFunnel from '../AddToFunnel.svelte';
+	import ForumNext from '../ForumNext.svelte';
+	import DealNext from '../DealNext.svelte';
 	import TaxIncomeTypes from '../TaxIncomeTypes.svelte';
 	import TaxPicture from '../TaxPicture.svelte';
 	import { taxPicture, rentalFromProperties } from '#lib/calculators/taxes.js';
@@ -96,16 +100,7 @@
 		let live = true;
 		tick().then(() => {
 			const card = live ? document.querySelector('.rt-calculator__stepping') : null;
-			const question = card?.querySelector('.rt-calc-step__question');
-			if (!question) return;
-			let hint = card.querySelector('.calculator__step-hint');
-			if (!hint) {
-				hint = document.createElement('p');
-				hint.className = 'calculator__step-hint';
-			}
-			if (question.nextElementSibling !== hint) question.after(hint);
-			hint.textContent = current?.hint ?? '';
-			hint.hidden = !current?.hint;
+			if (!card?.querySelector('.rt-calc-step__question')) return;
 			const skip = [...card.querySelectorAll('.rt-calc-step__foot button')].find(
 				(b) => b.dataset.skip || /estimate it/i.test(b.textContent)
 			);
@@ -250,7 +245,16 @@
 			? (findCalculator(method) ?? calculator)
 			: calculator
 	);
-	const TAB_IDS = ['cash-flow', 'brrrr', 'dscr', 'house-hack', 'flip', 'short-term', 'mid-term'];
+	const TAB_IDS = [
+		'cash-flow',
+		'brrrr',
+		'flip',
+		'house-hack',
+		'short-term',
+		'mid-term',
+		'section-8-cash-flow',
+		'dscr'
+	];
 	const dealTabs = TAB_IDS.map((id) => findCalculator(id))
 		.filter(Boolean)
 		.map((c) => ({ id: c.id, label: c.name, icon: c.icon }));
@@ -497,6 +501,21 @@
 
 	let stepping = $state(true);
 	const quick = $derived(calculator.id === 'cash-flow' && !gate);
+	const DEAL_CALCS = new Set([
+		'section-8-cash-flow',
+		'small-multifamily',
+		'commercial',
+		'rental-strategy'
+	]);
+	const dealResult = $derived.by(() => {
+		if (stepping || gate || !DEAL_CALCS.has(calculator.id)) return null;
+		try {
+			const out = calculator.run(values);
+			return Number.isFinite(out?.value) ? out : null;
+		} catch {
+			return null;
+		}
+	});
 	let step = $state(0);
 	let values = $state({});
 	let runs = $state(0);
@@ -603,7 +622,10 @@
 		bedroom = false;
 		values = { ...blank(opened), ...filled };
 		stepping = true;
-		step = firstOpen(opened, filled);
+		step = firstOpen(
+			untrack(() => shape(values)),
+			filled
+		);
 		runs = 0;
 		helping = false;
 		answers = [];
@@ -699,6 +721,21 @@
 				{/snippet}
 			</Calculator>
 		{/key}
+		{#if !stepping && !gate && calculator.id === 'rehab'}
+			<div class="calculator__funnel">
+				<ForumNext title="Your rehab estimate is ready." />
+			</div>
+		{/if}
+		{#if !stepping && !gate}
+			<div class="calculator__funnel"><AddToFunnel {calculator} {values} /></div>
+		{/if}
+		{#if dealResult}
+			<DealNext
+				good={dealResult.value > 0}
+				title="This deal cash flows (+{formatValue(dealResult.value, 'money')}{dealResult.per ??
+					''})."
+			/>
+		{/if}
 	{/if}
 	{#if !gate && !quick}
 		{#key calculator.id}
@@ -880,6 +917,7 @@
 			{#if podcast}<HelpPrompt {...podcast} />{/if}
 		</div>
 	{/if}
+	<div class="calculator__step-bar"><DealStepBar /></div>
 	{#if !quick}
 		<div class="calculator__related">
 			<RelatedLinks links={relatedLinks({ kind: 'calculator' })} />
@@ -891,12 +929,6 @@
 </div>
 
 <style>
-	:global(.calculator__step-hint) {
-		margin: -0.5rem 0 0;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
-	}
 	:global(.rt-calculator__rail) {
 		scroll-margin-top: 5rem;
 	}
@@ -1037,6 +1069,20 @@
 	}
 	.calculator {
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
+	}
+	.calculator__funnel {
+		max-width: var(--rt-width-max);
+		margin: var(--rt-space-5) auto 0;
+	}
+	.calculator__funnel:empty {
+		display: none;
+	}
+	.calculator__step-bar {
+		max-width: var(--rt-width-max);
+		margin: var(--rt-space-6) auto 0;
+	}
+	.calculator__step-bar:empty {
+		display: none;
 	}
 	.calculator__related {
 		max-width: var(--rt-width-max);

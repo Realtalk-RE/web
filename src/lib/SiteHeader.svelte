@@ -18,6 +18,8 @@
 		withInviteCount
 	} from '#lib/nav.js';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import { reminders, startReminders } from '#lib/vault/reminders.svelte.js';
+	import { onMount } from 'svelte';
 	import { squad } from '#lib/squad/squad.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
@@ -162,6 +164,8 @@
 		await ctx.clerk?.signOut();
 		goto('/');
 	}
+
+	onMount(startReminders);
 </script>
 
 <div
@@ -193,6 +197,8 @@
 		onprofile={() => goto(profilePath(me.handle))}
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
+		alerts={reminders.due.length}
+		onalerts={() => goto('/me/profile#reminders')}
 	>
 		{#snippet searchEnd()}
 			<a

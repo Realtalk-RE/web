@@ -19,15 +19,21 @@ const {
 	dropDeal,
 	exportDeal,
 	exportDeals,
+	dealForPost,
+	forumPostBody,
 	getDeal,
 	importDeal,
 	linkHref,
 	listDeals,
 	onDealChange,
+	passForumTest,
+	passedForumTest,
 	removeDeal,
 	removeLink,
 	removeSub,
 	setCheck,
+	setForumPost,
+	setRecord,
 	setImage,
 	setNotes,
 	setStage,
@@ -37,7 +43,7 @@ const {
 } = await import('../../src/lib/vault/deals.js');
 const { listSaved, saveProperty, setSavedImage, tidyAddress } =
 	await import('../../src/lib/calculators/savedProperties.js');
-const { nextStep, stepsFor } = await import('../../src/lib/vault/steps.js');
+const { nextStep, rehabStepHref, stepsFor } = await import('../../src/lib/vault/steps.js');
 
 const ELM = '12 Elm St, Mesa, AZ 85201';
 const OAK = '34 Oak St, Mesa, AZ 85201';
@@ -288,12 +294,17 @@ test('a deal photo can be set, replaced and cleared, and only web links are acce
 	assert.deepEqual(heard, [id, id]);
 });
 
-test('the board has four stages and a closed deal leaves it for My doors', () => {
+test('the board has five stages and a closed deal leaves it for My doors', () => {
 	assert.deepEqual(
 		BOARD.map((stage) => stage.id),
-		['watch', 'analyze', 'offer', 'escrow']
+		['watch', 'analyze', 'offer', 'escrow', 'prep']
 	);
-	assert.deepEqual(NEXT_STAGE, { watch: 'analyze', analyze: 'offer', offer: 'escrow' });
+	assert.deepEqual(NEXT_STAGE, {
+		watch: 'analyze',
+		analyze: 'offer',
+		offer: 'escrow',
+		escrow: 'prep'
+	});
 	saveProperty({ address: '9 Oak St, Mesa, AZ 85201', price: '300000', rent: '2100' });
 	const [deal] = listDeals();
 	setStage(deal.id, 'vault');
@@ -301,10 +312,10 @@ test('the board has four stages and a closed deal leaves it for My doors', () =>
 	assert.ok(!BOARD.some((stage) => stage.id === getDeal(deal.id).stage));
 });
 
-test('Analyze, Offer and Escrow each have steps with help, and the last Escrow step closes', () => {
+test('each stage has its steps, Escrow starts with Inspection, and the last Post closing step adds it to the vault', () => {
 	saveProperty({ address: '9 Oak St, Mesa, AZ 85201', price: '300000', rent: '2100' });
 	const [deal] = listDeals();
-	for (const stage of ['analyze', 'offer', 'escrow']) {
+	for (const stage of ['analyze', 'offer', 'escrow', 'prep']) {
 		const steps = stepsFor(deal, stage);
 		assert.deepEqual(
 			steps.map((step) => step.id),
@@ -312,9 +323,73 @@ test('Analyze, Offer and Escrow each have steps with help, and the last Escrow s
 		);
 	}
 	assert.deepEqual(stepsFor(deal, 'watch'), []);
-	assert.ok(stepsFor(deal, 'analyze').every((step) => step.actions.length));
-	assert.equal(stepsFor(deal, 'escrow').at(-1).close, true);
+	assert.ok(stepsFor(deal, 'analyze').every((step) => step.check || step.actions.length));
+	assert.equal(stepsFor(deal, 'analyze').at(-1).check, true);
+	assert.equal(stepsFor(deal, 'escrow')[0].title, 'Inspection');
+	assert.ok(!stepsFor(deal, 'escrow').some((step) => step.close));
+	assert.deepEqual(
+		stepsFor(deal, 'prep').map((step) => step.title),
+		['Repairs/rehab completed', 'Advertised for rent', 'Tenant signed', 'Entered into your vault']
+	);
+	assert.equal(stepsFor(deal, 'prep').at(-1).close, true);
 	assert.equal(nextStep(deal, 'analyze').id, 'numbers');
 	setCheck(deal.id, 'numbers', true);
 	assert.equal(nextStep(getDeal(deal.id), 'analyze').id, 'repairs');
+});
+
+test('a deal posted to the forums links to its post, and finishing feedback moves it to Offer', () => {
+	saveProperty({ address: ELM, price: '300000', rent: '2100' });
+	const [deal] = listDeals();
+	setStage(deal.id, 'analyze');
+	assert.match(forumPostBody(deal), /^Review my deal: 12 Elm St, Mesa, AZ 85201\./);
+	assert.equal(dealForPost('post-1'), null);
+	setForumPost(deal.id, 'post-1');
+	assert.equal(dealForPost('post-1').id, deal.id);
+	assert.equal(getDeal(deal.id).checks['second-opinion'], true);
+	const step = stepsFor(getDeal(deal.id), 'analyze').find((s) => s.id === 'second-opinion');
+	assert.equal(step.post, '/forums/post-1');
+	assert.deepEqual(step.actions, []);
+	assert.equal(passedForumTest(dealForPost('post-1')), false);
+	const moved = passForumTest(deal.id);
+	assert.equal(moved.stage, 'offer');
+	assert.equal(passedForumTest(moved), true);
+	assert.equal(passForumTest('property:nowhere'), null);
+});
+
+test('the forums step links back to the deal it came from', () => {
+	saveProperty({ address: OAK, price: '250000', rent: '1900' });
+	const [deal] = listDeals();
+	const post = stepsFor(deal, 'analyze').find((step) => step.id === 'second-opinion');
+	assert.equal(
+		post.actions[0].href,
+		`/forums?forum=analyze-my-deal&deal=${encodeURIComponent(deal.id)}`
+	);
+});
+
+test('calculators opened from a deal carry its id so a cash-flowing result can move it on to the rehab', () => {
+	saveProperty({ address: '9 Oak St, Mesa, AZ 85201', price: '300000', rent: '2100' });
+	const [deal] = listDeals();
+	const [numbers] = stepsFor(deal, 'analyze');
+	for (const action of numbers.actions) {
+		assert.equal(new URL(action.href, 'https://x.test').searchParams.get('deal'), deal.id);
+	}
+	const rehab = new URL(rehabStepHref(deal), 'https://x.test');
+	assert.equal(rehab.pathname, '/analyze/rehab');
+	assert.equal(rehab.searchParams.get('deal'), deal.id);
+});
+
+test('saving a step record ticks it, and only an accepted offer moves the deal to Escrow', () => {
+	saveProperty({ address: OAK, price: '250000', rent: '1900' });
+	const [deal] = listDeals();
+	setStage(deal.id, 'offer');
+	assert.equal(setRecord(deal.id, 'preapproval', { amount: '300000' }).checks.preapproval, true);
+	const countered = setRecord(deal.id, 'offer', { amount: '240000', status: 'Countered' });
+	assert.equal(countered.stage, 'offer');
+	assert.equal(countered.checks.offer, false);
+	const accepted = setRecord(deal.id, 'offer', { amount: '245000', status: 'Accepted' });
+	assert.equal(accepted.stage, 'escrow');
+	assert.equal(accepted.records.offer.amount, '245000');
+	const cleared = setRecord(deal.id, 'preapproval', null);
+	assert.equal(cleared.records.preapproval, undefined);
+	assert.equal(cleared.checks.preapproval, false);
 });

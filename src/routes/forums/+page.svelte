@@ -8,6 +8,7 @@
 	import { page } from '$app/state';
 	import ListRow from '#lib/components/ListRow/ListRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Select from '#lib/components/Select/Select.svelte';
 	import {
 		FORUMS,
@@ -32,6 +33,7 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
+	import { dealProperty } from '#lib/forums/dealEmbed.js';
 	import Verdict from '#lib/forums/Verdict.svelte';
 	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
 	import {
@@ -43,6 +45,8 @@
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as api from '#lib/forums/api.js';
 	import { inferHomeMarket } from '#lib/intent.js';
+	import { forumPostBody, getDeal, setForumPost } from '#lib/vault/deals.js';
+	import { dealCalculation, withoutDeal } from '#lib/forums/dealEmbed.js';
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
@@ -89,6 +93,16 @@
 			sessionStorage.removeItem(PENDING_POST_KEY);
 			feeds[0].draft = pending;
 		} catch {}
+	});
+
+	let linkedDeal = $state('');
+	$effect(() => {
+		const id = page.url.searchParams.get('deal');
+		if (!signedIn || !id || untrack(() => linkedDeal)) return;
+		const deal = getDeal(id);
+		if (!deal || deal.forumPost) return;
+		linkedDeal = id;
+		untrack(() => (feeds[0].draft = forumPostBody(deal)));
 	});
 
 	const visibleFeeds = $derived(feeds.slice(0, 1));
@@ -361,6 +375,18 @@
 		composerOpen = true;
 	}
 
+	async function postDeal(request, calculation) {
+		try {
+			return await api.createPost({ ...request, embed: { kind: 'calculation', calculation } });
+		} catch (err) {
+			if (err.status !== 400 && err.status !== 422) throw err;
+			return api.createPost({
+				...request,
+				embed: { kind: 'calculation', calculation: withoutDeal(calculation) }
+			});
+		}
+	}
+
 	async function submitComposer(draft) {
 		composerBusy = true;
 		composerError = '';
@@ -376,12 +402,20 @@
 					return;
 				}
 				if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
-				const request = api.toCreateRequest(draft, listingsById);
-				const created = await api.createPost({
-					...request,
+				const request = {
+					...api.toCreateRequest(draft, listingsById),
 					category: serverCategory(composerForum, draft.category)
-				});
+				};
+				const deal = linkedDeal && !request.embed && !request.poll ? getDeal(linkedDeal) : null;
+				const created = deal
+					? await postDeal(request, dealCalculation(deal))
+					: await api.createPost(request);
 				allPosts = [created, ...allPosts];
+				if (linkedDeal) {
+					setForumPost(linkedDeal, created.id);
+					linkedDeal = '';
+					flash('Posted. When the feedback is in, mark it complete on your profile.');
+				}
 				for (const f of feeds) {
 					if (f.category === 'all' || f.category === forumOf(created)) {
 						f.posts = [created, ...f.posts];
@@ -476,6 +510,8 @@
 		{#if p.embed?.kind === 'property'}
 			<PropertyCard {...p.embed.property} cityLabel={p.cityLabel} />
 		{:else if p.embed?.kind === 'calculation'}
+			{@const dealCard = dealProperty(p.embed.calculation)}
+			{#if dealCard}<PropertyCard {...dealCard} cityLabel={p.cityLabel} />{/if}
 			<ReceiptPrinter animate={false} label="Shared calculation">
 				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
 			</ReceiptPrinter>
@@ -582,7 +618,14 @@
 		<div class="forums__directory">
 			{#each FORUM_GROUPS as group (group.id)}
 				<section class="forums__group" aria-label={group.title}>
-					<SectionHead title={group.title} level={2} size="title" />
+					<SectionHead level={2}>
+						{#snippet heading()}
+							<h2 class="forums__group-title">
+								<Icon name={group.icon} size={22} />
+								{group.title}
+							</h2>
+						{/snippet}
+					</SectionHead>
 					<div>
 						{#each group.forums as f, i (f.id)}
 							{@const stat = stats[f.id]}
@@ -593,7 +636,11 @@
 								amount={stat.count ? `${stat.count} ${stat.count === 1 ? 'post' : 'posts'}` : ''}
 								amountSub={stat.latest ? api.relativeTime(stat.latest) : ''}
 								divider={i < group.forums.length - 1}
-							/>
+							>
+								{#snippet leading()}
+									<span class="forums__icon"><Icon name={f.icon} size={20} /></span>
+								{/snippet}
+							</ListRow>
 						{/each}
 					</div>
 				</section>
@@ -714,6 +761,26 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-blue-text);
 		text-decoration: none;
+	}
+	.forums__group-title {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		margin: 0;
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-title-weight);
+		letter-spacing: var(--rt-title-tracking);
+		color: var(--rt-ink);
+	}
+	.forums__icon {
+		display: grid;
+		place-items: center;
+		width: var(--rt-space-7);
+		height: var(--rt-space-7);
+		border-radius: var(--rt-radius-well);
+		background: var(--rt-wash);
+		color: var(--rt-blue);
 	}
 	.forums__group {
 		display: flex;

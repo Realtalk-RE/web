@@ -84,7 +84,7 @@ test('the directory lists every forum under its heading, with post counts', asyn
 	const strategies = page.getByRole('region', { name: 'Strategies' });
 	await expect(strategies.getByRole('link', { name: /House hacking/ })).toBeVisible();
 	const deals = page.getByRole('region', { name: 'Deals' });
-	await expect(deals.getByRole('link', { name: /Analyze my deal.*1 post/ })).toBeVisible();
+	await expect(deals.getByRole('link', { name: /Review my deal.*1 post/ })).toBeVisible();
 });
 
 test('a forum page shows only its own posts', async ({ page }) => {

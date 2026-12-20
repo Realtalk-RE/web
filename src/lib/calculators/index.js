@@ -11,6 +11,7 @@ import { zipFrom } from './hudRent.js';
 import { withHouse } from './house.js';
 import { withLoan, withPmiRows } from './loan.js';
 import { withCosts } from './costs.js';
+import { withCashOnCash } from './cashOnCash.js';
 
 const designIds = new Set(designCalculators.map((c) => c.id));
 
@@ -30,7 +31,8 @@ export const calculators = [
 	.map(withHouse)
 	.map(withLoan)
 	.map(withPmiRows)
-	.map(withCosts);
+	.map(withCosts)
+	.map(withCashOnCash);
 
 export const pages = [
 	{
