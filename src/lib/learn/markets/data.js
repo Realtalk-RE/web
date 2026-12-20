@@ -8,8 +8,8 @@ const SIGN_IN_LOAD_WAIT_MS = 6000;
 
 async function authHeaders() {
 	const preview = previewTier();
-	const nobodyCanSignIn = !env.PUBLIC_CLERK_PUBLISHABLE_KEY;
-	if (nobodyCanSignIn) return preview ? { 'x-preview-tier': preview } : {};
+	const noClerkKey = !env.PUBLIC_CLERK_PUBLISHABLE_KEY;
+	if (noClerkKey) return preview ? { 'x-preview-tier': preview } : {};
 	try {
 		const token = await Promise.race([
 			getToken(),

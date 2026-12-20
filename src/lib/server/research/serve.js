@@ -13,7 +13,7 @@ import { nearMe, snapshot } from './snapshot.js';
 import { trendsNow } from './live.js';
 
 const PREFIX = '/api/v1/research';
-const SURVEY_YEARS_ARE_IN_SOURCES = '';
+const NO_SINGLE_AS_OF = '';
 
 trendsNow(data.markets);
 const TIERS = ['free', 'plus', 'elite'];
@@ -201,9 +201,9 @@ async function signedIn(request) {
 	}
 }
 
-async function tierOf(request, apiOrigin, token, nobodyCanSignIn) {
-	if (BETA && !(nobodyCanSignIn && request.headers.get('x-preview-tier'))) return 'elite';
-	if (nobodyCanSignIn) {
+async function tierOf(request, apiOrigin, token, noClerkKey) {
+	if (BETA && !(noClerkKey && request.headers.get('x-preview-tier'))) return 'elite';
+	if (noClerkKey) {
 		const preview = request.headers.get('x-preview-tier');
 		return TIERS.includes(preview) ? preview : 'elite';
 	}
@@ -240,10 +240,10 @@ export async function serveResearch({ request, url }, apiOrigin) {
 	if (url.pathname === `${PREFIX}/snapshot`)
 		return json(snapshot(byId, data.sources, url, data.markets));
 
-	const nobodyCanSignIn = !publicEnv.PUBLIC_CLERK_PUBLISHABLE_KEY;
-	const token = nobodyCanSignIn ? null : await signedIn(request);
-	if (!nobodyCanSignIn && !token) return json({ error: 'Sign in to research markets.' }, 401);
-	const tier = await tierOf(request, apiOrigin, token, nobodyCanSignIn);
+	const noClerkKey = !publicEnv.PUBLIC_CLERK_PUBLISHABLE_KEY;
+	const token = noClerkKey ? null : await signedIn(request);
+	if (!noClerkKey && !token) return json({ error: 'Sign in to research markets.' }, 401);
+	const tier = await tierOf(request, apiOrigin, token, noClerkKey);
 	const viewer = { tier };
 	const paid = tier !== 'free';
 	const rate = await rateNow(apiOrigin);
@@ -258,7 +258,7 @@ export async function serveResearch({ request, url }, apiOrigin) {
 	if (parts[0] === 'search') return json({ results: search(url.searchParams.get('q') ?? '') });
 
 	if (parts[0] === 'recommended') {
-		const approvedOrLocalDraft = RECOMMENDED.approved || nobodyCanSignIn;
+		const approvedOrLocalDraft = RECOMMENDED.approved || noClerkKey;
 		return json({
 			viewer,
 			approved: RECOMMENDED.approved,
@@ -288,7 +288,7 @@ export async function serveResearch({ request, url }, apiOrigin) {
 			viewer,
 			rate,
 			market: { id: market.id, name: market.name, state: market.state },
-			as_of: SURVEY_YEARS_ARE_IN_SOURCES,
+			as_of: NO_SINGLE_AS_OF,
 			sources: hoodData.sources
 		});
 	}

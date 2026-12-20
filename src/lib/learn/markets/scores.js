@@ -223,11 +223,11 @@ export function score(kind, metrics = {}) {
 		.filter((f) => !f.lift && isNum(m[f.key]))
 		.map((f) => ({ ...f, points: points(f) }));
 	if (base.length < def.min) return null;
-	const liftsThatRaiseTheScore = def.factors
+	const raisingLifts = def.factors
 		.filter((f) => f.lift && isNum(m[f.key]) && m[f.key] > 0)
 		.map((f) => ({ ...f, points: points(f) }))
 		.filter((f) => f.points > average(base));
-	const scored = [...base, ...liftsThatRaiseTheScore];
+	const scored = [...base, ...raisingLifts];
 	const raw = average(scored);
 	const value = Math.round(clamp(1 + (raw / 10) * 9, 1, 10) * 10) / 10;
 	return {
