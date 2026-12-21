@@ -14,8 +14,9 @@ const SHORT_LABELS = {
 };
 const DEBT_LABELS = new Set(['Mortgage', 'Loan payments']);
 
-export function breakdownBars(summary) {
-	const rows = summary?.rows ?? [];
+export function breakdownBars(summary, { skipDisplay = false } = {}) {
+	const all = summary?.rows ?? [];
+	const rows = skipDisplay ? all.filter((row) => !row.display) : all;
 	const lead = rows.find((row) => row.lead);
 	if (!lead || rows.some((row) => row.display)) return [];
 	const costs = rows.filter(

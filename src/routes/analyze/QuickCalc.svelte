@@ -38,6 +38,7 @@
 	import { lowerLabel } from './lowerLabel.js';
 	import DealPrompt from './DealPrompt.svelte';
 	import SalePriceHelp from './SalePriceHelp.svelte';
+	import { dragScroll } from '#lib/dragScroll.js';
 	import DealNext from './DealNext.svelte';
 	import { addedSpaceValue } from '#lib/calculators/addedSpace.js';
 	import { loanFor } from '#lib/calculators/loan.js';
@@ -263,7 +264,7 @@
 	const bedCount = $derived(Math.round(Number(values.beds) || 0));
 	const rehabMethod = $derived(methodId === 'brrrr' || methodId === 'flip');
 	const ideas = $derived.by(() => {
-		if (!bedCount || !hud?.rents) return [];
+		if (methodId === 'flip' || !bedCount || !hud?.rents) return [];
 		const here = rentFor(hud.rents, bedCount);
 		const more = rentFor(hud.rents, bedCount + 1);
 		const list = [
@@ -574,7 +575,8 @@
 			return null;
 		}
 	});
-	const chartBars = $derived(breakdownBars(chartSummary));
+	const barMode = $derived(methodId === 'flip' || methodId === 'brrrr' ? methodId : 'rent');
+	const chartBars = $derived(breakdownBars(chartSummary, { skipDisplay: barMode === 'brrrr' }));
 	const unitRents = $derived(
 		Object.keys(values)
 			.filter((key) => /^unitRent\d+$/.test(key) && Number(values[key]) > 0)
@@ -1302,7 +1304,7 @@
 {/snippet}
 
 {#snippet methodChips()}
-	<div class="quick__chips rt-bleed" role="radiogroup" aria-label="Deal method">
+	<div class="quick__chips rt-bleed" role="radiogroup" aria-label="Deal method" use:dragScroll>
 		{#each methods as m (m.id)}
 			<button
 				type="button"
@@ -1486,6 +1488,7 @@
 			{ready}
 			missing={missing.map((f) => f.name)}
 			bars={chartBars}
+			mode={barMode}
 			pick={rentalBest}
 			pickLocked={!pickOpen}
 			freeLooks={FREE_LOOKS}
@@ -2381,6 +2384,15 @@
 		overflow-y: hidden;
 		overscroll-behavior-x: contain;
 		scrollbar-width: none;
+	}
+	@media (pointer: fine) {
+		.quick__chips {
+			cursor: grab;
+		}
+		.quick__chips[data-dragging] {
+			cursor: grabbing;
+			user-select: none;
+		}
 	}
 	.quick__chips::-webkit-scrollbar {
 		display: none;

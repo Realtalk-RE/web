@@ -167,7 +167,7 @@ test('a plain verdict banner says whether the deal cash flows', async ({ page })
 test('tiles show the strategy name alone, before and after a result', async ({ page }) => {
 	await open(page, '/analyze/cash-flow');
 	const tiles = page.locator('.quick__chips .quick__chip');
-	await expect(tiles).toHaveCount(7);
+	await expect(tiles).toHaveCount(8);
 	await expect(page.locator('.quick__chip-value')).toHaveCount(0);
 	await expect(tiles.filter({ hasText: '—' })).toHaveCount(0);
 	await open(page, filled);
