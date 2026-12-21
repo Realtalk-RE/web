@@ -192,6 +192,11 @@
 						{error}
 					/>
 					<p class="auth__legal">
+						Your email stays with Real Talk Real Estate. We never sell it or share it with agents,
+						lenders or anyone else. Only the services that run the site for us, like sign-in and
+						email, can see it.
+					</p>
+					<p class="auth__legal">
 						By clicking Continue, you confirm you're 18 or older and agree to our
 						<a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>. See
 						<a href="/promise">Our promise</a> for how we use your data.
