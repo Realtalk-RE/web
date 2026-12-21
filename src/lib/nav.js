@@ -227,14 +227,14 @@ const TILE_ART = {
 	podcasts: 'podcasts'
 };
 
-export function menuTiles({ feedback = '', editor = false } = {}) {
+export function menuTiles({ feedback = '', editor = false, current = '', active = '' } = {}) {
 	const tile = ({ id = '', label, href }, art) => ({
 		id,
 		label: label.replaceAll('/', '/\u200b'),
 		href,
 		art: `/menu/${art}.svg`
 	});
-	return [
+	const tiles = [
 		...SECTIONS.map((s) => tile(s, TILE_ART[s.id])),
 		...(featureOn('rates') ? [tile({ label: 'Today’s rates', href: '/rates' }, 'rates')] : []),
 		tile(PAGES.guides, 'guides'),
@@ -249,4 +249,6 @@ export function menuTiles({ feedback = '', editor = false } = {}) {
 		...(feedback ? [tile({ label: 'Send feedback', href: feedback }, 'feedback')] : []),
 		...(editor ? [tile(ADMIN_MAP, 'admin')] : [])
 	];
+	const here = tiles.find((t) => t.href === current) ?? tiles.find((t) => t.id && t.id === active);
+	return tiles.map((t) => ({ ...t, current: t === here }));
 }

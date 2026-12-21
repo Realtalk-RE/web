@@ -13,10 +13,10 @@
 	import { listProfiles } from '#lib/market/markets.js';
 	import { onMemberPulled } from '#lib/memberApi.js';
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
-	import { activeSection, currentMenuHref, profilePath } from '#lib/nav.js';
+	import { activeSection, currentMenuHref, menuTiles, profilePath } from '#lib/nav.js';
 	import { rail, closeRail, closeSiteMenu, openRail, siteMenu } from '#lib/rail.svelte.js';
 	import SiteMenu from '#lib/SiteMenu.svelte';
-	import MenuGrid from '#lib/MenuGrid.svelte';
+	import MenuGrid from '#lib/components/MenuGrid/MenuGrid.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
 
@@ -155,10 +155,12 @@
 <aside class="rail-drawer" class:rail-drawer--open={rail.open} inert={!rail.open} aria-label="Menu">
 	<nav class="rail-drawer__tiles" aria-label="Sections">
 		<MenuGrid
-			active={activeSection(page.url.pathname)}
-			current={currentMenuHref(page.url)}
-			{editor}
-			feedback={BETA ? feedbackHref(page.url.pathname) : ''}
+			tiles={menuTiles({
+				active: activeSection(page.url.pathname),
+				current: currentMenuHref(page.url),
+				editor,
+				feedback: BETA ? feedbackHref(page.url.pathname) : ''
+			})}
 			onnavigate={closeRail}
 		/>
 	</nav>
