@@ -63,7 +63,7 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 			])
 		);
 	});
-	await open(page, '/deals');
+	await page.goto('/deals');
 	const board = page.getByRole('region', { name: 'Deal board' });
 	const column = (name) => board.getByRole('group', { name });
 	const moveTo = async (from, to) => {
@@ -72,20 +72,14 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 			.click();
 		await page.getByRole('menuitemradio', { name: to }).click();
 	};
-	const openNotes = async (name) => {
-		await column(name).getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
-		await page
-			.getByRole('dialog', { name: 'Steps for this deal' })
-			.getByRole('link', { name: 'Notes and details' })
-			.click();
-	};
 	await expect(
 		column('Watchlist, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
 	).toBeVisible();
 	await moveTo('Watchlist, 1 deal', 'Analyze');
 	await moveTo('Analyze, 1 deal', 'Offer');
 	await expect(page).toHaveURL(/\/deals$/);
-	await openNotes('Offer, 1 deal');
+	await column('Offer, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
+
 	await expect(page).toHaveURL(/\/deals\/property/);
 	await expect(
 		page.getByRole('heading', { name: '12 Elm St, Phoenix, AZ 85001', level: 1 })
@@ -95,9 +89,8 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 		/^mailto:Intake@TheOneBrokerage\.com/
 	);
 	await expect(page.getByText('NMLS #2142653').first()).toBeVisible();
-	const ownStep = page.getByRole('textbox', { name: 'Add your own step to Offer' });
-	await ownStep.fill('Ask about the roof');
-	await ownStep.press('Enter');
+	await page.getByLabel('Add your own step to Offer').fill('Ask about the roof');
+	await page.getByRole('button', { name: 'Add', exact: true }).first().click();
 	await expect(page.getByText('Ask about the roof')).toBeVisible();
 	await page.getByRole('button', { name: 'Mark done' }).click();
 	await expect(page.getByRole('heading', { name: 'Get an agent', level: 3 })).toBeVisible();
@@ -105,14 +98,16 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /Offer/ })
 	).toContainText('1 of 4 done');
 
-	await open(page, '/deals');
+	await page.goto('/deals');
 	await moveTo('Offer, 1 deal', 'Escrow');
 	await expect(page).toHaveURL(/\/deals$/);
-	await openNotes('Escrow, 1 deal');
+	await column('Escrow, 1 deal')
+		.getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
+		.click();
 	await expect(page).toHaveURL(/\/deals\/property/);
 	await expect(page.getByText('Get it inspected')).toBeVisible();
 
-	await open(page, '/deals');
+	await page.goto('/deals');
 
 	await column('Escrow, 1 deal').getByRole('button', { name: 'Closed' }).click();
 	await expect(page).toHaveURL(/\/portfolio$/);

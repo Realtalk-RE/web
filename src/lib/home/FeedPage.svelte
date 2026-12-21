@@ -6,6 +6,7 @@
 	import YourMarket from '#lib/market/YourMarket.svelte';
 	import CityRent from '#lib/market/CityRent.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
+	import Toggle from '#lib/components/Toggle/Toggle.svelte';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
 	import { signInHref } from '#lib/auth';
@@ -54,13 +55,7 @@
 	import { mixFeed } from './feedMix.js';
 	import { toolCardsFor } from './toolCards.js';
 	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
-	import {
-		linkOptions,
-		linkSelection,
-		linkSummary,
-		linkedIndexes,
-		scrollLinked
-	} from './feedLink.js';
+	import { ALL_LINKED, linkSelection, linkedIndexes, scrollLinked } from './feedLink.js';
 	import { feedLinks, loadFeedLinks, chooseFeedLink } from './feedLinkPrefs.svelte.js';
 	import { listArticles } from '#lib/articles.js';
 	import { ALL_EPISODES, listEpisodes } from '#lib/podcasts/data.js';
@@ -133,6 +128,11 @@
 		feedCountFor(viewWidth - (siteMenu.open && viewWidth >= 768 ? MENU_WIDTH : 0))
 	);
 	const sideBySide = $derived(feedCount > 1);
+	const canLink = $derived(feedCount > 2);
+	const allLinked = $derived(linkSelection(feedLinks.linked, feedCount).includes(ALL_LINKED));
+	const linkedNow = $derived(
+		canLink ? linkedIndexes(feedLinks.linked, feedCount) : feedCount > 1 ? [0, 1] : []
+	);
 	const marketColumn = $derived(feedCount > 1 ? 1 : 0);
 	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -484,25 +484,21 @@
 			/>
 		{/if}
 
-		{#if !topic || sideBySide}
+		{#if !topic || canLink}
 			<div class="feed__filters">
+				{#if canLink}
+					<div class="feed__filter">
+						<Toggle
+							title="Scroll together"
+							checked={allLinked}
+							onchange={() => chooseFeedLink(ALL_LINKED, feedCount)}
+						/>
+					</div>
+				{/if}
 				{#if !topic}
 					{#each FEEDS as feed (feed.id)}
 						{@render feedFilter(feed)}
 					{/each}
-				{/if}
-				{#if sideBySide}
-					<div class="feed__filter">
-						<span class="feed__filter-label">Scroll together</span>
-						<SortMenu
-							size="body"
-							label="Scroll together"
-							options={linkOptions(feedCount)}
-							selected={linkSelection(feedLinks.linked, feedCount)}
-							summary={linkSummary(feedLinks.linked, feedCount)}
-							onchange={(id) => chooseFeedLink(id, feedCount)}
-						/>
-					</div>
 				{/if}
 			</div>
 		{/if}
@@ -512,7 +508,7 @@
 			class:feed__columns--apart={sideBySide}
 			data-feeds={feedCount}
 			style:--feed-count={feedCount}
-			use:scrollLinked={linkedIndexes(feedLinks.linked, feedCount)}
+			use:scrollLinked={linkedNow}
 		>
 			{#each layout.top as banner (banner.kind)}
 				<div

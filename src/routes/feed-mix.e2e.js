@@ -85,7 +85,7 @@ test.describe('feed breakpoints', () => {
 			await page.setViewportSize({ width, height: 900 });
 			await page.goto('/');
 			await expect(page.locator('.feed__columns')).toHaveAttribute('data-feeds', String(feeds));
-			await expect(page.locator('.feed__col')).toHaveCount(feeds);
+			await expect(page.locator('.feed__col[id^="feed-"]')).toHaveCount(feeds);
 		});
 
 		test(`topic page at ${width}px shows ${feeds} feed(s)`, async ({ page }) => {

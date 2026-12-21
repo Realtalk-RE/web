@@ -124,10 +124,11 @@ test('closing a lesson goes back to where it was opened', async ({ page }) => {
 	await expect(close).toHaveAttribute('href', '/learn/deal-analysis');
 });
 
-test('old training links lead to the path', async ({ page }) => {
-	for (const old of ['/learn/training', '/learn/training?tab=buying', '/learn?tab=strategies']) {
-		await page.goto(old);
-		await expect(page).toHaveURL(/\/learn(\?.*)?$/);
-		await expect(page.getByRole('heading', { level: 1, name: 'Your learning path' })).toBeVisible();
-	}
+test('the training page stays, and old Learn tab links open Learn', async ({ page }) => {
+	await page.goto('/learn/training');
+	await expect(page).toHaveURL(/\/learn\/training$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Training' })).toBeVisible();
+	await page.goto('/learn?tab=strategies');
+	await expect(page).toHaveURL(/\/learn(\?.*)?$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Your learning path' })).toBeVisible();
 });

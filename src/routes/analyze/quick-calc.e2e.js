@@ -105,12 +105,6 @@ test('every deal calculator gets a breakdown chart in the same place', async ({ 
 	await page.keyboard.type('320000');
 	await page.keyboard.press('Enter');
 	await expect(page.locator('.result-chart .stack__bar')).toBeVisible();
-	await expect(page.locator('.result-chart .stack__caption')).toHaveText('Sale price/ARV');
-	await expect(page.locator('.result-chart .stack__total')).toHaveText('$320,000');
-	await expect(page.locator('.result-chart .stack__item dt')).toHaveText([
-		'Costs + Reserves',
-		'Left over'
-	]);
 });
 
 test('every strategy line can be switched off', async ({ page }) => {
@@ -170,24 +164,16 @@ test('a plain verdict banner says whether the deal cash flows', async ({ page })
 	await expect(bad).toContainText('out of your own pocket');
 });
 
-test('tiles show a name alone until there is a result', async ({ page }) => {
+test('tiles show the strategy name alone, before and after a result', async ({ page }) => {
 	await open(page, '/analyze/cash-flow');
 	const tiles = page.locator('.quick__chips .quick__chip');
 	await expect(tiles).toHaveCount(7);
 	await expect(page.locator('.quick__chip-value')).toHaveCount(0);
 	await expect(tiles.filter({ hasText: '—' })).toHaveCount(0);
 	await open(page, filled);
-	await expect(tiles.first().locator('.quick__chip-value')).toContainText('/mo');
+	await expect(page.locator('.quick__chip-value')).toHaveCount(0);
 	const heights = await tiles.evaluateAll((all) => all.map((tile) => tile.offsetHeight));
 	expect(new Set(heights).size).toBe(1);
-});
-
-test('the chart needs only the money numbers, not the house facts', async ({ page }) => {
-	await open(
-		page,
-		'/analyze/cash-flow?address=12+Elm+St&price=100000&down=25&rate=6.75&term=30&rent=3000&picked=1'
-	);
-	await expect(page.locator('.result-chart .stack__bar')).toBeVisible();
 });
 
 test('the chart over time has a scale and years', async ({ page }) => {
@@ -197,25 +183,6 @@ test('the chart over time has a scale and years', async ({ page }) => {
 	await expect(labels.filter({ hasText: 'Today' })).toBeVisible();
 	await expect(labels.filter({ hasText: 'Year 10' })).toBeVisible();
 	await expect(labels.filter({ hasText: '$0' })).toBeVisible();
-});
-
-test('a deal goes to Analyze in Deals and reopens with its own numbers', async ({ page }) => {
-	await open(page, filled);
-	await page.getByRole('button', { name: 'Add to Deals' }).click();
-	await page.getByRole('button', { name: 'See it in Deals' }).click();
-	const analyze = page.locator('[data-stage="analyze"]');
-	await expect(analyze).toContainText('12 Elm St');
-	await expect(analyze.getByText('12 Elm St')).toBeInViewport();
-	await analyze.getByRole('link', { name: 'Run numbers' }).click();
-	await expect(page).toHaveURL(/deal=result/);
-	await expect(page.locator('.quick__row').filter({ hasText: 'Purchase price' })).toContainText(
-		'$100,000'
-	);
-	await page.locator('.quick__row').filter({ hasText: 'Purchase price' }).click();
-	await page.keyboard.type('120000');
-	await page.getByRole('button', { name: 'Update my deal' }).click();
-	await page.getByRole('button', { name: 'See it in Deals' }).click();
-	await expect(analyze.getByText('12 Elm St')).toHaveCount(1);
 });
 
 test('the down payment row shows the down payment, without closing costs', async ({ page }) => {

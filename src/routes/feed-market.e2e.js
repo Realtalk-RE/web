@@ -34,9 +34,7 @@ for (const { name, width, height, minChartHeight } of SIZES) {
 	test.describe(`rent in your city on ${name}`, () => {
 		test.use({ viewport: { width, height } });
 
-		test('is a large chart under Your market and above the news, not in Tools', async ({
-			page
-		}) => {
+		test('is a large chart above Your market and the news, not in Tools', async ({ page }) => {
 			await page.goto('/');
 			const rent = rentOf(page);
 			const chart = rent.getByRole('slider');
@@ -44,7 +42,7 @@ for (const { name, width, height, minChartHeight } of SIZES) {
 			await expect(rent).toHaveCount(1);
 			const yours = page.getByRole('region', { name: 'Your market' });
 			await expect(yours).toHaveCount(1);
-			expect(await topOf(yours)).toBeLessThan(await topOf(rent));
+			expect(await topOf(rent)).toBeLessThan(await topOf(yours));
 			const box = await chart.boundingBox();
 			expect(box.height).toBeGreaterThan(minChartHeight);
 			expect(box.width).toBeGreaterThan(width * 0.85);
