@@ -1,7 +1,13 @@
 <script>
 	import { money } from '#lib/components/Calculator/cashFlow.js';
 
-	let { bars = [], units = [], label = 'Where the money goes', mode = 'rent' } = $props();
+	let {
+		bars = [],
+		units = [],
+		label = 'Where the money goes',
+		mode = 'rent',
+		facts = null
+	} = $props();
 
 	const DEAL = {
 		flip: { gain: 'Profit', loss: 'Money lost' },
@@ -39,6 +45,90 @@
 					}
 		].filter((part) => part.amount > 0)
 	);
+
+	const GROUPS = {
+		Mortgage: ['debt', 'Mortgage'],
+		'Loan payments': ['debt', 'Mortgage'],
+		'Property tax': ['other', 'Taxes and insurance'],
+		Insurance: ['other', 'Taxes and insurance'],
+		Expenses: ['other', 'Expenses'],
+		Vacancy: ['reserve', 'Reserves'],
+		Repairs: ['reserve', 'Reserves'],
+		CapEx: ['reserve', 'Reserves'],
+		Management: ['manage', 'Management'],
+		Manager: ['manage', 'Management']
+	};
+	const PLANS = {
+		'house-hack': { per: '/mo', gain: 'You get paid', loss: 'You pay to live there' },
+		dscr: { per: '/mo', gain: 'Left after the payment', loss: 'Short each month' },
+		'short-term': { per: '/mo', gain: 'Cash flow', loss: 'Money lost' },
+		'mid-term': { per: '/mo', gain: 'Cash flow', loss: 'Money lost' },
+		'section-8-cash-flow': { per: '/mo', gain: 'Cash flow', loss: 'Money lost' }
+	};
+	const LEVEL = 1.25;
+	const plan = $derived(PLANS[mode] ?? null);
+	const groups = $derived.by(() => {
+		const out = [];
+		for (const bar of costBars) {
+			const [key, name] = GROUPS[bar.label] ?? ['other', bar.label];
+			const found = out.find((g) => g.label === name);
+			if (found) found.amount += bar.amount;
+			else out.push({ key, label: name, amount: bar.amount });
+		}
+		const order = ['debt', 'other', 'reserve', 'manage'];
+		return out.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+	});
+	const planLead = $derived(leadBar?.amount ?? 0);
+	const planCosts = $derived(groups.reduce((sum, g) => sum + g.amount, 0));
+	const planLeft = $derived(planLead - planCosts);
+	const planScale = $derived(Math.max(planLead, planCosts) || 1);
+	const planParts = $derived(
+		[
+			...groups,
+			planLeft >= 0
+				? { key: 'flow', label: plan?.gain, amount: planLeft }
+				: {
+						key: 'lost',
+						label: plan?.loss,
+						amount: -planLeft,
+						text: `−${money(-planLeft)}`,
+						short: true
+					}
+		].filter((part) => part.amount > 0)
+	);
+	const planSub = $derived.by(() => {
+		if (mode === 'short-term' && facts?.nightly)
+			return `${money(facts.nightly)} a night × ${Math.round(facts.occ)}% booked, about ${Math.round((365 / 12) * (facts.occ / 100))} nights a month`;
+		if (mode === 'mid-term') return 'Furnished stays of 1 to 6 months';
+		if (mode === 'section-8-cash-flow' && facts?.fmr)
+			return `Fair market rent ${money(facts.fmr)} × ${Math.round(facts.ps > 2 ? facts.ps : facts.ps * 100)}% payment standard${facts.ua ? ` − ${money(facts.ua)} utility allowance` : ''}`;
+		if (mode === 'house-hack') return 'You live in one unit and rent the rest';
+		return '';
+	});
+	const coverage = $derived(
+		mode === 'dscr' && facts?.ratio > 0 ? { ratio: facts.ratio, payment: facts.payment } : null
+	);
+	const coverageAt = (ratio) => `${(Math.min(ratio, 2) / 2) * 100}%`;
+	const planNotes = $derived.by(() => {
+		const list = [];
+		if (mode === 'house-hack' && planCosts > 0)
+			list.push(`Without the other units, living there would cost ${money(planCosts)} a month.`);
+		if (coverage) {
+			const need = coverage.payment * LEVEL;
+			list.push(
+				coverage.ratio >= LEVEL
+					? `Rent could drop to ${money(need)} a month and still qualify.`
+					: `Rent needs to reach ${money(need)} a month to qualify.`
+			);
+		}
+		if ((mode === 'short-term' || mode === 'mid-term') && facts?.furnish > 0)
+			list.push(`Furnishing costs ${money(facts.furnish)} one time, before the first guest.`);
+		if (mode === 'section-8-cash-flow' && facts?.marketRent > 0)
+			list.push(
+				`${money(Math.abs(facts.edge))} a month ${facts.edge >= 0 ? 'more' : 'less'} than renting at market for ${money(facts.marketRent)}.`
+			);
+		return list;
+	});
 
 	const sumOf = (...kinds) =>
 		bars.filter((bar) => kinds.includes(bar.kind)).reduce((sum, bar) => sum + bar.amount, 0);
@@ -99,6 +189,63 @@
 				</div>
 			{/each}
 		</dl>
+	</div>
+{:else if plan}
+	<div class="stack">
+		<p class="stack__income">
+			<span class="stack__income-label">{leadBar?.label}</span>
+			<b>{money(planLead)}<span class="stack__per">{plan.per}</span></b>
+			{#if planSub}<span class="stack__sources">{planSub}</span>{/if}
+		</p>
+		{#if coverage}
+			<div
+				class="stack__gauge"
+				role="img"
+				aria-label="Rent covers the payment {coverage.ratio.toFixed(
+					2
+				)} times. Lenders want {LEVEL} times."
+			>
+				<div class="stack__gauge-track">
+					<span
+						class="stack__gauge-fill"
+						class:stack__gauge-fill--low={coverage.ratio < LEVEL}
+						style:width={coverageAt(coverage.ratio)}
+					></span>
+					<span class="stack__gauge-line" style:left={coverageAt(LEVEL)}></span>
+				</div>
+				<p class="stack__gauge-text">
+					<b class:stack__short={coverage.ratio < LEVEL}>{coverage.ratio.toFixed(2)}×</b>
+					Rent covers the payment of {money(coverage.payment)}. Lenders want {LEVEL}× or more.
+				</p>
+			</div>
+		{/if}
+		<div class="stack__rows" role="img" aria-label={label}>
+			<div class="stack__bar">
+				{#each planParts as part, i (part.key)}
+					<span
+						class="stack__segment stack__segment--{part.key}"
+						style:width={`${(part.amount / planScale) * 100}%`}
+						style:--i={i + 1}
+						>{#if part.amount / planScale >= 0.09}{part.text ??
+								`${((part.amount / (planLead || 1)) * 100).toFixed(1)}%`}{/if}</span
+					>
+				{/each}
+			</div>
+		</div>
+		<dl class="stack__legend">
+			{#each planParts as part (part.key)}
+				<div class="stack__item">
+					<span class="stack__dot stack__segment--{part.key}" aria-hidden="true"></span>
+					<dt>{part.label}</dt>
+					<dd class:stack__short={part.short}>{part.text ?? money(part.amount)}</dd>
+				</div>
+			{/each}
+		</dl>
+		{#if planNotes.length}
+			<ul class="stack__notes">
+				{#each planNotes as note (note)}<li>{note}</li>{/each}
+			</ul>
+		{/if}
 	</div>
 {:else}
 	<div class="stack">
@@ -219,6 +366,66 @@
 	}
 	.stack__segment--flow {
 		background: var(--rt-up);
+	}
+	.stack__segment--reserve {
+		background: color-mix(in oklch, var(--rt-gold-3) 55%, var(--rt-ink));
+	}
+	.stack__segment--manage {
+		background: color-mix(in oklch, var(--rt-ink) 40%, var(--rt-paper));
+	}
+	.stack__gauge {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+	}
+	.stack__gauge-track {
+		position: relative;
+		height: var(--rt-space-3);
+		border-radius: var(--rt-space-2);
+		background: var(--rt-line);
+	}
+	.stack__gauge-fill {
+		position: absolute;
+		inset: 0 auto 0 0;
+		border-radius: var(--rt-space-2);
+		background: var(--rt-up);
+	}
+	.stack__gauge-fill--low {
+		background: var(--rt-error);
+	}
+	.stack__gauge-line {
+		position: absolute;
+		top: calc(var(--rt-space-1) * -1);
+		bottom: calc(var(--rt-space-1) * -1);
+		width: var(--rt-space-1);
+		translate: -50% 0;
+		border-radius: var(--rt-space-1);
+		background: var(--rt-ink);
+	}
+	.stack__gauge-text {
+		margin: 0;
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+	}
+	.stack__gauge-text b {
+		color: var(--rt-up);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+	}
+	.stack__gauge-text b.stack__short {
+		color: var(--rt-error);
+	}
+	.stack__notes {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-1);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 	}
 	.stack__segment--buy {
 		background: color-mix(in oklch, var(--rt-ink) 55%, var(--rt-paper));

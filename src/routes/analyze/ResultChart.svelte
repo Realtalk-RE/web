@@ -11,6 +11,7 @@
 		missing = [],
 		bars = [],
 		mode = 'rent',
+		facts = null,
 		pick = null,
 		pickLocked = false,
 		freeLooks = 3,
@@ -79,7 +80,7 @@
 				</span>
 			</div>
 		{:else if shown === 'bars'}
-			<BreakdownBars {bars} {units} {mode} />
+			<BreakdownBars {bars} {units} {mode} {facts} />
 		{:else}
 			<StrategyChart
 				{series}

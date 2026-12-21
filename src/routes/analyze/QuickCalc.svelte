@@ -575,7 +575,44 @@
 			return null;
 		}
 	});
-	const barMode = $derived(methodId === 'flip' || methodId === 'brrrr' ? methodId : 'rent');
+	const BAR_MODES = new Set([
+		'flip',
+		'brrrr',
+		'house-hack',
+		'dscr',
+		'short-term',
+		'mid-term',
+		'section-8-cash-flow'
+	]);
+	const barMode = $derived(BAR_MODES.has(methodId) ? methodId : 'rent');
+	const barFacts = $derived.by(() => {
+		if (!ready || barMode === 'rent') return null;
+		const f = (() => {
+			try {
+				return current.figures?.(values) ?? null;
+			} catch {
+				return null;
+			}
+		})();
+		const n = (v) => Number(v) || 0;
+		if (barMode === 'dscr') return f ? { ratio: f.ratio, payment: f.payment } : null;
+		if (barMode === 'short-term')
+			return {
+				nightly: n(values.adr),
+				occ: n(f?.occ ?? values.occ),
+				furnish: n(values.strFurnish)
+			};
+		if (barMode === 'mid-term') return { furnish: n(values.mtrFurnish) };
+		if (barMode === 'section-8-cash-flow' && f)
+			return {
+				fmr: f.fmr,
+				ps: f.ps,
+				ua: f.tenantPays ? f.ua : 0,
+				marketRent: f.hasMarket ? f.marketRent : 0,
+				edge: f.edge
+			};
+		return null;
+	});
 	const chartBars = $derived(breakdownBars(chartSummary, { skipDisplay: barMode === 'brrrr' }));
 	const unitRents = $derived(
 		Object.keys(values)
@@ -1489,6 +1526,7 @@
 			missing={missing.map((f) => f.name)}
 			bars={chartBars}
 			mode={barMode}
+			facts={barFacts}
 			pick={rentalBest}
 			pickLocked={!pickOpen}
 			freeLooks={FREE_LOOKS}
