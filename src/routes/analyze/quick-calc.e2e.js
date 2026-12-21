@@ -13,7 +13,7 @@ test('arrow navigation can return to the address field', async ({ page }) => {
 	await open(page, filled);
 	await page
 		.locator('.quick__row')
-		.filter({ hasText: /^Square footage/ })
+		.filter({ has: page.locator('.quick__row-name', { hasText: /^Square footage$/ }) })
 		.click();
 	await page.keyboard.press('ArrowUp');
 	await expect(page.getByLabel('Property address')).toBeFocused();
