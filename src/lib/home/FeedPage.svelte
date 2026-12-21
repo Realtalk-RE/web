@@ -42,6 +42,7 @@
 		siteCard
 	} from './feedCards.js';
 	import * as sources from './feedSources.js';
+	import { getawayTile, promoTiles } from './promoTiles.js';
 	import { loadRates } from '#lib/rates/rates.js';
 	import { currentFedRate } from '#lib/news/fed.js';
 	import { readMemberAnswers, readMemberCities } from '#lib/member.js';
@@ -273,8 +274,10 @@
 	);
 
 	const fed = fedWatch();
+	const SLIM = ['fed', 'textletter'];
 	const bannerItems = {
-		fed: fed ? card('fed', { id: 'next', rate: currentFedRate(), ...fed }) : null
+		fed: fed ? card('fed', { id: 'next', rate: currentFedRate(), ...fed }) : null,
+		textletter: card('textletter', { id: 'signup' })
 	};
 	const layout = $derived(
 		layoutBanners(topic ? [] : FEED_BANNERS.filter(({ kind }) => bannerItems[kind]), feedCount)
@@ -309,9 +312,11 @@
 					? card('rents', { id: 'rents', figures: rentFigures })
 					: null,
 			fed: inFeed('fed'),
+			textletter: inFeed('textletter'),
 			rates: showsDetail('rates') && rates ? card('rates', { id: 'today' }) : null,
 			wins: server.wins.map((w) => card('win', w)),
-			property: propertyCard(server.betterGuests, server.getaway),
+			property: propertyCard(server.betterGuests, server.getaway) ?? getawayTile(),
+			...promoTiles(now),
 			fact: factCard(server.facts, interests.strategies, now),
 			deal: server.deal ? card('deal', server.deal) : null,
 			trending: server.trending ? card('trending', server.trending) : null,
@@ -514,6 +519,7 @@
 				<div
 					class="feed__banner"
 					class:feed__banner--fed={banner.kind === 'fed'}
+					class:feed__banner--slim={SLIM.includes(banner.kind)}
 					style:grid-column="{banner.start + 1} / span {banner.span}"
 				>
 					<FeedCard item={bannerItems[banner.kind]} />
@@ -533,7 +539,11 @@
 					>
 						{#each rows as row, at (at)}
 							{#if row.banner}
-								<div class="feed__banner" class:feed__banner--fed={row.banner.kind === 'fed'}>
+								<div
+									class="feed__banner"
+									class:feed__banner--fed={row.banner.kind === 'fed'}
+									class:feed__banner--slim={SLIM.includes(row.banner.kind)}
+								>
 									<FeedCard item={bannerItems[row.banner.kind]} />
 								</div>
 							{:else}
@@ -724,7 +734,7 @@
 		padding: var(--rt-space-5) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
-	.feed__banner--fed {
+	.feed__banner--slim {
 		padding-block: var(--rt-space-3);
 	}
 	.feed__banner--fed :global(.rt-feed-banner) {
@@ -733,7 +743,7 @@
 		--rt-line: var(--rt-gold-3);
 		--rt-paper: var(--rt-gold-1);
 	}
-	.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__card) {
+	.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__card) {
 		--rt-feed-banner-pad: var(--rt-space-4);
 		--rt-feed-banner-art: var(--rt-space-8);
 
@@ -743,45 +753,47 @@
 		column-gap: var(--rt-space-6);
 		row-gap: var(--rt-space-2);
 		min-height: 0;
+	}
+	.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__card) {
 		background: linear-gradient(120deg, var(--rt-gold-1), var(--rt-gold-2));
 	}
-	.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__lines) {
+	.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__lines) {
 		width: 30%;
 		height: 100%;
 		mask-image: none;
 	}
-	.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__title) {
+	.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__title) {
 		min-height: 0;
 		font-size: var(--rt-h4-size);
 		line-height: var(--rt-h4-line);
 	}
-	.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__stats) {
+	.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__stats) {
 		grid-column: 2;
 		grid-row: 1 / span 2;
 		gap: var(--rt-space-5);
 		padding-right: calc(var(--rt-feed-banner-art) + var(--rt-space-4));
 	}
-	.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__stats dt) {
+	.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__stats dt) {
 		font-size: var(--rt-caption-size);
 		line-height: var(--rt-caption-line);
 	}
-	.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__stats dd) {
+	.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__stats dd) {
 		font-size: var(--rt-h5-size);
 		line-height: var(--rt-h5-line);
 	}
-	.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__actions) {
+	.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__actions) {
 		grid-column: 1;
 		gap: var(--rt-space-3);
 	}
-	.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__actions .rt-button),
-	.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__link) {
+	.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__actions .rt-button),
+	.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__link) {
 		font-size: var(--rt-paragraph-small-size);
 	}
 	@container (max-width: 30rem) {
-		.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__card) {
+		.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__card) {
 			grid-template-columns: 1fr;
 		}
-		.feed__banner--fed :global(.rt-feed-banner .rt-feed-banner__stats) {
+		.feed__banner--slim :global(.rt-feed-banner .rt-feed-banner__stats) {
 			grid-column: 1;
 			grid-row: auto;
 			padding-right: 0;

@@ -192,3 +192,13 @@ test('on one feed, Fed Watch comes right after the first two cards', () => {
 	assert.equal(only[2].kind, 'fed');
 	assert.equal(only.length, 7);
 });
+
+test('on one feed, Fed Watch moves down to third when it would come first', () => {
+	const at = (kind, id) => ({ key: `${kind}:${id}`, kind });
+	const [only] = foldColumns(
+		[[at('fed', 'next'), at('story', 1)], [at('post', 1)], [at('video', 1)]],
+		1
+	);
+	assert.equal(only[2].kind, 'fed');
+	assert.equal(only.length, 4);
+});

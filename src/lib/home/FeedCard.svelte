@@ -8,6 +8,8 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import FedWatch from '#lib/components/FedWatch/FedWatch.svelte';
+	import TextletterBreak from './TextletterBreak.svelte';
+	import PromoTile from './PromoTile.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { relativeTime } from '#lib/forums/api.js';
 	import { COMPANY_NOTE } from '#lib/companies.js';
@@ -121,6 +123,10 @@
 		calendarHref={FED_SCHEDULE_SOURCE}
 		learnHref="/learn/the-fed"
 	/>
+{:else if item.kind === 'promo'}
+	<PromoTile tile={d} />
+{:else if item.kind === 'textletter'}
+	<TextletterBreak />
 {:else if item.kind === 'rates'}
 	<div class="fc"><RatesBand /></div>
 {:else if item.kind === 'win'}

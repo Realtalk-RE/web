@@ -104,12 +104,14 @@ export const INFLUENCES = [
 		TALK,
 		'calendar',
 		DAVID_ON_MARKETS,
+		'textletter',
 		MARKET_NEWS,
 		'video',
 		MARKET_NEWS,
 		FROM_THE_SITE,
 		MARKET_NEWS,
 		'bts',
+		'loanConsult',
 		SHARED_DEALS,
 		MARKET_NEWS,
 		DAVID_ON_MARKETS,
@@ -124,6 +126,7 @@ export const INFLUENCES = [
 		FROM_THE_SITE,
 		TALK,
 		'win',
+		'guide',
 		NEWS_FOR_YOU,
 		DAVID_FOR_YOU,
 		'rates',
@@ -133,6 +136,7 @@ export const INFLUENCES = [
 		'fact',
 		NEWS_FOR_YOU,
 		'property',
+		'mastermind',
 		TALK,
 		'rents',
 		'deal',
@@ -143,6 +147,7 @@ export const INFLUENCES = [
 		FUN_NEWS,
 		SHARED_DEALS,
 		'members',
+		'greenePill',
 		TALK,
 		FUN_NEWS,
 		'quiz',
@@ -153,6 +158,7 @@ export const INFLUENCES = [
 		SHARED_DEALS,
 		'shorts',
 		'live',
+		'spartan',
 		DAVID_LIFE,
 		FUN_NEWS,
 		'ad'
@@ -202,6 +208,12 @@ export function buildColumns({
 	rents = null,
 	rates = null,
 	fed = null,
+	textletter = null,
+	greenePill = null,
+	loanConsult = null,
+	mastermind = null,
+	spartan = null,
+	guide = null,
 	wins = [],
 	property = null,
 	fact = null,
@@ -244,6 +256,12 @@ export function buildColumns({
 		rents: one(rents),
 		rates: one(rates),
 		fed: one(fed),
+		textletter: one(textletter),
+		greenePill: one(greenePill),
+		loanConsult: one(loanConsult),
+		mastermind: one(mastermind),
+		spartan: one(spartan),
+		guide: one(guide),
 		win: wins,
 		property: one(property),
 		fact: one(fact),
@@ -301,7 +319,7 @@ export const FED_AFTER = 2;
 
 function liftFed(items) {
 	const at = items.findIndex((item) => item?.kind === 'fed');
-	if (at <= FED_AFTER) return items;
+	if (at < 0 || at === FED_AFTER) return items;
 	const rest = items.filter((_, i) => i !== at);
 	return [...rest.slice(0, FED_AFTER), items[at], ...rest.slice(FED_AFTER)];
 }
