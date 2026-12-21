@@ -68,7 +68,7 @@
 	</dl>
 	{#if onreceipt}
 		<div class="snap__foot">
-			<Button variant="tint" size="compact" onclick={onreceipt}
+			<Button variant="link" size="compact" onclick={onreceipt}
 				><Icon name="receipt" size={16} /> Show receipt</Button
 			>
 		</div>
@@ -187,7 +187,7 @@
 	.snap__foot {
 		display: flex;
 		justify-content: center;
-		padding: var(--rt-space-3) var(--rt-space-4);
+		padding: var(--rt-space-1) var(--rt-space-4);
 		border-top: 1px solid var(--rt-line);
 	}
 </style>
