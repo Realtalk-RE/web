@@ -318,7 +318,8 @@
 	});
 	const index = $derived(order.findIndex((f) => f.key === field.key));
 	const missing = $derived(FIELDS.filter((f) => !f.optional && !filled(f)));
-	const canMove = $derived(filled(field));
+	const suggests = (f) => !!f.guess || (ZERO_OK.includes(f.key) && estimates[f.key] != null);
+	const canMove = $derived(filled(field) || (suggests(field) && !has(field.key)));
 	const zeroBlocked = $derived(has(field.key) && !canMove);
 	let assumed = $state('');
 

@@ -3,7 +3,6 @@
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import LearnLibrary from '#lib/learn/LearnLibrary.svelte';
 	import LearnPathView from '#lib/learn/LearnPathView.svelte';
-	import { readJourney } from '#lib/member.js';
 
 	const VIEW_KEY = 'rt-learn-view';
 	const VIEWS = [
@@ -21,7 +20,7 @@
 			kept = '';
 		}
 		if (VIEWS.some((v) => v.id === kept)) view = kept;
-		else view = readJourney().experience ? 'path' : 'library';
+		else view = 'path';
 	});
 
 	function choose(next) {

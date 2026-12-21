@@ -8,9 +8,11 @@ version must do when this is connected to the main site.
 ## Always suggest a value
 
 Every box that asks the user for their own information shows a suggested
-value (the placeholder), such as `1,600` for square feet or `7` for a rate.
-"Optional", "$0" or an empty box doesn't count. The suggestion is a typical
-number, not the user's real one, and it never fills in by itself. The same
+value in gray (the placeholder), such as `1,600` for square feet or `7` for a
+rate. "Optional", "$0" or an empty box doesn't count. The suggestion is a
+typical number, not the user's real one, and it never fills in by itself.
+Next works on a gray suggestion, so the user can keep it without typing or
+type their own. Only suggest a number we can work out accurately. The same
 goes for copy that sends users to find a number elsewhere (a city fee, a
 quote): it also gives a typical figure to start from.
 

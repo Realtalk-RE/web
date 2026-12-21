@@ -21,6 +21,10 @@ The checks cannot see these, so check them yourself before any UI change:
 - Size to the parent: `width: 100%`, never `100vw` or `calc(50% - 50vw)`. The sidebar lives inside the page shell and every page sits beside it.
 - Done means a 390px and a 1440px screenshot in the real app shell, left and right edges aligned down the whole screen, nothing overlapping the sidebar, and no sideways scroll.
 
+## Suggestion rule
+
+Every empty box a member fills in shows a suggested value in gray whenever we can work one out accurately (an estimate from their other answers, a typical figure for their market). They can keep the gray suggestion without typing, and Next works on it, or type their own. A suggestion never counts as their answer until they keep it, and a box with no accurate suggestion stays empty rather than showing a guess. This covers calculators, onboarding, forms and settings.
+
 ## Page check
 
 `pnpm pages:check` opens every page at 390px and 1440px on the mock site, starting server-mock and web-mock itself if they are off. No UI change is done until it passes. Add new pages to the list in `scripts/check-pages.js`. When the owner reports a visual fault it missed, teach `scripts/page-faults.js` to catch it, with a planted example, in the same change as the fix.
