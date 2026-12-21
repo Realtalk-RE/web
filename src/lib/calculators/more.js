@@ -501,8 +501,7 @@ const BTCF = {
 const PILLARS = [
 	['buy', 'Buy equity', 'Bought below what it’s worth'],
 	['forced', 'Forced equity', 'Value the rehab adds beyond its cost'],
-	['natural', 'Appreciation', 'Values rising with the national average'],
-	['market', 'Market appreciation', 'Your market beating the national average'],
+	['natural', 'Appreciation', 'Your market’s growth or the national average, whichever is greater'],
 	['cashFlow', 'Cash flow', 'Rent left after every bill and the mortgage'],
 	['forcedCash', 'Forced cash flow', 'Higher rent after improvements'],
 	['rentGrowth', 'Rent growth', 'Rents rising faster than expenses'],
@@ -530,16 +529,19 @@ const btcfCalculator = {
 			'',
 			'400,000'
 		),
-		step(
-			'asIs',
-			'Worth today',
-			'What it’s worth as it stands. Buying below it is buy equity. Leave blank and we use the price.',
-			'What’s it worth today, as it stands?',
-			'$',
-			'',
-			'420,000',
-			true
-		),
+		{
+			...step(
+				'asIs',
+				'Worth today',
+				'What it’s worth as it stands. Buying below it is buy equity. Leave blank and we use the price.',
+				'What’s it worth today, as it stands?',
+				'$',
+				'',
+				'420,000',
+				true
+			),
+			guess: (v) => num(v.price)
+		},
 		step(
 			'down',
 			'Down payment',
@@ -559,26 +561,32 @@ const btcfCalculator = {
 			'%',
 			'7'
 		),
-		step(
-			'rehab',
-			'Rehab',
-			'Leave blank if you won’t change anything.',
-			'What will the rehab cost?',
-			'$',
-			'',
-			'40,000',
-			true
-		),
-		step(
-			'arv',
-			'Value after rehab',
-			'What it’s worth once the work is done. The value added beyond the rehab cost is forced equity.',
-			'What will it be worth after the rehab?',
-			'$',
-			'',
-			'500,000',
-			true
-		),
+		{
+			...step(
+				'rehab',
+				'Rehab',
+				'Leave blank if you won’t change anything.',
+				'What will the rehab cost?',
+				'$',
+				'',
+				'40,000',
+				true
+			),
+			guess: () => 0
+		},
+		{
+			...step(
+				'arv',
+				'Value after rehab',
+				'What it’s worth once the work is done. The value added beyond the rehab cost is forced equity.',
+				'What will it be worth after the rehab?',
+				'$',
+				'',
+				'500,000',
+				true
+			),
+			guess: (v) => (blank(v.asIs) ? num(v.price) : num(v.asIs)) + num(v.rehab)
+		},
 		step(
 			'rent',
 			'Rent today',
@@ -597,36 +605,58 @@ const btcfCalculator = {
 			'/mo',
 			'900'
 		),
-		step(
-			'rentAfter',
-			'Rent after improvements',
-			'Leave blank if it stays the same.',
-			'What will it rent for after improvements?',
-			'$',
-			'/mo',
-			'3,200',
-			true
-		),
-		step(
-			'expensesAfter',
-			'Expenses after improvements',
-			'Leave blank if they stay the same.',
-			'Monthly expenses after improvements?',
-			'$',
-			'/mo',
-			'1,000',
-			true
-		),
-		step(
-			'hold',
-			'Years you’ll hold it',
-			'Leave blank and we use 10. The yearly return assumes you sell at the end.',
-			'How many years will you hold it?',
-			'',
-			'years',
-			'10',
-			true
-		)
+		{
+			...step(
+				'rentAfter',
+				'Rent after improvements',
+				'Leave blank if it stays the same.',
+				'What will it rent for after improvements?',
+				'$',
+				'/mo',
+				'3,200',
+				true
+			),
+			guess: (v) => num(v.rent)
+		},
+		{
+			...step(
+				'expensesAfter',
+				'Expenses after improvements',
+				'Leave blank if they stay the same.',
+				'Monthly expenses after improvements?',
+				'$',
+				'/mo',
+				'1,000',
+				true
+			),
+			guess: (v) => num(v.expenses)
+		},
+		{
+			...step(
+				'marketGrowth',
+				'Your market’s yearly growth',
+				'How fast home values rise where it is. Leave blank and we use the 3.5% national average. We count whichever is greater.',
+				'How fast do values grow in your market each year?',
+				'',
+				'%',
+				'3.5',
+				true
+			),
+			guess: () => BTCF.appreciation
+		},
+		{
+			...step(
+				'hold',
+				'Years you’ll hold it',
+				'Leave blank and we use 10. The yearly return assumes you sell at the end.',
+				'How many years will you hold it?',
+				'',
+				'years',
+				'10',
+				true
+			),
+			guess: () => BTCF.hold
+		}
 	],
 	fields: [
 		{ label: 'The loan', loan: true, keys: ['term', 'price', 'down', 'rate'] },
@@ -636,7 +666,7 @@ const btcfCalculator = {
 			note: 'Per month',
 			keys: ['rent', 'expenses', 'rentAfter', 'expensesAfter']
 		},
-		{ label: 'The hold', note: 'Years', keys: ['hold'] }
+		{ label: 'Growth and the hold', keys: ['marketGrowth', 'hold'] }
 	],
 	figures(values) {
 		const price = num(values.price);
@@ -657,7 +687,9 @@ const btcfCalculator = {
 			1,
 			Math.min(30, Math.round(holdEstimated ? BTCF.hold : num(values.hold, BTCF.hold)))
 		);
-		const app = BTCF.appreciation / 100;
+		const marketRate = blank(values.marketGrowth) ? 0 : num(values.marketGrowth);
+		const appRate = Math.max(BTCF.appreciation, marketRate);
+		const app = appRate / 100;
 		const gr = BTCF.rentGrowth / 100;
 		const ge = BTCF.expenseGrowth / 100;
 		const tr = BTCF.taxBracket / 100;
@@ -678,7 +710,6 @@ const btcfCalculator = {
 			buy: asIs - price,
 			forced: rehab > 0 ? arv - asIs - rehab : 0,
 			natural: start * (Math.pow(1 + app, t) - 1),
-			market: 0,
 			cashFlow: 12 * (rentIn - opexIn) * t - debtOver,
 			forcedCash: 12 * (rentPro - opexPro - (rentIn - opexIn)) * t,
 			rentGrowth,
@@ -705,7 +736,18 @@ const btcfCalculator = {
 			flows.push(f);
 		}
 		const yearly = irr(flows);
-		return { t, pillars, cash, total, yearly, asIsEstimated, downEstimated, holdEstimated };
+		return {
+			t,
+			pillars,
+			cash,
+			total,
+			yearly,
+			appRate,
+			usesMarket: marketRate > BTCF.appreciation,
+			asIsEstimated,
+			downEstimated,
+			holdEstimated
+		};
 	},
 	run(values) {
 		const f = this.figures(values);
@@ -748,7 +790,7 @@ const btcfCalculator = {
 		const needs = {
 			buy: ['price', 'asIs'],
 			forced: ['asIs', 'rehab', 'arv'],
-			natural: ['asIs', 'arv'],
+			natural: ['asIs', 'arv', 'marketGrowth'],
 			cashFlow: ['rent', 'expenses', 'price', 'down', 'rate'],
 			forcedCash: ['rentAfter', 'expensesAfter'],
 			rentGrowth: ['rentAfter', 'expensesAfter'],
@@ -781,7 +823,7 @@ const btcfCalculator = {
 			cf > 0
 				? `Cash flow is only ${share}% of that; the rest comes from equity, appreciation, tax savings and the tenants paying down the loan.`
 				: `Cash flow alone comes to ${money(cf)} over the hold, so the wealth comes from equity, appreciation, tax savings and the tenants paying down the loan.`;
-		return `Held for ${f.t} years, this rental would build about ${money(f.total)} in wealth on ${money(f.cash)} of your cash. ${flowLine} We assumed 3.5% yearly appreciation and rent growth, 3% expense growth and a 24% tax bracket. Not tax advice; ask your CPA how depreciation applies to you.`;
+		return `Held for ${f.t} years, this rental would build about ${money(f.total)} in wealth on ${money(f.cash)} of your cash. ${flowLine} We assumed ${f.appRate}% yearly appreciation (${f.usesMarket ? 'your market' : 'the national average'}), 3.5% rent growth, 3% expense growth and a 24% tax bracket. Not tax advice; ask your CPA how depreciation applies to you.`;
 	}
 };
 

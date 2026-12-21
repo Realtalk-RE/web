@@ -1014,7 +1014,12 @@
 		if (f.key === 'tax' && raw === '' && !f.guess) return `${money(r.tax)}${f.suffix}`;
 		if (f.key === 'ins' && raw === '' && !f.guess) return `${money(r.ins)}${f.suffix}`;
 		if (f.key === 'down') return `${downPercent}% · ${money(cashIn)}`;
-		if ((raw === '' || raw == null) && f.guess) return `${money(f.guess(values))}${f.suffix}`;
+		if ((raw === '' || raw == null) && f.guess) {
+			const g = f.guess(values);
+			return f.prefix === '$'
+				? `${money(g)}${f.suffix}`
+				: `${Math.round(g * 100) / 100}${f.suffix}`;
+		}
 		if ((raw === '' || raw == null) && f.optional && f.placeholder)
 			return `${f.prefix === '$' ? '$' : ''}${f.placeholder}${f.suffix}`;
 		if (f.prefix === '$') return `${money(Number(raw) || 0)}${f.suffix}`;
@@ -1206,7 +1211,10 @@
 		if (by > 0 && !has(field.key) && suggests(field)) {
 			const kept = field.guess ? field.guess(values) : estimates[field.key];
 			if (Number.isFinite(Number(kept)))
-				values = { ...values, [field.key]: String(Math.round(kept)) };
+				values = {
+					...values,
+					[field.key]: String(field.decimal ? Math.round(kept * 100) / 100 : Math.round(kept))
+				};
 		}
 		if (by > 0 && nextEmpty) {
 			edit(nextEmpty.key);

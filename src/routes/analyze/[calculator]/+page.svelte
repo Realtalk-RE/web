@@ -253,7 +253,8 @@
 		'small-multifamily',
 		'short-term',
 		'mid-term',
-		'section-8-cash-flow'
+		'section-8-cash-flow',
+		'better-than-cash-flow'
 	];
 	const dealTabs = TAB_IDS.map((id) => findCalculator(id))
 		.filter(Boolean)
