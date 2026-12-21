@@ -9,6 +9,7 @@
 	import SiteDisclosure from '#lib/SiteDisclosure.svelte';
 	import { BETA } from '#lib/beta.js';
 	import SiteHeader from '#lib/SiteHeader.svelte';
+	import SiteTicker from '#lib/ticker/SiteTicker.svelte';
 	import RailHost from '#lib/RailHost.svelte';
 	import { rail, siteMenu } from '#lib/rail.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
@@ -138,7 +139,7 @@
 		>
 			{#if !chromeless}<RailHost />{/if}
 			<div class="app-shell__main">
-				{#if !chromeless}<SiteHeader />{/if}
+				{#if !chromeless}<SiteHeader /><SiteTicker />{/if}
 				<div
 					class="app-shell__content"
 					class:app-shell__content--tabbed={!chromeless && !showFooter}
