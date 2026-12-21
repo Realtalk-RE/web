@@ -18,6 +18,7 @@
 	import { FREE_LOOKS, useLook } from './freeLooks.js';
 	import AddToFunnel from './AddToFunnel.svelte';
 	import DealReceipt from './DealReceipt.svelte';
+	import { isSaved, saveDeal } from './dealSave.svelte.js';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import { userPlace } from '#lib/place.svelte.js';
@@ -1174,6 +1175,13 @@
 		return f.optional && f.placeholder ? String(f.placeholder) : '';
 	}
 
+	const cardSaved = $derived(isSaved(current, values));
+
+	function createDealCard() {
+		runNumbers();
+		if (ready) saveDeal(current, values, title || address);
+	}
+
 	function runNumbers() {
 		keyClick();
 		fix = null;
@@ -1613,6 +1621,15 @@
 		{#if addressSet}
 			<div class="quick__run">
 				<Button variant="primary" onclick={runNumbers}>Run the numbers</Button>
+				{#if cardSaved}
+					<Button variant="tint" href="/deals/watchlist"
+						><Icon name="arrow-right" size={18} /> See your deal card</Button
+					>
+				{:else}
+					<Button variant="tint" onclick={createDealCard}
+						><Icon name="plus" size={18} /> Create deal card</Button
+					>
+				{/if}
 			</div>
 		{/if}
 	</section>
@@ -2279,6 +2296,7 @@
 	}
 	.quick__run {
 		display: grid;
+		gap: var(--rt-space-3);
 		padding-block: var(--rt-space-4);
 	}
 	.quick__item {

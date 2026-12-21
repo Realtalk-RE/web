@@ -28,7 +28,7 @@
 {#if browser && ran && !fromDeal}
 	<section class="add-funnel" aria-label="Deal funnel">
 		{#if added}
-			<Button variant="primary" size="large" href="/deals/stage/watch"
+			<Button variant="primary" size="large" href="/deals/watchlist"
 				><Icon name="arrow-right" size={20} /> See your deal card</Button
 			>
 		{:else}

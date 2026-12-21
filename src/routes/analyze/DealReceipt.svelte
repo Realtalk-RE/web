@@ -56,7 +56,7 @@
 		{#if stage === 'complete'}
 			<div class="deal-receipt__actions">
 				{#if saved}
-					<Button variant="primary" size="large" href="/deals/stage/watch"
+					<Button variant="primary" size="large" href="/deals/watchlist"
 						><Icon name="arrow-right" size={20} /> See your deal card</Button
 					>
 					<span>Saved to your Watchlist with this receipt.</span>
