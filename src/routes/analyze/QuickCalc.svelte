@@ -21,6 +21,7 @@
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import { userPlace } from '#lib/place.svelte.js';
 	import FlipNumber from './FlipNumber.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import ResultChart from './ResultChart.svelte';
 	import { breakdownBars, rentalPick, verdictBanner } from './chartModel.js';
 	import { compareStrategies, horizons, loadHistory } from './projections.js';
@@ -114,7 +115,7 @@
 		for (const g of current.fields ?? []) {
 			const visible = g.keys.filter((k) => shown.has(k));
 			const paired = g.loan || g.label === 'Expenses' || g.label === 'Set aside';
-			if (paired || (g.label === 'Money in' && visible.length > 1))
+			if (paired || (g.label === 'Income' && visible.length > 1))
 				for (const k of visible) keys.add(k);
 		}
 		for (const pair of [
@@ -1008,6 +1009,8 @@
 
 	function display(f) {
 		const raw = values[f.key] || '';
+		if (f.key === 'down' && downUnit === 'dollars')
+			return `$${Number(downCash || 0).toLocaleString('en-US')}${raw ? ` · ${raw}%` : ''}`;
 		if (f.options) return f.options.find((o) => o.value === String(raw))?.label ?? raw;
 		if (!raw && (f.key === 'tax' || f.key === 'ins' || f.guess)) return shown(f);
 		if (!raw && f.optional && f.placeholder) return shown(f);
@@ -1017,6 +1020,31 @@
 			return `$${Number(whole || 0).toLocaleString('en-US')}${part !== undefined ? `.${part}` : ''}`;
 		}
 		return `${raw}${f.suffix}`;
+	}
+
+	const DOWN_UNITS = [
+		{ id: 'percent', label: '%' },
+		{ id: 'dollars', label: '$' }
+	];
+	let downUnit = $state('percent');
+	let downCash = $state('');
+
+	function setDownUnit(unit) {
+		downUnit = unit;
+		const price = Number(values.price) || 0;
+		downCash = has('down') && price ? String(Math.round((price * Number(values.down)) / 100)) : '';
+	}
+
+	function typeDownCash(key) {
+		let next = downCash;
+		if (key === 'del') next = next.slice(0, -1);
+		else if (key !== '.' && next.length < 9) next = next === '0' ? key : next + key;
+		downCash = next;
+		const price = Number(values.price) || 0;
+		values = {
+			...values,
+			down: next && price ? String(Math.round((Number(next) / price) * 100 * 100) / 100) : ''
+		};
 	}
 
 	let resetArmed = $state(false);
@@ -1063,6 +1091,11 @@
 		}
 		if (field.options) return;
 		keyClick();
+		if (active === 'down' && downUnit === 'dollars') {
+			assumed = '';
+			typeDownCash(key);
+			return;
+		}
 		const fresh = assumed === active;
 		assumed = '';
 		if (fresh && key === 'del') {
@@ -1281,6 +1314,17 @@
 					aria-hidden="true"
 				></span>{/if}</span
 		>
+		{#if field.key === 'down'}
+			<div class="quick__down-unit">
+				<SegmentedControl
+					label="Down payment as"
+					size="small"
+					options={DOWN_UNITS}
+					active={downUnit}
+					onchange={setDownUnit}
+				/>
+			</div>
+		{/if}
 		{#if zeroBlocked}
 			<span class="quick__pad-warn" role="status">{field.name} can’t be 0.</span>
 		{:else}
@@ -1464,7 +1508,14 @@
 						<span class="quick__row-end">
 							{#if f.key === editingKey}{#key pingKey}<span class="quick__editing">Editing</span
 									>{/key}{/if}
-							<span class="quick__row-value">{f.key === editingKey ? display(f) : shown(f)}</span>
+							<span
+								class="quick__row-value"
+								class:quick__row-value--guess={!has(f.key) &&
+									f.key !== 'down' &&
+									!f.options &&
+									(f.guess || f.key === 'tax' || f.key === 'ins' || (f.optional && f.placeholder))}
+								>{f.key === editingKey ? display(f) : shown(f)}</span
+							>
 						</span>
 						{#if f.key === editingKey}
 							{#key pingKey}<span class="quick__ping" aria-hidden="true"></span>{/key}
@@ -1530,15 +1581,11 @@
 						</div>
 					</li>
 					<li class="quick__item">
-						<DealPrompt
-							icon={loanOfficer.icon}
-							title="Want to speak with a licensed loan officer?"
-							note={loanOfficer.note}
-							label={loanOfficer.label}
-							href={loanOfficer.href}
-							target="_blank"
-							rel="noopener sponsored"
-						/>
+						<a class="quick__lo" href={loanOfficer.href} target="_blank" rel="noopener sponsored">
+							<img src={loanOfficer.logo} alt={loanOfficer.logoAlt} />
+							<span>Connect with a licensed loan officer</span>
+							<Icon name="chevron-right" size={16} />
+						</a>
 					</li>
 				{/if}
 			{/each}
@@ -1601,11 +1648,6 @@
 
 	{#if ideas.length || ready}
 		<section class="quick__ideas" aria-label="Ways to improve">
-			{#if ready}
-				<div class="quick__funnel">
-					<AddToFunnel calculator={current} {values} title={title || address} />
-				</div>
-			{/if}
 			{#if ideas.length}
 				<h2 class="quick__ideas-title">Ways to improve</h2>
 				<ul class="quick__rows">
@@ -1621,6 +1663,11 @@
 						</li>
 					{/each}
 				</ul>
+			{/if}
+			{#if ready}
+				<div class="quick__funnel">
+					<AddToFunnel calculator={current} {values} title={title || address} />
+				</div>
 			{/if}
 		</section>
 	{/if}
@@ -2151,7 +2198,7 @@
 	.quick__row--total,
 	.quick__row--total:hover {
 		cursor: default;
-		background: var(--rt-wash);
+		background: color-mix(in srgb, var(--rt-ink) 12%, var(--rt-paper));
 		box-shadow: none;
 	}
 	.quick__row--total .quick__row-name {
@@ -2384,6 +2431,33 @@
 		pointer-events: none;
 		transition: opacity var(--rt-motion) ease-out;
 	}
+	.quick__lo {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-3);
+		padding: var(--rt-space-2) var(--rt-space-3);
+		border-radius: var(--rt-space-3);
+		background: color-mix(in srgb, var(--rt-blue) 8%, var(--rt-paper));
+		color: var(--rt-blue-text);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: var(--rt-title-weight);
+		text-decoration: none;
+	}
+	.quick__lo img {
+		height: 1.5rem;
+		width: auto;
+	}
+	.quick__lo span {
+		flex: 1;
+	}
+	.quick__lo:hover {
+		background: color-mix(in srgb, var(--rt-blue) 14%, var(--rt-paper));
+	}
+	.quick__down-unit {
+		display: flex;
+		justify-content: center;
+	}
 	.quick__group-help {
 		padding: 0;
 		border: 0;
@@ -2445,7 +2519,7 @@
 		gap: var(--rt-space-2);
 	}
 	.quick__funnel {
-		padding-bottom: var(--rt-space-4);
+		padding-top: var(--rt-space-4);
 	}
 	.quick__max-sheet {
 		display: flex;
@@ -2760,6 +2834,12 @@
 		justify-content: center;
 		white-space: nowrap;
 		font-size: calc(var(--rt-display-size) * 1.5);
+	}
+	.quick__row--half .quick__editing {
+		display: none;
+	}
+	.quick__row-value--guess {
+		color: var(--rt-ink-2);
 	}
 	.quick__pad-value--empty {
 		opacity: 0.4;

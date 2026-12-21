@@ -74,7 +74,11 @@ const SET_ASIDE_KEYS = ['vacancy', 'maintenance', 'capex'];
 
 export function withExpenseGroups(calc) {
 	const fields = calc.fields ?? [];
-	if (!fields.some((g) => EXPENSE_LABELS.has(g.label) || g.label === 'Set aside')) return calc;
+	if (!fields.some((g) => EXPENSE_LABELS.has(g.label) || g.label === 'Set aside'))
+		return {
+			...calc,
+			fields: fields.map((g) => (g.label === 'Money in' ? { ...g, label: 'Income' } : g))
+		};
 	const stepKeys = new Set(calc.steps.map((s) => s.key));
 	const next = [];
 	let expenses = null;
@@ -110,6 +114,7 @@ export function withExpenseGroups(calc) {
 		expenses.keys.push('management');
 	}
 	for (const g of next) g.keys = [...new Set(g.keys)].filter((k) => stepKeys.has(k));
+	for (const g of next) if (g.label === 'Money in') g.label = 'Income';
 	const groups = next.filter((g) => g.keys.length);
 	const groupOf = new Map();
 	for (const g of groups) for (const k of g.keys) groupOf.set(k, g);

@@ -432,13 +432,13 @@
 		line-height: var(--rt-meta-line);
 	}
 	.stack__segment--buy {
-		background: color-mix(in oklch, var(--rt-ink) 55%, var(--rt-paper));
+		background: var(--rt-error);
 	}
 	.stack__segment--rehab {
 		background: var(--rt-gold-3);
 	}
 	.stack__segment--fees {
-		background: var(--rt-error);
+		background: color-mix(in oklch, var(--rt-ink) 40%, var(--rt-paper));
 	}
 	.stack__segment--lost {
 		background: repeating-linear-gradient(

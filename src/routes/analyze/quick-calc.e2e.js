@@ -147,9 +147,10 @@ test('next skips fields that are already filled in', async ({ page }) => {
 	);
 	await page.locator('.quick__row').filter({ hasText: 'Purchase price' }).click();
 	await page.keyboard.press('Enter');
-	await expect(
-		page.locator('.quick__row').filter({ hasText: 'Interest rate' }).locator('.quick__editing')
-	).toBeVisible();
+	await expect(page.locator('.quick__row').filter({ hasText: 'Interest rate' })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
 	await page.keyboard.type('7');
 	await page.keyboard.press('Enter');
 	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
