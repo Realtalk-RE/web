@@ -14,7 +14,8 @@
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
-	import BetterGuestsAd from '#lib/ads/BetterGuestsAd.svelte';
+	import HouseAd from '#lib/ads/HouseAd.svelte';
+	import { HOME_FEED } from '#lib/ads/house.js';
 	import ToolCard from './ToolCard.svelte';
 	import FeedCard from './FeedCard.svelte';
 	import { withLoadedPictures } from '#lib/articles.js';
@@ -198,7 +199,7 @@
 				{:else if item.kind === 'tool'}
 					<ToolCard card={item.data} />
 				{:else if item.kind === 'ad'}
-					<BetterGuestsAd />
+					<HouseAd placement={HOME_FEED} />
 				{:else if item.kind === 'rents'}
 					<section class="feed-mix__rents" aria-label="Median rent by market">
 						<SectionHead title="Median rent by market" level={3} href="/markets" />
@@ -245,6 +246,9 @@
 		min-width: 0;
 		padding: var(--rt-space-5) 0;
 		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed-mix__item--ad:not(:has(*)) {
+		display: none;
 	}
 	.feed-mix--fill {
 		flex: 1;

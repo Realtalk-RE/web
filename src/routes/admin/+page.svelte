@@ -82,6 +82,9 @@
 	title="Admin site map"
 	intro="Every RealTalk page, linked the way the site is built. Bigger means more views, a thicker ring means more people. Last {windowDays} days."
 >
+	{#snippet action()}
+		<Button variant="outline" size="compact" href="/admin/ads">Our ads</Button>
+	{/snippet}
 	{#if status === 'checking'}
 		<div class="admin">
 			<div class="admin__graph"><Skeleton kind="block" label="Loading the site map" /></div>

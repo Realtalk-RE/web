@@ -9,6 +9,7 @@ const SIZES = [
 ];
 const PAGES = [
 	'/',
+	'/admin/ads',
 	'/ads',
 	'/analyze/brrrr',
 	'/analyze/build-a-portfolio',
