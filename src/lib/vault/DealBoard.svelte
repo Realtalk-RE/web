@@ -705,12 +705,8 @@
 
 	.board__stages {
 		display: grid;
-		grid-auto-flow: column;
-		grid-template-columns: 9.5rem;
-		grid-auto-columns: 19rem;
+		grid-template-columns: minmax(0, 0.5fr) repeat(4, minmax(0, 1fr));
 		gap: var(--rt-space-3);
-		overflow-x: auto;
-		scroll-snap-type: x proximity;
 		scroll-padding-inline: var(--rt-bleed, 0rem);
 		scrollbar-width: none;
 	}
@@ -720,11 +716,6 @@
 	.board__stages:not(.board__stages--compact) .board__stage {
 		min-height: 20rem;
 		scroll-snap-align: start;
-	}
-	.board__stages--compact {
-		grid-auto-flow: row;
-		grid-template-columns: minmax(0, 0.5fr) repeat(4, minmax(0, 1fr));
-		overflow-x: visible;
 	}
 	.board__stage {
 		position: relative;
@@ -1293,6 +1284,13 @@
 	}
 
 	@media (max-width: 64rem) {
+		.board__stages:not(.board__stages--compact) {
+			grid-template-columns: 9.5rem;
+			grid-auto-flow: column;
+			grid-auto-columns: 19rem;
+			overflow-x: auto;
+			scroll-snap-type: x proximity;
+		}
 		.board__stages--compact {
 			grid-template-columns: minmax(6rem, 0.5fr);
 			grid-auto-flow: column;
