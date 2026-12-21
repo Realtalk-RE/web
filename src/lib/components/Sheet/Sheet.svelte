@@ -12,7 +12,11 @@
 		children
 	} = $props();
 
+	const EXIT_MS = 240;
+
 	let dialog = $state();
+	let leaving = $state(false);
+	const drawer = $derived(placement === 'left');
 
 	$effect(() => {
 		if (!modal || !dialog) return;
@@ -22,6 +26,17 @@
 			document.activeElement?.blur();
 		}
 		else if (!open && dialog.open) dialog.close();
+	});
+
+	$effect(() => {
+		if (!drawer || !open) return;
+		return () => (leaving = true);
+	});
+
+	$effect(() => {
+		if (!leaving) return;
+		const timer = setTimeout(() => (leaving = false), EXIT_MS);
+		return () => clearTimeout(timer);
 	});
 
 	function dismiss() {
@@ -41,11 +56,12 @@
 		class:rt-sheet--fit={fit}
 		class:rt-sheet--tall={tall}
 		class:rt-sheet--center={placement === 'center'}
+		class:rt-sheet--left={drawer}
 		aria-label={label || undefined}
 		onclose={dismiss}
 		onclick={dismissFromBackdrop}
 	>
-		{#if open}
+		{#if open || leaving}
 			<span class="rt-sheet__grab" aria-hidden="true"></span>
 			{@render children?.()}
 		{/if}
@@ -106,6 +122,47 @@
 	}
 	.rt-sheet::backdrop {
 		background: color-mix(in srgb, var(--rt-ink) 32%, transparent);
+	}
+	dialog.rt-sheet--left {
+		width: min(18rem, calc(100% - 2rem));
+		height: calc(100dvh - 1rem);
+		max-height: none;
+		margin: var(--rt-space-2) auto var(--rt-space-2) var(--rt-space-2);
+		border-radius: var(--rt-radius-squircle-24);
+		background: color-mix(in srgb, var(--rt-paper) 80%, transparent);
+		-webkit-backdrop-filter: blur(24px) saturate(180%);
+		backdrop-filter: blur(24px) saturate(180%);
+	}
+	dialog.rt-sheet--left[open] {
+		animation: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		dialog.rt-sheet--left,
+		dialog.rt-sheet--left::backdrop {
+			transition:
+				translate var(--rt-motion) ease-in,
+				opacity var(--rt-motion) ease-in,
+				overlay var(--rt-motion) allow-discrete,
+				display var(--rt-motion) allow-discrete;
+		}
+		dialog.rt-sheet--left:not([open]) {
+			translate: calc(-100% - 1rem) 0;
+		}
+		dialog.rt-sheet--left[open] {
+			transition-duration: var(--rt-motion-slow);
+			transition-timing-function: var(--rt-motion-ease-out);
+		}
+		dialog.rt-sheet--left:not([open])::backdrop {
+			opacity: 0;
+		}
+		@starting-style {
+			dialog.rt-sheet--left[open] {
+				translate: calc(-100% - 1rem) 0;
+			}
+			dialog.rt-sheet--left[open]::backdrop {
+				opacity: 0;
+			}
+		}
 	}
 	:global([data-theme='dark']) .rt-sheet::backdrop {
 		background: color-mix(in srgb, var(--rt-screen) 72%, transparent);

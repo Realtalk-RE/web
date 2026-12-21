@@ -26,7 +26,7 @@ test('the menu skips Feed, and keeps the other tabs in tab order', () => {
 test('Deals holds the pipeline and its stages, Watchlist, My doors and Support services', () => {
 	const funnel = MENU.find((group) => group.id === 'doors');
 	const labels = funnel.items.map((item) => item.label);
-	assert.ok(labels.indexOf('Deal pipeline') < labels.indexOf('Watchlist'));
+	assert.ok(labels.indexOf('Pipeline') < labels.indexOf('Watchlist'));
 	assert.ok(labels.indexOf('Watchlist') < labels.indexOf('My doors'));
 	assert.ok(labels.indexOf('My doors') < labels.indexOf('Support services'));
 	for (const stage of DEAL_STAGES) {
@@ -38,17 +38,20 @@ test('Deals holds the pipeline and its stages, Watchlist, My doors and Support s
 	);
 });
 
-test('the Deals pages share four tabs, Deal pipeline first', () => {
+test('the Deals pages share four tabs, Pipeline first and Watchlist far right', () => {
 	assert.deepEqual(
 		FUNNEL_TABS.map((tab) => [tab.label, tab.href]),
 		[
-			['Deal pipeline', '/deals'],
-			['Watchlist', '/deals/watchlist'],
+			['Pipeline', '/deals'],
 			['My doors', '/portfolio'],
-			['Support services', '/services']
+			['Support services', '/services'],
+			['Watchlist', '/deals/watchlist']
 		]
 	);
-	for (const tab of FUNNEL_TABS) assert.equal(activeSection(tab.href), 'doors');
+	for (const tab of FUNNEL_TABS) {
+		assert.equal(activeSection(tab.href), 'doors');
+		assert.ok(tab.icon, tab.label);
+	}
 	assert.equal(SECTIONS.find((section) => section.id === 'doors').href, '/deals');
 });
 
@@ -73,7 +76,7 @@ test('no link shows twice in the menu', () => {
 	assert.equal(new Set(hrefs).size, hrefs.length);
 });
 
-test('the Menu tab opens a dropdown instead of a page', () => {
+test('the Menu tab opens a slide-out drawer instead of a page', () => {
 	assert.equal(MENU_TAB.menu, true);
 	assert.equal(MENU_TAB.label, 'Menu');
 });

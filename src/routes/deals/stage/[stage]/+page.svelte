@@ -1,16 +1,14 @@
 <script>
-	import PageSheet from '#lib/PageSheet.svelte';
 	import DealBoard from '#lib/vault/DealBoard.svelte';
-	import FunnelTabs from '#lib/vault/FunnelTabs.svelte';
+	import DealsSheet from '#lib/vault/DealsSheet.svelte';
 
 	let { data } = $props();
 </script>
 
-<svelte:head><title>{data.label} · Deal pipeline · RealTalk</title></svelte:head>
+<svelte:head><title>{data.label} · Pipeline · RealTalk</title></svelte:head>
 
-<PageSheet title="" ruled={false}>
-	{#snippet toolbar()}<FunnelTabs active="pipeline" />{/snippet}
+<DealsSheet active="pipeline" title="" ruled={false}>
 	{#key data.stage}
 		<DealBoard stage={data.stage} />
 	{/key}
-</PageSheet>
+</DealsSheet>

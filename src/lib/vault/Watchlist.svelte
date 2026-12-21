@@ -13,14 +13,9 @@
 	import { dealCardCalculation } from './dealCard.js';
 	import StageMenu from '#lib/components/StageMenu/StageMenu.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
-	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
-	import { lookupProperty } from '#lib/listings/data.js';
-	import {
-		canSave,
-		saveProperty,
-		SIGN_UP_HREF,
-		tidyAddress
-	} from '#lib/calculators/savedProperties.js';
+	import { canSave, SIGN_UP_HREF } from '#lib/calculators/savedProperties.js';
+	import AddPropertySheet from './AddPropertySheet.svelte';
+	import { addedText, money, watchHomes } from './watchHomes.js';
 	import {
 		listDeals,
 		markOf,
@@ -35,8 +30,6 @@
 	} from './deals.js';
 	import { addReminder, removeReminder, reminders, whenText } from './reminders.svelte.js';
 
-	const HOUSE_ART = '/design/homes/mesa-ranch.svg';
-
 	const ctx = useClerkContext();
 	let deals = $state([]);
 	let recent = $state([]);
@@ -50,45 +43,9 @@
 	let draft = $state({ role: 'agent', name: '', email: '', phone: '' });
 
 	const member = $derived(mounted && canSave(!!ctx.auth.userId));
-	const amount = (value) => {
-		const n = Number(String(value ?? '').replace(/[^0-9.]/g, ''));
-		return Number.isFinite(n) && n > 0 ? n : 0;
-	};
-	const money = (n) => (n ? `$${Math.round(n).toLocaleString('en-US')}` : '—');
-	const dealHref = (deal) => `/deals/${encodeURIComponent(deal.id)}`;
-	const placeOf = (title) => title.split(',').slice(1).join(',').trim();
-	const streetOf = (title) => title.split(',')[0].trim();
-	const addedText = (at) => {
-		const date = at ? new Date(at) : null;
-		return date && !Number.isNaN(date.getTime())
-			? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-			: '—';
-	};
-
-	const homes = $derived(
-		deals
-			.filter((deal) => deal.stage === 'watch')
-			.map((deal) => ({
-				id: deal.id,
-				title: deal.kind === 'property' ? streetOf(deal.title) : deal.title,
-				sub: deal.kind === 'property' ? placeOf(deal.title) : deal.sub,
-				image: deal.image || HOUSE_ART,
-				href: dealHref(deal),
-				price: amount(deal.numbers?.price),
-				rent: amount(deal.numbers?.rent),
-				added: String(deal.addedAt ?? ''),
-				address: deal.kind === 'property' ? deal.title : '',
-				contact: deal.contact,
-				deal
-			}))
-	);
-
+	const homes = $derived(watchHomes(deals));
 	let receiptFor = $state(null);
 	const shownCard = $derived(receiptFor ? dealCardCalculation(receiptFor) : null);
-
-	const sorted = $derived(
-		[...homes].sort((x, y) => String(y.added).localeCompare(String(x.added)))
-	);
 	const ROLES = [
 		{ id: 'agent', label: 'Agent' },
 		{ id: 'owner', label: 'Owner' }
@@ -179,30 +136,6 @@
 		refresh();
 	}
 
-	function fullAddress(found) {
-		const region = [found.state, found.zipCode].filter(Boolean).join(' ');
-		return tidyAddress(
-			[found.address || found.title, found.city, region].filter(Boolean).join(', ')
-		);
-	}
-
-	function addProperty(found) {
-		saveProperty({
-			address: fullAddress(found),
-			price: found.price ? String(found.price) : '',
-			rent: found.rentEstimate ? String(found.rentEstimate) : '',
-			image: found.imageUrl ?? '',
-			details: {
-				bedrooms: found.bedrooms,
-				bathrooms: found.bathrooms,
-				squareFeet: found.squareFeet,
-				propertyType: found.propertyType
-			}
-		});
-		adding = false;
-		refresh();
-	}
-
 	onMount(() => {
 		mounted = true;
 		refresh();
@@ -245,7 +178,7 @@
 								</tr>
 							</thead>
 							<tbody>
-								{#each sorted as home (home.id)}
+								{#each homes as home (home.id)}
 									<tr>
 										<th scope="row">
 											<a class="watch__house" href={home.href}>
@@ -428,18 +361,7 @@
 	{/if}
 </Sheet>
 
-<Sheet bind:open={adding} placement="center" label="Add a property">
-	<div class="watch__dialog">
-		<SheetHeader title="Add a property" onclose={() => (adding = false)} />
-		<AddPropertyForm
-			plain
-			cancelLabel="Cancel"
-			onlookup={lookupProperty}
-			onsave={addProperty}
-			oncancel={() => (adding = false)}
-		/>
-	</div>
-</Sheet>
+<AddPropertySheet bind:open={adding} onadded={refresh} />
 
 <style>
 	.watch__receipt {

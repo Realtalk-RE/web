@@ -70,16 +70,14 @@
 		padding: var(--rt-space-3) var(--rt-space-2);
 		box-sizing: border-box;
 	}
-	.site-menu__group + .site-menu__group {
-		border-top: 1px solid var(--rt-line);
-	}
 	.site-menu__head {
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-2);
-		padding: var(--rt-space-3);
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
+		padding: var(--rt-space-2) var(--rt-space-3);
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		letter-spacing: var(--rt-paragraph-small-tracking);
 		font-weight: var(--rt-weight-semibold);
 		color: var(--rt-ink);
 		cursor: pointer;
@@ -103,24 +101,25 @@
 		display: flex;
 		flex-direction: column;
 		margin: 0;
-		padding: 0 0 var(--rt-space-3);
+		padding: 0 0 var(--rt-space-2);
 		list-style: none;
 	}
 	.site-menu__link {
 		display: block;
-		padding: var(--rt-space-2) var(--rt-space-3) var(--rt-space-2) var(--rt-space-7);
+		padding: var(--rt-space-1) var(--rt-space-3) var(--rt-space-1) var(--rt-space-6);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 		text-decoration: none;
-		border-radius: var(--rt-radius-well);
+		border-radius: calc(var(--rt-radius-squircle-24) / 2);
+		corner-shape: var(--rt-corner-shape);
 	}
 	.site-menu__all {
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-2);
-		padding: var(--rt-space-3);
-		border-top: 1px solid var(--rt-line);
+		margin-top: auto;
+		padding: var(--rt-space-2) var(--rt-space-3);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		font-weight: var(--rt-weight-semibold);
@@ -135,7 +134,8 @@
 	.site-menu__all:focus-visible,
 	.site-menu [aria-current] {
 		background: var(--rt-wash);
-		border-radius: var(--rt-radius-well);
+		border-radius: calc(var(--rt-radius-squircle-24) / 2);
+		corner-shape: var(--rt-corner-shape);
 	}
 	.site-menu__link:hover,
 	.site-menu__link:focus-visible,
@@ -146,6 +146,6 @@
 		font-weight: var(--rt-weight-semibold);
 	}
 	.site-menu__link--step {
-		padding-left: var(--rt-space-8);
+		padding-left: var(--rt-space-7);
 	}
 </style>

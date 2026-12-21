@@ -10,7 +10,7 @@
 	import { BETA } from '#lib/beta.js';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import RailHost from '#lib/RailHost.svelte';
-	import { rail, siteMenu } from '#lib/rail.svelte.js';
+	import { rail } from '#lib/rail.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import DealsSync from '#lib/vault/DealsSync.svelte';
 	import MemberSync from '#lib/MemberSync.svelte';
@@ -131,11 +131,7 @@
 	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<GuestGate />
 	<div class="app-frame" inert={behindAuth}>
-		<div
-			class="app-shell"
-			class:app-shell--rail-open={rail.open}
-			class:app-shell--menu-open={siteMenu.open && !chromeless}
-		>
+		<div class="app-shell" class:app-shell--rail-open={rail.open}>
 			{#if !chromeless}<RailHost />{/if}
 			<div class="app-shell__main">
 				{#if !chromeless}<SiteHeader />{/if}
@@ -228,28 +224,13 @@
 		max-width: 100%;
 		overflow-x: clip;
 	}
-	@property --rail-width {
-		syntax: '<length>';
-		inherits: true;
-		initial-value: 0px;
-	}
 	.app-shell {
-		--rail-open-width: 15rem;
-		--rail-width: 0px;
 		display: flex;
 		flex-direction: row;
 		flex: 1 0 auto;
 		width: 100%;
 		max-width: 100%;
 		overflow-x: clip;
-	}
-	.app-shell--menu-open {
-		--rail-width: var(--rail-open-width);
-	}
-	@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-		.app-shell {
-			transition: --rail-width var(--rt-motion-slow) var(--rt-motion-ease-out);
-		}
 	}
 	@media (max-width: 767px) {
 		.app-shell:has(:global(.site-header__brief--open)) {

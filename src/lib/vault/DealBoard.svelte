@@ -60,6 +60,7 @@
 		CHECKLISTS,
 		clearPassedDeals,
 		listDeals,
+		onDealChange,
 		NEXT_STAGE,
 		removeDeal,
 		setCheck,
@@ -135,6 +136,7 @@
 		tidySavedAddresses();
 		refresh();
 		mounted = true;
+		return onDealChange(refresh);
 	});
 
 	$effect(() => {
@@ -335,7 +337,7 @@
 {/snippet}
 
 {#if steps}
-	<section class="board board__how" aria-label="Your deal pipeline">
+	<section class="board board__how" aria-label="Your pipeline">
 		<div class="board__start">
 			<Button variant="tint" href="/deals"
 				><Icon name="arrow-left" size={18} /> Back to your deals</Button

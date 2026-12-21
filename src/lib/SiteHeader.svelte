@@ -306,13 +306,6 @@
 		color: var(--rt-ink);
 	}
 
-	@media (min-width: 768px) {
-		.site-header--desktop {
-			margin-left: calc(var(--rail-width) * -1);
-			width: calc(100% + var(--rail-width));
-		}
-	}
-
 	.site-header__brief {
 		display: grid;
 		grid-template-rows: 0fr;
@@ -333,7 +326,7 @@
 	}
 	.site-header__slot {
 		width: 100%;
-		height: 3.25rem;
+		height: 3rem;
 	}
 
 	@media (max-width: 767px) {

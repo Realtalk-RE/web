@@ -1,18 +1,17 @@
 <script>
-	import PageSheet from '#lib/PageSheet.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
-	import FunnelTabs from '#lib/vault/FunnelTabs.svelte';
+	import DealsSheet from '#lib/vault/DealsSheet.svelte';
 	import { SUPPORT_SERVICES } from '#lib/vault/services.js';
 </script>
 
 <svelte:head><title>Support services · RealTalk</title></svelte:head>
 
-<PageSheet
+<DealsSheet
+	active="services"
 	title="Deals"
 	intro="Support services: hand off the legwork of finding deals. These are coming soon."
 	ruled={false}
 >
-	{#snippet toolbar()}<FunnelTabs active="services" />{/snippet}
 	<ul class="services">
 		{#each SUPPORT_SERVICES as service (service.id)}
 			<li>
@@ -26,7 +25,7 @@
 			</li>
 		{/each}
 	</ul>
-</PageSheet>
+</DealsSheet>
 
 <style>
 	.services {

@@ -1,7 +1,6 @@
 <script>
-	import PageSheet from '#lib/PageSheet.svelte';
 	import DealBoard from '#lib/vault/DealBoard.svelte';
-	import FunnelTabs from '#lib/vault/FunnelTabs.svelte';
+	import DealsSheet from '#lib/vault/DealsSheet.svelte';
 	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
 	import { relatedLinks } from '#lib/related.js';
 	import { DEAL_STAGES } from '#lib/nav.js';
@@ -19,19 +18,19 @@
 
 <svelte:window onhashchange={followHash} />
 
-<svelte:head><title>Deal pipeline · RealTalk</title></svelte:head>
+<svelte:head><title>Pipeline · RealTalk</title></svelte:head>
 
-<PageSheet
+<DealsSheet
+	active="pipeline"
 	title="Deals"
 	intro="Move each deal from Analyze through Post closing. When it’s rented, add it to your vault in My doors."
 	ruled={false}
 >
-	{#snippet toolbar()}<FunnelTabs active="pipeline" />{/snippet}
 	<div class="deals">
 		<DealBoard />
 		<RelatedLinks links={relatedLinks({ kind: 'deals' })} />
 	</div>
-</PageSheet>
+</DealsSheet>
 
 <style>
 	.deals {

@@ -1,11 +1,16 @@
+<script module>
+	const lastHighlight = new Map();
+</script>
+
 <script>
 	import { tick } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import Icon from '../Icon/Icon.svelte';
 	import Landmark from '../Landmark/Landmark.svelte';
 	import { cities } from '../Tag/cities.js';
 	import CityMark from '../Tag/CityMark.svelte';
 
-	let { variant = 'chips', topics = [], active = '', label = '', onchange, onremove } = $props();
+	let { variant = 'chips', topics = [], active = '', label = '', onchange, onremove, onfollow } = $props();
 
 	let rail = $state();
 	const removable = (topic) => Boolean(onremove) && topic.id !== active;
@@ -16,6 +21,29 @@
 		await tick();
 		activeChip()?.focus({ preventScroll: true });
 	}
+
+	$effect(() => {
+		if (variant !== 'pills' || !active || !rail) return;
+		const highlight = rail.querySelector('.rt-topic-rail__highlight');
+		const pill = highlight?.parentElement;
+		if (!pill) return;
+		const end = { left: pill.offsetLeft, width: pill.offsetWidth };
+		const start = lastHighlight.get(label);
+		lastHighlight.set(label, end);
+		if (!start || !end.width || prefersReducedMotion.current) return;
+		if (start.left === end.left && start.width === end.width) return;
+		const styles = getComputedStyle(rail);
+		const glide = highlight.animate(
+			[
+				{
+					transform: `translateX(${start.left - end.left}px) scaleX(${start.width / end.width})`
+				},
+				{ transform: 'none' }
+			],
+			{ duration: 420, easing: styles.getPropertyValue('--rt-motion-ease').trim() || 'ease-out' }
+		);
+		return () => glide.cancel();
+	});
 
 	$effect(() => {
 		if (variant !== 'chips' || !active) return;
@@ -61,6 +89,35 @@
 				href={topic.href ?? '#'}
 				aria-current={topic.id === active ? 'page' : undefined}>{topic.label}</a
 			>
+		{/each}
+	</nav>
+{:else if variant === 'pills'}
+	<nav
+		bind:this={rail}
+		class="rt-topic-rail rt-topic-rail--pills"
+		aria-label={label.replace(/:$/, '') || 'Topics'}
+	>
+		{#each topics as topic (topic.id)}
+			<a
+				class="rt-topic-rail__pill"
+				class:rt-topic-rail__pill--end={topic.end}
+				href={topic.href ?? '#'}
+				aria-current={topic.id === active ? 'page' : undefined}
+				aria-expanded={topic.expanded}
+				onclick={(event) => onfollow?.(event, topic)}
+			>
+				{#if topic.id === active}<span class="rt-topic-rail__highlight"></span>{/if}
+				{#if topic.icon}
+					<span class="rt-topic-rail__icon">
+						<Icon
+							name={topic.icon}
+							size={16}
+							weight={topic.id === active || topic.expanded ? 'fill' : 'regular'}
+						/>
+					</span>
+				{/if}
+				{topic.label}
+			</a>
 		{/each}
 	</nav>
 {:else}
@@ -236,6 +293,80 @@
 		text-decoration-line: underline;
 	}
 
+	.rt-topic-rail--pills {
+		position: relative;
+		align-items: center;
+		gap: var(--rt-space-1);
+		margin-inline: calc(-1 * var(--rt-bleed, 0rem));
+		padding-inline: var(--rt-bleed, 0rem);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.rt-topic-rail--pills::-webkit-scrollbar {
+		display: none;
+	}
+
+	.rt-topic-rail__pill {
+		position: relative;
+		isolation: isolate;
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		height: 2rem;
+		padding: 0 var(--rt-space-3);
+		border-radius: calc(var(--rt-radius-squircle-24) / 2);
+		corner-shape: var(--rt-corner-shape);
+		color: var(--rt-ink-2);
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		letter-spacing: var(--rt-paragraph-small-tracking);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.rt-topic-rail__pill--end {
+		margin-left: auto;
+	}
+
+	.rt-topic-rail__pill[aria-current='page'],
+	.rt-topic-rail__pill[aria-expanded='true'] {
+		color: var(--rt-ink);
+	}
+
+	@media (hover: hover) {
+		.rt-topic-rail__pill:hover {
+			color: var(--rt-ink);
+			background: color-mix(in srgb, var(--rt-wash) 60%, transparent);
+		}
+	}
+
+	.rt-topic-rail__highlight {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		corner-shape: inherit;
+		background: var(--rt-wash);
+		transform-origin: left;
+	}
+
+	.rt-topic-rail__icon {
+		display: inline-flex;
+	}
+
+	@media (max-width: 767px) {
+		.rt-topic-rail__pill {
+			height: 2.75rem;
+		}
+
+		.rt-topic-rail__highlight {
+			inset-block: var(--rt-space-1);
+		}
+	}
+
 	.rt-topic-rail--tabs {
 		display: grid;
 		grid-auto-columns: minmax(0, 1fr);
@@ -264,6 +395,7 @@
 	.rt-topic-rail__chip:focus-visible,
 	.rt-topic-rail__remove:focus-visible,
 	.rt-topic-rail__link:focus-visible,
+	.rt-topic-rail__pill:focus-visible,
 	.rt-topic-rail__tab:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: calc(var(--rt-focus-offset) * -1);

@@ -69,7 +69,7 @@ test('a home goes from the Watchlist tab through the board into My doors', async
 	await expect(page.getByText('No homes on your Watchlist yet')).toBeVisible();
 	await page
 		.getByRole('navigation', { name: 'Deals', exact: true })
-		.getByRole('link', { name: 'Deal pipeline' })
+		.getByRole('link', { name: 'Pipeline' })
 		.click();
 	const board = page.getByRole('region', { name: 'Deal board' });
 	const column = (name) => board.getByRole('group', { name });

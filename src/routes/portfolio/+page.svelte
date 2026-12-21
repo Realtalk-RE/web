@@ -1,12 +1,11 @@
 <script>
-	import FunnelTabs from '#lib/vault/FunnelTabs.svelte';
+	import DealsSheet from '#lib/vault/DealsSheet.svelte';
 	import { onMount } from 'svelte';
 	import { takeVaultDraft } from '#lib/vault/deals.js';
 	import { tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
-	import PageSheet from '#lib/PageSheet.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import HoldingsTable from '#lib/components/HoldingsTable/HoldingsTable.svelte';
@@ -598,19 +597,16 @@
 	</form>
 {/snippet}
 
-<PageSheet title="Deals" ruled={false}>
-	{#snippet toolbar()}
-		<div class="portfolio__toolbar">
-			<FunnelTabs active="doors" />
-			<SortMenu
-				label="Portfolio"
-				options={MODES}
-				actions={demo ? NEW_PORTFOLIO : []}
-				value={mode}
-				onchange={changeMode}
-				onaction={startMine}
-			/>
-		</div>
+<DealsSheet active="doors" title="Deals" ruled={false}>
+	{#snippet tools()}
+		<SortMenu
+			label="Portfolio"
+			options={MODES}
+			actions={demo ? NEW_PORTFOLIO : []}
+			value={mode}
+			onchange={changeMode}
+			onaction={startMine}
+		/>
 	{/snippet}
 	{#snippet action()}
 		{#if !demo && (canAdd || pending)}
@@ -801,7 +797,7 @@
 			</div>
 		</div>
 	{/if}
-</PageSheet>
+</DealsSheet>
 
 <div class="portfolio__confirm">
 	<ConfirmDialog
@@ -1118,12 +1114,5 @@
 	}
 	.portfolio__confirm :global(.rt-confirm__title) {
 		overflow-wrap: anywhere;
-	}
-	.portfolio__toolbar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--rt-space-3);
 	}
 </style>

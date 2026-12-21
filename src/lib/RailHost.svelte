@@ -6,6 +6,7 @@
 	import { signInHref } from '#lib/auth';
 	import { isEditor } from '#lib/articles.js';
 	import { BETA, feedbackHref } from '#lib/beta.js';
+	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SideRail from '#lib/components/SideRail/SideRail.svelte';
 	import { accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
@@ -20,13 +21,8 @@
 
 	const SWIPE_EDGE = 32;
 	const SWIPE_DISTANCE = 56;
-	const SLIDE_MS = 420;
 
 	const ctx = useClerkContext();
-
-	const stayForSlide = () => ({
-		duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : SLIDE_MS
-	});
 
 	let profiles = $state({});
 
@@ -113,7 +109,9 @@
 	});
 
 	$effect(() => {
-		if (page.url.pathname) closeRail();
+		if (!page.url.pathname) return;
+		closeRail();
+		closeSiteMenu();
 	});
 
 	$effect(() => {
@@ -154,18 +152,14 @@
 	});
 </script>
 
-{#if siteMenu.open}
-	<aside class="rail-desktop" aria-label="Menu" out:stayForSlide>
-		<div class="rail-desktop__panel">
-			<SiteMenu
-				active={activeSection(page.url.pathname)}
-				current={currentMenuHref(page.url)}
-				{editor}
-				feedback={BETA ? feedbackHref(page.url.pathname) : ''}
-			/>
-		</div>
-	</aside>
-{/if}
+<Sheet bind:open={siteMenu.open} placement="left" label="Menu">
+	<SiteMenu
+		active={activeSection(page.url.pathname)}
+		current={currentMenuHref(page.url)}
+		{editor}
+		feedback={BETA ? feedbackHref(page.url.pathname) : ''}
+	/>
+</Sheet>
 
 <aside class="rail-drawer" class:rail-drawer--open={rail.open} inert={!rail.open} aria-label="Menu">
 	<SideRail
@@ -186,37 +180,8 @@
 {/if}
 
 <style>
-	.rail-desktop {
-		display: none;
-	}
-
 	.rail-drawer {
 		display: none;
-	}
-
-	@media (min-width: 768px) {
-		.rail-desktop {
-			display: flex;
-			justify-content: flex-end;
-			overflow: clip;
-			position: sticky;
-			top: var(--rail-top, 0px);
-			z-index: calc(var(--rt-z-menu) + 1);
-			flex: none;
-			align-self: flex-start;
-			width: var(--rail-width);
-			height: calc(100dvh - var(--rail-top, 0px));
-			margin-top: var(--rail-top, 0px);
-		}
-
-		.rail-desktop__panel {
-			flex: none;
-			width: var(--rail-open-width);
-			height: 100%;
-			box-sizing: border-box;
-			border-right: 1px solid var(--rt-line);
-			background: var(--rt-screen);
-		}
 	}
 
 	@media (max-width: 767px) {

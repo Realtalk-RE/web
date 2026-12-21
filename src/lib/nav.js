@@ -31,10 +31,10 @@ export const MAP_TABS = [
 ];
 
 export const FUNNEL_TABS = [
-	{ id: 'pipeline', label: 'Deal pipeline', href: '/deals' },
-	{ id: 'watchlist', label: 'Watchlist', href: '/deals/watchlist' },
-	{ id: 'doors', label: 'My doors', href: '/portfolio' },
-	{ id: 'services', label: 'Support services', href: '/services' }
+	{ id: 'pipeline', label: 'Pipeline', href: '/deals', icon: 'grid' },
+	{ id: 'doors', label: 'My doors', href: '/portfolio', icon: 'home' },
+	{ id: 'services', label: 'Support services', href: '/services', icon: 'briefcase' },
+	{ id: 'watchlist', label: 'Watchlist', href: '/deals/watchlist', icon: 'eye' }
 ];
 
 const calc = (id, label) => ({ label, href: `/analyze/${id}` });
@@ -66,7 +66,7 @@ const MENU_ITEMS = {
 		calc('saved', 'Saved calculations')
 	],
 	doors: [
-		{ label: 'Deal pipeline', href: '/deals' },
+		{ label: 'Pipeline', href: '/deals' },
 		...DEAL_STAGES.map((stage) => ({
 			label: stage.label,
 			href: `/deals/stage/${stage.id}`,

@@ -50,8 +50,7 @@
 	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
 	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
 	import { subjectFor } from '#lib/learn/library.js';
-	import { siteMenu } from '#lib/rail.svelte.js';
-	import { MENU_WIDTH, dealToFeeds, feedCountFor } from './feedLayout.js';
+	import { dealToFeeds, feedCountFor } from './feedLayout.js';
 	import { mixFeed } from './feedMix.js';
 	import { toolCardsFor } from './toolCards.js';
 	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
@@ -124,9 +123,7 @@
 	});
 
 	let viewWidth = $state(typeof window !== 'undefined' ? window.innerWidth : 0);
-	const feedCount = $derived(
-		feedCountFor(viewWidth - (siteMenu.open && viewWidth >= 768 ? MENU_WIDTH : 0))
-	);
+	const feedCount = $derived(feedCountFor(viewWidth));
 	const sideBySide = $derived(feedCount > 1);
 	const canLink = $derived(feedCount > 2);
 	const allLinked = $derived(linkSelection(feedLinks.linked, feedCount).includes(ALL_LINKED));
