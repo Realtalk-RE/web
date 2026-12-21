@@ -32,7 +32,7 @@
 					</p>
 				{/if}
 			{:else}
-				<Button variant="primary" onclick={() => onsignin?.()}>Log in</Button>
+				<Button variant="secondary" onclick={() => onsignin?.()}>Log in</Button>
 			{/if}
 		</div>
 	{/if}

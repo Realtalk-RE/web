@@ -216,3 +216,37 @@ export function currentMenuHref(url) {
 	}
 	return best.href;
 }
+
+const TILE_ART = {
+	feed: 'feed',
+	forums: 'forums',
+	analyze: 'calculators',
+	doors: 'deals',
+	map: 'map',
+	learn: 'learn',
+	podcasts: 'podcasts'
+};
+
+export function menuTiles({ feedback = '', editor = false } = {}) {
+	const tile = ({ id = '', label, href }, art) => ({
+		id,
+		label: label.replaceAll('/', '/\u200b'),
+		href,
+		art: `/menu/${art}.svg`
+	});
+	return [
+		...SECTIONS.map((s) => tile(s, TILE_ART[s.id])),
+		...(featureOn('rates') ? [tile({ label: 'Today’s rates', href: '/rates' }, 'rates')] : []),
+		tile(PAGES.guides, 'guides'),
+		tile(PAGES.ask, 'ask'),
+		tile(PAGES.mentorship, 'mentorship'),
+		tile(PAGES.people, 'people'),
+		tile(PAGES.prices, 'prices'),
+		tile(PAGES.managers, 'managers'),
+		tile(PAGES.trust, 'trust'),
+		tile(PAGES.membership, 'plus'),
+		tile(SITE_MAP, 'sitemap'),
+		...(feedback ? [tile({ label: 'Send feedback', href: feedback }, 'feedback')] : []),
+		...(editor ? [tile(ADMIN_MAP, 'admin')] : [])
+	];
+}

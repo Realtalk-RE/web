@@ -225,6 +225,7 @@
 		overflow-x: clip;
 	}
 	.app-shell {
+		--rail-drawer-width: calc(100% - var(--rt-space-6));
 		display: flex;
 		flex-direction: row;
 		flex: 1 0 auto;
@@ -249,7 +250,7 @@
 		.app-shell--rail-open .app-shell__main {
 			height: 100dvh;
 			overflow: hidden;
-			transform: translateX(min(20rem, 82vw));
+			transform: translateX(var(--rail-drawer-width));
 			border-start-start-radius: var(--rt-radius-squircle-40);
 			border-end-start-radius: var(--rt-radius-squircle-40);
 			box-shadow: var(--rt-shadow-lift);

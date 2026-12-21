@@ -13,9 +13,10 @@
 	import { listProfiles } from '#lib/market/markets.js';
 	import { onMemberPulled } from '#lib/memberApi.js';
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
-	import { ADMIN_MAP, PAGES, activeSection, currentMenuHref, profilePath } from '#lib/nav.js';
+	import { activeSection, currentMenuHref, profilePath } from '#lib/nav.js';
 	import { rail, closeRail, closeSiteMenu, openRail, siteMenu } from '#lib/rail.svelte.js';
 	import SiteMenu from '#lib/SiteMenu.svelte';
+	import MenuGrid from '#lib/MenuGrid.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
 
@@ -91,16 +92,6 @@
 			: null
 	);
 
-	const resources = $derived([
-		PAGES.guides,
-		PAGES.ask,
-		PAGES.mentorship,
-		...(editor ? [ADMIN_MAP] : [])
-	]);
-	const footer = $derived([
-		...(BETA ? [{ label: 'Send feedback', href: feedbackHref(page.url.pathname) }] : [])
-	]);
-
 	onMount(() => onMemberPulled(loadWatchlist));
 
 	onMount(async () => {
@@ -162,10 +153,17 @@
 </Sheet>
 
 <aside class="rail-drawer" class:rail-drawer--open={rail.open} inert={!rail.open} aria-label="Menu">
+	<nav class="rail-drawer__tiles" aria-label="Sections">
+		<MenuGrid
+			active={activeSection(page.url.pathname)}
+			current={currentMenuHref(page.url)}
+			{editor}
+			feedback={BETA ? feedbackHref(page.url.pathname) : ''}
+			onnavigate={closeRail}
+		/>
+	</nav>
 	<SideRail
 		variant="drawer"
-		{resources}
-		{footer}
 		{subscribe}
 		{member}
 		markets={marketRows}
@@ -189,10 +187,22 @@
 			display: block;
 			position: fixed;
 			inset: 0 auto 0 0;
-			width: min(20rem, 82vw);
+			width: var(--rail-drawer-width);
+			overflow-y: auto;
+			overscroll-behavior: contain;
 			background: var(--rt-screen);
 			visibility: hidden;
 			transition: visibility 0s linear var(--rt-motion);
+		}
+
+		.rail-drawer__tiles {
+			padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
+		}
+
+		.rail-drawer :global(.rt-side-rail) {
+			height: auto;
+			overflow-y: visible;
+			padding-inline: calc(var(--rt-gutter) - var(--rt-space-3));
 		}
 
 		.rail-drawer--open {
@@ -202,7 +212,7 @@
 
 		.rail-scrim {
 			position: fixed;
-			inset: 0 0 0 min(20rem, 82vw);
+			inset: 0 0 0 var(--rail-drawer-width);
 			z-index: var(--rt-z-modal);
 			padding: 0;
 			border: 0;
