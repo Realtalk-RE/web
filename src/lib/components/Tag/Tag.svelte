@@ -23,7 +23,7 @@
 {/snippet}
 
 {#if kind === 'sentiment'}
-	<span class="rt-tag rt-tag--sentiment" class:rt-tag--up={direction === 'up'}>
+	<span class="rt-tag rt-tag--sentiment rt-tag--{direction === 'up' ? 'up' : 'down'}">
 		{@render trend(direction === 'up')}{label}
 	</span>
 {:else if kind === 'price'}
@@ -36,6 +36,7 @@
 		this={href ? 'a' : 'span'}
 		{href}
 		class="rt-tag rt-tag--city rt-tag--city-{size}"
+		class:rt-tag--city-marked={!!market}
 		style:--rt-tag-city={cityInk}
 	>
 		{#if market}
@@ -76,6 +77,9 @@
 	.rt-tag--sentiment.rt-tag--up {
 		color: var(--rt-up);
 	}
+	.rt-tag--sentiment.rt-tag--down {
+		color: var(--rt-error);
+	}
 
 	.rt-tag--price {
 		align-items: baseline;
@@ -99,12 +103,18 @@
 	}
 	.rt-tag--city-pill {
 		height: 2rem;
-		padding: 0 0.75rem 0 0.5rem;
+		padding: 0 0.75rem;
 	}
 	.rt-tag--city-plain {
 		height: 1.5rem;
 		gap: 0.25rem;
-		padding: 0 0.5rem 0 0.25rem;
+		padding: 0 0.5rem;
+	}
+	.rt-tag--city-pill.rt-tag--city-marked {
+		padding-left: 0.5rem;
+	}
+	.rt-tag--city-plain.rt-tag--city-marked {
+		padding-left: 0.25rem;
 	}
 	.rt-tag__skyline {
 		display: inline-flex;

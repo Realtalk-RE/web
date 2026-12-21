@@ -1,8 +1,3 @@
-/**
- * Find my market: a few quick questions, then the markets that fit, ranked. Everything is worked
- * out here from the market list (scores, prices and places), so the answers never leave the
- * browser unless the member chooses to email them to a lender or an agent.
- */
 import { AGENT_REFERRAL_CONTACT, ONE_BROKERAGE_INTAKE } from '#lib/companies.js';
 
 const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
@@ -61,10 +56,6 @@ export const STATES = {
 	WY: 'Wyoming'
 };
 
-/**
- * The questions, in order. `choices` are { id, title, subtitle, icon }. A question with `kind`
- * other than 'choice' is drawn by the page (the pre-approval amount, home state and city).
- */
 export const QUESTIONS = [
 	{
 		id: 'budget',
@@ -144,7 +135,6 @@ export const QUESTIONS = [
 	{
 		id: 'safety',
 		title: 'How much does a safer area matter to you?',
-		// Short-term rentals and flips have their own algorithms (flips already count crime).
 		when: (a) => !['str', 'flip', 'brrrr'].includes(a.strategy),
 		choices: [
 			{
@@ -173,23 +163,19 @@ export const QUESTIONS = [
 	}
 ];
 
-/** The questions that apply to these answers so far. */
 export const questionsFor = (answers) => QUESTIONS.filter((q) => !q.when || q.when(answers));
 
-/** How much each score counts, by strategy. */
 const WEIGHTS = {
 	cashflow: { cashflow: 0.7, growth: 0.3 },
 	growth: { cashflow: 0.25, growth: 0.75 },
 	balanced: { cashflow: 0.5, growth: 0.5 },
 	brrrr: { brrrr: 1 },
 	househack: { cashflow: 0.5, growth: 0.5 },
-	// Short-term rentals stand alone: long-term rent (the Cash flow score) says nothing about them.
 	str: { str: 1 },
 	flip: { flip: 1 }
 };
 const SAFETY_WEIGHT = { high: 0.45, some: 0.25, low: 0.08 };
 
-/** The price limit: the lower of the budget and the pre-approval, when there is one. */
 export function priceLimit(answers) {
 	const budget = QUESTIONS[0].choices.find((c) => c.id === answers.budget)?.max ?? Infinity;
 	const approved = answers.approved === 'yes' && Number(answers.approvedAmount) > 0;
@@ -205,28 +191,20 @@ function miles(a, b) {
 }
 
 export const NEAR_MILES = 120;
-/** Smaller places aren't recommended: their numbers swing a lot and they're harder to sell in. */
-const MIN_PEOPLE = 50_000;
-/** A score a market doesn't have counts as below average, not as missing. */
-const MISSING_SCORE = 4;
+const MIN_PEOPLE_TO_RECOMMEND = 50_000;
+const BELOW_AVERAGE_SCORE = 4;
+const REACH_OVER_PRICE_LIMIT = 1.25;
 
-/** True once any question that narrows the markets has an answer. */
 export const hasAnswers = (answers) =>
 	['budget', 'strategy', 'distance', 'size', 'homeState'].some((k) => answers?.[k]);
 
 const thousands = (n) => `$${Math.round(n / 1000)}k`;
 
-/**
- * Why a market doesn't fit these answers: [text], empty when it fits. Questions not answered yet
- * don't rule anything out. A market fits when its median home value is within reach (up to 25%
- * over the limit, since investors often buy below the median), it's where they said they'd buy,
- * it's the size they asked for, and it's big enough for us to recommend.
- */
 export function misses(m, answers, markets = []) {
 	const out = [];
 	const limit = priceLimit(answers);
 	const price = m.metrics?.median_price;
-	if (Number.isFinite(limit) && (!isNum(price) || price > limit * 1.25))
+	if (Number.isFinite(limit) && (!isNum(price) || price > limit * REACH_OVER_PRICE_LIMIT))
 		out.push(
 			isNum(price)
 				? `Typical home (${thousands(price)}) is over your budget`
@@ -244,31 +222,30 @@ export function misses(m, answers, markets = []) {
 		else if (!home && answers.homeState && m.state !== answers.homeState)
 			out.push(`Outside ${STATES[answers.homeState]}`);
 	}
-	if (!(m.metrics?.population >= MIN_PEOPLE))
+	if (!(m.metrics?.population >= MIN_PEOPLE_TO_RECOMMEND))
 		out.push('Under 50,000 people: too small for us to recommend');
 	if (!m.scores?.cashflow && !m.scores?.growth) out.push('Not enough numbers to score');
 	return out;
 }
 
-/** 0–10: how well a market's scores match the strategy and how much safety matters. */
 export function fitScore(m, answers) {
 	const w = WEIGHTS[answers.strategy] ?? WEIGHTS.balanced;
 	const safetyWeight = ['str', 'flip', 'brrrr'].includes(answers.strategy)
 		? 0
 		: (SAFETY_WEIGHT[answers.safety] ?? SAFETY_WEIGHT.some);
-	// Safety only counts once there are crime numbers for the market.
 	const parts = [
 		...Object.entries(w).map(([k, weight]) => [k, weight * (1 - safetyWeight)]),
 		['safety', safetyWeight]
 	].filter(([k]) => k !== 'safety' || m.scores?.safety);
 	const total = parts.reduce((n, [, weight]) => n + weight, 0);
 	const fit =
-		parts.reduce((n, [k, weight]) => n + (m.scores?.[k]?.score ?? MISSING_SCORE) * weight, 0) /
-		total;
+		parts.reduce(
+			(n, [k, weight]) => n + (m.scores?.[k]?.score ?? BELOW_AVERAGE_SCORE) * weight,
+			0
+		) / total;
 	return Math.round(fit * 10) / 10;
 }
 
-/** The markets that fit, best first: [{ market, fit (0–10), reasons: [text] }]. */
 export function rank(markets, answers) {
 	return markets
 		.filter((m) => !misses(m, answers, markets).length)
@@ -276,7 +253,6 @@ export function rank(markets, answers) {
 		.sort((a, b) => b.fit - a.fit);
 }
 
-/** A few short reasons, from the market's own numbers. */
 function reasonsFor(m) {
 	const x = m.metrics ?? {};
 	const out = [];
@@ -295,7 +271,6 @@ function reasonsFor(m) {
 	return out;
 }
 
-/** One plain line about the answers, for emails to a lender or an agent. */
 export function answersSummary(answers) {
 	const label = (qid) =>
 		QUESTIONS.find((q) => q.id === qid)?.choices?.find((c) => c.id === answers[qid])?.title ?? '';
@@ -312,11 +287,6 @@ export const STORE_KEY = 'rt-find-my-market';
 
 const placeOf = (m) => (m?.state ? `${m.name}, ${m.state}` : (m?.name ?? ''));
 
-/**
- * The two next steps after a search: a pre-approval email to The One Brokerage and an agent
- * referral email, each with the member's answers and top markets filled in. `top` is the best
- * match (or the market they're looking at).
- */
 export function leadLinks(answers, matches = [], top = matches[0]?.market) {
 	const lines = answersSummary(answers);
 	const names = matches.slice(0, 3).map((x) => placeOf(x.market));

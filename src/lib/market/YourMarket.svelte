@@ -1,17 +1,29 @@
 <script>
+	import { untrack } from 'svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import MarketChart from './MarketChart.svelte';
 	import { findNearMe, getSnapshot } from '#lib/learn/markets/data.js';
+	import { onMemberPulled } from '#lib/memberApi.js';
 	import { readMemberCities, saveMemberCities } from '#lib/member.js';
-	import { FIGURES, combined, sourceLine, statsFor, summary, tabOptions } from './yourMarket.js';
+	import {
+		FIGURES,
+		TABS,
+		combined,
+		sourceLine,
+		statsFor,
+		summary,
+		tabOptions
+	} from './yourMarket.js';
 
 	const CHANGE_HREF = '/welcome?step=cities&next=/';
 	const LOCATION_TIMEOUT_MS = 10000;
+	const LOADING_STATS = TABS.map((t) => ({ label: FIGURES[t.id].label }));
 	const options = tabOptions();
 
 	let snapshot = $state(null);
@@ -28,13 +40,18 @@
 	const stats = $derived(market ? statsFor(market) : []);
 	const sources = $derived(market ? sourceLine(market) : []);
 
+	let latest = 0;
+
 	async function load(ids) {
+		const turn = ++latest;
 		if (!ids.length) {
 			status = 'empty';
 			return;
 		}
 		status = 'loading';
-		snapshot = await getSnapshot(ids);
+		const found = await getSnapshot(ids);
+		if (turn !== latest) return;
+		snapshot = found;
 		status = snapshot?.markets?.length ? 'ready' : 'failed';
 		if (!markets.some((m) => m.id === active)) active = markets[0]?.id ?? '';
 	}
@@ -59,26 +76,36 @@
 	}
 
 	async function useMyLocation() {
+		const turn = ++latest;
 		locating = true;
 		try {
 			const { coords } = await position();
-			if (!(await adopt(await findNearMe(coords)))) status = 'empty';
+			const found = await findNearMe(coords);
+			if (turn !== latest) return;
+			if (!(await adopt(found))) status = 'empty';
 		} catch {
-			status = 'empty';
+			if (turn === latest) status = 'empty';
 		} finally {
 			locating = false;
 		}
 	}
 
-	$effect(() => {
+	async function showMarket() {
 		const saved = readMemberCities();
 		if (saved.length) {
-			load(saved);
+			guessed = null;
+			await load(saved);
 			return;
 		}
-		findNearMe().then(async (found) => {
-			if (!(await adopt(found, { save: false }))) status = 'empty';
-		});
+		const turn = ++latest;
+		const found = await findNearMe();
+		if (turn !== latest) return;
+		if (!(await adopt(found, { save: false }))) status = 'empty';
+	}
+
+	$effect(() => {
+		untrack(showMarket);
+		return onMemberPulled(showMarket);
 	});
 </script>
 
@@ -92,7 +119,13 @@
 	/>
 
 	{#if status === 'loading'}
-		<Skeleton kind="block" height="var(--your-market-height)" label="Loading your market" />
+		<SkeletonGroup label="Loading your market">
+			<p class="your-market__text"><Skeleton lines={2} /></p>
+			<StatStrip stats={LOADING_STATS} size="body" loading />
+			<SegmentedControl {options} active={figure} label="What to chart" />
+			<MarketChart loading />
+			<p class="your-market__fine"><Skeleton width="20rem" /></p>
+		</SkeletonGroup>
 	{:else if status === 'ready' && market}
 		{#if cityChips.length > 1}
 			<TopicRail
@@ -105,7 +138,11 @@
 		{/if}
 		<p class="your-market__text">{summary(market)}</p>
 		{#if guessed}
-			<p class="your-market__fine">Showing {market.name} because it’s near you.</p>
+			<p class="your-market__fine">
+				Showing {market.name} because it’s near you.{#if guessed.via === 'ip'}
+					This product includes GeoLite data created by MaxMind, available from
+					<a href="https://www.maxmind.com" target="_blank" rel="noopener">maxmind.com</a>.{/if}
+			</p>
 		{/if}
 		<StatStrip {stats} size="body" />
 		<SegmentedControl
@@ -116,7 +153,7 @@
 		/>
 		{#if lines}
 			<div role="group" aria-label={FIGURES[figure].label}>
-				<MarketChart data={lines} active={figure} onpick={(id) => (figure = id)} />
+				<MarketChart data={lines} active={figure} />
 			</div>
 		{/if}
 		<p class="your-market__fine">
@@ -143,11 +180,11 @@
 
 <style>
 	.your-market {
-		--your-market-height: 20rem;
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		min-width: 0;
+		container-type: inline-size;
 	}
 	.your-market__text {
 		margin: 0;

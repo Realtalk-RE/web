@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import { highlight } from '../Highlight/highlight.js';
 	import Byline from '../Byline/Byline.svelte';
 	import Tag from '../Tag/Tag.svelte';
@@ -24,6 +25,7 @@
 		date = '',
 		faces = [],
 		divider = true,
+		loading = false,
 		media,
 		onclick
 	} = $props();
@@ -35,10 +37,12 @@
 	{href}
 	class="rt-story rt-story--{variant}"
 	class:rt-story--divider={lined}
-	class:rt-story--text-only={variant === 'row' && !image}
+	class:rt-story--text-only={variant === 'row' && !image && !loading}
 	{onclick}
 >
-	{#if variant === 'row' && image}
+	{#if variant === 'row' && loading}
+		<span class="rt-story__frame rt-story__thumb"><Skeleton kind="block" /></span>
+	{:else if variant === 'row' && image}
 		<span class="rt-story__frame rt-story__thumb"><img src={image} alt={imageAlt} /></span>
 	{/if}
 
@@ -48,12 +52,16 @@
 			<span class="rt-story__frame rt-story__image"><img src={image} alt={imageAlt} /></span>
 		{/if}
 
-		<span class="rt-story__headline"><span class="rt-highlight" use:highlight>{headline}</span></span>
-		{#if dek && (variant === 'lead' || variant === 'standard')}
+		<span class="rt-story__headline">{#if loading}<Skeleton lines={2} />{:else}<span class="rt-highlight" use:highlight>{headline}</span>{/if}</span>
+		{#if loading && variant === 'standard'}
+			<span class="rt-story__dek"><Skeleton lines={2} /></span>
+		{:else if dek && (variant === 'lead' || variant === 'standard')}
 			<span class="rt-story__dek">{dek}</span>
 		{/if}
 
-		{#if variant === 'row'}
+		{#if loading}
+			<span class="rt-story__meta"><Skeleton width="8rem" /></span>
+		{:else if variant === 'row'}
 			<span class="rt-story__meta">{[author, time].filter(Boolean).join(' · ')}</span>
 		{:else if faces.length}
 			<span class="rt-story__meta rt-story__meta--faces">

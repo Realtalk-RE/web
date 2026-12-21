@@ -95,7 +95,7 @@
 	.site-map__head:focus-visible,
 	.site-map__link:focus-visible,
 	.site-map__extra:focus-visible {
-		color: var(--rt-cta);
+		color: var(--rt-blue-text);
 		text-decoration: underline;
 	}
 	.site-map__link--step {

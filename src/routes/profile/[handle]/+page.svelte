@@ -1,5 +1,5 @@
 <script>
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
 	import { useClerkContext } from 'svelte-clerk';
 	import { goto } from '$app/navigation';
@@ -21,8 +21,8 @@
 	import SocialLinks from '#lib/forums/SocialLinks.svelte';
 	import FollowList from '#lib/forums/FollowList.svelte';
 	import * as api from '#lib/forums/api.js';
-	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import { dealProperty } from '#lib/forums/dealEmbed.js';
+	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import { listPublicDoors } from '#lib/portfolio/api.js';
@@ -33,6 +33,8 @@
 	const wide = viewportVariant(1024);
 	const signedIn = $derived(!!ctx.auth?.userId);
 	const handle = $derived(page.params.handle);
+
+	const LOADING_POSTS = 3;
 
 	let status = $state('loading');
 	let profile = $state(null);
@@ -236,7 +238,6 @@
 		handleHref: profileHref(p.handle),
 		time: api.relativeTime(p.createdAt),
 		edited: p.edited,
-		cityLabel: p.cityLabel,
 		sentiment: p.sentiment,
 		sentimentLabel: p.sentimentLabel,
 		body: p.body,
@@ -278,7 +279,7 @@
 			/>
 		{/if}
 		{#if p.embed?.kind === 'property'}
-			<PropertyCard {...p.embed.property} cityLabel={p.cityLabel} />
+			<PropertyCard {...propertyEmbed(p)} />
 		{:else if p.embed?.kind === 'calculation'}
 			{@const dealCard = dealProperty(p.embed.calculation)}
 			{#if dealCard}<PropertyCard {...dealCard} cityLabel={p.cityLabel} />{/if}
@@ -290,9 +291,7 @@
 {/snippet}
 
 <main class="profile">
-	{#if status === 'loading'}
-		<Skeleton kind="post" count={3} label="Loading profile" />
-	{:else if status === 'missing'}
+	{#if status === 'missing'}
 		<EmptyState
 			fill
 			icon="account"
@@ -310,8 +309,8 @@
 				<Button onclick={() => load(handle)}>Try again</Button>
 			{/snippet}
 		</EmptyState>
-	{:else if profile}
-		{#if mine}
+	{:else}
+		{#if mine && status === 'ready'}
 			<div class="profile__own">
 				<Button variant="ghost" size="compact" onclick={() => goto('/me/profile')}>
 					This is you · Edit your profile
@@ -320,75 +319,105 @@
 		{/if}
 		<div class="profile__layout">
 			<div class="profile__page">
-				<ProfileHeader
-					avatarSrc={profile.avatarSrc}
-					name={profile.displayName || profile.handle}
-					handle="@{profile.handle}"
-					bio={profile.bio}
-					meta={[
-						...(profile.location ? [{ icon: 'pin', label: profile.location }] : []),
-						{ icon: 'calendar', label: api.joinedLabel(profile.joinedAt) },
-						{ icon: 'chat', label: postsLabel(profile.posts) }
-					]}
-					followers={profile.followers}
-					following={profile.following}
-					isFollowing={profile.isFollowing}
-					actions
-					messageable={false}
-					followable={!mine}
-					onfollow={toggleFollow}
-					onfollowers={() => showList('followers')}
-					onfollowing={() => showList('following')}
-				/>
-				<FollowList
-					bind:open={listOpen}
-					handle={profile.handle}
-					kind={listKind}
-					{signedIn}
-					onchange={refreshCounts}
-				/>
-				<SocialLinks {profile} />
-				{#if me.handle !== profile.handle}
-					<div class="profile__report">
-						<ReportButton
-							kind="profile"
-							id={profile.handle}
-							label="Report profile"
-							ondone={flash}
-						/>
+				{#if status === 'loading'}
+					<SkeletonGroup label="Loading profile">
+						<ProfileHeader loading handle="@{handle}" actions messageable={false} />
+						{#if me.handle !== handle}
+							<div class="profile__report">
+								<ReportButton kind="profile" id={handle} label="Report profile" />
+							</div>
+						{/if}
+						<div class="profile__tabs"><ProfileTabs tabs={profileTabs} active={tab} /></div>
+						<div class="profile__feed">
+							<FeedColumn title="">
+								{#each { length: LOADING_POSTS }, i (i)}
+									<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
+								{/each}
+							</FeedColumn>
+						</div>
+					</SkeletonGroup>
+				{:else}
+					<ProfileHeader
+						avatarSrc={profile.avatarSrc}
+						name={profile.displayName || profile.handle}
+						handle="@{profile.handle}"
+						bio={profile.bio}
+						meta={[
+							...(profile.location ? [{ icon: 'pin', label: profile.location }] : []),
+							{ icon: 'calendar', label: api.joinedLabel(profile.joinedAt) },
+							{ icon: 'chat', label: postsLabel(profile.posts) }
+						]}
+						followers={profile.followers}
+						following={profile.following}
+						isFollowing={profile.isFollowing}
+						actions
+						messageable={false}
+						followable={!mine}
+						onfollow={toggleFollow}
+						onfollowers={() => showList('followers')}
+						onfollowing={() => showList('following')}
+					/>
+					<FollowList
+						bind:open={listOpen}
+						handle={profile.handle}
+						kind={listKind}
+						{signedIn}
+						onchange={refreshCounts}
+					/>
+					<SocialLinks {profile} />
+					{#if me.handle !== profile.handle}
+						<div class="profile__report">
+							<ReportButton
+								kind="profile"
+								id={profile.handle}
+								label="Report profile"
+								ondone={flash}
+							/>
+						</div>
+					{/if}
+					<div class="profile__tabs">
+						<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
+					</div>
+					<div class="profile__feed">
+						<FeedColumn title="">
+							{#if tabLoading}
+								<SkeletonGroup label="Loading {tab}" count={tab === 'doors' ? 1 : LOADING_POSTS}>
+									{#snippet children(i)}
+										{#if tab === 'doors'}
+											<PortfolioList loading addLabel="" />
+										{:else}
+											<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
+										{/if}
+									{/snippet}
+								</SkeletonGroup>
+							{:else if tab === 'town'}
+								<TownView {handle} />
+							{:else if tab === 'doors' && doors.length}
+								<PortfolioList properties={doors} addLabel="" />
+							{:else}
+								{#each posts as p, i (p.id)}
+									{#if p.poll || p.embed}
+										<PostCard {...cardProps(p, i)}>
+											{#snippet embed()}{@render embedFor(p)}{/snippet}
+										</PostCard>
+									{:else}
+										<PostCard {...cardProps(p, i)} />
+									{/if}
+								{:else}
+									{@const empty = emptyTabs[tab]}
+									<EmptyState
+										icon={empty.icon}
+										title={empty.title}
+										note={empty.note(profile.handle)}
+									></EmptyState>
+								{/each}
+							{/if}
+						</FeedColumn>
 					</div>
 				{/if}
-				<div class="profile__tabs">
-					<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
-				</div>
-				<div class="profile__feed">
-					<FeedColumn title="">
-						{#if tabLoading}
-							<Skeleton kind="post" count={2} label="Loading {tab}" />
-						{:else if tab === 'town'}
-							<TownView {handle} />
-						{:else if tab === 'doors' && doors.length}
-							<PortfolioList properties={doors} addLabel="" />
-						{:else}
-							{#each posts as p, i (p.id)}
-								{#if p.poll || p.embed}
-									<PostCard {...cardProps(p, i)}>
-										{#snippet embed()}{@render embedFor(p)}{/snippet}
-									</PostCard>
-								{:else}
-									<PostCard {...cardProps(p, i)} />
-								{/if}
-							{:else}
-								{@const empty = emptyTabs[tab]}
-								<EmptyState icon={empty.icon} title={empty.title} note={empty.note(profile.handle)}
-								></EmptyState>
-							{/each}
-						{/if}
-					</FeedColumn>
-				</div>
 			</div>
 			{#if wide.variant === 'desktop'}
-				<div class="profile__rail"><ProfileRail exclude={profile.handle} /></div>
+				<div class="profile__rail"><ProfileRail exclude={handle} /></div>
 			{/if}
 		</div>
 	{/if}

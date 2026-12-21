@@ -1,36 +1,20 @@
 <script>
-	/**
-	 * RealTalk SettingsList — canvas board "13 Settings · desktop and mobile".
-	 *
-	 * desktop: one Squircle-40 card with Lift, split 320px nav | detail. Nav rows are 56px,
-	 *   icon + label (+ optional sub), the selected row sits on Wash with a 600 label. The
-	 *   detail pane shows the selected section: Title heading, 64px rows (icon, label + sub,
-	 *   then a Toggle or a value + chevron), danger rows in 600 underlined (never red — rule
-	 *   02 keeps red for errors), and an optional note under the rows.
-	 * mobile: title, the profile card, grouped rows — each row its own Paper card (radius
-	 *   40 − 8). Pass `section` (with onback) to show a section's own screen: back, centered
-	 *   title, rows as Paper cards with an optional Blue chip above the label and the value in
-	 *   Blue Text, toggles at the row's end.
-	 *
-	 * Icons are names from the Icon set — never emoji.
-	 */
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import Toggle from '../Toggle/Toggle.svelte';
 	import Badge from '../Badge/Badge.svelte';
 
 	let {
-		variant = 'mobile', // 'desktop' | 'mobile'
+		variant = 'mobile',
 		title = 'Settings',
-		profile = null, // mobile only: { name, handle, avatarSrc, verified? }
-		onback, // mobile section screen
-		groups = [], // [{ label?, items: [{ id, icon, label, sub?, value?, onclick }] }]
+		profile = null,
+		loading = false,
+		onback,
+		groups = [],
 		selectedId = '',
-		// desktop only: the selected section's rows
-		// { label, note?, rows: [{ id, icon, label, sub?, value?, chip?, kind: 'link' | 'toggle',
-		//   checked?, danger?, onclick?, onchange? }] }
 		section = null,
-		detail // desktop only: custom detail pane, used when `section` isn't given
+		detail
 	} = $props();
 </script>
 
@@ -80,7 +64,8 @@
 										{row.label}
 										{#if row.chip}<span class="rt-settings__chip">{row.chip}</span>{/if}
 									</span>
-									{#if row.sub}<span class="rt-settings__sub">{row.sub}</span>{/if}
+									{#if row.loading && !row.sub}<span class="rt-settings__sub"><Skeleton width="12rem" /></span
+										>{:else if row.sub}<span class="rt-settings__sub">{row.sub}</span>{/if}
 								</span>
 								<button
 									type="button"
@@ -88,7 +73,7 @@
 									aria-label={row.label}
 									onclick={row.onclick}
 								>
-									{#if row.value}{row.value}{/if}
+									{#if row.loading}<Skeleton width="5rem" />{:else if row.value}{row.value}{/if}
 									<Icon name="chevron-right" size={18} />
 								</button>
 							{/if}
@@ -140,10 +125,14 @@
 							<span class="rt-settings__label" class:rt-settings__label--danger={row.danger}
 								>{row.label}</span
 							>
-							{#if row.sub}<span class="rt-settings__sub rt-settings__sub--body">{row.sub}</span
+							{#if row.loading && !row.sub}<span class="rt-settings__sub rt-settings__sub--body"
+									><Skeleton width="12rem" /></span
+								>{:else if row.sub}<span class="rt-settings__sub rt-settings__sub--body">{row.sub}</span
 								>{/if}
 						</span>
-						{#if row.value}
+						{#if row.loading}
+							<span class="rt-settings__mobile-value"><Skeleton width="4rem" /></span>
+						{:else if row.value}
 							<span class="rt-settings__mobile-value">{row.value}</span>
 						{:else if !row.danger}
 							<span class="rt-settings__chevron"><Icon name="chevron-right" size={18} /></span>
@@ -157,7 +146,16 @@
 {:else}
 	<div class="rt-settings rt-settings--mobile">
 		<h1 class="rt-settings__title">{title}</h1>
-		{#if profile}
+		{#if loading}
+			<div class="rt-settings__profile rt-settings__profile--button">
+				<Skeleton kind="circle" height="3rem" />
+				<span class="rt-settings__text">
+					<span class="rt-settings__label rt-settings__label--strong"><Skeleton width="9rem" /></span>
+					<span class="rt-settings__sub"><Skeleton width="6rem" /></span>
+				</span>
+				<Icon name="chevron-right" size={18} />
+			</div>
+		{:else if profile}
 			{#snippet profileCard()}
 				<Avatar src={profile.avatarSrc} seed={profile.handle || profile.name} alt={profile.name} size={48} />
 				<span class="rt-settings__text">
@@ -243,7 +241,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Desktop — one card, 320 nav | detail */
 	.rt-settings__card {
 		display: grid;
 		grid-template-columns: 20rem minmax(0, 1fr);
@@ -344,7 +341,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Mobile — every row its own Paper card (radius 40 − 8), 8px apart. */
 	.rt-settings--mobile {
 		display: flex;
 		flex-direction: column;

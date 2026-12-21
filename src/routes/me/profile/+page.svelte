@@ -3,7 +3,7 @@
 	import { signInHref } from '#lib/auth';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
@@ -39,6 +39,9 @@
 	const wide = viewportVariant(1024);
 	const viewport = viewportVariant();
 	const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+
+	const LOADING_POSTS = 3;
+	const openSettings = () => goto('/me/settings/account');
 
 	let promptedSignIn = false;
 	let status = $state('loading');
@@ -345,7 +348,6 @@
 		handleHref: profileHref(p.handle),
 		time: forum.relativeTime(p.createdAt),
 		edited: p.edited,
-		cityLabel: p.cityLabel,
 		sentiment: p.sentiment,
 		sentimentLabel: p.sentimentLabel,
 		body: p.body,
@@ -368,11 +370,7 @@
 <svelte:head><title>Your profile · RealTalk</title></svelte:head>
 
 <main class="me-profile">
-	{#if !ctx.isLoaded || (ctx.auth.userId && status === 'loading')}
-		<div class="me-profile__pending">
-			<Skeleton kind="post" count={3} label="Loading your profile" />
-		</div>
-	{:else if !ctx.auth.userId}
+	{#if ctx.isLoaded && !ctx.auth.userId}
 		<EmptyState fill icon="account" title="Your profile lives here" note="Sign in to see it.">
 			{#snippet action()}
 				<Button onclick={() => goto(signInHref())}>Sign in</Button>
@@ -389,78 +387,102 @@
 				<Button onclick={load}>Try again</Button>
 			{/snippet}
 		</EmptyState>
-	{:else if profile}
+	{:else}
 		<div class="me-profile__layout">
 			<div class="me-profile__page">
-				<ProfileHeader
-					{avatarSrc}
-					name={shownName}
-					handle="@{profile.handle}"
-					bio={profile.bio}
-					{meta}
-					actions={false}
-					onedit={openDetails}
-					onshare={shareProfile}
-					onsettings={() => goto('/me/settings/account')}
-					onphoto={openPhoto}
-				/>
-				<SocialLinks {profile} />
-				<div class="me-profile__work" id="reminders">
-					<ReminderList heading="Your reminders" limit={20} hideWhenEmpty={false} />
-				</div>
-				<div class="me-profile__work"><WorkWindows /></div>
-				<div class="me-profile__tabs">
-					<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
-				</div>
-				<div class="me-profile__feed">
-					<FeedColumn title="">
-						{#if tab === 'activity'}
-							{#each toasts.history as entry (entry.id)}
-								<NotificationRow
-									icon={entry.icon}
-									message={entry.message}
-									time={activityLabel(entry.at)}
-									href={entry.href}
-									onremove={() => removeActivity(entry.id)}
-								/>
-							{:else}
-								<EmptyState
-									icon="bell"
-									title="Nothing yet"
-									note="Follows, saves and other things you do show up here."
-								>
-									{#snippet action()}
-										<Button onclick={() => goto('/map')}>Explore markets</Button>
-									{/snippet}
-								</EmptyState>
-							{/each}
-							{#if toasts.history.length}
-								<div class="me-profile__activity-foot">
-									<Button variant="ghost" size="compact" onclick={clearActivity}
-										>Clear activity</Button
-									>
-								</div>
-							{/if}
-						{:else if tabLoading}
-							<Skeleton kind="post" count={2} label="Loading {tab}" />
-						{:else if tab === 'doors' && doors.length}
-							<PortfolioList properties={doors} addLabel="" />
-						{:else}
-							{#each posts as p, i (p.id)}
-								<PostCard {...cardProps(p, i)} />
-							{:else}
-								{@const empty = emptyTabs[tab]}
-								<EmptyState icon={empty.icon} title={empty.title} note={empty.note}>
-									{#snippet action()}
-										<Button onclick={() => goto(empty.href)}>{empty.action}</Button>
-									{/snippet}
-								</EmptyState>
-							{/each}
+				{#if status === 'loading' || !profile}
+					<SkeletonGroup label="Loading your profile">
+						<ProfileHeader loading actions={false} onedit={openDetails} onsettings={openSettings} />
+						<div class="me-profile__tabs"><ProfileTabs tabs={profileTabs} active={tab} /></div>
+						{#if tab !== 'activity'}
+							<div class="me-profile__feed">
+								<FeedColumn title="">
+									{#each { length: LOADING_POSTS }, i (i)}
+										<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
+									{/each}
+								</FeedColumn>
+							</div>
 						{/if}
-					</FeedColumn>
-				</div>
+					</SkeletonGroup>
+				{:else}
+					<ProfileHeader
+						{avatarSrc}
+						name={shownName}
+						handle="@{profile.handle}"
+						bio={profile.bio}
+						{meta}
+						actions={false}
+						onedit={openDetails}
+						onshare={shareProfile}
+						onsettings={openSettings}
+						onphoto={openPhoto}
+					/>
+					<SocialLinks {profile} />
+					<div class="me-profile__work" id="reminders">
+						<ReminderList heading="Your reminders" limit={20} hideWhenEmpty={false} />
+					</div>
+					<div class="me-profile__work"><WorkWindows /></div>
+					<div class="me-profile__tabs">
+						<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
+					</div>
+					<div class="me-profile__feed">
+						<FeedColumn title="">
+							{#if tab === 'activity'}
+								{#each toasts.history as entry (entry.id)}
+									<NotificationRow
+										icon={entry.icon}
+										message={entry.message}
+										time={activityLabel(entry.at)}
+										href={entry.href}
+										onremove={() => removeActivity(entry.id)}
+									/>
+								{:else}
+									<EmptyState
+										icon="bell"
+										title="Nothing yet"
+										note="Follows, saves and other things you do show up here."
+									>
+										{#snippet action()}
+											<Button onclick={() => goto('/map')}>Explore markets</Button>
+										{/snippet}
+									</EmptyState>
+								{/each}
+								{#if toasts.history.length}
+									<div class="me-profile__activity-foot">
+										<Button variant="ghost" size="compact" onclick={clearActivity}
+											>Clear activity</Button
+										>
+									</div>
+								{/if}
+							{:else if tabLoading}
+								<SkeletonGroup label="Loading {tab}" count={tab === 'doors' ? 1 : LOADING_POSTS}>
+									{#snippet children(i)}
+										{#if tab === 'doors'}
+											<PortfolioList loading addLabel="" />
+										{:else}
+											<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
+										{/if}
+									{/snippet}
+								</SkeletonGroup>
+							{:else if tab === 'doors' && doors.length}
+								<PortfolioList properties={doors} addLabel="" />
+							{:else}
+								{#each posts as p, i (p.id)}
+									<PostCard {...cardProps(p, i)} />
+								{:else}
+									{@const empty = emptyTabs[tab]}
+									<EmptyState icon={empty.icon} title={empty.title} note={empty.note}>
+										{#snippet action()}
+											<Button onclick={() => goto(empty.href)}>{empty.action}</Button>
+										{/snippet}
+									</EmptyState>
+								{/each}
+							{/if}
+						</FeedColumn>
+					</div>
+				{/if}
 			</div>
-			{#if wide.variant === 'desktop'}
+			{#if wide.variant === 'desktop' && profile}
 				<div class="me-profile__rail"><ProfileRail exclude={profile.handle} /></div>
 			{/if}
 		</div>
@@ -589,16 +611,6 @@
 			grid-template-columns: minmax(0, 1fr) 22rem;
 			gap: var(--rt-space-6);
 			padding: 0 var(--rt-gutter);
-		}
-	}
-	.me-profile__pending {
-		max-width: var(--rt-width-wide);
-		margin: 0 auto;
-		padding: var(--rt-space-6);
-	}
-	@media (max-width: 767px) {
-		.me-profile__pending {
-			padding: var(--rt-space-4);
 		}
 	}
 	.me-profile__activity-foot {

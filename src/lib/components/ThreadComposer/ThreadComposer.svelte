@@ -1,32 +1,4 @@
 <script>
-	/**
-	 * RealTalk ThreadComposer — the centered "New thread" dialog. A Lift Squircle 40 sheet,
-	 * 600px wide (full width minus 16px on a phone):
-	 *  - header: Cancel (left), the title (center), nothing on the right — subtract first;
-	 *  - the author row: 40px avatar on the thread line, the handle, then the forum chips
-	 *    (single-select, with the illustrated category icons — the one place rule says those
-	 *    icons belong) and the market, if set;
-	 *  - a growing "What's new?" field, then a row of 20px line-icon tools: Poll, Listing,
-	 *    Calculation, Market. No emoji picker (no emoji anywhere in the product) and no
-	 *    photo/GIF tool until there is somewhere to store media;
-	 *  - Poll: two options prefilled Yes / No, "Add another option" up to four, "Ends in 24h"
-	 *    (tap to cycle 1h → 7d), "Remove poll";
-	 *  - Listing: pick one of `listings`, shown as a PropertyCard;
-	 *  - Poll, Listing and Calculation are one toggle: a post holds at most one, and picking
-	 *    one replaces whichever was there;
-	 *  - Calculation: the cash-flow calculator's six inputs with a live CalcBars preview —
-	 *    the numbers in the post are exactly the numbers on the form (rule 03: dated);
-	 *  - "Add to thread": a small avatar row that opens another post under this one;
-	 *  - footer: "Post options" left, Post right — the one filled-blue
-	 *    action in the sheet (rule 01). Post stays disabled until there is something to post.
-	 * `tools` opens a new thread with those tools already added ('poll' | 'calc' | 'listing') —
-	 * the feed composer's attach chips (canvas N5) hand their picks over this way.
-	 * mode 'edit' keeps only the words: polls and attachments can't
-	 * change after people have voted or replied.
-	 *
-	 * Built on the native <dialog> (showModal) so focus is trapped, Escape cancels and the
-	 * page behind is inert. Emits `onsubmit(draft)` and `oncancel()`; the screen owns saving.
-	 */
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -40,7 +12,7 @@
 
 	let {
 		open = $bindable(false),
-		mode = 'new', // 'new' | 'edit'
+		mode = 'new',
 		title = mode === 'edit' ? 'Edit post' : 'New thread',
 		avatarSrc = '',
 		handle = '',
@@ -84,32 +56,35 @@
 			category,
 			cityLabel,
 			body,
-			poll: null, // { options: string[], hours: number }
+			poll: null,
 			listing: null,
-			calc: null, // { price, down, rate, rent, tax, ins } as typed
+			calc: null,
 			thread: []
 		};
 	}
 
-	// Each time the sheet opens it starts from the props (a fresh post, or the post being edited).
+	function moveFocusFromCancelToWords() {
+		queueMicrotask(() => {
+			textField?.focus();
+			textField?.setSelectionRange(draft.body.length, draft.body.length);
+		});
+	}
+
 	$effect(() => {
 		if (!dialog) return;
 		if (open && !dialog.open) {
 			draft = freshDraft();
 			panel = '';
 			if (mode === 'new') {
-				// One attachment at a time: the first tool handed over wins.
-				const tool = tools.find((t) => t !== 'listing' || listings.length || canAddProperty);
-				if (tool === 'poll') togglePoll();
-				else if (tool === 'calc') toggleCalc();
-				else if (tool === 'listing') panel = 'listing';
+				const firstUsableTool = tools.find(
+					(t) => t !== 'listing' || listings.length || canAddProperty
+				);
+				if (firstUsableTool === 'poll') togglePoll();
+				else if (firstUsableTool === 'calc') toggleCalc();
+				else if (firstUsableTool === 'listing') panel = 'listing';
 			}
 			dialog.showModal();
-			// Start in the words, not on Cancel (showModal focuses the first control).
-			queueMicrotask(() => {
-				textField?.focus();
-				textField?.setSelectionRange(draft.body.length, draft.body.length);
-			});
+			moveFocusFromCancelToWords();
 		} else if (!open && dialog.open) {
 			dialog.close();
 		}
@@ -140,7 +115,6 @@
 	}
 
 	function handleCancelEvent(event) {
-		// Escape: close through the same path as the Cancel button.
 		event.preventDefault();
 		cancel();
 	}
@@ -155,8 +129,6 @@
 		return { destroy: () => node.removeEventListener('input', fit) };
 	}
 
-	// Poll, Listing and Calculation are one toggle: a post carries at most one of them, so
-	// turning one on clears the others.
 	function togglePoll() {
 		draft.poll = draft.poll ? null : { options: ['Yes', 'No'], hours: 24 };
 		if (draft.poll) {
@@ -484,8 +456,6 @@
 		line-height: var(--rt-body-line);
 	}
 	.rt-thread-composer::backdrop {
-		/* A veil of the screen color: it dims the feed in dark mode and fades it in light,
-		   with no new scrim token (rule 05). The sheet's Lift shadow carries the depth. */
 		background: color-mix(in srgb, var(--rt-screen) 86%, transparent);
 	}
 

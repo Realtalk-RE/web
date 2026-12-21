@@ -1,14 +1,4 @@
 <script>
-	/**
-	 * RealTalk CompareRow — a dual-bar stat row in the map Compare panel: "This city" (ink
-	 * bar) vs "Compare with" (blue bar), each with its own value label. Lives alongside
-	 * MapComparison and MapTools.
-	 *
-	 * layout: 'stacked' (default — both values on one line, two bars under them) | 'split'
-	 *         (artboard 07's Map tools: label centered, "this" right-aligned over an Ink bar
-	 *         growing left, "other" left-aligned over a Map-ramp blue bar growing right).
-	 *         'split' is web only for now.
-	 */
 	let {
 		label = '',
 		thisValue = '',
@@ -18,8 +8,8 @@
 		layout = 'stacked'
 	} = $props();
 
-	// A sliver of bar even at zero, so both sides always read as a bar.
-	const atLeast = (v) => Math.max(4, Math.min(100, v || 0));
+	const sliverPercentShownAtZero = 4;
+	const atLeast = (v) => Math.max(sliverPercentShownAtZero, Math.min(100, v || 0));
 </script>
 
 {#if layout === 'split'}
@@ -106,7 +96,6 @@
 		background: var(--rt-blue);
 	}
 
-	/* Split — artboard 07's Map tools row. */
 	.rt-compare-row--split {
 		display: flex;
 		flex-direction: column;
@@ -145,7 +134,6 @@
 		height: 0.375rem;
 		border-radius: var(--rt-radius-pill);
 	}
-	/* The "Compare with" side: the Map ramp's 4th stop, the canvas's compare blue. */
 	.rt-compare-row__fill--split-other {
 		background: var(--rt-map-ramp-4);
 	}

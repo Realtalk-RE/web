@@ -62,7 +62,6 @@ export const PATHS = [
 	subjects: path.subjects.map((id) => SUBJECTS.find((s) => s.id === id))
 }));
 
-/** The main tabs on /learn, each holding its subjects in order. */
 export const GROUPS = [
 	{
 		id: 'start-here',
@@ -124,6 +123,5 @@ export const GROUPS = [
 	items: g.subjects.map((id) => SUBJECTS.find((s) => s.id === id)).filter(Boolean)
 }));
 
-/** The main tab a subject sits under. */
 export const groupOf = (subjectId) =>
 	GROUPS.find((g) => g.subjects.includes(subjectId)) ?? GROUPS[0];

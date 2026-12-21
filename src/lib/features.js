@@ -1,5 +1,3 @@
-// Features whose website side is built but whose server side isn't yet. Each stays off until
-// the endpoints in docs/server-todo.md exist; turn it on here (one line) once they do.
 export const FEATURES = {
 	reports: false,
 	notifications: false,

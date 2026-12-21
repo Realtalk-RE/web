@@ -1,13 +1,4 @@
 <script>
-	/**
-	 * RealTalk MapComparison — the full map-comparison screen (desktop): a full-bleed map as an
-	 * info view with the Compare panel (city selectors, dual-bar stat rows, Clear all / Save
-	 * comparison) floating over it as a card on the left — the same layout as the desktop
-	 * SearchMap: cards left, controls and legend right. The map is an info view
-	 * (a white city with the metric as a soft color field, drawn by ImmersiveMap) with price pins, a control stack that zooms, tilts and turns
-	 * the map, a small metric legend chip, and an optional property popup when a pin is
-	 * selected. The on* control callbacks still fire after the map has moved.
-	 */
 	import IsometricMap from './IsometricMap.svelte';
 	import CompareRow from './CompareRow.svelte';
 	import MapPropertyPopup from './MapPropertyPopup.svelte';
@@ -20,10 +11,10 @@
 		metricMax = 100,
 		thisCity = '',
 		otherCity = '',
-		rows = [], // [{ label, thisValue, otherValue, thisPercent, otherPercent }]
+		rows = [],
 		grid = [],
 		pins = [],
-		popup = null, // null | property props for MapPropertyPopup
+		popup = null,
 		onpinclick,
 		onpopupclose,
 		onviewhome,
@@ -45,9 +36,6 @@
 		pitched = p.pitch > 0.1;
 	}
 
-	// Rule 05: no new tokens — each metric's ramp is just a different pair of EXISTING
-	// tokens (Error for risk metrics, Up for growth metrics, the Map ramp for everything
-	// else), never a new color.
 	let ramp = $derived.by(() => {
 		if (/crime|risk/i.test(metricLabel)) return { start: 'var(--rt-wash)', end: 'var(--rt-error)' };
 		if (/growth|rent/i.test(metricLabel)) return { start: 'var(--rt-wash)', end: 'var(--rt-up)' };
@@ -155,7 +143,6 @@
 		overflow: hidden;
 	}
 
-	/* Full-bleed map; the Compare card floats over it on the left. */
 	.rt-map-comparison__layout {
 		position: relative;
 		min-height: 36rem;
@@ -260,7 +247,6 @@
 		right: 1.5rem;
 	}
 
-	/* A selected home's popup opens beside the Compare card, never on top of it. */
 	.rt-map-comparison__popup {
 		position: absolute;
 		z-index: calc(var(--rt-z-raised) + 2);

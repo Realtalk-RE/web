@@ -51,7 +51,13 @@
 
 <section class="town-view" aria-label="{handle}'s town">
 	{#if status === 'loading'}
-		<Skeleton kind="post" count={1} label="Loading town" />
+		<div class="town-view__world"><Skeleton kind="block" label="Loading town" /></div>
+		<div class="town-view__foot">
+			<div>
+				<p class="town-view__title">@{handle}’s town</p>
+				<p class="town-view__detail"><Skeleton width="9rem" /></p>
+			</div>
+		</div>
 	{:else if status === 'error'}
 		<EmptyState
 			icon="home"

@@ -3,10 +3,6 @@
 	import { LENDING_NOTICE } from '#lib/companies.js';
 	import { RATE_TYPES, loadRates, pct, rateTypeFor } from '#lib/rates/rates.js';
 
-	/**
-	 * Today's One Brokerage rate for this calculator. Fills an empty rate box once, and offers
-	 * to put it back after the member types their own. Renders nothing until rates exist.
-	 */
 	let { calculator, values = $bindable() } = $props();
 
 	let today = $state(null);

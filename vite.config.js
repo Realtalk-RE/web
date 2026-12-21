@@ -3,6 +3,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 const LOCAL_API = 'http://localhost:8080';
+const API_EXCEPT_RESEARCH = '^/api/(?!v1/research(/|$))';
 
 export default defineConfig({
 	plugins: [
@@ -22,9 +23,7 @@ export default defineConfig({
 	},
 	server: {
 		proxy: {
-			// Everything under /api goes to apps/server, except market research, which this
-			// web service answers itself (src/lib/server/research/serve.js).
-			'^/api/(?!v1/research(/|$))': LOCAL_API
+			[API_EXCEPT_RESEARCH]: LOCAL_API
 		}
 	}
 });

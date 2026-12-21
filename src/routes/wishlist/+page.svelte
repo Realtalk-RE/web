@@ -6,6 +6,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { relativeTime } from '#lib/forums/api.js';
 	import { wishlist } from '#lib/wishlist/wishlist.svelte.js';
 
@@ -32,10 +33,29 @@
 	{/if}
 
 	{#if loading}
-		<div class="wish">
-			<Skeleton kind="card" height="16rem" count={1} label="Loading your wishlist" />
-			<Skeleton kind="card" height="16rem" count={1} label="Loading your wishlist" />
-		</div>
+		<SkeletonGroup label="Loading your wishlist">
+			<ul class="wish">
+				{#each { length: 3 }, i (i)}
+					<li class="wish__cell">
+						<Card padding="0">
+							<div class="wish__card">
+								<span class="wish__photo"><Skeleton kind="block" /></span>
+								<div class="wish__body">
+									<span class="wish__price"><Skeleton width="7rem" /></span>
+									<h2 class="wish__title"><Skeleton width="80%" /></h2>
+									<p class="wish__meta"><Skeleton width="60%" /></p>
+									<p class="wish__meta"><Skeleton width="50%" /></p>
+								</div>
+								<div class="wish__actions">
+									<Button variant="secondary" size="compact">View on map</Button>
+									<Button variant="ghost" size="compact">Remove</Button>
+								</div>
+							</div>
+						</Card>
+					</li>
+				{/each}
+			</ul>
+		</SkeletonGroup>
 	{:else if !ctx.auth?.userId}
 		<EmptyState
 			fill

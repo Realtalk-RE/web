@@ -3,6 +3,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import StoryRow from '#lib/components/StoryRow/StoryRow.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
@@ -136,75 +137,92 @@
 	<div class="market__columns">
 		<div class="market__main">
 			<h2 class="market__heading">Activity</h2>
-			<section class="market__feed" aria-label="{market.name} activity">
-				{#if !feedLoaded && !items.length}
-					<Skeleton kind="block" height="12rem" label="Loading {market.name}" />
-				{:else if !items.length}
-					<p class="market__meta">Nothing in {market.name} yet.</p>
-				{/if}
-				{#each items as item (item.kind + item.id)}
-					{#if item.kind === 'chart'}
+			{#if !feedLoaded && !items.length}
+				<SkeletonGroup label="Loading {market.name}">
+					<div class="market__feed">
 						<article class="market__chart">
-							{#if item.trend}
-								<TrendChart
-									title={item.trend.title}
-									value={item.trend.value}
-									change={item.trend.change}
-									up={item.trend.up}
-									points={item.trend.points}
-									min={item.trend.min}
-									max={item.trend.max}
-									yTicks={item.trend.yTicks}
-									xTicks={item.trend.xTicks}
-									label={item.trend.label}
-									tips={item.trend.tips}
-								/>
-								<p class="market__meta">
-									Source · <a href={item.trend.sourceHref} target="_blank" rel="noopener"
-										>{item.trend.source}</a
-									>
-								</p>
-							{:else}
-								<StatStrip size="body" stats={item.figures} />
-								{#if item.source.sources.length}
-									<p class="market__meta">
-										Source ·
-										{#each item.source.sources as s, i (s.name)}
-											{#if i > 0},
-											{/if}{#if s.href}<a href={s.href} target="_blank" rel="noopener">{s.name}</a
-												>{:else}{s.name}{/if}
-										{/each}
-										{#if item.source.asOf}· {item.source.asOf}{/if}
-									</p>
-								{/if}
-							{/if}
+							<TrendChart title="{market.name} median rent" loading />
+							<p class="market__meta"><Skeleton width="12rem" /></p>
 						</article>
-					{:else if item.kind === 'story'}
-						<StoryRow
-							href={item.story.href}
-							title={item.story.headline}
-							dek={item.story.dek}
-							meta={[item.story.outlet, item.story.time].filter(Boolean).join(' · ')}
-							image={item.story.image}
-							imageAlt={item.story.imageAlt}
-						/>
-					{:else}
+						{#each { length: 2 }, i (i)}<StoryRow loading />{/each}
 						<div class="market__cell">
-							<PropertyCard
-								size="compact"
-								{...item.card}
-								cityLabel={market.code}
-								cityHref="/markets/{market.code}"
-							>
-								{#snippet vote()}<ListingVote
-										market={market.code}
-										listing={item.listing}
-									/>{/snippet}
+							<PropertyCard size="compact" loading>
+								{#snippet vote()}<ListingVote market={market.code} listing={{ id: '' }} />{/snippet}
 							</PropertyCard>
 						</div>
+					</div>
+				</SkeletonGroup>
+			{:else}
+				<section class="market__feed" aria-label="{market.name} activity">
+					{#if !items.length}
+						<p class="market__meta">Nothing in {market.name} yet.</p>
 					{/if}
-				{/each}
-			</section>
+					{#each items as item (item.kind + item.id)}
+						{#if item.kind === 'chart'}
+							<article class="market__chart">
+								{#if item.trend}
+									<TrendChart
+										title={item.trend.title}
+										value={item.trend.value}
+										change={item.trend.change}
+										up={item.trend.up}
+										points={item.trend.points}
+										min={item.trend.min}
+										max={item.trend.max}
+										yTicks={item.trend.yTicks}
+										xTicks={item.trend.xTicks}
+										label={item.trend.label}
+										tips={item.trend.tips}
+									/>
+									<p class="market__meta">
+										Source · <a href={item.trend.sourceHref} target="_blank" rel="noopener"
+											>{item.trend.source}</a
+										>
+									</p>
+								{:else}
+									<StatStrip size="body" stats={item.figures} />
+									{#if item.source.sources.length}
+										<p class="market__meta">
+											Source ·
+											{#each item.source.sources as s, i (s.name)}
+												{i > 0 ? ', ' : ''}{#if s.href}<a
+														href={s.href}
+														target="_blank"
+														rel="noopener">{s.name}</a
+													>{:else}{s.name}{/if}
+											{/each}
+											{#if item.source.asOf}· {item.source.asOf}{/if}
+										</p>
+									{/if}
+								{/if}
+							</article>
+						{:else if item.kind === 'story'}
+							<StoryRow
+								href={item.story.href}
+								title={item.story.headline}
+								dek={item.story.dek}
+								meta={[item.story.outlet, item.story.time].filter(Boolean).join(' · ')}
+								image={item.story.image}
+								imageAlt={item.story.imageAlt}
+							/>
+						{:else}
+							<div class="market__cell">
+								<PropertyCard
+									size="compact"
+									{...item.card}
+									cityLabel={market.code}
+									cityHref="/markets/{market.code}"
+								>
+									{#snippet vote()}<ListingVote
+											market={market.code}
+											listing={item.listing}
+										/>{/snippet}
+								</PropertyCard>
+							</div>
+						{/if}
+					{/each}
+				</section>
+			{/if}
 		</div>
 
 		<aside class="market__side" aria-label="About {market.name}">

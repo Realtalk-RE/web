@@ -20,6 +20,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import PortfolioCity from '#lib/components/PortfolioCity/PortfolioCity.svelte';
 	import HomesWorld from '#lib/portfolio/HomesWorld.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
@@ -147,7 +148,9 @@
 	);
 	const hasTrend = $derived(holdings.some((h) => h.metrics.trend));
 	const columns = $derived(
-		hasTrend ? [...sortable, { key: 'trend', label: 'Past year', sortable: false }] : sortable
+		loading || hasTrend
+			? [...sortable, { key: 'trend', label: 'Past year', sortable: false }]
+			: sortable
 	);
 	const tableRows = $derived(
 		sortHoldings(holdings, sort).map((h) => ({
@@ -433,54 +436,66 @@
 <svelte:head><title>My doors · RealTalk</title></svelte:head>
 
 {#snippet skeleton()}
-	<div class="portfolio__skeleton" role="status" aria-label="Loading your portfolio">
-		<div class="portfolio__skeleton" aria-hidden="true">
-			<PortfolioCity loading />
-			<div class="portfolio__skeleton-stats">
-				{#each [0, 1, 2] as cell (cell)}
-					<div class="portfolio__skeleton-stat">
-						<Skeleton kind="title" width="60%" />
-						<Skeleton kind="line" width="80%" />
-					</div>
-				{/each}
-			</div>
-			<div class="portfolio__skeleton-words">
-				<Skeleton kind="line" width="7rem" />
-				<Skeleton kind="block" width="12rem" height="var(--rt-display-line)" />
-				<Skeleton kind="line" width="14rem" />
-			</div>
-			<div class="portfolio__card">
-				<Skeleton kind="title" width="8rem" />
-				<div class="portfolio__skeleton-chart rt-bleed rt-bleed--flush">
-					<Skeleton kind="block" height="13.75rem" />
+	<SkeletonGroup label="Loading your portfolio">
+		<div class="portfolio__summary">
+			<h2 class="portfolio__value"><Skeleton width="11rem" /></h2>
+			<p class="portfolio__change"><Skeleton width="10rem" /></p>
+		</div>
+		<div class="portfolio__overview">
+			<div class="portfolio__trend-column">
+				<div class="portfolio__card portfolio__chart">
+					<TrendChart bleed loading />
+					<SegmentedControl fit label="Period" size="small" options={RANGES} active={range} />
 				</div>
-				<Skeleton kind="block" height="2rem" />
-			</div>
-			<div class="portfolio__cards">
-				{#each PORTFOLIO_GROUPS as card (card.title)}
-					<Card padding={CARD_PADDING} plainOnPhone flat>
-						<div class="portfolio__card">
-							<Skeleton kind="title" width="6rem" />
-							<Skeleton kind="text" />
+				<div class="portfolio__stats"><StatStrip {stats} loading /></div>
+				<section class="portfolio__holdings">
+					<Card padding="0" plainOnPhone flat>
+						<div class="portfolio__holdings-body">
+							<div class="portfolio__holdings-head">
+								<div class="portfolio__holdings-title">
+									<h2 class="portfolio__head">Properties</h2>
+									<span class="portfolio__eyebrow portfolio__wide">{sortNote(sort)}</span>
+									<span class="portfolio__eyebrow portfolio__narrow">{phoneList.note}</span>
+								</div>
+							</div>
+							<div class="portfolio__table portfolio__wide">
+								<HoldingsTable caption="Properties" nameLabel="Property" {columns} {sort} loading />
+							</div>
+							<div class="portfolio__list portfolio__narrow">
+								<PortfolioList size={48} addLabel="" loading />
+							</div>
 						</div>
 					</Card>
-				{/each}
+				</section>
 			</div>
-			<div class="portfolio__skeleton-words">
-				<Skeleton kind="title" width="8rem" />
-				{#each [0, 1, 2] as row (row)}
-					<div class="portfolio__skeleton-row">
-						<Skeleton kind="block" width="4rem" height="4rem" />
-						<div>
-							<Skeleton kind="line" width="55%" />
-							<Skeleton kind="line" width="35%" />
-						</div>
-						<Skeleton kind="line" width="4rem" />
+			<div class="portfolio__town">
+				<HomesWorld
+					loading
+					summary={cityTotals}
+					shareable={mode === 'mine'}
+					onadd={() => openForm()}
+				/>
+				<div class="portfolio__cards">
+					{#each PORTFOLIO_GROUPS as card (card.title)}
+						<Card padding={CARD_PADDING} plainOnPhone flat>
+							<div class="portfolio__card">
+								<h2 class="portfolio__head">{card.title}</h2>
+								<FigureList figures={card.labels.map((label) => ({ label }))} loading />
+							</div>
+						</Card>
+					{/each}
+					<div class="portfolio__allocation">
+						<Card padding={CARD_PADDING} plainOnPhone flat>
+							<div class="portfolio__card">
+								<h2 class="portfolio__head">Value by city</h2>
+								<AllocationBar loading />
+							</div>
+						</Card>
 					</div>
-				{/each}
+				</div>
 			</div>
 		</div>
-	</div>
+	</SkeletonGroup>
 {/snippet}
 
 {#snippet propertyForm()}
@@ -612,7 +627,9 @@
 	{/snippet}
 
 	{#if !authKnown || !mode}
-		{@render skeleton()}
+		<div class="portfolio__layout">
+			<div class="portfolio__column">{@render skeleton()}</div>
+		</div>
 	{:else}
 		{#if notice}<p class="portfolio__notice" role="status">{notice}</p>{/if}
 		<div class="portfolio__layout">
@@ -804,12 +821,10 @@
 	@media (max-width: 767px) {
 		.portfolio__column,
 		.portfolio__holdings,
-		.portfolio__skeleton,
 		.portfolio__form {
 			gap: var(--rt-space-4);
 		}
-		.portfolio__stats :global(.rt-stat-strip),
-		.portfolio__skeleton-stats {
+		.portfolio__stats :global(.rt-stat-strip) {
 			border: 0;
 			padding-block: 0;
 		}
@@ -889,44 +904,6 @@
 	}
 	.portfolio__change--up {
 		color: var(--rt-up);
-	}
-	.portfolio__skeleton,
-	.portfolio__skeleton-words {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-	}
-	.portfolio__skeleton {
-		gap: var(--rt-space-5);
-	}
-	.portfolio__skeleton-words {
-		gap: var(--rt-space-2);
-	}
-	.portfolio__skeleton-stats {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--rt-space-2) var(--rt-space-4);
-		padding: var(--rt-space-4) 0;
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-	}
-	.portfolio__skeleton-stat {
-		display: grid;
-		justify-items: center;
-		gap: var(--rt-space-1);
-	}
-	.portfolio__skeleton-row {
-		display: grid;
-		grid-template-columns: 4rem minmax(0, 1fr) 4rem;
-		align-items: center;
-		gap: var(--rt-space-4);
-		min-height: 7rem;
-		box-sizing: border-box;
-		padding-block: var(--rt-space-3);
-	}
-	.portfolio__skeleton-chart :global(.rt-skeleton__shape) {
-		border-radius: 0;
 	}
 	.portfolio__notice {
 		margin: 0;

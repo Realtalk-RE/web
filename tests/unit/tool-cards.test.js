@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOL_CARDS, toolCardsFor } from '../../src/lib/home/toolCards.js';
 
-test('every tool card has a destination inside the site and a label', () => {
+test('every tool card has a destination inside the site and words to show', () => {
 	for (const card of TOOL_CARDS) {
 		assert.match(card.href, /^\//);
-		assert.ok(card.title && card.body && card.actionLabel && card.icon);
+		assert.ok(card.title && card.body && card.icon);
 	}
 });
 

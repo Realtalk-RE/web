@@ -1,10 +1,10 @@
 import { coveredPlaces } from '#lib/places/places.js';
 
 export const ROLES = [
-	{ id: 'agent', label: 'Agent', job: 'Finds deals and is your eyes on the ground' },
-	{ id: 'lender', label: 'Lender', job: 'Gets you pre-approved before you shop' },
-	{ id: 'contractor', label: 'Contractor', job: 'Honest bids and the work' },
-	{ id: 'manager', label: 'Property manager', job: 'Places and keeps tenants' }
+	{ id: 'agent', icon: 'home', label: 'Agent', job: 'Finds deals and is your eyes on the ground' },
+	{ id: 'lender', icon: 'bank', label: 'Lender', job: 'Gets you pre-approved before you shop' },
+	{ id: 'contractor', icon: 'wrench', label: 'Contractor', job: 'Honest bids and the work' },
+	{ id: 'manager', icon: 'key', label: 'Property manager', job: 'Places and keeps tenants' }
 ];
 
 export const MARKETS = coveredPlaces.map((place) => ({ id: place.code, label: place.short }));

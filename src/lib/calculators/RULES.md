@@ -296,6 +296,17 @@ it’s given one.
   commercial, refinance, sell or keep, small multifamily) don't ask them.
 - On the Cash flow page the answers stay as the user switches between Cash flow,
   Flip, BRRRR and the rest, and the HUD rent ideas use the bedroom count.
+- On the Cash flow page the result and chart don't wait for the house questions.
+  They're still asked, and **Next** moves past a blank one.
+- A strategy tile shows only its name until it has a result. A loss shows a minus.
+- **Over time** uses the same tax, insurance, PMI and closing costs as the list above
+  it. The line is the middle outcome of every stretch of US market history since
+  1982, and the shaded area is the middle 80%. DSCR isn't a line, because it's a
+  loan test on the same rental.
+- **Add to Deals** puts the result in the Analyze column under its street address (or
+  a name, if there's no street address). Saving it again updates the same deal and keeps its
+  column. Running the numbers from a deal reopens the strategy and numbers it was
+  saved with.
 - The Rehab estimator asks the same three right after the ZIP code, whatever parts
   are picked, but each can be skipped (**Skip, use 1,600 sq ft** for size). A blank
   "bathrooms / bedrooms you're redoing" uses the house's count, or 1.

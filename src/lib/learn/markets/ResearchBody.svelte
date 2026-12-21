@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
@@ -6,11 +7,18 @@
 	import { figureGroups, rentOutlook } from './metrics.js';
 	import { supplyLine } from './rental.js';
 	import { ASSUMPTIONS, typicalRental } from './cashflow.js';
+	import { SCORES } from './scores.js';
 	import Button from '#lib/components/Button/Button.svelte';
 
-	/** The scores, rent outlook and every metric group for a market or a neighborhood. */
-	// rate: { percent, as_of, source } when the research server used The One Brokerage's rate.
-	let { place, scores = {}, rental = null, metrics = {}, rate = null } = $props();
+	let {
+		place,
+		scores = {},
+		rental = null,
+		metrics = {},
+		rate = null,
+		loading = false,
+		hood = false
+	} = $props();
 	const ratePercent = $derived(rate?.percent ?? ASSUMPTIONS.ratePercent);
 
 	const CARDS = [
@@ -43,12 +51,28 @@
 			optional: true
 		}
 	];
-	const cards = $derived(CARDS.filter((c) => !c.optional || scores?.[c.kind]));
+	const cards = $derived(CARDS.filter((c) => !c.optional || (loading ? !hood : scores?.[c.kind])));
+	const HOOD_FACTORS = ['Cash flow on a typical rental', 'Unemployment', 'Industry diversity'];
+	const BRRRR_FACTORS = 8;
+	const loadingFactors = (kind) => {
+		if (kind === 'brrrr') return Array.from({ length: BRRRR_FACTORS }, () => '');
+		const labels = SCORES[kind].factors.map((f) => f.label);
+		if (!hood) return labels;
+		return kind === 'cashflow' ? HOOD_FACTORS : [];
+	};
+	const TYPICAL_LABELS = [
+		'Rent',
+		'Vacancy',
+		'Mortgage',
+		'Property tax',
+		'Insurance (estimate)',
+		'Repairs',
+		'Cash flow'
+	];
 
 	const groups = $derived(figureGroups(metrics));
 	const outlook = $derived(rentOutlook(metrics));
 
-	// A typical long-term rental here, at the median home value and today's rent.
 	const typical = $derived(typicalRental(metrics, ratePercent));
 	const dollars = (n) => `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US')}`;
 	const typicalRows = $derived(
@@ -84,8 +108,25 @@
 			<Card>
 				<div class="rb__card">
 					<SectionHead title="{c.title} score" level={2} size="title" />
-					<ScoreMeter score={sc} size="large" label="{place} {c.title.toLowerCase()} score" />
-					{#if sc}
+					<ScoreMeter
+						score={sc}
+						size="large"
+						{loading}
+						label="{place} {c.title.toLowerCase()} score"
+					/>
+					{#if loading}
+						<p class="rb__note">{c.note}</p>
+						<ul class="rb__factors">
+							{#each loadingFactors(c.kind) as label, i (i)}
+								<li>
+									<span
+										>{#if label}{label}{:else}<Skeleton width="10rem" />{/if}</span
+									>
+									<span class="rb__pts"><Skeleton width="3rem" /></span>
+								</li>
+							{/each}
+						</ul>
+					{:else if sc}
 						<p class="rb__note">{c.note}</p>
 						<ul class="rb__factors" aria-label="What goes into the {c.title.toLowerCase()} score">
 							{#each sc.factors as f (f.label)}
@@ -117,7 +158,20 @@
 				</div>
 			</Card>
 		{/if}
-		{#if typical}
+		{#if loading}
+			<Card>
+				<div class="rb__card">
+					<SectionHead title="A typical rental here" level={2} size="title" />
+					<p class="rb__note"><Skeleton lines={3} /></p>
+					<FigureList figures={TYPICAL_LABELS.map((label) => ({ label }))} loading />
+					<div>
+						<Button variant="tint" size="compact" href="/analyze/cash-flow"
+							>Run your own numbers</Button
+						>
+					</div>
+				</div>
+			</Card>
+		{:else if typical}
 			<Card>
 				<div class="rb__card">
 					<SectionHead title="A typical rental here" level={2} size="title" />

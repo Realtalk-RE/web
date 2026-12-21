@@ -127,6 +127,14 @@
 	"src/lib/forums/Verdict.svelte": {
 		"raw-element": 1
 	},
+	"src/lib/learn/LearnLibrary.svelte": {
+		"raw-element": 4,
+		"radius": 2,
+		"letter-spacing": 9,
+		"color": 14,
+		"shadow": 6,
+		"line-height": 4
+	},
 	"src/lib/learn/lesson/Knob.svelte": {
 		"raw-element": 1
 	},
@@ -186,14 +194,6 @@
 	},
 	"src/routes/analyze/[calculator]/+page.svelte": {
 		"spacing": 2
-	},
-	"src/routes/learn/+page.svelte": {
-		"raw-element": 4,
-		"radius": 2,
-		"letter-spacing": 9,
-		"color": 14,
-		"shadow": 6,
-		"line-height": 4
 	},
 	"src/routes/map/+page.svelte": {
 		"overlay": 2

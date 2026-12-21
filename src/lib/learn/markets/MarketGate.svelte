@@ -9,17 +9,9 @@
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { usePlusOffer } from '#lib/plusOffer.svelte.js';
 
-	/**
-	 * Who sees what in Learn › Markets:
-	 * - need 'member' (default): any signed-in member. Signed out, it asks them to sign in.
-	 * - need 'plus': RealTalk Plus (or Elite). A free member sees the Plus offer instead.
-	 * - need 'elite': Elite only; everyone else sees the offer.
-	 * `tier` is what the server said about this member (free, plus or elite). The server holds
-	 * back what a free member can't see too (src/lib/server/research/serve.js); this is only
-	 * what the page shows.
-	 */
 	let {
 		need = 'member',
+		quiet = false,
 		tier = 'free',
 		title = 'See the full report with RealTalk Plus',
 		note = 'Plus opens every number, every neighborhood and side-by-side comparisons, for every market.',
@@ -29,7 +21,6 @@
 	const ctx = useClerkContext();
 	const offer = usePlusOffer(() => !!ctx.auth.userId);
 
-	// A build with no Clerk key (local dev, the test build) can't sign anyone in.
 	const noSignIn = !env.PUBLIC_CLERK_PUBLISHABLE_KEY;
 	let clerkGaveUp = $state(false);
 	$effect(() => {
@@ -46,7 +37,7 @@
 	});
 </script>
 
-{#if signedOut}
+{#if signedOut && quiet}{:else if signedOut}
 	<EmptyState
 		icon="map"
 		title="Sign in to research markets"

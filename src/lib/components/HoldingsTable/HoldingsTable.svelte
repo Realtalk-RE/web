@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Icon from '../Icon/Icon.svelte';
 
 	let {
@@ -7,10 +8,12 @@
 		columns = [],
 		rows = [],
 		totals = null,
+		loading = false,
 		sort = { key: '', dir: 'desc' },
 		onsort
 	} = $props();
 
+	const LOADING_ROWS = 3;
 	const SPARK_WIDTH = 96;
 	const SPARK_HEIGHT = 32;
 	const SPARK_PAD = 3;
@@ -96,6 +99,22 @@
 			</tr>
 		</thead>
 		<tbody>
+			{#if loading}
+				{#each { length: LOADING_ROWS }, i (i)}
+					<tr>
+						<th scope="row" class="rt-holdings__name">
+							<span class="rt-holdings__house">
+								<Skeleton kind="circle" height="2rem" />
+								<span class="rt-holdings__words">
+									<b><Skeleton width="7rem" /></b>
+									<small><Skeleton width="5rem" /></small>
+								</span>
+							</span>
+						</th>
+						{#each columns as column (column.key)}<td><Skeleton width="4rem" /></td>{/each}
+					</tr>
+				{/each}
+			{/if}
 			{#each rows as row (row.id ?? row.title)}
 				<tr>
 					<th scope="row" class="rt-holdings__name">
@@ -113,7 +132,14 @@
 				</tr>
 			{/each}
 		</tbody>
-		{#if totals}
+		{#if loading}
+			<tfoot>
+				<tr>
+					<th scope="row" class="rt-holdings__name">Total</th>
+					{#each columns as column (column.key)}<td><Skeleton width="4rem" /></td>{/each}
+				</tr>
+			</tfoot>
+		{:else if totals}
 			<tfoot>
 				<tr>
 					<th scope="row" class="rt-holdings__name">{totals.label ?? 'Total'}</th>
@@ -274,7 +300,8 @@
 		white-space: nowrap;
 		font-weight: 600;
 	}
-	.rt-holdings__words span {
+	.rt-holdings__words small,
+	.rt-holdings__words > span {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);

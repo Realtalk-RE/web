@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Tag from '../Tag/Tag.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -11,8 +12,6 @@
 		proLabel = '',
 		time = '',
 		edited = false,
-		cityLabel = '',
-		cityHref = undefined,
 		sentiment = '',
 		sentimentLabel = '',
 		body = '',
@@ -29,6 +28,7 @@
 		threadTop = false,
 		threadBottom = false,
 		divider = true,
+		loading = false,
 		onlike,
 		onreply,
 		onrepost,
@@ -75,14 +75,15 @@
 	}
 
 	function handleLike(event) {
+		if (!onlike) return;
 		const willLike = !liked;
-		onlike?.(event);
+		onlike(event);
 		if (!willLike || reducedMotion()) return;
 		whamKey += 1;
 		sparks = Array.from({ length: SPARKS }, (_, i) => ({
 			id: `${whamKey}-${i}`,
 			angle: (360 / SPARKS) * i + (Math.random() * 2 - 1) * JITTER_DEG,
-			distance: i % 2 ? 18 : 24,
+			distance: i % 2 ? 12 : 16,
 			tone: i % 3
 		}));
 		clearTimeout(burstTimer);
@@ -90,18 +91,21 @@
 	}
 
 	function handleReply(event) {
+		if (!onreply) return;
 		replyKey += 1;
-		onreply?.(event);
+		onreply(event);
 	}
 
 	function handleRepost(event) {
+		if (!onrepost) return;
 		if (!reposted) repostKey += 1;
-		onrepost?.(event);
+		onrepost(event);
 	}
 
 	function handleShare(event) {
+		if (!onshare) return;
 		shareKey += 1;
-		onshare?.(event);
+		onshare(event);
 	}
 
 	function closeMenu(event) {
@@ -115,24 +119,33 @@
 	}
 </script>
 
+{#snippet count(value)}
+	{#if loading}<Skeleton width="1rem" />{:else}{value}{/if}
+{/snippet}
+
 <article class="rt-post-card" class:rt-post-card--divider={divider} use:reportView>
 	<div class="rt-post-card__rail">
 		<span class="rt-post-card__thread" class:rt-post-card__thread--on={threadTop}></span>
-		<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
+		{#if loading}
+			<Skeleton kind="circle" />
+		{:else}
+			<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
+		{/if}
 		{#if threadBottom}<span class="rt-post-card__thread rt-post-card__thread--down"></span>{/if}
 	</div>
 
 	<div class="rt-post-card__main">
 		<header class="rt-post-card__header">
-			{#if handleHref}
+			{#if loading}
+				<span class="rt-post-card__handle"><Skeleton width="7rem" /></span>
+			{:else if handleHref}
 				<a class="rt-post-card__handle rt-post-card__handle--link" href={handleHref}>{handle}</a>
 			{:else}
 				<span class="rt-post-card__handle">{handle}</span>
 			{/if}
 			{#if verified}<Badge kind="verified-owner" />{/if}
 			{#if proLabel}<Badge kind="agent" label={proLabel} />{/if}
-			<span class="rt-post-card__time">{time}{edited ? ' · Edited' : ''}</span>
-			{#if cityLabel}<Tag kind="city" size="plain" label={cityLabel} href={cityHref} />{/if}
+			<span class="rt-post-card__time">{#if loading}<Skeleton width="3rem" />{:else}{time}{edited ? ' · Edited' : ''}{/if}</span>
 			{#if sentiment || mine}
 				<span class="rt-post-card__end">
 					{#if sentiment}<Tag kind="sentiment" direction={sentiment} label={sentimentLabel} />{/if}
@@ -167,7 +180,9 @@
 			{/if}
 		</header>
 
-		{#if body && href}
+		{#if loading}
+			<p class="rt-post-card__body"><Skeleton lines={3} /></p>
+		{:else if body && href}
 			<a class="rt-post-card__body rt-post-card__body--link" {href}>{body}</a>
 		{:else if body}
 			<p class="rt-post-card__body">{body}</p>
@@ -205,14 +220,14 @@
 						{/each}
 					{/if}
 				</span>
-				{likes}
+				{@render count(likes)}
 			</button>
 			<button type="button" class="rt-post-card__reply" aria-label="Reply" onclick={handleReply}>
 				{#key replyKey}
 					<span class="rt-post-card__glyph" class:rt-post-card__glyph--pop={replyKey > 0}>
 						<Icon name="reply" size={20} />
 					</span>
-				{/key}{comments}
+				{/key}{@render count(comments)}
 			</button>
 			<button
 				type="button"
@@ -226,7 +241,7 @@
 					<span class="rt-post-card__glyph" class:rt-post-card__glyph--spin={repostKey > 0}>
 						<Icon name="repost" size={20} weight={reposted ? 'bold' : 'regular'} />
 					</span>
-				{/key}{reposts}
+				{/key}{@render count(reposts)}
 			</button>
 			{#if shares !== undefined}
 				<button type="button" class="rt-post-card__share" aria-label="Share" onclick={handleShare}>
@@ -234,12 +249,12 @@
 						<span class="rt-post-card__glyph" class:rt-post-card__glyph--lift={shareKey > 0}>
 							<Icon name="share" size={20} />
 						</span>
-					{/key}{shares}
+					{/key}{@render count(shares)}
 				</button>
 			{/if}
 			{#if views !== undefined}
 				<span class="rt-post-card__views" role="img" aria-label="{views} views">
-					<Icon name="eye" size={20} />{views}
+					<Icon name="eye" size={20} />{@render count(views)}
 				</span>
 			{/if}
 		</footer>
@@ -302,7 +317,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--rt-space-1);
 	}
 	.rt-post-card__handle {
 		font-weight: 600;
@@ -585,7 +600,7 @@
 		}
 		to {
 			opacity: 0;
-			transform: scale(2.1);
+			transform: scale(1.5);
 		}
 	}
 	@keyframes rt-post-card-spark {

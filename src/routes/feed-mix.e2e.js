@@ -31,22 +31,31 @@ test.describe('every feed mixes forums, tool cards and keeps loading', () => {
 
 	test('real posts show up in the feeds', async ({ page }) => {
 		await page.route('**/api/v1/posts**', (route) =>
-			route.fulfill({ json: { posts: Array.from({ length: 6 }, (_, i) => post(i + 1)) } })
+			route.fulfill({
+				json: { posts: Array.from({ length: 6 }, (_, i) => ({ ...post(i + 1), replies: 500 })) }
+			})
 		);
 		await page.goto('/');
 		await expect(page.getByText('Server post number 1 about rent')).toBeVisible();
 	});
 
-	test('a feed loads more when scrolled on its own', async ({ page }) => {
+	test('every feed loads more as it scrolls', async ({ page }) => {
 		await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
 		await page.goto('/');
-		const first = feed(page, 1);
-		const cards = first.locator('.rt-post-card');
-		await expect(cards.first()).toBeVisible();
-		const before = await cards.count();
-		await first.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-		await expect.poll(() => cards.count()).toBeGreaterThan(before);
-		expect(await page.evaluate(() => scrollY)).toBeLessThan(200);
+		const items = (n) => feed(page, n).locator('.feed-mix__item');
+		const before = [];
+		for (const n of [1, 2, 3]) {
+			await expect(items(n).first()).toBeVisible();
+			before.push(await items(n).count());
+		}
+		for (const n of [1, 2, 3]) {
+			await expect
+				.poll(async () => {
+					await feed(page, n).evaluate((el) => el.scrollTo(0, el.scrollHeight));
+					return items(n).count();
+				})
+				.toBeGreaterThan(before[n - 1]);
+		}
 	});
 
 	test('tool cards sit inside the feeds, not in a column of their own', async ({ page }) => {
@@ -54,8 +63,8 @@ test.describe('every feed mixes forums, tool cards and keeps loading', () => {
 		await page.goto('/');
 		await expect(page.getByRole('region', { name: 'Tools feed' })).toHaveCount(0);
 		const toolCards = page.locator('.feed__col aside[aria-label]').filter({
-			has: page.getByRole('button', {
-				name: /Open the calculators|Build your portfolio|Compare cities|Vote on a deal/
+			has: page.getByRole('link', {
+				name: /Run the numbers on a deal|Track your doors|Compare two cities|Would you buy this/
 			})
 		});
 		await expect.poll(() => toolCards.count()).toBeGreaterThan(0);
@@ -84,6 +93,27 @@ test.describe('feed breakpoints', () => {
 			await page.goto('/topics/rates');
 			await expect(page.locator('.feed__columns')).toHaveAttribute('data-feeds', String(feeds));
 			await expect(page.locator('.feed__col')).toHaveCount(feeds);
+		});
+	}
+});
+
+test.describe('adding a post from the feed', () => {
+	for (const width of [390, 1440]) {
+		test(`the top row and the plus both open New thread at ${width}px`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 900 });
+			await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
+			await page.goto('/');
+			const dialog = page.getByRole('dialog', { name: 'New thread' });
+			const buttons = page.getByRole('button', { name: 'Add a post' });
+			await expect(buttons).toHaveCount(2);
+
+			await buttons.first().click();
+			await expect(dialog).toBeVisible();
+			await dialog.getByRole('button', { name: 'Cancel' }).click();
+			await expect(dialog).toBeHidden();
+
+			await buttons.last().click();
+			await expect(dialog).toBeVisible();
 		});
 	}
 });

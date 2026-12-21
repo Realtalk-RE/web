@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import { Spring } from 'svelte/motion';
 	import Icon from '../Icon/Icon.svelte';
 	let {
@@ -15,7 +16,8 @@
 		tone = '',
 		size = 'default',
 		versus = null,
-		legend = []
+		legend = [],
+		loading = false
 	} = $props();
 
 	const uid = $props.id();
@@ -118,8 +120,10 @@
 	style:--rt-chart-tone={tone || undefined}
 >
 	<div class="rt-trend-chart__head">
-		<b>{title}</b>
-		{#if legend.length}
+		<b>{#if loading && !title}<Skeleton width="10rem" />{:else}{title}{/if}</b>
+		{#if loading}
+			<span class="rt-trend-chart__value"><Skeleton width="9rem" /></span>
+		{:else if legend.length}
 			<span class="rt-trend-chart__legend">
 				{#each legend as item (item.label)}
 					<span class="rt-trend-chart__key" style:--rt-key-ink={item.tone}>{item.label}</span>
@@ -136,6 +140,9 @@
 	</div>
 	<div class="rt-trend-chart__plot">
 		<div class="rt-trend-chart__dots" aria-hidden="true"></div>
+		{#if loading}
+			<span class="rt-trend-chart__line rt-trend-chart__pending"><Skeleton kind="block" /></span>
+		{:else}
 		{#key points}
 			<svg
 				class="rt-trend-chart__line"
@@ -171,6 +178,7 @@
 				/>
 			</svg>
 		{/key}
+		{/if}
 		{#if interactive}
 			<div
 				class="rt-trend-chart__hit"
@@ -342,7 +350,7 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.rt-trend-chart__line {
+		.rt-trend-chart__line:not(.rt-trend-chart__pending) {
 			animation: rt-trend-chart-draw var(--rt-motion-slow) var(--rt-motion-ease) var(--rt-motion-press) both;
 		}
 	}

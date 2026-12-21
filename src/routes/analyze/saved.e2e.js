@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { open, visitAsGuest } from '../../../tests/support/visitor.js';
 
 const PROPERTIES = [
 	{
@@ -31,6 +32,7 @@ const SIZES = [
 ];
 
 test.beforeEach(async ({ page }) => {
+	await visitAsGuest(page);
 	await page.addInitScript((list) => {
 		if (!localStorage.getItem('rt_analyze_properties')) {
 			localStorage.setItem('rt_analyze_properties', JSON.stringify(list));
@@ -43,7 +45,7 @@ for (const { name, width, height } of SIZES) {
 		test.use({ viewport: { width, height } });
 
 		test('compares two saved properties and runs one in the property form', async ({ page }) => {
-			await page.goto('/analyze/saved');
+			await open(page, '/analyze/saved');
 			await expect(page.getByText('1 Oak St, Cleveland, OH 44102 · $150,000')).toBeVisible();
 			const compare = page.getByRole('button', { name: 'Compare' });
 			await compare.nth(0).click();
@@ -64,7 +66,7 @@ for (const { name, width, height } of SIZES) {
 		});
 
 		test('looks up materials prices and moves between the three tabs', async ({ page }) => {
-			await page.goto('/analyze/look-it-up');
+			await open(page, '/analyze/look-it-up');
 			await expect(page.getByRole('heading', { name: 'Materials prices' })).toBeVisible();
 			const filter = page.getByPlaceholder(/Filter, like/);
 			await filter.fill('zzzz-nothing');

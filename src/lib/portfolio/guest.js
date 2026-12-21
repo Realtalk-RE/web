@@ -202,18 +202,19 @@ let moving = null;
 
 async function moveAll(add) {
 	const inputs = readInputs();
-	let moved = 0;
-	try {
-		for (const input of inputs) {
+	const failures = [];
+	for (const input of inputs) {
+		try {
 			await add(
 				Object.fromEntries(Object.entries(input).map(([key, value]) => [key, String(value ?? '')]))
 			);
-			moved += 1;
+			removeGuest(input.id);
+		} catch (error) {
+			failures.push(error);
 		}
-	} finally {
-		writeInputs(inputs.slice(moved));
 	}
-	return moved;
+	if (failures.length) throw failures[0];
+	return inputs.length;
 }
 
 export function moveGuestToAccount(add) {

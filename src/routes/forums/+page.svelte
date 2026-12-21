@@ -737,8 +737,8 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		align-items: start;
-		gap: var(--rt-space-6);
-		max-width: var(--rt-width-wide);
+		gap: var(--rt-space-7);
+		max-width: var(--rt-width-max);
 	}
 	.forums--split .forums__head {
 		grid-column: 1 / -1;

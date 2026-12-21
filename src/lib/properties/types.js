@@ -1,7 +1,7 @@
 import { listListings } from '#lib/listings/data.js';
 import { markets, toHomeCard } from '#lib/market/markets.js';
 
-const isMultiFamily = (/** @type {any} */ l) => l.propertyType === 'Multi-Family';
+const isMultiFamily = (l) => l.propertyType === 'Multi-Family';
 
 export const propertyTypes = [
 	{
@@ -9,8 +9,7 @@ export const propertyTypes = [
 		name: 'Single-family',
 		intro: 'One house, one tenant. The most common first rental.',
 		forum: 'single-family',
-		matches: (/** @type {any} */ l) =>
-			['Single Family', 'Townhouse', 'Condo', 'Manufactured'].includes(l.propertyType)
+		matches: (l) => ['Single Family', 'Townhouse', 'Condo', 'Manufactured'].includes(l.propertyType)
 	},
 	{
 		id: 'multifamily',
@@ -24,7 +23,7 @@ export const propertyTypes = [
 		name: 'Duplexes',
 		intro: 'Two units. Live in one and rent the other, or rent both.',
 		forum: 'multifamily',
-		matches: (/** @type {any} */ l) => isMultiFamily(l) && l.units === 2
+		matches: (l) => isMultiFamily(l) && l.units === 2
 	},
 	{
 		id: 'short-term',
@@ -45,7 +44,7 @@ export const propertyTypes = [
 		name: 'Land',
 		intro: 'Lots and acreage to hold, build on or split.',
 		forum: 'land',
-		matches: (/** @type {any} */ l) => l.propertyType === 'Land'
+		matches: (l) => l.propertyType === 'Land'
 	},
 	{
 		id: 'commercial',
@@ -56,14 +55,12 @@ export const propertyTypes = [
 	}
 ];
 
-/** @param {string} id */
 export function propertyTypeFor(id) {
 	return propertyTypes.find((t) => t.id === id) ?? null;
 }
 
 const HOMES_PER_TYPE = 12;
 
-/** @param {{ matches: ((l: any) => boolean) | null }} type */
 export async function homesOfType(type) {
 	if (!type.matches) return [];
 	const perMarket = await Promise.all(

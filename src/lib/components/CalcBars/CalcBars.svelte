@@ -1,13 +1,4 @@
 <script>
-	/**
-	 * RealTalk CalcBars — canvas N3b, a calculator result shared in a reply ("Cash flow · duplex,
-	 * Tempe +$123/mo"). A Squircle 24 box with a Line edge: the title and the result (Up green
-	 * when positive, rule 02), then one 36px Wash bar per line item, filled to its share of the
-	 * first row — the lead row in a Blue wash with Blue Text 600, the costs in a faint Ink wash —
-	 * and a Meta note with its date (rule 03).
-	 *
-	 * rows: [{ label, amount, display? }] — the first row is the lead (e.g. Rent).
-	 */
 	let { title = '', result = '', up = true, rows = [], note = '' } = $props();
 
 	const total = $derived(rows[0]?.amount || 1);

@@ -1,11 +1,27 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 
-	let { options = [], selected = [], multiple = false, layout = 'wrap', label, onpick } = $props();
+	let {
+		options = [],
+		selected = [],
+		multiple = false,
+		layout = 'wrap',
+		loading = false,
+		label,
+		onpick
+	} = $props();
+
+	const LOADING_OPTIONS = 3;
 </script>
 
 <div class="rt-choices rt-choices--{layout}" role="group" aria-label={label}>
-	{#each options as option (option.id)}
+	{#if loading}
+		{#each { length: LOADING_OPTIONS }, i (i)}
+			<span class="rt-choices__option"><Skeleton width="3rem" /></span>
+		{/each}
+	{/if}
+	{#each loading ? [] : options as option (option.id)}
 		{@const on = selected.includes(option.id)}
 		<button
 			type="button"

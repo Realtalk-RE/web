@@ -80,9 +80,11 @@ const STAGE_HOST_STYLE = (rect) =>
 	`position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;z-index:5;overflow:hidden;border-radius:var(--rt-radius-squircle-40, 2rem);background:#000`;
 
 function trackStage() {
-	if (!stageNode || !host) return;
-	host.removeAttribute('aria-hidden');
-	host.style.cssText = STAGE_HOST_STYLE(stageNode.getBoundingClientRect());
+	if (!stageNode) return;
+	if (host) {
+		host.removeAttribute('aria-hidden');
+		host.style.cssText = STAGE_HOST_STYLE(stageNode.getBoundingClientRect());
+	}
 	stageFrame = requestAnimationFrame(trackStage);
 }
 

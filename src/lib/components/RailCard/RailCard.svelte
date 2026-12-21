@@ -1,12 +1,6 @@
 <script>
 	import Surface from '../Surface/Surface.svelte';
 	import SectionHead from '../SectionHead/SectionHead.svelte';
-	/**
-	 * RealTalk RailCard — canvas N3b's right rail ("People in this story", "Today in PHX", "The
-	 * numbers"). A Squircle 24 box with a Line edge and a Title head; `href` adds a Meta 600 Blue
-	 * Text "See all". The children set their own 20px side padding (rows run edge to edge for
-	 * their Lines); `padded` pads the whole card instead.
-	 */
 	let { title = '', href = '', linkLabel = 'See all', padded = false, children } = $props();
 </script>
 <Surface padded={false} fill>
@@ -27,6 +21,7 @@
 	.rt-rail-card {
 		overflow: hidden;
 		border-radius: inherit;
+		corner-shape: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);

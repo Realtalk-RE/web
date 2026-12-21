@@ -50,7 +50,6 @@ async function proxyToApi({ request, url }) {
 }
 
 export async function handle({ event, resolve }) {
-	// Market research is served here until apps/server has its own (docs/server-todo.md §11).
 	if (isResearch(event.url.pathname)) return serveResearch(event, apiOrigin());
 	if (event.url.pathname.startsWith(API_PREFIX)) return proxyToApi(event);
 	const moved = redirectFor(event.url.pathname);

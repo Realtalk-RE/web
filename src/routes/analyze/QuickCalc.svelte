@@ -940,7 +940,8 @@
 		if (f.options) return f.options.find((o) => o.value === String(raw))?.label ?? '';
 		if (f.key === 'tax' && raw === '' && !f.guess) return `${money(r.tax)}${f.suffix}`;
 		if (f.key === 'ins' && raw === '' && !f.guess) return `${money(r.ins)}${f.suffix}`;
-		if (f.key === 'down') return `${downPercent}% · ${money(cashIn)}`;
+		if (f.key === 'down')
+			return `${downPercent}% · ${money(((Number(values.price) || 0) * downPercent) / 100)}`;
 		if ((raw === '' || raw == null) && f.guess) return `${money(f.guess(values))}${f.suffix}`;
 		if ((raw === '' || raw == null) && f.optional && f.placeholder)
 			return `${f.prefix === '$' ? '$' : ''}${f.placeholder}${f.suffix}`;
@@ -1498,6 +1499,7 @@
 			bind:selected={compared}
 			loading={!history && !historyError}
 			error={historyError}
+			focus={methodId}
 		>
 			{#snippet figure()}
 				{@render resultFigure()}

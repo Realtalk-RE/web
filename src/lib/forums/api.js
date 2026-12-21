@@ -1,13 +1,9 @@
-// The forum API (apps/server internal/forums): posts, threads, replies, reactions, reposts,
-// shares, polls and the member's forum profile. Reads are public — a signed-out visitor gets
-// the feed, a signed-in one also gets their own reaction/repost/vote state — and every write
-// carries the Clerk session token; the server checks ownership from that token, never from
-// anything in the request body.
 import { getToken } from 'svelte-clerk';
 import { me } from './me.svelte.js';
 import { SOCIAL_LINK_LIMIT, SOCIAL_NETWORKS } from './socials.js';
 
-/** A request failed; `status` is the HTTP status (0 for a network error). */
+const NETWORK_ERROR_STATUS = 0;
+
 export class ForumError extends Error {
 	constructor(message, status) {
 		super(message);
@@ -30,7 +26,10 @@ async function request(method, path, body, { auth = true } = {}) {
 			body: body === undefined ? undefined : JSON.stringify(body)
 		});
 	} catch {
-		throw new ForumError('Can’t reach RealTalk right now. Check your connection.', 0);
+		throw new ForumError(
+			'Can’t reach RealTalk right now. Check your connection.',
+			NETWORK_ERROR_STATUS
+		);
 	}
 	if (res.status === 204) return null;
 	const data = await res.json().catch(() => ({}));
@@ -38,9 +37,6 @@ async function request(method, path, body, { auth = true } = {}) {
 	return data;
 }
 
-// ---- time ----------------------------------------------------------------------------
-
-/** "now", "5m", "3h", "2d", then "Nov 5". */
 export function relativeTime(iso, now = Date.now()) {
 	const seconds = Math.max(0, (now - new Date(iso).getTime()) / 1000);
 	if (seconds < 60) return 'now';
@@ -50,7 +46,6 @@ export function relativeTime(iso, now = Date.now()) {
 	return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
-/** "Ends in 23h" / "Ends in 3d" / "Ends in 12m". */
 export function endsLabel(iso, now = Date.now()) {
 	const minutes = Math.max(0, (new Date(iso).getTime() - now) / 60000);
 	if (minutes < 60) return `Ends in ${Math.max(1, Math.ceil(minutes))}m`;
@@ -58,11 +53,8 @@ export function endsLabel(iso, now = Date.now()) {
 	return `Ends in ${Math.ceil(minutes / 1440)}d`;
 }
 
-// ---- mapping -------------------------------------------------------------------------
-
 const sentimentLabels = { up: 'Bull', down: 'Bear' };
 
-/** A server post → the shape the forum screen renders. */
 export function toPost(p) {
 	return {
 		id: p.id,
@@ -127,7 +119,6 @@ function toEmbed(embed) {
 	return null;
 }
 
-/** A listing (from #lib/listings/data.js) → the property snapshot a post carries. */
 export function listingToProperty(listing, today = new Date()) {
 	const cashFlow = Number(String(listing.monthlyDelta ?? '').replace(/[^0-9.-]/g, '')) || 0;
 	return {
@@ -146,7 +137,6 @@ export function listingToProperty(listing, today = new Date()) {
 	};
 }
 
-/** The composer's draft → POST /api/v1/posts. */
 export function toCreateRequest(draft, listingsById = {}) {
 	let embed = null;
 	if (draft.embed?.kind === 'property') {
@@ -166,8 +156,6 @@ export function toCreateRequest(draft, listingsById = {}) {
 	};
 }
 
-// ---- reads ---------------------------------------------------------------------------
-
 export async function listFeed({ category = 'all', limit = 30 } = {}) {
 	const params = new URLSearchParams({ limit: String(limit) });
 	if (category && category !== 'all') params.set('category', category);
@@ -182,8 +170,7 @@ export const sortOptions = [
 	{ id: 'needs-eyes', label: 'Needs eyes' }
 ];
 
-/** A deal someone posted that nobody has answered yet. */
-const needsEyes = (p) => !!p.embed && !p.parentId && p.comments === 0;
+const isUnansweredDeal = (p) => !!p.embed && !p.parentId && p.comments === 0;
 
 const engagement = (p) => p.likes + p.bulls + p.bears + p.comments * 2 + p.reposts + p.shares;
 const HOURS_MS = 3600000;
@@ -197,7 +184,7 @@ function relevance(p, now) {
 
 export function sortPosts(posts, sort, now = Date.now()) {
 	const byDate = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
-	if (sort === 'needs-eyes') return posts.filter(needsEyes).sort(byDate);
+	if (sort === 'needs-eyes') return posts.filter(isUnansweredDeal).sort(byDate);
 	const rank = {
 		latest: byDate,
 		top: (a, b) => engagement(b) - engagement(a) || byDate(a, b),
@@ -234,10 +221,6 @@ export async function listReplies(postId) {
 	return (data.replies ?? []).map(toPost);
 }
 
-/**
- * GET /api/v1/articles/{slug}/replies: a page of the takes on a story (canvas N3b). `sort` is
- * 'top' (by engagement) or 'latest' (newest first); `offset` pages for "Show more replies".
- */
 export async function listArticleReplies(slug, { sort = 'top', limit = 20, offset = 0 } = {}) {
 	const params = new URLSearchParams({ sort, limit: String(limit), offset: String(offset) });
 	const data = await request('GET', `/articles/${encodeURIComponent(slug)}/replies?${params}`);
@@ -261,8 +244,6 @@ export async function getProfile() {
 		throw err;
 	}
 }
-
-// ---- writes --------------------------------------------------------------------------
 
 export async function saveProfile({ handle, avatarUrl = '', ...details }) {
 	const body = { handle, avatar_url: avatarUrl };
@@ -323,7 +304,6 @@ export async function reply(id, body) {
 	return toPost((await request('POST', `/posts/${encodeURIComponent(id)}/replies`, { body })).post);
 }
 
-/** POST /api/v1/articles/{slug}/replies: a new take on a published story. */
 export async function replyToArticle(slug, body) {
 	return toPost(
 		(await request('POST', `/articles/${encodeURIComponent(slug)}/replies`, { body })).post
@@ -371,10 +351,6 @@ export async function unvote(pollId) {
 	await request('DELETE', `/polls/${encodeURIComponent(pollId)}/vote`);
 }
 
-// ---- optimistic updates --------------------------------------------------------------
-// Pure functions: each returns a new post with the interaction applied, so the screen can
-// show it at once and roll back to the old value if the server says no.
-
 export function withReaction(post, kind) {
 	const counts = { like: post.likes, bull: post.bulls, bear: post.bears };
 	if (post.myReaction) counts[post.myReaction] = Math.max(0, counts[post.myReaction] - 1);
@@ -397,28 +373,18 @@ export function withVote(post, optionId) {
 	return { ...post, poll: { ...post.poll, myVote: optionId, options } };
 }
 
-/**
- * The member's forum profile. The server assigns a unique handle from their verified email the
- * first time it's asked (ENG-708), so this always returns one for a signed-in member. They can
- * rename it in Settings. Throws a ForumError the screen can show.
- */
 export async function ensureProfile() {
 	const profile = await getProfile();
 	if (!profile) throw new ForumError('Couldn’t load your profile. Try again.', 404);
 	return profile;
 }
 
-/** PUT /api/v1/me/profile with a new handle, keeping the avatar. 409: someone has it. */
 export async function changeHandle(handle, avatarUrl = '') {
 	return saveProfile({ handle: handle.trim().replace(/^@/, '').toLowerCase(), avatarUrl });
 }
 
-/** The same rule as the server: 2–30 lowercase letters, digits or underscores. */
 export const HANDLE_PATTERN = /^[a-z0-9_]{2,30}$/;
 
-// ---- public profiles -----------------------------------------------------------------
-
-/** "Joined Nov 2026". */
 export const joinedLabel = (iso) =>
 	`Joined ${new Date(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}`;
 
@@ -459,8 +425,6 @@ export async function getPublicProfile(handle, { limit = 30, tab = 'posts' } = {
 	}
 }
 
-// ---- reports (server: docs/server-todo.md "Reports and moderation") ----------------------
-
 export const REPORT_REASONS = [
 	{
 		id: 'pitch',
@@ -484,14 +448,10 @@ export const REPORT_REASONS = [
 	{ id: 'other', icon: 'help', title: 'Something else', subtitle: 'Tell us in a note' }
 ];
 
-/** POST /api/v1/reports: flag a post, reply or profile for the moderators. */
 export async function report({ kind, id, reason, note = '' }) {
 	await request('POST', '/reports', { target_kind: kind, target_id: id, reason, note });
 }
 
-// ---- notifications (server: docs/server-todo.md "Notifications") ---------------------------
-
-/** GET /api/v1/me/notifications: newest first. */
 export async function listNotifications({ limit = 50 } = {}) {
 	const data = await request('GET', `/me/notifications?limit=${limit}`);
 	return (data.notifications ?? []).map((n) => ({
@@ -506,7 +466,6 @@ export async function listNotifications({ limit = 50 } = {}) {
 	}));
 }
 
-/** POST /api/v1/me/notifications/read: mark everything read. */
 export async function markNotificationsRead() {
 	await request('POST', '/me/notifications/read');
 }

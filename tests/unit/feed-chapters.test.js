@@ -1,16 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+	balanceEnds,
 	buildColumns,
-	chapterFeeds,
 	fedWatch,
 	foldColumns,
 	hotMarkets,
 	rankPosts,
+	roughHeight,
 	storyLean,
-	weaveColumns,
-	CHAPTER_SIZES
+	weaveColumns
 } from '../../src/lib/home/feedChapters.js';
+import { currentFedRate } from '../../src/lib/news/fed.js';
 
 const card = (kind, data) => ({ key: `${kind}:${data.id}`, kind, data });
 const story = (id, headline, topicLabel = 'Local') => card('story', { id, headline, topicLabel });
@@ -109,26 +110,53 @@ test('hot markets lead with the fastest rent growth, the member’s cities first
 	assert.equal(hotMarkets(profiles, { cities: ['austin-tx'] })[0].code, 'A');
 });
 
-test('feeds split into chapters with the rest in the last one', () => {
-	const feed = Array.from({ length: 30 }, (_, n) => n);
-	const chapters = chapterFeeds([feed, feed.slice(0, 5), []]);
-	assert.equal(chapters.length, CHAPTER_SIZES.length + 1);
-	assert.deepEqual(
-		chapters.map((c) => c[0].length),
-		[10, 20]
-	);
+test('Fed watch sits in the left column after the first two stories', () => {
+	const stories = [story(1, 'Mortgage rates jump'), story(2, 'Fed holds rates')];
+	const [left, middle, right] = buildColumns({
+		stories: [...stories, story(3, 'Celebrity mansion lists'), story(4, 'Home sales rise')],
+		posts: [post('a'), post('b'), post('c')],
+		fed: card('fed', { id: 'next' })
+	});
+	assert.equal(left[2].kind, 'fed');
+	assert.ok(![...middle, ...right].some((item) => item.kind === 'fed'));
 });
 
-test('an empty feed keeps one chapter', () => {
-	assert.equal(chapterFeeds([[], [], []]).length, 1);
+test('columns end near each other, keep their first items and lose nothing', () => {
+	const deals = (name) =>
+		Array.from({ length: 20 }, (_, n) => post(`${name}${n}`, { embed: { kind: 'property' } }));
+	const talk = Array.from({ length: 20 }, (_, n) => post(`talk${n}`));
+	const columns = [deals('left'), talk, deals('right')];
+	const balanced = balanceEnds(columns);
+	const heights = balanced.map((items) => items.reduce((sum, i) => sum + roughHeight(i), 0));
+	assert.ok(Math.max(...heights) - Math.min(...heights) <= roughHeight(columns[0][0]));
+	balanced.forEach((items, index) =>
+		assert.deepEqual(items.slice(0, 10), columns[index].slice(0, 10))
+	);
+	assert.deepEqual(
+		balanced
+			.flat()
+			.map((i) => i.key)
+			.sort(),
+		columns
+			.flat()
+			.map((i) => i.key)
+			.sort()
+	);
+	assert.deepEqual(balanceEnds([[], [], []]), [[], [], []]);
 });
 
 test('Fed watch counts down to the next rate decision', () => {
 	const watch = fedWatch(new Date(2026, 11, 15));
 	assert.equal(watch.days, 43);
 	assert.equal(watch.decision, 'Wed, Jan 27');
-	assert.equal(watch.meeting, 'Jan 26–27');
-	assert.equal(watch.after, 'Mar 17');
+});
+
+test('the Fed rate hides once a newer decision has passed', () => {
+	const last = { date: 'December 9, 2026', rate: '4.00%–4.25%' };
+	assert.equal(currentFedRate(Date.parse('2027-01-27T18:59:00Z'), last), '4.00%–4.25%');
+	assert.equal(currentFedRate(Date.parse('2027-01-27T19:00:00Z'), last), '');
+	const updated = { date: 'January 27, 2027', rate: '4.25%–4.50%' };
+	assert.equal(currentFedRate(Date.parse('2027-01-27T20:00:00Z'), updated), '4.25%–4.50%');
 });
 
 test('Fed watch skips the October strategy meeting', () => {

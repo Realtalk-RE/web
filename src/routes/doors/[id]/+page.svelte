@@ -13,6 +13,7 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import Toggle from '#lib/components/Toggle/Toggle.svelte';
 	import { getPublicDoor, listPortfolio, setDoorPublic } from '#lib/portfolio/api.js';
 	import { isDemoId, listDemo, listGuest } from '#lib/portfolio/guest.js';
@@ -33,6 +34,10 @@
 		DOOR_GROUPS
 	} from '#lib/portfolio/holdings.js';
 
+	const PUBLIC_NOTE = 'Anyone with the link sees the numbers, never the address.';
+	const LOADING_STATS = ['Value', 'Rent / mo', 'Cash flow / mo', 'Equity'].map((label) => ({
+		label
+	}));
 	const CARD_PADDING = 'clamp(1.25rem, 5vw, 2rem)';
 
 	const ctx = useClerkContext();
@@ -213,26 +218,38 @@
 		{/snippet}
 
 		{#if !authKnown || loading}
-			<div class="door" role="status" aria-label="Loading this property">
-				<div class="door" aria-hidden="true">
-					<Skeleton kind="line" width="14rem" />
-					<div class="door__skeleton-stats">
-						{#each [0, 1, 2, 3] as cell (cell)}
-							<div class="door__skeleton-stat">
-								<Skeleton kind="title" width="60%" />
-								<Skeleton kind="line" width="70%" />
-							</div>
+			<SkeletonGroup label="Loading this property">
+				<div class="door">
+					<div class="door__overview">
+						<figure class="door__preview">
+							<span class="door__photo"><Skeleton kind="block" /></span>
+						</figure>
+						<div class="door__summary">
+							<p class="door__gain"><Skeleton width="16rem" /></p>
+							<div class="door__stats"><StatStrip stats={LOADING_STATS} loading /></div>
+							{#if signedIn && !isDemoId(page.params.id)}
+								<div class="door__share">
+									<Toggle trailing title="Public" subtitle={PUBLIC_NOTE} />
+								</div>
+							{/if}
+						</div>
+					</div>
+					<div class="door__card door__chart">
+						<TrendChart bleed loading />
+						<SegmentedControl fit label="Period" size="small" options={RANGES} active={range} />
+					</div>
+					<div class="door__cards">
+						{#each DOOR_GROUPS as card (card.title)}
+							<Card padding={CARD_PADDING} plainOnPhone>
+								<div class="door__card">
+									<h2 class="door__head">{card.title}</h2>
+									<FigureList figures={card.labels.map((label) => ({ label }))} loading />
+								</div>
+							</Card>
 						{/each}
 					</div>
-					<div class="door__card">
-						<Skeleton kind="title" width="8rem" />
-						<div class="door__skeleton-chart">
-							<Skeleton kind="block" height="13.75rem" />
-						</div>
-						<Skeleton kind="block" height="2rem" />
-					</div>
 				</div>
-			</div>
+			</SkeletonGroup>
 		{:else if loadError}
 			<EmptyState fill icon="info" title="This property didn’t load" note={loadError}>
 				{#snippet action()}
@@ -289,7 +306,7 @@
 								<Toggle
 									trailing
 									title="Public"
-									subtitle="Anyone with the link sees the numbers, never the address."
+									subtitle={PUBLIC_NOTE}
 									bind:checked={isPublic}
 									disabled={sharing}
 									onchange={changePublic}
@@ -392,7 +409,8 @@
 		margin: 0;
 		min-width: 0;
 	}
-	.door__preview img {
+	.door__preview img,
+	.door__photo {
 		display: block;
 		width: 100%;
 		aspect-ratio: 4 / 3;
@@ -419,7 +437,8 @@
 			flex-direction: row;
 			align-items: center;
 		}
-		.door__preview img {
+		.door__preview img,
+		.door__photo {
 			width: 5rem;
 			flex: none;
 		}
@@ -427,36 +446,6 @@
 	@media (min-width: 768px) {
 		.door__cards {
 			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-		}
-	}
-	.door__skeleton-chart {
-		margin-inline: calc(-1 * var(--rt-container-inset, 0rem));
-	}
-	.door__skeleton-chart :global(.rt-skeleton__shape) {
-		border-radius: 0;
-	}
-	.door__skeleton-stats {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: var(--rt-space-2) var(--rt-space-4);
-		padding: var(--rt-space-4) 0;
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-	}
-	.door__skeleton-stat {
-		display: grid;
-		justify-items: center;
-		gap: var(--rt-space-2);
-	}
-	@media (max-width: 767px) {
-		.door__skeleton-stats {
-			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
-		}
-	}
-	@media (max-width: 30rem) {
-		.door__skeleton-stats {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 	.door-page :global(.page__head .rt-section-head) {
@@ -550,8 +539,7 @@
 		.door {
 			gap: var(--rt-space-4);
 		}
-		.door__stats :global(.rt-stat-strip),
-		.door__skeleton-stats {
+		.door__stats :global(.rt-stat-strip) {
 			border: 0;
 			padding-block: 0;
 		}

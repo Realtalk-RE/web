@@ -1,6 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import Button from '#lib/components/Button/Button.svelte';
+	import Character from '#lib/components/Character/Character.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import { burst } from '#lib/components/Confetti/Confetti.svelte';
@@ -77,7 +78,12 @@
 		/>
 	</div>
 
-	{#if result.streak > 1}
+	{#if result.david}
+		<div class="done__david">
+			<Character mood={result.david.mood} size={96} />
+			<p class="done__line">{result.david.line}</p>
+		</div>
+	{:else if result.streak > 1}
 		<p class="done__streak">
 			<Icon name="star" size={18} weight="fill" />
 			{result.streak} days in a row. Come back tomorrow to keep it going.
@@ -162,6 +168,21 @@
 	.done__stats :global(dd) {
 		font-variant-numeric: tabular-nums;
 	}
+	.done__david {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--rt-space-3);
+		text-align: start;
+	}
+	.done__line {
+		margin: 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: 600;
+		color: var(--rt-ink);
+		text-wrap: balance;
+	}
 	.done__streak {
 		display: inline-flex;
 		align-items: center;
@@ -200,7 +221,8 @@
 		}
 		.done__title,
 		.done__sub,
-		.done__stats {
+		.done__stats,
+		.done__david {
 			animation: rise var(--rt-motion-slow) var(--rt-motion-ease) var(--rt-motion-slow) backwards;
 		}
 	}

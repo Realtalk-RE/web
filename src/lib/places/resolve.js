@@ -1,4 +1,4 @@
-import { coveredPlaces, placeFor } from './places.js';
+import { coveredPlaces, placeFor, places } from './places.js';
 
 const LETTER_OR_DIGIT = '[\\p{L}\\p{N}]';
 const NOT_LETTER_OR_DIGIT = '[^\\p{L}\\p{N}]';
@@ -47,6 +47,23 @@ function placeFromField(item) {
 		if (place) return place;
 	}
 	return null;
+}
+
+const labelled = new Map(
+	places.flatMap((place) => [
+		[place.place.toLowerCase(), place],
+		[`${place.city}, ${place.state}`.toLowerCase(), place]
+	])
+);
+
+export function placeLabelled(label) {
+	return (
+		labelled.get(
+			String(label ?? '')
+				.trim()
+				.toLowerCase()
+		) ?? null
+	);
 }
 
 export function placeOfContent(item) {

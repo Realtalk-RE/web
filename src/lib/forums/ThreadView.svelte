@@ -13,9 +13,9 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
-	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
+	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
 	import { dealProperty } from '#lib/forums/dealEmbed.js';
 	import Verdict from '#lib/forums/Verdict.svelte';
 	import ReportButton from '#lib/forums/ReportButton.svelte';
@@ -191,7 +191,6 @@
 		handleHref: profileHref(p.handle),
 		time: api.relativeTime(p.createdAt),
 		edited: p.edited,
-		cityLabel: p.cityLabel,
 		sentiment: p.sentiment,
 		sentimentLabel: p.sentimentLabel,
 		body: p.body,
@@ -210,6 +209,8 @@
 		onshare: () => sharePost(p),
 		ondelete: () => askDelete(p)
 	});
+
+	const LOADING_POSTS = 3;
 </script>
 
 <svelte:head>
@@ -242,7 +243,7 @@
 			/>
 		{/if}
 		{#if p.embed?.kind === 'property'}
-			<PropertyCard {...p.embed.property} cityLabel={p.cityLabel} />
+			<PropertyCard {...propertyEmbed(p)} />
 		{:else if p.embed?.kind === 'calculation'}
 			{@const dealCard = dealProperty(p.embed.calculation)}
 			{#if dealCard}<PropertyCard {...dealCard} cityLabel={p.cityLabel} />{/if}
@@ -262,7 +263,18 @@
 {/snippet}
 
 {#if loading}
-	<div class="thread__skeleton"><Skeleton kind="post" count={3} label="Loading thread" /></div>
+	<SkeletonGroup label="Loading thread" count={LOADING_POSTS}>
+		{#snippet children(i)}
+			<PostCard
+				loading
+				shares={0}
+				views={0}
+				threadTop={i > 0}
+				threadBottom={i < LOADING_POSTS - 1}
+				divider={false}
+			/>
+		{/snippet}
+	</SkeletonGroup>
 {:else if notFound}
 	<EmptyState
 		fill
@@ -357,9 +369,6 @@
 		color: var(--rt-blue-text);
 		text-decoration: none;
 		cursor: pointer;
-	}
-	.thread__skeleton {
-		padding: var(--rt-space-5);
 	}
 	.thread__embed {
 		display: flex;

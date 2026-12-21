@@ -1,101 +1,77 @@
 <script>
-	let { kind = 'line', width = '100%', height = '', count = 1, label = 'Loading' } = $props();
+	let { kind = 'words', width = '100%', height = '', lines = 1, label = '' } = $props();
 
-	const ROW_WIDTHS = ['92%', '78%', '64%'];
+	const LAST_LINE = '64%';
+	const region = $derived(
+		label
+			? { role: 'status', 'aria-label': label, 'aria-busy': 'true' }
+			: { 'aria-hidden': 'true' }
+	);
 </script>
 
-<div class="rt-skeleton rt-skeleton--{kind}" role="status" aria-label={label} aria-busy="true">
-	{#each Array.from({ length: count }, (_, i) => i) as i (i)}
-		{#if kind === 'post'}
-			<div class="rt-skeleton__post">
-				<span class="rt-skeleton__shape rt-skeleton__shape--circle" style:--size="2.5rem"></span>
-				<div class="rt-skeleton__stack">
-					<span class="rt-skeleton__shape rt-skeleton__shape--line" style:width="38%"></span>
-					<span class="rt-skeleton__shape rt-skeleton__shape--line" style:width="92%"></span>
-					<span class="rt-skeleton__shape rt-skeleton__shape--line" style:width="70%"></span>
-				</div>
-			</div>
-		{:else if kind === 'card'}
-			<div class="rt-skeleton__card">
-				<span class="rt-skeleton__shape rt-skeleton__shape--block" style:height={height || '10rem'}
-				></span>
-				<span class="rt-skeleton__shape rt-skeleton__shape--line" style:width="72%"></span>
-				<span class="rt-skeleton__shape rt-skeleton__shape--line" style:width="48%"></span>
-			</div>
-		{:else if kind === 'text'}
-			<div class="rt-skeleton__stack">
-				{#each ROW_WIDTHS as rowWidth (rowWidth)}
-					<span class="rt-skeleton__shape rt-skeleton__shape--line" style:width={rowWidth}></span>
-				{/each}
-			</div>
-		{:else if kind === 'circle'}
-			<span class="rt-skeleton__shape rt-skeleton__shape--circle" style:--size={height || '2.5rem'}
-			></span>
-		{:else}
+{#if kind === 'words'}
+	<span class="rt-skeleton rt-skeleton--words" style:width {...region}>
+		{#each { length: lines }, i (i)}
 			<span
-				class="rt-skeleton__shape rt-skeleton__shape--{kind}"
-				style:width
-				style:height={height || undefined}
+				class="rt-skeleton__line"
+				style:width={lines > 1 && i === lines - 1 ? LAST_LINE : '100%'}
 			></span>
-		{/if}
-	{/each}
-</div>
+		{/each}
+	</span>
+{:else if kind === 'circle'}
+	<span
+		class="rt-skeleton rt-skeleton--circle"
+		style:--size={height || '2.5rem'}
+		{...region}
+	></span>
+{:else}
+	<span
+		class="rt-skeleton rt-skeleton--block"
+		style:width
+		style:height={height || '100%'}
+		{...region}
+	></span>
+{/if}
 
 <style>
 	.rt-skeleton {
-		display: grid;
-		gap: 1.5rem;
+		box-sizing: border-box;
+		max-width: 100%;
+	}
+	.rt-skeleton--words {
+		display: inline-block;
+		vertical-align: top;
+	}
+	.rt-skeleton__line {
+		display: flex;
+		align-items: center;
+		height: 1lh;
+	}
+	.rt-skeleton__line::before {
+		content: '';
 		width: 100%;
-	}
-	.rt-skeleton--line,
-	.rt-skeleton--title {
-		gap: 0.5rem;
-	}
-	.rt-skeleton--circle {
-		display: inline-grid;
-		width: auto;
-	}
-	.rt-skeleton__post {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		gap: 0.75rem;
-		align-items: start;
-	}
-	.rt-skeleton__card,
-	.rt-skeleton__stack {
-		display: grid;
-		gap: 0.5rem;
-	}
-	.rt-skeleton__card .rt-skeleton__shape--block {
-		margin-bottom: 0.25rem;
-	}
-	.rt-skeleton__shape {
-		display: block;
-		background: var(--rt-wash);
+		height: 0.75em;
 		border-radius: var(--rt-radius-pill);
+		background: var(--rt-wash);
 	}
-	.rt-skeleton__shape--line {
-		height: var(--rt-meta-size);
-		margin: calc((var(--rt-meta-line) - var(--rt-meta-size)) / 2) 0;
+	.rt-skeleton--block,
+	.rt-skeleton--circle {
+		display: block;
+		flex: none;
+		background: var(--rt-wash);
 	}
-	.rt-skeleton__shape--title {
-		height: var(--rt-title-size);
-		margin: calc((var(--rt-title-line) - var(--rt-title-size)) / 2) 0;
-	}
-	.rt-skeleton__shape--block {
-		width: 100%;
-		height: 6rem;
+	.rt-skeleton--block {
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 	}
-	.rt-skeleton__shape--circle {
+	.rt-skeleton--circle {
 		width: var(--size);
 		height: var(--size);
-		flex: none;
+		border-radius: 50%;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.rt-skeleton__shape {
+		.rt-skeleton {
 			animation: rt-skeleton-pulse var(--rt-motion-slow) var(--rt-motion-ease) infinite;
 		}
 	}

@@ -1,10 +1,4 @@
 <script>
-	/**
-	 * Spouse link — canvas artboard 12. What a partner opens from a shared deal: no account, no
-	 * masthead, just the cost in plain English and one way to ask the sender a question. Chromeless
-	 * (see the layout). The question opens the phone's Messages app; no number is stored yet, so
-	 * it opens a blank text addressed to nobody with the house prefilled.
-	 */
 	import SpouseLink from '#lib/components/SpouseLink/SpouseLink.svelte';
 
 	let { data } = $props();

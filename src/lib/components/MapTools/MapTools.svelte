@@ -1,32 +1,4 @@
 <script>
-	/**
-	 * RealTalk MapTools — canvas artboard 07's "Map tools" column: what the map shows and
-	 * what it's compared with, in one place. Two cards, one open at a time (`stage`):
-	 *   1. Metric — "What to map?": a 2-column grid of layer tiles (icon + label, Wash, the
-	 *      chosen one ringed in Ink). Collapsed, it's a 64px pill: "Metric … {layer}".
-	 *   2. Compare — a "Compare by {level}" menu, "This {noun}" beside a "Compare with"
-	 *      picker, then the side-by-side rows (CompareRow layout="split") and their source
-	 *      (rule 03). Collapsed, it's a pill: "Compare … {this} vs {other}".
-	 * The SearchMap desktop variant shows it in its left column (its `tools` snippet) when
-	 * the map's Compare button is pressed. Props only — it fetches nothing.
-	 *
-	 * layers: [{ id, label, icon }] — icon is an Icon name
-	 * activeLayer: bindable id of the chosen layer
-	 * stage: bindable 'metric' | 'compare' — which card is open
-	 * levels: [{ id, label, icon, noun }] — what can be compared ("City", noun "city")
-	 * level: bindable id of the chosen level (defaults to the first)
-	 * thisName: the place or home being compared ("This {noun}")
-	 * options: [{ id, name, note? }] — what it can be compared with, at this level
-	 * otherId: bindable id of the chosen option, or null
-	 * rows: [{ label, thisValue, otherValue, thisPercent, otherPercent }] (CompareRow's shape)
-	 * source: the rows' source line
-	 * emptyText: shown in place of the rows when there are none
-	 * layersEmptyText: shown in place of the tiles when there are no layers
-	 * onlayerchange(id), onlevelchange(id), onotherchange(id): fire after the bindable changes
-	 * onclose: shows a × on the open card that leaves the tools (e.g. back to the homes list)
-	 *
-	 * Web only for now — no Swift / Kotlin siblings yet.
-	 */
 	import { tick } from 'svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import Button from '../Button/Button.svelte';
@@ -70,7 +42,6 @@
 		otherOpen = false;
 	}
 
-	/** Focus the chosen item (or the first) once a menu has opened. */
 	async function focusIn(menu) {
 		await tick();
 		const items = [...(menu()?.querySelectorAll('button') ?? [])];
@@ -115,7 +86,6 @@
 		stage = next;
 	}
 
-	/** Arrow keys move through a menu's items; Escape closes it and returns to its button. */
 	function menuKeys(event, trigger) {
 		const items = [...event.currentTarget.querySelectorAll('button')];
 		const at = items.indexOf(document.activeElement);
@@ -359,7 +329,6 @@
 		color: var(--rt-ink);
 	}
 
-	/* Cards and pills — Paper, the 40 squircle, Lift. */
 	.rt-map-tools__card,
 	.rt-map-tools__pill {
 		background: var(--rt-paper);
@@ -403,7 +372,6 @@
 		flex: none;
 	}
 
-	/* Layer tiles. */
 	.rt-map-tools__tiles {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -436,7 +404,6 @@
 		box-shadow: inset 0 0 0 2px var(--rt-ink);
 	}
 
-	/* Collapsed card: a 64px pill. */
 	.rt-map-tools__pill {
 		flex: none;
 		display: flex;
@@ -459,7 +426,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* Compare card. */
 	.rt-map-tools__compare-top {
 		flex: none;
 		position: relative;
@@ -569,7 +535,6 @@
 		color: var(--rt-ink-2);
 	}
 
-	/* This … / Compare with … */
 	.rt-map-tools__pair {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -630,7 +595,6 @@
 		border-radius: 50%;
 		background: var(--rt-ink);
 	}
-	/* The "Compare with" side: the Map ramp's 4th stop, the canvas's compare blue. */
 	.rt-map-tools__dot--other {
 		background: var(--rt-map-ramp-4);
 	}

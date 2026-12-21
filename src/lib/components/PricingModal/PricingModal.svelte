@@ -266,7 +266,6 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 
-	/* Desktop dialog */
 	.rt-pricing--desktop {
 		width: 45rem;
 		max-width: 100%;
@@ -335,7 +334,6 @@
 		text-align: center;
 		color: var(--rt-ink-2);
 	}
-	/* Plus: one Blue wash band down the column, rounded at both ends. */
 	.rt-pricing__plus {
 		background: color-mix(in srgb, var(--rt-blue) 8%, transparent);
 		color: var(--rt-blue-text);
@@ -374,7 +372,6 @@
 		align-items: center;
 		gap: 0.75rem;
 	}
-	/* Mobile sheet */
 	.rt-pricing--mobile {
 		height: 100%;
 		display: flex;
@@ -428,7 +425,6 @@
 	.rt-pricing__hero .rt-pricing__title {
 		margin-top: 0.5rem;
 	}
-	/* The one glow in the system: the Plus tile, in Blue. */
 	.rt-pricing__glow {
 		display: flex;
 		border-radius: 1.25rem;
@@ -496,7 +492,6 @@
 		padding: 1rem 1rem 2rem;
 		background: linear-gradient(to bottom, transparent, var(--rt-paper) 30%);
 	}
-	/* Full-width cta at the sheet's edge: radius 40 − its 16px inset. */
 	.rt-pricing__cta {
 		height: 3.25rem;
 		border: 0;

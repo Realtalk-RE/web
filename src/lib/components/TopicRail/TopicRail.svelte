@@ -116,7 +116,7 @@
 		gap: var(--rt-space-2);
 		height: 2rem;
 		border: none;
-		padding: 0 var(--rt-space-4) 0 var(--rt-space-3);
+		padding: 0 var(--rt-space-4);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		font-family: var(--rt-font-family);
@@ -128,6 +128,10 @@
 		transition:
 			background-color var(--rt-motion-press) ease,
 			color 0.15s ease;
+	}
+
+	.rt-topic-rail__chip:has(.rt-topic-rail__mark) {
+		padding-left: var(--rt-space-3);
 	}
 
 	.rt-topic-rail__tag {

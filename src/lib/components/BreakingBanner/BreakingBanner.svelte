@@ -1,12 +1,5 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk BreakingBanner — canvas N0 "Breaking · Ink, never red". A 52px Wash pill: an Ink
-	 * "Breaking" pill, the headline in Body 600, then "Read" in Blue Text — the whole strip is one
-	 * link. Red stays reserved for actual errors (rule 02) and blue stays the one primary action
-	 * (rule 01), so the action is a Blue Text word, not a filled button. Optional `time` sits
-	 * before Read; `ondismiss` adds a close button after the link.
-	 */
 	let { label = 'Breaking', headline = '', time = '', href = '#', ondismiss } = $props();
 </script>
 
@@ -52,6 +45,7 @@
 		height: 100%;
 		padding: 0 var(--rt-space-5) 0 0.5rem;
 		border-radius: inherit;
+		corner-shape: inherit;
 		color: inherit;
 		text-decoration: none;
 	}

@@ -1,5 +1,5 @@
 <script>
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
@@ -37,6 +37,8 @@
 	} from '#lib/articles.js';
 	import { topics } from '#lib/topics.js';
 	import { sponsorFor } from '#lib/sponsors.js';
+	import { notify } from '#lib/toast/toast.svelte.js';
+	import { carryOverOldSave, isSaved, loadSaved, toggleSaved } from '#lib/home/saved.svelte.js';
 	import { authorHref } from '#lib/staff.js';
 	import { useMeter, limits } from '#lib/meter.js';
 	import { startPlusCheckout } from '#lib/checkout.js';
@@ -352,27 +354,32 @@
 		URL.revokeObjectURL(link.href);
 	}
 
-	const SAVED = 'realtalk:saved-stories';
-	const readSaved = () => {
-		try {
-			return JSON.parse(localStorage.getItem(SAVED) ?? '[]');
-		} catch {
-			return [];
-		}
-	};
-	let saved = $state(false);
+	const savedItem = () => ({
+		id: article.id,
+		kind: 'story',
+		kicker: article.topicLabel,
+		title: article.headline,
+		href: article.href,
+		image: article.image
+	});
+	const saved = $derived(article ? isSaved(article.id) : false);
 	$effect(() => {
-		if (article) saved = readSaved().includes(article.id);
+		if (!article) return;
+		untrack(() => {
+			loadSaved();
+			carryOverOldSave(savedItem());
+		});
 	});
 	function toggleSave() {
-		const ids = readSaved().filter((id) => id !== article.id);
-		if (!saved) ids.unshift(article.id);
-		saved = !saved;
-		try {
-			localStorage.setItem(SAVED, JSON.stringify(ids.slice(0, 200)));
-		} catch {
-			return;
-		}
+		const added = toggleSaved(savedItem());
+		if (added)
+			notify('Story saved', {
+				icon: 'bookmark',
+				href: '/saved',
+				actionLabel: 'See saved',
+				record: false
+			});
+		else notify('Removed from Saved', { icon: 'bookmark', record: false });
 	}
 
 	function back() {
@@ -577,12 +584,10 @@
 				<ArticleDiscussion {article} />
 			{/if}
 		{:else}
-			<div class="story__loading">
-				<Skeleton kind="card" height="18rem" label="Loading the story" /><Skeleton
-					kind="text"
-					count={2}
-					label="Loading the story"
-				/>
+			<div class="story__sheet">
+				<SkeletonGroup label="Loading the story">
+					<ArticleReader variant={phone ? 'phone' : 'thread'} loading />
+				</SkeletonGroup>
 			</div>
 		{/if}
 	</main>
@@ -781,12 +786,6 @@
 	.story > .story__deal {
 		padding: var(--rt-space-5) var(--rt-space-4);
 		border-bottom: 1px solid var(--rt-line);
-	}
-
-	.story__loading {
-		display: grid;
-		gap: var(--rt-space-5);
-		padding: var(--rt-space-6);
 	}
 
 	.rail {

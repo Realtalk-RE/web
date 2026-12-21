@@ -1,7 +1,14 @@
+<script module>
+	import { createDirector } from '#lib/characters/director.js';
+
+	const direct = createDirector();
+</script>
+
 <script>
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import Button from '#lib/components/Button/Button.svelte';
+	import Character from '#lib/components/Character/Character.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { burst } from '#lib/components/Confetti/Confetti.svelte';
 	import LearnPart from './parts/LearnPart.svelte';
@@ -11,6 +18,7 @@
 	import GoalPart from './parts/GoalPart.svelte';
 	import SortPart from './parts/SortPart.svelte';
 	import LessonDone from './LessonDone.svelte';
+	import { MOMENT_MOODS } from '#lib/characters/director.js';
 	import { isMuted, play, setMuted } from '#lib/feedback/sound.js';
 	import { finishLesson, hydrateProgress, progress, saveStep } from './progress.svelte.js';
 
@@ -18,6 +26,7 @@
 
 	const XP_FIRST_TRY = 15;
 	const XP_RETRY = 5;
+	const SETTLE_MS = 2500;
 	const PARTS = {
 		learn: LearnPart,
 		choice: ChoicePart,
@@ -41,16 +50,35 @@
 	let part = $state();
 	let tray = $state();
 	let xpBadge = $state();
+	let david = $state(null);
+	let settling;
 
 	const step = $derived(lesson.steps[index]);
 	const Part = $derived(PARTS[step.kind]);
 	const isLearn = $derived(step.kind === 'learn');
 	const lastStep = $derived(index === lesson.steps.length - 1);
+	const trayTitle = $derived.by(() => {
+		if (status === 'wrong') return 'Not quite';
+		if (status === 'shown') return 'Here’s the answer';
+		return mistakes === 0 ? 'Correct!' : 'Got it!';
+	});
 
 	onMount(() => {
 		hydrateProgress();
 		muted = isMuted();
+		return () => clearTimeout(settling);
 	});
+
+	function showDavid(moment) {
+		clearTimeout(settling);
+		david = direct(moment, { avoid: trayTitle });
+		if (david) settling = setTimeout(() => (david.mood = MOMENT_MOODS.idle), SETTLE_MS);
+	}
+
+	function dismissDavid() {
+		clearTimeout(settling);
+		david = null;
+	}
 
 	function toggleSound() {
 		muted = !muted;
@@ -83,6 +111,7 @@
 		checking = false;
 		if (right) {
 			status = 'right';
+			showDavid(mistakes === 0 ? 'correct' : 'correctAfterRetry');
 			play('correct');
 			if (mistakes === 0) correctCount += 1;
 			questionCount += 1;
@@ -90,6 +119,7 @@
 			queueMicrotask(() => tray && burst(tray.querySelector('.tray__icon'), { count: 18 }));
 		} else {
 			status = 'wrong';
+			showDavid('wrong');
 			mistakes += 1;
 			play('wrong');
 		}
@@ -98,16 +128,19 @@
 	function dontKnow() {
 		part.reveal?.();
 		status = 'shown';
+		showDavid('shown');
 		questionCount += 1;
 		play('pick');
 	}
 
 	function tryAgain() {
+		dismissDavid();
 		status = 'idle';
 		play('tap');
 	}
 
 	function advance() {
+		dismissDavid();
 		if (lastStep) {
 			finish();
 			return;
@@ -122,7 +155,14 @@
 
 	function finish() {
 		const { streak } = finishLesson(lesson.subjectId, lesson.topicId, xp);
-		finished = { xp, streak, correct: correctCount, questions: questionCount, total: progress.xp };
+		finished = {
+			xp,
+			streak,
+			correct: correctCount,
+			questions: questionCount,
+			total: progress.xp,
+			david: direct('streak', { days: streak })
+		};
 		play('complete');
 	}
 
@@ -213,6 +253,7 @@
 					in:fly={{ y: 64, duration: 380, opacity: 0 }}
 				>
 					<div class="tray__head">
+						{#if david}<Character mood={david.mood} size={48} />{/if}
 						<span class="tray__icon" aria-hidden="true">
 							<Icon
 								name={status === 'right' ? 'check' : status === 'wrong' ? 'x' : 'info'}
@@ -220,18 +261,11 @@
 								stroke={3}
 							/>
 						</span>
-						<b>
-							{status === 'right'
-								? mistakes === 0
-									? 'Correct!'
-									: 'Got it!'
-								: status === 'wrong'
-									? 'Not quite'
-									: 'Here’s the answer'}
-						</b>
+						<b>{trayTitle}</b>
 					</div>
+					{#if david?.line}<p class="tray__line">{david.line}</p>{/if}
 					{#if step.explain && status !== 'wrong'}<p class="tray__why">{step.explain}</p>{/if}
-					{#if status === 'wrong'}<p class="tray__why">
+					{#if status === 'wrong' && (step.hint || !david?.line)}<p class="tray__why">
 							{step.hint ?? 'Take another look and try again.'}
 						</p>{/if}
 					<div class="tray__actions">
@@ -366,6 +400,8 @@
 	.player__foot :global(.rt-button),
 	.tray__actions :global(.rt-button) {
 		flex: 1;
+	}
+	.player__foot :global(.rt-button) {
 		max-width: 18rem;
 	}
 	.tray {
@@ -399,8 +435,15 @@
 		font-size: var(--rt-title-size);
 		line-height: var(--rt-title-line);
 	}
+	.tray__head b {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.tray__icon {
 		display: grid;
+		flex: none;
 		place-items: center;
 		width: 2rem;
 		height: 2rem;
@@ -416,6 +459,13 @@
 	}
 	.tray--right b {
 		color: var(--rt-up);
+	}
+	.tray__line {
+		margin: 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: 600;
+		color: var(--rt-ink);
 	}
 	.tray__why {
 		margin: 0;

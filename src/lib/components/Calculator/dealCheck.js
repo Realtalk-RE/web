@@ -1,29 +1,6 @@
-/**
- * Deal check — one set of numbers run through every way to use a property: a long-term
- * rental, rented by the room, a BRRRR and a flip. Each strategy gets a plain verdict
- * ("works" / "close" / "no", or "missing" when a number it needs wasn't given), the one
- * figure that decides it, and the same yardstick for all four — the yearly return on the
- * cash you put in — so the same house can be ranked by which way makes the most money:
- * "Most profitable rented by the room: 18% a year on your cash. Next best as a rental, 6%."
- *
- *  - rental, rooms: cash in = down payment + buying costs + rehab; return = a year of cash
- *    flow over that.
- *  - BRRRR: cash in = what stays in after the refi; all of it back with the rent still
- *    covering the new loan ranks first.
- *  - flip: cash in = price + rehab + buying and holding costs, paid in cash; the profit is
- *    annualized over the hold, so six months of flipping compares with a year of rent.
- *
- * An algorithm on purpose: no model reads, labels or judges anything. A description is read
- * by rules (./dealParse.js). Every blank falls back to a default listed in `assumptions`, so
- * each number on screen has a source (rule 03).
- * Plain JS with no UI so the iOS and Android deal checks can mirror it line for line.
- *
- * Values are the strings typed into each field (digits and a dot), like every calculator.
- */
 import { cashFlow, estimates, money } from './cashFlow.js';
 import { mortgagePayment } from './calculators.js';
 
-/** The fields, in the order the form shows them. `need` lists who uses each one. */
 export const dealFields = [
 	{ key: 'price', label: 'Price', prefix: '$', suffix: '', placeholder: '240,000' },
 	{ key: 'rehab', label: 'Rehab budget', prefix: '$', suffix: '', placeholder: '40,000' },
@@ -37,24 +14,22 @@ export const dealFields = [
 	{ key: 'ins', label: 'Insurance', prefix: '$', suffix: '/mo', placeholder: '120' }
 ];
 
-/** What a blank field becomes. Every one is listed under the result. */
 export const dealDefaults = {
 	down: 25,
 	rate: 6.75,
 	tax: estimates.tax,
 	ins: estimates.ins,
-	refiLtv: 75, // most cash-out refis lend 75% of the after-repair value
-	buyCosts: 2, // closing costs to buy, % of price
-	sellCosts: 8, // agent fees and closing to sell, % of sale price
-	holdMonths: 6, // a typical flip holds about six months
-	holdingRate: 1, // holding costs run about 1% of the price a month
-	roomUtilities: 60, // utilities and internet you pay per room, $ a month
-	roomReserve: 20, // repairs, vacancy and turnover by the room, % of rent (vs 15% whole-house)
-	flipMargin: 10, // most flippers want profit of 10% of the sale price
-	rentFloor: 100 // cash flow under $100/mo is "close", not "works"
+	refiLtv: 75,
+	buyCosts: 2,
+	sellCosts: 8,
+	holdMonths: 6,
+	holdingRate: 1,
+	roomUtilities: 60,
+	roomReserve: 20,
+	flipMargin: 10,
+	rentFloor: 100
 };
 
-/** How each strategy reads in a sentence. */
 const phrases = {
 	rental: 'as a rental',
 	rooms: 'rented by the room',
@@ -67,7 +42,6 @@ const has = (v) => Number.isFinite(n(v)) && n(v) > 0;
 const blank = (v) => v === '' || v == null;
 const perMonth = (amount) => `${money(amount)}/mo`;
 
-/** The tax and insurance the cash flow math will use, and whether they were estimated. */
 function carrying(values) {
 	return {
 		tax: blank(values.tax) ? '' : values.tax,
@@ -83,24 +57,17 @@ function loanTerms(values) {
 	};
 }
 
-/** The down payment as a fraction, matching what cashFlow() lends against. */
 function downFraction(values) {
 	return Number(loanTerms(values).down) / 100;
 }
 
 const rehabOf = (values) => (has(values.rehab) ? n(values.rehab) : 0);
 
-/**
- * The shared yardstick: the yearly return on cash in. `yearly` is the dollars it makes in a
- * year (a flip's profit, annualized over the hold). Cash in of zero or less with money still
- * coming in is every dollar back: an infinite return, which ranks first.
- */
 function returnOn(cashIn, yearly) {
 	if (cashIn <= 0) return yearly >= 0 ? Infinity : -Infinity;
 	return yearly / cashIn;
 }
 
-/** "18% a year on $66,000", or "All your cash back" for an infinite return. */
 export function returnLabel(s) {
 	if (s.returnRate === Infinity) return 'All your cash back, and it still pays';
 	if (s.returnRate === -Infinity) return 'All your cash back, but the rent doesn’t cover the loan';
@@ -273,10 +240,6 @@ function list(items) {
 	return `${items.slice(0, -1).join(', ')} or ${items[items.length - 1]}`;
 }
 
-/**
- * Leads with the most profitable way, by return on cash: "Most profitable rented by the room:
- * 18% a year on your cash. Next best as a rental, 6%." Strategies arrive ranked.
- */
 export function dealSummary(strategies, values = {}) {
 	const ranked = strategies.filter((s) => s.verdict !== 'missing');
 	if (!ranked.length) {
@@ -298,7 +261,6 @@ export function dealSummary(strategies, values = {}) {
 	return `${lead} Next best ${phrases[next.id]}, ${rate(next)}.`;
 }
 
-/** One sentence by verdict: "Doesn't work as a flip, but works rented by the room." */
 export function verdictSummary(strategies, values = {}) {
 	const of = (verdict) => strategies.filter((s) => s.verdict === verdict);
 	const works = of('works');
@@ -320,7 +282,6 @@ export function verdictSummary(strategies, values = {}) {
 	return `Doesn’t work ${noText} at these numbers.`;
 }
 
-/** The defaults this run leaned on, for the line under the result. */
 export function dealAssumptions(values, strategies) {
 	const used = new Set(strategies.filter((s) => s.verdict !== 'missing').map((s) => s.id));
 	const out = [];
@@ -348,10 +309,6 @@ export function dealAssumptions(values, strategies) {
 	return out;
 }
 
-/**
- * Run every strategy and rank them by return on cash, most profitable first. A strategy
- * that loses money ranks under one that doesn't; ones missing a number go last.
- */
 export function dealCheck(values) {
 	const all = [rental(values), rooms(values), brrrr(values), flip(values)];
 	const strategies = all.sort((a, b) => {

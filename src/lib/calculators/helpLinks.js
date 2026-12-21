@@ -36,7 +36,6 @@ export const cpa = {
 	)}`
 };
 
-// Better-Guests: shown on the short-term rental calculator.
 export const BETTER_GUESTS_CALCULATORS = new Set(['short-term']);
 
 export const betterGuests = {
@@ -47,9 +46,6 @@ export const betterGuests = {
 	href: 'https://www.better-guests.com'
 };
 
-// The Real Talk Real Estate show that covers each calculator's topic. Every show
-// is part of The David Greene Show feed for now; give a show its own `href` when
-// it gets its own feed.
 const DAVID_GREENE_SHOW =
 	'https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708';
 
@@ -77,7 +73,6 @@ const SHOW_FOR = {
 	'home-cost': 'realtor'
 };
 
-/** The "Subscribe to the podcast" prompt for a calculator. */
 export function podcastFor(id) {
 	const show = SHOWS[SHOW_FOR[id] ?? 'main'];
 	return {

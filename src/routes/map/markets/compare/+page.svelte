@@ -6,15 +6,13 @@
 	import Seo from '#lib/Seo.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Select from '#lib/components/Select/Select.svelte';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import MarketGate from '#lib/learn/markets/MarketGate.svelte';
 	import ScoreMeter from '#lib/learn/markets/ScoreMeter.svelte';
 	import SourceLine from '#lib/learn/markets/SourceLine.svelte';
 	import { TIERS, compareGroups } from '#lib/learn/markets/metrics.js';
 	import { getMarket, listMarkets, placeName } from '#lib/learn/markets/data.js';
 
-	// Up to three markets side by side. The picks live in the address (?ids=a,b,c) so a
-	// comparison can be shared or bookmarked.
 	const SLOTS = 3;
 	const SCORE_ROWS = [
 		{ kind: 'cashflow', title: 'Cash flow' },
@@ -40,13 +38,8 @@
 		[...markets].sort((a, b) => a.name.localeCompare(b.name)).map(optionLabel)
 	);
 
-	const ids = $derived(
-		(page.url.searchParams.get('ids') ?? '')
-			.split(',')
-			.filter((id) => id && byId[id])
-			.slice(0, SLOTS)
-	);
-	// The list carries only a few numbers; each picked market's full report loads on its own.
+	const requested = $derived((page.url.searchParams.get('ids') ?? '').split(',').filter(Boolean));
+	const ids = $derived(requested.filter((id) => byId[id]).slice(0, SLOTS));
 	let full = $state({});
 	$effect(() => {
 		for (const id of ids) {
@@ -64,12 +57,10 @@
 		if (m) next[slot] = m.id;
 		else next.splice(slot, 1);
 		const unique = [...new Set(next.filter(Boolean))];
-		// Commas stay readable in the address (ids are slugs, so nothing else needs escaping).
 		const query = unique.length ? `?ids=${unique.map(encodeURIComponent).join(',')}` : '';
 		goto(`${page.url.pathname}${query}`, { replace: true, reset: false });
 	}
 
-	// Show one empty picker after the filled ones, up to three.
 	const slots = $derived(Array.from({ length: Math.min(SLOTS, ids.length + 1) }, (_, i) => i));
 </script>
 
@@ -95,7 +86,18 @@
 					note="Put any three markets side by side, every number, with the best one in each row marked."
 				/>
 			{:else if !result}
-				<Skeleton kind="card" count={1} label="Loading markets" />
+				<SkeletonGroup label="Loading markets">
+					<div class="cp__pickers">
+						{#each { length: Math.min(SLOTS, requested.length + 1) }, slot (slot)}
+							<Select
+								label="Market {slot + 1}"
+								options={[NONE]}
+								value={slot < requested.length ? '' : NONE}
+							/>
+						{/each}
+					</div>
+				</SkeletonGroup>
+				{#if !requested.length}<p class="cp__hint">Pick a market to start.</p>{/if}
 			{:else if !markets.length}
 				<EmptyState
 					icon="map"
@@ -196,7 +198,6 @@
 		gap: 1rem;
 		width: 100%;
 	}
-	/* Long market lists scroll inside the picker's menu. */
 	.cp__pickers :global(.rt-select__menu) {
 		max-height: 20rem;
 		overflow-y: auto;

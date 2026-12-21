@@ -7,14 +7,18 @@
 	import Tag from '#lib/components/Tag/Tag.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
+	import FedWatch from '#lib/components/FedWatch/FedWatch.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { relativeTime } from '#lib/forums/api.js';
 	import { COMPANY_NOTE } from '#lib/companies.js';
+	import { ROLES } from '#lib/member.js';
+	import { FED_SCHEDULE_SOURCE } from '#lib/news/fed.js';
 	import { countdown } from './feedCards.js';
 
 	let { item } = $props();
 
 	const d = $derived(item.data);
+	const roleTitle = (id) => ROLES.find((role) => role.id === id)?.title ?? id;
 	const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 	const count = (n, one, many) => `${(n ?? 0).toLocaleString('en-US')} ${n === 1 ? one : many}`;
 	const dateLabel = (at) =>
@@ -109,6 +113,14 @@
 		</ul>
 		{#if d.mine}<p class="fc__meta">Your cities first.</p>{/if}
 	</section>
+{:else if item.kind === 'fed'}
+	<FedWatch
+		rate={d.rate}
+		decision={d.decision}
+		days={d.days}
+		calendarHref={FED_SCHEDULE_SOURCE}
+		learnHref="/learn/the-fed"
+	/>
 {:else if item.kind === 'rates'}
 	<div class="fc"><RatesBand /></div>
 {:else if item.kind === 'win'}
@@ -181,7 +193,7 @@
 			<FollowRow
 				name={m.displayName || m.handle}
 				handle={`@${m.handle}`}
-				bio={[m.role, m.location].filter(Boolean).join(' · ')}
+				bio={[roleTitle(m.role), m.location].filter(Boolean).join(' · ')}
 				avatarSrc={m.avatarSrc}
 				href={`/profile/${encodeURIComponent(m.handle)}`}
 				followable={false}

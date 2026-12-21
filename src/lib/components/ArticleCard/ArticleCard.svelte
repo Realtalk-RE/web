@@ -1,14 +1,5 @@
 <script>
 	import { highlight } from '../Highlight/highlight.js';
-	/**
-	 * RealTalk ArticleCard — news phase (phase 4). The feed's one story shape — rule 04
-	 * extended to news: every story card looks the same. Topic tag, optional media, headline
-	 * (Title), dek (Body, 2-line clamp), optional sentiment stat for data-led stories, and a
-	 * Byline footer (rule 03: sourced claims carry "Sources · date"). Built on Card + Tag +
-	 * Byline, never redefined inline. `live` adds LiveIndicator to the tag row for a story
-	 * backed by data that's still moving (e.g. a market feed mid-session) — no new layout,
-	 * rule 04 still holds.
-	 */
 	import Card from '../Card/Card.svelte';
 	import Tag from '../Tag/Tag.svelte';
 	import Byline from '../Byline/Byline.svelte';
@@ -18,7 +9,7 @@
 		topicLabel = '',
 		headline = '',
 		dek = '',
-		sentiment = '', // 'up' | 'down' | '' (none)
+		sentiment = '',
 		sentimentLabel = '',
 		live = false,
 		liveLabel = 'Live',

@@ -1,10 +1,6 @@
 <script>
 	import { page } from '$app/state';
 
-	/**
-	 * Page title, description, canonical link and structured data for search engines and link
-	 * previews. The share image is set once in the root layout.
-	 */
 	let { title, description = '', path = undefined, noindex = false, jsonLd = null } = $props();
 
 	const fullTitle = $derived(title ? `${title} · RealTalk` : 'RealTalk');

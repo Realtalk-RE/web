@@ -1,9 +1,3 @@
-/**
- * The numbers a market or neighborhood page shows, in groups, with how to format each one.
- * Every value comes from the server (docs/server-todo.md, "Market research"); a metric the
- * server doesn't send is left off the page, never filled in.
- */
-
 const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
 
 export const fmt = {
@@ -35,10 +29,6 @@ const LANDLORD = {
 	tenant: 'Tenant-friendly'
 };
 
-/**
- * key: the field in `metrics`; up: true when a rising number is good for an investor (shown in
- * Up green when positive). help: one line on why it matters.
- */
 export const GROUPS = [
 	{
 		id: 'jobs',
@@ -475,7 +465,6 @@ export const GROUPS = [
 
 const present = (v) => isNum(v) || (typeof v === 'string' && v !== '');
 
-/** The groups with at least one number, each as FigureList rows. */
 export function figureGroups(metrics = {}) {
 	return GROUPS.map((g) => ({
 		...g,
@@ -490,19 +479,22 @@ export function figureGroups(metrics = {}) {
 	})).filter((g) => g.figures.length);
 }
 
-/** The few numbers on a market's card or row. */
+const CARD_STATS = [
+	['median_price', 'Median value', fmt.money],
+	['median_rent', 'Median rent', fmt.rent],
+	['price_to_rent', 'Price to rent', fmt.ratio],
+	['job_growth_1y', 'Job growth', fmt.signedPct]
+];
+
+export const CARD_STAT_LABELS = CARD_STATS.map(([, label]) => label);
+
 export function cardStats(metrics = {}) {
-	return [
-		['median_price', 'Median value', fmt.money],
-		['median_rent', 'Median rent', fmt.rent],
-		['price_to_rent', 'Price to rent', fmt.ratio],
-		['job_growth_1y', 'Job growth', fmt.signedPct]
-	]
-		.filter(([k]) => isNum(metrics[k]))
-		.map(([k, label, f]) => ({ label, value: f(metrics[k]) }));
+	return CARD_STATS.filter(([k]) => isNum(metrics[k])).map(([k, label, f]) => ({
+		label,
+		value: f(metrics[k])
+	}));
 }
 
-/** "Rents are up 3.2% over the last year, and expected to rise 2.1% in the next 12 months." */
 export function rentOutlook(metrics = {}) {
 	const past = metrics.rent_growth_1y;
 	const next = metrics.rent_forecast_1y;
@@ -531,21 +523,23 @@ export const TIERS = {
 	primary: {
 		label: 'Major metro',
 		plural: 'Major metros',
-		note: 'Every metro area of 500,000 people or more. Deep job markets and the most competition from other buyers.'
+		people: '500,000 people or more',
+		note: 'Deep job markets and the most competition from other buyers.'
 	},
 	secondary: {
 		label: 'Secondary market',
 		plural: 'Secondary markets',
-		note: 'Smaller metros of 100,000 to 500,000 people, near a major metro. Often better prices with real job growth.'
+		people: '100,000 to 500,000 people, near a major metro',
+		note: 'Often better prices with real job growth.'
 	},
 	tertiary: {
 		label: 'Tertiary market',
 		plural: 'Tertiary markets',
-		note: 'Small cities and towns under 100,000 people. The cheapest entry and highest yields, with fewer jobs and buyers.'
+		people: 'Under 100,000 people',
+		note: 'The cheapest entry and highest yields, with fewer jobs and buyers.'
 	}
 };
 
-/** Which way is better for an investor, for metrics where that's clear. */
 const BETTER = {
 	job_growth_1y: 'high',
 	unemployment_rate: 'low',
@@ -589,11 +583,6 @@ const BETTER = {
 	school_rating: 'high'
 };
 
-/**
- * Side-by-side rows for the compare page: each group's metrics that at least one market has,
- * with each market's formatted value and which one is best (when it's clear which way is
- * better and two or more markets have the number).
- */
 export function compareGroups(markets) {
 	return GROUPS.map((g) => ({
 		id: g.id,

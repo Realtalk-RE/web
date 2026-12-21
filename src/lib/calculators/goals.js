@@ -1,12 +1,9 @@
 import { formatValue } from '#lib/components/Calculator/calculators.js';
 
-// Plan tab goal tools: not one house, but where you're headed and when you get there.
-// Blank boxes use the number the box suggests (the placeholder), and the note says so.
-
 const blank = (v) => v === '' || v == null;
 const money = (v) => formatValue(v, 'money');
-const MAX_MONTHS = 600; // 50 years; past this we just say "over 50 years"
-const CLOSING = 0.03; // closing costs, 3% of the price, as on every other calculator
+const MAX_MONTHS = 50 * 12;
+const CLOSING_COST_SHARE = 0.03;
 
 const step = (key, label, hint, question, prefix, suffix, placeholder) => ({
 	key,
@@ -19,7 +16,6 @@ const step = (key, label, hint, question, prefix, suffix, placeholder) => ({
 	canSkip: true
 });
 
-// The suggested value from a step's placeholder, used when the box is left blank.
 const suggested = (calculator, key) =>
 	Number(String(calculator.steps.find((s) => s.key === key)?.placeholder ?? '').replace(/,/g, ''));
 
@@ -61,7 +57,6 @@ const assumed = (labels, guessed) => {
 	return list.length ? `We assumed ${list.join(', ')}` : '';
 };
 
-// New savings go into rentals with this much down, so each dollar saved buys four in property.
 const NEW_BUY_DOWN = 0.25;
 
 export const freedomCalculator = {
@@ -138,7 +133,6 @@ export const freedomCalculator = {
 	figures(values) {
 		const v = read(this, values, ['spend', 'yield', 'equity', 'owned', 'growth', 'saving']);
 		const needed = v.yield > 0 ? (v.spend * 12) / (v.yield / 100) : Infinity;
-		// Month by month: values rise, and each month's savings buy more property with 25% down.
 		const monthly = (1 + v.growth / 100) ** (1 / 12) - 1;
 		let equity = v.equity;
 		let value = v.owned;
@@ -309,7 +303,7 @@ export const buyWhenCalculator = {
 	figures(values) {
 		const v = read(this, values, ['price', 'down', 'cushion', 'saved', 'saving']);
 		const downCash = v.price * Math.min(100, v.down) * 0.01;
-		const closing = v.price * CLOSING;
+		const closing = v.price * CLOSING_COST_SHARE;
 		const needed = downCash + closing + v.cushion;
 		const gap = Math.max(0, needed - v.saved);
 		const months = gap === 0 ? 0 : v.saving > 0 ? Math.ceil(gap / v.saving) : Infinity;

@@ -8,11 +8,6 @@
 	import { QUESTIONS, STATES, answersSummary, leadLinks, questionsFor, rank } from './quiz.js';
 	import { compareHref, shortlist, toggleSaved } from './shortlist.svelte.js';
 
-	/**
-	 * Find your market: asks a few questions one at a time, or lets the member skip them and set
-	 * the same answers as filters. Every answer narrows the markets right away (the globe fades
-	 * the rest). `answers` is shared with the page; `onfocus(market)` flies the globe there.
-	 */
 	let { markets = [], byId = {}, answers = $bindable({}), startAsking = false, onfocus } = $props();
 
 	const TOP = 5;
@@ -55,7 +50,6 @@
 		mode = 'intro';
 	}
 
-	// Filters: the same questions as dropdowns, for exploring without the step-by-step.
 	const FILTERS = ['budget', 'strategy', 'distance', 'size', 'safety'];
 	const filterQuestions = $derived(
 		QUESTIONS.filter((q) => FILTERS.includes(q.id) && (!q.when || q.when(answers)))

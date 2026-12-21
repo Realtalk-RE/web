@@ -1,59 +1,37 @@
-# sv
+# RealTalk web
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
-
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-pnpm dlx sv@1.3.0 create --template minimal --no-types --add prettier eslint playwright="demo:no" --install pnpm web
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
+The RealTalk website: SvelteKit, Svelte 5, pnpm. Rules for working here are in `AGENTS.md`.
 
 ## Developing
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
 ```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+pnpm install
+pnpm dev
 ```
 
-## Building
+`pnpm dev` and `pnpm build` first run `pnpm sync`, which copies the design system and the map library into this repo. In `pnpm dev`, Vite forwards `/api/*` to the Rust API on `localhost:8080`.
 
-To create a production version of your app:
+| Command            | What it does                                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint`        | `sync:check`, `design:check`, `comments:check`, prettier and eslint                                                                       |
+| `pnpm format`      | prettier, writing the fixes                                                                                                               |
+| `pnpm test`        | runs `test:unit`, then builds the site, serves it on port 4173 and runs every Playwright `*.e2e.js` file under `tests/` and `src/routes/` |
+| `pnpm test:unit`   | `node --test tests/unit/*.test.js`                                                                                                        |
+| `pnpm pages:check` | opens every page at 390px and 1440px on the mock site and fails on visual faults; pre-push runs it too                                    |
+| `pnpm build`       | the production build, started with `pnpm start`                                                                                           |
 
-```sh
-npm run build
-```
+## Market research data
 
-You can preview the production build with `npm run preview`.
+Learn › Markets is served from JSON files in `src/lib/server/research/`, built from free public data. Downloads are cached in `.cache/research/` (not committed); add `--refresh` to download again.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+| Command                           | Writes                                        | Key in `.env`                                                                                         |
+| --------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `pnpm research:build`             | `markets.json` and `hoods.json`               | optional `BLS_API_KEY` for job growth, free from https://data.bls.gov/registrationEngine/             |
+| `node scripts/research/crime.mjs` | `.cache/research/crime-by-county.json`        | `DATA_GOV_API_KEY`, free from https://api.data.gov/signup/. Run it before `research:build` for crime. |
+| `pnpm research:trends`            | `trends.json`, the monthly Your market charts | none                                                                                                  |
+| `pnpm research:summaries`         | `summaries.json`                              | `ANTHROPIC_API_KEY`                                                                                   |
+
+`AIRBTICS_API_KEY` in `.env.example` (short-term rental data) comes from https://app.airbtics.com/api-dashboard; no script reads it yet.
 
 ## Deploying to Railway
 
@@ -89,11 +67,11 @@ Service settings:
 
 Service variables (runtime):
 
-| Variable                                                          | Value                                                                                           |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `API_ORIGIN`                                                      | the Go API's private address, e.g. `http://${{Server \| realtalk.RAILWAY_PRIVATE_DOMAIN}}:8080` |
-| `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`                | the production Clerk keys                                                                       |
-| `PUBLIC_STRIPE_PRICE_ID_MONTHLY`, `PUBLIC_STRIPE_PRICE_ID_YEARLY` | the Stripe price IDs                                                                            |
+| Variable                                                          | Value                                                                                             |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `API_ORIGIN`                                                      | the Rust API's private address, e.g. `http://${{Server \| realtalk.RAILWAY_PRIVATE_DOMAIN}}:8080` |
+| `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`                | the production Clerk keys                                                                         |
+| `PUBLIC_STRIPE_PRICE_ID_MONTHLY`, `PUBLIC_STRIPE_PRICE_ID_YEARLY` | the Stripe price IDs                                                                              |
 
 The browser calls `/api/*` on the web's own domain. `src/hooks.server.js` forwards those
 requests to `API_ORIGIN`; in `pnpm dev`, Vite forwards them to `localhost:8080`.

@@ -125,5 +125,5 @@ if (findings.length === 0) finish('allow');
 
 finish(
 	'deny',
-	`Blocked: ${path.basename(filePath)} breaks the layout rules.\n\n- ${findings.join('\n- ')}\n\nSee systems/design/tokens/layout.md.`
+	`Blocked: ${path.basename(filePath)} breaks the layout rules.\n\n- ${findings.join('\n- ')}\n\nSee the layout rule in apps/web/AGENTS.md.`
 );

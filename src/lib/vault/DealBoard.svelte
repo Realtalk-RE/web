@@ -334,7 +334,11 @@
 	</section>
 {:else}
 	<section class="board" aria-label="Deal board">
-		<nav class="board__stages" class:board__stages--compact={stage} aria-label="Deal stages">
+		<nav
+			class="board__stages rt-bleed"
+			class:board__stages--compact={stage}
+			aria-label="Deal stages"
+		>
 			{#each columns as column (column.id)}
 				{@const pics = photos(column)}
 				<a
@@ -701,8 +705,25 @@
 
 	.board__stages {
 		display: grid;
-		grid-template-columns: minmax(0, 0.5fr) repeat(4, minmax(0, 1fr));
+		grid-auto-flow: column;
+		grid-auto-columns: 19rem;
 		gap: var(--rt-space-3);
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		scroll-padding-inline: var(--rt-bleed, 0rem);
+		scrollbar-width: none;
+	}
+	.board__stages::-webkit-scrollbar {
+		display: none;
+	}
+	.board__stages:not(.board__stages--compact) .board__stage {
+		min-height: 20rem;
+		scroll-snap-align: start;
+	}
+	.board__stages--compact {
+		grid-auto-flow: row;
+		grid-template-columns: minmax(0, 0.5fr) repeat(4, minmax(0, 1fr));
+		overflow-x: visible;
 	}
 	.board__stage {
 		position: relative;
@@ -1271,16 +1292,12 @@
 	}
 
 	@media (max-width: 64rem) {
-		.board__stages {
+		.board__stages--compact {
 			grid-template-columns: minmax(6rem, 0.5fr);
 			grid-auto-flow: column;
 			grid-auto-columns: minmax(11rem, 1fr);
 			overflow-x: auto;
 			scroll-snap-type: x proximity;
-			scrollbar-width: none;
-		}
-		.board__stages::-webkit-scrollbar {
-			display: none;
 		}
 		.board__stage {
 			scroll-snap-align: start;
@@ -1299,8 +1316,8 @@
 	}
 	@media (max-width: 40rem) {
 		.board__stages {
-			grid-template-columns: 22%;
-			grid-auto-columns: 44%;
+			grid-auto-columns: 85%;
+			scroll-snap-type: x mandatory;
 		}
 		.board__stages--compact {
 			grid-template-columns: 18%;

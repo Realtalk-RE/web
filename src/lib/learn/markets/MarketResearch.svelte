@@ -1,11 +1,13 @@
 <script>
-	// Everything on the market research page: globe and quiz, search, our picks, every market by size.
+	import FactRows from '#lib/FactRows.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import MarketGate from '#lib/learn/markets/MarketGate.svelte';
 	import MarketCard from '#lib/learn/markets/MarketCard.svelte';
@@ -24,18 +26,24 @@
 	let tier = $state('primary');
 	let sort = $state('cashflow');
 
-	// Find your market's answers, kept on this device so a return visit picks up where it was.
 	let answers = $state({});
 	let globe = $state();
 	let globeEl = $state();
 	const startAsking = page.url.searchParams.get('ask') === '1';
+	const LOADING_CARDS = 6;
+
+	let finderWaits = $state(true);
+	const finderReady = $derived(!!result || !finderWaits);
 
 	$effect(() => {
+		let kept;
 		try {
-			answers = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null')?.answers ?? {};
+			kept = JSON.parse(localStorage.getItem(STORE_KEY) ?? 'null')?.answers ?? {};
 		} catch {
-			answers = {};
+			kept = {};
 		}
+		answers = kept;
+		finderWaits = startAsking || Object.keys(kept).length > 0;
 		loadShortlist();
 		listMarkets().then((r) => (result = r));
 	});
@@ -45,13 +53,12 @@
 		try {
 			localStorage.setItem(STORE_KEY, saved);
 		} catch {
-			// storage blocked: answers last until the page closes
+			return;
 		}
 	});
 
 	function focus(m) {
 		globe?.focusOn(m);
-		// On a phone the map is above the panel: bring it into view.
 		if (globeEl && globeEl.getBoundingClientRect().top < 0)
 			globeEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}
@@ -67,6 +74,11 @@
 		{ id: 'size', label: 'Biggest first' }
 	];
 	const tierOptions = Object.entries(TIERS).map(([id, t]) => ({ id, label: t.plural }));
+	const tierRows = Object.values(TIERS).map((t) => ({
+		title: t.plural,
+		text: t.people,
+		more: t.note
+	}));
 
 	const byId = $derived(Object.fromEntries((result?.markets ?? []).map((m) => [m.id, m])));
 	const shown = $derived(
@@ -82,25 +94,33 @@
 
 <div class="mk">
 	<MarketGate>
-		{#if result?.markets.length}
+		{#if !result || result.markets.length}
 			<div class="mk__explore">
 				<div class="mk__globe" bind:this={globeEl}>
-					<MarketGlobe bind:this={globe} markets={result.markets} {byId} {answers} />
+					<MarketGlobe
+						bind:this={globe}
+						markets={result?.markets}
+						{byId}
+						{answers}
+						loading={!result}
+					/>
 				</div>
 				<div class="mk__finder">
 					<Card>
-						<MarketFinder
-							markets={result.markets}
-							{byId}
-							bind:answers
-							{startAsking}
-							onfocus={focus}
-						/>
+						{#if finderReady}
+							<MarketFinder
+								markets={result?.markets}
+								{byId}
+								bind:answers
+								{startAsking}
+								onfocus={focus}
+							/>
+						{:else}
+							<Skeleton lines={3} />
+						{/if}
 					</Card>
 				</div>
 			</div>
-		{:else if !result}
-			<Skeleton kind="card" count={1} label="Loading the map" />
 		{/if}
 		<SectionHead title="Or search a city or zip code" level={2} size="title" />
 		<PlaceSearch />
@@ -121,18 +141,12 @@
 	</MarketGate>
 
 	<section aria-label="How markets are grouped" class="mk__tiers">
-		{#each Object.entries(TIERS) as [id, t] (id)}
-			<Card>
-				<div class="mk__tier">
-					<h2>{t.plural}</h2>
-					<p>{t.note}</p>
-				</div>
-			</Card>
-		{/each}
+		<SectionHead title="Three sizes of market" />
+		<FactRows rows={tierRows} />
 	</section>
 
-	<section aria-label="Markets" class="mk__list">
-		<MarketGate>
+	<MarketGate quiet>
+		<section aria-label="Markets" class="mk__list">
 			<div class="mk__controls">
 				<div class="mk__tabs">
 					<SegmentedControl
@@ -155,7 +169,14 @@
 			</div>
 
 			{#if !result}
-				<Skeleton kind="card" count={3} label="Loading markets" />
+				<SkeletonGroup label="Loading markets">
+					<ul class="mk__grid">
+						{#each { length: LOADING_CARDS }, i (i)}<li>
+								<MarketCard loading nearby={1} />
+							</li>{/each}
+					</ul>
+					<SourceLine loading />
+				</SkeletonGroup>
 			{:else if !result.markets.length}
 				<EmptyState
 					icon="map"
@@ -176,26 +197,33 @@
 				</ul>
 				<SourceLine sources={result.sources} asOf={result.asOf} />
 			{/if}
-		</MarketGate>
-	</section>
+		</section>
+	</MarketGate>
 
 	<section aria-label="How the scores work" class="mk__how">
 		<SectionHead title="How the scores work" level={2} size="title" />
 		<p>
-			Every market gets two scores from 1 to 10. They say how a market looks right now; they aren’t
-			predictions. A factor only counts when we have the number.
+			Every market gets two scores from 1 to 10. They say how it looks right now; they aren’t
+			predictions.
 		</p>
-		{#each ['cashflow', 'growth'] as kind (kind)}
+		<details class="mk__factors">
+			<summary>What counts toward each score <Icon name="chevron-down" size={16} /></summary>
+			<div class="mk__lists">
+				{#each ['cashflow', 'growth'] as kind (kind)}
+					<div>
+						<h3>{SCORES[kind].title}</h3>
+						<ul>
+							{#each SCORES[kind].factors as f (f.key)}<li>{f.label}</li>{/each}
+						</ul>
+					</div>
+				{/each}
+			</div>
 			<p>
-				<b>{SCORES[kind].title}:</b>
-				{SCORES[kind].factors.map((f) => f.label.toLowerCase()).join(', ')}.
+				Cash flow leans hardest on the price-to-rent ratio, the price of a home against a year of
+				rent, and marks a market down for high crime and empty rentals. A factor only counts when we
+				have the number. Every market page shows how it scored on each one.
 			</p>
-		{/each}
-		<p>
-			Cash flow leans hardest on the price-to-rent ratio, the price of a home against a year of
-			rent, and marks a market down for high crime and empty rentals. Every market page shows how it
-			scored on each one.
-		</p>
+		</details>
 	</section>
 </div>
 
@@ -244,9 +272,9 @@
 		width: 100%;
 	}
 	.mk__tiers {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-		gap: 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
 	}
 	.mk__tier h2 {
 		margin: 0 0 0.25rem;
@@ -268,8 +296,49 @@
 		flex-direction: column;
 		gap: 1rem;
 	}
-	.mk__how {
+	.mk__how > p,
+	.mk__factors > p {
 		max-width: var(--rt-width-read);
+	}
+	.mk__factors summary {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		min-height: 2.75rem;
+		list-style: none;
+		cursor: pointer;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: var(--rt-weight-semibold);
+		color: var(--rt-blue-text);
+	}
+	.mk__factors summary::-webkit-details-marker {
+		display: none;
+	}
+	.mk__factors summary :global(svg) {
+		transition: transform var(--rt-motion-press) ease-out;
+	}
+	.mk__factors[open] summary :global(svg) {
+		transform: rotate(180deg);
+	}
+	.mk__lists {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		gap: var(--rt-space-5) var(--rt-space-6);
+		max-width: var(--rt-width-read);
+		padding: var(--rt-space-3) 0 var(--rt-space-5);
+	}
+	.mk__lists h3 {
+		margin: 0 0 var(--rt-space-2);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		font-weight: var(--rt-weight-semibold);
+	}
+	.mk__lists ul {
+		display: grid;
+		gap: var(--rt-space-1);
+		padding: 0;
+		list-style: none;
 	}
 	.mk__controls {
 		display: flex;

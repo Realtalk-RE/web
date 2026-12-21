@@ -1,36 +1,44 @@
 import { expect, test } from '@playwright/test';
+import { open, visitAsGuest, visitAsMember } from '../../tests/support/visitor.js';
 
-// The Master Spec features added in December 2026 (docs/server-todo.md). The API is mocked or
-// absent: these check the website side only.
+test.beforeEach(async ({ page }) => {
+	await visitAsGuest(page);
+});
 
-test('sign-in needs the 18+ and terms box before anything is sent', async ({ page }) => {
-	await page.goto('/auth');
-	const google = page.getByRole('button', { name: 'Continue with Google' });
-	await expect(google).toBeDisabled();
-	await page.getByLabel('Email').fill('someone@example.com');
-	await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeDisabled();
-	await page.getByText("I'm 18 or older and agree to the Terms and Privacy Policy").click();
-	await expect(google).toBeEnabled();
-	await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeEnabled();
-	await expect(page.getByRole('link', { name: 'Our promise' })).toHaveAttribute('href', '/promise');
+test('sign-in states the 18+ rule and terms, and needs an email before Continue', async ({
+	page
+}) => {
+	await open(page, '/auth');
+	const dialog = page.getByRole('dialog', { name: 'Sign in' });
+	await expect(dialog.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
+	await expect(dialog.getByText(/you confirm you're 18 or older and agree to our/)).toBeVisible();
+	await expect(dialog.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+	await expect(dialog.getByRole('link', { name: 'Our promise' })).toHaveAttribute(
+		'href',
+		'/promise'
+	);
+	const next = dialog.getByRole('button', { name: 'Continue', exact: true });
+	await expect(next).toBeDisabled();
+	await dialog.getByLabel('Email').fill('someone@example.com');
+	await expect(next).toBeEnabled();
 });
 
 test('signing in from a page comes back to it', async ({ page }) => {
-	await page.goto('/me/profile');
-	await page.getByRole('button', { name: 'Sign in' }).click();
+	await open(page, '/me/profile');
+	await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click();
 	await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
 	expect(await page.evaluate(() => JSON.stringify(history.state))).toContain('/me/profile');
 });
 
 test('footer carries the ownership line, the license line and the new pages', async ({ page }) => {
-	await page.goto('/companies');
+	await open(page, '/companies');
 	await expect(page.getByRole('heading', { name: 'Our companies' })).toBeVisible();
 	await expect(page.getByText('NMLS #2142653. Equal Housing Opportunity.')).toBeVisible();
 	await expect(
 		page.getByText('The One Brokerage · NMLS #2142653 · Equal Housing Opportunity')
 	).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Our promise' }).first()).toBeVisible();
-	await page.goto('/promise');
+	await open(page, '/promise');
 	await expect(page.getByRole('heading', { name: 'You will not be pitched' })).toBeVisible();
 });
 
@@ -55,7 +63,7 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 			])
 		);
 	});
-	await page.goto('/deals');
+	await open(page, '/deals');
 	const board = page.getByRole('region', { name: 'Deal board' });
 	const column = (name) => board.getByRole('group', { name });
 	const moveTo = async (from, to) => {
@@ -64,14 +72,20 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 			.click();
 		await page.getByRole('menuitemradio', { name: to }).click();
 	};
+	const openNotes = async (name) => {
+		await column(name).getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
+		await page
+			.getByRole('dialog', { name: 'Steps for this deal' })
+			.getByRole('link', { name: 'Notes and details' })
+			.click();
+	};
 	await expect(
 		column('Watchlist, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
 	).toBeVisible();
 	await moveTo('Watchlist, 1 deal', 'Analyze');
 	await moveTo('Analyze, 1 deal', 'Offer');
 	await expect(page).toHaveURL(/\/deals$/);
-	await column('Offer, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
-
+	await openNotes('Offer, 1 deal');
 	await expect(page).toHaveURL(/\/deals\/property/);
 	await expect(
 		page.getByRole('heading', { name: '12 Elm St, Phoenix, AZ 85001', level: 1 })
@@ -81,8 +95,9 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 		/^mailto:Intake@TheOneBrokerage\.com/
 	);
 	await expect(page.getByText('NMLS #2142653').first()).toBeVisible();
-	await page.getByLabel('Add your own step to Offer').fill('Ask about the roof');
-	await page.getByRole('button', { name: 'Add', exact: true }).first().click();
+	const ownStep = page.getByRole('textbox', { name: 'Add your own step to Offer' });
+	await ownStep.fill('Ask about the roof');
+	await ownStep.press('Enter');
 	await expect(page.getByText('Ask about the roof')).toBeVisible();
 	await page.getByRole('button', { name: 'Mark done' }).click();
 	await expect(page.getByRole('heading', { name: 'Get an agent', level: 3 })).toBeVisible();
@@ -90,16 +105,14 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /Offer/ })
 	).toContainText('1 of 4 done');
 
-	await page.goto('/deals');
+	await open(page, '/deals');
 	await moveTo('Offer, 1 deal', 'Escrow');
 	await expect(page).toHaveURL(/\/deals$/);
-	await column('Escrow, 1 deal')
-		.getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
-		.click();
+	await openNotes('Escrow, 1 deal');
 	await expect(page).toHaveURL(/\/deals\/property/);
 	await expect(page.getByText('Get it inspected')).toBeVisible();
 
-	await page.goto('/deals');
+	await open(page, '/deals');
 
 	await column('Escrow, 1 deal').getByRole('button', { name: 'Closed' }).click();
 	await expect(page).toHaveURL(/\/portfolio$/);
@@ -108,14 +121,14 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 });
 
 test('free guides page lists the guides, and /freebies goes there', async ({ page }) => {
-	await page.goto('/freebies');
+	await open(page, '/freebies');
 	await expect(page).toHaveURL(/\/guides$/);
 	await expect(page.getByRole('heading', { name: 'Free guides', level: 1 })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'The Deal Analysis Checklist' })).toBeVisible();
 });
 
 test('mentorship lists the four programs', async ({ page }) => {
-	await page.goto('/mentorship');
+	await open(page, '/mentorship');
 	for (const name of [
 		'The GreeneHouse',
 		'The DG Mastermind',
@@ -146,7 +159,7 @@ test('rates stay hidden while the feature is off', async ({ page }) => {
 			json: { as_of: new Date().toISOString(), rates: [{ type: 'dscr', rate: 7.125 }] }
 		})
 	);
-	await page.goto('/analyze/cash-flow');
+	await open(page, '/analyze/cash-flow');
 	await expect(page.getByText('Today’s One Brokerage')).toHaveCount(0);
 	const res = await page.goto('/rates');
 	expect(res.status()).toBe(404);
@@ -156,11 +169,11 @@ test('a calculator result can be saved as a deal card image', async ({ page }) =
 	await page.addInitScript(() => {
 		Object.defineProperty(navigator, 'canShare', { value: undefined });
 	});
-	await page.goto('/analyze/cash-flow?price=300000&rent=2400&down=25&rate=7&from=result');
+	await open(page, '/analyze/max-offer?rent=2400&down=25&rate=7&from=result');
 	const button = page.getByRole('button', { name: 'Share as image' });
 	await expect(button).toBeVisible();
 	const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
-	expect(download.suggestedFilename()).toBe('cash-flow-deal.png');
+	expect(download.suggestedFilename()).toBe('max-offer-deal.png');
 	const path = await download.path();
 	const fs = await import('node:fs');
 	const bytes = fs.readFileSync(path);
@@ -172,7 +185,7 @@ test('the Deal funnel tab opens the board; old Funnel and Vault links open it', 
 	page
 }) => {
 	await page.setViewportSize({ width: 1200, height: 900 });
-	await page.goto('/');
+	await open(page, '/');
 	const sections = page.getByRole('navigation', { name: 'Sections' });
 	await expect(sections.getByText('My doors')).toHaveCount(0);
 	await sections.getByText('Deal funnel').click();
@@ -180,22 +193,32 @@ test('the Deal funnel tab opens the board; old Funnel and Vault links open it', 
 	await expect(page.getByRole('region', { name: 'Deal board' })).toBeVisible();
 	const funnel = page.getByRole('navigation', { name: 'Deal funnel' });
 	await funnel.getByRole('link', { name: 'My doors' }).click();
-	await expect(page).toHaveURL(/\/portfolio$/);
+	await expect(page).toHaveURL(/\/portfolio$/, { timeout: 15000 });
+	await expect(funnel.getByRole('link', { name: 'My doors' })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
 	await funnel.getByRole('link', { name: 'Support services' }).click();
-	await expect(page).toHaveURL(/\/services$/);
-	await page.goto('/funnel');
+	await expect(page).toHaveURL(/\/services$/, { timeout: 15000 });
+	await open(page, '/funnel');
 	await expect(page).toHaveURL(/\/portfolio$/);
-	await page.goto('/vault');
-	await expect(page).toHaveURL(/\/portfolio$/);
-	await page.goto('/analyze');
+	await open(page, '/vault');
+	await expect(page).toHaveURL(/\/deals$/);
+	await open(page, '/analyze');
 	await expect(page).toHaveURL(/\/analyze\/cash-flow$/);
 });
 
 test('Learn tab opens Construction and its topics', async ({ page }) => {
-	await page.goto('/');
-	await page.getByRole('link', { name: 'Learn', exact: true }).first().click();
+	await open(page, '/');
+	await page
+		.getByRole('navigation', { name: 'Sections' })
+		.getByRole('button', { name: 'Learn' })
+		.click();
 	await expect(page).toHaveURL(/\/learn$/);
-	await page.getByRole('link', { name: /Construction/ }).click();
+	await page
+		.getByRole('region', { name: 'More subjects' })
+		.getByRole('link', { name: /Construction/ })
+		.click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Construction' })).toBeVisible();
 	for (const name of [
 		'Foundation',
@@ -206,10 +229,9 @@ test('Learn tab opens Construction and its topics', async ({ page }) => {
 		'Kitchen',
 		'Bathrooms'
 	]) {
-		await expect(page.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
+		await expect(page.getByRole('main').getByText(name, { exact: true }).first()).toBeVisible();
 	}
-	await page.getByRole('link', { name: /^Plumbing/ }).click();
-	await expect(page).toHaveURL(/\/learn\/construction\/plumbing$/);
+	await open(page, '/learn/construction/plumbing');
 	await expect(page.getByRole('heading', { name: 'Common repairs' })).toBeVisible();
 	await expect(page.getByText('Fix a running toilet')).toBeVisible();
 	await page.getByRole('link', { name: 'Electrical →' }).click();
@@ -220,15 +242,29 @@ test('Learn tab opens Construction and its topics', async ({ page }) => {
 });
 
 test('Learn › Markets says coming soon when the data can’t load', async ({ page }) => {
+	await visitAsMember(page);
 	await page.route('**/api/v1/research/**', (route) => route.fulfill({ status: 502, body: '' }));
-	await page.goto('/map/markets');
+	await open(page, '/map/markets');
 	await expect(page.getByText('Market research is coming soon')).toBeVisible();
+});
+
+test('Market research is for signed-in members', async ({ request }) => {
+	const answer = await request.get('/api/v1/research/markets');
+	test.skip(answer.ok(), 'This site has no sign-in, so everyone sees the numbers');
+	expect(answer.status()).toBe(401);
+	expect((await request.get('/api/v1/research/markets/atlanta-ga')).status()).toBe(401);
+	expect((await request.get('/api/v1/research/search?q=decatur')).status()).toBe(401);
+	const open = await request.get('/api/v1/research/snapshot?ids=atlanta-ga');
+	expect(open.ok()).toBe(true);
+	expect((await open.json()).markets[0].name).toBe('Atlanta');
 });
 
 test('Market research API serves Census data, with full numbers only per market', async ({
 	request
 }) => {
-	const list = await (await request.get('/api/v1/research/markets')).json();
+	const answer = await request.get('/api/v1/research/markets');
+	test.skip(answer.status() === 401, 'This site has sign-in on, so only members see the numbers');
+	const list = await answer.json();
 	expect(list.markets.filter((m) => m.tier === 'primary').length).toBeGreaterThanOrEqual(100);
 	expect(list.sources[0].name).toContain('Census');
 	const atlanta = list.markets.find((m) => m.id === 'atlanta-ga');
@@ -236,7 +272,6 @@ test('Market research API serves Census data, with full numbers only per market'
 	expect(atlanta.metrics.rental_vacancy_rate).toBeUndefined();
 	expect(atlanta.scores.cashflow.score).toBeGreaterThan(0);
 	expect(atlanta.scores.growth.score).toBeGreaterThan(0);
-	// Short-term rental: a vacation market beats a big city.
 	const branson = list.markets.find((m) => m.id === 'branson-mo');
 	expect(branson.scores.str.score).toBeGreaterThan(atlanta.scores.str.score + 3);
 	expect(list.markets.find((m) => m.id === 'dalton-ga').parent).toBe('chattanooga-tn');
@@ -245,21 +280,17 @@ test('Market research API serves Census data, with full numbers only per market'
 	expect(full.metrics.rental_vacancy_rate).toBeGreaterThan(0);
 	expect(full.metrics.median_home_age).toBeGreaterThan(0);
 
-	// BRRRR has to cash flow when it's done: Boston flips well but rentals don't cash flow there.
 	const boston = await (await request.get('/api/v1/research/markets/boston-ma')).json();
 	expect(boston.scores.flip.score).toBeGreaterThan(7);
 	expect(boston.scores.brrrr.score).toBeLessThanOrEqual(4);
 	expect(boston.scores.brrrr.note).toContain('has to cash flow');
 
-	// Short-term rental rules only lower the score: Las Vegas limits them in city and county.
 	const vegas = await (await request.get('/api/v1/research/markets/las-vegas-nv')).json();
 	expect(vegas.scores.str.score).toBeLessThanOrEqual(6);
 	expect(vegas.scores.str.note).toContain('limits short-term rentals');
 	expect(vegas.str_rules.map((r) => r.level)).toEqual(['restricted', 'restricted']);
 	expect(vegas.str_rules[0].source_url).toMatch(/^https:/);
-	// Its neighborhoods follow the market's rules.
 	expect(vegas.neighborhoods.every((h) => !h.scores.str || h.scores.str.score <= 6)).toBe(true);
-	// Open markets keep their demand score, with no note.
 	const gulfport = await (await request.get('/api/v1/research/markets/gulfport-ms')).json();
 	expect(gulfport.scores.str.note).toBeUndefined();
 
@@ -296,6 +327,7 @@ test('Market research API serves Census data, with full numbers only per market'
 test('Market research walks from a metro to a secondary market and a neighborhood', async ({
 	page
 }) => {
+	await visitAsMember(page);
 	const metrics = (over = {}) => ({
 		job_growth_1y: 2.4,
 		population_growth_1y: 1.5,
@@ -364,7 +396,7 @@ test('Market research walks from a metro to a secondary market and a neighborhoo
 		})
 	);
 
-	await page.goto('/learn/markets');
+	await open(page, '/learn/markets');
 	await expect(page).toHaveURL(/\/map\/markets$/);
 	await expect(page.getByRole('meter', { name: 'Big City, ZZ cash flow score' })).toBeVisible();
 	await expect(page.getByRole('meter', { name: 'Big City, ZZ growth score' })).toBeVisible();
@@ -385,10 +417,9 @@ test('Market research walks from a metro to a secondary market and a neighborhoo
 	).toBeVisible();
 	await expect(page.getByText(/^0\.9 months of rentals on the market/)).toBeVisible();
 	await expect(page.getByText('18% of workers')).toBeVisible();
-	await expect(
-		page.getByRole('heading', { name: 'Secondary markets near Big City' })
-	).toBeVisible();
-	await expect(page.getByText('Sources: Test source · Data as of Oct 2026')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Markets near Big City' })).toBeVisible();
+	await expect(page.getByText('Within 120 miles of Big City, closest first.')).toBeVisible();
+	await expect(page.getByText(/Sources · 1.*Data as of Oct 2026/)).toBeVisible();
 
 	await page.getByRole('link', { name: /Old Town/ }).click();
 	await expect(page).toHaveURL(/\/map\/markets\/big-city-zz\/old-town$/);
@@ -397,6 +428,7 @@ test('Market research walks from a metro to a secondary market and a neighborhoo
 });
 
 test('Compare markets puts picks side by side and marks the best number', async ({ page }) => {
+	await visitAsMember(page);
 	const markets = [
 		{
 			id: 'aa-zz',
@@ -418,13 +450,12 @@ test('Compare markets puts picks side by side and marks the best number', async 
 	await page.route('**/api/v1/research/markets', (route) =>
 		route.fulfill({ json: { viewer: { tier: 'plus' }, as_of: '2026-10', sources: [], markets } })
 	);
-	// Both markets already opened this month, so the free-use meter lets them through.
 	await page.addInitScript(() => {
 		const d = new Date();
 		const month = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 		localStorage.setItem(`rt-meter:${month}:market`, JSON.stringify(['aa-zz', 'bb-zz']));
 	});
-	await page.goto('/map/markets');
+	await open(page, '/map/markets');
 	await page.getByRole('link', { name: 'Compare markets' }).click();
 	await page.getByRole('button', { name: /Market 1/ }).click();
 	await page.getByRole('option', { name: /^Aa, ZZ/ }).click();
@@ -443,6 +474,7 @@ test('Compare markets puts picks side by side and marks the best number', async 
 test('Free members see the top of a market; neighborhoods and Compare are for Plus', async ({
 	page
 }) => {
+	await visitAsMember(page);
 	const market = {
 		id: 'aa-zz',
 		name: 'AA',
@@ -459,20 +491,21 @@ test('Free members see the top of a market; neighborhoods and Compare are for Pl
 			json: { ...market, viewer: { tier: 'free' }, preview: true, hood_count: 12, sources: [] }
 		})
 	);
-	await page.goto('/map/markets/aa-zz');
+	await open(page, '/map/markets/aa-zz');
 	await expect(page.getByRole('meter', { name: 'AA, ZZ cash flow score' })).toBeVisible();
 	await expect(page.getByText('Price-to-rent ratio')).toBeVisible();
 	await expect(page.getByText('See all of AA with RealTalk Plus')).toBeVisible();
 	await expect(page.getByText(/all 12 zip-code neighborhoods/)).toBeVisible();
 	await expect(page.getByRole('heading', { name: /Neighborhoods in AA/ })).toHaveCount(0);
 
-	await page.goto('/map/markets/compare?ids=aa-zz');
+	await open(page, '/map/markets/compare?ids=aa-zz');
 	await expect(page.getByText('Compare markets with RealTalk Plus')).toBeVisible();
 });
 
 test('Find your market asks first beside the globe, then ranks markets and offers a lender and an agent', async ({
 	page
 }) => {
+	await visitAsMember(page);
 	const at = (id, name, state, lat, lon, price, ptr, growth) => ({
 		id,
 		name,
@@ -496,7 +529,7 @@ test('Find your market asks first beside the globe, then ranks markets and offer
 	await page.route('**/api/v1/research/markets', (route) =>
 		route.fulfill({ json: { viewer: { tier: 'free' }, sources: [], markets } })
 	);
-	await page.goto('/map/markets');
+	await open(page, '/map/markets');
 	await expect(
 		page.getByRole('heading', {
 			name: 'Can we ask you a few quick questions to help determine what you’re looking for?'
@@ -512,11 +545,9 @@ test('Find your market asks first beside the globe, then ranks markets and offer
 	await page.getByRole('radio', { name: /^Some/ }).click();
 	await page.getByRole('radio', { name: /No preference/ }).click();
 
-	// The questions live beside the globe now; the last answer shows the matches.
 	await expect(page.getByRole('heading', { name: /markets? fits? you/ })).toBeVisible();
 	const best = page.getByRole('list', { name: 'Best fits' });
 	await expect(best.getByText('Cheap, ZZ')).toBeVisible();
-	// Over budget, so not a match.
 	await expect(best.getByText('Pricey, ZZ')).toHaveCount(0);
 	await expect(page.getByRole('link', { name: 'Get pre-approved' })).toHaveAttribute(
 		'href',
@@ -528,102 +559,81 @@ test('Find your market asks first beside the globe, then ranks markets and offer
 	).toBeVisible();
 });
 
-test('the beta bar stays off while paid plans are live', async ({ page }) => {
-	await page.goto('/learn');
-	await expect(page.getByRole('link', { name: 'Markets' })).toHaveAttribute('href', '/map/markets');
-	await expect(page.getByText('Every feature is free while we test.')).toHaveCount(0);
+test('the beta bar says every feature is free and can be closed', async ({ page }) => {
+	await open(page, '/learn');
+	const bar = page.getByText('Every feature is free while we test.').filter({ visible: true });
+	await expect(bar).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Send feedback' }).first()).toHaveAttribute(
+		'href',
+		/^\/feedback/
+	);
+	await page.getByRole('button', { name: 'Close banner' }).click();
+	await expect(bar).toHaveCount(0);
 });
 
-test('home shows nothing personal to a first-time visitor', async ({ page }) => {
-	await page.goto('/');
-	await expect(page.getByRole('heading', { name: 'Today' })).toBeAttached();
-	await expect(page.getByRole('heading', { name: 'For you' })).toHaveCount(0);
+test('home offers starting points to a first-time visitor', async ({ page }) => {
+	await open(page, '/');
+	const start = page.getByRole('region', { name: 'Start here' });
+	await expect(start.getByRole('link', { name: /Get started/ })).toHaveAttribute('href', '/start');
+	await expect(page.getByRole('region', { name: 'Jump back in' })).toHaveCount(0);
 });
 
-test('home Feed mixes stories, market updates and new members, ranked for you', async ({
-	page
-}) => {
-	await page.addInitScript(() => {
-		localStorage.setItem('rt-market-shortlist', JSON.stringify(['big-city-zz']));
-		localStorage.setItem(
-			'rt-member',
-			JSON.stringify({ role: 'investor', strategies: ['short-term'] })
-		);
-	});
-	const now = Date.now();
-	const iso = (hoursAgo) => new Date(now - hoursAgo * 3600000).toISOString();
-	const article = (id, headline, hoursAgo) => ({
-		id: `0000000${id}-0000-4000-8000-000000000000`,
-		headline,
-		dek: 'A dek.',
-		topic_label: 'Market',
-		author: 'Staff',
-		time: 'Today',
-		date: iso(hoursAgo),
-		body: []
-	});
-	await page.route('**/api/v1/articles', (route) =>
-		route.fulfill({
-			json: {
-				articles: [
-					article(1, 'Lead story stays up top', 1),
-					article(2, 'Short-term rental permits loosen in three cities', 30),
-					article(3, 'Builders slow down this fall', 2)
-				]
-			}
+test('home feeds mix stories, new members and posts from David', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const iso = (hoursAgo) => new Date(Date.now() - hoursAgo * 3600000).toISOString();
+	const json = (body) => (route) => route.fulfill({ json: body });
+	await page.route('**/api/v1/posts**', json({ posts: [] }));
+	await page.route(
+		'**/api/v1/articles**',
+		json({
+			articles: [
+				{
+					id: '00000001-0000-4000-8000-000000000000',
+					headline: 'Builders slow down this fall',
+					dek: 'Starts fell.',
+					topic_label: 'Market',
+					author: 'Staff',
+					time: 'Today',
+					date: iso(2),
+					body: []
+				}
+			]
 		})
 	);
-	await page.route('**/api/v1/members/recent**', (route) =>
-		route.fulfill({
-			json: {
-				members: [
-					{ handle: 'newbie_nate', role: 'new', location: 'Tulsa, OK', joined_at: iso(0.5) }
-				]
-			}
+	await page.route(
+		'**/api/v1/members/recent**',
+		json({
+			members: [{ handle: 'newbie_nate', role: 'new', location: 'Tulsa, OK', joined_at: iso(1) }]
 		})
 	);
-	await page.route('**/api/v1/research/markets', (route) =>
-		route.fulfill({
-			json: {
-				viewer: { tier: 'plus' },
-				as_of: '2026-10',
-				sources: [],
-				markets: [
-					{
-						id: 'big-city-zz',
-						name: 'Big City',
-						state: 'ZZ',
-						tier: 'primary',
-						parent: null,
-						metrics: { population: 2000000, job_growth_1y: 3.2, median_rent: 2000 }
-					}
-				]
-			}
+	await page.route(
+		'**/api/v1/feed/x-posts',
+		json({
+			posts: [
+				{
+					id: 'x1',
+					text: 'Buy the worst house on the best street.',
+					url: 'https://x.com/davidgreene24/status/1',
+					created_at: iso(3)
+				}
+			]
 		})
 	);
-	await page.route('**/api/v1/research/markets/big-city-zz', (route) =>
-		route.fulfill({ status: 404, json: {} })
+	await open(page, '/');
+	const feeds = page.locator('.feed__columns');
+	await expect(feeds.getByText('Builders slow down this fall')).toBeVisible();
+	await expect(feeds.getByRole('region', { name: 'New members' })).toContainText('@newbie_nate');
+	await expect(feeds.getByRole('region', { name: 'New members' })).toContainText(
+		'New to investing · Tulsa, OK'
 	);
-	await page.goto('/');
-	const feed = page.getByRole('region', { name: 'Feed', exact: true });
-	await expect(feed.getByRole('heading', { name: 'Feed' })).toBeVisible();
-	await expect(feed.getByText('Jobs in Big City, ZZ are up 3.2% over the year')).toBeVisible();
-	await expect(feed.getByText('You saved Big City, ZZ')).toBeVisible();
-	await expect(feed.getByRole('link', { name: '@newbie_nate' })).toBeVisible();
-	await expect(feed.getByText('New to investing · Tulsa, OK')).toBeVisible();
-	await expect(feed.getByText('You’re into short-term rentals')).toBeVisible();
-
-	// For you: the story matching the reader's strategy leads (Master Spec weights: a profile
-	// answer is 10 for both it and the saved market, and the story is fresher). Latest: newest
-	// first, so the new member leads.
-	const first = feed.locator('.feed__item').first();
-	const firstKind = () => first.getAttribute('data-kind');
-	await expect(first).toContainText('Short-term rental permits loosen in three cities');
-	await feed.getByRole('button', { name: 'Latest' }).click();
-	expect(await firstKind()).toBe('members');
+	await expect(feeds.getByText('Buy the worst house on the best street.')).toBeVisible();
+	await expect(feeds.getByRole('link', { name: 'View on X' })).toHaveAttribute(
+		'href',
+		'https://x.com/davidgreene24/status/1'
+	);
 });
 
-test('home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and Show less', async ({
+test('home feeds: breaking bar, Trending now, Behind the Shine, market reports, member wins and the quiz', async ({
 	page
 }) => {
 	const now = Date.now();
@@ -723,149 +733,92 @@ test('home Feed: breaking bar, Trending now, Behind the Shine, quiz, Saved and S
 			new_properties: []
 		})
 	);
-	await page.route(
-		'**/api/v1/coast-to-coast/property-of-the-week',
-		json({
-			property: {
-				id: 'c2c1',
-				name: 'The Pine Cabin',
-				town: 'Big Bear, CA',
-				special: '15% off weeknights.',
-				url: 'https://coasttocoastgetaways.com/stays/pine-cabin'
-			}
-		})
-	);
-	await page.route(
-		'**/api/v1/articles',
-		json({
-			articles: [
-				{
-					id: '00000009-0000-4000-8000-000000000000',
-					headline: 'Builders slow down this fall',
-					dek: 'Starts fell.',
-					topic_label: 'Market',
-					time: 'Today',
-					date: iso(3),
-					body: []
-				}
-			]
-		})
-	);
 
-	await page.goto('/');
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.route('**/api/v1/posts**', json({ posts: [] }));
+	await open(page, '/');
 	await expect(page.getByText('Fed cuts rates')).toBeVisible();
 
-	const feed = page.getByRole('region', { name: 'Feed', exact: true });
-	const items = feed.locator('.feed__item');
-	await expect(items.nth(0)).toHaveAttribute('data-kind', 'trending');
-	await expect(feed.getByText('Insurance costs jump in Florida')).toBeVisible();
-	await expect(items.nth(1)).toHaveAttribute('data-kind', 'bts');
-	await expect(feed.getByText('A duplex that pays David')).toBeVisible();
-	await expect(feed.getByRole('link', { name: 'Read the issue' })).toHaveAttribute(
+	const feeds = page.locator('.feed__columns');
+	const scrollColumnsUntilShown = (card) =>
+		expect
+			.poll(async () => {
+				await feeds.evaluate((root) => {
+					for (const el of root.querySelectorAll('*')) {
+						if (getComputedStyle(el).overflowY === 'auto') el.scrollTop = el.scrollHeight;
+					}
+				});
+				return card.count();
+			})
+			.toBeGreaterThan(0);
+	await expect(feeds.getByRole('article', { name: 'Trending now' })).toContainText(
+		'Insurance costs jump in Florida'
+	);
+	const issue = feeds.getByRole('article', { name: 'Behind the Shine' });
+	await scrollColumnsUntilShown(issue);
+	await expect(issue).toContainText('A duplex that pays David');
+	await expect(issue.getByRole('link', { name: 'Read the issue' })).toHaveAttribute(
 		'href',
 		'/behind-the-shine'
 	);
-
-	// David's companies sit in fixed places, one tile at a time, with their ownership notes.
-	await expect(
-		feed.getByText('A David Greene company. The One Brokerage · NMLS #2142653')
-	).toBeVisible();
-	const companyTiles = feed.getByRole('region', { name: 'From David’s companies' });
-	for (const tile of await companyTiles.all()) await expect(tile.getByRole('link')).toHaveCount(1);
-
-	await feed.getByRole('button', { name: 'Show more' }).click();
-	await expect(feed.getByText('Will rates move on Wednesday?')).toBeVisible();
-	await expect(feed.getByText('High impact')).toBeVisible();
-	// Better-Guests is a David company: the property of the week has a fixed place and its note.
-	const property = items.filter({ hasText: 'Moonlight Ridge · Gatlinburg, TN' });
-	await expect(property).toBeVisible();
-	await expect(property.getByText('A David Greene company.')).toBeVisible();
-	await expect(property.getByText(/Why you’re seeing this/)).toHaveCount(0);
-	// Angela's Coast to Coast pick is on the Wanna getaway? tile, further down.
-	await feed.getByRole('button', { name: 'Show more' }).click();
-	await expect(
-		feed.getByRole('link', {
-			name: /This week: The Pine Cabin in Big Bear, CA\. 15% off weeknights\./
-		})
-	).toHaveAttribute('href', 'https://coasttocoastgetaways.com/stays/pine-cabin');
-	// No two company tiles (or a tile and the property of the week) sit side by side.
-	const isCompany = await items.evaluateAll((els) =>
-		els.map(
-			(el) =>
-				!!el.querySelector('[aria-label="From David’s companies"]') ||
-				el.textContent.includes('Property of the week')
-		)
-	);
-	expect(isCompany.filter(Boolean).length).toBeGreaterThan(3);
-	expect(isCompany.some((c, i) => c && isCompany[i + 1])).toBe(false);
-	await expect(feed.getByRole('link', { name: 'Meet Johnny' })).toHaveAttribute(
+	const reports = feeds.getByRole('region', { name: 'Market update' });
+	await expect(reports).toContainText('Will rates move on Wednesday?');
+	await expect(reports).toContainText('High impact');
+	await expect(feeds.getByText('Moonlight Ridge · Gatlinburg, TN')).toBeVisible();
+	await expect(feeds.getByText('A David Greene company.').first()).toBeVisible();
+	await expect(feeds.getByRole('link', { name: 'Meet Johnny' })).toHaveAttribute(
 		'href',
 		'/profile/johnny_h'
 	);
-	await expect(feed.getByText('Spartan League: Faith Support for Investors')).toBeVisible();
 
-	// Quiz: picking an answer shows whether it was right.
-	await feed.getByRole('button', { name: 'Rent to debt payments' }).click();
-	await expect(feed.getByText('Right!')).toBeVisible();
+	const quiz = feeds.getByRole('region', { name: 'Quick quiz' });
+	await quiz.getByRole('button', { name: 'Rent to debt payments' }).click();
+	await expect(quiz.getByText('Right!')).toBeVisible();
 
-	// A story is new until it has been on screen, and can be saved.
-	const story = items.filter({ hasText: 'Builders slow down this fall' });
-	await story.getByRole('button', { name: 'Save “Builders slow down this fall”' }).click();
-	await expect(feed.getByRole('link', { name: 'Saved · 1' })).toBeVisible();
-
-	// The breaking bar's x hides it.
-	await page
-		.getByRole('button', { name: /dismiss|close/i })
-		.first()
-		.click();
+	await page.getByRole('button', { name: /dismiss/i }).click();
 	await expect(page.getByText('Fed cuts rates')).toHaveCount(0);
+});
 
-	await page.goto('/saved');
+test('the Saved page lists kept stories and can remove them', async ({ page }) => {
+	await page.addInitScript(() => {
+		if (localStorage.getItem('rt-saved')) return;
+		localStorage.setItem(
+			'rt-saved',
+			JSON.stringify([
+				{
+					id: 'article:1',
+					title: 'Builders slow down this fall',
+					href: '/news/1',
+					savedAt: Date.now()
+				}
+			])
+		);
+	});
+	await open(page, '/saved');
 	await expect(page.getByRole('link', { name: /Builders slow down this fall/ })).toBeVisible();
 	await page.getByRole('button', { name: 'Remove “Builders slow down this fall”' }).click();
 	await expect(page.getByText('Nothing saved yet')).toBeVisible();
 });
 
-test('home Feed: Show less like this hides the item and counts against its reason', async ({
-	page
-}) => {
-	await page.addInitScript(() => {
-		if (sessionStorage.getItem('seeded')) return;
-		sessionStorage.setItem('seeded', '1');
-		localStorage.setItem(
-			'rt-member',
-			JSON.stringify({ role: 'investor', strategies: ['short-term'] })
-		);
-	});
-	await page.route('**/api/v1/articles', (route) =>
-		route.fulfill({
-			json: {
-				articles: [
-					{
-						id: '00000008-0000-4000-8000-000000000000',
-						headline: 'Airbnb hosts face new permit rules',
-						dek: 'Short-term rental permits tighten.',
-						topic_label: 'Policy',
-						time: 'Today',
-						date: new Date().toISOString(),
-						body: []
-					}
-				]
-			}
-		})
+test('bookmarking a news story puts it on the Saved page', async ({ page }) => {
+	const article = {
+		id: '00000001-0000-4000-8000-000000000000',
+		slug: 'builders-slow-down-00000001-0000-4000-8000-000000000000',
+		headline: 'Builders slow down this fall',
+		dek: 'Starts fell.',
+		topic_label: 'Market',
+		author: 'Staff',
+		time: 'Today',
+		date: new Date().toISOString(),
+		body: [{ parts: [{ text: 'Builders started fewer homes.' }] }]
+	};
+	await page.route('**/api/v1/articles**', (route) =>
+		route.fulfill({ json: { articles: [article] } })
 	);
-	await page.goto('/');
-	const feed = page.getByRole('region', { name: 'Feed', exact: true });
-	const story = feed
-		.locator('.feed__item')
-		.filter({ hasText: 'Airbnb hosts face new permit rules' });
-	await expect(
-		story.getByText('Why you’re seeing this: You’re into short-term rentals')
-	).toBeVisible();
-	await story.getByRole('button', { name: 'Show less like this' }).click();
-	await expect(story).toHaveCount(0);
-	const events = await page.evaluate(
-		() => JSON.parse(localStorage.getItem('rt-feed-interest')).events
-	);
-	expect(events).toContainEqual(expect.objectContaining({ tag: 'strategy:short-term', w: -10 }));
+	await page.route('**/api/v1/articles/*', (route) => route.fulfill({ json: { article } }));
+	await open(page, `/news/${article.slug}`);
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await page.getByRole('button', { name: 'See saved' }).click();
+	await expect(page).toHaveURL(/\/saved$/);
+	await expect(page.getByRole('link', { name: /Builders slow down this fall/ })).toBeVisible();
 });

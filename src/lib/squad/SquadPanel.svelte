@@ -6,6 +6,9 @@
 	import Select from '#lib/components/Select/Select.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
+	import { accountPhoto } from '#lib/forums/api.js';
+	import { me } from '#lib/forums/me.svelte.js';
+	import SquadChart from './SquadChart.svelte';
 	import { searchPros } from './api.js';
 	import {
 		MARKETS,
@@ -14,7 +17,6 @@
 		STATE_LABEL,
 		inviteFor,
 		marketLabel,
-		peopleByRole,
 		roleLabel
 	} from './squad.js';
 	import { squad } from './squad.svelte.js';
@@ -22,6 +24,11 @@
 	const ctx = useClerkContext();
 	const ready = $derived(!!ctx.isLoaded);
 	const signedIn = $derived(!!ctx.auth?.userId);
+	const owner = $derived({
+		name: ctx.user?.fullName || (me.handle ? `@${me.handle}` : 'Investor'),
+		avatar: me.avatarUrl || accountPhoto(ctx.user),
+		seed: me.handle || (ctx.auth?.userId ?? '')
+	});
 
 	let finding = $state('');
 	let query = $state('');
@@ -100,7 +107,7 @@
 {:else if listing}
 	{@render listView()}
 {:else}
-	<section class="squad" aria-label="Your squad">
+	<section class="squad" class:squad--chart={signedIn} aria-label="Your squad">
 		{#if !ready}
 			<p class="squad__intro">Loading your squad…</p>
 		{:else if !signedIn}
@@ -146,39 +153,14 @@
 				</div>
 			{/if}
 
-			<ul class="squad__roles">
-				{#each ROLES as r (r.id)}
-					{@const people = peopleByRole(squad.data, r.id)}
-					<li class="squad__role">
-						<div class="squad__role-head">
-							<span class="squad__role-words">
-								<b>{r.label}</b>
-								<span>{r.job}</span>
-							</span>
-							<Button variant="tint" size="compact" onclick={() => find(r.id)}>Find</Button>
-						</div>
-						{#each people as invite (invite.id)}
-							<div class="squad__person">
-								<span class="squad__name">
-									<Avatar size={28} src={invite.person.avatar} seed={invite.person.name} alt="" />
-									<span class="squad__role-words">
-										<b>{invite.person.name}</b>
-										<span>{STATE_LABEL[invite.status]}</span>
-									</span>
-								</span>
-								<Button
-									variant="link"
-									size="compact"
-									disabled={squad.busy === invite.id}
-									onclick={() => squad.remove(invite.id)}
-								>
-									{invite.status === 'pending' ? 'Cancel' : 'Remove'}
-								</Button>
-							</div>
-						{/each}
-					</li>
-				{/each}
-			</ul>
+			<SquadChart
+				{owner}
+				data={squad.data}
+				loading={squad.status === 'idle' || squad.status === 'loading'}
+				busy={squad.busy}
+				onfind={find}
+				onremove={(id) => squad.remove(id)}
+			/>
 
 			{#if squad.joined.length}
 				<div class="squad__inbox" aria-label="Squads you’re on">
@@ -331,7 +313,6 @@
 		padding-bottom: var(--rt-space-3);
 		border-bottom: 1px solid var(--rt-line);
 	}
-	.squad__roles,
 	.squad__results {
 		display: flex;
 		flex-direction: column;
@@ -339,14 +320,6 @@
 		padding: 0;
 		list-style: none;
 	}
-	.squad__role {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-2);
-		padding: var(--rt-space-3) 0;
-		border-bottom: 1px solid var(--rt-line);
-	}
-	.squad__role-head,
 	.squad__person,
 	.squad__pro {
 		display: flex;
@@ -384,5 +357,17 @@
 		gap: var(--rt-space-2);
 		min-width: 0;
 		overflow-wrap: anywhere;
+	}
+	@media (min-width: 40.0625rem) {
+		.squad,
+		.squad__find {
+			box-sizing: border-box;
+			width: 27.5rem;
+		}
+	}
+	@media (min-width: 72rem) {
+		.squad--chart {
+			width: 66rem;
+		}
 	}
 </style>

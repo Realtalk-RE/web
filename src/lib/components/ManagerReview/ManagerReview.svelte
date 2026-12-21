@@ -1,28 +1,22 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Surface from '../Surface/Surface.svelte';
-	/**
-	 * RealTalk ManagerReview — canvas artboard 12 "Property manager reviews". A Lift card: the
-	 * company in Title and where / what it charges, the headline numbers (StatStrip), a
-	 * rating bar per question (Ink on Line, out of 5), and one verified owner's review.
-	 *
-	 * ratings: [{ label, value }] — value out of 5
-	 * review: { avatarSrc, handle, verified, context, text }
-	 */
 	import StatStrip from '../StatStrip/StatStrip.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Badge from '../Badge/Badge.svelte';
 
-	let { name = '', meta = '', stats = [], ratings = [], review = null } = $props();
+	let { name = '', meta = '', stats = [], ratings = [], review = null, loading = false } = $props();
 </script>
 <Surface padded={false} fill>
 
 <article class="rt-manager-review">
 	<div class="rt-manager-review__who">
-		<b class="rt-manager-review__name">{name}</b>
-		{#if meta}<span class="rt-manager-review__soft">{meta}</span>{/if}
+		<b class="rt-manager-review__name">{#if loading}<Skeleton width="12rem" />{:else}{name}{/if}</b>
+		{#if loading}<span class="rt-manager-review__soft"><Skeleton width="10rem" /></span>
+		{:else if meta}<span class="rt-manager-review__soft">{meta}</span>{/if}
 	</div>
 
-	{#if stats.length}<StatStrip {stats} />{/if}
+	{#if stats.length}<StatStrip {stats} {loading} />{/if}
 
 	{#if ratings.length}
 		<div class="rt-manager-review__ratings">
@@ -30,15 +24,27 @@
 				<div class="rt-manager-review__rating">
 					<span>{rating.label}</span>
 					<span class="rt-manager-review__bar" aria-hidden="true">
-						<span style:width="{(rating.value / 5) * 100}%"></span>
+						{#if !loading}<span style:width="{(rating.value / 5) * 100}%"></span>{/if}
 					</span>
-					<b aria-label="{rating.value.toFixed(1)} out of 5">{rating.value.toFixed(1)}</b>
+					{#if loading}
+						<b><Skeleton /></b>
+					{:else}
+						<b aria-label="{rating.value.toFixed(1)} out of 5">{rating.value.toFixed(1)}</b>
+					{/if}
 				</div>
 			{/each}
 		</div>
 	{/if}
 
-	{#if review}
+	{#if loading}
+		<div class="rt-manager-review__review">
+			<Skeleton kind="circle" />
+			<div class="rt-manager-review__review-words rt-manager-review__review-words--loading">
+				<b><Skeleton width="7rem" /></b>
+				<span><Skeleton lines={3} /></span>
+			</div>
+		</div>
+	{:else if review}
 		<div class="rt-manager-review__review">
 			<Avatar src={review.avatarSrc} seed={name} alt="" size={40} />
 			<div class="rt-manager-review__review-words">
@@ -61,6 +67,7 @@
 		gap: var(--rt-space-5);
 		padding: 1.5rem;
 		border-radius: inherit;
+		corner-shape: inherit;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -120,6 +127,9 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
+	}
+	.rt-manager-review__review-words--loading {
+		flex: 1;
 	}
 	.rt-manager-review__review-head {
 		display: flex;

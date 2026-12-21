@@ -1,7 +1,9 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Icon from '../Icon/Icon.svelte';
-	let { properties = [], addLabel = 'Add a property', addHref = '#', size = 72, onadd } = $props();
+	let { properties = [], addLabel = 'Add a property', addHref = '#', size = 72, loading = false, onadd } = $props();
 
+	const LOADING_ROWS = 3;
 	const SPARK_WIDTH = 64;
 	const SPARK_HEIGHT = 28;
 	const SPARK_PAD = 3;
@@ -28,6 +30,22 @@
 </script>
 
 <div class="rt-portfolio" style:--rt-thumb="{size / 16}rem">
+	{#if loading}
+		{#each { length: LOADING_ROWS }, i (i)}
+			<div class="rt-portfolio__row">
+				<Skeleton kind="block" width="var(--rt-thumb)" height="var(--rt-thumb)" />
+				<span class="rt-portfolio__words">
+					<b><Skeleton width="60%" /></b>
+					<small><Skeleton width="40%" /></small>
+				</span>
+				<span class="rt-portfolio__figures">
+					<b><Skeleton width="5rem" /></b>
+					<span class="rt-portfolio__detail"><Skeleton width="4rem" /></span>
+				</span>
+				<span class="rt-portfolio__arrow"><Icon name="arrow-right" size={20} /></span>
+			</div>
+		{/each}
+	{/if}
 	{#each properties as property (property.id ?? property.title)}
 		<a class="rt-portfolio__row" href={property.href ?? '#'}>
 			<span class="rt-portfolio__thumb"><img src={property.image} alt="" /></span>
@@ -137,7 +155,8 @@
 	.rt-portfolio__words b {
 		font-weight: 600;
 	}
-	.rt-portfolio__words span {
+	.rt-portfolio__words small,
+	.rt-portfolio__words > span {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);

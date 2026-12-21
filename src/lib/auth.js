@@ -27,6 +27,9 @@ export function signInHref(next) {
 
 export const welcomeHref = (next) => `/welcome?next=${encodeURIComponent(safeNext(next) || '/')}`;
 
+export const afterOnboardingPath = (destination, storage) =>
+	pendingProperty(storage) ? '/start' : safeNext(destination) || '/';
+
 export const signedInPath = (next, storage) => safeNext(next) || afterSignInPath(storage);
 
 export function signedUpPath(next, storage) {

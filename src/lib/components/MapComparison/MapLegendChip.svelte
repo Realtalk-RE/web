@@ -1,20 +1,5 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk MapLegendChip — the metric's low/high range as a small self-contained chip
-	 * (same idea as a weather/AQI badge on a map), not a full-width header bar. Its own
-	 * background, sits in a corner of the map. Lives alongside MapComparison, not reused
-	 * elsewhere.
-	 *
-	 * rampStart / rampEnd: the two ends of a two-color ramp (default: the map ramp tokens).
-	 * stops: [css…] — a multi-stop ramp (e.g. an info-view ramp from ImmersiveMap/infoRamps.js),
-	 *        spread evenly low → high. When given it wins over rampStart / rampEnd.
-	 * variant: 'chip' (default — the small pill) | 'card' (artboard 07's top-center legend card:
-	 *          label + unit, a wide bar with low / high under it, the source, and a close ×).
-	 *          'card' is web only for now.
-	 * unit, source, sourceHref, onclose, closeLabel: card only. The source is a link when
-	 *          sourceHref is given; the × shows when onclose is given.
-	 */
 	let {
 		label = '',
 		low = 0,
@@ -123,12 +108,10 @@
 		height: 0.25rem;
 		border-radius: var(--rt-radius-pill);
 	}
-	/* A multi-stop ramp gets a little more room so each color reads. */
 	.rt-map-legend-chip__bar--wide {
 		width: 4.5rem;
 	}
 
-	/* Card — artboard 07's legend: one Paper card, Lift. */
 	.rt-map-legend-card {
 		display: flex;
 		align-items: center;

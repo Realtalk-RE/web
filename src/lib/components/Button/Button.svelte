@@ -190,6 +190,9 @@
 
 	.rt-button--primary {
 		background-color: var(--rt-cta);
+		color: var(--rt-on-cta);
+	}
+	.rt-button--primary:not(.rt-button--circle, .rt-button--glyph) {
 		background-image: linear-gradient(
 			115deg,
 			transparent 0 38%,
@@ -200,26 +203,20 @@
 		);
 		background-repeat: no-repeat;
 		background-size: 220% 100%;
-		background-position: 101% 0;
-		color: var(--rt-on-cta);
-	}
-	@media (hover: hover) {
-		.rt-button--primary:hover:not(:disabled) {
-			background-color: var(--rt-blue);
-		}
+		background-position: 130% 0;
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.rt-button--primary:hover:not(:disabled),
-		.rt-button--primary:focus-visible:not(:disabled) {
+		.rt-button--primary:hover:not(:disabled, .rt-button--circle, .rt-button--glyph),
+		.rt-button--primary:focus-visible:not(:disabled, .rt-button--circle, .rt-button--glyph) {
 			animation: rt-button-glint var(--rt-motion-slow) ease-in-out var(--rt-motion-press) both;
 		}
 	}
 	@keyframes rt-button-glint {
 		from {
-			background-position: 101% 0;
+			background-position: 130% 0;
 		}
 		to {
-			background-position: -14% 0;
+			background-position: -45% 0;
 		}
 	}
 

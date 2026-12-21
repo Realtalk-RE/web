@@ -3,7 +3,6 @@
 	import { TIERS } from './metrics.js';
 	import { placeName, searchPlaces } from './data.js';
 
-	/** Search every market by city and every neighborhood by zip code or town. */
 	let { label = 'Search a city or zip code' } = $props();
 
 	let q = $state('');

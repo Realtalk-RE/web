@@ -1,5 +1,4 @@
 <script>
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { signInHref } from '#lib/auth';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -16,6 +15,7 @@
 		soundsMuted,
 		setSoundsMuted
 	} from '#lib/feedback/index.js';
+	import { charactersOn, setCharactersOn } from '#lib/characters/director.js';
 	import SettingsList from '#lib/components/SettingsList/SettingsList.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
@@ -141,7 +141,7 @@
 
 	function billingRows({ status, plan }) {
 		if (status === 'loading') {
-			return [{ id: 'plan', kind: 'link', icon: 'star', label: 'RealTalk Plus', value: '' }];
+			return [{ id: 'plan', kind: 'link', icon: 'star', label: 'RealTalk Plus', loading: true }];
 		}
 		if (status === 'failed') {
 			return [
@@ -171,6 +171,7 @@
 
 	let soundsOn = $state(!soundsMuted());
 	let vibrationOn = $state(hapticsOn());
+	let davidShown = $state(charactersOn());
 
 	function setSounds(on) {
 		soundsOn = on;
@@ -182,6 +183,11 @@
 		vibrationOn = on;
 		setHapticsOn(on);
 		if (on) feedback('select');
+	}
+
+	function setDavidShown(on) {
+		davidShown = on;
+		setCharactersOn(on);
 	}
 
 	let saving = $state(false);
@@ -232,12 +238,13 @@
 	const openProfile = () => ctx.clerk?.openUserProfile();
 
 	let profile = $state(null);
+	let profileFailed = $state(false);
 
 	$effect(() => {
 		if (!ctx.auth.userId || profile) return;
 		forum.ensureProfile().then(
 			(p) => (profile = p),
-			() => {}
+			() => (profileFailed = true)
 		);
 	});
 
@@ -272,6 +279,7 @@
 					icon: 'account',
 					label: 'Handle',
 					value: profile ? `@${profile.handle}` : '',
+					loading: !profile && !profileFailed,
 					sub: 'Change it on your profile, with your name, bio and photo',
 					onclick: () => goto('/me/profile')
 				},
@@ -282,6 +290,7 @@
 					label: 'Email',
 					value: emailVerified ? 'Verified' : 'Not verified',
 					sub: email,
+					loading: !ctx.isLoaded,
 					onclick: openProfile
 				},
 				{
@@ -348,6 +357,15 @@
 					sub: 'A light tap on your phone when you press buttons',
 					checked: vibrationOn,
 					onchange: setVibration
+				},
+				{
+					id: 'show-david',
+					kind: 'toggle',
+					icon: 'account',
+					label: 'Show David',
+					sub: 'David reacts to your answers in lessons',
+					checked: davidShown,
+					onchange: setDavidShown
 				}
 			]
 		}
@@ -380,25 +398,25 @@
 <svelte:head><title>{sections[selectedId]?.label ?? 'Settings'} · RealTalk</title></svelte:head>
 
 <main class="settings">
-	{#if !ctx.isLoaded}
-		<Skeleton kind="text" count={3} label="Loading settings" />
-	{:else if !ctx.auth.userId}
+	{#if ctx.isLoaded && !ctx.auth.userId}
 		<Card>
 			<h1 class="settings__title">You’re signed out</h1>
 			<p class="settings__body">Sign in to change your settings.</p>
 			<Button variant="primary" onclick={() => goto(signInHref())}>Sign in</Button>
 		</Card>
 	{:else}
-		{#if viewport.variant === 'desktop'}
-			<SettingsList
-				variant="desktop"
-				groups={navGroups}
-				{selectedId}
-				section={sections[selectedId]}
-			/>
-		{:else}
-			<SettingsList section={sections[selectedId]} onback={() => goto('/me')} />
-		{/if}
+		<div inert={!ctx.isLoaded} aria-busy={!ctx.isLoaded}>
+			{#if viewport.variant === 'desktop'}
+				<SettingsList
+					variant="desktop"
+					groups={navGroups}
+					{selectedId}
+					section={sections[selectedId]}
+				/>
+			{:else}
+				<SettingsList section={sections[selectedId]} onback={() => goto('/me')} />
+			{/if}
+		</div>
 	{/if}
 </main>
 

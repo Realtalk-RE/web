@@ -3,7 +3,6 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { drawDealCard } from '#lib/calculators/dealCard.js';
 
-	/** "Share as image": a deal card of this result for social posts and texts. */
 	let { calculator, values } = $props();
 
 	let busy = $state(false);

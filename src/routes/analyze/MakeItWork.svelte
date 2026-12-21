@@ -21,7 +21,6 @@
 		useTry
 	} from '#lib/calculators/makeItWork.js';
 
-	/** "Make it work" under a rental's result: pick the return you want, see what has to change. */
 	let { calculator, values = $bindable(), elite = false, runs = 0 } = $props();
 
 	let open = $state(false);
@@ -60,7 +59,6 @@
 		}
 		if (!elite) used = useTry();
 		open = true;
-		// Suggestions show right away, at the suggested return; they can change the goal after.
 		solve();
 		await tick();
 		panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -80,6 +78,13 @@
 			target,
 			growth: growthNow
 		});
+	}
+
+	function solveOnEnter(e) {
+		if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+		e.preventDefault();
+		e.stopPropagation();
+		solve();
 	}
 
 	function tryIt(lever) {
@@ -198,13 +203,7 @@
 				e.preventDefault();
 				solve();
 			}}
-			onkeydowncapture={(e) => {
-				// The design-system Input moves to the next box on Enter; here Enter means Show me.
-				if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
-				e.preventDefault();
-				e.stopPropagation();
-				solve();
-			}}
+			onkeydowncapture={solveOnEnter}
 		>
 			<Input
 				label={goalNow.unit === '$' ? 'Profit you want ($)' : 'Return you want (%)'}

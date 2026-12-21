@@ -1,16 +1,6 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 	import Badge from '../Badge/Badge.svelte';
-	/**
-	 * RealTalk ListingDetail — the mobile listing screen: image carousel w/ page dots,
-	 * back/favorite buttons, title/specs, a stat row, a posted-by row (reuses Avatar), a
-	 * "Numbers checked" verification row, and a price + CTA footer.
-	 *
-	 * variant: 'mobile' (default — the standalone card above) | 'desktop' (fills the
-	 *          floating homes panel on the desktop SearchMap: no card chrome of its own,
-	 *          a shorter photo, a scrolling body and the price footer pinned at the bottom).
-	 *          Same convention as SearchMap / PricingModal — the caller picks the variant.
-	 */
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Button from '../Button/Button.svelte';
 
@@ -21,7 +11,7 @@
 		isFavorite = $bindable(false),
 		title = '',
 		specs = '',
-		stats = [], // [{ label, value }]
+		stats = [],
 		postedByName = '',
 		postedByMeta = '',
 		postedByAvatarSrc = '',
@@ -289,7 +279,6 @@
 		padding: 1rem var(--rt-space-5);
 	}
 
-	/* Desktop — lives inside SearchMap's homes panel, which supplies the card. */
 	.rt-listing-detail--desktop {
 		display: flex;
 		flex-direction: column;

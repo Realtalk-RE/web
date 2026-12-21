@@ -47,7 +47,6 @@ export const PRICES = {
 	pexCouplings: { name: 'Apollo 1/2 in. brass PEX-B couplings, 40-pack', price: 60.48 },
 	pexElbows: { name: 'Apollo 1/2 in. brass PEX-B 90 elbows, 10-pack', price: 27.28 },
 	pexClamps: { name: 'Apollo 1/2 in. stainless PEX-B pinch clamps, 100-pack', price: 64.57 },
-	// Backyard and exterior, priced Nov 26, 2026 at the same store (regular prices).
 	picket: {
 		name: 'Sierra Pacific 5/8 in. x 5-1/2 in. x 6 ft. incense cedar dog-ear fence picket',
 		price: 3.58
@@ -64,7 +63,6 @@ export const PRICES = {
 	paver: { name: 'Pavestone 24 in. x 24 in. x 2 in. pewter concrete step stone', price: 9.97 },
 	paverBase: { name: 'Pavestone 0.5 cu. ft. paver base', price: 6.47 },
 	paverSand: { name: 'Pavestone 0.5 cu. ft. paver sand', price: 5.97 },
-	// Home Depot lists sod but doesn't sell it in Arizona; this is its listed pallet price.
 	sod: { name: 'Harmony 500 sq. ft. fescue sod pallet (not sold in Arizona)', price: 615.09 },
 	topSoil: { name: 'Vigoro 1 cu. ft. top soil', price: 3.17 },
 	landscapeRock: {
@@ -103,7 +101,6 @@ const cost = (list) =>
 
 const APPLIANCES = { range: 1, fridge: 1, dishwasher: 1, microwave: 1 };
 
-// Walls, trim, doors and lights per sq ft of floor. Floors and paint are their own sections.
 const ROOMS_PER_SQFT = {
 	cosmetic: { lightBasic: 1 / 200 },
 	moderate: {
@@ -127,10 +124,8 @@ const ROOMS_PER_SQFT = {
 	}
 };
 
-// Interior paint per sq ft of floor (walls and ceilings, two coats).
 const INTERIOR_PAINT_PER_SQFT = { paint: 0.02 };
 
-// Flooring per sq ft, with 10% extra for cuts and waste.
 const FLOORING_PER_SQFT = {
 	vinyl: { lvpBasic: 1.1 },
 	thickVinyl: { lvpThick: 1.1 },
@@ -206,27 +201,19 @@ const BATH = {
 	}
 };
 
-// 6 ft privacy fence, per foot: 5-1/2 in. pickets side by side, a post every 8 ft set in
-// two bags of concrete, three rails per 8 ft section.
 const FENCE_PER_FOOT = {
 	picket: 12 / 5.5,
 	fencePost: 1 / 8,
 	fenceRail: 3 / 8,
 	postConcrete: 2 / 8
 };
-// Patio, per sq ft: 2 x 2 ft pavers on 4 in. of base and 1 in. of sand.
 const PATIO_PER_SQFT = { paver: 1 / 4, paverBase: 4 / 12 / 0.5, paverSand: 1 / 12 / 0.5 };
-// New grass, per sq ft: sod on 1 in. of topsoil.
 const LAWN_PER_SQFT = { sod: 1 / 500, topSoil: 1 / 12 };
-// Desert landscaping, per sq ft: rock 2 in. deep over weed barrier (10% overlap),
-// a staple every 8 sq ft. Bagged rock costs more than bulk delivery.
 const ROCK_PER_SQFT = {
 	landscapeRock: 2 / 12 / 0.5,
 	weedFabric: 1.1 / 400,
 	fabricStaples: 1 / 8 / 25
 };
-// Exterior paint, per sq ft of living space: walls about 0.9 sq ft per sq ft of floor
-// (one story), two coats at 350 sq ft a gallon, and a tube of caulk per 200 sq ft.
 const EXTERIOR_PAINT_PER_SQFT = { exteriorPaint: (0.9 * 2) / 350 / 5, exteriorCaulk: 1 / 200 };
 
 const SPACE_FINISH_PER_SQFT = {

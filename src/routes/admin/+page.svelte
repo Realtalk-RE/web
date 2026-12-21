@@ -7,11 +7,13 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import ListRow from '#lib/components/ListRow/ListRow.svelte';
 	import SiteGraph from '#lib/components/SiteGraph/SiteGraph.svelte';
-	import { isEditor } from '#lib/articles.js';
+	import { signInHref } from '#lib/auth';
 	import { sitePaths, parentPath } from '#lib/sitemap.js';
 	import { trafficSummary } from '#lib/traffic.js';
 
 	const ctx = useClerkContext();
+
+	const BUSIEST_PAGES = 12;
 
 	let status = $state('checking');
 	let pages = $state([]);
@@ -21,7 +23,7 @@
 	$effect(() => {
 		if (!ctx.isLoaded) return;
 		if (!ctx.auth.userId) {
-			status = 'denied';
+			status = 'signed-out';
 			return;
 		}
 		load();
@@ -29,12 +31,11 @@
 
 	async function load() {
 		try {
-			const token = await getToken();
-			if (!(await isEditor(token))) {
-				status = 'denied';
+			const summary = await trafficSummary(await getToken());
+			if (summary.access !== 'allowed') {
+				status = summary.access;
 				return;
 			}
-			const summary = await trafficSummary(token);
 			pages = summary.pages ?? [];
 			windowDays = summary.window_days ?? 30;
 			status = 'ready';
@@ -64,7 +65,7 @@
 		[...graph.nodes]
 			.filter((node) => node.views > 0)
 			.sort((a, b) => b.views - a.views)
-			.slice(0, 12)
+			.slice(0, BUSIEST_PAGES)
 	);
 	const chosen = $derived(graph.nodes.find((node) => node.id === selected));
 	const total = $derived(pages.reduce((sum, p) => sum + p.views, 0));
@@ -75,19 +76,33 @@
 	}
 </script>
 
-<Seo title="Site map" noindex />
+<Seo title="Admin site map" noindex />
 
 <PageSheet
-	title="Site map"
-	intro="Every RealTalk page, linked the way the site is built. Brighter means more views, a thicker ring means more people. Last {windowDays} days."
+	title="Admin site map"
+	intro="Every RealTalk page, linked the way the site is built. Bigger means more views, a thicker ring means more people. Last {windowDays} days."
 >
 	{#if status === 'checking'}
-		<Skeleton kind="card" label="Loading the site map" />
+		<div class="admin">
+			<div class="admin__graph"><Skeleton kind="block" label="Loading the site map" /></div>
+			<aside class="admin__panel" aria-label="Page details">
+				<h2 class="admin__title">Busiest pages</h2>
+				<ol class="admin__list" aria-hidden="true">
+					{#each { length: BUSIEST_PAGES }, i (i)}<li><ListRow compact loading /></li>{/each}
+				</ol>
+			</aside>
+		</div>
+	{:else if status === 'signed-out'}
+		<EmptyState icon="lock" title="Sign in to see this page" note="Use your editor account.">
+			{#snippet action()}
+				<Button variant="outline" size="compact" href={signInHref()}>Sign in</Button>
+			{/snippet}
+		</EmptyState>
 	{:else if status === 'denied'}
 		<EmptyState
 			icon="lock"
-			title="This page isn’t available"
-			note="Only RealTalk editors can open the site map."
+			title="This account isn’t an editor"
+			note="Only RealTalk editors can open the admin site map."
 		/>
 	{:else if status === 'error'}
 		<EmptyState icon="info" title="The site map didn’t load" note="Try again in a moment.">
@@ -159,7 +174,7 @@
 		padding: var(--rt-space-4);
 		border-radius: var(--rt-radius-card);
 		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-lift);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
 		color: var(--rt-ink);
 		font-family: var(--rt-font-family);
 	}

@@ -5,18 +5,10 @@
 	import doors from './icons/doors.svg';
 	import activity from './icons/activity.svg';
 
-	/** The illustrated tab icons from canvas artboard 09, by tab id. */
 	export const profileTabIcons = { posts, replies, articles, doors, activity };
 </script>
 
 <script>
-	/**
-	 * RealTalk ProfileTabs — canvas artboard 09, under ProfileHeader. 60px tabs, 28px apart:
-	 * a 36px illustrated icon and the label; the current tab is Ink, 600, underlined in Ink,
-	 * the rest Ink 2 with icons at 72%. A tab the person doesn't have (Doors) isn't passed in.
-	 *
-	 * tabs: [{ id: 'posts' | 'replies' | 'articles' | 'doors' | …, label, icon? }]
-	 */
 	let { tabs = [], active = '', onchange } = $props();
 </script>
 

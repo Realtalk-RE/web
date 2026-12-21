@@ -1,13 +1,7 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Icon from '../Icon/Icon.svelte';
-	/**
-	 * RealTalk FigureList — canvas N3b "The numbers". A story's key figures, one per row split by
-	 * Line: the label in Ink 2 at the left, the value in 600 at the right — Up green with a rising
-	 * arrow when `up` (rule 02), otherwise Ink.
-	 *
-	 * figures: [{ label, value, up? }]
-	 */
-	let { figures = [] } = $props();
+	let { figures = [], loading = false } = $props();
 </script>
 
 <dl class="rt-figure-list">
@@ -15,7 +9,11 @@
 		<div class="rt-figure-list__row">
 			<dt>{f.label}</dt>
 			<dd class:rt-figure-list__up={f.up}>
-				{#if f.up}<Icon name="trend-up" size={14} stroke={2.5} />{/if}{f.value}
+				{#if loading}<Skeleton width="4.5rem" />{:else}{#if f.up}<Icon
+							name="trend-up"
+							size={14}
+							stroke={2.5}
+						/>{/if}{f.value}{/if}
 			</dd>
 		</div>
 	{/each}

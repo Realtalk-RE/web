@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { open, visitAsGuest } from '../../../tests/support/visitor.js';
 
 const SIZES = [
 	{ name: 'phone', width: 390, height: 844 },
@@ -10,7 +11,8 @@ for (const { name, width, height } of SIZES) {
 		test.use({ viewport: { width, height } });
 
 		test('runs a sample deal, starts another, and closes to the calculator', async ({ page }) => {
-			await page.goto('/analyze/property');
+			await visitAsGuest(page);
+			await open(page, '/analyze/property');
 			const run = page.getByRole('button', { name: 'Run the numbers' });
 			await expect(run).toBeDisabled();
 

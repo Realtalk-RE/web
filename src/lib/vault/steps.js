@@ -5,7 +5,7 @@ import {
 	LENDING_NOTICE,
 	ONE_BROKERAGE_INTAKE
 } from '#lib/companies.js';
-import { dealLines } from './deals.js';
+import { STEPS, dealLines } from './deals.js';
 
 const mail = (deal, to, subject, intro, ask) =>
 	`mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
@@ -250,3 +250,24 @@ export const STEP_ABOUT = {
 	vault:
 		'The house moves into My doors with its rent, loan and value. From here, it counts toward your portfolio and you track it with the rest of your doors.'
 };
+export function stepGroups(deal, stages = STEPS) {
+	return stages.map((stage) => {
+		const built = stepsFor(deal, stage.id).map((step) => ({
+			...step,
+			done: !!deal.checks?.[step.id],
+			custom: false
+		}));
+		const added = deal.subs
+			.filter((sub) => sub.stage === stage.id)
+			.map((sub) => ({ ...sub, note: '', actions: [], custom: true }));
+		const rows = [...built, ...added];
+		return { ...stage, rows, done: rows.filter((row) => row.done).length };
+	});
+}
+
+export function stepProgress(deal, stage) {
+	const [{ rows, done }] = stepGroups(deal, [{ id: stage }]);
+	if (!rows.length) return null;
+	const next = rows.findIndex((row) => !row.done);
+	return { done, total: rows.length, step: next + 1, name: rows[next]?.title ?? '' };
+}

@@ -375,19 +375,13 @@
 		notice = wishlist.error;
 	}
 
-	/** "Run my numbers": the cash-flow calculator with this home's price and rent filled in. */
 	async function runNumbers(listing) {
-		// A third-party home's rent estimate is fetched on demand (see getListing).
 		const rent = listing.rent ?? (await getListing(listing.id))?.rent;
 		const params = new URLSearchParams({ price: String(listing.price) });
 		if (rent) params.set('rent', String(rent));
 		goto(`/analyze/cash-flow?${params}`);
 	}
 
-	// Map tools (canvas artboard 07): the map's Compare button opens one column on the left
-	// with what to map (the info views) and what to compare (cities or homes). Desktop only.
-	// ?compare=<code> is the market Phoenix is compared with, so a comparison can be linked:
-	// it opens the tools on the Compare card, and the URL follows the chosen city.
 	const others = markets.filter((m) => m.code !== home);
 	const linkedCity = (() => {
 		const code = page.url.searchParams.get('compare');
@@ -400,7 +394,6 @@
 	let cityOther = $state(linkedCity);
 	let homeOther = $state(null);
 
-	// The tools only exist on desktop; a ?compare link opened on a phone shows the plain map.
 	let toolsShown = $derived(toolsOpen && isDesktop);
 
 	let layers = $derived(
@@ -411,7 +404,6 @@
 		{ id: 'property', label: 'Property', icon: 'home', noun: 'home' }
 	];
 
-	// One layer is always on while the tools are open: the first, if none was picked.
 	$effect(() => {
 		const count = infoViews.length;
 		if (!toolsShown || !count) return;
@@ -420,8 +412,6 @@
 		});
 	});
 
-	// Market numbers, from /api/v1/markets; asked for once, when the tools first open.
-	// A failed load returns {} and must not re-trigger this effect.
 	let profiles = $state({});
 	let profilesRequested = false;
 	$effect(() => {
@@ -430,7 +420,6 @@
 		listProfiles().then((p) => (profiles = p));
 	});
 
-	// The URL carries the city comparison while the tools are open.
 	$effect(() => {
 		const want = toolsShown ? cityOther : null;
 		untrack(() => {
@@ -443,7 +432,6 @@
 	});
 
 	const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
-	/** Bars scale to the larger of the two; a row only shows when both sides have the number. */
 	function row(label, a, b, fmt) {
 		if (typeof a !== 'number' || typeof b !== 'number') return null;
 		const max = Math.max(a, b) || 1;
@@ -459,7 +447,6 @@
 		[money(l.price), l.specs?.split(' · ').at(-1)].filter(Boolean).join(' · ');
 	const perSqFt = (l) => (l.squareFeet ? l.price / l.squareFeet : undefined);
 
-	// "This home" is the one picked on the map, else the first in the list.
 	let thisHome = $derived(selectedListing ?? listings[0] ?? null);
 	let otherHome = $derived(
 		listings.find((l) => l.id === homeOther && l.id !== thisHome?.id) ?? null

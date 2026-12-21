@@ -1,11 +1,11 @@
 <script>
 	import Seo from '#lib/Seo.svelte';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import ManagerReview from '#lib/components/ManagerReview/ManagerReview.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
-	import { listManagers, markets } from '#lib/landlord/data.js';
+	import { listManagers, markets, loadingManager } from '#lib/landlord/data.js';
 
 	let managers = $state([]);
 	let market = $state('PHX');
@@ -59,7 +59,9 @@
 					note="You can’t add a review on the web yet."
 				/>
 			{:else}
-				<Skeleton kind="card" height="8rem" count={2} label="Loading reviews" />
+				<SkeletonGroup label="Loading reviews" count={2}
+					><ManagerReview {...loadingManager} loading /></SkeletonGroup
+				>
 			{/if}
 		{/each}
 	</div>

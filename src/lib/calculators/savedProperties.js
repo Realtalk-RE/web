@@ -90,6 +90,22 @@ export function setSavedImage(address, image) {
 	return list;
 }
 
+const ANALYSIS_FIELDS = ['price', 'rent', 'down', 'rate', 'term', 'tax', 'ins'];
+
+export function setSavedNumbers(address, values) {
+	const key = addressKey(address);
+	const numbers = Object.fromEntries(
+		ANALYSIS_FIELDS.filter((field) => values[field]).map((field) => [field, values[field]])
+	);
+	const list = listSaved().map((p) => (addressKey(p.address) === key ? { ...p, ...numbers } : p));
+	try {
+		localStorage.setItem(STORE, JSON.stringify(list));
+	} catch {
+		return list;
+	}
+	return list;
+}
+
 export function setSavedBid(address, bid) {
 	const key = addressKey(address);
 	const list = listSaved().map((p) => (addressKey(p.address) === key ? { ...p, bid } : p));

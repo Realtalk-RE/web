@@ -1,5 +1,6 @@
 <script>
-	let { stats = [], size = 'title' } = $props();
+	import Skeleton from '../Skeleton/Skeleton.svelte';
+	let { stats = [], size = 'title', loading = false } = $props();
 </script>
 
 {#if stats.length}
@@ -7,7 +8,7 @@
 		{#each stats as stat (stat.label)}
 			<div class="rt-stat-strip__stat">
 				<dt>{stat.label}</dt>
-				<dd class:rt-stat-strip__value--up={stat.tone === 'up'}>{stat.value}</dd>
+				<dd class:rt-stat-strip__value--up={stat.tone === 'up'}>{#if loading}<Skeleton width="4rem" />{:else}{stat.value}{/if}</dd>
 			</div>
 		{/each}
 	</dl>

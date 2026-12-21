@@ -1,13 +1,8 @@
-/**
- * RealTalk map overlays — turns RealTalk's map data into GeoJSON the map library draws over
- * the real city: a metric grid as extruded 3D blocks, and percentage positions as places.
- * No colors here: each feature carries a `value` (0..1) the caller paints with the ramp.
- */
-
 const M_PER_DEG_LAT = 110540;
 const M_PER_DEG_LON_EQ = 111320;
+const EARTH_CIRCUMFERENCE_M = 40075016.686;
+const MAP_TILE_PX = 512;
 
-/** Local meters (x east, y south from the area's north-west corner) → { lat, lon }. */
 function areaFrame(center, widthMeters, heightMeters) {
 	const mPerDegLon = M_PER_DEG_LON_EQ * Math.cos((center.lat * Math.PI) / 180);
 	return (x, y) => ({
@@ -16,12 +11,6 @@ function areaFrame(center, widthMeters, heightMeters) {
 	});
 }
 
-/**
- * A rows × cols grid of city blocks around `center`, each a square extrusion whose height
- * follows its value.
- * @param {{ center: {lat:number, lon:number}, rows: number, cols: number, cellMeters?: number,
- *   gapMeters?: number, value: (row:number, col:number) => number, maxHeight?: number }} o
- */
 export function blockGrid(o) {
 	const cell = o.cellMeters ?? 400;
 	const gap = o.gapMeters ?? 60;
@@ -55,16 +44,9 @@ export function blockGrid(o) {
 	};
 }
 
-/**
- * A rows × cols metric grid as one smooth field (the "info view" look): a padded value grid
- * plus the four ground corners ImmersiveMap drapes it over. ImmersiveMap's `area` overlay
- * renders it to a small blurred texture colored on a token ramp — no per-cell geometry.
- * @param {{ center: {lat:number, lon:number}, rows: number, cols: number, cellMeters?: number,
- *   pad?: number, value: (row:number, col:number) => number }} o
- */
 export function areaField(o) {
 	const cell = o.cellMeters ?? 400;
-	const pad = o.pad ?? 1; // empty cells around the grid so the edges blur out to nothing
+	const emptyCellsForEdgeFade = o.pad ?? 1;
 	const W = o.cols * cell;
 	const H = o.rows * cell;
 	const at = areaFrame(o.center, W, H);
@@ -74,17 +56,17 @@ export function areaField(o) {
 		for (let c = 0; c < o.cols; c++) row.push(Math.max(0, Math.min(1, o.value(r, c))));
 		values.push(row);
 	}
-	const x0 = -pad * cell;
-	const y0 = -pad * cell;
-	const x1 = W + pad * cell;
-	const y1 = H + pad * cell;
+	const x0 = -emptyCellsForEdgeFade * cell;
+	const y0 = -emptyCellsForEdgeFade * cell;
+	const x1 = W + emptyCellsForEdgeFade * cell;
+	const y1 = H + emptyCellsForEdgeFade * cell;
 	const corner = (x, y) => {
 		const p = at(x, y);
 		return [p.lon, p.lat];
 	};
 	return {
 		values,
-		pad,
+		pad: emptyCellsForEdgeFade,
 		coordinates: [corner(x0, y0), corner(x1, y0), corner(x1, y1), corner(x0, y1)],
 		cellCenter: (row, col) => at((col + 0.5) * cell, (row + 0.5) * cell),
 		bounds: { southWest: at(-cell, H + cell), northEast: at(W + cell, -cell) },
@@ -92,14 +74,14 @@ export function areaField(o) {
 	};
 }
 
-/** A place given as percentages (0–100) across an area `spanMeters` wide around `center`. */
 export function placeInArea(center, spanMeters, xPct, yPct) {
 	return areaFrame(center, spanMeters, spanMeters)((xPct / 100) * spanMeters, (yPct / 100) * spanMeters);
 }
 
-/** The zoom at which `meters` fill about `pixels` at a latitude (512 px tiles). */
 export function zoomToFit(lat, meters, pixels = 600) {
-	return Math.log2((40075016.686 * Math.cos((lat * Math.PI) / 180) * pixels) / (512 * meters));
+	return Math.log2(
+		(EARTH_CIRCUMFERENCE_M * Math.cos((lat * Math.PI) / 180) * pixels) / (MAP_TILE_PX * meters)
+	);
 }
 
 export function circlePolygon(center, radiusMeters, steps = 72) {

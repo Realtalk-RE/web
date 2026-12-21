@@ -7,6 +7,7 @@
 
 <Sheet
 	open={squad.sheetOpen}
+	fit
 	placement="center"
 	label="Your squad"
 	onclose={() => squad.closeSheet()}

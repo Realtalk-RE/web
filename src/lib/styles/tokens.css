@@ -1,48 +1,35 @@
-/*
-  RealTalk design tokens — "Nothing left to subtract."
-  1 accent, 9 colors, 1 typeface, 4 sizes, 3 radii, 2 shadows, 6 rules.
-  See systems/design/tokens/*.md for the source of truth these mirror.
-*/
-
-/* Light is the default. `data-theme` works on any element, so a subtree (a style-guide
-   swatch, a preview) can force either theme inside the other. */
 :root,
 [data-theme='light'] {
-	/* Color — light */
-	--rt-blue: #0077ff;
-	--rt-blue-text: #005fcc;
-	--rt-up: #067647;
-	--rt-ink: #0a0a0a;
-	--rt-ink-2: #525252;
-	--rt-line: #e5e5e5;
-	--rt-wash: #f5f5f5;
+	--rt-blue: #006eee;
+	--rt-blue-text: #005dca;
+	--rt-up: #007747;
+	--rt-ink: #080b10;
+	--rt-ink-2: #4c535d;
+	--rt-line: #e2e5ea;
+	--rt-wash: #f4f6f8;
 	--rt-paper: #ffffff;
-	--rt-error: #d92d20;
+	--rt-error: #ce2320;
 	--rt-screen: #ffffff;
-	/* The accent wash, 8% → 2% top to bottom — the canvas's "Screen · light". The canvas draws
-	   screens flat on Screen and uses this wash on accent panels (a result card, the Plus
-	   column), laid over Paper: `background: var(--rt-screen-tint), var(--rt-paper)`. */
-	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.08), rgba(0, 119, 255, 0.02));
-	--rt-card-ground: #f5f5f5;
-	--rt-card-edge: #e5e5e5;
-	--rt-card-up: #067647;
-	--rt-bar-muted: #d4d4d4;
+	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 110, 238, 0.08), rgba(0, 110, 238, 0.02));
+	--rt-card-ground: #f4f6f8;
+	--rt-card-edge: #e2e5ea;
+	--rt-card-up: #007747;
+	--rt-bar-muted: #d0d4db;
 
-	--rt-cta: #0077ff;
+	--rt-cta: #006eee;
 	--rt-on-cta: #ffffff;
 
-	--rt-gold-1: #fff3bf;
-	--rt-gold-2: #f3d974;
-	--rt-gold-3: #d9a93a;
-	--rt-gold-4: #a8741f;
-	--rt-gold-5: #6b4512;
+	--rt-gold-1: #fef3bd;
+	--rt-gold-2: #f5d571;
+	--rt-gold-3: #dca83c;
+	--rt-gold-4: #ad7626;
+	--rt-gold-5: #6a4316;
 
-	/* Map ramp — maps and scores only. Five stops, light to dark. */
-	--rt-map-ramp-start: #eef3fb;
-	--rt-map-ramp-2: #c2d8f5;
-	--rt-map-ramp-3: #7fb0ee;
-	--rt-map-ramp-4: #2f7fe0;
-	--rt-map-ramp-end: #0b3d91;
+	--rt-map-ramp-start: #edf4fe;
+	--rt-map-ramp-2: #a5c9ff;
+	--rt-map-ramp-3: #5f9df8;
+	--rt-map-ramp-4: #1a6fe1;
+	--rt-map-ramp-end: #0049a2;
 	--rt-map-ramp: linear-gradient(
 		to right,
 		var(--rt-map-ramp-start),
@@ -52,30 +39,79 @@
 		var(--rt-map-ramp-end)
 	);
 
-	/* Type — Inter */
 	--rt-font-family: 'Inter', system-ui, sans-serif;
 
-	--rt-display-size: 2rem; /* 32px */
-	--rt-display-line: 2.5rem; /* 40px */
-	--rt-display-weight: 600;
-	--rt-display-tracking: -0.022em;
+	--rt-h1-size: 2.5rem;
+	--rt-h1-line: 3rem;
+	--rt-h1-weight: 600;
+	--rt-h1-tracking: -0.022em;
 
-	--rt-title-size: 1.25rem; /* 20px */
-	--rt-title-line: 1.75rem; /* 28px */
-	--rt-title-weight: 600;
-	--rt-title-tracking: -0.017em;
+	--rt-h2-size: 2rem;
+	--rt-h2-line: 2.5rem;
+	--rt-h2-weight: 600;
+	--rt-h2-tracking: -0.022em;
 
-	--rt-body-size: 0.875rem;
-	--rt-body-line: 1.25rem;
-	--rt-body-weight: 400;
-	--rt-body-tracking: -0.011em;
+	--rt-h3-size: 1.75rem;
+	--rt-h3-line: 2.25rem;
+	--rt-h3-weight: 600;
+	--rt-h3-tracking: -0.02em;
 
-	--rt-meta-size: 0.75rem;
-	--rt-meta-line: 1rem;
-	--rt-meta-weight: 400;
-	--rt-meta-tracking: -0.011em;
+	--rt-h4-size: 1.5rem;
+	--rt-h4-line: 2rem;
+	--rt-h4-weight: 600;
+	--rt-h4-tracking: -0.019em;
 
-	--rt-weight-medium: 500;
+	--rt-h5-size: 1.25rem;
+	--rt-h5-line: 1.75rem;
+	--rt-h5-weight: 600;
+	--rt-h5-tracking: -0.017em;
+
+	--rt-h6-size: 1.125rem;
+	--rt-h6-line: 1.5rem;
+	--rt-h6-weight: 600;
+	--rt-h6-tracking: -0.014em;
+
+	--rt-paragraph-large-size: 1.125rem;
+	--rt-paragraph-large-line: 1.75rem;
+	--rt-paragraph-large-weight: 400;
+	--rt-paragraph-large-tracking: -0.014em;
+
+	--rt-paragraph-medium-size: 1rem;
+	--rt-paragraph-medium-line: 1.5rem;
+	--rt-paragraph-medium-weight: 400;
+	--rt-paragraph-medium-tracking: -0.011em;
+
+	--rt-paragraph-small-size: 0.875rem;
+	--rt-paragraph-small-line: 1.25rem;
+	--rt-paragraph-small-weight: 400;
+	--rt-paragraph-small-tracking: -0.006em;
+
+	--rt-caption-size: 0.75rem;
+	--rt-caption-line: 1rem;
+	--rt-caption-weight: 400;
+	--rt-caption-tracking: 0;
+
+	--rt-display-size: var(--rt-h2-size);
+	--rt-display-line: var(--rt-h2-line);
+	--rt-display-weight: var(--rt-h2-weight);
+	--rt-display-tracking: var(--rt-h2-tracking);
+
+	--rt-title-size: var(--rt-h5-size);
+	--rt-title-line: var(--rt-h5-line);
+	--rt-title-weight: var(--rt-h5-weight);
+	--rt-title-tracking: var(--rt-h5-tracking);
+
+	--rt-body-size: var(--rt-paragraph-medium-size);
+	--rt-body-line: var(--rt-paragraph-medium-line);
+	--rt-body-weight: var(--rt-paragraph-medium-weight);
+	--rt-body-tracking: var(--rt-paragraph-medium-tracking);
+
+	--rt-meta-size: var(--rt-caption-size);
+	--rt-meta-line: var(--rt-caption-line);
+	--rt-meta-weight: var(--rt-caption-weight);
+	--rt-meta-tracking: var(--rt-caption-tracking);
+
+	--rt-weight-regular: 400;
 	--rt-weight-semibold: 600;
 
 	--rt-value-size: 2.75rem;
@@ -84,24 +120,19 @@
 	--rt-hero-size: 3.5rem;
 	--rt-hero-line: 3.75rem;
 
-	/* Shape */
 	--rt-radius-squircle-24: 1.5rem;
 	--rt-radius-squircle-40: 2.5rem;
 	--rt-radius-pill: 9999px;
 	--rt-radius-card: 1.75rem;
 	--rt-radius-well: 1.25rem;
 
-	/* Shape — the canvas draws squircles with `corner-shape: squircle` on top of these radii.
-	   Browsers without it fall back to the plain radius. */
 	--rt-corner-shape: squircle;
 
-	/* Depth — Lift: cards and menus. Raise: thumbs and floating buttons. */
 	--rt-shadow-lift:
-		0 0 0 1px rgba(10, 10, 10, 0.04), 0 2px 6px rgba(10, 10, 10, 0.04),
-		0 12px 32px rgba(10, 10, 10, 0.1);
-	--rt-shadow-raise: 0 2px 10px rgba(10, 10, 10, 0.14);
+		0 0 0 1px rgba(8, 11, 16, 0.04), 0 2px 6px rgba(8, 11, 16, 0.04),
+		0 12px 32px rgba(8, 11, 16, 0.1);
+	--rt-shadow-raise: 0 2px 10px rgba(8, 11, 16, 0.14);
 
-	/* States */
 	--rt-disabled-opacity: 0.4;
 	--rt-focus-ring: 2px solid var(--rt-blue);
 	--rt-focus-offset: 3px;
@@ -158,22 +189,22 @@
 
 [data-theme='dark'] {
 	color-scheme: dark;
-	--rt-blue: #2e8bff;
-	--rt-blue-text: #6aaeff;
-	--rt-up: #3dd68c;
-	--rt-ink: #fafafa;
-	--rt-ink-2: #a3a3a3;
-	--rt-line: #404040;
-	--rt-wash: #262626;
-	--rt-paper: #171717;
-	--rt-error: #ff6b5e;
-	--rt-screen: #171717;
-	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.04), rgba(0, 119, 255, 0));
-	--rt-card-ground: #0a0a0a;
+	--rt-blue: #3f8eff;
+	--rt-blue-text: #79afff;
+	--rt-up: #3fd68c;
+	--rt-ink: #f9fafc;
+	--rt-ink-2: #9fa5ae;
+	--rt-line: #3c414a;
+	--rt-wash: #22272d;
+	--rt-paper: #14171d;
+	--rt-error: #fd7466;
+	--rt-screen: #14171d;
+	--rt-screen-tint: linear-gradient(to bottom, rgba(0, 110, 238, 0.04), rgba(0, 110, 238, 0));
+	--rt-card-ground: #090b0f;
 	--rt-card-edge: rgba(255, 255, 255, 0.06);
-	--rt-card-up: #067647;
-	--rt-bar-muted: #525252;
-	--rt-cta: #0077ff;
+	--rt-card-up: #007747;
+	--rt-bar-muted: #4d535c;
+	--rt-cta: #006eee;
 
 	--rt-shadow-lift:
 		0 0 0 1px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.32);
@@ -182,22 +213,22 @@
 
 @media (prefers-color-scheme: dark) {
 	:root:not([data-theme='light']) {
-		--rt-blue: #2e8bff;
-		--rt-blue-text: #6aaeff;
-		--rt-up: #3dd68c;
-		--rt-ink: #fafafa;
-		--rt-ink-2: #a3a3a3;
-		--rt-line: #404040;
-		--rt-wash: #262626;
-		--rt-paper: #171717;
-		--rt-error: #ff6b5e;
-		--rt-screen: #171717;
-		--rt-screen-tint: linear-gradient(to bottom, rgba(0, 119, 255, 0.04), rgba(0, 119, 255, 0));
-		--rt-card-ground: #0a0a0a;
+		--rt-blue: #3f8eff;
+		--rt-blue-text: #79afff;
+		--rt-up: #3fd68c;
+		--rt-ink: #f9fafc;
+		--rt-ink-2: #9fa5ae;
+		--rt-line: #3c414a;
+		--rt-wash: #22272d;
+		--rt-paper: #14171d;
+		--rt-error: #fd7466;
+		--rt-screen: #14171d;
+		--rt-screen-tint: linear-gradient(to bottom, rgba(0, 110, 238, 0.04), rgba(0, 110, 238, 0));
+		--rt-card-ground: #090b0f;
 		--rt-card-edge: rgba(255, 255, 255, 0.06);
-		--rt-card-up: #067647;
-		--rt-bar-muted: #525252;
-		--rt-cta: #0077ff;
+		--rt-card-up: #007747;
+		--rt-bar-muted: #4d535c;
+		--rt-cta: #006eee;
 
 		--rt-shadow-lift:
 			0 0 0 1px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.32);
@@ -220,15 +251,6 @@ html {
 	overscroll-behavior-x: none;
 }
 
-@media (max-width: 767px) {
-	:root {
-		--rt-display-size: clamp(1.625rem, 7.4vw, 2rem);
-		--rt-display-line: calc(var(--rt-display-size) * 1.2);
-		--rt-title-size: clamp(1.0625rem, 4.8vw, 1.25rem);
-		--rt-title-line: calc(var(--rt-title-size) * 1.4);
-	}
-}
-
 body {
 	margin: 0;
 	min-width: 0;
@@ -240,8 +262,89 @@ body {
 	font-size: var(--rt-body-size);
 	line-height: var(--rt-body-line);
 	letter-spacing: var(--rt-body-tracking);
-	/* Every number lines up (rule 03 numbers get compared side by side). */
 	font-variant-numeric: tabular-nums;
+}
+
+.rt-h1 {
+	font-size: var(--rt-h1-size);
+	line-height: var(--rt-h1-line);
+	font-weight: var(--rt-h1-weight);
+	letter-spacing: var(--rt-h1-tracking);
+}
+
+.rt-h2 {
+	font-size: var(--rt-h2-size);
+	line-height: var(--rt-h2-line);
+	font-weight: var(--rt-h2-weight);
+	letter-spacing: var(--rt-h2-tracking);
+}
+
+.rt-h3 {
+	font-size: var(--rt-h3-size);
+	line-height: var(--rt-h3-line);
+	font-weight: var(--rt-h3-weight);
+	letter-spacing: var(--rt-h3-tracking);
+}
+
+.rt-h4 {
+	font-size: var(--rt-h4-size);
+	line-height: var(--rt-h4-line);
+	font-weight: var(--rt-h4-weight);
+	letter-spacing: var(--rt-h4-tracking);
+}
+
+.rt-h5 {
+	font-size: var(--rt-h5-size);
+	line-height: var(--rt-h5-line);
+	font-weight: var(--rt-h5-weight);
+	letter-spacing: var(--rt-h5-tracking);
+}
+
+.rt-h6 {
+	font-size: var(--rt-h6-size);
+	line-height: var(--rt-h6-line);
+	font-weight: var(--rt-h6-weight);
+	letter-spacing: var(--rt-h6-tracking);
+}
+
+.rt-paragraph-large {
+	font-size: var(--rt-paragraph-large-size);
+	line-height: var(--rt-paragraph-large-line);
+	font-weight: var(--rt-paragraph-large-weight);
+	letter-spacing: var(--rt-paragraph-large-tracking);
+}
+
+.rt-paragraph-medium {
+	font-size: var(--rt-paragraph-medium-size);
+	line-height: var(--rt-paragraph-medium-line);
+	font-weight: var(--rt-paragraph-medium-weight);
+	letter-spacing: var(--rt-paragraph-medium-tracking);
+}
+
+.rt-paragraph-small {
+	font-size: var(--rt-paragraph-small-size);
+	line-height: var(--rt-paragraph-small-line);
+	font-weight: var(--rt-paragraph-small-weight);
+	letter-spacing: var(--rt-paragraph-small-tracking);
+}
+
+.rt-caption {
+	font-size: var(--rt-caption-size);
+	line-height: var(--rt-caption-line);
+	font-weight: var(--rt-caption-weight);
+	letter-spacing: var(--rt-caption-tracking);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+	font-weight: var(--rt-weight-semibold);
 }
 
 button,

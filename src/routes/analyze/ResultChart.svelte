@@ -23,6 +23,7 @@
 		selected = $bindable([]),
 		loading = false,
 		error = '',
+		focus = '',
 		figure,
 		tools
 	} = $props();
@@ -66,7 +67,7 @@
 		</div>
 	{/if}
 
-	<div class="result-chart__figure">{@render figure?.()}</div>
+	{#if ready}<div class="result-chart__figure">{@render figure?.()}</div>{/if}
 
 	<div class="result-chart__stage">
 		{#if shown === 'empty'}
@@ -79,7 +80,16 @@
 		{:else if shown === 'bars'}
 			<BreakdownBars {bars} {units} />
 		{:else}
-			<StrategyChart {series} {years} {horizons} {onhorizon} bind:selected {loading} {error} />
+			<StrategyChart
+				{series}
+				{years}
+				{horizons}
+				{onhorizon}
+				bind:selected
+				{loading}
+				{error}
+				{focus}
+			/>
 		{/if}
 	</div>
 

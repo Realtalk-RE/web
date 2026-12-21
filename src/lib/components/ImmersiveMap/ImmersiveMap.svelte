@@ -1,30 +1,4 @@
 <script>
-	/**
-	 * RealTalk ImmersiveMap — the map on the web: COET's map library (@coet/map, in
-	 * ~/COET/Libraries/COETMap) painted with RealTalk's tokens. The whole planet from
-	 * OpenStreetMap: a globe when zoomed out that flattens into a tilted 3D city with
-	 * extruded buildings, terrain, fog and sky. Re-themes when the page flips light/dark.
-	 *
-	 * Drag to pan, scroll or pinch to zoom, right-drag / Ctrl-drag / two-finger drag to tilt
-	 * and rotate.
-	 *
-	 * camera:   { lat, lon, zoom, bearing, pitch } (radians) — where it starts
-	 * overlays: [{ id, type: 'extrusion' | 'fill' | 'line' | 'circle', data: GeoJSON,
-	 *             paint: (feature) => CSS color, opacity? }] — painted with tokens here
-	 *           or [{ id, type: 'area', field: areaField(…), ramp: [cssLow, cssHigh],
-	 *             opacity?, beneath?: 'roads' | 'buildings' }] — a metric grid drawn as one
-	 *             smooth, blurred color field on the ground (the info-view look)
-	 * infoView: true turns the base map neutral — the page background (white in light mode, the
-	 *           dark background in dark mode) — so only the data carries color; hillshade and
-	 *           building shading stay, so the city keeps its shape
-	 * markers:  [{ id, lat, lon }] — each drawn by the `marker` snippet over its place
-	 * coloring: { values: number[][] (0–1, rows north→south, cols west→east), center: { lat, lon },
-	 *             spanMeters, ramp: 'heat' | 'teal-red' | [css…], buildings? = true, roads? = true }
-	 *           | null — the city-builder look for certain data: the 3D buildings and roads inside
-	 *             the area take the ramp color of the value under them (ramps: ./infoRamps.js)
-	 * stations: { kind: 'police' } | null — those stations as glowing dots (color: ./infoRamps.js)
-	 *           Both need the engine's setInfoColoring / setStations; without them they do nothing.
-	 */
 	import { onMount, untrack } from 'svelte';
 	import { infoRamp, stationColor } from './infoRamps.js';
 
@@ -56,7 +30,6 @@
 		onready
 	} = $props();
 
-	// Every palette role is a token or a mix of two tokens (the ramp: maps and scores only).
 	const PALETTE_CSS = {
 		sky: 'var(--rt-screen)',
 		horizon: 'var(--rt-line)',
@@ -77,10 +50,6 @@
 		halo: 'var(--rt-paper)'
 	};
 
-	// Info view: the city in neutrals, so the data is the only color. The ground is the page's
-	// own background (Screen: white in light mode, zinc in dark), so the map sits flush with the
-	// page; buildings are Paper (a step lighter in dark) so the city keeps its shape. Shade keeps
-	// a little Ink so hills and building sides still read.
 	const INFO_PALETTE_CSS = {
 		...PALETTE_CSS,
 		land: 'var(--rt-screen)',
@@ -100,17 +69,14 @@
 	const paletteCss = () => (shown.infoView ? INFO_PALETTE_CSS : PALETTE_CSS);
 
 	let host = $state();
-	// Every palette role resolves against this element, so the map follows the page's light or
-	// dark theme — info views included.
 	const paletteHost = () => host;
-	let lib = null; // @coet/map, loaded in the browser only (MapLibre needs WebGL and a window)
+	let lib = null;
 	let map = $state(null);
 	let failed = $state(false);
 	let themeTick = $state(0);
 	const markerEls = $state({});
 	const handles = new Map();
 
-	/** Bakes each overlay's token paint into its features as a color MapLibre can read. */
 	function resolveOverlays(list) {
 		if (!host || !lib) return [];
 		const cache = new Map();
@@ -133,8 +99,7 @@
 		}));
 	}
 
-	// ── Area fields: a value grid → one blurred, token-colored texture ──────────────────
-	const AREA_PX = 24; // texture pixels per grid cell
+	const AREA_TEXTURE_PX_PER_CELL = 24;
 	const areaCache = new Map();
 
 	function resolveArea(ov, resolve) {
@@ -163,7 +128,6 @@
 		const cols = values[0]?.length ?? 0;
 		const w = cols + pad * 2;
 		const h = rows + pad * 2;
-		// 1 px per cell, padding left transparent so the field fades out at its edges.
 		const tiny = document.createElement('canvas');
 		tiny.width = w;
 		tiny.height = h;
@@ -174,14 +138,13 @@
 				t.fillRect(c + pad, r + pad, 1, 1);
 			}
 		}
-		// Upscale with smoothing, then blur, so neighbouring cells melt into each other.
 		const out = document.createElement('canvas');
-		out.width = w * AREA_PX;
-		out.height = h * AREA_PX;
+		out.width = w * AREA_TEXTURE_PX_PER_CELL;
+		out.height = h * AREA_TEXTURE_PX_PER_CELL;
 		const o = out.getContext('2d');
 		o.imageSmoothingEnabled = true;
 		o.imageSmoothingQuality = 'high';
-		const blur = AREA_PX * 0.7;
+		const blur = AREA_TEXTURE_PX_PER_CELL * 0.7;
 		if ('filter' in o) o.filter = `blur(${blur}px)`;
 		o.drawImage(tiny, 0, 0, out.width, out.height);
 		return out.toDataURL('image/png');
@@ -217,15 +180,14 @@
 				});
 				map.map.scrollZoom.setWheelZoomRate(MAP_WHEEL_ZOOM_RATE);
 				map.map.scrollZoom.setZoomRate(MAP_TRACKPAD_ZOOM_RATE);
-				// Re-theme when data-theme or the OS color scheme changes.
-				const bump = () => themeTick++;
-				const observer = new MutationObserver(bump);
+				const retheme = () => themeTick++;
+				const observer = new MutationObserver(retheme);
 				observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 				const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
-				mq?.addEventListener?.('change', bump);
+				mq?.addEventListener?.('change', retheme);
 				cleanup = () => {
 					observer.disconnect();
-					mq?.removeEventListener?.('change', bump);
+					mq?.removeEventListener?.('change', retheme);
 				};
 			})
 			.catch((error) => {
@@ -357,7 +319,6 @@
 		return lib.resolveCssPalette(paletteHost(), { c: css }).c;
 	}
 
-	/** coloring prop → the engine's setInfoColoring argument (null clears it). */
 	function resolveColoring(c) {
 		if (!c?.values?.length || !c.center || !c.spanMeters) return null;
 		const stops = Array.isArray(c.ramp) ? c.ramp : infoRamp(c.ramp);
@@ -371,7 +332,6 @@
 		};
 	}
 
-	// Keep one library marker per Svelte-rendered marker element.
 	$effect(() => {
 		if (!map) return;
 		const live = new Set();
@@ -392,7 +352,6 @@
 		}
 	});
 
-	// The camera controller, for parents that hold this component with bind:this.
 	export function zoomIn() {
 		map?.zoomBy(1);
 	}

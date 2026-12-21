@@ -613,7 +613,6 @@ export const taxCalculator = {
 		'For education and planning only. This calculator gives estimates; it isn’t tax, legal or financial advice, and using it doesn’t make you a client of RealTalk or any tax professional. It uses published 2026 federal and state rates and only the numbers you enter, and it leaves out some rules, such as the alternative minimum tax, the earned income credit and city or county taxes. Your actual tax may be different, and tax law changes often. Talk to a qualified CPA or tax professional before you make decisions or file a return.',
 	source: `IRS ${TAX_YEAR} brackets, standard deduction and capital gains rates (Rev. Proc. 2025-32), Social Security wage base $184,500 (SSA), state rates from the Tax Foundation`,
 	steps: STEPS,
-	// The "What do you have?" buttons above the questions (drawn by the calculator page).
 	picker: {
 		key: 'has',
 		title: 'What do you have?',

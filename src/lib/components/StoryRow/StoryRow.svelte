@@ -1,21 +1,26 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	let {
 		href = '#',
 		title = '',
 		dek = '',
 		meta = '',
 		image = '',
-		imageAlt = ''
+		imageAlt = '',
+		loading = false
 	} = $props();
 </script>
 
 <a class="rt-story-row" {href}>
 	<span class="rt-story-row__words">
-		<b class="rt-story-row__title">{title}</b>
-		{#if dek}<span class="rt-story-row__dek">{dek}</span>{/if}
-		{#if meta}<span class="rt-story-row__meta">{meta}</span>{/if}
+		<b class="rt-story-row__title">{#if loading}<Skeleton width="100%" lines={2} />{:else}{title}{/if}</b>
+		{#if loading}<span class="rt-story-row__dek"><Skeleton lines={2} /></span>
+		{:else if dek}<span class="rt-story-row__dek">{dek}</span>{/if}
+		{#if loading}<span class="rt-story-row__meta"><Skeleton width="8rem" /></span>
+		{:else if meta}<span class="rt-story-row__meta">{meta}</span>{/if}
 	</span>
-	{#if image}<img class="rt-story-row__image" src={image} alt={imageAlt} />{/if}
+	{#if loading}<span class="rt-story-row__image"><Skeleton kind="block" /></span>
+	{:else if image}<img class="rt-story-row__image" src={image} alt={imageAlt} />{/if}
 </a>
 
 <style>

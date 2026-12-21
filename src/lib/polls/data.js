@@ -1,11 +1,8 @@
-// "Would you buy this?" deal polls (canvas artboard 11) from apps/server's
-// /api/v1/deal-polls. Reads are public; a signed-in request also returns the viewer's own
-// vote. Votes and reasons are saved with the Clerk session token, and the server checks who
-// is voting from that token alone. Each poll is mapped onto DealPoll's props.
 import { getToken } from 'svelte-clerk';
 import { relativeTime } from '#lib/forums/api.js';
 
-/** A request failed; `status` is the HTTP status (0 for a network error). */
+const NETWORK_ERROR_STATUS = 0;
+
 export class PollError extends Error {
 	constructor(message, status) {
 		super(message);
@@ -26,7 +23,10 @@ async function request(method, path, body) {
 			body: body === undefined ? undefined : JSON.stringify(body)
 		});
 	} catch {
-		throw new PollError('Can’t reach RealTalk right now. Check your connection.', 0);
+		throw new PollError(
+			'Can’t reach RealTalk right now. Check your connection.',
+			NETWORK_ERROR_STATUS
+		);
 	}
 	const data = await res.json().catch(() => ({}));
 	if (!res.ok) throw new PollError(data?.error ?? 'Something went wrong.', res.status);
@@ -35,7 +35,6 @@ async function request(method, path, body) {
 
 const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 
-/** One /api/v1/deal-polls poll → DealPoll's props (plus id, closed, myReason). */
 export function toPoll(p) {
 	return {
 		id: p.id,
@@ -69,7 +68,6 @@ export function toPoll(p) {
 	};
 }
 
-/** Every market's polls, newest first, or [] when they can't load. */
 export async function listPolls({ market = '' } = {}) {
 	try {
 		const query = market ? `?market=${encodeURIComponent(market)}` : '';
@@ -80,7 +78,6 @@ export async function listPolls({ market = '' } = {}) {
 	}
 }
 
-/** Vote (or change a vote); '' takes it back. Resolves to the updated poll. */
 export async function vote(id, answer) {
 	const body = answer
 		? await request('PUT', `/${encodeURIComponent(id)}/vote`, { answer })

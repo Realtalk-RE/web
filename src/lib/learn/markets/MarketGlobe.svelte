@@ -1,4 +1,5 @@
 <script>
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import MapLegendChip from '#lib/components/MapComparison/MapLegendChip.svelte';
@@ -9,14 +10,7 @@
 	import { hasAnswers, misses } from './quiz.js';
 	import { isSaved, toggleSaved } from './shortlist.svelte.js';
 
-	/**
-	 * Every market on Jason's globe (ImmersiveMap): one dot per market, sized by market size and
-	 * colored by the score picked above the map (darker is better). Once the member has answered
-	 * any of Find your market's questions (`answers`), markets that don't fit fade to gray. Tap a
-	 * dot to fly there and see its card, whether it fits and why, and save it to the shortlist.
-	 * The page calls focusOn(market) to do the same from a list.
-	 */
-	let { markets = [], byId = {}, answers = {} } = $props();
+	let { markets = [], byId = {}, answers = {}, loading = false } = $props();
 
 	const KINDS = [
 		{ id: 'cashflow', label: 'Cash flow' },
@@ -26,7 +20,6 @@
 		{ id: 'brrrr', label: 'BRRRR' },
 		{ id: 'safety', label: 'Safety' }
 	];
-	// The map ramp tokens, light (low score) to dark (high score).
 	const RAMP = [
 		'var(--rt-map-ramp-start)',
 		'var(--rt-map-ramp-2)',
@@ -60,7 +53,6 @@
 			interactive: true,
 			data: {
 				type: 'FeatureCollection',
-				// Fitting and big markets last, so their dots sit on top.
 				features: [...markets]
 					.filter((m) => Number.isFinite(m.lat) && Number.isFinite(m.lon))
 					.sort(
@@ -105,14 +97,18 @@
 
 <section class="mg" aria-label="Markets on the map">
 	<div class="mg__map">
-		<ImmersiveMap
-			bind:this={map}
-			camera={US}
-			{overlays}
-			buildings={false}
-			label="Every market on a globe, colored by {label.toLowerCase()} score"
-			onmapclick={onclick}
-		/>
+		{#if loading}
+			<Skeleton kind="block" label="Loading the map" />
+		{:else}
+			<ImmersiveMap
+				bind:this={map}
+				camera={US}
+				{overlays}
+				buildings={false}
+				label="Every market on a globe, colored by {label.toLowerCase()} score"
+				onmapclick={onclick}
+			/>
+		{/if}
 
 		<div class="mg__top">
 			<SegmentedControl

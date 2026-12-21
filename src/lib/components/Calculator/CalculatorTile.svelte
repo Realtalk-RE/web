@@ -1,9 +1,4 @@
 <script>
-	/**
-	 * RealTalk CalculatorTile — canvas artboard N6 "Analyze". A calculator to pick: a Squircle
-	 * 28 tile outlined in Line, its line icon on a 10% Blue tile in Blue Text (raised in a
-	 * 3px Paper frame), the name in Body 600 and what it answers in meta Ink 2.
-	 */
 	import Icon from '../Icon/Icon.svelte';
 
 	let { href = '#', icon = 'calculator', name = '', note = '' } = $props();
@@ -20,7 +15,6 @@
 </a>
 
 <style>
-	/* Squircle 28 = Squircle 24 + 4px. */
 	.rt-calc-tile {
 		display: flex;
 		flex-direction: column;
@@ -41,7 +35,6 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 
-	/* A 16px frame 3px around a 13px tile (nested radius: outer − inset). */
 	.rt-calc-tile__frame {
 		align-self: flex-start;
 		padding: var(--rt-space-1);

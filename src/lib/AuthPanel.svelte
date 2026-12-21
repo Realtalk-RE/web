@@ -7,8 +7,8 @@
 		finalize,
 		sendCode as requestCode,
 		verifyCode as submitCode,
-		signedInPath,
-		signedUpPath
+		afterOnboardingPath,
+		signedInPath
 	} from '#lib/auth';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
@@ -16,8 +16,15 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import ProviderMark from '#lib/components/ProviderMark/ProviderMark.svelte';
 	import { goto } from '$app/navigation';
+	import OnboardingFlow from '#lib/onboarding/OnboardingFlow.svelte';
+	import { lockForAuth } from '#lib/authLock.svelte.js';
 
 	let { sheet = false, locked = false } = $props();
+
+	$effect(() => {
+		if (!sheet) return;
+		return lockForAuth(locked);
+	});
 
 	const ctx = useClerkContext();
 
@@ -27,6 +34,8 @@
 	let step = $state('form');
 	let pendingResource = $state('signIn');
 	let busy = $state(false);
+	let stage = $state('auth');
+	const onboarding = $derived(stage === 'onboarding');
 	const next = $derived(page.state.next || (page.url.searchParams.get('next') ?? ''));
 
 	const emailReady = $derived(email.trim().length > 0);
@@ -52,12 +61,11 @@
 		busy = true;
 		try {
 			const attempt = await submitCode(ctx.clerk, { pendingResource, code });
-			if (attempt.status === 'complete') {
-				const destination =
-					pendingResource === 'signUp'
-						? signedUpPath(next, localStorage)
-						: signedInPath(next, localStorage);
-				await finalize(ctx.clerk, attempt.createdSessionId, destination);
+			if (attempt.status === 'complete' && pendingResource === 'signUp') {
+				await ctx.clerk.setActive({ session: attempt.createdSessionId });
+				morphToOnboarding();
+			} else if (attempt.status === 'complete') {
+				await finalize(ctx.clerk, attempt.createdSessionId, signedInPath(next, localStorage));
 			} else {
 				error = `Additional steps required (${attempt.status}).`;
 			}
@@ -68,6 +76,20 @@
 		}
 	}
 
+	function morphToOnboarding() {
+		const enter = () => (stage = 'onboarding');
+		if (document.startViewTransition) document.startViewTransition(enter);
+		else enter();
+	}
+
+	function finishOnboarding(href) {
+		goto(afterOnboardingPath(href, localStorage));
+	}
+
+	function skipOnboarding() {
+		goto(afterOnboardingPath(next, localStorage));
+	}
+
 	function startOver() {
 		step = 'form';
 		code = '';
@@ -75,7 +97,7 @@
 	}
 
 	function close() {
-		if (locked) return;
+		if (locked || onboarding) return;
 		if (history.length > 1) history.back();
 		else goto('/');
 	}
@@ -92,7 +114,12 @@
 <svelte:head><title>Sign in · RealTalk</title></svelte:head>
 <svelte:window onkeydown={closeOnEscape} />
 
-<div class="auth" class:auth--sheet={sheet} class:auth--locked={locked}>
+<div
+	class="auth"
+	class:auth--sheet={sheet}
+	class:auth--locked={locked}
+	class:auth--onboarding={onboarding}
+>
 	<header class="auth__top">
 		<a href="/" aria-label="RealTalk home" class="auth__brand">
 			<Logo kind="lockup" tone="blue" size={28} />
@@ -107,16 +134,25 @@
 			tabindex="-1"
 			onclick={close}
 		></button>
-		<div class="auth__panel" role="dialog" aria-label="Sign in" aria-modal="true">
-			{#if !locked}
+		<div
+			class="auth__panel"
+			role="dialog"
+			aria-label={onboarding ? 'Welcome' : 'Sign in'}
+			aria-modal="true"
+		>
+			{#if !locked && !onboarding}
 				<button type="button" class="auth__close" onclick={close} aria-label="Close">
 					<Icon name="x" size={20} />
 				</button>
 			{/if}
-			{#if sheet}
+			{#if sheet && !onboarding}
 				<div class="auth__logo"><Logo kind="lockup" tone="ink" size={28} /></div>
 			{/if}
-			{#if step === 'form'}
+			{#if onboarding}
+				<div class="auth__onboarding">
+					<OnboardingFlow onfinish={finishOnboarding} onskip={skipOnboarding} />
+				</div>
+			{:else if step === 'form'}
 				<div class="auth__intro">
 					<h1 class="auth__title">Welcome back</h1>
 					<p class="auth__lede">Your deals and doors are where you left them.</p>
@@ -331,6 +367,7 @@
 		}
 		.auth__main {
 			position: relative;
+			min-height: 0;
 			padding: var(--rt-space-6);
 		}
 		.auth__scrim {
@@ -514,6 +551,61 @@
 		.auth--sheet .auth__panel,
 		.auth--sheet .auth__scrim {
 			animation: none;
+		}
+	}
+	.auth__panel {
+		view-transition-name: auth-panel;
+	}
+	.auth__onboarding {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		width: 100%;
+		max-width: var(--rt-width-narrow);
+		min-height: 0;
+	}
+	:global(::view-transition-group(auth-panel)) {
+		animation-duration: var(--rt-motion-slow);
+		animation-timing-function: var(--rt-motion-ease);
+	}
+	.auth--onboarding .auth__scrim {
+		background: color-mix(in srgb, var(--rt-ink) 48%, transparent);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+	}
+	@media (max-width: 1023px) {
+		.auth--onboarding {
+			min-height: 100dvh;
+			background: var(--rt-screen);
+			pointer-events: auto;
+		}
+		.auth--onboarding .auth__top,
+		.auth--onboarding .auth__scrim {
+			display: none;
+		}
+		.auth--onboarding .auth__main {
+			position: relative;
+			align-items: stretch;
+			min-height: 0;
+			padding: 0;
+		}
+		.auth--onboarding .auth__panel {
+			align-items: center;
+			max-width: none;
+			max-height: none;
+			height: 100%;
+			overflow-y: auto;
+			padding: var(--rt-space-5) var(--rt-gutter)
+				calc(var(--rt-space-6) + env(safe-area-inset-bottom));
+			border-radius: 0;
+			box-shadow: none;
+			background: var(--rt-screen);
+			animation: none;
+		}
+	}
+	@media (min-width: 1024px) {
+		.auth--onboarding .auth__panel {
+			max-width: calc(var(--rt-width-narrow) + var(--rt-space-8));
 		}
 	}
 </style>

@@ -1,8 +1,8 @@
 <script>
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { monthLabel } from '#lib/market/figures.js';
 
-	/** Where the numbers came from and how current they are (rule 03: every number has a source). */
-	let { sources = [], asOf = '', collapsed = false } = $props();
+	let { sources = [], asOf = '', collapsed = false, loading = false } = $props();
 </script>
 
 {#snippet list()}
@@ -14,7 +14,9 @@
 	{/each}
 {/snippet}
 
-{#if collapsed && sources.length}
+{#if loading}
+	<p class="source"><Skeleton width="16rem" /></p>
+{:else if collapsed && sources.length}
 	<details class="source source--fold">
 		<summary
 			>Sources · {sources.length}{#if monthLabel(asOf)}&nbsp;· Data as of {monthLabel(

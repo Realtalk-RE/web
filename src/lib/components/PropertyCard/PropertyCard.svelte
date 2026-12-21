@@ -1,16 +1,20 @@
 <script>
+	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import Surface from '../Surface/Surface.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import ImmersiveMap from '../ImmersiveMap/ImmersiveMap.svelte';
 
 	const MAP_STREET_ZOOM = 15;
+	const MAP_CITY_ZOOM = 11;
+	const STAT_LABELS = { rent: 'Rent', costs: 'Costs', cashFlow: 'Cash flow' };
 
 	let {
 		cityLabel = '',
-		cityHref = '#',
+		cityHref = '',
 		image = '',
 		imageAlt = '',
 		location,
+		approximate = false,
 		near = '',
 		view = $bindable('photo'),
 		price,
@@ -20,16 +24,21 @@
 		costs,
 		cashFlow,
 		caption = '',
-		sourcesHref = '#',
+		sourcesHref = '',
 		date = '',
 		size = 'default',
+		loading = false,
 		vote
 	} = $props();
 
-	const showMap = $derived(view === 'map' || !image);
-	const listingHref = $derived(sourcesHref && sourcesHref !== '#' ? sourcesHref : '');
+	const showMap = $derived(!!location && (view === 'map' || !image));
 	const camera = $derived(
-		location && { ...location, zoom: MAP_STREET_ZOOM, bearing: 0, pitch: 0 }
+		location && {
+			...location,
+			zoom: approximate ? MAP_CITY_ZOOM : MAP_STREET_ZOOM,
+			bearing: 0,
+			pitch: 0
+		}
 	);
 	const fmt = (n) => (typeof n === 'number' ? `$${n.toLocaleString('en-US')}` : n);
 	const cashFlowUp = $derived(typeof cashFlow === 'number' && cashFlow >= 0);
@@ -38,18 +47,28 @@
 			? `${cashFlow >= 0 ? '+' : '−'}$${Math.abs(cashFlow).toLocaleString('en-US')}`
 			: cashFlow
 	);
+	const isKnown = (value) => value !== undefined && value !== null && value !== '';
+	const stats = $derived(
+		loading
+			? size === 'compact'
+				? ['rent']
+				: ['rent', 'costs', 'cashFlow']
+			: Object.entries({ rent, costs, cashFlow })
+					.filter(([, value]) => isKnown(value))
+					.map(([key]) => key)
+	);
 </script>
 
 {#snippet mapOverlay()}
-	<span class="rt-property-card__pin">
+	<span class="rt-property-card__pin" class:rt-property-card__pin--area={approximate}>
 		<span class="rt-property-card__pin-label">{fmt(price)}</span>
-		<span class="rt-property-card__pin-tip"></span>
+		{#if !approximate}<span class="rt-property-card__pin-tip"></span>{/if}
 	</span>
-	{#if near}<span class="rt-property-card__near">{near}</span>{/if}
-	{#if listingHref}
+	{#if near && !approximate}<span class="rt-property-card__near">{near}</span>{/if}
+	{#if sourcesHref}
 		<a
 			class="rt-property-card__open"
-			href={listingHref}
+			href={sourcesHref}
 			target="_blank"
 			rel="noopener"
 			aria-label="Open the listing for {specs}"
@@ -60,51 +79,26 @@
 <Surface padded={false} fill>
 <article class="rt-property-card rt-property-card--{size}">
 	<div class="rt-property-card__media">
-		{#if showMap}
+		{#if loading}
+			<span class="rt-property-card__photo"><Skeleton kind="block" /></span>
+		{:else if showMap}
 			<div class="rt-property-card__map">
-				{#if camera}
-					<ImmersiveMap
-						{camera}
-						globe={false}
-						terrain={false}
-						interactive={false}
-						label="Map showing {specs}"
-						children={mapOverlay}
-					/>
-				{:else}
-					<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-						<path
-							class="rt-property-card__park"
-							d="M262 -10 C 300 60 320 120 410 150 L 410 -10 Z"
-						/>
-						<path
-							class="rt-property-card__water"
-							d="M-10 228 C 80 206 150 250 230 232 S 360 196 410 214"
-						/>
-						<g class="rt-property-card__roads">
-							<path
-								d="M-10 90H410M-10 170H410M70 -10V310M190 -10V310M310 -10V310"
-								stroke-width="10"
-							/>
-							<path d="M-10 130H410M130 -10V310M250 -10V310" stroke-width="5" />
-							<path d="M-10 290 L 410 30" stroke-width="14" />
-						</g>
-						<g class="rt-property-card__lots">
-							<rect x="82" y="102" width="40" height="22" rx="5" />
-							<rect x="142" y="140" width="40" height="22" rx="5" />
-							<rect x="202" y="102" width="40" height="22" rx="5" />
-							<rect x="262" y="180" width="40" height="22" rx="5" />
-							<rect x="82" y="180" width="40" height="22" rx="5" />
-						</g>
-					</svg>
-					{@render mapOverlay()}
-				{/if}
+				<ImmersiveMap
+					{camera}
+					globe={false}
+					terrain={false}
+					interactive={false}
+					label={approximate ? `Map of ${cityLabel}` : `Map showing ${specs}`}
+					children={mapOverlay}
+				/>
 			</div>
-		{:else}
+		{:else if image}
 			<img class="rt-property-card__photo" src={image} alt={imageAlt} referrerpolicy="no-referrer" />
+		{:else}
+			<span class="rt-property-card__photo rt-property-card__photo--empty"><Icon name="home" size={24} /></span>
 		{/if}
 
-		{#if image}
+		{#if image && location}
 			<div class="rt-property-card__views" role="group" aria-label="View">
 				<button type="button" aria-pressed={view === 'photo'} onclick={() => (view = 'photo')}>
 					Photo
@@ -114,38 +108,54 @@
 				</button>
 			</div>
 		{/if}
-		{#if cityLabel}<a class="rt-property-card__city" href={cityHref}>{cityLabel}</a>{/if}
+		{#if cityLabel}
+			<svelte:element
+				this={cityHref ? 'a' : 'span'}
+				class="rt-property-card__city"
+				href={cityHref || undefined}
+			>{cityLabel}</svelte:element>
+		{/if}
 	</div>
 
 	<div class="rt-property-card__body">
 		<div>
 			<div class="rt-property-card__price">
-				<span class="rt-property-card__price-now">{fmt(price)}</span>
+				<span class="rt-property-card__price-now">{#if loading}<Skeleton width="8rem" />{:else}{fmt(price)}{/if}</span>
 				{#if originalPrice}<s>{fmt(originalPrice)}</s>{/if}
 			</div>
-			<span class="rt-property-card__specs">{specs}</span>
+			<span class="rt-property-card__specs">{#if loading}<Skeleton width="12rem" />{:else}{specs}{/if}</span>
 		</div>
 
-		<div class="rt-property-card__stats">
-			<div class="rt-property-card__stat">
-				<span>Rent</span><b>{fmt(rent)}</b>
+		{#if stats.length}
+			<div class="rt-property-card__stats" style:--stat-count={stats.length}>
+				{#each stats as stat (stat)}
+					<div class="rt-property-card__stat">
+						<span>{STAT_LABELS[stat]}</span>
+						{#if loading}
+							<b><Skeleton width="3.5rem" /></b>
+						{:else if stat === 'cashFlow'}
+							<b class="rt-property-card__cash" class:rt-property-card__cash--up={cashFlowUp}>
+								<Icon name={cashFlowUp ? 'trend-up' : 'trend-down'} size={16} />{cashFlowLabel}
+							</b>
+						{:else}
+							<b>{fmt(stat === 'rent' ? rent : costs)}</b>
+						{/if}
+					</div>
+				{/each}
 			</div>
-			<div class="rt-property-card__stat">
-				<span>Costs</span><b>{fmt(costs)}</b>
-			</div>
-			<div class="rt-property-card__stat">
-				<span>Cash flow</span>
-				<b class="rt-property-card__cash" class:rt-property-card__cash--up={cashFlowUp}>
-					<Icon name={cashFlowUp ? 'trend-up' : 'trend-down'} size={16} />{cashFlowLabel}
-				</b>
-			</div>
-		</div>
+		{/if}
 
 		{#if vote}{@render vote()}{/if}
-		{#if caption}<span class="rt-property-card__caption">{caption}</span>{/if}
-		<a class="rt-property-card__source" href={sourcesHref}>
-			Sources{#if date}&nbsp;· {date}{/if}
-		</a>
+		{#if loading && size === 'compact'}
+			<span class="rt-property-card__caption"><Skeleton width="8rem" /></span>
+		{:else if caption}<span class="rt-property-card__caption">{caption}</span>{/if}
+		{#if loading && size === 'compact'}
+			<span class="rt-property-card__source"><Skeleton width="7rem" /></span>
+		{:else if sourcesHref}
+			<a class="rt-property-card__source" href={sourcesHref} target="_blank" rel="noopener">
+				Sources{#if date}&nbsp;· {date}{/if}
+			</a>
+		{/if}
 	</div>
 </article>
 </Surface>
@@ -180,12 +190,6 @@
 		overflow: hidden;
 		background: var(--rt-wash);
 	}
-	.rt-property-card__map > svg {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-	}
 	.rt-property-card__map :global(.rt-immersive-map) {
 		position: absolute;
 		inset: 0;
@@ -200,24 +204,11 @@
 		outline: var(--rt-focus-ring);
 		outline-offset: calc(-1 * var(--rt-focus-offset));
 	}
-	.rt-property-card__park {
-		fill: var(--rt-up);
-		fill-opacity: 0.18;
-	}
-	.rt-property-card__water {
-		fill: none;
-		stroke: var(--rt-blue);
-		stroke-opacity: 0.28;
-		stroke-width: 10;
-		stroke-linecap: round;
-	}
-	.rt-property-card__roads {
-		fill: none;
-		stroke: var(--rt-paper);
-		stroke-linecap: round;
-	}
-	.rt-property-card__lots {
-		fill: var(--rt-line);
+	.rt-property-card__photo--empty {
+		display: grid;
+		place-items: center;
+		background: var(--rt-wash);
+		color: var(--rt-ink-2);
 	}
 
 	.rt-property-card__pin {
@@ -230,14 +221,19 @@
 		align-items: center;
 		filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--rt-ink) 24%, transparent));
 	}
+	.rt-property-card__pin--area {
+		transform: translate(-50%, -50%);
+	}
 	.rt-property-card__pin-label {
+		display: flex;
+		align-items: center;
 		height: 2rem;
 		padding: 0 0.75rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-ink);
 		color: var(--rt-paper);
 		font-size: var(--rt-meta-size);
-		line-height: var(--rt-title-line);
+		line-height: var(--rt-meta-line);
 		font-weight: 600;
 	}
 	.rt-property-card__pin-tip {
@@ -290,9 +286,11 @@
 	.rt-property-card__city {
 		top: 0.75rem;
 		left: 0.75rem;
-		height: 2rem;
+		display: flex;
+		align-items: center;
+		height: 2.125rem;
 		padding: 0 var(--rt-space-4);
-		line-height: var(--rt-title-line);
+		line-height: var(--rt-meta-line);
 		font-weight: 600;
 		color: var(--rt-ink);
 		text-decoration: none;
@@ -334,16 +332,15 @@
 
 	.rt-property-card__stats {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		padding: 0.75rem 0;
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
+		grid-template-columns: repeat(var(--stat-count, 3), minmax(0, 1fr));
 	}
 	.rt-property-card__stat {
 		display: flex;
 		flex-direction: column;
 		padding: 0 1rem;
+	}
+	.rt-property-card__stat:first-child {
+		padding-left: 0;
 	}
 	.rt-property-card__stat + .rt-property-card__stat {
 		border-left: 1px solid var(--rt-line);
@@ -384,7 +381,6 @@
 	.rt-property-card--compact .rt-property-card__photo,
 	.rt-property-card--compact .rt-property-card__map {
 		aspect-ratio: 16 / 9;
-		border-radius: calc(var(--rt-radius-squircle-24) - 0.375rem);
 	}
 	.rt-property-card--compact .rt-property-card__body {
 		gap: 0.5rem;
@@ -396,18 +392,13 @@
 		font-weight: var(--rt-title-weight);
 		letter-spacing: var(--rt-title-tracking);
 	}
-	.rt-property-card--compact .rt-property-card__stats {
-		padding: 0.5rem 0;
-	}
-	.rt-property-card--compact .rt-property-card__stat {
+	.rt-property-card--compact .rt-property-card__stat:not(:first-child) {
 		padding: 0 0.75rem;
 	}
 	.rt-property-card--compact .rt-property-card__city {
 		top: 0.5rem;
 		left: 0.5rem;
-		height: 1.75rem;
 		padding: 0 0.75rem;
-		line-height: 1.75rem;
 	}
 	.rt-property-card--compact .rt-property-card__views {
 		top: 0.5rem;
@@ -436,16 +427,6 @@
 			min-width: 0;
 			justify-content: center;
 			padding: 0.5rem 0.75rem;
-		}
-	}
-
-	@media (max-width: 767px) {
-		.rt-property-card:not(.rt-property-card--compact) {
-			border-radius: calc(var(--rt-radius-squircle-24) - 1rem);
-		}
-		.rt-property-card:not(.rt-property-card--compact) .rt-property-card__photo,
-		.rt-property-card:not(.rt-property-card--compact) .rt-property-card__map {
-			border-radius: calc(calc(var(--rt-radius-squircle-24) - 1rem) - 0.25rem);
 		}
 	}
 </style>

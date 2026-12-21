@@ -16,13 +16,11 @@ export function rehabHref(id, values = {}, address = '') {
 	return `/analyze/rehab?${params}`;
 }
 
-/** The deal this rehab is being priced for, from `?for=`. */
 export function dealFor(url) {
 	const id = url.searchParams.get('for');
 	return REHAB_FOR[id] ? { id, name: REHAB_FOR[id] } : null;
 }
 
-/** Back to the deal, with the rehab budget once there is one. */
 export function backHref(deal, total) {
 	const params = new URLSearchParams();
 	if (total > 0) {
@@ -32,7 +30,6 @@ export function backHref(deal, total) {
 	return cashFlowHref(deal.id, String(params));
 }
 
-/** The rehab budget a Cash flow page link brings back from the Rehab estimator, if any. */
 export function returnedRehab(url) {
 	if (url.searchParams.get('from') !== 'rehab') return '';
 	const rehab = url.searchParams.get('rehab') ?? '';

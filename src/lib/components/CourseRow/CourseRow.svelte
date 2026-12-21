@@ -70,6 +70,9 @@
 		min-width: 0;
 	}
 	.rt-course-row__name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		font-weight: var(--rt-title-weight);

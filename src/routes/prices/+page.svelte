@@ -1,6 +1,6 @@
 <script>
 	import Seo from '#lib/Seo.svelte';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import PriceReport from '#lib/components/PriceReport/PriceReport.svelte';
@@ -17,6 +17,7 @@
 	let zip = $state('');
 	let prices = $state([]);
 	let source = $state('');
+	let pricesFor = $state('');
 	let loaded = $state(false);
 	let adding = $state(false);
 	let thanks = $state('');
@@ -38,6 +39,7 @@
 			if (current !== zip) return;
 			prices = report.prices;
 			source = report.source;
+			pricesFor = current;
 		});
 	});
 
@@ -87,7 +89,14 @@
 		{/if}
 
 		{#if zips.length}
-			<PriceReport {zips} bind:zip {prices} {source} onaction={startAdding} />
+			<PriceReport
+				{zips}
+				bind:zip
+				{prices}
+				{source}
+				loading={pricesFor !== zip}
+				onaction={startAdding}
+			/>
 		{:else if loaded}
 			<p class="prices__note">
 				No zip has enough reports to show yet. A price appears once three members have reported it.
@@ -98,7 +107,7 @@
 				</div>
 			{/if}
 		{:else}
-			<Skeleton kind="text" count={3} label="Loading prices" />
+			<SkeletonGroup label="Loading prices"><PriceReport loading /></SkeletonGroup>
 		{/if}
 	</div>
 </PageSheet>

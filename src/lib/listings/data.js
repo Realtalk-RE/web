@@ -1,24 +1,21 @@
-// Homes for sale from apps/server's GET /api/v1/listings: member-posted listings merged with
-// RentCast's active listings, each linking to where the home is actually listed (Zillow,
-// Redfin, ...). Mapped here onto the shape SearchMap / ListingDetail / the forum composer use.
 import { getToken } from 'svelte-clerk';
 import { cached } from '#lib/cache.js';
 
-// SearchMap lays x/y pins (0-100) across an area this many meters wide around the market's
-// center — the same constant it uses, so a pin's x/y lands on its real coordinate.
-const AREA_METERS = 9000;
+const SEARCH_MAP_AREA_METERS = 9000;
 const M_PER_DEG_LAT = 110540;
 const M_PER_DEG_LON_EQ = 111320;
 
 const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 const clampPct = (v) => Math.max(0, Math.min(100, v));
 
-/** { lat, lon } → x/y percent across the area around `center` (inverse of placeInArea). */
 function toAreaPercent(center, lat, lon) {
 	const mPerDegLon = M_PER_DEG_LON_EQ * Math.cos((center.latitude * Math.PI) / 180);
-	const xMeters = (lon - center.longitude) * mPerDegLon + AREA_METERS / 2;
-	const yMeters = (center.latitude - lat) * M_PER_DEG_LAT + AREA_METERS / 2;
-	return { x: clampPct((xMeters / AREA_METERS) * 100), y: clampPct((yMeters / AREA_METERS) * 100) };
+	const xMeters = (lon - center.longitude) * mPerDegLon + SEARCH_MAP_AREA_METERS / 2;
+	const yMeters = (center.latitude - lat) * M_PER_DEG_LAT + SEARCH_MAP_AREA_METERS / 2;
+	return {
+		x: clampPct((xMeters / SEARCH_MAP_AREA_METERS) * 100),
+		y: clampPct((yMeters / SEARCH_MAP_AREA_METERS) * 100)
+	};
 }
 
 function specsOf(l) {
@@ -183,10 +180,6 @@ export async function listListings(market = 'PHX', bbox = '') {
 	}
 }
 
-/**
- * One home with its rent estimate filled in. The list leaves a third-party home's rent blank
- * until someone opens it, to spare the data provider's quota. Null when it can't load.
- */
 export async function getListing(id, center) {
 	try {
 		const res = await fetch(`/api/v1/listings/${encodeURIComponent(id)}`);
@@ -198,15 +191,6 @@ export async function getListing(id, center) {
 	}
 }
 
-// Info views for the map — neighborhood metrics as a rows × cols grid (0..1) laid over the
-// same 9 km search area as the pins, from GET /api/v1/markets/{code}/layers: rent growth and
-// median price by zip (Zillow), blended across the grid. Each view carries its source and
-// month (rule 03). Crime comes from FBI agency reports, so it is agency-level, not per block.
-
-// How each layer is painted, picked here by layer id. Zillow's zip data is certain, so it
-// colors the 3D buildings and roads (look: 'buildings'); the ramp is named, never a color —
-// the colors live in the design system's ImmersiveMap/infoRamps.js. `ramp` (token pair) stays
-// for callers that only know two-color ramps.
 const LOOKS = {
 	'rent-growth': { look: 'buildings', rampName: 'blue', icon: 'growth' },
 	flood: { look: 'buildings', rampName: 'blue', icon: 'waves' },
@@ -223,7 +207,6 @@ const RAMPS = {
 	price: BLUE_RAMP
 };
 
-/** "+3.1%" / "−1.9%" for a percent layer; "$356k" / "$1.29M" for a dollar layer. */
 function layerLabel(kind, value) {
 	if (kind === 'score') return `${Math.round(value)}% proficient`;
 	if (kind === 'rate') return `${Math.round(value).toLocaleString('en-US')} per 100k`;
@@ -241,7 +224,6 @@ const monthLabel = (ym) =>
 			})
 		: '';
 
-/** One /layers item → a SearchMap info view. */
 export function toInfoView(layer) {
 	return {
 		id: layer.id,
@@ -256,7 +238,6 @@ export function toInfoView(layer) {
 	};
 }
 
-/** A market's info views (default Phoenix), or [] when they can't load or aren't in yet. */
 export async function listInfoViews(market = 'PHX') {
 	try {
 		const res = await fetch(`/api/v1/markets/${encodeURIComponent(market)}/layers`);

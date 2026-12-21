@@ -216,6 +216,7 @@
 		display: block;
 		height: 100%;
 		border-radius: inherit;
+		corner-shape: inherit;
 		background: var(--rt-ink);
 	}
 	.rt-jump__clear-slot {

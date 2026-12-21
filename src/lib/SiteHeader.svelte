@@ -307,7 +307,7 @@
 	}
 
 	@media (min-width: 768px) {
-		:global(.app-shell--menu-open) .site-header--desktop {
+		.site-header--desktop {
 			margin-left: calc(var(--rail-width) * -1);
 			width: calc(100% + var(--rail-width));
 		}

@@ -15,7 +15,6 @@ const FORM_NAMES = [
 	['units', 'doors']
 ];
 
-/** @param {string} detail */
 function validationSentence(detail) {
 	let text = detail.slice(VALIDATION_PREFIX.length);
 	const renamed = FORM_NAMES.find(([serverName]) => text.startsWith(serverName));
@@ -23,7 +22,6 @@ function validationSentence(detail) {
 	return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
-/** @param {number} status */
 function reasonFor(status) {
 	if (status === 0) return 'Check your connection and try again.';
 	if (status === 401) return 'Your session ended. Sign in again.';
@@ -33,11 +31,6 @@ function reasonFor(status) {
 	return `The server returned error ${status}. Try again.`;
 }
 
-/**
- * @param {keyof typeof ACTIONS} action
- * @param {number} status
- * @param {string} [detail]
- */
 export function errorMessage(action, status, detail = '') {
 	if (status === 404 && CHANGES_ONE_PROPERTY.has(action)) {
 		return 'This property is no longer in your doors.';

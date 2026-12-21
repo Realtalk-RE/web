@@ -19,8 +19,9 @@
 	});
 
 	function openActivity() {
+		const href = ownAction ? ownAction.href : ACTIVITY_HREF;
 		dismiss();
-		goto(ownAction ? ownAction.href : ACTIVITY_HREF);
+		goto(href);
 	}
 </script>
 

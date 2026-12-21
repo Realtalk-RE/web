@@ -1,3 +1,5 @@
+import { featureOn } from '#lib/features.js';
+
 export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
 	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
@@ -9,6 +11,8 @@ export const SECTIONS = [
 ];
 
 export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' };
+
+export const ADMIN_MAP = { label: 'Admin site map', href: '/admin' };
 
 export const MENU_TAB = { id: 'menu', label: 'Menu', icon: 'menu', menu: true };
 
@@ -73,14 +77,13 @@ const MENU_ITEMS = {
 		{ label: 'Wishlist', href: '/wishlist' }
 	],
 	learn: [
-		{ label: 'Start here', href: '/learn?tab=start-here' },
-		{ label: 'Training paths', href: '/learn/training' },
-		{ label: 'Strategies', href: '/learn?tab=strategies' },
-		{ label: 'Analyzing deals', href: '/learn?tab=analyzing' },
-		{ label: 'Fundamentals', href: '/learn?tab=fundamentals' },
-		{ label: 'The economy', href: '/learn?tab=economy' },
+		{ label: 'Your learning path', href: '/learn' },
+		{ label: 'Ways to invest', href: '/learn/strategies' },
+		{ label: 'Analyzing a deal', href: '/learn/deal-analysis' },
+		{ label: 'Financing', href: '/learn/financing' },
+		{ label: 'Economics', href: '/learn/economics' },
 		{ label: 'Construction', href: '/learn/construction' },
-		{ label: 'Support services', href: '/learn?tab=support-services' }
+		{ label: 'Property management', href: '/learn/property-management' }
 	],
 	forums: [{ label: 'All forums', href: '/forums' }],
 	podcasts: [
@@ -185,7 +188,7 @@ export const MENU = SECTIONS.filter((s) => MENU_ITEMS[s.id]).map((s) => ({
 }));
 
 export const MENU_EXTRAS = [
-	{ label: 'Today’s rates', href: '/rates' },
+	...(featureOn('rates') ? [{ label: 'Today’s rates', href: '/rates' }] : []),
 	PAGES.guides,
 	PAGES.ask,
 	PAGES.mentorship,
@@ -195,3 +198,20 @@ export const MENU_EXTRAS = [
 	PAGES.trust,
 	PAGES.membership
 ];
+
+export function currentMenuHref(url) {
+	const links = [...MENU.flatMap((group) => group.items), ...MENU_EXTRAS, SITE_MAP, ADMIN_MAP];
+	let best = { href: '', score: [0, 0] };
+	for (const { href } of links) {
+		const link = new URL(href, url);
+		if (!within(url.pathname, link.pathname)) continue;
+		if (link.hash && link.hash !== url.hash) continue;
+		const params = [...link.searchParams];
+		if (!params.every(([key, value]) => url.searchParams.get(key) === value)) continue;
+		const score = [link.pathname.length, params.length + (link.hash ? 1 : 0)];
+		const closer =
+			score[0] > best.score[0] || (score[0] === best.score[0] && score[1] > best.score[1]);
+		if (closer) best = { href, score };
+	}
+	return best.href;
+}

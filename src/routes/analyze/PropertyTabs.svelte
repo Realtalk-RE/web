@@ -15,5 +15,5 @@
 	{options}
 	{active}
 	label="Property tools"
-	onchange={(id) => goto(`/analyze/${id}`, { noScroll: true })}
+	onchange={(id) => goto(`/analyze/${id}`, { reset: false })}
 />

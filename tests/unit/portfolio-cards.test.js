@@ -1,11 +1,9 @@
+import './support/stubClerk.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-	PORTFOLIO_GROUPS,
-	figureGroups,
-	snapshotFigures,
-	totalsOf
-} from '../../src/lib/portfolio/holdings.js';
+
+const { PORTFOLIO_GROUPS, figureGroups, snapshotFigures, totalsOf } =
+	await import('../../src/lib/portfolio/holdings.js');
 
 const owned = {
 	id: 'a',

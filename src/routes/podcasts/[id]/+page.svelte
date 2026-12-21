@@ -63,7 +63,15 @@
 
 {#if loading}
 	<PageSheet title="Podcasts">
-		<Skeleton kind="block" height="24rem" label="Loading episode" />
+		<div class="episode__stage">
+			<div class="episode__player episode__player--loading">
+				<Skeleton kind="block" label="Loading episode" />
+			</div>
+			<p class="episode__summary"><Skeleton lines={3} /></p>
+			<div class="episode__links">
+				<Button variant="tint" href="/analyze">Run your own numbers</Button>
+			</div>
+		</div>
 	</PageSheet>
 {:else if !episode}
 	<PageSheet title="Podcasts">
@@ -234,6 +242,10 @@
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-ink);
 		box-shadow: var(--rt-shadow-lift);
+	}
+	.episode__player--loading {
+		background: none;
+		box-shadow: none;
 	}
 	.episode__summary {
 		margin: 0;

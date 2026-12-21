@@ -1,6 +1,6 @@
+import { untrack } from 'svelte';
 import { listWishlist, removeHome, saveHome } from './api.js';
 
-/** @type {Array<{ id: string, market: string, title: string, specs: string, image: string, price: number, savedAt: string }>} */
 let items = $state([]);
 let status = $state('idle');
 let error = $state('');
@@ -15,12 +15,12 @@ export const wishlist = {
 	get error() {
 		return error;
 	},
-	/** @param {string} id */
 	has(id) {
 		return items.some((item) => item.id === id);
 	},
 	async load() {
-		if (status === 'loading' || status === 'loaded') return;
+		const current = untrack(() => status);
+		if (current === 'loading' || current === 'loaded') return;
 		status = 'loading';
 		error = '';
 		try {
@@ -36,11 +36,6 @@ export const wishlist = {
 		status = 'idle';
 		error = '';
 	},
-	/**
-	 * @param {string} market
-	 * @param {{ id: string, title?: string, specs?: string, image?: string, price: number }} listing
-	 * @param {boolean} saved
-	 */
 	async set(market, listing, saved) {
 		const before = items;
 		error = '';
