@@ -18,6 +18,7 @@
 	import { FREE_LOOKS, useLook } from './freeLooks.js';
 	import AddToFunnel from './AddToFunnel.svelte';
 	import DealReceipt from './DealReceipt.svelte';
+	import DealCard from '#lib/components/DealCard/DealCard.svelte';
 	import { isSaved, saveDeal } from './dealSave.svelte.js';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -883,6 +884,12 @@
 		summaryNow ? formatValue(summaryNow.value, summaryNow.format) : ''
 	);
 
+	const cardValue = $derived.by(() => {
+		if (!ready) return '';
+		if (!isCash && summaryNow) return `${summaryFigure}${summaryNow.per ?? ''}`;
+		return `${up ? '' : '−'}${money(Math.abs(r.cashFlow))}/mo`;
+	});
+
 	const nextField = $derived(missing[0] ?? null);
 
 	$effect(() => {
@@ -1256,6 +1263,16 @@
 	/>
 {/snippet}
 
+{#snippet seeResult()}
+	<span
+		class="quick__who-action"
+		class:quick__who-action--bad={!resultGood}
+		class:quick__who-action--shake={shaking}
+	>
+		<Button variant="primary" size="compact" onclick={showResult}>See result</Button>
+	</span>
+{/snippet}
+
 {#snippet resultFigure()}
 	{#if ready && !isCash && summaryNow}
 		<span class="quick__headline">
@@ -1265,6 +1282,7 @@
 				></span
 			>
 			{@render david(summaryNow.value >= 0)}
+			{@render seeResult()}
 		</span>
 		{@render returnBox()}
 		{#if !chartBanner}
@@ -1282,6 +1300,7 @@
 				></span
 			>
 			{@render david(up)}
+			{@render seeResult()}
 		</span>
 		{@render returnBox()}
 		{#if !chartBanner}
@@ -1626,6 +1645,16 @@
 						><Icon name="arrow-right" size={18} /> See your deal card</Button
 					>
 				{:else}
+					{#if ready}
+						<div class="quick__card-sample" aria-label="Sample deal card">
+							<span class="quick__meta">Your deal card</span>
+							<DealCard
+								title={title || address || 'This property'}
+								sub="{current.name} · Watchlist"
+								value={cardValue}
+							/>
+						</div>
+					{/if}
 					<Button variant="tint" onclick={createDealCard}
 						><Icon name="plus" size={18} /> Create deal card</Button
 					>
@@ -1635,22 +1664,15 @@
 	</section>
 
 	<section class="quick__top" aria-live="polite">
-		<div class="quick__who">
-			<span class="quick__stack">
-				{#if title}<h1>{title}</h1>{/if}
-				{#if title && address.trim()}<span class="quick__sub">{address.trim()}</span>{/if}
-				<span class="quick__heading">{isCash ? 'Net cash flow' : current.name}</span>
-			</span>
-			{#if ready}
-				<span
-					class="quick__who-action"
-					class:quick__who-action--bad={!resultGood}
-					class:quick__who-action--shake={shaking}
-				>
-					<Button variant="primary" size="compact" onclick={showResult}>See result</Button>
+		{#if title || !isCash}
+			<div class="quick__who">
+				<span class="quick__stack">
+					{#if title}<h1>{title}</h1>{/if}
+					{#if title && address.trim()}<span class="quick__sub">{address.trim()}</span>{/if}
+					{#if !isCash}<span class="quick__heading">{current.name}</span>{/if}
 				</span>
-			{/if}
-		</div>
+			</div>
+		{/if}
 		<ResultChart
 			{ready}
 			missing={missing.map((f) => f.name)}
@@ -2048,8 +2070,8 @@
 		padding-bottom: var(--rt-space-5);
 	}
 	.quick__who-action {
-		align-self: flex-start;
-		margin-left: auto;
+		align-self: center;
+		flex: none;
 	}
 	.quick__who-action--bad :global(.rt-button) {
 		background: var(--rt-error);
@@ -2116,8 +2138,18 @@
 		font-weight: 600;
 		letter-spacing: -0.035em;
 	}
+	.quick__card-sample {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-3);
+		border-radius: var(--rt-space-4);
+		border: 2px dashed var(--rt-line);
+		pointer-events: none;
+	}
 	.quick__headline {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--rt-space-4);
 	}
