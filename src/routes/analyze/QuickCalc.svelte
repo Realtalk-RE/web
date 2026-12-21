@@ -1402,7 +1402,23 @@
 			{#each FIELDS as f (f.key)}
 				{#if groupStarts[f.key]}
 					<li class="quick__group">
-						<h3>{groupStarts[f.key].label}</h3>
+						<h3>
+							{groupStarts[f.key].label}
+							{#if groupStarts[f.key].loan}
+								<a
+									class="quick__loan-help"
+									href={loanOfficer.href}
+									target="_blank"
+									rel="noopener"
+									aria-label="Review my loan options with a licensed loan officer"
+								>
+									<Icon name="help" size={16} />
+									<span class="quick__loan-tip" role="tooltip"
+										>Review my loan options with a licensed loan officer</span
+									>
+								</a>
+							{/if}
+						</h3>
 						{#if groupStarts[f.key].note}<span>{groupStarts[f.key].note}</span>{/if}
 					</li>
 				{/if}
@@ -2303,6 +2319,42 @@
 		font-weight: var(--rt-title-weight);
 		color: var(--rt-ink-2);
 		text-transform: uppercase;
+	}
+	.quick__group h3 {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+	}
+	.quick__loan-help {
+		position: relative;
+		display: inline-grid;
+		place-items: center;
+		color: var(--rt-blue-text);
+		text-transform: none;
+	}
+	.quick__group .quick__loan-tip {
+		position: absolute;
+		z-index: var(--rt-z-raised);
+		left: 0;
+		bottom: calc(100% + var(--rt-space-2));
+		width: max-content;
+		max-width: 16rem;
+		padding: var(--rt-space-2) var(--rt-space-3);
+		border-radius: var(--rt-space-2);
+		background: var(--rt-ink);
+		color: var(--rt-paper);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		letter-spacing: normal;
+		font-weight: var(--rt-title-weight);
+		text-align: left;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity var(--rt-motion) ease-out;
+	}
+	.quick__loan-help:hover .quick__loan-tip,
+	.quick__loan-help:focus-visible .quick__loan-tip {
+		opacity: 1;
 	}
 	.quick__group span {
 		font-size: var(--rt-meta-size);
