@@ -40,7 +40,9 @@
 		setNotes,
 		setStage,
 		setSubDone,
-		markOf
+		markOf,
+		MENU_STAGES,
+		stageOfMark
 	} from './deals.js';
 	import { closeDeal } from './closeDeal.js';
 	import { stepsFor } from './steps.js';
@@ -325,9 +327,9 @@
 					>
 				{:else}
 					<StageMenu
-						stages={BOARD}
-						value={deal.stage}
-						onchange={move}
+						stages={MENU_STAGES}
+						value={markOf(deal.stage)}
+						onchange={(mark) => changeStage(stageOfMark(mark))}
 						removeLabel="Pass"
 						onremove={pass}
 					/>

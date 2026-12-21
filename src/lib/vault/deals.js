@@ -54,6 +54,8 @@ export const VAULT_STEP = {
 };
 export const BOARD = [WATCH_STEP, ...STEPS];
 export const markOf = (stage) => (stage === 'prep' ? 'vault' : stage);
+export const stageOfMark = (mark) => (mark === 'vault' ? 'prep' : mark);
+export const MENU_STAGES = BOARD.map((stage) => ({ ...stage, id: markOf(stage.id) }));
 export const NEXT_STAGE = { watch: 'analyze', analyze: 'offer', offer: 'escrow', escrow: 'prep' };
 
 const OLD_STAGES = {

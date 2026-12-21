@@ -72,14 +72,20 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 			.click();
 		await page.getByRole('menuitemradio', { name: to }).click();
 	};
+	const openDeal = async (name) => {
+		await column(name).getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
+	};
 	await expect(
 		column('Watchlist, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
 	).toBeVisible();
+	const tray = await board.getByRole('complementary', { name: 'Watchlist tray' }).boundingBox();
+	const firstStage = await column('Analyze, 0 deals').boundingBox();
+	expect(tray.x + tray.width).toBeLessThan(firstStage.x);
 	await moveTo('Watchlist, 1 deal', 'Analyze');
+	await expect(column('Analyze, 1 deal').getByText('1', { exact: true })).toHaveCount(2);
 	await moveTo('Analyze, 1 deal', 'Offer');
 	await expect(page).toHaveURL(/\/deals$/);
-	await column('Offer, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
-
+	await openDeal('Offer, 1 deal');
 	await expect(page).toHaveURL(/\/deals\/property/);
 	await expect(
 		page.getByRole('heading', { name: '12 Elm St, Phoenix, AZ 85001', level: 1 })
@@ -89,27 +95,29 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 		/^mailto:Intake@TheOneBrokerage\.com/
 	);
 	await expect(page.getByText('NMLS #2142653').first()).toBeVisible();
-	await page.getByLabel('Add your own step to Offer').fill('Ask about the roof');
-	await page.getByRole('button', { name: 'Add', exact: true }).first().click();
-	await expect(page.getByText('Ask about the roof')).toBeVisible();
+	const ownStep = page.getByRole('textbox', { name: 'Add your own step to Offer' });
+	await ownStep.fill('Ask about the roof');
+	await ownStep.press('Enter');
+	await expect(page.getByRole('link', { name: '4 Ask about the roof', exact: true })).toBeVisible();
 	await page.getByRole('button', { name: 'Mark done' }).click();
 	await expect(page.getByRole('heading', { name: 'Get an agent', level: 3 })).toBeVisible();
 	await expect(
-		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /Offer/ })
+		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /^2\. Offer/ })
 	).toContainText('1 of 4 done');
 
 	await page.goto('/deals');
 	await moveTo('Offer, 1 deal', 'Escrow');
 	await expect(page).toHaveURL(/\/deals$/);
-	await column('Escrow, 1 deal')
-		.getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
-		.click();
+	await openDeal('Escrow, 1 deal');
 	await expect(page).toHaveURL(/\/deals\/property/);
-	await expect(page.getByText('Get it inspected')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Inspection', level: 3 })).toBeVisible();
 
 	await page.goto('/deals');
 
-	await column('Escrow, 1 deal').getByRole('button', { name: 'Closed' }).click();
+	await moveTo('Escrow, 1 deal', 'Post closing');
+	await column('Post closing, 1 deal')
+		.getByRole('button', { name: 'Add it to your vault' })
+		.click();
 	await expect(page).toHaveURL(/\/portfolio$/);
 	const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('rt_vault_deals')));
 	expect(Object.values(stored)[0].stage).toBe('vault');

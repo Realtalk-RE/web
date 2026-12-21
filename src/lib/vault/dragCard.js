@@ -18,7 +18,7 @@ export function dragCard(node, initial) {
 		if (event.target.closest('button, [role="menu"]')) return;
 
 		const card = node.firstElementChild;
-		const scroller = node.closest('[data-scroller]');
+		const scroller = document.querySelector('[data-scroller]');
 		const rect = card.getBoundingClientRect();
 		const grabX = event.clientX - rect.left;
 		const grabY = event.clientY - rect.top;
@@ -96,7 +96,7 @@ export function dragCard(node, initial) {
 			if (!ghost) return;
 			cancelAnimationFrame(frame);
 			swallowNextClick();
-			const slot = scroller.querySelector('[data-slot]');
+			const slot = document.querySelector('[data-slot]');
 			if (slot && !reducedMotion()) {
 				const to = slot.getBoundingClientRect();
 				await ghost.animate(

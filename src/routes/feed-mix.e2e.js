@@ -107,8 +107,10 @@ test.describe('adding a post from the feed', () => {
 			const buttons = page.getByRole('button', { name: 'Add a post' });
 			await expect(buttons).toHaveCount(2);
 
-			await buttons.first().click();
-			await expect(dialog).toBeVisible();
+			await expect(async () => {
+				await buttons.first().click();
+				await expect(dialog).toBeVisible({ timeout: 1000 });
+			}).toPass();
 			await dialog.getByRole('button', { name: 'Cancel' }).click();
 			await expect(dialog).toBeHidden();
 
