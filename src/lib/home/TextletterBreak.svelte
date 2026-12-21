@@ -3,7 +3,12 @@
 
 	const stats = [
 		{ label: 'David’s free textletter', value: 'Every week' },
-		{ label: 'Rates, news and one thing to do', value: 'By text' }
+		{ label: 'Rates, news and one thing to do', value: 'By text' },
+		{
+			label: 'What’s a textletter?',
+			value: 'A newsletter by text',
+			note: 'One text a week. Free. Reply STOP anytime.'
+		}
 	];
 </script>
 

@@ -4,6 +4,16 @@ import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
 import { loanOfficer } from '#lib/calculators/helpLinks.js';
 import { PROGRAMS } from '#lib/mentorship.js';
 
+const BOOKS = [
+	'Long-Distance Real Estate Investing',
+	'BRRRR',
+	'Better Than Cash Flow',
+	'Pillars of Wealth',
+	'Sold',
+	'Skill',
+	'Scale'
+];
+
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const program = (id) => PROGRAMS.find((p) => p.id === id);
@@ -81,7 +91,43 @@ export function promoTiles(now = Date.now()) {
 					cta: { label: 'Download free', href: guideHref(guide) },
 					link: { label: 'All free guides', href: '/guides' }
 				})
-			: null
+			: null,
+		askDavid: card('promo', {
+			id: 'ask-david',
+			label: 'Ask David',
+			title: 'Have a question for David?',
+			body: 'Submit it to be answered on Seeing Greene.',
+			cta: { label: 'Ask your question', href: '/ask' }
+		}),
+		btcf: card('promo', {
+			id: 'better-than-cash-flow',
+			label: 'Better Than Cash Flow',
+			image: '/guides/covers/better-than-cash-flow-ultimate-guide.jpg',
+			imageAlt: 'Better Than Cash Flow guide cover',
+			shape: 'cover',
+			title: 'Cash flow is one of eight ways a rental pays you',
+			body: 'Count the equity, paydown, tax savings and growth too, at your market’s real rates.',
+			cta: { label: 'Run Better Than Cash Flow', href: '/analyze/better-than-cash-flow' }
+		}),
+		books: card('promo', {
+			id: 'davids-books',
+			label: 'David’s books',
+			title: 'The big ideas from David’s books',
+			body: BOOKS.join(' · '),
+			cta: { label: 'Read the summaries', href: '/learn/books' }
+		}),
+		management: card('promo', {
+			id: 'getaway-management',
+			label: 'Coast to Coast Getaways',
+			title: 'Thinking about a short or mid-term rental?',
+			body: 'Coast to Coast Getaways furnishes and manages stays for owners. Get a management quote.',
+			cta: {
+				label: 'Get a management quote',
+				href: 'https://coasttocoastgetaways.com',
+				external: true
+			},
+			note: COMPANY_NOTE
+		})
 	};
 }
 
