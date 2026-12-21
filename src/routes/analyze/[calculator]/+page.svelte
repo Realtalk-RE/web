@@ -250,6 +250,7 @@
 		'brrrr',
 		'flip',
 		'house-hack',
+		'small-multifamily',
 		'short-term',
 		'mid-term',
 		'section-8-cash-flow'

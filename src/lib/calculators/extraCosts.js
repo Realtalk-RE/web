@@ -6,7 +6,7 @@ const share = (values, key) =>
 const dues = (values) => (isBlank(values?.hoa) ? expenseDefaults.hoa : Number(values.hoa) || 0);
 
 const PLANS = {
-	'house-hack': { keys: ['hoa', 'maintenance', 'capex', 'management'], counted: true },
+	'house-hack': { keys: ['hoa', 'vacancy', 'maintenance', 'capex', 'management'], counted: true },
 	dscr: { keys: ['hoa', 'maintenance', 'capex', 'management'] },
 	'short-term': { keys: ['hoa', 'maintenance', 'capex'] },
 	'mid-term': { keys: ['hoa', 'maintenance', 'capex'] }
@@ -67,4 +67,55 @@ export function withExtraCosts(calc) {
 		return { ...out, label, value, up: value >= 0, rows: [...out.rows, ...extra] };
 	};
 	return wrapped;
+}
+
+const EXPENSE_LABELS = new Set(['Bills', 'Money out', 'Each month']);
+const SET_ASIDE_KEYS = ['vacancy', 'maintenance', 'capex'];
+
+export function withExpenseGroups(calc) {
+	const fields = calc.fields ?? [];
+	if (!fields.some((g) => EXPENSE_LABELS.has(g.label) || g.label === 'Set aside')) return calc;
+	const stepKeys = new Set(calc.steps.map((s) => s.key));
+	const next = [];
+	let expenses = null;
+	let setAside = null;
+	for (const g of fields) {
+		if (EXPENSE_LABELS.has(g.label) || g.label === 'Expenses') {
+			if (!expenses) {
+				expenses = { ...g, label: 'Expenses', note: 'Per month', keys: [] };
+				next.push(expenses);
+			}
+			expenses.keys.push(...g.keys.filter((k) => !SET_ASIDE_KEYS.includes(k)));
+			const moved = g.keys.filter((k) => SET_ASIDE_KEYS.includes(k));
+			if (moved.length) {
+				if (!setAside) {
+					setAside = { label: 'Set aside', note: 'Share of rent', keys: [] };
+					next.push(setAside);
+				}
+				setAside.keys.push(...moved);
+			}
+		} else if (g.label === 'Set aside') {
+			if (!setAside) {
+				setAside = { ...g, keys: [] };
+				next.push(setAside);
+			}
+			for (const k of g.keys) {
+				if (k === 'management' && expenses) expenses.keys.push(k);
+				else setAside.keys.push(k);
+			}
+		} else next.push(g);
+	}
+	if (expenses && setAside && setAside.keys.includes('management')) {
+		setAside.keys = setAside.keys.filter((k) => k !== 'management');
+		expenses.keys.push('management');
+	}
+	for (const g of next) g.keys = [...new Set(g.keys)].filter((k) => stepKeys.has(k));
+	const groups = next.filter((g) => g.keys.length);
+	const groupOf = new Map();
+	for (const g of groups) for (const k of g.keys) groupOf.set(k, g);
+	const byKey = new Map(calc.steps.map((s) => [s.key, s]));
+	const grouped = groups.flatMap((g) => g.keys.map((k) => byKey.get(k)).filter(Boolean));
+	const loose = calc.steps.filter((s) => !groupOf.has(s.key));
+	const steps = [...grouped, ...loose];
+	return { ...calc, steps, fields: groups };
 }

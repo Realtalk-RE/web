@@ -1,5 +1,12 @@
 import { formatValue, mortgagePayment } from '#lib/components/Calculator/calculators.js';
-import { termStep, termYears, estimates } from '#lib/components/Calculator/cashFlow.js';
+import {
+	cashFlowSteps,
+	estimates,
+	hoaDues,
+	setAsideShare,
+	termStep,
+	termYears
+} from '#lib/components/Calculator/cashFlow.js';
 import { laborStep, zipLaborStep } from './laborCost.js';
 import { bedsStep, homeBathsStep, sqftStep } from './house.js';
 import {
@@ -54,6 +61,7 @@ const guessedNote = (list, fallback = 'No estimates') => {
 };
 
 const RESERVES = 0.15;
+const unitCount = (values) => Math.max(2, Math.min(4, Math.round(Number(values?.units) || 2)));
 
 function loanFromPayment(payment, rate, years) {
 	const r = rate / 1200;
@@ -124,7 +132,7 @@ const insStep = step(
 
 const smallMultifamilyCalculator = {
 	id: 'small-multifamily',
-	name: 'Small multifamily',
+	name: '2–4 units',
 	note: '2 to 4 units',
 	pitch: 'A duplex, triplex or fourplex: cash flow for the whole building and for each door.',
 	icon: 'layers',
@@ -148,15 +156,18 @@ const smallMultifamilyCalculator = {
 		priceStep('550,000'),
 		downStep(25, 'Living in one unit? FHA lets you put down 3.5%.'),
 		rateStep(),
-		step(
-			'rent',
-			'Rent from every unit',
-			'Add up every unit’s rent.',
-			'What do all the units rent for, added up?',
-			'$',
-			'/mo',
-			'4,200'
-		),
+		...[1, 2, 3, 4].map((n) => ({
+			...step(
+				`unitRent${n}`,
+				`Unit ${n} rent`,
+				'What this unit rents for, or will rent for, each month.',
+				`What does unit ${n} rent for each month?`,
+				'$',
+				'/mo',
+				'1,400'
+			),
+			showIf: (values) => unitCount(values) >= n
+		})),
 		step(
 			'utilities',
 			'Owner-paid utilities',
@@ -168,31 +179,47 @@ const smallMultifamilyCalculator = {
 			true
 		),
 		taxStep,
-		insStep
+		insStep,
+		...['hoa', 'management', 'vacancy', 'maintenance', 'capex'].map((key) =>
+			cashFlowSteps.find((s) => s.key === key)
+		)
 	],
 	fields: [
 		{ label: 'The building', note: 'Units', keys: ['units'] },
 		{ label: 'The loan', loan: true, keys: ['term', 'price', 'down', 'rate'] },
-		{ label: 'Money in', note: 'Per month', keys: ['rent'] },
-		{ label: 'Money out', note: 'Per month', keys: ['utilities', 'tax', 'ins'] }
+		{
+			label: 'Money in',
+			note: 'Per month',
+			keys: ['unitRent1', 'unitRent2', 'unitRent3', 'unitRent4']
+		},
+		{
+			label: 'Money out',
+			note: 'Per month',
+			keys: ['utilities', 'tax', 'ins', 'hoa', 'management']
+		},
+		{ label: 'Set aside', note: 'Share of rent', keys: ['vacancy', 'maintenance', 'capex'] }
 	],
 	figures(values) {
-		const units = Math.max(2, Math.min(4, Math.round(num(values.units, 2))));
+		const units = unitCount(values);
 		const price = num(values.price);
 		const downEstimated = blank(values.down);
 		const down = downEstimated ? 25 : num(values.down);
 		const mortgage =
 			mortgagePayment(price * (1 - down / 100), num(values.rate, 7), termYears(values)) +
 			pmiOn(price * (1 - down / 100), down, values);
-		const rent = num(values.rent);
+		const unitRents = Array.from({ length: units }, (_, i) => num(values[`unitRent${i + 1}`]));
+		const rent = unitRents.some((r) => r > 0)
+			? unitRents.reduce((a, b) => a + b, 0)
+			: num(values.rent);
 		const utilitiesEstimated = blank(values.utilities);
 		const utilities = utilitiesEstimated ? 75 * units : num(values.utilities);
 		const taxEstimated = blank(values.tax);
 		const insEstimated = blank(values.ins);
 		const tax = taxEstimated ? (price * 0.01) / 12 : num(values.tax);
 		const ins = insEstimated ? estimates.ins * units * 0.75 : num(values.ins);
-		const reserves = rent * RESERVES;
-		const operating = rent - utilities - tax - ins - reserves;
+		const hoa = hoaDues(values);
+		const reserves = rent * setAsideShare(values);
+		const operating = rent - utilities - tax - ins - hoa - reserves;
 		const cashFlow = operating - mortgage;
 		const cash = price * (down / 100) + price * 0.03;
 		return {
@@ -208,6 +235,8 @@ const smallMultifamilyCalculator = {
 			taxEstimated,
 			ins,
 			insEstimated,
+			hoa,
+			unitRents,
 			reserves,
 			operating,
 			cashFlow,
@@ -229,7 +258,8 @@ const smallMultifamilyCalculator = {
 				{ label: 'Utilities', amount: f.utilities, estimated: f.utilitiesEstimated },
 				{ label: 'Property tax', amount: f.tax, estimated: f.taxEstimated },
 				{ label: 'Insurance', amount: f.ins, estimated: f.insEstimated },
-				{ label: 'Repairs and vacancy', amount: f.reserves }
+				...(f.hoa > 0 ? [{ label: 'HOA', amount: f.hoa }] : []),
+				{ label: 'Set aside', amount: f.reserves }
 			]
 		};
 	},
@@ -244,7 +274,12 @@ const smallMultifamilyCalculator = {
 						line(`Price per door`, f.price / f.units, 'plain', ['price', 'units'])
 					]
 				},
-				{ label: 'Money in', lines: [line('Rent from every unit', f.rent, 'in', ['rent'])] },
+				{
+					label: 'Money in',
+					lines: f.unitRents.some((r) => r > 0)
+						? f.unitRents.map((r, i) => line(`Unit ${i + 1} rent`, r, 'in', [`unitRent${i + 1}`]))
+						: [line('Rent from every unit', f.rent, 'in', ['rent'])]
+				},
 				{
 					label: 'Money out',
 					lines: [
@@ -252,7 +287,8 @@ const smallMultifamilyCalculator = {
 						line('Owner-paid utilities', f.utilities, 'out', ['utilities'], f.utilitiesEstimated),
 						line('Property tax', f.tax, 'out', ['tax'], f.taxEstimated),
 						line('Insurance', f.ins, 'out', ['ins'], f.insEstimated),
-						line('Repairs and vacancy · 15%', f.reserves, 'out', ['rent'])
+						...(f.hoa > 0 ? [line('HOA', f.hoa, 'out', ['hoa'])] : []),
+						line('Set aside', f.reserves, 'out', ['vacancy', 'maintenance', 'capex', 'management'])
 					]
 				}
 			],

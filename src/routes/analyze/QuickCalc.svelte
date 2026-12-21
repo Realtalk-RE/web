@@ -85,28 +85,40 @@
 
 	const ZERO_OK = ['tax', 'ins'];
 
-	const HALF_KEYS = new Set(['tax', 'ins', 'hoa', 'vacancy', 'maintenance', 'capex', 'management']);
 	const FIELDS = $derived(
-		current.steps.map((s) => ({
-			key: s.key,
-			name: s.label,
-			short: s.short,
-			prefix: s.prefix,
-			suffix: /^[A-Za-z]/.test(s.suffix ?? '') ? `\u00a0${s.suffix}` : s.suffix,
-			decimal: s.suffix === '%' || !!s.decimal,
-			hint:
-				ZERO_OK.includes(s.key) && !s.guess
-					? 'We put in an estimate. Type 0 if you pay none.'
-					: s.hint,
-			placeholder: s.placeholder,
-			options: s.options,
-			optional:
-				!!s.options || s.key === 'down' || (s.canSkip && (!ZERO_OK.includes(s.key) || !!s.guess)),
-			zeroOk: !!s.canSkip || !!s.zeroOk,
-			guess: s.guess,
-			breakdown: s.breakdown
-		}))
+		current.steps
+			.filter((s) => !s.showIf || s.showIf(values))
+			.map((s) => ({
+				key: s.key,
+				name: s.label,
+				short: s.short,
+				prefix: s.prefix,
+				suffix: /^[A-Za-z]/.test(s.suffix ?? '') ? `\u00a0${s.suffix}` : s.suffix,
+				decimal: s.suffix === '%' || !!s.decimal,
+				hint:
+					ZERO_OK.includes(s.key) && !s.guess
+						? 'We put in an estimate. Type 0 if you pay none.'
+						: s.hint,
+				placeholder: s.placeholder,
+				options: s.options,
+				optional:
+					!!s.options || s.key === 'down' || (s.canSkip && (!ZERO_OK.includes(s.key) || !!s.guess)),
+				zeroOk: !!s.canSkip || !!s.zeroOk,
+				guess: s.guess,
+				breakdown: s.breakdown
+			}))
 	);
+	const HALF_KEYS = $derived.by(() => {
+		const shown = new Set(FIELDS.map((f) => f.key));
+		const keys = new Set();
+		for (const g of current.fields ?? []) {
+			const visible = g.keys.filter((k) => shown.has(k));
+			const paired = g.loan || g.label === 'Expenses' || g.label === 'Set aside';
+			if (paired || (g.label === 'Money in' && visible.length > 1))
+				for (const k of visible) keys.add(k);
+		}
+		return keys;
+	});
 	const groupStarts = $derived.by(() => {
 		const starts = {};
 		const seen = new Set();
@@ -1427,6 +1439,7 @@
 						type="button"
 						class="quick__row"
 						class:quick__row--half={HALF_KEYS.has(f.key)}
+						class:quick__row--filled={has(f.key)}
 						class:quick__row--on={f.key === editingKey}
 						aria-pressed={f.key === editingKey}
 						onclick={() => pick(f.key)}
@@ -2298,6 +2311,9 @@
 	}
 	.quick__row--half {
 		gap: var(--rt-space-2);
+	}
+	.quick__row--filled {
+		box-shadow: inset 0 0 0 var(--quick-row-line) var(--rt-blue);
 	}
 	@media (max-width: 40rem) {
 		.quick__rows > .quick__item--half {
