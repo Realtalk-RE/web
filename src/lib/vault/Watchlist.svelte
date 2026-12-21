@@ -9,9 +9,8 @@
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
-	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
-	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
-	import { dealReceipt } from './dealReceipt.js';
+	import SharedDealCard from './SharedDealCard.svelte';
+	import { dealCardCalculation } from './dealCard.js';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import { lookupProperty } from '#lib/listings/data.js';
@@ -73,7 +72,7 @@
 	);
 
 	let receiptFor = $state(null);
-	const shownReceipt = $derived(receiptFor ? dealReceipt(receiptFor) : null);
+	const shownCard = $derived(receiptFor ? dealCardCalculation(receiptFor) : null);
 
 	const sorted = $derived(
 		[...homes].sort((x, y) => String(y.added).localeCompare(String(x.added)))
@@ -239,7 +238,7 @@
 													variant="tint"
 													size="compact"
 													onclick={() => (receiptFor = home.deal)}
-													><Icon name="receipt" size={16} /> Show receipt</Button
+													><Icon name="receipt" size={16} /> Deal card</Button
 												>
 											{/if}
 										</th>
@@ -291,18 +290,11 @@
 	{/if}
 </div>
 
-<Sheet
-	open={!!shownReceipt}
-	onclose={() => (receiptFor = null)}
-	placement="center"
-	label="Deal receipt"
->
-	{#if shownReceipt}
+<Sheet open={!!shownCard} onclose={() => (receiptFor = null)} placement="center" label="Deal card">
+	{#if shownCard}
 		<div class="watch__receipt">
-			<SheetHeader title={receiptFor.title} onclose={() => (receiptFor = null)} />
-			<ReceiptPrinter animate={false} label="Deal receipt">
-				<CalculatorReceipt {...shownReceipt} />
-			</ReceiptPrinter>
+			<SheetHeader title="Deal card" onclose={() => (receiptFor = null)} />
+			<SharedDealCard calculation={shownCard} createdAt={receiptFor.addedAt} />
 		</div>
 	{/if}
 </Sheet>

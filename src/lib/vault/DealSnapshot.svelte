@@ -3,7 +3,16 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
 
-	let { address = '', image = '', strategy = '', facts, onreceipt } = $props();
+	let {
+		address = '',
+		image = '',
+		strategy = '',
+		facts,
+		onreceipt,
+		receiptLabel = 'Show receipt',
+		onshare,
+		actions
+	} = $props();
 
 	let broken = $state(false);
 	const money = (n) => formatValue(n, 'money');
@@ -66,11 +75,19 @@
 			</div>
 		{/each}
 	</dl>
-	{#if onreceipt}
+	{#if onreceipt || onshare || actions}
 		<div class="snap__foot">
-			<Button variant="link" size="compact" onclick={onreceipt}
-				><Icon name="receipt" size={20} /> Show receipt</Button
-			>
+			{#if onreceipt}
+				<Button variant="link" size="compact" onclick={onreceipt}
+					><Icon name="receipt" size={20} /> {receiptLabel}</Button
+				>
+			{/if}
+			{#if onshare}
+				<Button variant="link" size="compact" onclick={onshare}
+					><Icon name="share" size={20} /> Share</Button
+				>
+			{/if}
+			{@render actions?.()}
 		</div>
 	{/if}
 </article>
@@ -186,7 +203,10 @@
 	}
 	.snap__foot {
 		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
 		justify-content: center;
+		gap: var(--rt-space-4);
 		padding: var(--rt-space-1) var(--rt-space-4);
 		border-top: 1px solid var(--rt-line);
 	}

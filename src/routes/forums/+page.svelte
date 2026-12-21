@@ -1,4 +1,5 @@
 <script>
+	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import { tick, untrack } from 'svelte';
 	import { signInHref } from '#lib/auth';
@@ -33,7 +34,6 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
-	import { dealProperty } from '#lib/forums/dealEmbed.js';
 	import Verdict from '#lib/forums/Verdict.svelte';
 	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
 	import {
@@ -509,11 +509,13 @@
 		{#if p.embed?.kind === 'property'}
 			<PropertyCard {...p.embed.property} cityLabel={p.cityLabel} />
 		{:else if p.embed?.kind === 'calculation'}
-			{@const dealCard = dealProperty(p.embed.calculation)}
-			{#if dealCard}<PropertyCard {...dealCard} cityLabel={p.cityLabel} />{/if}
-			<ReceiptPrinter animate={false} label="Shared calculation">
-				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
-			</ReceiptPrinter>
+			{#if p.embed.calculation?.deal_address}
+				<SharedDealCard calculation={p.embed.calculation} createdAt={p.createdAt} />
+			{:else}
+				<ReceiptPrinter animate={false} label="Shared calculation">
+					<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
+				</ReceiptPrinter>
+			{/if}
 		{/if}
 		{#if verdict}
 			<Verdict

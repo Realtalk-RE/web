@@ -1,4 +1,5 @@
 <script>
+	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
 	import { useClerkContext } from 'svelte-clerk';
@@ -21,7 +22,6 @@
 	import SocialLinks from '#lib/forums/SocialLinks.svelte';
 	import FollowList from '#lib/forums/FollowList.svelte';
 	import * as api from '#lib/forums/api.js';
-	import { dealProperty } from '#lib/forums/dealEmbed.js';
 	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
@@ -281,11 +281,13 @@
 		{#if p.embed?.kind === 'property'}
 			<PropertyCard {...propertyEmbed(p)} />
 		{:else if p.embed?.kind === 'calculation'}
-			{@const dealCard = dealProperty(p.embed.calculation)}
-			{#if dealCard}<PropertyCard {...dealCard} cityLabel={p.cityLabel} />{/if}
-			<ReceiptPrinter animate={false} label="Shared calculation">
-				<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
-			</ReceiptPrinter>
+			{#if p.embed.calculation?.deal_address}
+				<SharedDealCard calculation={p.embed.calculation} createdAt={p.createdAt} />
+			{:else}
+				<ReceiptPrinter animate={false} label="Shared calculation">
+					<CalculatorReceipt {...calcReceipt(p.embed.calculation, p.createdAt)} />
+				</ReceiptPrinter>
+			{/if}
 		{/if}
 	</div>
 {/snippet}

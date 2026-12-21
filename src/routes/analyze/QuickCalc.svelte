@@ -18,8 +18,8 @@
 	import { FREE_LOOKS, useLook } from './freeLooks.js';
 	import AddToFunnel from './AddToFunnel.svelte';
 	import DealReceipt from './DealReceipt.svelte';
-	import DealSnapshot from '#lib/vault/DealSnapshot.svelte';
-	import { dealFacts } from '#lib/vault/dealFacts.js';
+	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
+	import { cardCalculation } from '#lib/vault/dealCard.js';
 	import { isSaved, saveDeal } from './dealSave.svelte.js';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -1646,12 +1646,7 @@
 					{#if ready}
 						<div class="quick__card-sample" aria-label="Sample deal card">
 							<span class="quick__meta">Your deal card</span>
-							<DealSnapshot
-								address={title || address}
-								strategy={current.name}
-								facts={dealFacts(current, values)}
-								onreceipt={runNumbers}
-							/>
+							<SharedDealCard calculation={cardCalculation(current.id, values, title || address)} />
 						</div>
 					{/if}
 					<Button variant="tint" onclick={createDealCard}

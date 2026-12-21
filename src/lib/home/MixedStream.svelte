@@ -1,4 +1,5 @@
 <script>
+	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -18,7 +19,6 @@
 	import FeedCard from './FeedCard.svelte';
 	import { withLoadedPictures } from '#lib/articles.js';
 	import { relativeTime, recordView } from '#lib/forums/api.js';
-	import { dealProperty } from '#lib/forums/dealEmbed.js';
 	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
 	import { pageAt, hasMoreAt } from './feedPaging.js';
 
@@ -144,11 +144,13 @@
 		{#if post.embed?.kind === 'property'}
 			<PropertyCard {...propertyEmbed(post)} />
 		{:else if post.embed?.kind === 'calculation'}
-			{@const dealCard = dealProperty(post.embed.calculation)}
-			{#if dealCard}<PropertyCard {...dealCard} cityLabel={post.cityLabel} />{/if}
-			<ReceiptPrinter animate={false} label="Shared calculation">
-				<CalculatorReceipt {...calcReceipt(post.embed.calculation, post.createdAt)} />
-			</ReceiptPrinter>
+			{#if post.embed.calculation?.deal_address}
+				<SharedDealCard calculation={post.embed.calculation} createdAt={post.createdAt} />
+			{:else}
+				<ReceiptPrinter animate={false} label="Shared calculation">
+					<CalculatorReceipt {...calcReceipt(post.embed.calculation, post.createdAt)} />
+				</ReceiptPrinter>
+			{/if}
 		{/if}
 	</div>
 {/snippet}
