@@ -14,7 +14,6 @@
 		{ id: 'brrrr', name: 'BRRRR', icon: 'refresh' },
 		{ id: 'flip', name: 'Flip', icon: 'wrench' },
 		{ id: 'max-offer', name: 'Max offer', icon: 'tag' },
-		{ id: 'dscr', name: 'DSCR', icon: 'percent' },
 		{ id: 'afford', name: 'Afford', icon: 'key' }
 	];
 

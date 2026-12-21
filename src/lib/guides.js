@@ -21,7 +21,7 @@ export const GUIDES = [
 		note: 'Fillable. Everything to check from first look to inspection.',
 		pages: 13,
 		file: 'deal-analysis-checklist.pdf',
-		calculators: ['cash-flow', 'cap-rate', 'dscr', 'rental-strategy', 'max-offer']
+		calculators: ['cash-flow', 'cap-rate', 'rental-strategy', 'max-offer']
 	},
 	{
 		id: 'loan-playbook',

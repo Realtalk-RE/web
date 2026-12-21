@@ -252,8 +252,7 @@
 		'house-hack',
 		'short-term',
 		'mid-term',
-		'section-8-cash-flow',
-		'dscr'
+		'section-8-cash-flow'
 	];
 	const dealTabs = TAB_IDS.map((id) => findCalculator(id))
 		.filter(Boolean)

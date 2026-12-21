@@ -1,7 +1,7 @@
 import { ALIASES, findCalculator, pages } from './index.js';
 
 export const TRY_NEXT = {
-	'cash-flow': { to: ['rental-strategy', 'dscr', 'freedom-number'] },
+	'cash-flow': { to: ['rental-strategy', 'freedom-number'] },
 	'cap-rate': { to: ['cash-flow', 'commercial', 'max-offer'] },
 	brrrr: { to: ['brrrr-scale', 'refinance', 'cash-flow'] },
 	dscr: { to: ['cash-flow', 'max-offer', 'refinance'] },
