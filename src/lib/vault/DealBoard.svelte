@@ -706,6 +706,7 @@
 	.board__stages {
 		display: grid;
 		grid-auto-flow: column;
+		grid-template-columns: 9.5rem;
 		grid-auto-columns: 19rem;
 		gap: var(--rt-space-3);
 		overflow-x: auto;
@@ -1316,6 +1317,7 @@
 	}
 	@media (max-width: 40rem) {
 		.board__stages {
+			grid-template-columns: 42%;
 			grid-auto-columns: 85%;
 			scroll-snap-type: x mandatory;
 		}
