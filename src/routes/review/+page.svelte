@@ -118,7 +118,9 @@
 					<li class="review__item">
 						<Story
 							variant="standard"
-							href={article.sourcesHref}
+							href={article.sourcesHref && article.sourcesHref !== '#'
+								? article.sourcesHref
+								: undefined}
 							headline={article.headline}
 							dek={article.dek}
 							author={article.outlet}
