@@ -18,7 +18,8 @@
 	import { FREE_LOOKS, useLook } from './freeLooks.js';
 	import AddToFunnel from './AddToFunnel.svelte';
 	import DealReceipt from './DealReceipt.svelte';
-	import DealCard from '#lib/components/DealCard/DealCard.svelte';
+	import DealSnapshot from '#lib/vault/DealSnapshot.svelte';
+	import { dealFacts } from '#lib/vault/dealFacts.js';
 	import { isSaved, saveDeal } from './dealSave.svelte.js';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -884,12 +885,6 @@
 		summaryNow ? formatValue(summaryNow.value, summaryNow.format) : ''
 	);
 
-	const cardValue = $derived.by(() => {
-		if (!ready) return '';
-		if (!isCash && summaryNow) return `${summaryFigure}${summaryNow.per ?? ''}`;
-		return `${up ? '' : '−'}${money(Math.abs(r.cashFlow))}/mo`;
-	});
-
 	const nextField = $derived(missing[0] ?? null);
 
 	$effect(() => {
@@ -1651,10 +1646,11 @@
 					{#if ready}
 						<div class="quick__card-sample" aria-label="Sample deal card">
 							<span class="quick__meta">Your deal card</span>
-							<DealCard
-								title={title || address || 'This property'}
-								sub="{current.name} · Watchlist"
-								value={cardValue}
+							<DealSnapshot
+								address={title || address}
+								strategy={current.name}
+								facts={dealFacts(current, values)}
+								onreceipt={runNumbers}
 							/>
 						</div>
 					{/if}
@@ -2147,7 +2143,7 @@
 		padding: var(--rt-space-3);
 		border-radius: var(--rt-space-4);
 		border: 2px dashed var(--rt-line);
-		pointer-events: none;
+		align-items: center;
 	}
 	.quick__headline {
 		display: flex;
