@@ -32,8 +32,12 @@
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import { listPublicDoors } from '#lib/portfolio/api.js';
 	import { publicDoorRow } from '#lib/portfolio/holdings.js';
-	import WorkWindows from '#lib/vault/WorkWindows.svelte';
 	import ReminderList from '#lib/vault/ReminderList.svelte';
+	import ProfileDeals from '#lib/vault/ProfileDeals.svelte';
+	import WatchRail from '#lib/vault/WatchRail.svelte';
+	import { reminders } from '#lib/vault/reminders.svelte.js';
+	import { listDeals, onDealChange } from '#lib/vault/deals.js';
+	import { onMount } from 'svelte';
 
 	const ctx = useClerkContext();
 	const wide = viewportVariant(1024);
@@ -52,6 +56,20 @@
 	let tab = $state(page.url.searchParams.get('tab') === 'activity' ? 'activity' : 'posts');
 	let tabLoading = $state(false);
 	let doors = $state([]);
+	let deals = $state([]);
+	let remindersOpen = $state(false);
+	const COVER = '/design/covers/desert-skyline.svg';
+
+	onMount(() => {
+		deals = listDeals();
+		return onDealChange(() => (deals = listDeals()));
+	});
+
+	const stats = $derived([
+		{ label: postCount === 1 ? 'Post' : 'Posts', value: postCount },
+		{ label: doors.length === 1 ? 'Door' : 'Doors', value: doors.length },
+		{ label: deals.length === 1 ? 'Deal' : 'Deals', value: deals.length }
+	]);
 
 	let sheet = $state('');
 	let saving = $state(false);
@@ -85,6 +103,9 @@
 			postCount = mine?.profile.posts ?? 0;
 			posts = tab === 'activity' ? [] : (mine?.posts ?? []);
 			status = 'ready';
+			listPublicDoors(profile.handle)
+				.then((found) => (doors = found.map(publicDoorRow)))
+				.catch(() => {});
 		} catch {
 			status = 'error';
 		}
@@ -172,16 +193,13 @@
 
 	const activityLabel = (at) => forum.relativeTime(new Date(at).toISOString());
 
-	const postsLabel = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'post' : 'posts'}`;
-
 	const meta = $derived(
 		[
 			(profile?.location || inferHomeMarket()?.place) && {
 				icon: 'pin',
 				label: profile?.location || inferHomeMarket().place
 			},
-			joinedAt && { icon: 'calendar', label: forum.joinedLabel(joinedAt) },
-			{ icon: 'chat', label: postsLabel(postCount) }
+			joinedAt && { icon: 'calendar', label: forum.joinedLabel(joinedAt) }
 		].filter(Boolean)
 	);
 
@@ -392,7 +410,15 @@
 			<div class="me-profile__page">
 				{#if status === 'loading' || !profile}
 					<SkeletonGroup label="Loading your profile">
-						<ProfileHeader loading actions={false} onedit={openDetails} onsettings={openSettings} />
+						<ProfileHeader
+							loading
+							cover={COVER}
+							{stats}
+							actions={false}
+							onedit={openDetails}
+							onsettings={openSettings}
+							onreminders={() => {}}
+						/>
 						<div class="me-profile__tabs"><ProfileTabs tabs={profileTabs} active={tab} /></div>
 						{#if tab !== 'activity'}
 							<div class="me-profile__feed">
@@ -411,6 +437,10 @@
 						handle="@{profile.handle}"
 						bio={profile.bio}
 						{meta}
+						{stats}
+						cover={COVER}
+						reminders={reminders.due.length}
+						onreminders={() => (remindersOpen = !remindersOpen)}
 						actions={false}
 						onedit={openDetails}
 						onshare={shareProfile}
@@ -418,10 +448,11 @@
 						onphoto={openPhoto}
 					/>
 					<SocialLinks {profile} />
-					<div class="me-profile__work" id="reminders">
-						<ReminderList heading="Your reminders" limit={20} hideWhenEmpty={false} />
-					</div>
-					<div class="me-profile__work"><WorkWindows /></div>
+					{#if remindersOpen}
+						<div class="me-profile__reminders" id="reminders">
+							<ReminderList heading="Your reminders" limit={20} hideWhenEmpty={false} />
+						</div>
+					{/if}
 					<div class="me-profile__tabs">
 						<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
 					</div>
@@ -464,8 +495,9 @@
 										{/if}
 									{/snippet}
 								</SkeletonGroup>
-							{:else if tab === 'doors' && doors.length}
-								<PortfolioList properties={doors} addLabel="" />
+							{:else if tab === 'doors' && (doors.length || deals.length)}
+								<ProfileDeals {deals} />
+								{#if doors.length}<PortfolioList properties={doors} addLabel="" />{/if}
 							{:else}
 								{#each posts as p, i (p.id)}
 									<PostCard {...cardProps(p, i)} />
@@ -482,8 +514,11 @@
 					</div>
 				{/if}
 			</div>
-			{#if wide.variant === 'desktop' && profile}
-				<div class="me-profile__rail"><ProfileRail exclude={profile.handle} /></div>
+			{#if wide.variant === 'desktop'}
+				<div class="me-profile__rail">
+					<WatchRail closable={false} />
+					<ProfileRail exclude={profile?.handle ?? ''} />
+				</div>
 			{/if}
 		</div>
 	{/if}
@@ -570,8 +605,8 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}
-	.me-profile__work {
-		padding: var(--rt-space-4) var(--rt-gutter);
+	.me-profile__reminders {
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
 	}
 	.me-profile__feed {
 		--rt-container-inset: var(--rt-gutter);
@@ -599,6 +634,9 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 	.me-profile__rail {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
 		padding-top: var(--rt-space-4);
 	}
 	@media (min-width: 768px) {
@@ -608,6 +646,8 @@
 	}
 	@media (min-width: 1024px) {
 		.me-profile__layout {
+			max-width: var(--rt-width-wide);
+			margin-inline: auto;
 			grid-template-columns: minmax(0, 1fr) 22rem;
 			gap: var(--rt-space-6);
 			padding: 0 var(--rt-gutter);

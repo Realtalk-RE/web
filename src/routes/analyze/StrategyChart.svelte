@@ -1,5 +1,6 @@
 <script>
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 
 	let {
 		series = [],
@@ -179,29 +180,10 @@
 	{#if error}
 		<p class="strategy-chart__error" role="status">{error}</p>
 	{:else if loading}
-		<div class="strategy-chart__skeleton" aria-busy="true" aria-label="Loading projections">
-			<svg
-				class="strategy-chart__skeleton-plot"
-				viewBox="0 0 100 40"
-				preserveAspectRatio="none"
-				aria-hidden="true"
-			>
-				<path
-					class="strategy-chart__bone strategy-chart__bone--l1"
-					pathLength="1"
-					d="M0,36 C20,34 35,30 55,24 S85,12 100,8"
-				/>
-				<path
-					class="strategy-chart__bone strategy-chart__bone--l2"
-					pathLength="1"
-					d="M0,36 C20,35 40,33 60,29 S88,22 100,19"
-				/>
-				<path
-					class="strategy-chart__bone strategy-chart__bone--l3"
-					pathLength="1"
-					d="M0,36 C25,36 45,35 65,34 S90,32 100,31"
-				/>
-			</svg>
+		<div class="strategy-chart__skeleton">
+			<span class="strategy-chart__skeleton-plot">
+				<Skeleton kind="block" label="Loading projections" />
+			</span>
 		</div>
 	{:else}
 		<div class="strategy-chart__stage" bind:clientWidth={width}>
@@ -380,7 +362,7 @@
 			{#if loading}
 				<div class="strategy-chart__toggles" aria-hidden="true">
 					{#each Array.from({ length: Math.max(series.length, 4) }, (item, i) => i) as i (i)}
-						<span class="strategy-chart__bone strategy-chart__bone--pill"></span>
+						<span class="strategy-chart__toggle"><Skeleton width="6rem" /></span>
 					{/each}
 				</div>
 			{:else if !error}
@@ -722,43 +704,17 @@
 		gap: var(--rt-space-3);
 	}
 	.strategy-chart__skeleton-plot {
+		--rt-wash: var(--rt-line);
 		display: block;
-		width: 100%;
 		height: 14rem;
-		overflow: visible;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='black' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'%3E%3Cpath vector-effect='non-scaling-stroke' d='M0,36 C20,34 35,30 55,24 S85,12 100,8'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M0,36 C20,35 40,33 60,29 S88,22 100,19'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M0,36 C25,36 45,35 65,34 S90,32 100,31'/%3E%3C/g%3E%3C/svg%3E")
+			0 0 / 100% 100% no-repeat;
 	}
-	.strategy-chart__bone {
-		fill: none;
-		stroke: var(--rt-line);
-		stroke-width: 3;
-		stroke-linecap: round;
-		vector-effect: non-scaling-stroke;
-		stroke-dasharray: 1;
-		animation: strategy-chart-bone var(--rt-motion-slow) ease-in-out infinite;
-	}
-	.strategy-chart__bone--l2 {
-		animation-delay: 0.15s;
-	}
-	.strategy-chart__bone--l3 {
-		animation-delay: 0.3s;
-	}
-	@keyframes strategy-chart-bone {
-		0% {
-			stroke-dashoffset: 1;
-			opacity: 0.2;
-		}
-		50% {
-			stroke-dashoffset: 0;
-			opacity: 1;
-		}
-		100% {
-			stroke-dashoffset: 0;
-			opacity: 0.2;
-		}
+	.strategy-chart__skeleton-plot :global(.rt-skeleton) {
+		--rt-glint: color-mix(in srgb, var(--rt-ink) 40%, transparent);
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.strategy-chart__reveal,
-		.strategy-chart__bone {
+		.strategy-chart__reveal {
 			animation: none;
 		}
 		.strategy-chart__horizon,

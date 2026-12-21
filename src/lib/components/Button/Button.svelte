@@ -189,34 +189,14 @@
 	}
 
 	.rt-button--primary {
+		--rt-glint: color-mix(in srgb, var(--rt-on-cta) 30%, transparent);
 		background-color: var(--rt-cta);
 		color: var(--rt-on-cta);
-	}
-	.rt-button--primary:not(.rt-button--circle, .rt-button--glyph) {
-		background-image: linear-gradient(
-			115deg,
-			transparent 0 38%,
-			color-mix(in srgb, var(--rt-on-cta) 30%, transparent) 38% 47%,
-			transparent 47% 50%,
-			color-mix(in srgb, var(--rt-on-cta) 30%, transparent) 50% 55%,
-			transparent 55%
-		);
-		background-repeat: no-repeat;
-		background-size: 220% 100%;
-		background-position: 130% 0;
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-button--primary:hover:not(:disabled, .rt-button--circle, .rt-button--glyph),
 		.rt-button--primary:focus-visible:not(:disabled, .rt-button--circle, .rt-button--glyph) {
-			animation: rt-button-glint var(--rt-motion-slow) ease-in-out var(--rt-motion-press) both;
-		}
-	}
-	@keyframes rt-button-glint {
-		from {
-			background-position: 130% 0;
-		}
-		to {
-			background-position: -45% 0;
+			animation: rt-glint var(--rt-motion-slow) ease-in-out var(--rt-motion-press) both;
 		}
 	}
 
