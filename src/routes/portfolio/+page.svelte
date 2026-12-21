@@ -598,7 +598,7 @@
 	</form>
 {/snippet}
 
-<PageSheet title="Deal funnel" ruled={false}>
+<PageSheet title="Deals" ruled={false}>
 	{#snippet toolbar()}
 		<div class="portfolio__toolbar">
 			<FunnelTabs active="doors" />

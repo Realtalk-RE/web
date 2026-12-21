@@ -22,8 +22,8 @@
 <svelte:head><title>Deal pipeline · RealTalk</title></svelte:head>
 
 <PageSheet
-	title="Deal funnel"
-	intro="Move each deal from Watchlist through Post closing. When it’s rented, add it to your vault in My doors."
+	title="Deals"
+	intro="Move each deal from Analyze through Post closing. When it’s rented, add it to your vault in My doors."
 	ruled={false}
 >
 	{#snippet toolbar()}<FunnelTabs active="pipeline" />{/snippet}

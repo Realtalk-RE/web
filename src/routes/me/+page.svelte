@@ -48,7 +48,7 @@
 				{
 					id: 'doors',
 					icon: 'briefcase',
-					label: 'Deal funnel',
+					label: 'My doors',
 					onclick: () => goto('/portfolio')
 				},
 				{ id: 'account', icon: 'key', label: 'Account', onclick: open('account') },

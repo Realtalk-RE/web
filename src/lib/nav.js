@@ -4,10 +4,10 @@ export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
 	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
-	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
+	{ id: 'doors', label: 'Deals', href: '/deals', icon: 'key' },
 	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
-	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'podcasts' }
+	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'podcasts' }
 ];
 
 export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' };
@@ -17,7 +17,6 @@ export const ADMIN_MAP = { label: 'Admin site map', href: '/admin' };
 export const MENU_TAB = { id: 'menu', label: 'Menu', icon: 'menu', menu: true };
 
 export const DEAL_STAGES = [
-	{ id: 'watch', label: 'Watchlist' },
 	{ id: 'analyze', label: 'Analyze' },
 	{ id: 'offer', label: 'Offer' },
 	{ id: 'escrow', label: 'Escrow' },
@@ -33,6 +32,7 @@ export const MAP_TABS = [
 
 export const FUNNEL_TABS = [
 	{ id: 'pipeline', label: 'Deal pipeline', href: '/deals' },
+	{ id: 'watchlist', label: 'Watchlist', href: '/deals/watchlist' },
 	{ id: 'doors', label: 'My doors', href: '/portfolio' },
 	{ id: 'services', label: 'Support services', href: '/services' }
 ];
@@ -72,6 +72,7 @@ const MENU_ITEMS = {
 			href: `/deals/stage/${stage.id}`,
 			step: true
 		})),
+		{ label: 'Watchlist', href: '/deals/watchlist' },
 		{ label: 'My doors', href: '/portfolio' },
 		{ label: 'Support services', href: '/services' },
 		{ label: 'Wishlist', href: '/wishlist' }

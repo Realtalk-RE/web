@@ -42,7 +42,7 @@ test('footer carries the ownership line, the license line and the new pages', as
 	await expect(page.getByRole('heading', { name: 'You will not be pitched' })).toBeVisible();
 });
 
-test('the Deal funnel board moves a deal from Watchlist into My doors', async ({ page }) => {
+test('a home goes from the Watchlist tab through the board into My doors', async ({ page }) => {
 	await page.addInitScript(() => {
 		localStorage.setItem(
 			'rt_analyze_properties',
@@ -63,7 +63,14 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 			])
 		);
 	});
-	await page.goto('/deals');
+	await open(page, '/deals/watchlist');
+	await page.getByRole('button', { name: 'Stage: Watchlist' }).click();
+	await page.getByRole('menuitemradio', { name: 'Analyze' }).click();
+	await expect(page.getByText('No homes on your Watchlist yet')).toBeVisible();
+	await page
+		.getByRole('navigation', { name: 'Deals', exact: true })
+		.getByRole('link', { name: 'Deal pipeline' })
+		.click();
 	const board = page.getByRole('region', { name: 'Deal board' });
 	const column = (name) => board.getByRole('group', { name });
 	const moveTo = async (from, to) => {
@@ -75,13 +82,6 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 	const openDeal = async (name) => {
 		await column(name).getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
 	};
-	await expect(
-		column('Watchlist, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
-	).toBeVisible();
-	const tray = await board.getByRole('complementary', { name: 'Watchlist tray' }).boundingBox();
-	const firstStage = await column('Analyze, 0 deals').boundingBox();
-	expect(tray.x + tray.width).toBeLessThan(firstStage.x);
-	await moveTo('Watchlist, 1 deal', 'Analyze');
 	await expect(column('Analyze, 1 deal').getByText('1', { exact: true })).toHaveCount(2);
 	await moveTo('Analyze, 1 deal', 'Offer');
 	await expect(page).toHaveURL(/\/deals$/);
@@ -184,17 +184,15 @@ test('a calculator result can be saved as a deal card image', async ({ page }) =
 	if (process.env.CARD_OUT) fs.copyFileSync(path, process.env.CARD_OUT);
 });
 
-test('the Deal funnel tab opens the board; old Funnel and Vault links open it', async ({
-	page
-}) => {
+test('the Deals tab opens the board; old Funnel and Vault links open it', async ({ page }) => {
 	await page.setViewportSize({ width: 1200, height: 900 });
 	await open(page, '/');
 	const sections = page.getByRole('navigation', { name: 'Sections' });
 	await expect(sections.getByText('My doors')).toHaveCount(0);
-	await sections.getByText('Deal funnel').click();
+	await sections.getByText('Deals').click();
 	await expect(page).toHaveURL(/\/deals$/);
 	await expect(page.getByRole('region', { name: 'Deal board' })).toBeVisible();
-	const funnel = page.getByRole('navigation', { name: 'Deal funnel' });
+	const funnel = page.getByRole('navigation', { name: 'Deals', exact: true });
 	await funnel.getByRole('link', { name: 'My doors' }).click();
 	await expect(page).toHaveURL(/\/portfolio$/, { timeout: 15000 });
 	await expect(funnel.getByRole('link', { name: 'My doors' })).toHaveAttribute(

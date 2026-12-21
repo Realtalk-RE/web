@@ -159,8 +159,8 @@
 		doors: {
 			icon: 'home',
 			title: 'No public doors yet',
-			note: 'Switch a door to Public in Deal funnel and it shows here.',
-			action: 'Open Deal funnel',
+			note: 'Switch a door to Public in My doors and it shows here.',
+			action: 'Open My doors',
 			href: '/portfolio'
 		}
 	};

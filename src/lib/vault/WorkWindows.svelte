@@ -59,7 +59,7 @@
 				<p class="work__empty">Nothing on your watchlist. Save a property to keep an eye on it.</p>
 			{/each}
 			<div class="work__foot">
-				<Button variant="ghost" size="compact" href="/deals">Open the deal funnel</Button>
+				<Button variant="ghost" size="compact" href="/deals">Open your deals</Button>
 			</div>
 		</article>
 

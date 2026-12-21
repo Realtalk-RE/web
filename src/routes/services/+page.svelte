@@ -8,7 +8,7 @@
 <svelte:head><title>Support services · RealTalk</title></svelte:head>
 
 <PageSheet
-	title="Deal funnel"
+	title="Deals"
 	intro="Support services: hand off the legwork of finding deals. These are coming soon."
 	ruled={false}
 >

@@ -6,7 +6,7 @@
 </script>
 
 <div class="funnel-tabs">
-	<TopicRail variant="nav" topics={FUNNEL_TABS} {active} label="Deal funnel" />
+	<TopicRail variant="nav" topics={FUNNEL_TABS} {active} label="Deals" />
 </div>
 
 <style>

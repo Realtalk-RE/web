@@ -478,7 +478,7 @@
 		if (!name) return;
 		const [entry] = recordResult(current, values, name);
 		if (entry) trackResult(entry);
-		notify(`Added “${name}” to your deal funnel`, {
+		notify(`Added “${name}” to Deals`, {
 			href: '/deals/stage/watch',
 			actionLabel: 'View',
 			record: false
@@ -1849,7 +1849,7 @@
 			class:quick__sheet-body--fading={fading}
 		>
 			<h2>Name it</h2>
-			<p class="quick__sheet-lead">It goes on the Watchlist in your deal funnel, like this.</p>
+			<p class="quick__sheet-lead">It goes on the Watchlist in Deals, like this.</p>
 			<Surface tone="well" padded={false} style="align-self: stretch">
 				<div class="quick__preview">
 					<b>{draftName.trim() || 'Untitled deal'}</b>
@@ -1871,7 +1871,7 @@
 			<div class="quick__sheet-actions">
 				<Button variant="outline" onclick={() => (naming = false)}>Back</Button>
 				<Button variant="primary" disabled={!draftName.trim()} onclick={confirmName}
-					>Add to deal funnel</Button
+					>Add to Deals</Button
 				>
 			</div>
 		</div>
@@ -1924,7 +1924,7 @@
 				>
 				{#if view.good || !view.current}
 					<Button variant="primary" size="large" onclick={saved || fromDeal ? seeSaved : save}
-						>{saved || fromDeal ? 'See it in your deal funnel' : 'Add to deal funnel'}</Button
+						>{saved || fromDeal ? 'See it in Deals' : 'Add to Deals'}</Button
 					>
 					<Button
 						variant="outline"
@@ -1940,7 +1940,7 @@
 						size="large"
 						shape="circle"
 						disabled={saved}
-						aria-label={saved ? 'Added to your deal funnel' : 'Add to deal funnel'}
+						aria-label={saved ? 'Added to Deals' : 'Add to Deals'}
 						onclick={save}><Icon name="bookmark" size={24} /></Button
 					>
 				{/if}

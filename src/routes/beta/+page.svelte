@@ -13,9 +13,9 @@
 			href: '/analyze'
 		},
 		{
-			name: 'Deal funnel',
+			name: 'Deals',
 			note: 'A deal board from watchlist to closing, and the doors you own',
-			href: '/portfolio'
+			href: '/deals'
 		},
 		{
 			name: 'Markets',

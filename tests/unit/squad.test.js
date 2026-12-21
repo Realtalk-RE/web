@@ -70,8 +70,8 @@ test('errors read as plain sentences', () => {
 	assert.match(errorMessage(401), /Sign in/);
 });
 
-test('the Deal funnel tab shows how many invites wait', () => {
+test('the Deals tab shows how many invites wait', () => {
 	assert.equal(withInviteCount(SECTIONS, 0), SECTIONS);
 	const funnel = withInviteCount(SECTIONS, 2).find((s) => s.id === 'doors');
-	assert.equal(funnel.label, 'Deal funnel · 2');
+	assert.equal(funnel.label, 'Deals · 2');
 });

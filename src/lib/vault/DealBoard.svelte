@@ -8,7 +8,6 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import DealCard from '#lib/components/DealCard/DealCard.svelte';
 	import BoardColumn from '#lib/components/BoardColumn/BoardColumn.svelte';
-	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SharedDealCard from './SharedDealCard.svelte';
@@ -51,13 +50,7 @@
 	};
 	const stageInk = (id) => STAGE_RAMP[markOf(id)] ?? STAGE_RAMP.watch;
 	import { lookupProperty } from '#lib/listings/data.js';
-	import {
-		canSave,
-		saveProperty,
-		setSavedImage,
-		SIGN_UP_HREF,
-		tidyAddress
-	} from '#lib/calculators/savedProperties.js';
+	import { canSave, setSavedImage } from '#lib/calculators/savedProperties.js';
 	import { closeDeal } from './closeDeal.js';
 	import { dragCard } from './dragCard.js';
 	import { STEP_ABOUT, nextStep, stepProgress, stepsFor } from './steps.js';
@@ -88,7 +81,6 @@
 	let dragging = $state('');
 	let over = $state('');
 	let slotHeight = $state(0);
-	let adding = $state(false);
 	let receiptFor = $state(null);
 	const shownCard = $derived(receiptFor ? dealCardCalculation(receiptFor) : null);
 	let mounted = $state(false);
@@ -101,9 +93,8 @@
 		})
 	);
 	const detail = $derived(columns.find((column) => column.id === stage) ?? null);
-	const tray = $derived(columns.find((column) => column.id === 'watch'));
 	const funnel = $derived(columns.filter((column) => column.id !== 'watch'));
-	const stageHref = (id) => (id === 'watch' ? '/deals/watchlist' : `/deals/stage/${id}`);
+	const stageHref = (id) => `/deals/stage/${id}`;
 	const dealHref = (deal) => `/deals/${encodeURIComponent(deal.id)}`;
 	const valueOf = (deal) =>
 		deal.kind === 'property' && deal.value ? `${deal.valueLabel}: ${deal.value}` : deal.value;
@@ -248,44 +239,7 @@
 		trackResult(result);
 		refresh();
 	}
-
-	function fullAddress(found) {
-		const region = [found.state, found.zipCode].filter(Boolean).join(' ');
-		return tidyAddress(
-			[found.address || found.title, found.city, region].filter(Boolean).join(', ')
-		);
-	}
-
-	function addProperty(found) {
-		saveProperty({
-			address: fullAddress(found),
-			price: found.price ? String(found.price) : '',
-			rent: found.rentEstimate ? String(found.rentEstimate) : '',
-			image: found.imageUrl ?? '',
-			details: {
-				bedrooms: found.bedrooms,
-				bathrooms: found.bathrooms,
-				squareFeet: found.squareFeet,
-				propertyType: found.propertyType
-			}
-		});
-		adding = false;
-		refresh();
-	}
 </script>
-
-{#snippet addAction()}
-	<Button
-		variant="ghost-quiet"
-		shape="circle"
-		size="glyph"
-		aria-label={member ? 'Add a property' : 'Sign up free to save a property'}
-		href={member ? undefined : SIGN_UP_HREF}
-		onclick={member ? () => (adding = true) : undefined}
-	>
-		<Icon name="plus" size={16} />
-	</Button>
-{/snippet}
 
 {#snippet dealCardAction(deal)}
 	<div class="board__receipt">
@@ -384,71 +338,50 @@
 	<section class="board board__how" aria-label="Your deal pipeline">
 		<div class="board__start">
 			<Button variant="tint" href="/deals"
-				><Icon name="arrow-left" size={18} /> Back to your deal funnel</Button
+				><Icon name="arrow-left" size={18} /> Back to your deals</Button
 			>
 		</div>
 		{@render stepGuides()}
 		<div class="board__start board__start--end">
 			<span class="board__start-text">
 				<b>Ready to start?</b>
-				<span>Go back to your deal funnel and add your first property to the Watchlist.</span>
+				<span>Add your first property to the Watchlist.</span>
 			</span>
-			<Button variant="primary" size="large" href="/deals"
-				><Icon name="arrow-left" size={20} /> Start my pipeline</Button
+			<Button variant="primary" size="large" href="/deals/watchlist"
+				>Start my pipeline <Icon name="arrow-right" size={20} /></Button
 			>
 		</div>
 	</section>
 {:else}
 	<section class="board" aria-label="Deal board">
 		{#if !stage}
-			<div class="board__desk">
-				<aside class="board__tray" aria-label="Watchlist tray">
+			<div class="board__columns" data-scroller>
+				{#each funnel as column (column.id)}
 					<BoardColumn
-						id="watch"
-						title={tray.label}
-						count={tray.deals.length}
-						over={over === 'watch'}
-						label="{tray.label}, {plural(tray.deals.length)}"
-						empty={tray.rows.length ? '' : 'Tap + to add a property.'}
+						id={column.id}
+						title={column.label}
+						count={column.deals.length}
+						over={over === column.id}
+						label="{column.label}, {plural(column.deals.length)}"
+						empty={column.rows.length
+							? ''
+							: column.id === 'analyze'
+								? 'Move a home here from your Watchlist.'
+								: 'Drag a deal here.'}
 					>
-						{#snippet mark()}<StageMark stage="watch" />{/snippet}
-						{#snippet action()}{@render addAction()}{/snippet}
-						<div class="board__tray-cards">{@render boardCards(tray)}</div>
+						{#snippet mark()}<StageMark stage={markOf(column.id)} />{/snippet}
+						{#snippet action()}
+							<Button
+								variant="tertiary"
+								size="small"
+								style="font-size: var(--rt-meta-size)"
+								href={stageHref(column.id)}
+								aria-label="{column.label} steps">Steps</Button
+							>
+						{/snippet}
+						{@render boardCards(column)}
 					</BoardColumn>
-					<div class="board__tray-foot">
-						<Button
-							variant="tertiary"
-							size="small"
-							style="font-size: var(--rt-meta-size)"
-							href="/deals/watchlist"
-							>Contacts and reminders <Icon name="arrow-right" size={16} /></Button
-						>
-					</div>
-				</aside>
-				<div class="board__columns" data-scroller>
-					{#each funnel as column (column.id)}
-						<BoardColumn
-							id={column.id}
-							title={column.label}
-							count={column.deals.length}
-							over={over === column.id}
-							label="{column.label}, {plural(column.deals.length)}"
-							empty={column.rows.length ? '' : 'Drag a deal here.'}
-						>
-							{#snippet mark()}<StageMark stage={markOf(column.id)} />{/snippet}
-							{#snippet action()}
-								<Button
-									variant="tertiary"
-									size="small"
-									style="font-size: var(--rt-meta-size)"
-									href={stageHref(column.id)}
-									aria-label="{column.label} steps">Steps</Button
-								>
-							{/snippet}
-							{@render boardCards(column)}
-						</BoardColumn>
-					{/each}
-				</div>
+				{/each}
 			</div>
 			<div class="board__more">
 				<Button variant="tint" href="/deals/steps"
@@ -500,9 +433,6 @@
 					>
 					<h1>{column.num}. {column.label}</h1>
 					<span class="board__detail-count">{plural(column.deals.length)}</span>
-					{#if column.id === 'watch'}
-						<span class="board__detail-action">{@render addAction()}</span>
-					{/if}
 				</header>
 				<p class="board__guide-note">{column.note}</p>
 				<a class="board__back" href="/deals"><Icon name="arrow-left" size={16} /> All stages</a>
@@ -612,6 +542,7 @@
 							{#if deal.slot}
 								<div class="board__slot" style:height="{slotHeight}px" data-slot></div>
 							{:else}
+								{@const next = nextStep(deal, column.id)}
 								<div class="board__card" use:dragCard={dragOptions(deal)}>
 									<DealCard
 										title={deal.title}
@@ -669,34 +600,27 @@
 										</a>
 									{/if}
 									<div class="board__next">
-										{#if column.id === 'watch'}
-											<Button variant="ghost" size="compact" onclick={() => move(deal, 'analyze')}
-												>Start analyzing</Button
+										{#if next && !next.close}
+											<span class="board__next-title">Next: {next.title}</span>
+											<Button variant="tint" size="compact" onclick={() => markDone(deal, next)}
+												>Mark done</Button
+											>
+										{:else if column.id === 'prep'}
+											<Button variant="tint" size="compact" onclick={() => close(deal)}
+												>Add it to your vault</Button
 											>
 										{:else}
-											{@const next = nextStep(deal, column.id)}
-											{#if next && !next.close}
-												<span class="board__next-title">Next: {next.title}</span>
-												<Button variant="tint" size="compact" onclick={() => markDone(deal, next)}
-													>Mark done</Button
-												>
-											{:else if column.id === 'prep'}
-												<Button variant="tint" size="compact" onclick={() => close(deal)}
-													>Add it to your vault</Button
-												>
-											{:else}
-												<Button
-													variant="tint"
-													size="compact"
-													onclick={() => move(deal, NEXT_STAGE[column.id])}
-													>Move to {nextLabel(column.id)}</Button
-												>
-											{/if}
-											{#if column.id === 'prep' && next && !next.close}
-												<Button variant="ghost" size="compact" onclick={() => close(deal)}
-													>Add to vault</Button
-												>
-											{/if}
+											<Button
+												variant="tint"
+												size="compact"
+												onclick={() => move(deal, NEXT_STAGE[column.id])}
+												>Move to {nextLabel(column.id)}</Button
+											>
+										{/if}
+										{#if column.id === 'prep' && next && !next.close}
+											<Button variant="ghost" size="compact" onclick={() => close(deal)}
+												>Add to vault</Button
+											>
 										{/if}
 									</div>
 								</div>
@@ -706,15 +630,14 @@
 				</div>
 				{#if !column.rows.length}
 					<p class="board__empty">
-						{column.id === 'watch'
-							? 'Tap + to add a property you’re keeping an eye on.'
-							: `No deals in ${column.label} yet. Change a deal’s stage from its card, or drag it onto a stage above.`}
+						No deals in {column.label} yet. Change a deal’s stage from its card, or drag it onto a stage
+						above.
 					</p>
 				{/if}
 			</section>
 		{/if}
 
-		{#if recent.length && (!stage || stage === 'watch' || stage === 'analyze')}
+		{#if recent.length && (!stage || stage === 'analyze')}
 			<section class="board__group" aria-labelledby="saved-results">
 				<header class="board__detail-head">
 					<Icon name="calculator" size={20} />
@@ -767,19 +690,6 @@
 	{/if}
 </Sheet>
 
-<Sheet bind:open={adding} placement="center" label="Add a property">
-	<div class="board__dialog">
-		<SheetHeader title="Add a property" onclose={() => (adding = false)} />
-		<AddPropertyForm
-			plain
-			cancelLabel="Cancel"
-			onlookup={lookupProperty}
-			onsave={addProperty}
-			oncancel={() => (adding = false)}
-		/>
-	</div>
-</Sheet>
-
 <Sheet open={!!shownCard} onclose={() => (receiptFor = null)} placement="center" label="Deal card">
 	{#if shownCard}
 		<div class="board__dialog">
@@ -798,43 +708,13 @@
 		color: var(--rt-ink);
 	}
 
-	.board__desk {
-		display: grid;
-		grid-template-columns: 15rem minmax(0, 1fr);
-		align-items: stretch;
-		gap: var(--rt-space-5);
-		min-height: 28rem;
-	}
-	.board__tray {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
-		box-shadow:
-			inset 0 0 0 1px var(--rt-line),
-			var(--rt-shadow-lift);
-	}
-	.board__tray > :global(:first-child) {
-		flex: 1;
-		background: transparent;
-	}
-	.board__tray-cards {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-2);
-	}
-	.board__tray-foot {
-		display: flex;
-		padding: var(--rt-space-2);
-	}
 	.board__columns {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(13rem, 1fr));
 		align-items: stretch;
 		gap: var(--rt-space-3);
 		min-width: 0;
+		min-height: 28rem;
 		overflow-x: auto;
 		scroll-snap-type: x proximity;
 		scrollbar-width: none;
@@ -1119,10 +999,6 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
-	.board__detail-action {
-		display: flex;
-		margin-left: auto;
-	}
 	.board__detail .board__steps {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
@@ -1351,13 +1227,6 @@
 		-webkit-user-select: none;
 	}
 
-	.board__dialog {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-4);
-		padding: var(--rt-space-5);
-	}
-
 	.board__group {
 		display: flex;
 		flex-direction: column;
@@ -1405,20 +1274,6 @@
 	}
 
 	@media (max-width: 64rem) {
-		.board__desk {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.board__tray-cards {
-			display: grid;
-			grid-auto-flow: column;
-			grid-auto-columns: minmax(15rem, 85%);
-			overflow-x: auto;
-			scroll-snap-type: x proximity;
-			scrollbar-width: none;
-		}
-		.board__tray-cards > :global(*) {
-			scroll-snap-align: start;
-		}
 		.board__columns {
 			grid-template-columns: repeat(4, minmax(15rem, 1fr));
 		}

@@ -11,6 +11,7 @@
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
 	import SharedDealCard from './SharedDealCard.svelte';
 	import { dealCardCalculation } from './dealCard.js';
+	import StageMenu from '#lib/components/StageMenu/StageMenu.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import { lookupProperty } from '#lib/listings/data.js';
@@ -20,7 +21,18 @@
 		SIGN_UP_HREF,
 		tidyAddress
 	} from '#lib/calculators/savedProperties.js';
-	import { listDeals, onDealChange, setContact, trackResult, untrackedResults } from './deals.js';
+	import {
+		listDeals,
+		markOf,
+		MENU_STAGES,
+		onDealChange,
+		removeDeal,
+		setContact,
+		setStage,
+		stageOfMark,
+		trackResult,
+		untrackedResults
+	} from './deals.js';
 	import { addReminder, removeReminder, reminders, whenText } from './reminders.svelte.js';
 
 	const HOUSE_ART = '/design/homes/mesa-ranch.svg';
@@ -90,11 +102,11 @@
 	const stats = $derived([
 		{ label: 'Homes', value: String(homes.length) },
 		{
-			label: 'Average price',
+			label: 'Avg price',
 			value: money(priced.reduce((sum, h) => sum + h.price, 0) / (priced.length || 1))
 		},
 		{
-			label: 'Average rent / mo',
+			label: 'Avg rent / mo',
 			value: money(rented.reduce((sum, h) => sum + h.rent, 0) / (rented.length || 1))
 		}
 	]);
@@ -152,6 +164,16 @@
 		recent = untrackedResults();
 	}
 
+	function move(home, mark) {
+		setStage(home.id, stageOfMark(mark));
+		refresh();
+	}
+
+	function pass(home) {
+		removeDeal(home.id);
+		refresh();
+	}
+
 	function track(result) {
 		trackResult(result);
 		refresh();
@@ -190,9 +212,6 @@
 
 <div class="watch">
 	<div class="watch__top">
-		<Button variant="tint" href="/deals"
-			><Icon name="arrow-left" size={18} /> Back to your deal funnel</Button
-		>
 		<Button
 			variant="primary"
 			href={member ? undefined : SIGN_UP_HREF}
@@ -208,7 +227,9 @@
 				<div class="watch__body">
 					<div class="watch__head">
 						<h2>Homes you’re watching</h2>
-						<span class="watch__note">Click a home to open it and start working the deal.</span>
+						<span class="watch__note"
+							>Open a home to work the deal, or use its stage button to move it to Analyze.</span
+						>
 					</div>
 					<div class="watch__table">
 						<table>
@@ -220,6 +241,7 @@
 									<th scope="col" class="watch__wide">Rent / mo</th>
 									<th scope="col" class="watch__wide">Saved</th>
 									<th scope="col">Contact details</th>
+									<th scope="col">Stage</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -254,6 +276,15 @@
 												{home.contact?.name ||
 													(home.contact ? roleName(home.contact.role) : 'Add contact')}</Button
 											>
+										</td>
+										<td>
+											<StageMenu
+												stages={MENU_STAGES}
+												value={markOf('watch')}
+												onchange={(mark) => move(home, mark)}
+												removeLabel="Pass"
+												onremove={() => pass(home)}
+											/>
 										</td>
 									</tr>
 								{/each}
@@ -627,6 +658,20 @@
 	@media (max-width: 767px) {
 		.watch__wide {
 			display: none;
+		}
+		.watch__table thead th,
+		.watch__table tbody th,
+		.watch__table td {
+			padding-inline: var(--rt-space-1);
+		}
+		.watch__house {
+			gap: var(--rt-space-2);
+		}
+		.watch__house .watch__words > * {
+			max-width: 8rem;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
 		}
 		.watch__head {
 			padding: 0;
