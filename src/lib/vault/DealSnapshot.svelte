@@ -10,7 +10,19 @@
 	const details = $derived(
 		facts
 			? [
-					{ label: 'Price', value: facts.price ? money(facts.price) : '—' },
+					{ label: 'Price', value: facts.price ? money(facts.price) : '—', big: true },
+					{
+						label: 'ROI',
+						value: facts.roi == null ? 'All cash back' : formatValue(facts.roi, 'percent'),
+						tone: facts.roi == null || facts.roi >= 0 ? 'up' : 'down',
+						big: true
+					},
+					{
+						label: 'Equity',
+						value: money(facts.equity),
+						tone: facts.equity >= 0 ? 'up' : 'down',
+						big: true
+					},
 					{
 						label: 'Size',
 						value: facts.sqft ? `${facts.sqft.toLocaleString('en-US')} sq ft` : '—'
@@ -20,12 +32,6 @@
 						value:
 							facts.beds || facts.baths ? `${facts.beds || '—'} bd · ${facts.baths || '—'} ba` : '—'
 					},
-					{
-						label: 'ROI',
-						value: facts.roi == null ? 'All cash back' : formatValue(facts.roi, 'percent'),
-						tone: facts.roi == null || facts.roi >= 0 ? 'up' : 'down'
-					},
-					{ label: 'Equity', value: money(facts.equity) },
 					{ label: 'Capital invested', value: money(facts.capital) }
 				]
 			: []
@@ -33,31 +39,33 @@
 </script>
 
 <article class="snap">
-	<header class="snap__head">
-		<b class="snap__address">{address || 'This property'}</b>
-		{#if strategy}<span class="snap__strategy">{strategy}</span>{/if}
-	</header>
 	<div class="snap__photo">
 		{#if image && !broken}
 			<img src={image} alt="Photo of {address}" onerror={() => (broken = true)} />
 		{:else}
 			<span class="snap__empty"><Icon name="photo" size={28} /> Add a photo</span>
 		{/if}
+		<header class="snap__head">
+			<b class="snap__address">{address || 'This property'}</b>
+			{#if strategy}<span class="snap__strategy">{strategy}</span>{/if}
+		</header>
 	</div>
-	<dl class="snap__details">
-		{#each details as d (d.label)}
+	<dl class="snap__details snap__details--big">
+		{#each details.filter((d) => d.big) as d (d.label)}
 			<div class="snap__detail">
 				<dt>{d.label}</dt>
 				<dd class:snap__up={d.tone === 'up'} class:snap__down={d.tone === 'down'}>{d.value}</dd>
 			</div>
 		{/each}
 	</dl>
-	{#if facts?.roiLabel && facts.roi != null}
-		<span class="snap__note"
-			>ROI is {facts.roiLabel.replace('ROI · ', '').toLowerCase()}. Capital invested is down
-			payment, closing costs and rehab.</span
-		>
-	{/if}
+	<dl class="snap__details snap__details--small">
+		{#each details.filter((d) => !d.big) as d (d.label)}
+			<div class="snap__detail">
+				<dt>{d.label}</dt>
+				<dd class:snap__up={d.tone === 'up'} class:snap__down={d.tone === 'down'}>{d.value}</dd>
+			</div>
+		{/each}
+	</dl>
 	{#if onreceipt}
 		<div class="snap__foot">
 			<Button variant="tint" size="compact" onclick={onreceipt}
@@ -82,23 +90,29 @@
 		color: var(--rt-ink);
 	}
 	.snap__head {
+		position: absolute;
+		inset: 0 0 auto;
+		background: linear-gradient(color-mix(in srgb, var(--rt-ink) 70%, transparent), transparent);
+		color: var(--rt-paper);
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-1);
-		padding: var(--rt-space-3) var(--rt-space-4);
+		padding: var(--rt-space-3) var(--rt-space-4) var(--rt-space-7);
 	}
 	.snap__address {
 		font-size: var(--rt-title-size);
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-weight-semibold);
 	}
-	.snap__strategy,
-	.snap__note {
-		color: var(--rt-ink-2);
+	.snap__strategy {
+		color: color-mix(in srgb, var(--rt-paper) 85%, transparent);
+	}
+	.snap__strategy {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}
 	.snap__photo {
+		position: relative;
 		aspect-ratio: 16 / 10;
 		background: var(--rt-wash);
 	}
@@ -126,6 +140,26 @@
 		margin: 0;
 		padding: var(--rt-space-4);
 	}
+	.snap__details--big {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		padding-bottom: var(--rt-space-3);
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.snap__details--small {
+		padding-top: var(--rt-space-3);
+	}
+	.snap__details--big .snap__detail dt {
+		font-weight: var(--rt-weight-semibold);
+	}
+	.snap__details--big .snap__detail dd {
+		font-size: var(--rt-h4-size);
+		line-height: var(--rt-h4-line);
+		font-weight: var(--rt-weight-semibold);
+		white-space: nowrap;
+		overflow-wrap: normal;
+	}
 	.snap__detail {
 		display: flex;
 		flex-direction: column;
@@ -149,9 +183,6 @@
 	}
 	.snap__down {
 		color: var(--rt-error);
-	}
-	.snap__note {
-		padding: 0 var(--rt-space-4) var(--rt-space-3);
 	}
 	.snap__foot {
 		display: flex;
