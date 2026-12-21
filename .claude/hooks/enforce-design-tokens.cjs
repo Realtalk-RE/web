@@ -91,7 +91,7 @@ const content = newContent();
 if (!content.trim()) allow();
 
 const TOKEN_DOCS =
-	'See systems/design/tokens/sveltekit/tokens.css and systems/design/README.md ' +
+	'See systems/design/tokens/sveltekit/tokens.css and systems/design/AGENTS.md ' +
 	'for the token to use instead. Add no new token here. If the design system truly lacks ' +
 	'what you need, add it to systems/design/ first (see ../../AGENTS.md), do not hand-roll it here.';
 
