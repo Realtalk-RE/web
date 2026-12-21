@@ -3,11 +3,11 @@ import { featureOn } from '#lib/features.js';
 export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
 	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
-	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
-	{ id: 'doors', label: 'Deals', href: '/deals', icon: 'key' },
-	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
-	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
-	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'podcasts' }
+	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'analyze' },
+	{ id: 'doors', label: 'Deals', href: '/deals', icon: 'tag' },
+	{ id: 'map', label: 'Map', href: '/map', icon: 'pin' },
+	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'book' },
+	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'mic' }
 ];
 
 export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' };
