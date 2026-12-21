@@ -27,7 +27,8 @@
 		error = '',
 		focus = '',
 		figure,
-		tools
+		tools,
+		beside
 	} = $props();
 
 	let view = $state('bars');
@@ -143,18 +144,23 @@
 		</div>
 	{/if}
 
-	{#if canSwitch}
-		<div class="result-chart__switch">
-			<SegmentedControl
-				size="small"
-				label="Chart style"
-				options={[
-					{ id: 'bars', label: 'Breakdown' },
-					{ id: 'lines', label: 'Over time' }
-				]}
-				active={shown}
-				onchange={(next) => (view = next)}
-			/>
+	{#if canSwitch || (ready && beside)}
+		<div class="result-chart__switch-row">
+			{#if canSwitch}
+				<div class="result-chart__switch">
+					<SegmentedControl
+						size="small"
+						label="Chart style"
+						options={[
+							{ id: 'bars', label: 'Breakdown' },
+							{ id: 'lines', label: 'Over time' }
+						]}
+						active={shown}
+						onchange={(next) => (view = next)}
+					/>
+				</div>
+			{/if}
+			{#if ready && beside}{@render beside()}{/if}
 		</div>
 	{/if}
 </div>
@@ -292,8 +298,14 @@
 	.result-chart__pick-bar--loss {
 		background: var(--rt-error);
 	}
+	.result-chart__switch-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: var(--rt-space-3);
+	}
 	.result-chart__switch {
-		align-self: flex-start;
+		flex: none;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.result-chart__pick-bar {

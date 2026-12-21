@@ -131,9 +131,10 @@
 <style>
 	.deal-receipt {
 		display: flex;
+		flex: 1;
 		flex-direction: column;
 		align-items: center;
-		width: 100%;
+		min-width: min(100%, 16rem);
 	}
 	.deal-receipt__roll {
 		position: relative;

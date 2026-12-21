@@ -1697,6 +1697,17 @@
 			error={historyError}
 			focus={methodId}
 		>
+			{#snippet beside()}
+				{#if printRuns}
+					<DealReceipt
+						calculator={current}
+						{values}
+						title={title || address}
+						runs={printRuns}
+						waiting={!!sheetId}
+					/>
+				{/if}
+			{/snippet}
 			{#snippet figure()}
 				{@render resultFigure()}
 			{/snippet}
@@ -1706,18 +1717,6 @@
 		</ResultChart>
 		<DealNext good={ready && resultGood} title={dealNextTitle} />
 	</section>
-
-	{#if printRuns && ready}
-		<div class="quick__receipt">
-			<DealReceipt
-				calculator={current}
-				{values}
-				title={title || address}
-				runs={printRuns}
-				waiting={!!sheetId}
-			/>
-		</div>
-	{/if}
 
 	{#if ideas.length || ready}
 		<section class="quick__ideas" aria-label="Ways to improve">
@@ -2034,7 +2033,7 @@
 	.quick {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'methods' 'pad' 'numbers' 'top' 'ideas' 'receipt';
+		grid-template-areas: 'methods' 'pad' 'numbers' 'top' 'ideas';
 		gap: var(--rt-space-6);
 		color: var(--rt-ink);
 		font-variant-numeric: tabular-nums;
@@ -2042,7 +2041,7 @@
 	@media (min-width: 1024px) {
 		.quick {
 			grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-			grid-template-areas: 'methods methods' 'pad numbers' 'pad top' 'pad ideas' 'pad receipt';
+			grid-template-areas: 'methods methods' 'pad numbers' 'pad top' 'pad ideas';
 			align-items: start;
 		}
 		.quick__pad {
@@ -2231,10 +2230,6 @@
 	}
 	.quick__numbers {
 		grid-area: numbers;
-	}
-	.quick__receipt {
-		grid-area: receipt;
-		min-width: 0;
 	}
 	.quick__ideas {
 		grid-area: ideas;
@@ -3344,7 +3339,7 @@
 			padding-bottom: var(--quick-sheet);
 		}
 		.quick--working {
-			grid-template-areas: 'methods' 'numbers' 'top' 'ideas' 'receipt';
+			grid-template-areas: 'methods' 'numbers' 'top' 'ideas';
 		}
 		.quick :global(.rt-sheet--docked) {
 			display: flex;
