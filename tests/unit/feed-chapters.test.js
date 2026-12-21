@@ -180,3 +180,15 @@ test('David’s X posts lean by topic: markets left, the member’s cities middl
 	assert.equal(where('x:phx'), 1);
 	assert.equal(where('x:gym'), 2);
 });
+
+test('on one feed, Fed Watch comes right after the first two cards', () => {
+	const at = (kind, id) => ({ key: `${kind}:${id}`, kind });
+	const cols = [
+		[at('story', 1), at('story', 2), at('story', 3), at('fed', 'next')],
+		[at('post', 1), at('post', 2)],
+		[at('video', 1)]
+	];
+	const [only] = foldColumns(cols, 1);
+	assert.equal(only[2].kind, 'fed');
+	assert.equal(only.length, 7);
+});

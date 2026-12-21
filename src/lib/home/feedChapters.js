@@ -294,7 +294,16 @@ export function foldColumns(columns, count) {
 			)
 		];
 	}
-	return [alternate(columns)];
+	return [liftFed(alternate(columns))];
+}
+
+export const FED_AFTER = 2;
+
+function liftFed(items) {
+	const at = items.findIndex((item) => item?.kind === 'fed');
+	if (at <= FED_AFTER) return items;
+	const rest = items.filter((_, i) => i !== at);
+	return [...rest.slice(0, FED_AFTER), items[at], ...rest.slice(FED_AFTER)];
 }
 
 const ROUGH_HEIGHTS = { tool: 105, post: 170, story: 110, video: 350, ad: 480 };

@@ -1,4 +1,4 @@
-export const FEED_BANNERS = [{ kind: 'fed', start: 0, span: 2, after: 6 }];
+export const FEED_BANNERS = [{ kind: 'fed', start: 0, span: 2, after: 2 }];
 
 const end = ({ start, span }) => start + span;
 const overlaps = (a, b) => a.start < end(b) && b.start < end(a);
