@@ -185,7 +185,11 @@ const smallMultifamilyCalculator = {
 		)
 	],
 	fields: [
-		{ label: 'The building', note: 'Units', keys: ['units'] },
+		{
+			label: 'Number of units',
+			help: 'The number of units in this property that generate rent. It can be the main house, an ADU, a separate unit, or several units in one property.',
+			keys: ['units']
+		},
 		{ label: 'The loan', loan: true, keys: ['term', 'price', 'down', 'rate'] },
 		{
 			label: 'Money in',

@@ -1431,7 +1431,18 @@
 								</a>
 							{/if}
 						</h3>
-						{#if groupStarts[f.key].note}<span>{groupStarts[f.key].note}</span>{/if}
+						{#if groupStarts[f.key].help}
+							<span
+								class="quick__loan-help quick__group-help"
+								role="img"
+								aria-label={groupStarts[f.key].help}
+							>
+								<Icon name="help" size={16} />
+								<span class="quick__loan-tip quick__loan-tip--end" role="tooltip"
+									>{groupStarts[f.key].help}</span
+								>
+							</span>
+						{:else if groupStarts[f.key].note}<span>{groupStarts[f.key].note}</span>{/if}
 					</li>
 				{/if}
 				<li class="quick__item" class:quick__item--half={HALF_KEYS.has(f.key)}>
@@ -2367,6 +2378,16 @@
 		opacity: 0;
 		pointer-events: none;
 		transition: opacity var(--rt-motion) ease-out;
+	}
+	.quick__group-help {
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: help;
+	}
+	.quick__group .quick__loan-tip--end {
+		left: auto;
+		right: 0;
 	}
 	.quick__loan-help:hover .quick__loan-tip,
 	.quick__loan-help:focus-visible .quick__loan-tip {
