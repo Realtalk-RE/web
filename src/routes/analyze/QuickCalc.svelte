@@ -1629,7 +1629,10 @@
 					<li class="quick__item">
 						<a class="quick__lo" href={loanOfficer.href} target="_blank" rel="noopener sponsored">
 							<img src={loanOfficer.logo} alt={loanOfficer.logoAlt} />
-							<span>Connect with a licensed loan officer</span>
+							<span class="quick__lo-words">
+								<b>Connect with a licensed loan officer</b>
+								<span>Review your options, improve your deal</span>
+							</span>
 							<Icon name="chevron-right" size={16} />
 						</a>
 					</li>
@@ -2533,8 +2536,14 @@
 		height: 1.5rem;
 		width: auto;
 	}
-	.quick__lo span {
+	.quick__lo-words {
+		display: flex;
 		flex: 1;
+		flex-direction: column;
+	}
+	.quick__lo-words span {
+		color: var(--rt-ink-2);
+		font-weight: var(--rt-weight-regular);
 	}
 	.quick__lo:hover {
 		background: color-mix(in srgb, var(--rt-blue) 14%, var(--rt-paper));
