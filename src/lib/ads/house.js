@@ -17,7 +17,7 @@ export const PICTURES = [
 	{
 		id: '/ads/better-guests-otter.webp',
 		label: 'Otter family',
-		alt: 'The Better Guests otter family standing with their suitcases'
+		alt: 'The Better Guests otter family with suitcases in front of three cottages, under the Better Guests logo'
 	}
 ];
 
