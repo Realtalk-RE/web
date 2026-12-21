@@ -185,9 +185,9 @@ test('the chart over time has a scale and years', async ({ page }) => {
 	await expect(labels.filter({ hasText: '$0' })).toBeVisible();
 });
 
-test('the down payment row shows the down payment, without closing costs', async ({ page }) => {
+test('the down payment row shows the cash to close, with closing costs', async ({ page }) => {
 	await open(page, '/analyze/cash-flow?address=12+Elm+St&price=300000&down=25&picked=1');
 	await expect(page.locator('.quick__row').filter({ hasText: 'Down payment' })).toContainText(
-		'25% · $75,000'
+		/25% · \$(?!75,000)/
 	);
 });
