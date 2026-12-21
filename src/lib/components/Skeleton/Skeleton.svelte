@@ -75,7 +75,8 @@
 		.rt-skeleton__line::before,
 		.rt-skeleton--block,
 		.rt-skeleton--circle {
-			animation: rt-glint-loop calc(var(--rt-motion-slow) * 4) ease-in-out infinite;
+			animation: rt-glint-loop calc((var(--rt-motion-slow) + var(--rt-motion-press)) * 4) ease-in-out
+				infinite;
 		}
 	}
 </style>
