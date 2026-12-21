@@ -23,7 +23,7 @@ test('calculators not about one house are left alone', () => {
 });
 
 test('Section 8 keeps its own HUD bedroom question, now up front', () => {
-	const beds = findCalculator('section-8-cash-flow').steps[1];
+	const beds = findCalculator('section-8-cash-flow').steps.find((s) => s.key === 'beds');
 	assert.match(beds.hint, /HUD/);
 });
 

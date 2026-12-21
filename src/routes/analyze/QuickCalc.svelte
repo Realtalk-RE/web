@@ -117,6 +117,11 @@
 			if (paired || (g.label === 'Money in' && visible.length > 1))
 				for (const k of visible) keys.add(k);
 		}
+		for (const pair of [
+			['sqft', 'addSqft'],
+			['beds', 'homeBaths']
+		])
+			if (pair.every((k) => shown.has(k))) for (const k of pair) keys.add(k);
 		return keys;
 	});
 	const groupStarts = $derived.by(() => {

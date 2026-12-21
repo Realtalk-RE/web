@@ -1,4 +1,4 @@
-export const HOUSE_KEYS = ['sqft', 'beds', 'homeBaths', 'addSqft'];
+export const HOUSE_KEYS = ['sqft', 'addSqft', 'beds', 'homeBaths'];
 
 export const HOUSE_FOR = [
 	'cash-flow',
@@ -56,7 +56,7 @@ export const homeBathsStep = {
 
 export const addSqftStep = {
 	key: 'addSqft',
-	label: 'Potential square footage to be added',
+	label: 'Square footage to be added',
 	short: 'Could add',
 	hint: 'Space you could turn into living space: a basement, attic, garage, sunroom or porch. Enter 0 if there’s none.',
 	question: 'How much square footage could you add?',
@@ -66,7 +66,7 @@ export const addSqftStep = {
 	canSkip: true
 };
 
-export const HOUSE_STEPS = [sqftStep, bedsStep, homeBathsStep, addSqftStep];
+export const HOUSE_STEPS = [sqftStep, addSqftStep, bedsStep, homeBathsStep];
 
 export function withHouse(calculator) {
 	if (!HOUSE_FOR.includes(calculator.id)) return calculator;

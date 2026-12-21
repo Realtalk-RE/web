@@ -313,7 +313,7 @@ it’s given one.
   are picked, but each can be skipped (**Skip, use 1,600 sq ft** for size). A blank
   "bathrooms / bedrooms you're redoing" uses the house's count, or 1.
 
-- After Bathrooms comes **Potential square footage to be added** (`addSqft`):
+- Square footage is followed by **Square footage to be added** (`addSqft`), on the same row, then Bedrooms and Bathrooms side by side:
   a basement, attic, garage, sunroom or porch that could become living space. It
   can be skipped. Flip and BRRRR send it to the Rehab estimator as `spaceSqft`.
 

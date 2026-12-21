@@ -10,9 +10,9 @@ test('Flip asks about the house, the loan and the sale', () => {
 		flip.steps.map((s) => s.key),
 		[
 			'sqft',
+			'addSqft',
 			'beds',
 			'homeBaths',
-			'addSqft',
 			'price',
 			'rehab',
 			'flipDown',
