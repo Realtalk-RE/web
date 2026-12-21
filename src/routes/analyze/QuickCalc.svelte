@@ -4,23 +4,22 @@
 	import Surface from '#lib/components/Surface/Surface.svelte';
 	import CalculatorShare from '#lib/components/Calculator/CalculatorShare.svelte';
 	import { estimates, money } from '#lib/components/Calculator/cashFlow.js';
-	import { recordResult } from '#lib/calculators/pastResults.js';
 	import { evaluateDeal, fixNumbers, MIN_CASH_FLOW } from './fixNumbers.js';
 	import { GROWTH_RATE, LENDER_MINIMUM } from '#lib/calculators/dealScore.js';
 	import { moneyRain } from '#lib/components/Confetti/Confetti.svelte';
 	import { goto } from '$app/navigation';
-	import { getDeal, trackResult } from '#lib/vault/deals.js';
+	import { BOARD, getDeal } from '#lib/vault/deals.js';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import ListRow from '#lib/components/ListRow/ListRow.svelte';
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
-	import { isPlusMember } from '#lib/calculators/savedProperties.js';
+	import { addressKey, isPlusMember } from '#lib/calculators/savedProperties.js';
 	import { FREE_LOOKS, useLook } from './freeLooks.js';
 	import AddToFunnel from './AddToFunnel.svelte';
 	import DealReceipt from './DealReceipt.svelte';
 	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
 	import { cardCalculation } from '#lib/vault/dealCard.js';
-	import { isSaved, saveDeal } from './dealSave.svelte.js';
+	import { isSaved, saveDeal, savedHref } from './dealSave.svelte.js';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import { userPlace } from '#lib/place.svelte.js';
@@ -166,12 +165,6 @@
 	let note = $state('');
 	let shareBusy = $state(false);
 	let shareError = $state('');
-	let saved = $state(false);
-	const fromDeal = untrack(() => {
-		const id = page.url.searchParams.get('deal');
-		return id && typeof localStorage !== 'undefined' ? getDeal(id) : null;
-	});
-	const funnelHref = fromDeal ? `/deals/stage/${fromDeal.stage}` : '/deals/stage/watch';
 	let naming = $state(false);
 	let title = $state('');
 	let draftName = $state('');
@@ -382,11 +375,6 @@
 	);
 	const completes = $derived(ready && !nextEmpty);
 
-	$effect(() => {
-		JSON.stringify(values);
-		saved = false;
-	});
-
 	let shaking = $state(false);
 
 	let printRuns = $state(0);
@@ -436,6 +424,10 @@
 	}
 
 	function save() {
+		if (title || streetAddress) {
+			saveFromSheet(title);
+			return;
+		}
 		draftName = title;
 		const from = document.querySelector('dialog.rt-sheet[open]');
 		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -468,25 +460,41 @@
 		}, 220);
 	}
 
+	let dealId = $state('');
+	let dealAddress = $state('');
+	const streetAddress = $derived(/^\d+\s+\S/.test(address.trim()) ? address.trim() : '');
+	const openDealId = $derived(addressKey(dealAddress) === addressKey(address) ? dealId : '');
+	const saveLabel = $derived(openDealId ? 'Update my deal' : 'Add to Deals');
+	const cardLabel = $derived(openDealId ? 'Update my deal' : 'Create deal card');
+
 	function seeSaved() {
 		sheetId = '';
-		goto(funnelHref);
+		goto(savedHref());
+	}
+
+	function keepDeal(name = title) {
+		const id = saveDeal(current, values, name, { dealId: openDealId, address: streetAddress });
+		if (!id) return;
+		dealId = id;
+		dealAddress = address;
+		title = name;
+	}
+
+	function saveFromSheet(name) {
+		keepDeal(name);
+		const stage = getDeal(dealId)?.stage;
+		notify(`Saved to ${BOARD.find((s) => s.id === stage)?.label ?? 'My doors'} in Deals`, {
+			href: savedHref(),
+			actionLabel: 'View',
+			record: false
+		});
+		naming = false;
+		sheetId = '';
 	}
 
 	function confirmName() {
 		const name = draftName.trim();
-		if (!name) return;
-		const [entry] = recordResult(current, values, name);
-		if (entry) trackResult(entry);
-		notify(`Added “${name}” to Deals`, {
-			href: '/deals/stage/watch',
-			actionLabel: 'View',
-			record: false
-		});
-		title = name;
-		saved = true;
-		naming = false;
-		sheetId = '';
+		if (name) saveFromSheet(name);
 	}
 
 	async function post(text) {
@@ -554,11 +562,19 @@
 				values = { ...values, ...kept.values };
 				address = kept.address ?? '';
 				title = kept.title ?? '';
+				dealId = getDeal(kept.dealId)?.id ?? '';
+				dealAddress = kept.dealAddress ?? '';
 				addressSet = !!kept.addressSet;
 				if (kept.active) active = kept.active;
 			}
 		} catch {
 			sessionStorage.removeItem(SESSION_KEY);
+		}
+		const opened = getDeal(page.url.searchParams.get('deal') ?? '');
+		if (opened) {
+			dealId = opened.id;
+			dealAddress = address;
+			title = opened.name;
 		}
 		const rehab = returnedRehab(page.url);
 		if (rehab && FIELDS.some((f) => f.key === 'rehab')) {
@@ -573,7 +589,16 @@
 		try {
 			sessionStorage.setItem(
 				SESSION_KEY,
-				JSON.stringify({ methodId, values, address, title, addressSet, active })
+				JSON.stringify({
+					methodId,
+					values,
+					address,
+					title,
+					addressSet,
+					active,
+					dealId,
+					dealAddress
+				})
 			);
 		} catch {
 			return;
@@ -1088,7 +1113,9 @@
 		values = Object.fromEntries(calculator.steps.map((st) => [st.key, st.default ?? '']));
 		sheetId = '';
 		fix = null;
-		saved = false;
+		dealId = '';
+		dealAddress = '';
+		title = '';
 		message = '';
 		active = FIELDS[0].key;
 	}
@@ -1177,11 +1204,11 @@
 		return f.optional && f.placeholder ? String(f.placeholder) : '';
 	}
 
-	const cardSaved = $derived(isSaved(current, values));
+	const saved = $derived(isSaved(current, values));
 
 	function createDealCard() {
 		runNumbers();
-		if (ready) saveDeal(current, values, title || address);
+		if (ready) keepDeal();
 	}
 
 	function runNumbers() {
@@ -1638,8 +1665,8 @@
 		{#if addressSet}
 			<div class="quick__run">
 				<Button variant="primary" onclick={runNumbers}>Run the numbers</Button>
-				{#if cardSaved}
-					<Button variant="tint" href="/deals/watchlist"
+				{#if saved}
+					<Button variant="tint" href={savedHref()}
 						><Icon name="arrow-right" size={18} /> See your deal card</Button
 					>
 				{:else}
@@ -1650,7 +1677,7 @@
 						</div>
 					{/if}
 					<Button variant="tint" onclick={createDealCard}
-						><Icon name="plus" size={18} /> Create deal card</Button
+						><Icon name="plus" size={18} /> {cardLabel}</Button
 					>
 				{/if}
 			</div>
@@ -1696,6 +1723,8 @@
 						title={title || address}
 						runs={printRuns}
 						waiting={!!sheetId}
+						label={cardLabel}
+						onsave={() => keepDeal()}
 					/>
 				{/if}
 			{/snippet}
@@ -1729,7 +1758,7 @@
 			{/if}
 			{#if ready}
 				<div class="quick__funnel">
-					<AddToFunnel calculator={current} {values} title={title || address} />
+					<AddToFunnel calculator={current} {values} label={cardLabel} onsave={() => keepDeal()} />
 				</div>
 			{/if}
 		</section>
@@ -1849,7 +1878,7 @@
 			class:quick__sheet-body--fading={fading}
 		>
 			<h2>Name it</h2>
-			<p class="quick__sheet-lead">It goes on the Watchlist in Deals, like this.</p>
+			<p class="quick__sheet-lead">It goes to Analyze in Deals, like this.</p>
 			<Surface tone="well" padded={false} style="align-self: stretch">
 				<div class="quick__preview">
 					<b>{draftName.trim() || 'Untitled deal'}</b>
@@ -1923,8 +1952,8 @@
 					onclick={resetFromSheet}><Icon name="back-10" size={24} /></Button
 				>
 				{#if view.good || !view.current}
-					<Button variant="primary" size="large" onclick={saved || fromDeal ? seeSaved : save}
-						>{saved || fromDeal ? 'See it in Deals' : 'Add to Deals'}</Button
+					<Button variant="primary" size="large" onclick={saved ? seeSaved : save}
+						>{saved ? 'See it in Deals' : saveLabel}</Button
 					>
 					<Button
 						variant="outline"
@@ -1940,7 +1969,7 @@
 						size="large"
 						shape="circle"
 						disabled={saved}
-						aria-label={saved ? 'Added to Deals' : 'Add to Deals'}
+						aria-label={saved ? 'Saved to Deals' : saveLabel}
 						onclick={save}><Icon name="bookmark" size={24} /></Button
 					>
 				{/if}

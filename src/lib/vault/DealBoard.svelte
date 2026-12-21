@@ -1069,6 +1069,14 @@
 		color: var(--rt-ink-2);
 	}
 
+	.board__dialog {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-5);
+		max-height: 85dvh;
+		overflow-y: auto;
+	}
 	.board__receipt {
 		display: flex;
 		justify-content: center;

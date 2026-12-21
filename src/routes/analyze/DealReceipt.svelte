@@ -6,9 +6,17 @@
 	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
 	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
 	import { calculationHref } from '#lib/calculators/reviewDeal.js';
-	import { isSaved, saveDeal } from './dealSave.svelte.js';
+	import { isSaved, saveDeal, savedHref } from './dealSave.svelte.js';
 
-	let { calculator, values, title = '', runs = 0, waiting = false } = $props();
+	let {
+		calculator,
+		values,
+		title = '',
+		runs = 0,
+		waiting = false,
+		label = 'Create deal card',
+		onsave
+	} = $props();
 
 	let stage = $state('processing');
 	let popped = $state(false);
@@ -67,13 +75,16 @@
 {#snippet actions()}
 	<div class="deal-receipt__actions">
 		{#if saved}
-			<Button variant="primary" size="large" href="/deals/watchlist"
+			<Button variant="primary" size="large" href={savedHref()}
 				><Icon name="arrow-right" size={20} /> See your deal card</Button
 			>
-			<span>Saved to your Watchlist with this receipt.</span>
+			<span>Saved to Deals with this receipt.</span>
 		{:else}
-			<Button variant="primary" size="large" onclick={() => saveDeal(calculator, values, title)}
-				><Icon name="plus" size={20} /> Create deal card</Button
+			<Button
+				variant="primary"
+				size="large"
+				onclick={() => (onsave ? onsave() : saveDeal(calculator, values, title))}
+				><Icon name="plus" size={20} /> {label}</Button
 			>
 			<span>Saves a deal card for {title || 'this property'} with this receipt attached.</span>
 		{/if}

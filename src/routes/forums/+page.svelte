@@ -11,14 +11,7 @@
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Select from '#lib/components/Select/Select.svelte';
-	import {
-		FORUMS,
-		FORUM_GROUPS,
-		forumById,
-		forumOf,
-		forumStats,
-		serverCategory
-	} from '#lib/forums/channels.js';
+	import { FORUMS, FORUM_GROUPS, forumById, forumOf, forumStats } from '#lib/forums/channels.js';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import SponsoredSlot from '#lib/ads/SponsoredSlot.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
@@ -28,7 +21,8 @@
 	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
 	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
 	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
-	import ThreadComposer from '#lib/components/ThreadComposer/ThreadComposer.svelte';
+	import NewPost from '#lib/forums/NewPost.svelte';
+	import FloatingAction from '#lib/components/FloatingAction/FloatingAction.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
@@ -36,17 +30,9 @@
 	import { calcReceipt, profileHref } from '#lib/forums/embeds.js';
 	import Verdict from '#lib/forums/Verdict.svelte';
 	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
-	import {
-		createListing,
-		listListings,
-		lookupProperty,
-		uploadListingPhoto
-	} from '#lib/listings/data.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import * as api from '#lib/forums/api.js';
-	import { inferHomeMarket } from '#lib/intent.js';
 	import { forumPostBody, getDeal, setForumPost } from '#lib/vault/deals.js';
-	import { dealCalculation, withoutDeal } from '#lib/forums/dealEmbed.js';
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
@@ -78,22 +64,6 @@
 	const stats = $derived(forumStats(allPosts));
 	let postIn = $state(FORUMS[0].label);
 	let notice = $state('');
-
-	const PENDING_POST_KEY = 'rt-pending-post';
-	function stashPendingPost(body) {
-		try {
-			sessionStorage.setItem(PENDING_POST_KEY, body);
-		} catch {}
-	}
-	$effect(() => {
-		if (!signedIn) return;
-		try {
-			const pending = sessionStorage.getItem(PENDING_POST_KEY);
-			if (!pending) return;
-			sessionStorage.removeItem(PENDING_POST_KEY);
-			feeds[0].draft = pending;
-		} catch {}
-	});
 
 	let linkedDeal = $state('');
 	$effect(() => {
@@ -321,144 +291,44 @@
 		}
 	}
 
-	let composerOpen = $state(false);
-	let composerMode = $state('new');
-	let composerBody = $state('');
-	let composerSentiment = $state('');
-	let editing = $state(null);
-	let composerBusy = $state(false);
-	let composerError = $state('');
-	let composerFeed = $state(null);
+	let newPost = $state();
 
 	const composerForum = $derived(
 		forum?.id ?? FORUMS.find((f) => f.label === postIn)?.id ?? 'general'
 	);
-
-	let listings = $state([]);
-	$effect(() => {
-		listListings().then((list) => (listings = list));
-	});
-	const listingsById = $derived(Object.fromEntries(listings.map((l) => [l.id, l])));
 
 	const attachTools = [
 		{ id: 'calc', label: 'Calculation', icon: 'calculator' },
 		{ id: 'poll', label: 'Poll', icon: 'poll' },
 		{ id: 'listing', label: 'Property', icon: 'home' }
 	];
-	let composerTools = $state([]);
 
 	function openComposer(feed) {
 		const tools = [...feed.attached];
 		const body = feed.draft;
 		feed.attached = [];
-		composerFeed = feed;
-		composerTools = tools;
-		composerMode = 'new';
-		composerBody = body;
-		composerSentiment = '';
-		composerError = '';
-		editing = null;
-		composerOpen = true;
+		feed.draft = '';
+		newPost.start({ body, tools, dealId: linkedDeal });
 	}
 
 	$effect(() => {
 		const started = visibleFeeds.find((f) => f.draft || f.attached.length);
-		if (started && !untrack(() => composerOpen)) untrack(() => openComposer(started));
+		if (started && newPost) untrack(() => openComposer(started));
 	});
 
-	function openEditor(p) {
-		composerMode = 'edit';
-		composerBody = p.body;
-		composerSentiment = p.sentiment;
-		composerError = '';
-		editing = p;
-		composerOpen = true;
-	}
-
-	async function postDeal(request, deal) {
-		const full = dealCalculation(deal);
-		const basic = dealCalculation({ ...deal, calc: null });
-		const tries = [full, withoutDeal(full), withoutDeal(basic)];
-		for (const [i, calculation] of tries.entries()) {
-			try {
-				return await api.createPost({ ...request, embed: { kind: 'calculation', calculation } });
-			} catch (err) {
-				if ((err.status !== 400 && err.status !== 422) || i === tries.length - 1) throw err;
+	function addPosted(created, dealId) {
+		allPosts = [created, ...allPosts];
+		if (dealId) {
+			setForumPost(dealId, created.id);
+			linkedDeal = '';
+			flash('Posted. When the feedback is in, mark it complete on your profile.');
+		}
+		for (const f of feeds) {
+			if (f.category === 'all' || f.category === forumOf(created)) {
+				f.posts = [created, ...f.posts];
 			}
 		}
 	}
-
-	async function submitComposer(draft) {
-		composerBusy = true;
-		composerError = '';
-		try {
-			if (composerMode === 'edit') {
-				replacePost(
-					await api.editPost(editing.id, { body: draft.body, sentiment: draft.sentiment })
-				);
-			} else {
-				if (!signedIn) {
-					stashPendingPost(draft.body);
-					goto(signInHref());
-					return;
-				}
-				if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
-				const request = {
-					...api.toCreateRequest(draft, listingsById),
-					category: serverCategory(composerForum, draft.category)
-				};
-				const deal = linkedDeal && !request.embed && !request.poll ? getDeal(linkedDeal) : null;
-				const created = deal ? await postDeal(request, deal) : await api.createPost(request);
-				allPosts = [created, ...allPosts];
-				if (linkedDeal) {
-					setForumPost(linkedDeal, created.id);
-					linkedDeal = '';
-					flash('Posted. When the feedback is in, mark it complete on your profile.');
-				}
-				for (const f of feeds) {
-					if (f.category === 'all' || f.category === forumOf(created)) {
-						f.posts = [created, ...f.posts];
-					}
-				}
-				if (composerFeed) composerFeed.draft = '';
-			}
-			composerOpen = false;
-		} catch (err) {
-			composerError = err.message;
-		} finally {
-			composerBusy = false;
-		}
-	}
-
-	function cancelComposer() {
-		if (composerFeed) composerFeed.draft = '';
-	}
-
-	async function createComposerProperty(fields) {
-		if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
-		const listing = await createListing(fields);
-		listings = [listing, ...listings];
-		return {
-			id: listing.id,
-			title: listing.title,
-			specs: listing.specs,
-			price: listing.price,
-			rent: listing.rent,
-			image: listing.image,
-			imageAlt: listing.imageAlt
-		};
-	}
-
-	const composerListings = $derived(
-		listings.map((l) => ({
-			id: l.id,
-			title: l.title,
-			specs: l.specs,
-			price: l.price,
-			originalPrice: l.originalPrice,
-			caption: l.monthlyDelta ? `About ${l.monthlyDelta} after every bill.` : ''
-		}))
-	);
 
 	const cardProps = (feed, p) => ({
 		avatarSrc: p.avatarSrc,
@@ -483,7 +353,7 @@
 		onreply: () => toggleReplies(feed, p),
 		onrepost: () => toggleRepost(p),
 		onshare: () => sharePost(p),
-		onedit: () => openEditor(p),
+		onedit: () => newPost.edit(p),
 		ondelete: () => removePost(p)
 	});
 </script>
@@ -687,25 +557,9 @@
 	</div>
 </main>
 
-<ThreadComposer
-	bind:open={composerOpen}
-	mode={composerMode}
-	avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
-	handle={profile?.handle ?? ''}
-	category={composerForum}
-	cityLabel={composerMode === 'new' ? (inferHomeMarket()?.code ?? '') : ''}
-	body={composerBody}
-	sentiment={composerSentiment}
-	listings={composerListings}
-	lookupProperty={signedIn ? lookupProperty : undefined}
-	createProperty={signedIn ? createComposerProperty : undefined}
-	uploadPropertyPhoto={signedIn ? uploadListingPhoto : undefined}
-	tools={composerTools}
-	busy={composerBusy}
-	error={composerError}
-	onsubmit={submitComposer}
-	oncancel={cancelComposer}
-/>
+<NewPost bind:this={newPost} forum={composerForum} onposted={addPosted} onedited={replacePost} />
+
+<FloatingAction label="Add a post" onclick={() => newPost.start()} />
 
 <ConfirmDialog
 	bind:open={deleteOpen}

@@ -11,6 +11,8 @@
 		uploadListingPhoto
 	} from '#lib/listings/data.js';
 	import { inferHomeMarket } from '#lib/intent.js';
+	import { getDeal } from '#lib/vault/deals.js';
+	import { dealCalculation, withoutDeal } from '#lib/forums/dealEmbed.js';
 	import * as api from '#lib/forums/api.js';
 
 	let { forum = '', onposted, onedited, oncancel } = $props();
@@ -27,6 +29,7 @@
 	let sentiment = $state('');
 	let tools = $state([]);
 	let editing = $state(null);
+	let linkedDeal = $state('');
 	let busy = $state(false);
 	let error = $state('');
 	let listings = $state([]);
@@ -82,10 +85,11 @@
 		}
 	}
 
-	export function start({ body: startBody = '', tools: startTools = [] } = {}) {
+	export function start({ body: startBody = '', tools: startTools = [], dealId = '' } = {}) {
 		mode = 'new';
 		body = startBody;
 		tools = startTools;
+		linkedDeal = dealId;
 		sentiment = '';
 		error = '';
 		editing = null;
@@ -100,6 +104,19 @@
 		error = '';
 		editing = post;
 		open = true;
+	}
+
+	async function createWithDeal(request, deal) {
+		const full = dealCalculation(deal);
+		const basic = dealCalculation({ ...deal, calc: null });
+		const tries = [full, withoutDeal(full), withoutDeal(basic)];
+		for (const [i, calculation] of tries.entries()) {
+			try {
+				return await api.createPost({ ...request, embed: { kind: 'calculation', calculation } });
+			} catch (err) {
+				if ((err.status !== 400 && err.status !== 422) || i === tries.length - 1) throw err;
+			}
+		}
 	}
 
 	async function submit(draft) {
@@ -117,11 +134,13 @@
 					return;
 				}
 				if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
-				const created = await api.createPost({
+				const request = {
 					...api.toCreateRequest(draft, listingsById),
 					category: serverCategory(category, draft.category)
-				});
-				onposted?.(created);
+				};
+				const deal = linkedDeal && !request.embed && !request.poll ? getDeal(linkedDeal) : null;
+				const created = deal ? await createWithDeal(request, deal) : await api.createPost(request);
+				onposted?.(created, linkedDeal);
 			}
 			open = false;
 		} catch (err) {
