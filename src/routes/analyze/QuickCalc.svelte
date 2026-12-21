@@ -186,6 +186,11 @@
 		active = key;
 		pingKey += 1;
 		keyClick();
+		tick().then(() =>
+			document
+				.querySelector('.quick__row[aria-pressed="true"]')
+				?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+		);
 	}
 
 	function morphPad(change) {
@@ -368,7 +373,9 @@
 		});
 	});
 	const ready = $derived(missing.length === 0);
-	const nextEmpty = $derived(order.slice(index + 1).find((f) => !f.optional && !filled(f)));
+	const nextEmpty = $derived(
+		order.slice(index + 1).find((f) => (f.optional ? !has(f.key) : !filled(f)))
+	);
 	const completes = $derived(ready && !nextEmpty);
 
 	$effect(() => {
@@ -1182,6 +1189,11 @@
 			warning();
 			return;
 		}
+		if (by > 0 && !has(field.key) && suggests(field)) {
+			const kept = field.guess ? field.guess(values) : estimates[field.key];
+			if (Number.isFinite(Number(kept)))
+				values = { ...values, [field.key]: String(Math.round(kept)) };
+		}
 		if (by > 0 && nextEmpty) {
 			edit(nextEmpty.key);
 			return;
@@ -1366,7 +1378,10 @@
 						role="radio"
 						class="quick__option"
 						aria-checked={String(values[field.key]) === o.value}
-						onclick={() => (values = { ...values, [field.key]: o.value })}>{o.label}</button
+						onclick={() => {
+							values = { ...values, [field.key]: o.value };
+							tick().then(() => move(1));
+						}}>{o.label}</button
 					>
 				{/each}
 			</div>
@@ -2198,7 +2213,7 @@
 	.quick__row--total,
 	.quick__row--total:hover {
 		cursor: default;
-		background: color-mix(in srgb, var(--rt-ink) 12%, var(--rt-paper));
+		background: color-mix(in srgb, var(--rt-ink) 6%, transparent);
 		box-shadow: none;
 	}
 	.quick__row--total .quick__row-name {

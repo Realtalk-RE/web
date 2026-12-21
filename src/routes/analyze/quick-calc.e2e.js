@@ -50,7 +50,9 @@ for (const name of ['Closing costs', 'PMI', 'Property tax', 'Insurance'])
 		const next = page.locator('.quick__pad-actions').getByRole('button').last();
 		await expect(next).toBeEnabled();
 		await next.click();
-		await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
+		await expect(page.locator('.quick__row').filter({ hasText: name })).toHaveClass(
+			/quick__row--filled/
+		);
 	});
 
 test('the chart switch stays below both chart views', async ({ page }) => {
@@ -101,7 +103,7 @@ test('every deal calculator gets a breakdown chart in the same place', async ({ 
 	await expect(page.locator('.result-chart__empty')).toContainText('Rehab');
 	await page.locator('.quick__row').filter({ hasText: 'Rehab' }).click();
 	await page.keyboard.type('40000');
-	await page.keyboard.press('Enter');
+	await page.locator('.quick__row').filter({ hasText: 'Sale price' }).click();
 	await page.keyboard.type('320000');
 	await page.keyboard.press('Enter');
 	await expect(page.locator('.result-chart .stack__bar')).toBeVisible();
@@ -123,16 +125,7 @@ test('every strategy line can be switched off', async ({ page }) => {
 });
 
 test('short-term and long-term rents name the better one', async ({ page }) => {
-	await open(page, filled);
-	await page
-		.getByRole('navigation', { name: 'Calculators' })
-		.getByText('Short-term rental')
-		.click();
-	await page.locator('.quick__row').filter({ hasText: 'Nightly rate' }).click();
-	for (const value of ['250', '70', '1500', '20000']) {
-		await page.keyboard.type(value);
-		await page.keyboard.press('Enter');
-	}
+	await open(page, `${filled}&method=short-term&adr=250&occ=70&strOpex=1500&strFurnish=20000`);
 	const pickBox = page.getByRole('group', { name: 'Best way to rent it' });
 	await expect(pickBox).toContainText('Long-term');
 	await expect(pickBox).toContainText('Short-term');
@@ -153,7 +146,10 @@ test('next skips fields that are already filled in', async ({ page }) => {
 	);
 	await page.keyboard.type('7');
 	await page.keyboard.press('Enter');
-	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
+	await expect(page.locator('.quick__row').filter({ hasText: 'Closing costs' })).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
 });
 
 test('a plain verdict banner says whether the deal cash flows', async ({ page }) => {
