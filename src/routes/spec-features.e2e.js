@@ -42,34 +42,77 @@ test('footer carries the ownership line, the license line and the new pages', as
 	await expect(page.getByRole('heading', { name: 'You will not be pitched' })).toBeVisible();
 });
 
-test('the Deal funnel lays its stages out as a path with arrows, ending at My doors', async ({
-	page
-}) => {
-	await page.setViewportSize({ width: 1440, height: 900 });
+test('the Deal funnel board moves a deal from Watchlist into My doors', async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem(
+			'rt_analyze_properties',
+			JSON.stringify([
+				{
+					address: '12 Elm St, Phoenix, AZ 85001',
+					price: '300000',
+					rent: '2200',
+					down: '25',
+					rate: '7',
+					term: '30',
+					tax: '',
+					ins: '',
+					rentSource: '',
+					details: null,
+					savedAt: '2026-12-01T10:00:00Z'
+				}
+			])
+		);
+	});
 	await page.goto('/deals');
-	const stages = page.getByRole('navigation', { name: 'Deal stages' });
-	const tiles = stages.getByRole('link');
-	await expect(tiles).toHaveCount(6);
-	await expect(tiles.nth(0)).toHaveAccessibleName(/^0\. Watchlist/);
-	await expect(tiles.nth(4)).toHaveAccessibleName(/Post closing/);
-	await expect(tiles.nth(5)).toHaveAttribute('href', '/portfolio');
-	await expect(stages.locator('.board__arrow')).toHaveCount(5);
-	const box = (i) => tiles.nth(i).boundingBox();
-	const [watch, analyze, offer, escrow, closing, doors] = await Promise.all(
-		[0, 1, 2, 3, 4, 5].map(box)
+	const board = page.getByRole('region', { name: 'Deal board' });
+	const column = (name) => board.getByRole('group', { name });
+	const moveTo = async (from, to) => {
+		await column(from)
+			.getByRole('button', { name: /^Stage:/ })
+			.click();
+		await page.getByRole('menuitemradio', { name: to }).click();
+	};
+	await expect(
+		column('Watchlist, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
+	).toBeVisible();
+	await moveTo('Watchlist, 1 deal', 'Analyze');
+	await moveTo('Analyze, 1 deal', 'Offer');
+	await expect(page).toHaveURL(/\/deals$/);
+	await column('Offer, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
+
+	await expect(page).toHaveURL(/\/deals\/property/);
+	await expect(
+		page.getByRole('heading', { name: '12 Elm St, Phoenix, AZ 85001', level: 1 })
+	).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Email The One Brokerage' }).first()).toHaveAttribute(
+		'href',
+		/^mailto:Intake@TheOneBrokerage\.com/
 	);
-	expect(analyze.x).toBeGreaterThan(watch.x);
-	expect(offer.x).toBeGreaterThan(analyze.x);
-	expect(escrow.y).toBeGreaterThan(offer.y);
-	expect(escrow.x).toBeCloseTo(offer.x, 0);
-	expect(closing.x).toBeLessThan(escrow.x);
-	expect(doors.x).toBeLessThan(closing.x);
-	await page.setViewportSize({ width: 390, height: 844 });
-	const [first, second] = await Promise.all([box(0), box(1)]);
-	expect(second.y).toBeGreaterThan(first.y + first.height);
-	expect(
-		await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-	).toBeLessThanOrEqual(0);
+	await expect(page.getByText('NMLS #2142653').first()).toBeVisible();
+	await page.getByLabel('Add your own step to Offer').fill('Ask about the roof');
+	await page.getByRole('button', { name: 'Add', exact: true }).first().click();
+	await expect(page.getByText('Ask about the roof')).toBeVisible();
+	await page.getByRole('button', { name: 'Mark done' }).click();
+	await expect(page.getByRole('heading', { name: 'Get an agent', level: 3 })).toBeVisible();
+	await expect(
+		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /Offer/ })
+	).toContainText('1 of 4 done');
+
+	await page.goto('/deals');
+	await moveTo('Offer, 1 deal', 'Escrow');
+	await expect(page).toHaveURL(/\/deals$/);
+	await column('Escrow, 1 deal')
+		.getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
+		.click();
+	await expect(page).toHaveURL(/\/deals\/property/);
+	await expect(page.getByText('Get it inspected')).toBeVisible();
+
+	await page.goto('/deals');
+
+	await column('Escrow, 1 deal').getByRole('button', { name: 'Closed' }).click();
+	await expect(page).toHaveURL(/\/portfolio$/);
+	const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('rt_vault_deals')));
+	expect(Object.values(stored)[0].stage).toBe('vault');
 });
 
 test('free guides page lists the guides, and /freebies goes there', async ({ page }) => {

@@ -335,76 +335,46 @@
 {:else}
 	<section class="board" aria-label="Deal board">
 		<nav
-			class="board__stages"
-			class:rt-bleed={stage}
+			class="board__stages rt-bleed"
 			class:board__stages--compact={stage}
 			aria-label="Deal stages"
 		>
-			{#each columns as column, i (column.id)}
+			{#each columns as column (column.id)}
 				{@const pics = photos(column)}
-				<div class="board__cell board__cell--{i}">
-					<a
-						class="board__stage"
-						class:board__stage--over={over === column.id}
-						href={stageHref(column.id)}
-						data-stage={column.id}
-						aria-current={column.id === stage ? 'page' : undefined}
-						aria-label="{column.num}. {column.label}, {plural(column.deals.length)}"
-						style:--stage-ink={stageInk(column.id)}
-					>
-						<span class="board__stage-top">
-							<span class="board__stage-art"
-								><LessonArt
-									icon={STAGE_ART[markOf(column.id)] ?? 'eye'}
-									size={stage ? 32 : 56}
-									still
-								/></span
-							>
-							<span class="board__stage-num">Stage {column.num}</span>
-						</span>
-						<span class="board__stage-label">{column.label}</span>
-						{#if !stage}<span class="board__stage-note">{column.note}</span>{/if}
-						<span class="board__stage-foot">
-							<span class="board__stage-count"
-								><b>{column.deals.length}</b> {column.deals.length === 1 ? 'deal' : 'deals'}</span
-							>
-							{#if !stage && pics.length}
-								<span class="board__stage-pics" aria-hidden="true">
-									{#each pics as deal (deal.id)}<img src={deal.image} alt="" />{/each}
-								</span>
-							{/if}
-							<span class="board__stage-go"><Icon name="arrow-right" size={16} /></span>
-						</span>
-					</a>
-					{#if !stage}
-						<span class="board__arrow board__arrow--{i}" aria-hidden="true"
-							><Icon name="arrow-right" size={16} /></span
+				<a
+					class="board__stage"
+					class:board__stage--over={over === column.id}
+					href={stageHref(column.id)}
+					data-stage={column.id}
+					aria-current={column.id === stage ? 'page' : undefined}
+					aria-label="{column.num}. {column.label}, {plural(column.deals.length)}"
+					style:--stage-ink={stageInk(column.id)}
+				>
+					<span class="board__stage-top">
+						<span class="board__stage-art"
+							><LessonArt
+								icon={STAGE_ART[markOf(column.id)] ?? 'eye'}
+								size={stage ? 32 : 56}
+								still
+							/></span
 						>
-					{/if}
-				</div>
+						<span class="board__stage-num">Stage {column.num}</span>
+					</span>
+					<span class="board__stage-label">{column.label}</span>
+					{#if !stage}<span class="board__stage-note">{column.note}</span>{/if}
+					<span class="board__stage-foot">
+						<span class="board__stage-count"
+							><b>{column.deals.length}</b> {column.deals.length === 1 ? 'deal' : 'deals'}</span
+						>
+						{#if !stage && pics.length}
+							<span class="board__stage-pics" aria-hidden="true">
+								{#each pics as deal (deal.id)}<img src={deal.image} alt="" />{/each}
+							</span>
+						{/if}
+						<span class="board__stage-go"><Icon name="arrow-right" size={16} /></span>
+					</span>
+				</a>
 			{/each}
-			{#if !stage}
-				<div class="board__cell board__cell--{columns.length}">
-					<a
-						class="board__stage board__stage--end"
-						href="/portfolio"
-						style:--stage-ink={stageInk('vault')}
-					>
-						<span class="board__stage-top">
-							<span class="board__stage-art"><LessonArt icon="house" size={56} still /></span>
-							<span class="board__stage-num">Finish</span>
-						</span>
-						<span class="board__stage-label">My doors</span>
-						<span class="board__stage-note"
-							>Rented and done. Your houses live here and count toward your portfolio.</span
-						>
-						<span class="board__stage-foot">
-							<span class="board__stage-count">See my doors</span>
-							<span class="board__stage-go"><Icon name="arrow-right" size={16} /></span>
-						</span>
-					</a>
-				</div>
-			{/if}
 		</nav>
 
 		{#if !stage}
@@ -734,92 +704,26 @@
 	}
 
 	.board__stages {
-		--board-gap: var(--rt-space-7);
-		--board-arrow: var(--rt-space-6);
-
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 's0' 's1' 's2' 's3' 's4' 's5';
-		gap: var(--board-gap);
+		grid-auto-flow: column;
+		grid-auto-columns: 19rem;
+		gap: var(--rt-space-3);
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		scroll-padding-inline: var(--rt-bleed, 0rem);
+		scrollbar-width: none;
 	}
 	.board__stages::-webkit-scrollbar {
 		display: none;
 	}
-	.board__cell {
-		position: relative;
-		display: grid;
-		min-width: 0;
-	}
-	.board__cell--0 {
-		grid-area: s0;
-	}
-	.board__cell--1 {
-		grid-area: s1;
-	}
-	.board__cell--2 {
-		grid-area: s2;
-	}
-	.board__cell--3 {
-		grid-area: s3;
-	}
-	.board__cell--4 {
-		grid-area: s4;
-	}
-	.board__cell--5 {
-		grid-area: s5;
-	}
 	.board__stages:not(.board__stages--compact) .board__stage {
-		min-height: 12rem;
-	}
-	.board__arrow {
-		position: absolute;
-		z-index: var(--rt-z-raised);
-		left: 50%;
-		bottom: calc((var(--board-gap) + var(--board-arrow)) / -2);
-		display: grid;
-		place-items: center;
-		width: var(--board-arrow);
-		height: var(--board-arrow);
-		translate: -50% 0;
-		rotate: 90deg;
-		border-radius: 50%;
-		background: var(--rt-paper);
-		box-shadow: inset 0 0 0 1px var(--rt-line);
-		color: var(--rt-blue-text);
+		min-height: 20rem;
+		scroll-snap-align: start;
 	}
 	.board__stages--compact {
+		grid-auto-flow: row;
 		grid-template-columns: minmax(0, 0.5fr) repeat(4, minmax(0, 1fr));
-		grid-template-areas: 's0 s1 s2 s3 s4';
-		gap: var(--rt-space-3);
-	}
-	@media (min-width: 48rem) {
-		.board__stages:not(.board__stages--compact) {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			grid-template-areas:
-				's0 s1 s2'
-				's5 s4 s3';
-		}
-		.board__stages:not(.board__stages--compact) .board__stage {
-			aspect-ratio: 5 / 4;
-			min-height: 14rem;
-		}
-		.board__arrow--0,
-		.board__arrow--1 {
-			top: 50%;
-			bottom: auto;
-			left: auto;
-			right: calc((var(--board-gap) + var(--board-arrow)) / -2);
-			translate: 0 -50%;
-			rotate: none;
-		}
-		.board__arrow--3,
-		.board__arrow--4 {
-			top: 50%;
-			bottom: auto;
-			left: calc((var(--board-gap) + var(--board-arrow)) / -2);
-			translate: 0 -50%;
-			rotate: 180deg;
-		}
+		overflow-x: visible;
 	}
 	.board__stage {
 		position: relative;
@@ -1389,10 +1293,11 @@
 
 	@media (max-width: 64rem) {
 		.board__stages--compact {
-			grid-template-columns: minmax(6rem, 0.5fr) repeat(4, minmax(11rem, 1fr));
+			grid-template-columns: minmax(6rem, 0.5fr);
+			grid-auto-flow: column;
+			grid-auto-columns: minmax(11rem, 1fr);
 			overflow-x: auto;
 			scroll-snap-type: x proximity;
-			scrollbar-width: none;
 		}
 		.board__stage {
 			scroll-snap-align: start;
@@ -1410,8 +1315,13 @@
 		}
 	}
 	@media (max-width: 40rem) {
+		.board__stages {
+			grid-auto-columns: 85%;
+			scroll-snap-type: x mandatory;
+		}
 		.board__stages--compact {
-			grid-template-columns: 18% repeat(4, 36%);
+			grid-template-columns: 18%;
+			grid-auto-columns: 36%;
 		}
 	}
 
