@@ -33,7 +33,8 @@
 	const lined = $derived(divider && variant !== 'lead' && variant !== 'standard');
 </script>
 
-<a
+<svelte:element
+	this={href ? 'a' : 'div'}
 	{href}
 	class="rt-story rt-story--{variant}"
 	class:rt-story--divider={lined}
@@ -84,7 +85,7 @@
 			</span>
 		{/if}
 	</span>
-</a>
+</svelte:element>
 
 <style>
 	.rt-story {
