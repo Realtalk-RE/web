@@ -1684,7 +1684,13 @@
 
 	{#if printRuns && ready}
 		<div class="quick__receipt">
-			<DealReceipt calculator={current} {values} title={title || address} runs={printRuns} />
+			<DealReceipt
+				calculator={current}
+				{values}
+				title={title || address}
+				runs={printRuns}
+				waiting={!!sheetId}
+			/>
 		</div>
 	{/if}
 
@@ -2003,7 +2009,7 @@
 	.quick {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'methods' 'pad' 'numbers' 'top' 'receipt' 'ideas';
+		grid-template-areas: 'methods' 'pad' 'numbers' 'top' 'ideas' 'receipt';
 		gap: var(--rt-space-6);
 		color: var(--rt-ink);
 		font-variant-numeric: tabular-nums;
@@ -2011,7 +2017,7 @@
 	@media (min-width: 1024px) {
 		.quick {
 			grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-			grid-template-areas: 'methods methods' 'pad numbers' 'pad top' 'pad receipt' 'pad ideas';
+			grid-template-areas: 'methods methods' 'pad numbers' 'pad top' 'pad ideas' 'pad receipt';
 			align-items: start;
 		}
 		.quick__pad {
@@ -3297,7 +3303,7 @@
 			padding-bottom: var(--quick-sheet);
 		}
 		.quick--working {
-			grid-template-areas: 'methods' 'numbers' 'top' 'receipt' 'ideas';
+			grid-template-areas: 'methods' 'numbers' 'top' 'ideas' 'receipt';
 		}
 		.quick :global(.rt-sheet--docked) {
 			display: flex;
