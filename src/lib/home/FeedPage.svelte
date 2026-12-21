@@ -43,7 +43,7 @@
 	} from './feedCards.js';
 	import * as sources from './feedSources.js';
 	import { loadRates } from '#lib/rates/rates.js';
-	import { currentFedRate } from '#lib/news/fed.js';
+	import { loadFedRate } from '#lib/news/fed.js';
 	import { readMemberAnswers, readMemberCities } from '#lib/member.js';
 	import { onMemberPulled } from '#lib/memberApi.js';
 	import { readIntent } from '#lib/intent.js';
@@ -53,7 +53,7 @@
 	import { dealToFeeds, feedCountFor } from './feedLayout.js';
 	import { mixFeed } from './feedMix.js';
 	import { toolCardsFor } from './toolCards.js';
-	import { FEEDS, prefs, loadPrefs, togglePref, setAllPrefs } from './feedPrefs.svelte.js';
+	import { FEEDS, prefs, loadPrefs, togglePref } from './feedPrefs.svelte.js';
 	import { ALL_LINKED, linkSelection, linkedIndexes, scrollLinked } from './feedLink.js';
 	import { feedLinks, loadFeedLinks, chooseFeedLink } from './feedLinkPrefs.svelte.js';
 	import { listArticles } from '#lib/articles.js';
@@ -195,6 +195,21 @@
 	);
 	const showsDetail = (id) => prefs.details.includes(id);
 
+	const feedTopics = [{ id: 'all', label: 'For you', href: '/' }, ...topics];
+	const customizeOptions = FEEDS.flatMap((feed) =>
+		feed.options.map((option) => ({
+			id: `${feed.id}:${option.id}`,
+			label: feed.id === 'news' ? `${option.label} news` : option.label
+		}))
+	);
+	const customizeSelected = $derived(
+		FEEDS.flatMap((feed) => prefs[feed.id].map((id) => `${feed.id}:${id}`))
+	);
+	function toggleCustomize(key) {
+		const [feedId, optionId] = key.split(':');
+		togglePref(feedId, optionId);
+	}
+
 	const clerk = useClerkContext();
 	const signedIn = $derived(!!clerk.auth?.userId);
 
@@ -270,9 +285,10 @@
 	);
 
 	const fed = fedWatch();
-	const bannerItems = {
-		fed: fed ? card('fed', { id: 'next', rate: currentFedRate(), ...fed }) : null
-	};
+	let fedRate = $state('');
+	const bannerItems = $derived({
+		fed: fed?.soon ? card('fed', { id: 'next', rate: fedRate, ...fed }) : null
+	});
 	const layout = $derived(
 		layoutBanners(topic ? [] : FEED_BANNERS.filter(({ kind }) => bannerItems[kind]), feedCount)
 	);
@@ -355,6 +371,7 @@
 		loadRates()
 			.then((r) => (rates = r))
 			.catch(() => (rates = null));
+		if (fed?.soon) loadFedRate().then((range) => (fedRate = range));
 		const set = (key) => (value) => (server[key] = value ?? server[key]);
 		sources.loadTrending().then(set('trending'));
 		sources.loadBehindTheShine().then(set('bts'));
@@ -398,20 +415,12 @@
 
 <svelte:window bind:innerWidth={viewWidth} />
 
-{#snippet feedFilter(feed)}
-	{@const chosen = prefs[feed.id]}
-	{@const everything = chosen.length === feed.options.length}
-	<div class="feed__filter">
-		<span class="feed__filter-label">{feed.label}</span>
-		<SortMenu
-			size="body"
-			label={`Show in ${feed.label}`}
-			options={[{ id: 'all', label: 'All' }, ...feed.options]}
-			selected={everything ? ['all', ...chosen] : chosen}
-			summary={everything ? 'All' : `${chosen.length} of ${feed.options.length}`}
-			onchange={(id) => (id === 'all' ? setAllPrefs(feed.id) : togglePref(feed.id, id))}
-		/>
-	</div>
+{#snippet scrollTogether()}
+	<Toggle
+		title="Scroll together"
+		checked={allLinked}
+		onchange={() => chooseFeedLink(ALL_LINKED, feedCount)}
+	/>
 {/snippet}
 
 {#snippet stream(items, index, first, last)}
@@ -459,7 +468,7 @@
 		{#if topic}
 			<header class="feed__head">
 				<SectionHead {title} level={1} size="display" />
-				<TopicRail variant="nav" {topics} active={topic.id} label="" />
+				<TopicRail variant="nav" topics={feedTopics} active={topic.id} label="" />
 			</header>
 		{/if}
 
@@ -481,22 +490,27 @@
 			/>
 		{/if}
 
-		{#if !topic || canLink}
-			<div class="feed__filters">
-				{#if canLink}
-					<div class="feed__filter">
-						<Toggle
-							title="Scroll together"
-							checked={allLinked}
-							onchange={() => chooseFeedLink(ALL_LINKED, feedCount)}
-						/>
-					</div>
-				{/if}
-				{#if !topic}
-					{#each FEEDS as feed (feed.id)}
-						{@render feedFilter(feed)}
-					{/each}
-				{/if}
+		{#if !topic}
+			<div class="feed__bar">
+				<div class="feed__topics">
+					<TopicRail variant="nav" topics={feedTopics} active="all" label="" />
+				</div>
+				<div class="feed__tools">
+					{#if canLink}{@render scrollTogether()}{/if}
+					<SortMenu
+						size="body"
+						label="Customize your feed"
+						options={customizeOptions}
+						selected={customizeSelected}
+						summary="Customize"
+						align="end"
+						onchange={toggleCustomize}
+					/>
+				</div>
+			</div>
+		{:else if canLink}
+			<div class="feed__bar">
+				<div class="feed__tools">{@render scrollTogether()}</div>
 			</div>
 		{/if}
 
@@ -651,24 +665,25 @@
 	.feed__span:not(:has(*)) {
 		display: none;
 	}
-	.feed__filters {
+	.feed__bar {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--rt-space-3);
-		padding: var(--rt-space-3) var(--rt-gutter);
+		padding: var(--rt-space-2) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
-	.feed__filter {
-		display: flex;
-		align-items: center;
-		gap: var(--rt-space-1);
+	.feed__topics {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
 	}
-	.feed__filter-label {
-		color: var(--rt-ink-2);
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		white-space: nowrap;
+	.feed__tools {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--rt-space-3);
+		margin-inline-start: auto;
 	}
 	.feed__columns {
 		display: grid;

@@ -14,6 +14,8 @@ const tops = (page) =>
 		return out;
 	});
 
+const MEETING_WEEK = new Date('2027-01-25T17:00:00Z');
+
 const firstCols = '.feed__col[id^="feed-"]';
 
 const storiesLoaded = (page) =>
@@ -48,14 +50,23 @@ for (const size of SIZES) {
 			await expect(first.locator(firstCols)).toHaveCount(size.feeds);
 		});
 
-		test('each feed filter opens a menu that starts with All', async ({ page }) => {
+		test('the feed bar links every topic feed and one Customize menu holds the toggles', async ({
+			page
+		}) => {
 			await page.goto('/');
-			await expect(page.locator('.feed-mix__item--post').first()).toBeVisible();
-			for (const label of ['News', 'Tool cards', 'Feed']) {
-				await page.getByRole('button', { name: new RegExp(`Show in ${label}`) }).click();
-				await expect(page.getByRole('option').first()).toHaveText(/All/);
-				await page.keyboard.press('Escape');
-			}
+			await storiesLoaded(page);
+			await expect(page.getByRole('link', { name: 'For you' })).toHaveAttribute(
+				'aria-current',
+				'page'
+			);
+			await expect(page.getByRole('link', { name: 'Market', exact: true })).toHaveAttribute(
+				'href',
+				'/topics/market'
+			);
+			await page.getByRole('button', { name: /^Customize your feed/ }).click();
+			await expect(page.getByRole('option', { name: 'Market news' })).toBeVisible();
+			await expect(page.getByRole('option', { name: 'Forums' })).toBeVisible();
+			await page.keyboard.press('Escape');
 		});
 
 		test('the feeds touch, with no gap between them', async ({ page }) => {
@@ -88,6 +99,7 @@ for (const size of SIZES) {
 		test('Fed Watch breaks the first two feeds lower down, or sits in the only one', async ({
 			page
 		}) => {
+			await page.clock.setFixedTime(MEETING_WEEK);
 			await page.goto('/');
 			await storiesLoaded(page);
 			const fed = page.getByRole('region', { name: 'Fed Watch' });
@@ -110,6 +122,7 @@ for (const size of SIZES) {
 		});
 
 		test('feeds scroll on their own, with the two under Fed Watch as a pair', async ({ page }) => {
+			await page.clock.setFixedTime(MEETING_WEEK);
 			await page.goto('/');
 			await storiesLoaded(page);
 			const toggle = page.getByRole('switch', { name: 'Scroll together' });

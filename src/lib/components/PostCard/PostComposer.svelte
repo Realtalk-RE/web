@@ -118,7 +118,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.5rem;
-		margin-left: var(--rt-space-7);
 	}
 	.rt-post-composer__chip {
 		display: inline-flex;

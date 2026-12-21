@@ -22,15 +22,15 @@ export const LAST_DECISION = {
 	recapSlug: ''
 };
 
-const DAY = 86400000;
-
-export function currentFedRate(now = Date.now(), last = LAST_DECISION) {
-	const recorded = Date.parse(last.date) + DAY;
-	const outdated = FED_DECISIONS.some((d) => {
-		const at = Date.parse(d.decisionAt);
-		return at > recorded && at <= now;
-	});
-	return outdated ? '' : last.rate;
+export async function loadFedRate(fetcher = fetch) {
+	try {
+		const res = await fetcher('/fed-rate');
+		if (!res.ok) return '';
+		const found = await res.json();
+		return found?.range ?? '';
+	} catch {
+		return '';
+	}
 }
 
 export const nextDecision = (now = Date.now()) =>

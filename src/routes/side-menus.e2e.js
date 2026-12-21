@@ -65,7 +65,7 @@ test('on a phone the Watchlist tab opens its page', async ({ page }) => {
 	await expect(page).toHaveURL(/\/deals\/watchlist$/);
 });
 
-test('Menu slides out as a drawer and closes on Escape, outside clicks and links', async ({
+test('Menu slides in under the top bar with the profile first, and closes on Escape, outside clicks and links', async ({
 	page
 }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
@@ -73,9 +73,10 @@ test('Menu slides out as a drawer and closes on Escape, outside clicks and links
 	const button = page
 		.getByRole('navigation', { name: 'Sections' })
 		.getByRole('button', { name: 'Menu' });
-	const drawer = page.getByRole('dialog', { name: 'Menu' });
+	const drawer = page.getByRole('complementary', { name: 'Menu' });
 	await button.click();
 	await expect(drawer).toBeVisible();
+	await expect(drawer.getByRole('button', { name: 'Log in' })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(drawer).toBeHidden();
 	await button.click();

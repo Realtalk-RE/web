@@ -14,6 +14,7 @@
 	import { getDeal } from '#lib/vault/deals.js';
 	import { dealCalculation, withoutDeal } from '#lib/forums/dealEmbed.js';
 	import * as api from '#lib/forums/api.js';
+	import { me } from '#lib/forums/me.svelte.js';
 
 	let { forum = '', onposted, onedited, oncancel } = $props();
 
@@ -32,6 +33,7 @@
 	let linkedDeal = $state('');
 	let busy = $state(false);
 	let error = $state('');
+	let profileError = '';
 	let listings = $state([]);
 
 	const category = $derived(forum || FORUMS[0]?.id || 'general');
@@ -80,7 +82,8 @@
 		try {
 			profile = await api.ensureProfile();
 			return true;
-		} catch {
+		} catch (err) {
+			profileError = err.status >= 500 ? 'Can’t reach RealTalk right now. Try again.' : err.message;
 			return false;
 		}
 	}
@@ -133,7 +136,7 @@
 					goto(signInHref());
 					return;
 				}
-				if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
+				if (!(await ensureProfile())) throw new Error(profileError);
 				const request = {
 					...api.toCreateRequest(draft, listingsById),
 					category: serverCategory(category, draft.category)
@@ -151,7 +154,7 @@
 	}
 
 	async function createProperty(fields) {
-		if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
+		if (!(await ensureProfile())) throw new Error(profileError);
 		const listing = await createListing(fields);
 		listings = [listing, ...listings];
 		return {
@@ -170,7 +173,7 @@
 	bind:open
 	{mode}
 	avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
-	handle={profile?.handle ?? ''}
+	handle={profile?.handle || me.handle || (ctx.user?.username ?? '')}
 	{category}
 	cityLabel={mode === 'new' ? (inferHomeMarket()?.code ?? '') : ''}
 	{body}

@@ -350,7 +350,7 @@
 					aria-expanded={s.menu ? menuOpen : undefined}
 					onclick={() => (s.menu ? onmenu?.() : onsection?.(s.id))}
 				>
-					{@render tabFace(s, true)}
+					{@render tabFace(s, !!s.menu)}
 				</button>
 			{/each}
 			{#if market}
@@ -643,11 +643,9 @@
 
 	.rt-masthead__tab-line {
 		position: absolute;
-		inset: var(--rt-space-2) 0;
-		z-index: -1;
-		border-radius: calc(var(--rt-radius-squircle-24) / 2);
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-wash);
+		inset: auto 0 0;
+		height: 2px;
+		background: var(--rt-ink);
 		transform-origin: left;
 		pointer-events: none;
 	}

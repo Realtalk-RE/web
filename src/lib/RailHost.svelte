@@ -6,7 +6,6 @@
 	import { signInHref } from '#lib/auth';
 	import { isEditor } from '#lib/articles.js';
 	import { BETA, feedbackHref } from '#lib/beta.js';
-	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SideRail from '#lib/components/SideRail/SideRail.svelte';
 	import { accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
@@ -15,7 +14,6 @@
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
 	import { activeSection, currentMenuHref, menuTiles, profilePath } from '#lib/nav.js';
 	import { rail, closeRail, closeSiteMenu, openRail, siteMenu } from '#lib/rail.svelte.js';
-	import SiteMenu from '#lib/SiteMenu.svelte';
 	import MenuGrid from '#lib/components/MenuGrid/MenuGrid.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
@@ -60,6 +58,12 @@
 	const canSubscribe = $derived(!(userId && subscribed.userId === userId && subscribed.value));
 	const subscribe = $derived(canSubscribe ? 'Subscribe' : null);
 
+	const drawerOpen = $derived(rail.open || siteMenu.open);
+	const closeDrawer = () => {
+		closeRail();
+		closeSiteMenu();
+	};
+
 	const subscribeNow = () => (BETA ? goto(userId ? '/beta' : signInHref()) : openPlans());
 
 	const marketRows = $derived(
@@ -101,8 +105,7 @@
 
 	$effect(() => {
 		if (!page.url.pathname) return;
-		closeRail();
-		closeSiteMenu();
+		closeDrawer();
 	});
 
 	$effect(() => {
@@ -132,94 +135,117 @@
 	});
 
 	$effect(() => {
-		if (!rail.open && !siteMenu.open) return;
+		if (!drawerOpen) return;
 		const onKey = (event) => {
 			if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-			closeRail();
-			closeSiteMenu();
+			closeDrawer();
 		};
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
 	});
 </script>
 
-<Sheet bind:open={siteMenu.open} placement="left" label="Menu">
-	<SiteMenu
-		active={activeSection(page.url.pathname)}
-		current={currentMenuHref(page.url)}
-		{editor}
-		feedback={BETA ? feedbackHref(page.url.pathname) : ''}
-	/>
-</Sheet>
-
-<aside class="rail-drawer" class:rail-drawer--open={rail.open} inert={!rail.open} aria-label="Menu">
-	<nav class="rail-drawer__tiles" aria-label="Sections">
-		<MenuGrid
-			tiles={menuTiles({
-				active: activeSection(page.url.pathname),
-				current: currentMenuHref(page.url),
-				editor,
-				feedback: BETA ? feedbackHref(page.url.pathname) : ''
-			})}
-			onnavigate={closeRail}
-		/>
-	</nav>
+<aside
+	class="rail-drawer"
+	class:rail-drawer--open={drawerOpen}
+	inert={!drawerOpen}
+	aria-label="Menu"
+>
 	<SideRail
 		variant="drawer"
 		{subscribe}
 		{member}
 		markets={marketRows}
-		onnavigate={closeRail}
+		onnavigate={closeDrawer}
 		onsignin={() => goto(signInHref())}
 		onsubscribe={subscribeNow}
-	/>
+	>
+		<nav class="rail-drawer__tiles" aria-label="Sections">
+			<MenuGrid
+				tiles={menuTiles({
+					active: activeSection(page.url.pathname),
+					current: currentMenuHref(page.url),
+					editor,
+					feedback: BETA ? feedbackHref(page.url.pathname) : ''
+				})}
+				onnavigate={closeDrawer}
+			/>
+		</nav>
+	</SideRail>
 </aside>
 
-{#if rail.open}
-	<button type="button" class="rail-scrim" aria-label="Close menu" onclick={closeRail}></button>
+{#if drawerOpen}
+	<button type="button" class="rail-scrim" aria-label="Close menu" onclick={closeDrawer}></button>
 {/if}
 
 <style>
 	.rail-drawer {
-		display: none;
+		position: fixed;
+		inset: var(--rail-top, 0px) auto 0 0;
+		z-index: var(--rt-z-menu);
+		width: var(--rt-width-narrow);
+		max-width: 100%;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		background: var(--rt-screen);
+		box-shadow: var(--rt-shadow-lift);
+		visibility: hidden;
+		transform: translateX(-100%);
+		transition:
+			transform 260ms var(--rt-motion-ease-out),
+			visibility 0s linear 260ms;
+	}
+
+	.rail-drawer--open {
+		visibility: visible;
+		transform: none;
+		transition: transform 260ms var(--rt-motion-ease-out);
+	}
+
+	.rail-drawer :global(.rt-side-rail) {
+		height: auto;
+		overflow-y: visible;
+		padding: var(--rt-space-4) calc(var(--rt-gutter) - var(--rt-space-3));
+	}
+
+	.rail-drawer__tiles {
+		padding-inline: var(--rt-space-3);
+	}
+
+	.rail-scrim {
+		position: fixed;
+		inset: var(--rail-top, 0px) 0 0 0;
+		z-index: calc(var(--rt-z-menu) - 1);
+		padding: 0;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
 	}
 
 	@media (max-width: 767px) {
 		.rail-drawer {
-			display: block;
-			position: fixed;
 			inset: 0 auto 0 0;
+			z-index: auto;
 			width: var(--rail-drawer-width);
-			overflow-y: auto;
-			overscroll-behavior: contain;
-			background: var(--rt-screen);
-			visibility: hidden;
+			box-shadow: none;
+			transform: none;
 			transition: visibility 0s linear var(--rt-motion);
 		}
 
-		.rail-drawer__tiles {
-			padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
-		}
-
-		.rail-drawer :global(.rt-side-rail) {
-			height: auto;
-			overflow-y: visible;
-			padding-inline: calc(var(--rt-gutter) - var(--rt-space-3));
-		}
-
 		.rail-drawer--open {
-			visibility: visible;
 			transition: none;
 		}
 
 		.rail-scrim {
-			position: fixed;
 			inset: 0 0 0 var(--rail-drawer-width);
 			z-index: var(--rt-z-modal);
-			padding: 0;
-			border: 0;
-			background: transparent;
-			cursor: pointer;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rail-drawer,
+		.rail-drawer--open {
+			transition: none;
 		}
 	}
 </style>

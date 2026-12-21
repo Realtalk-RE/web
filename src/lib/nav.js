@@ -165,7 +165,13 @@ export function footerColumns({ beta = false } = {}) {
 	}));
 }
 
-export const LEGAL_LINKS = [PAGES.privacy, PAGES.terms, PAGES.promise, PAGES.companies];
+export const LEGAL_LINKS = [
+	PAGES.privacy,
+	PAGES.terms,
+	PAGES.promise,
+	PAGES.companies,
+	{ label: SITE_MAP.label, href: SITE_MAP.href }
+];
 
 export function moreLinks({ feedback = null } = {}) {
 	return [
