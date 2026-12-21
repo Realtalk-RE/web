@@ -11,6 +11,9 @@
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
+	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
+	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
+	import { dealReceipt } from './dealReceipt.js';
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import ListRow from '#lib/components/ListRow/ListRow.svelte';
@@ -86,6 +89,8 @@
 	let slotHeight = $state(0);
 	let adding = $state(false);
 	let running = $state(null);
+	let receiptFor = $state(null);
+	const shownReceipt = $derived(receiptFor ? dealReceipt(receiptFor) : null);
 	let mounted = $state(false);
 
 	const member = $derived(mounted && canSave(!!ctx.auth.userId));
@@ -544,6 +549,13 @@
 											</Button>
 										{/snippet}
 									</DealCard>
+									{#if deal.calc}
+										<div class="board__receipt">
+											<Button variant="tint" size="compact" onclick={() => (receiptFor = deal)}
+												><Icon name="receipt" size={16} /> Show receipt</Button
+											>
+										</div>
+									{/if}
 									{#if CHECKLISTS[column.id]}
 										{@const parts = segments(deal, column.id)}
 										{@const done = parts.filter((part) => part.done).length}
@@ -677,6 +689,22 @@
 			oncancel={() => (adding = false)}
 		/>
 	</div>
+</Sheet>
+
+<Sheet
+	open={!!shownReceipt}
+	onclose={() => (receiptFor = null)}
+	placement="center"
+	label="Deal receipt"
+>
+	{#if shownReceipt}
+		<div class="board__dialog">
+			<SheetHeader title={receiptFor.title} onclose={() => (receiptFor = null)} />
+			<ReceiptPrinter animate={false} label="Deal receipt">
+				<CalculatorReceipt {...shownReceipt} />
+			</ReceiptPrinter>
+		</div>
+	{/if}
 </Sheet>
 
 <Sheet open={!!running} onclose={() => (running = null)} placement="center" label="Run numbers">
@@ -1075,6 +1103,11 @@
 		color: var(--rt-ink-2);
 	}
 
+	.board__receipt {
+		display: flex;
+		justify-content: center;
+		padding-top: var(--rt-space-2);
+	}
 	.board__card {
 		user-select: none;
 		-webkit-user-select: none;

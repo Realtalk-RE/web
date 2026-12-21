@@ -375,15 +375,16 @@
 		composerOpen = true;
 	}
 
-	async function postDeal(request, calculation) {
-		try {
-			return await api.createPost({ ...request, embed: { kind: 'calculation', calculation } });
-		} catch (err) {
-			if (err.status !== 400 && err.status !== 422) throw err;
-			return api.createPost({
-				...request,
-				embed: { kind: 'calculation', calculation: withoutDeal(calculation) }
-			});
+	async function postDeal(request, deal) {
+		const full = dealCalculation(deal);
+		const basic = dealCalculation({ ...deal, calc: null });
+		const tries = [full, withoutDeal(full), withoutDeal(basic)];
+		for (const [i, calculation] of tries.entries()) {
+			try {
+				return await api.createPost({ ...request, embed: { kind: 'calculation', calculation } });
+			} catch (err) {
+				if ((err.status !== 400 && err.status !== 422) || i === tries.length - 1) throw err;
+			}
 		}
 	}
 
@@ -407,9 +408,7 @@
 					category: serverCategory(composerForum, draft.category)
 				};
 				const deal = linkedDeal && !request.embed && !request.poll ? getDeal(linkedDeal) : null;
-				const created = deal
-					? await postDeal(request, dealCalculation(deal))
-					: await api.createPost(request);
+				const created = deal ? await postDeal(request, deal) : await api.createPost(request);
 				allPosts = [created, ...allPosts];
 				if (linkedDeal) {
 					setForumPost(linkedDeal, created.id);

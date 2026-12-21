@@ -17,6 +17,7 @@
 	import { isPlusMember } from '#lib/calculators/savedProperties.js';
 	import { FREE_LOOKS, useLook } from './freeLooks.js';
 	import AddToFunnel from './AddToFunnel.svelte';
+	import DealReceipt from './DealReceipt.svelte';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import { userPlace } from '#lib/place.svelte.js';
@@ -385,7 +386,10 @@
 
 	let shaking = $state(false);
 
+	let printRuns = $state(0);
+
 	function showResult() {
+		printRuns += 1;
 		if (resultGood) success();
 		else warning();
 		if (resultGood || shaking) {
@@ -1661,6 +1665,12 @@
 		<DealNext good={ready && resultGood} title={dealNextTitle} />
 	</section>
 
+	{#if printRuns && ready}
+		<div class="quick__receipt">
+			<DealReceipt calculator={current} {values} title={title || address} runs={printRuns} />
+		</div>
+	{/if}
+
 	{#if ideas.length || ready}
 		<section class="quick__ideas" aria-label="Ways to improve">
 			{#if ideas.length}
@@ -1976,7 +1986,7 @@
 	.quick {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'methods' 'pad' 'numbers' 'top' 'ideas';
+		grid-template-areas: 'methods' 'pad' 'numbers' 'top' 'receipt' 'ideas';
 		gap: var(--rt-space-6);
 		color: var(--rt-ink);
 		font-variant-numeric: tabular-nums;
@@ -1984,7 +1994,7 @@
 	@media (min-width: 1024px) {
 		.quick {
 			grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-			grid-template-areas: 'methods methods' 'pad numbers' 'pad top' 'pad ideas';
+			grid-template-areas: 'methods methods' 'pad numbers' 'pad top' 'pad receipt' 'pad ideas';
 			align-items: start;
 		}
 		.quick__pad {
@@ -2163,6 +2173,10 @@
 	}
 	.quick__numbers {
 		grid-area: numbers;
+	}
+	.quick__receipt {
+		grid-area: receipt;
+		min-width: 0;
 	}
 	.quick__ideas {
 		grid-area: ideas;
@@ -3265,7 +3279,7 @@
 			padding-bottom: var(--quick-sheet);
 		}
 		.quick--working {
-			grid-template-areas: 'methods' 'numbers' 'top' 'ideas';
+			grid-template-areas: 'methods' 'numbers' 'top' 'receipt' 'ideas';
 		}
 		.quick :global(.rt-sheet--docked) {
 			display: flex;

@@ -144,6 +144,7 @@ function fromResult(r) {
 		sub: r.label,
 		value: r.value,
 		href: resultHref(r),
+		calc: r.id && r.values ? { id: r.id, values: r.values } : null,
 		numbers: {
 			price: r.values?.price ?? '',
 			rent: r.values?.rent ?? '',

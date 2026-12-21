@@ -9,6 +9,9 @@
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
+	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
+	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
+	import { dealReceipt } from './dealReceipt.js';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import { lookupProperty } from '#lib/listings/data.js';
@@ -64,9 +67,13 @@
 				rent: amount(deal.numbers?.rent),
 				added: String(deal.addedAt ?? ''),
 				address: deal.kind === 'property' ? deal.title : '',
-				contact: deal.contact
+				contact: deal.contact,
+				deal
 			}))
 	);
+
+	let receiptFor = $state(null);
+	const shownReceipt = $derived(receiptFor ? dealReceipt(receiptFor) : null);
 
 	const sorted = $derived(
 		[...homes].sort((x, y) => String(y.added).localeCompare(String(x.added)))
@@ -227,6 +234,14 @@
 													<span>{home.sub}</span>
 												</span>
 											</a>
+											{#if home.deal.calc}
+												<Button
+													variant="tint"
+													size="compact"
+													onclick={() => (receiptFor = home.deal)}
+													><Icon name="receipt" size={16} /> Show receipt</Button
+												>
+											{/if}
 										</th>
 										<td class="watch__wide watch__figure">{money(home.price)}</td>
 										<td class="watch__wide watch__figure">{money(home.rent)}</td>
@@ -275,6 +290,22 @@
 		</section>
 	{/if}
 </div>
+
+<Sheet
+	open={!!shownReceipt}
+	onclose={() => (receiptFor = null)}
+	placement="center"
+	label="Deal receipt"
+>
+	{#if shownReceipt}
+		<div class="watch__receipt">
+			<SheetHeader title={receiptFor.title} onclose={() => (receiptFor = null)} />
+			<ReceiptPrinter animate={false} label="Deal receipt">
+				<CalculatorReceipt {...shownReceipt} />
+			</ReceiptPrinter>
+		</div>
+	{/if}
+</Sheet>
 
 <Sheet open={!!current} onclose={closeContact} placement="center" label="Contact details">
 	{#if current}
@@ -388,6 +419,14 @@
 </Sheet>
 
 <style>
+	.watch__receipt {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-5);
+		max-height: 85dvh;
+		overflow-y: auto;
+	}
 	.watch {
 		display: flex;
 		flex-direction: column;

@@ -35,9 +35,9 @@ export function dealCalculation(deal) {
 	const photo = /^https:\/\//.test(deal.image ?? '') ? deal.image : '';
 	const specs = dealSpecs(deal.details);
 	return {
-		calculator: 'cash-flow',
-		...plain(deal.numbers),
-		...(deal.kind === 'property' && { [`${PREFIX}address`]: deal.title }),
+		calculator: deal.calc?.id ?? 'cash-flow',
+		...plain(deal.calc?.values ?? deal.numbers),
+		...(deal.title && { [`${PREFIX}address`]: deal.title }),
 		...(photo && { [`${PREFIX}photo`]: photo }),
 		...(specs && { [`${PREFIX}specs`]: specs })
 	};

@@ -3,12 +3,12 @@
 	import { page } from '$app/state';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
-	import { recordResult } from '#lib/calculators/pastResults.js';
-	import { getDeal, trackResult } from '#lib/vault/deals.js';
+	import { getDeal } from '#lib/vault/deals.js';
+	import { isSaved, saveDeal } from './dealSave.svelte.js';
 
 	let { calculator, values, title = '' } = $props();
 
-	let added = $state(false);
+	const added = $derived(isSaved(calculator, values));
 	const fromDeal = $derived.by(() => {
 		const id = browser ? page.url.searchParams.get('deal') : null;
 		return id ? getDeal(id) : null;
@@ -22,37 +22,27 @@
 		}
 	});
 
-	$effect(() => {
-		JSON.stringify(values);
-		added = false;
-	});
-
-	function add() {
-		const [entry] = recordResult(calculator, values, title);
-		if (!entry) return;
-		trackResult(entry);
-		added = true;
-	}
+	const add = () => saveDeal(calculator, values, title);
 </script>
 
 {#if browser && ran && !fromDeal}
 	<section class="add-funnel" aria-label="Deal funnel">
 		{#if added}
 			<Button variant="primary" size="large" href="/deals/stage/watch"
-				><Icon name="arrow-right" size={20} /> See it in your deal funnel</Button
+				><Icon name="arrow-right" size={20} /> See your deal card</Button
 			>
 		{:else}
 			<Button variant="primary" size="large" onclick={add}
-				><Icon name="plus" size={20} /> Add to deal funnel</Button
+				><Icon name="plus" size={20} /> Create deal card</Button
 			>
 		{/if}
 		<span class="add-funnel__text">
 			{#if added}
-				<b>Added to your Watchlist.</b>
-				<span>Track it through Analyze, Offer and Escrow in the deal funnel.</span>
+				<b>Deal card saved to your Watchlist.</b>
+				<span>The receipt is saved with it. Track it through Analyze, Offer and Escrow.</span>
 			{:else}
 				<b>Want to keep tracking this deal?</b>
-				<span>Add it to the Watchlist in your deal funnel.</span>
+				<span>Create a deal card with this receipt and keep it in your Watchlist.</span>
 			{/if}
 		</span>
 		<img
