@@ -103,6 +103,16 @@ async function mockProfile(page, { mine = true, failWrites = false } = {}) {
 
 const card = (page, text) => page.locator('.rt-post-card').filter({ hasText: text });
 
+async function expectPostCount(page, path, count) {
+	const noun = count === 1 ? 'post' : 'posts';
+	if (path !== '/me/profile')
+		return expect(page.getByText(`${count} ${noun}`, { exact: true })).toBeVisible();
+	const stat = page
+		.locator('.rt-profile-header__stat')
+		.filter({ has: page.getByRole('term').filter({ hasText: new RegExp(`^${noun}$`, 'i') }) });
+	await expect(stat.getByRole('definition')).toHaveText(String(count));
+}
+
 async function choose(page, text, action) {
 	await card(page, text).getByRole('button', { name: 'More', exact: true }).click();
 	await page.getByRole('menuitem', { name: action }).click();
@@ -137,7 +147,7 @@ for (const path of ['/me/profile', `/profile/${HANDLE}`]) {
 		await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
 		await expect(card(page, 'First sample post')).toHaveCount(0);
 		await expect(card(page, 'Second sample post')).toBeVisible();
-		await expect(page.getByText('1 post', { exact: true })).toBeVisible();
+		await expectPostCount(page, path, 1);
 		expect(writes).toEqual([{ method: 'DELETE', id: MINE_ID, body: null }]);
 	});
 
@@ -158,7 +168,7 @@ for (const path of ['/me/profile', `/profile/${HANDLE}`]) {
 			.getByRole('button', { name: 'Delete', exact: true })
 			.click();
 		await expect(card(page, 'A sample take')).toHaveCount(0);
-		await expect(page.getByText('2 posts', { exact: true })).toBeVisible();
+		await expectPostCount(page, path, 2);
 		expect(writes.map(({ method, id }) => [method, id])).toEqual([
 			['PATCH', REPLY_ID],
 			['DELETE', TAKE_ID]
