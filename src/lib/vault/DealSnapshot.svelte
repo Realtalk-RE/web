@@ -190,4 +190,7 @@
 		padding: var(--rt-space-1) var(--rt-space-4);
 		border-top: 1px solid var(--rt-line);
 	}
+	.snap__foot :global(.rt-button) {
+		color: var(--rt-blue-text);
+	}
 </style>
