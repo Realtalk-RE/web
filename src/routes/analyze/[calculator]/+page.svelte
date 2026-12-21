@@ -71,7 +71,7 @@
 	import { guideFor, guideHref } from '#lib/guides.js';
 	import { currentPartner } from '#lib/calculators/partners.js';
 	import { tryNextFor } from '#lib/calculators/tryNext.js';
-	import { DEAL_METHODS as TAB_IDS, recordResult } from '#lib/calculators/pastResults.js';
+	import { recordResult } from '#lib/calculators/pastResults.js';
 	import { canMakeItWork, isEliteMember } from '#lib/calculators/makeItWork.js';
 	import { onMount, tick, mount, unmount, untrack } from 'svelte';
 	import AllFields from '../AllFields.svelte';
@@ -245,6 +245,16 @@
 			? (findCalculator(method) ?? calculator)
 			: calculator
 	);
+	const TAB_IDS = [
+		'cash-flow',
+		'brrrr',
+		'flip',
+		'house-hack',
+		'short-term',
+		'mid-term',
+		'section-8-cash-flow',
+		'dscr'
+	];
 	const dealTabs = TAB_IDS.map((id) => findCalculator(id))
 		.filter(Boolean)
 		.map((c) => ({ id: c.id, label: c.name, icon: c.icon }));
