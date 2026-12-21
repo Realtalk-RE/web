@@ -57,7 +57,6 @@
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		padding: var(--rt-space-6);
-		border-radius: inherit;
 		color: var(--rt-ink);
 	}
 	.loan-ad__brand {
