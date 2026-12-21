@@ -69,7 +69,7 @@
 	{#if onreceipt}
 		<div class="snap__foot">
 			<Button variant="link" size="compact" onclick={onreceipt}
-				><Icon name="receipt" size={16} /> Show receipt</Button
+				><Icon name="receipt" size={20} /> Show receipt</Button
 			>
 		</div>
 	{/if}
