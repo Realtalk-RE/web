@@ -12,6 +12,7 @@ import { withHouse } from './house.js';
 import { withLoan, withPmiRows } from './loan.js';
 import { withCosts } from './costs.js';
 import { withCashOnCash } from './cashOnCash.js';
+import { withExtraCosts } from './extraCosts.js';
 
 const designIds = new Set(designCalculators.map((c) => c.id));
 
@@ -28,6 +29,7 @@ export const calculators = [
 		...goalCalculators
 	].filter((c) => !designIds.has(c.id))
 ]
+	.map(withExtraCosts)
 	.map(withHouse)
 	.map(withLoan)
 	.map(withPmiRows)

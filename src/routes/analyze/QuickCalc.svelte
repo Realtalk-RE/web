@@ -85,6 +85,7 @@
 
 	const ZERO_OK = ['tax', 'ins'];
 
+	const HALF_KEYS = new Set(['tax', 'ins', 'hoa', 'vacancy', 'maintenance', 'capex', 'management']);
 	const FIELDS = $derived(
 		current.steps.map((s) => ({
 			key: s.key,
@@ -1405,10 +1406,11 @@
 						{#if groupStarts[f.key].note}<span>{groupStarts[f.key].note}</span>{/if}
 					</li>
 				{/if}
-				<li class="quick__item">
+				<li class="quick__item" class:quick__item--half={HALF_KEYS.has(f.key)}>
 					<button
 						type="button"
 						class="quick__row"
+						class:quick__row--half={HALF_KEYS.has(f.key)}
 						class:quick__row--on={f.key === editingKey}
 						aria-pressed={f.key === editingKey}
 						onclick={() => pick(f.key)}
@@ -2064,6 +2066,7 @@
 	}
 	.quick__rows {
 		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--rt-space-2);
 		list-style: none;
 		margin: 0;
@@ -2270,6 +2273,20 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+	.quick__rows > :global(li) {
+		grid-column: 1 / -1;
+	}
+	.quick__rows > .quick__item--half {
+		grid-column: auto;
+	}
+	.quick__row--half {
+		gap: var(--rt-space-2);
+	}
+	@media (max-width: 40rem) {
+		.quick__rows > .quick__item--half {
+			grid-column: 1 / -1;
+		}
 	}
 	.quick__group {
 		display: flex;

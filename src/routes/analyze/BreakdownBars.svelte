@@ -52,6 +52,7 @@
 		'Property tax': ['other', 'Taxes and insurance'],
 		Insurance: ['other', 'Taxes and insurance'],
 		Expenses: ['other', 'Expenses'],
+		HOA: ['hoa', 'HOA'],
 		Vacancy: ['reserve', 'Reserves'],
 		Repairs: ['reserve', 'Reserves'],
 		CapEx: ['reserve', 'Reserves'],
@@ -75,7 +76,7 @@
 			if (found) found.amount += bar.amount;
 			else out.push({ key, label: name, amount: bar.amount });
 		}
-		const order = ['debt', 'other', 'reserve', 'manage'];
+		const order = ['debt', 'other', 'hoa', 'reserve', 'manage'];
 		return out.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
 	});
 	const planLead = $derived(leadBar?.amount ?? 0);
@@ -369,6 +370,9 @@
 	}
 	.stack__segment--reserve {
 		background: color-mix(in oklch, var(--rt-gold-3) 55%, var(--rt-ink));
+	}
+	.stack__segment--hoa {
+		background: color-mix(in oklch, var(--rt-gold-3) 45%, var(--rt-paper));
 	}
 	.stack__segment--manage {
 		background: color-mix(in oklch, var(--rt-ink) 40%, var(--rt-paper));
