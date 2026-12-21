@@ -48,6 +48,7 @@
 	import { addedSpaceValue } from '#lib/calculators/addedSpace.js';
 	import { loanFor } from '#lib/calculators/loan.js';
 	import { stateFrom } from '#lib/calculators/costs.js';
+	import { marketRates } from '#lib/calculators/marketLookup.js';
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
 
 	let {
@@ -284,6 +285,25 @@
 		fetchHudRent(zip).then((found) => {
 			if (live) hud = found ? { ...found, zip } : { zip, missing: true };
 		});
+		return () => {
+			live = false;
+		};
+	});
+
+	const growthGuesses = $derived(current.steps.some((s) => s.key === 'marketGrowth'));
+	$effect(() => {
+		const where = address.trim();
+		if (!growthGuesses) return;
+		let live = true;
+		const apply = (found) => {
+			if (!live || !values) return;
+			const app = Number.isFinite(found?.app) ? found.app : undefined;
+			const rent = Number.isFinite(found?.rent) ? found.rent : undefined;
+			if (values.marketApp !== app) values.marketApp = app;
+			if (values.marketRent !== rent) values.marketRent = rent;
+		};
+		if (!where) apply(null);
+		else marketRates(where).then(apply, () => apply(null));
 		return () => {
 			live = false;
 		};

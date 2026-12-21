@@ -509,6 +509,9 @@ const PILLARS = [
 	['paydown', 'Loan paydown', 'Your tenants paying down the loan']
 ];
 
+const marketGuess = (rate, national) =>
+	Number.isFinite(rate) ? Math.round(rate * 10) / 10 : national;
+
 const btcfCalculator = {
 	id: 'better-than-cash-flow',
 	name: 'Better Than Cash Flow',
@@ -635,14 +638,41 @@ const btcfCalculator = {
 			...step(
 				'marketGrowth',
 				'Your market’s yearly growth',
-				'How fast home values rise where it is. Leave blank and we use the 3.5% national average. We count whichever is greater.',
+				'How fast home values rise where it is. We suggest your market’s long-run Zillow rate when we know the address. Leave blank and we use the 3.5% national average. We count whichever is greater.',
 				'How fast do values grow in your market each year?',
 				'',
 				'%',
 				'3.5',
 				true
 			),
-			guess: () => BTCF.appreciation
+			decimal: true,
+			guess: (v) => marketGuess(v.marketApp, BTCF.appreciation)
+		},
+		{
+			...step(
+				'rentGrowth',
+				'Your market’s yearly rent growth',
+				'How fast rents rise where it is. We suggest your market’s long-run Zillow rate when we know the address. Leave blank and we use the 3.5% national average. We count whichever is greater.',
+				'How fast do rents grow in your market each year?',
+				'',
+				'%',
+				'3.5',
+				true
+			),
+			decimal: true,
+			guess: (v) => marketGuess(v.marketRent, BTCF.rentGrowth)
+		},
+		{
+			...step(
+				'taxBracket',
+				'Your tax bracket',
+				'Your federal income tax bracket, used for the depreciation savings. Leave blank and we use 24%.',
+				'What’s your federal tax bracket?',
+				'',
+				'%',
+				'24',
+				true
+			)
 		},
 		{
 			...step(
@@ -666,7 +696,10 @@ const btcfCalculator = {
 			note: 'Per month',
 			keys: ['rent', 'expenses', 'rentAfter', 'expensesAfter']
 		},
-		{ label: 'Growth and the hold', keys: ['marketGrowth', 'hold'] }
+		{
+			label: 'Growth, taxes and the hold',
+			keys: ['marketGrowth', 'rentGrowth', 'taxBracket', 'hold']
+		}
 	],
 	figures(values) {
 		const price = num(values.price);
@@ -690,9 +723,14 @@ const btcfCalculator = {
 		const marketRate = blank(values.marketGrowth) ? 0 : num(values.marketGrowth);
 		const appRate = Math.max(BTCF.appreciation, marketRate);
 		const app = appRate / 100;
-		const gr = BTCF.rentGrowth / 100;
+		const rentRate = Math.max(
+			BTCF.rentGrowth,
+			blank(values.rentGrowth) ? 0 : num(values.rentGrowth)
+		);
+		const gr = rentRate / 100;
 		const ge = BTCF.expenseGrowth / 100;
-		const tr = BTCF.taxBracket / 100;
+		const bracketEstimated = blank(values.taxBracket);
+		const tr = (bracketEstimated ? BTCF.taxBracket : num(values.taxBracket)) / 100;
 		const loan = price * (1 - downPercent / 100);
 		const closing = closingOn(loan, values);
 		const P = mortgagePayment(loan, rate, years);
@@ -744,6 +782,8 @@ const btcfCalculator = {
 			yearly,
 			appRate,
 			usesMarket: marketRate > BTCF.appreciation,
+			rentRate,
+			bracketEstimated,
 			asIsEstimated,
 			downEstimated,
 			holdEstimated
@@ -754,7 +794,8 @@ const btcfCalculator = {
 		const guessed = [
 			f.asIsEstimated && 'it’s worth the price',
 			f.downEstimated && '25% down',
-			f.holdEstimated && 'a 10-year hold'
+			f.holdEstimated && 'a 10-year hold',
+			f.bracketEstimated && 'a 24% tax bracket'
 		].filter(Boolean);
 		const yearly = Number.isFinite(f.yearly)
 			? `About ${formatValue(f.yearly * 100, 'percent')} a year on your cash`
@@ -793,8 +834,8 @@ const btcfCalculator = {
 			natural: ['asIs', 'arv', 'marketGrowth'],
 			cashFlow: ['rent', 'expenses', 'price', 'down', 'rate'],
 			forcedCash: ['rentAfter', 'expensesAfter'],
-			rentGrowth: ['rentAfter', 'expensesAfter'],
-			tax: ['price', 'rehab'],
+			rentGrowth: ['rentAfter', 'expensesAfter', 'rentGrowth'],
+			tax: ['price', 'rehab', 'taxBracket'],
 			paydown: ['price', 'down', 'rate']
 		};
 		return {

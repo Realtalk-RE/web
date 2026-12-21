@@ -76,6 +76,8 @@
 	import { onMount, tick, mount, unmount, untrack } from 'svelte';
 	import AllFields from '../AllFields.svelte';
 	import QuickCalc from '../QuickCalc.svelte';
+	import { marketRates } from '#lib/calculators/marketLookup.js';
+	import { roundGuess } from '#lib/calculators/marketRates.js';
 	import DealStepBar from '../DealStepBar.svelte';
 	import AddToFunnel from '../AddToFunnel.svelte';
 	import ForumNext from '../ForumNext.svelte';
@@ -270,7 +272,7 @@
 		const shaped = c.stepsFor ? { ...c, steps: c.stepsFor(vals) } : c;
 		if (!shaped.steps.some((s) => s.guess)) return shaped;
 		const steps = shaped.steps.map((s) => {
-			const guess = s.guess ? Math.round(s.guess(vals)) : 0;
+			const guess = s.guess ? roundGuess(s, s.guess(vals)) : 0;
 			return guess > 0 ? { ...s, placeholder: guess.toLocaleString('en-US') } : s;
 		});
 		return { ...shaped, steps };
@@ -520,6 +522,26 @@
 	});
 	let step = $state(0);
 	let values = $state({});
+	const growthGuesses = $derived(calculator.steps.some((s) => s.key === 'marketGrowth'));
+	$effect(() => {
+		const where = page.url.searchParams.get('address')?.trim() ?? '';
+		if (!growthGuesses || !where) return;
+		let live = true;
+		marketRates(where).then(
+			(found) => {
+				if (!live || !found) return;
+				values = {
+					...values,
+					marketApp: Number.isFinite(found.app) ? found.app : undefined,
+					marketRent: Number.isFinite(found.rent) ? found.rent : undefined
+				};
+			},
+			() => {}
+		);
+		return () => {
+			live = false;
+		};
+	});
 	let runs = $state(0);
 	let helping = $state(false);
 	let answers = $state([]);

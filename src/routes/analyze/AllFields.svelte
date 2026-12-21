@@ -7,6 +7,7 @@
 	import { untrack } from 'svelte';
 	import DealPrompt from './DealPrompt.svelte';
 	import { loanFor } from '#lib/calculators/loan.js';
+	import { roundGuess } from '#lib/calculators/marketRates.js';
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
 
 	let { calculator, values = $bindable({}), onrun, live = false } = $props();
@@ -15,7 +16,7 @@
 
 	const loanNow = $derived(loanFor(calculator, values));
 	const guessText = (s) => {
-		const v = Math.round(s.guess(values));
+		const v = roundGuess(s, s.guess(values));
 		return v > 0 ? `${s.prefix ?? ''}${v.toLocaleString('en-US')}` : '';
 	};
 
