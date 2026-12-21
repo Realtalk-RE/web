@@ -101,7 +101,7 @@
 	);
 	const detail = $derived(columns.find((column) => column.id === stage) ?? null);
 	const guides = $derived(columns.filter((column) => column.id !== 'watch'));
-	const stageHref = (id) => (id === 'watch' ? '/deals/watchlist' : `/deals/stage/${id}`);
+	const stageHref = (id) => (id === 'watch' ? '/track' : `/deals/stage/${id}`);
 	const photos = (column) => column.deals.filter((d) => d.image).slice(0, 3);
 	const dealHref = (deal) => `/deals/${encodeURIComponent(deal.id)}`;
 	const plural = (n) => `${n} ${n === 1 ? 'deal' : 'deals'}`;

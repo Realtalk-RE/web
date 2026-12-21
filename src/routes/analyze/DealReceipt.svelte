@@ -67,7 +67,7 @@
 {#snippet actions()}
 	<div class="deal-receipt__actions">
 		{#if saved}
-			<Button variant="primary" size="large" href="/deals/watchlist"
+			<Button variant="primary" size="large" href="/track"
 				><Icon name="arrow-right" size={20} /> See your deal card</Button
 			>
 			<span>Saved to your Watchlist with this receipt.</span>

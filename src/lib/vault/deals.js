@@ -175,6 +175,7 @@ export function listDeals() {
 				subs: Array.isArray(rec.subs) ? rec.subs : [],
 				notes: typeof rec.notes === 'string' ? rec.notes : '',
 				contact: cleanContact(rec.contact),
+				market: rec.market === 'off' ? 'off' : 'on',
 				links: Array.isArray(rec.links) ? rec.links : [],
 				forumPost: typeof rec.forumPost?.id === 'string' ? rec.forumPost : null,
 				records: rec.records && typeof rec.records === 'object' ? rec.records : {},
@@ -277,7 +278,7 @@ export function removeSub(id, subId) {
 
 export const setNotes = (id, notes) => update(id, { notes: notes.slice(0, LIMITS.notes) });
 
-const CONTACT_ROLES = new Set(['agent', 'owner']);
+const CONTACT_ROLES = new Set(['agent', 'owner', 'wholesaler']);
 
 function cleanContact(raw) {
 	if (!raw || typeof raw !== 'object') return null;
@@ -295,6 +296,8 @@ function cleanContact(raw) {
 }
 
 export const setContact = (id, contact) => update(id, { contact: cleanContact(contact) });
+
+export const setMarket = (id, market) => update(id, { market: market === 'off' ? 'off' : 'on' });
 
 export { linkHref };
 

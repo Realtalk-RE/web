@@ -1639,7 +1639,7 @@
 			<div class="quick__run">
 				<Button variant="primary" onclick={runNumbers}>Run the numbers</Button>
 				{#if cardSaved}
-					<Button variant="tint" href="/deals/watchlist"
+					<Button variant="tint" href="/track"
 						><Icon name="arrow-right" size={18} /> See your deal card</Button
 					>
 				{:else}

@@ -134,7 +134,7 @@
 			dealId: current.id,
 			title: remindText,
 			place: current.address || current.title,
-			href: '/deals/watchlist',
+			href: '/track',
 			at: remindAt
 		});
 		if (made) reminding = false;

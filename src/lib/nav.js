@@ -5,6 +5,7 @@ export const SECTIONS = [
 	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
+	{ id: 'track', label: 'Track', href: '/track', icon: 'bookmark' },
 	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'podcasts' }
@@ -141,6 +142,7 @@ export function footerColumns({ beta = false } = {}) {
 				PAGES.research,
 				section('analyze'),
 				section('doors'),
+				section('track'),
 				section('learn'),
 				PAGES.guides,
 				PAGES.ask,
