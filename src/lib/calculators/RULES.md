@@ -884,7 +884,7 @@ Under each calculator (`helpLinks.js`, shown by `HelpPrompt`):
 - **The One Brokerage** loan officer: while answering a loan question (down
   payment, rate, term, LTV, amortization).
 - **Coast to Coast Getaways** property manager: mid-term and short-term rentals.
-- **Join Better-Guests** (better-guests.com): short-term rentals.
+- **Our own ad**: short-term rentals. Editors pick it on `/admin/ads`.
 - **Connect me with a CPA**: income taxes.
 - **Subscribe to the podcast**: every calculator, naming the show that covers
   its topic (`SHOW_FOR`): Short Term Talk, Mortgage Monday, Real CRE, Finance

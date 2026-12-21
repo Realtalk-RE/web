@@ -15,7 +15,7 @@ export const TOPICS = [
 
 export const SPONSORED_POSITION = 3;
 
-async function request(method, path, body) {
+export async function request(method, path, body) {
 	const headers = {};
 	if (body !== undefined) headers['Content-Type'] = 'application/json';
 	const token = await getToken().catch(() => null);

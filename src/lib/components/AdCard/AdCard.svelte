@@ -11,13 +11,16 @@
 		body = '',
 		actionLabel = '',
 		loading = false,
+		pictured = false,
 		onaction
 	} = $props();
 </script>
 <Surface padded={false} fill>
 
 <article class="rt-ad">
-	{#if image}
+	{#if loading && pictured}
+		<div class="rt-ad__media"><Skeleton kind="block" /></div>
+	{:else if image}
 		<img class="rt-ad__media" src={image} alt={imageAlt} />
 	{:else if tiles.length}
 		<div class="rt-ad__media rt-ad__tiles">

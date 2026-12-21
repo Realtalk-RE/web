@@ -39,15 +39,15 @@
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
 	import { backHref, dealFor } from '#lib/calculators/rehabReturn.js';
 	import LoanOfficerAd from '../LoanOfficerAd.svelte';
-	import BetterGuestsAd from '#lib/ads/BetterGuestsAd.svelte';
+	import HouseAd from '#lib/ads/HouseAd.svelte';
+	import { SHORT_TERM_CALCULATOR } from '#lib/ads/house.js';
 	import {
 		LOAN_KEYS,
 		PM_CALCULATORS,
 		CPA_CALCULATORS,
 		cpa,
 		propertyManager,
-		BETTER_GUESTS_CALCULATORS,
-		betterGuests,
+		HOUSE_AD_CALCULATORS,
 		podcastFor
 	} from '#lib/calculators/helpLinks.js';
 
@@ -391,7 +391,7 @@
 	const showLoanHelp = $derived(calculator.steps.some((s) => LOAN_KEYS.includes(s.key)));
 	const showPmHelp = $derived(PM_CALCULATORS.has(base?.id));
 	const showCpaHelp = $derived(CPA_CALCULATORS.has(base?.id) && !!cpa.href);
-	const showGuests = $derived(BETTER_GUESTS_CALCULATORS.has(base?.id) && !!betterGuests.href);
+	const showHouseAd = $derived(HOUSE_AD_CALCULATORS.has(base?.id));
 	const podcast = $derived(base ? podcastFor(base.id) : null);
 
 	$effect(() => {
@@ -911,11 +911,11 @@
 			<LoanOfficerAd {values} />
 		</div>
 	{/if}
-	{#if !quick && (showPmHelp || showCpaHelp || showGuests || podcast)}
+	{#if !quick && (showPmHelp || showCpaHelp || showHouseAd || podcast)}
 		<div class="calculator__help">
 			{#if showCpaHelp}<HelpPrompt {...cpa} />{/if}
 			{#if showPmHelp}<HelpPrompt {...propertyManager} />{/if}
-			{#if showGuests}<BetterGuestsAd />{/if}
+			{#if showHouseAd}<HouseAd placement={SHORT_TERM_CALCULATOR} />{/if}
 			{#if podcast}<HelpPrompt {...podcast} />{/if}
 		</div>
 	{/if}

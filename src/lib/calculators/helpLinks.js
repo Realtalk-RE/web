@@ -36,15 +36,7 @@ export const cpa = {
 	)}`
 };
 
-export const BETTER_GUESTS_CALCULATORS = new Set(['short-term']);
-
-export const betterGuests = {
-	icon: 'people',
-	question: 'Want better guests?',
-	note: 'Every guest verified, every host vetted. Sign up for early access.',
-	label: 'Join Better-Guests',
-	href: 'https://www.better-guests.com'
-};
+export const HOUSE_AD_CALCULATORS = new Set(['short-term']);
 
 const DAVID_GREENE_SHOW =
 	'https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708';
