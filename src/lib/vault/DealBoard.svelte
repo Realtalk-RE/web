@@ -7,8 +7,7 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import Button from '#lib/components/Button/Button.svelte';
 	import DealCard from '#lib/components/DealCard/DealCard.svelte';
-	import DealCalc from '#lib/calculators/DealCalc.svelte';
-	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
+	import BoardColumn from '#lib/components/BoardColumn/BoardColumn.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SharedDealCard from './SharedDealCard.svelte';
@@ -17,6 +16,8 @@
 	import Input from '#lib/components/Input/Input.svelte';
 	import ListRow from '#lib/components/ListRow/ListRow.svelte';
 	import LessonArt from '#lib/learn/lesson/iso/LessonArt.svelte';
+	import StageMark from '#lib/components/StageMenu/StageMark.svelte';
+	import StageMenu from '#lib/components/StageMenu/StageMenu.svelte';
 	import { STAGE_MARKS } from '#lib/components/StageMenu/stages.js';
 
 	const STAGE_RAMP = {
@@ -42,31 +43,24 @@
 		'forum-test': 'mail'
 	};
 	const STAGE_ART = {
-		watch: 'eye',
 		analyze: 'calculator',
 		offer: 'mail',
 		escrow: 'key',
 		vault: 'house'
 	};
 	const stageInk = (id) => STAGE_RAMP[markOf(id)] ?? STAGE_RAMP.watch;
-	import StageMenu from '#lib/components/StageMenu/StageMenu.svelte';
 	import { lookupProperty } from '#lib/listings/data.js';
-	import {
-		canSave,
-		saveProperty,
-		setSavedImage,
-		SIGN_UP_HREF,
-		tidyAddress
-	} from '#lib/calculators/savedProperties.js';
+	import { canSave, setSavedImage } from '#lib/calculators/savedProperties.js';
 	import { closeDeal } from './closeDeal.js';
 	import { dragCard } from './dragCard.js';
-	import { STEP_ABOUT, nextStep, stepsFor } from './steps.js';
+	import { STEP_ABOUT, nextStep, stepProgress, stepsFor } from './steps.js';
 	import { recordFor, recordHref, recordSummary } from './records.js';
 	import {
 		BOARD,
 		CHECKLISTS,
 		clearPassedDeals,
 		listDeals,
+		onDealChange,
 		NEXT_STAGE,
 		removeDeal,
 		setCheck,
@@ -75,6 +69,8 @@
 		trackResult,
 		untrackedResults,
 		markOf,
+		MENU_STAGES,
+		stageOfMark,
 		forumPostHref
 	} from './deals.js';
 
@@ -86,8 +82,6 @@
 	let dragging = $state('');
 	let over = $state('');
 	let slotHeight = $state(0);
-	let adding = $state(false);
-	let running = $state(null);
 	let receiptFor = $state(null);
 	const shownCard = $derived(receiptFor ? dealCardCalculation(receiptFor) : null);
 	let mounted = $state(false);
@@ -100,10 +94,16 @@
 		})
 	);
 	const detail = $derived(columns.find((column) => column.id === stage) ?? null);
-	const guides = $derived(columns.filter((column) => column.id !== 'watch'));
+	const funnel = $derived(columns.filter((column) => column.id !== 'watch'));
 	const stageHref = (id) => (id === 'watch' ? '/track' : `/deals/stage/${id}`);
-	const photos = (column) => column.deals.filter((d) => d.image).slice(0, 3);
 	const dealHref = (deal) => `/deals/${encodeURIComponent(deal.id)}`;
+	const valueOf = (deal) =>
+		deal.kind === 'property' && deal.value ? `${deal.valueLabel}: ${deal.value}` : deal.value;
+	const progressOf = (deal, column) => {
+		const progress = stepProgress(deal, column.id);
+		return progress && { ...progress, tone: stageInk(column.id) };
+	};
+	const numberOf = (column, deal) => column.deals.indexOf(deal) + 1;
 	const plural = (n) => `${n} ${n === 1 ? 'deal' : 'deals'}`;
 	const added = (deal, step) => deal.subs.filter((sub) => sub.stage === step);
 	const segments = (deal, stage) => [
@@ -136,6 +136,7 @@
 		tidySavedAddresses();
 		refresh();
 		mounted = true;
+		return onDealChange(refresh);
 	});
 
 	$effect(() => {
@@ -164,7 +165,7 @@
 
 	async function close(deal) {
 		await closeDeal(deal, !!ctx.auth.userId);
-		goto('/portfolio');
+		goto('/me/profile?tab=doors');
 	}
 
 	function dragOptions(deal) {
@@ -240,48 +241,65 @@
 		trackResult(result);
 		refresh();
 	}
-
-	function fullAddress(found) {
-		const region = [found.state, found.zipCode].filter(Boolean).join(' ');
-		return tidyAddress(
-			[found.address || found.title, found.city, region].filter(Boolean).join(', ')
-		);
-	}
-
-	function addProperty(found) {
-		saveProperty({
-			address: fullAddress(found),
-			price: found.price ? String(found.price) : '',
-			rent: found.rentEstimate ? String(found.rentEstimate) : '',
-			image: found.imageUrl ?? '',
-			details: {
-				bedrooms: found.bedrooms,
-				bathrooms: found.bathrooms,
-				squareFeet: found.squareFeet,
-				propertyType: found.propertyType
-			}
-		});
-		adding = false;
-		refresh();
-	}
 </script>
 
-{#snippet addAction()}
-	<Button
-		variant="ghost-quiet"
-		shape="circle"
-		size="glyph"
-		aria-label={member ? 'Add a property' : 'Sign up free to save a property'}
-		href={member ? undefined : SIGN_UP_HREF}
-		onclick={member ? () => (adding = true) : undefined}
-	>
-		<Icon name="plus" size={16} />
-	</Button>
+{#snippet dealCardAction(deal)}
+	<div class="board__receipt">
+		<Button variant="tint" size="compact" onclick={() => (receiptFor = deal)}
+			><Icon name="receipt" size={16} /> Deal card</Button
+		>
+	</div>
+{/snippet}
+
+{#snippet boardCards(column)}
+	{#each column.rows as deal (deal.id)}
+		<div animate:flip={{ duration: prefersReducedMotion.current ? 0 : 200, easing: cubicOut }}>
+			{#if deal.slot}
+				<div class="board__slot" style:height="{slotHeight}px" data-slot></div>
+			{:else}
+				<div class="board__card" use:dragCard={dragOptions(deal)}>
+					<div class="board__numbered">
+						<DealCard
+							title={deal.title}
+							href={dealHref(deal)}
+							sub={deal.sub}
+							value={valueOf(deal)}
+							showImage
+							image={deal.image}
+							imageAlt="Photo of {deal.title}"
+							progress={progressOf(deal, column)}
+							onopen={() => goto(dealHref(deal))}
+						>
+							{#snippet status()}
+								<StageMenu
+									quiet
+									stages={MENU_STAGES}
+									value={markOf(column.id)}
+									onchange={(mark) => move(deal, stageOfMark(mark))}
+									removeLabel="Pass"
+									onremove={() => remove(deal)}
+								/>
+							{/snippet}
+						</DealCard>
+						<span class="board__number" aria-hidden="true">{numberOf(column, deal)}</span>
+					</div>
+					{#if deal.calc}{@render dealCardAction(deal)}{/if}
+					{#if column.id === 'prep'}
+						<div class="board__close">
+							<Button variant="tint" size="compact" onclick={() => close(deal)}
+								>Add it to your vault</Button
+							>
+						</div>
+					{/if}
+				</div>
+			{/if}
+		</div>
+	{/each}
 {/snippet}
 
 {#snippet stepGuides()}
 	<div class="board__guides board__guides--row">
-		{#each guides as column (column.id)}
+		{#each funnel as column (column.id)}
 			{@const guide = stepsFor(GUIDE_DEAL, column.id)}
 			<div class="board__guide" style:--stage-ink={stageInk(column.id)}>
 				<span class="board__guide-head">
@@ -319,74 +337,87 @@
 {/snippet}
 
 {#if steps}
-	<section class="board board__how" aria-label="Your deal pipeline">
+	<section class="board board__how" aria-label="Your pipeline">
 		<div class="board__start">
 			<Button variant="tint" href="/deals"
-				><Icon name="arrow-left" size={18} /> Back to your deal funnel</Button
+				><Icon name="arrow-left" size={18} /> Back to your deals</Button
 			>
 		</div>
 		{@render stepGuides()}
 		<div class="board__start board__start--end">
 			<span class="board__start-text">
 				<b>Ready to start?</b>
-				<span>Go back to your deal funnel and add your first property to the Watchlist.</span>
+				<span>Add your first property to Track.</span>
 			</span>
-			<Button variant="primary" size="large" href="/deals"
-				><Icon name="arrow-left" size={20} /> Start my pipeline</Button
+			<Button variant="primary" size="large" href="/track"
+				>Start my pipeline <Icon name="arrow-right" size={20} /></Button
 			>
 		</div>
 	</section>
 {:else}
 	<section class="board" aria-label="Deal board">
-		<nav
-			class="board__stages rt-bleed"
-			class:board__stages--compact={stage}
-			aria-label="Deal stages"
-		>
-			{#each columns as column (column.id)}
-				{@const pics = photos(column)}
-				<a
-					class="board__stage"
-					class:board__stage--over={over === column.id}
-					href={stageHref(column.id)}
-					data-stage={column.id}
-					aria-current={column.id === stage ? 'page' : undefined}
-					aria-label="{column.num}. {column.label}, {plural(column.deals.length)}"
-					style:--stage-ink={stageInk(column.id)}
-				>
-					<span class="board__stage-top">
-						<span class="board__stage-art"
-							><LessonArt
-								icon={STAGE_ART[markOf(column.id)] ?? 'eye'}
-								size={stage ? 32 : 56}
-								still
-							/></span
-						>
-						<span class="board__stage-num">Stage {column.num}</span>
-					</span>
-					<span class="board__stage-label">{column.label}</span>
-					{#if !stage}<span class="board__stage-note">{column.note}</span>{/if}
-					<span class="board__stage-foot">
-						<span class="board__stage-count"
-							><b>{column.deals.length}</b> {column.deals.length === 1 ? 'deal' : 'deals'}</span
-						>
-						{#if !stage && pics.length}
-							<span class="board__stage-pics" aria-hidden="true">
-								{#each pics as deal (deal.id)}<img src={deal.image} alt="" />{/each}
-							</span>
-						{/if}
-						<span class="board__stage-go"><Icon name="arrow-right" size={16} /></span>
-					</span>
-				</a>
-			{/each}
-		</nav>
-
 		{#if !stage}
+			<div class="board__columns" data-scroller>
+				{#each funnel as column (column.id)}
+					<BoardColumn
+						id={column.id}
+						title={column.label}
+						count={column.deals.length}
+						over={over === column.id}
+						label="{column.label}, {plural(column.deals.length)}"
+						empty={column.rows.length
+							? ''
+							: column.id === 'analyze'
+								? 'Move a home here from your Watchlist.'
+								: 'Drag a deal here.'}
+					>
+						{#snippet mark()}<StageMark stage={markOf(column.id)} />{/snippet}
+						{#snippet action()}
+							<Button
+								variant="tertiary"
+								size="small"
+								style="font-size: var(--rt-meta-size)"
+								href={stageHref(column.id)}
+								aria-label="{column.label} steps">Steps</Button
+							>
+						{/snippet}
+						{@render boardCards(column)}
+					</BoardColumn>
+				{/each}
+			</div>
 			<div class="board__more">
 				<Button variant="tint" href="/deals/steps"
 					>Tell me more <Icon name="arrow-right" size={16} /></Button
 				>
 			</div>
+		{:else}
+			<nav class="board__stages" aria-label="Deal stages">
+				{#each funnel as column (column.id)}
+					<a
+						class="board__stage"
+						class:board__stage--over={over === column.id}
+						href={stageHref(column.id)}
+						data-stage={column.id}
+						aria-current={column.id === stage ? 'page' : undefined}
+						aria-label="{column.num}. {column.label}, {plural(column.deals.length)}"
+						style:--stage-ink={stageInk(column.id)}
+					>
+						<span class="board__stage-top">
+							<span class="board__stage-art"
+								><LessonArt icon={STAGE_ART[markOf(column.id)]} size={32} still /></span
+							>
+							<span class="board__stage-num">Stage {column.num}</span>
+						</span>
+						<span class="board__stage-label">{column.label}</span>
+						<span class="board__stage-foot">
+							<span class="board__stage-count"
+								><b>{column.deals.length}</b> {column.deals.length === 1 ? 'deal' : 'deals'}</span
+							>
+							<span class="board__stage-go"><Icon name="arrow-right" size={16} /></span>
+						</span>
+					</a>
+				{/each}
+			</nav>
 		{/if}
 
 		{#if detail}
@@ -404,9 +435,6 @@
 					>
 					<h1>{column.num}. {column.label}</h1>
 					<span class="board__detail-count">{plural(column.deals.length)}</span>
-					{#if column.id === 'watch'}
-						<span class="board__detail-action">{@render addAction()}</span>
-					{/if}
 				</header>
 				<p class="board__guide-note">{column.note}</p>
 				<a class="board__back" href="/deals"><Icon name="arrow-left" size={16} /> All stages</a>
@@ -516,21 +544,22 @@
 							{#if deal.slot}
 								<div class="board__slot" style:height="{slotHeight}px" data-slot></div>
 							{:else}
+								{@const next = nextStep(deal, column.id)}
 								<div class="board__card" use:dragCard={dragOptions(deal)}>
 									<DealCard
 										title={deal.title}
 										href={dealHref(deal)}
 										sub={deal.sub}
-										value={deal.value}
+										value={valueOf(deal)}
 										showImage={deal.kind === 'property'}
 										image={deal.image}
 										imageAlt="Photo of {deal.title}"
 									>
 										{#snippet status()}
 											<StageMenu
-												stages={BOARD}
-												value={column.id}
-												onchange={(stage) => move(deal, stage)}
+												stages={MENU_STAGES}
+												value={markOf(column.id)}
+												onchange={(mark) => move(deal, stageOfMark(mark))}
 												removeLabel="Pass"
 												onremove={() => remove(deal)}
 											/>
@@ -542,19 +571,13 @@
 												size="glyph"
 												aria-label="Run numbers"
 												title="Run numbers"
-												onclick={() => (running = deal)}
+												href={deal.href}
 											>
 												<Icon name="calculator" size={16} />
 											</Button>
 										{/snippet}
 									</DealCard>
-									{#if deal.calc}
-										<div class="board__receipt">
-											<Button variant="tint" size="compact" onclick={() => (receiptFor = deal)}
-												><Icon name="receipt" size={16} /> Deal card</Button
-											>
-										</div>
-									{/if}
+									{#if deal.calc}{@render dealCardAction(deal)}{/if}
 									{#if CHECKLISTS[column.id]}
 										{@const parts = segments(deal, column.id)}
 										{@const done = parts.filter((part) => part.done).length}
@@ -579,34 +602,27 @@
 										</a>
 									{/if}
 									<div class="board__next">
-										{#if column.id === 'watch'}
-											<Button variant="ghost" size="compact" onclick={() => move(deal, 'analyze')}
-												>Start analyzing</Button
+										{#if next && !next.close}
+											<span class="board__next-title">Next: {next.title}</span>
+											<Button variant="tint" size="compact" onclick={() => markDone(deal, next)}
+												>Mark done</Button
+											>
+										{:else if column.id === 'prep'}
+											<Button variant="tint" size="compact" onclick={() => close(deal)}
+												>Add it to your vault</Button
 											>
 										{:else}
-											{@const next = nextStep(deal, column.id)}
-											{#if next && !next.close}
-												<span class="board__next-title">Next: {next.title}</span>
-												<Button variant="tint" size="compact" onclick={() => markDone(deal, next)}
-													>Mark done</Button
-												>
-											{:else if column.id === 'prep'}
-												<Button variant="tint" size="compact" onclick={() => close(deal)}
-													>Add it to your vault</Button
-												>
-											{:else}
-												<Button
-													variant="tint"
-													size="compact"
-													onclick={() => move(deal, NEXT_STAGE[column.id])}
-													>Move to {nextLabel(column.id)}</Button
-												>
-											{/if}
-											{#if column.id === 'prep' && next && !next.close}
-												<Button variant="ghost" size="compact" onclick={() => close(deal)}
-													>Add to vault</Button
-												>
-											{/if}
+											<Button
+												variant="tint"
+												size="compact"
+												onclick={() => move(deal, NEXT_STAGE[column.id])}
+												>Move to {nextLabel(column.id)}</Button
+											>
+										{/if}
+										{#if column.id === 'prep' && next && !next.close}
+											<Button variant="ghost" size="compact" onclick={() => close(deal)}
+												>Add to vault</Button
+											>
 										{/if}
 									</div>
 								</div>
@@ -616,15 +632,14 @@
 				</div>
 				{#if !column.rows.length}
 					<p class="board__empty">
-						{column.id === 'watch'
-							? 'Tap + to add a property you’re keeping an eye on.'
-							: `No deals in ${column.label} yet. Change a deal’s stage from its card, or drag it onto a stage above.`}
+						No deals in {column.label} yet. Change a deal’s stage from its card, or drag it onto a stage
+						above.
 					</p>
 				{/if}
 			</section>
 		{/if}
 
-		{#if recent.length && (!stage || stage === 'watch' || stage === 'analyze')}
+		{#if recent.length && (!stage || stage === 'analyze')}
 			<section class="board__group" aria-labelledby="saved-results">
 				<header class="board__detail-head">
 					<Icon name="calculator" size={20} />
@@ -677,39 +692,11 @@
 	{/if}
 </Sheet>
 
-<Sheet bind:open={adding} placement="center" label="Add a property">
-	<div class="board__dialog">
-		<SheetHeader title="Add a property" onclose={() => (adding = false)} />
-		<AddPropertyForm
-			plain
-			cancelLabel="Cancel"
-			onlookup={lookupProperty}
-			onsave={addProperty}
-			oncancel={() => (adding = false)}
-		/>
-	</div>
-</Sheet>
-
 <Sheet open={!!shownCard} onclose={() => (receiptFor = null)} placement="center" label="Deal card">
 	{#if shownCard}
 		<div class="board__dialog">
 			<SheetHeader title="Deal card" onclose={() => (receiptFor = null)} />
 			<SharedDealCard calculation={shownCard} createdAt={receiptFor.addedAt} />
-		</div>
-	{/if}
-</Sheet>
-
-<Sheet open={!!running} onclose={() => (running = null)} placement="center" label="Run numbers">
-	{#if running}
-		<div class="board__dialog">
-			<SheetHeader title={running.title} onclose={() => (running = null)} />
-			<DealCalc
-				property={{
-					price: Number(running.numbers.price) || 0,
-					rent: Number(running.numbers.rent) || 0,
-					address: running.kind === 'property' ? running.title : ''
-				}}
-			/>
 		</div>
 	{/if}
 </Sheet>
@@ -723,27 +710,54 @@
 		color: var(--rt-ink);
 	}
 
-	.board__stages {
+	.board__columns {
 		display: grid;
-		grid-template-columns: minmax(0, 0.5fr) repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(13rem, 1fr));
+		align-items: stretch;
 		gap: var(--rt-space-3);
-		scroll-padding-inline: var(--rt-bleed, 0rem);
+		min-width: 0;
+		min-height: 28rem;
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
 		scrollbar-width: none;
 	}
-	.board__stages::-webkit-scrollbar {
+	.board__columns::-webkit-scrollbar {
 		display: none;
 	}
-	.board__stages:not(.board__stages--compact) .board__stage {
-		min-height: 20rem;
-		scroll-snap-align: start;
+	.board__numbered {
+		position: relative;
+	}
+	.board__number {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: grid;
+		place-items: center;
+		min-width: var(--rt-space-5);
+		height: var(--rt-space-5);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-ink);
+		color: var(--rt-paper);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: var(--rt-weight-semibold);
+		font-variant-numeric: tabular-nums;
+		pointer-events: none;
+	}
+	.board__close {
+		padding-top: var(--rt-space-2);
+	}
+	.board__stages {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--rt-space-3);
 	}
 	.board__stage {
 		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-1);
-		min-height: 11rem;
-		padding: var(--rt-space-4);
+		padding: var(--rt-space-3);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
 		background: linear-gradient(
@@ -770,7 +784,6 @@
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-2);
-		padding-bottom: var(--rt-space-2);
 	}
 	.board__address {
 		display: flex;
@@ -792,63 +805,28 @@
 		color: var(--stage-ink);
 	}
 	.board__stage-label {
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
 		font-weight: var(--rt-weight-semibold);
-	}
-	.board__stage-note {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
 	}
 	.board__stage-foot {
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-2);
 		margin-top: auto;
-		padding-top: var(--rt-space-3);
+		padding-top: var(--rt-space-1);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 	.board__stage-count b {
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 		font-weight: var(--rt-weight-semibold);
 		color: var(--rt-ink);
-	}
-	.board__stage-pics {
-		display: flex;
-	}
-	.board__stage-pics img {
-		width: var(--rt-space-6);
-		height: var(--rt-space-6);
-		border-radius: var(--rt-radius-pill);
-		object-fit: cover;
-		box-shadow: 0 0 0 2px var(--rt-paper);
-	}
-	.board__stage-pics img + img {
-		translate: calc(var(--rt-space-2) * -1) 0;
 	}
 	.board__stage-go {
 		display: flex;
 		margin-left: auto;
 		color: var(--stage-ink);
-	}
-	.board__stages--compact .board__stage {
-		min-height: 0;
-		padding: var(--rt-space-3);
-	}
-	.board__stages--compact .board__stage-top {
-		padding-bottom: 0;
-	}
-	.board__stages--compact .board__stage-label,
-	.board__stages--compact .board__stage-count b {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-	}
-	.board__stages--compact .board__stage-foot {
-		padding-top: var(--rt-space-1);
 	}
 	.board__start {
 		display: flex;
@@ -1023,10 +1001,6 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
-	.board__detail-action {
-		display: flex;
-		margin-left: auto;
-	}
 	.board__detail .board__steps {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
@@ -1095,6 +1069,14 @@
 		color: var(--rt-ink-2);
 	}
 
+	.board__dialog {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		padding: var(--rt-space-5);
+		max-height: 85dvh;
+		overflow-y: auto;
+	}
 	.board__receipt {
 		display: flex;
 		justify-content: center;
@@ -1255,13 +1237,6 @@
 		-webkit-user-select: none;
 	}
 
-	.board__dialog {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-4);
-		padding: var(--rt-space-5);
-	}
-
 	.board__group {
 		display: flex;
 		flex-direction: column;
@@ -1309,19 +1284,17 @@
 	}
 
 	@media (max-width: 64rem) {
-		.board__stages:not(.board__stages--compact) {
-			grid-template-columns: 9.5rem;
-			grid-auto-flow: column;
-			grid-auto-columns: 19rem;
-			overflow-x: auto;
-			scroll-snap-type: x proximity;
+		.board__columns {
+			grid-template-columns: repeat(4, minmax(15rem, 1fr));
 		}
-		.board__stages--compact {
-			grid-template-columns: minmax(6rem, 0.5fr);
-			grid-auto-flow: column;
-			grid-auto-columns: minmax(11rem, 1fr);
+		.board__stages {
+			grid-template-columns: repeat(4, minmax(9rem, 1fr));
 			overflow-x: auto;
 			scroll-snap-type: x proximity;
+			scrollbar-width: none;
+		}
+		.board__stages::-webkit-scrollbar {
+			display: none;
 		}
 		.board__stage {
 			scroll-snap-align: start;
@@ -1339,14 +1312,9 @@
 		}
 	}
 	@media (max-width: 40rem) {
-		.board__stages {
-			grid-template-columns: 42%;
-			grid-auto-columns: 85%;
+		.board__columns {
+			grid-template-columns: repeat(4, 85%);
 			scroll-snap-type: x mandatory;
-		}
-		.board__stages--compact {
-			grid-template-columns: 18%;
-			grid-auto-columns: 36%;
 		}
 	}
 

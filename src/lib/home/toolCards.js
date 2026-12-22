@@ -13,7 +13,7 @@ export const TOOL_CARDS = [
 		icon: 'chart',
 		title: 'Track your doors',
 		body: 'Add your properties, see what they’re worth and watch them on a chart.',
-		href: '/portfolio'
+		href: '/me/profile?tab=doors'
 	},
 	{
 		id: 'compare',

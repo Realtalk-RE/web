@@ -1,4 +1,7 @@
 import { LENDING_NOTICE } from '#lib/companies.js';
+import { featureOn } from '#lib/features.js';
+
+export const RATES_HREF = featureOn('rates') ? '/rates' : '/topics/rates';
 
 export const RATE_EVERY = 5;
 export const PROMO_EVERY = 8;
@@ -23,12 +26,12 @@ export const TIPS = [
 	{
 		id: 6,
 		text: 'Want the lowest down payment? Use primary residence financing and move in.',
-		href: '/rates'
+		href: RATES_HREF
 	},
 	{
 		id: 8,
 		text: 'You can buy a 2–4 unit property with less than 20% down if you live in one of the units.',
-		href: '/rates'
+		href: RATES_HREF
 	},
 	{
 		id: 9,
@@ -137,7 +140,7 @@ const rateItem = (rate) => ({
 	label: 'Today’s rate',
 	tone: 'blue',
 	text: rateLine(rate),
-	href: '/rates'
+	href: RATES_HREF
 });
 
 const tipItem = (tip) => ({
@@ -156,6 +159,17 @@ export function tipsFor(now = Date.now(), count = 4) {
 	);
 }
 
+export function fedCountdown(fed) {
+	if (!fed) return null;
+	const wait = fed.days === 0 ? 'Today' : `${fed.days} ${fed.days === 1 ? 'day' : 'days'}`;
+	return {
+		label: 'Fed Watch',
+		text: wait,
+		title: `Next Fed rate decision: ${fed.decision}`,
+		href: RATES_HREF
+	};
+}
+
 function interleave(lists) {
 	const queues = lists.map((l) => [...l]);
 	const out = [];
@@ -166,7 +180,6 @@ function interleave(lists) {
 export function tickerItems({
 	news = [],
 	rates = [],
-	fed = null,
 	deal = null,
 	facts = [],
 	events = [],
@@ -181,18 +194,6 @@ export function tickerItems({
 		href: a.href
 	}));
 	const extras = [];
-	if (fed)
-		extras.push({
-			id: 'fed',
-			emoji: '🏛️',
-			label: 'Fed Watch',
-			tone: 'blue',
-			text:
-				fed.days === 0
-					? `The Fed decides on rates today, ${fed.decision}.`
-					: `Next Fed rate decision ${fed.decision}, in ${fed.days} ${fed.days === 1 ? 'day' : 'days'}.`,
-			href: '/rates'
-		});
 	if (deal)
 		extras.push({
 			id: `deal-${deal.id}`,

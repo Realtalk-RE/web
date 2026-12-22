@@ -1,19 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { BOOKS, MEDIA_TABS, PARTNERS, SOCIALS, mediaTab } from '../../src/lib/podcasts/media.js';
+import { BOOKS, MOVED_TABS, PARTNERS, SOCIALS } from '../../src/lib/podcasts/media.js';
 import * as library from '../../src/lib/learn/library.js';
 
 const text = JSON.stringify(library);
 
-test('the media tabs run in order and unknown tabs open Podcasts', () => {
-	assert.deepEqual(
-		MEDIA_TABS.map((tab) => tab.label),
-		['Podcasts', 'Books', 'Freebies', 'Social media', 'Partners']
-	);
-	assert.equal(mediaTab('books'), 'books');
-	assert.equal(mediaTab('nope'), 'podcasts');
-	assert.equal(mediaTab(null), 'podcasts');
+test('old media tab links lead to the pages that hold them now', () => {
+	assert.deepEqual(MOVED_TABS, {
+		books: '/learn?view=books',
+		freebies: '/learn?view=freebies',
+		partners: '/companies',
+		social: '/podcasts#social'
+	});
 });
 
 test('books and social links match the Learn library', () => {

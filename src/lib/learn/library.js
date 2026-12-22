@@ -67,17 +67,17 @@ export const LIBRARY = [
 				'run-the-numbers',
 				'Run the numbers on a deal',
 				'calculator',
-				'Calculators, the Deal Funnel and real prices',
-				'Every strategy has a calculator, and every number shows where it came from. Save the deals you’re working on to your Deal Funnel and follow them to closing.',
+				'Calculators, your deals and real prices',
+				'Every strategy has a calculator, and every number shows where it came from. Save the deals you’re working on to Deal funnel and follow them to closing.',
 				[
 					s('What you can do', [
 						'Run cash flow, BRRRR, house hacking, flips, Section 8, DSCR and more.',
-						'Move a deal through your Deal Funnel, from first numbers to closing.',
+						'Move a deal through your pipeline, from first numbers to closing.',
 						'See what other investors really paid for repairs, services and closing costs.'
 					]),
 					s('Go there', [
 						{ label: 'Calculators', href: '/analyze' },
-						{ label: 'Deal Funnel', href: '/funnel' },
+						{ label: 'Deal funnel', href: '/deals' },
 						{ label: 'What did you pay?', href: '/prices' }
 					])
 				],
@@ -89,8 +89,8 @@ export const LIBRARY = [
 				'track-your-doors',
 				'Track your properties',
 				'home',
-				'Deal funnel',
-				'Deal funnel keeps your properties in one place, so you can see what each one is worth, what it earns and how your portfolio is growing.',
+				'My doors',
+				'My doors keeps your properties in one place, so you can see what each one is worth, what it earns and how your portfolio is growing.',
 				[
 					s('What you can do', [
 						'Add each property you own.',
@@ -98,13 +98,13 @@ export const LIBRARY = [
 						'Plan your next purchase with Build a portfolio.'
 					]),
 					s('Go there', [
-						{ label: 'Deal funnel', href: '/portfolio' },
+						{ label: 'My doors', href: '/me/profile?tab=doors' },
 						{ label: 'Build a portfolio', href: '/analyze/build-a-portfolio' }
 					])
 				],
 				[],
 				'',
-				{ label: 'Open Deal funnel', href: '/portfolio' }
+				{ label: 'Open My doors', href: '/me/profile?tab=doors' }
 			),
 			t(
 				'learn-here',
@@ -260,7 +260,7 @@ export const LIBRARY = [
 					s('Do these weeks', [
 						'Pull listings that match your buy box and run each one through the calculators.',
 						'Read Analyzing a deal to learn what each number means.',
-						'Track every deal you analyze in the Deal Funnel so you can compare them.'
+						'Track every deal you analyze in Deal funnel so you can compare them.'
 					]),
 					s('What you’ll learn', [
 						'What rents, prices and expenses really look like in your market.',
@@ -1308,7 +1308,7 @@ export const LIBRARY = [
 						'Are there zoning, HOA or rental rules that limit how you can use it?'
 					]),
 					s('Keep a record', [
-						'Save every deal in the Deal Funnel, even the ones you pass on. They teach you your market.'
+						'Save every deal in Deal funnel, even the ones you pass on. They teach you your market.'
 					])
 				],
 				['cash-flow', 'max-offer'],

@@ -11,7 +11,10 @@
 		uploadListingPhoto
 	} from '#lib/listings/data.js';
 	import { inferHomeMarket } from '#lib/intent.js';
+	import { getDeal } from '#lib/vault/deals.js';
+	import { dealCalculation, withoutDeal } from '#lib/forums/dealEmbed.js';
 	import * as api from '#lib/forums/api.js';
+	import { me } from '#lib/forums/me.svelte.js';
 
 	let { forum = '', onposted, onedited, oncancel } = $props();
 
@@ -27,8 +30,10 @@
 	let sentiment = $state('');
 	let tools = $state([]);
 	let editing = $state(null);
+	let linkedDeal = $state('');
 	let busy = $state(false);
 	let error = $state('');
+	let profileError = '';
 	let listings = $state([]);
 
 	const category = $derived(forum || FORUMS[0]?.id || 'general');
@@ -77,15 +82,17 @@
 		try {
 			profile = await api.ensureProfile();
 			return true;
-		} catch {
+		} catch (err) {
+			profileError = err.status >= 500 ? 'Can’t reach RealTalk right now. Try again.' : err.message;
 			return false;
 		}
 	}
 
-	export function start({ body: startBody = '', tools: startTools = [] } = {}) {
+	export function start({ body: startBody = '', tools: startTools = [], dealId = '' } = {}) {
 		mode = 'new';
 		body = startBody;
 		tools = startTools;
+		linkedDeal = dealId;
 		sentiment = '';
 		error = '';
 		editing = null;
@@ -102,6 +109,19 @@
 		open = true;
 	}
 
+	async function createWithDeal(request, deal) {
+		const full = dealCalculation(deal);
+		const basic = dealCalculation({ ...deal, calc: null });
+		const tries = [full, withoutDeal(full), withoutDeal(basic)];
+		for (const [i, calculation] of tries.entries()) {
+			try {
+				return await api.createPost({ ...request, embed: { kind: 'calculation', calculation } });
+			} catch (err) {
+				if ((err.status !== 400 && err.status !== 422) || i === tries.length - 1) throw err;
+			}
+		}
+	}
+
 	async function submit(draft) {
 		busy = true;
 		error = '';
@@ -116,12 +136,14 @@
 					goto(signInHref());
 					return;
 				}
-				if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
-				const created = await api.createPost({
+				if (!(await ensureProfile())) throw new Error(profileError);
+				const request = {
 					...api.toCreateRequest(draft, listingsById),
 					category: serverCategory(category, draft.category)
-				});
-				onposted?.(created);
+				};
+				const deal = linkedDeal && !request.embed && !request.poll ? getDeal(linkedDeal) : null;
+				const created = deal ? await createWithDeal(request, deal) : await api.createPost(request);
+				onposted?.(created, linkedDeal);
 			}
 			open = false;
 		} catch (err) {
@@ -132,7 +154,7 @@
 	}
 
 	async function createProperty(fields) {
-		if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
+		if (!(await ensureProfile())) throw new Error(profileError);
 		const listing = await createListing(fields);
 		listings = [listing, ...listings];
 		return {
@@ -151,7 +173,7 @@
 	bind:open
 	{mode}
 	avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
-	handle={profile?.handle ?? ''}
+	handle={profile?.handle || me.handle || (ctx.user?.username ?? '')}
 	{category}
 	cityLabel={mode === 'new' ? (inferHomeMarket()?.code ?? '') : ''}
 	{body}

@@ -151,10 +151,10 @@ Clear to start your own.” Typing a real address brings Save back.
   property instead of adding a second copy. Addresses match ignoring case,
   punctuation and extra spaces (`addressKey` in `savedProperties.js`).
 - Saved properties are **deals being analyzed**, not homes the user owns. Keep
-  them separate from “Deal funnel” (`/api/v1/portfolio`).
+  them separate from “My doors” (`/api/v1/portfolio`).
 - Store exactly the fields in `PROPERTY_FIELDS` (`savedProperties.js`), plus
   when it was saved (`savedAt`). `image` is the home's photo link, empty when a
-  lookup found none and missing when it was never looked up. The Deals page looks
+  lookup found none and missing when it was never looked up. The Deal funnel page looks
   up a missing photo once.
 - Someone who isn’t signed in can still fill in the property and run every
   calculator. Ask them to sign in when they press **Save it**.
@@ -310,7 +310,7 @@ it’s given one.
   it. The line is the middle outcome of every stretch of US market history since
   1982, and the shaded area is the middle 80%. DSCR isn't a line, because it's a
   loan test on the same rental.
-- **Add to Deals** puts the result in the Analyze column under its street address (or
+- **Add to Deal funnel** puts the result in the Analyze column under its street address (or
   a name, if there's no street address). Saving it again updates the same deal and keeps its
   column. Running the numbers from a deal reopens the strategy and numbers it was
   saved with.

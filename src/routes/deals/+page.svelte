@@ -1,37 +1,38 @@
 <script>
-	import PageSheet from '#lib/PageSheet.svelte';
 	import DealBoard from '#lib/vault/DealBoard.svelte';
-	import FunnelTabs from '#lib/vault/FunnelTabs.svelte';
+	import DealsSheet from '#lib/vault/DealsSheet.svelte';
 	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
 	import { relatedLinks } from '#lib/related.js';
-	import { DEAL_STAGES } from '#lib/nav.js';
-	import { goto } from '$app/navigation';
-	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 
-	function followHash() {
+	function showStage(tries = 20) {
 		const stage = decodeURIComponent(location.hash.slice(1));
-		if (DEAL_STAGES.some((s) => s.id === stage))
-			goto(`/deals/stage/${stage}`, { replaceState: true });
+		if (!stage) return;
+		const column = document.querySelector(`[data-stage="${CSS.escape(stage)}"]`);
+		if (column) {
+			column.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'instant' });
+			window.scrollTo({ top: 0, behavior: 'instant' });
+		} else if (tries) requestAnimationFrame(() => showStage(tries - 1));
 	}
 
-	onMount(followHash);
+	afterNavigate(() => showStage());
 </script>
 
-<svelte:window onhashchange={followHash} />
+<svelte:window onhashchange={() => showStage()} />
 
-<svelte:head><title>Deal pipeline · RealTalk</title></svelte:head>
+<svelte:head><title>Pipeline · RealTalk</title></svelte:head>
 
-<PageSheet
+<DealsSheet
+	active="pipeline"
 	title="Deal funnel"
-	intro="Move each deal from Watchlist through Post closing. When it’s rented, add it to your vault in My doors."
+	intro="Move each deal from Analyze through Post closing. When it’s rented, add it to My doors in your profile."
 	ruled={false}
 >
-	{#snippet toolbar()}<FunnelTabs active="pipeline" />{/snippet}
 	<div class="deals">
 		<DealBoard />
 		<RelatedLinks links={relatedLinks({ kind: 'deals' })} />
 	</div>
-</PageSheet>
+</DealsSheet>
 
 <style>
 	.deals {

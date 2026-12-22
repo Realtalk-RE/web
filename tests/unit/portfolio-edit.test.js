@@ -45,7 +45,8 @@ test('editing from anywhere else stays on the portfolio', () => {
 
 test('ids are escaped in edit and return paths', () => {
 	const url = new URL(editPath('a/b&c', { from: 'door', field: 'value' }), 'http://x.test');
-	assert.equal(url.pathname, '/portfolio');
+	assert.equal(url.pathname, '/me/profile');
+	assert.equal(url.searchParams.get('tab'), 'doors');
 	assert.equal(url.searchParams.get('edit'), 'a/b&c');
 	assert.equal(url.searchParams.get('field'), 'value');
 	assert.equal(returnPath(url.searchParams), '/doors/a%2Fb%26c');

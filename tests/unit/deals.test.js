@@ -31,6 +31,7 @@ const {
 	removeDeal,
 	removeLink,
 	removeSub,
+	saveAnalysis,
 	setCheck,
 	setForumPost,
 	setRecord,
@@ -39,11 +40,13 @@ const {
 	setStage,
 	setSubDone,
 	tidySavedAddresses,
-	trackResult
+	trackResult,
+	untrackedResults
 } = await import('../../src/lib/vault/deals.js');
 const { listSaved, saveProperty, setSavedImage, tidyAddress } =
 	await import('../../src/lib/calculators/savedProperties.js');
-const { nextStep, rehabStepHref, stepsFor } = await import('../../src/lib/vault/steps.js');
+const { nextStep, rehabStepHref, stepGroups, stepProgress, stepsFor } =
+	await import('../../src/lib/vault/steps.js');
 
 const ELM = '12 Elm St, Mesa, AZ 85201';
 const OAK = '34 Oak St, Mesa, AZ 85201';
@@ -333,8 +336,89 @@ test('each stage has its steps, Escrow starts with Inspection, and the last Post
 	);
 	assert.equal(stepsFor(deal, 'prep').at(-1).close, true);
 	assert.equal(nextStep(deal, 'analyze').id, 'numbers');
+	assert.equal(stepGroups(deal)[0].done, 0);
 	setCheck(deal.id, 'numbers', true);
-	assert.equal(nextStep(getDeal(deal.id), 'analyze').id, 'repairs');
+	const [analyze] = stepGroups(getDeal(deal.id));
+	assert.equal(analyze.done, 1);
+	assert.equal(analyze.rows.find((row) => !row.done).id, 'repairs');
+});
+
+test('a deal names the first step that is not done in its stage', () => {
+	saveProperty({ address: '9 Oak St, Mesa, AZ 85201', price: '300000', rent: '2100' });
+	const [deal] = listDeals();
+	const at = (stage) => stepProgress(getDeal(deal.id), stage);
+	assert.equal(at('watch'), null);
+	assert.deepEqual(at('analyze'), { done: 0, total: 4, step: 1, name: 'Run the numbers' });
+	setCheck(deal.id, 'numbers', true);
+	assert.deepEqual(at('analyze'), { done: 1, total: 4, step: 2, name: 'Estimate rehab' });
+	for (const item of CHECKLISTS.offer) setCheck(deal.id, item, true);
+	assert.deepEqual(at('offer'), { done: 3, total: 3, step: 0, name: '' });
+	addSub(deal.id, 'offer', 'Call the seller');
+	assert.deepEqual(at('offer'), { done: 3, total: 4, step: 4, name: 'Call the seller' });
+});
+
+const ANALYSIS = {
+	...RESULT,
+	id: 'brrrr',
+	name: 'BRRRR',
+	label: 'Cash back after the refi',
+	value: '$12,000',
+	values: { price: '111000', rent: '2000', rehab: '30000', arv: '220000' }
+};
+
+test('an analyzed deal lands in Analyze with its numbers step done', () => {
+	const id = saveAnalysis(ANALYSIS, { address: ELM });
+	const deal = getDeal(id);
+	assert.equal(deal.stage, 'analyze');
+	assert.equal(deal.title, ELM);
+	assert.equal(deal.value, '$12,000');
+	assert.equal(deal.checks.numbers, true);
+	assert.deepEqual(untrackedResults(), []);
+});
+
+test('an analyzed deal reopens with its strategy, address and every number', () => {
+	const id = saveAnalysis(ANALYSIS, { address: ELM });
+	const [path, query] = getDeal(id).href.split('?');
+	const params = Object.fromEntries(new URLSearchParams(query));
+	assert.equal(path, '/analyze/cash-flow');
+	assert.deepEqual(params, {
+		...ANALYSIS.values,
+		from: 'result',
+		method: 'brrrr',
+		address: ELM,
+		deal: id
+	});
+});
+
+test('saving the same deal again updates it and keeps its column', () => {
+	const id = saveAnalysis(ANALYSIS, { address: ELM });
+	setStage(id, 'offer');
+	const again = { ...ANALYSIS, at: '2026-02-01T00:00:00.000Z', value: '$9,000' };
+	assert.equal(saveAnalysis(again, { dealId: id, address: ELM }), id);
+	assert.equal(saveAnalysis(again, { address: ELM }), id);
+	assert.equal(listDeals().length, 1);
+	assert.equal(getDeal(id).stage, 'offer');
+	assert.equal(getDeal(id).value, '$9,000');
+});
+
+test('analyzing a home on the watchlist moves that home and survives a sync', () => {
+	saveProperty({ address: ELM, price: '1' });
+	const { id } = dealFor(ELM);
+	assert.equal(saveAnalysis(ANALYSIS, { address: ELM }), id);
+	const doc = exportDeal(id);
+	freshStorage();
+	importDeal(doc);
+	const [deal] = listDeals();
+	assert.equal(deal.stage, 'analyze');
+	assert.equal(deal.numbers.price, '111000');
+	assert.equal(deal.value, '$12,000');
+	assert.match(deal.href, /method=brrrr/);
+});
+
+test('deals without an address stay separate', () => {
+	saveAnalysis({ ...ANALYSIS, title: 'One' });
+	saveAnalysis({ ...ANALYSIS, title: 'Two', at: '2026-02-01T00:00:00.000Z' });
+	assert.equal(listDeals().length, 2);
 });
 
 test('a deal posted to the forums links to its post, and finishing feedback moves it to Offer', () => {

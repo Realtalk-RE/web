@@ -133,10 +133,10 @@
 	</a>
 {/snippet}
 
-{#snippet tabFace(section)}
-	{#if section.icon && section.id === active}
+{#snippet tabFace(section, iconAlways = false)}
+	{#if section.icon && (iconAlways || section.id === active)}
 		<span class="rt-masthead__tab-icon" data-tab-icon>
-			<Icon name={section.icon} size={16} weight="fill" />
+			<Icon name={section.icon} size={16} weight={section.id === active ? 'fill' : 'regular'} />
 		</span>
 	{/if}
 	<span class="rt-masthead__tab-label" data-tab-label>{section.label}</span>
@@ -346,15 +346,11 @@
 					data-tab
 					class:rt-masthead__section--active={s.id === active || (s.menu && menuOpen)}
 					aria-current={s.id === active ? 'page' : undefined}
+					aria-haspopup={s.menu ? 'dialog' : undefined}
 					aria-expanded={s.menu ? menuOpen : undefined}
 					onclick={() => (s.menu ? onmenu?.() : onsection?.(s.id))}
 				>
-					{@render tabFace(s)}
-					{#if s.menu}
-						<span class="rt-masthead__caret" class:rt-masthead__caret--open={menuOpen}
-							><Icon name="chevron-down" size={16} /></span
-						>
-					{/if}
+					{@render tabFace(s, !!s.menu)}
 				</button>
 			{/each}
 			{#if market}
@@ -591,12 +587,15 @@
 		flex: none;
 		display: flex;
 		align-items: center;
-		gap: 0.25rem;
-		padding: 0 0.75rem;
+		gap: var(--rt-space-2);
+		padding: 0 var(--rt-space-3);
 		border: 0;
 		background: none;
 		color: var(--rt-ink-2);
 		font: inherit;
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		letter-spacing: var(--rt-paragraph-small-tracking);
 		font-weight: 600;
 		cursor: pointer;
 	}
@@ -609,10 +608,11 @@
 	.rt-masthead__section::before {
 		content: '';
 		position: absolute;
-		inset: 0.5rem 0;
+		inset: var(--rt-space-2) 0;
 		z-index: -1;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-wash);
+		border-radius: calc(var(--rt-radius-squircle-24) / 2);
+		corner-shape: var(--rt-corner-shape);
+		background: color-mix(in srgb, var(--rt-wash) 60%, transparent);
 		opacity: 0;
 		transition: opacity var(--rt-motion-press) ease-out;
 	}
@@ -651,21 +651,12 @@
 	}
 
 	.rt-masthead__sections {
-		height: 3.25rem;
-		padding: 0 var(--rt-gutter);
+		height: 3rem;
+		padding: 0 var(--rt-space-3);
 		align-items: stretch;
-		gap: 0.25rem;
+		gap: var(--rt-space-1);
 		overflow-x: auto;
 		scrollbar-width: none;
-	}
-
-	.rt-masthead__caret {
-		display: flex;
-		transition: transform var(--rt-motion-press) ease-out;
-	}
-
-	.rt-masthead__caret--open {
-		transform: rotate(180deg);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -853,8 +844,8 @@
 	.rt-masthead__mscroll {
 		position: relative;
 		display: flex;
-		gap: var(--rt-space-5);
-		padding: 0 var(--rt-space-6) 0 var(--rt-gutter);
+		gap: var(--rt-space-1);
+		padding: 0 var(--rt-space-6) 0 var(--rt-space-1);
 		overflow-x: auto;
 		scrollbar-width: none;
 		mask-image: linear-gradient(to right, black calc(100% - var(--rt-space-6)), transparent);
@@ -866,17 +857,20 @@
 
 	.rt-masthead__mlink {
 		position: relative;
+		isolation: isolate;
 		flex: none;
 		display: inline-flex;
 		align-items: center;
-		gap: var(--rt-space-1);
+		gap: var(--rt-space-2);
 		height: 2.75rem;
-		padding: 0;
+		padding: 0 var(--rt-space-3);
 		border: 0;
 		background: none;
 		color: var(--rt-ink-2);
 		font: inherit;
-		font-size: var(--rt-body-size);
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		letter-spacing: var(--rt-paragraph-small-tracking);
 		font-weight: 600;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;

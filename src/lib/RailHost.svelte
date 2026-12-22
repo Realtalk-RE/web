@@ -12,21 +12,16 @@
 	import { listProfiles } from '#lib/market/markets.js';
 	import { onMemberPulled } from '#lib/memberApi.js';
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
-	import { ADMIN_MAP, PAGES, activeSection, currentMenuHref, profilePath } from '#lib/nav.js';
+	import { activeSection, currentMenuHref, menuTiles, profilePath } from '#lib/nav.js';
 	import { rail, closeRail, closeSiteMenu, openRail, siteMenu } from '#lib/rail.svelte.js';
-	import SiteMenu from '#lib/SiteMenu.svelte';
+	import MenuGrid from '#lib/components/MenuGrid/MenuGrid.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
 
 	const SWIPE_EDGE = 32;
 	const SWIPE_DISTANCE = 56;
-	const SLIDE_MS = 420;
 
 	const ctx = useClerkContext();
-
-	const stayForSlide = () => ({
-		duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : SLIDE_MS
-	});
 
 	let profiles = $state({});
 
@@ -63,6 +58,12 @@
 	const canSubscribe = $derived(!(userId && subscribed.userId === userId && subscribed.value));
 	const subscribe = $derived(canSubscribe ? 'Subscribe' : null);
 
+	const drawerOpen = $derived(rail.open || siteMenu.open);
+	const closeDrawer = () => {
+		closeRail();
+		closeSiteMenu();
+	};
+
 	const subscribeNow = () => (BETA ? goto(userId ? '/beta' : signInHref()) : openPlans());
 
 	const marketRows = $derived(
@@ -95,16 +96,6 @@
 			: null
 	);
 
-	const resources = $derived([
-		PAGES.guides,
-		PAGES.ask,
-		PAGES.mentorship,
-		...(editor ? [ADMIN_MAP] : [])
-	]);
-	const footer = $derived([
-		...(BETA ? [{ label: 'Send feedback', href: feedbackHref(page.url.pathname) }] : [])
-	]);
-
 	onMount(() => onMemberPulled(loadWatchlist));
 
 	onMount(async () => {
@@ -113,7 +104,8 @@
 	});
 
 	$effect(() => {
-		if (page.url.pathname) closeRail();
+		if (!page.url.pathname) return;
+		closeDrawer();
 	});
 
 	$effect(() => {
@@ -143,106 +135,117 @@
 	});
 
 	$effect(() => {
-		if (!rail.open && !siteMenu.open) return;
+		if (!drawerOpen) return;
 		const onKey = (event) => {
 			if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-			closeRail();
-			closeSiteMenu();
+			closeDrawer();
 		};
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
 	});
 </script>
 
-{#if siteMenu.open}
-	<aside class="rail-desktop" aria-label="Menu" out:stayForSlide>
-		<div class="rail-desktop__panel">
-			<SiteMenu
-				active={activeSection(page.url.pathname)}
-				current={currentMenuHref(page.url)}
-				{editor}
-				feedback={BETA ? feedbackHref(page.url.pathname) : ''}
-			/>
-		</div>
-	</aside>
-{/if}
-
-<aside class="rail-drawer" class:rail-drawer--open={rail.open} inert={!rail.open} aria-label="Menu">
+<aside
+	class="rail-drawer"
+	class:rail-drawer--open={drawerOpen}
+	inert={!drawerOpen}
+	aria-label="Menu"
+>
 	<SideRail
 		variant="drawer"
-		{resources}
-		{footer}
 		{subscribe}
 		{member}
 		markets={marketRows}
-		onnavigate={closeRail}
+		onnavigate={closeDrawer}
 		onsignin={() => goto(signInHref())}
 		onsubscribe={subscribeNow}
-	/>
+	>
+		<nav class="rail-drawer__tiles" aria-label="Sections">
+			<MenuGrid
+				tiles={menuTiles({
+					active: activeSection(page.url.pathname),
+					current: currentMenuHref(page.url),
+					editor,
+					feedback: BETA ? feedbackHref(page.url.pathname) : ''
+				})}
+				onnavigate={closeDrawer}
+			/>
+		</nav>
+	</SideRail>
 </aside>
 
-{#if rail.open}
-	<button type="button" class="rail-scrim" aria-label="Close menu" onclick={closeRail}></button>
+{#if drawerOpen}
+	<button type="button" class="rail-scrim" aria-label="Close menu" onclick={closeDrawer}></button>
 {/if}
 
 <style>
-	.rail-desktop {
-		display: none;
-	}
-
 	.rail-drawer {
-		display: none;
+		position: fixed;
+		inset: var(--rail-top, 0px) auto 0 0;
+		z-index: var(--rt-z-menu);
+		width: var(--rt-width-narrow);
+		max-width: 100%;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		background: var(--rt-screen);
+		box-shadow: var(--rt-shadow-lift);
+		visibility: hidden;
+		transform: translateX(-100%);
+		transition:
+			transform 260ms var(--rt-motion-ease-out),
+			visibility 0s linear 260ms;
 	}
 
-	@media (min-width: 768px) {
-		.rail-desktop {
-			display: flex;
-			justify-content: flex-end;
-			overflow: clip;
-			position: sticky;
-			top: var(--rail-top, 0px);
-			z-index: calc(var(--rt-z-menu) + 1);
-			flex: none;
-			align-self: flex-start;
-			width: var(--rail-width);
-			height: calc(100dvh - var(--rail-top, 0px));
-			margin-top: var(--rail-top, 0px);
-		}
+	.rail-drawer--open {
+		visibility: visible;
+		transform: none;
+		transition: transform 260ms var(--rt-motion-ease-out);
+	}
 
-		.rail-desktop__panel {
-			flex: none;
-			width: var(--rail-open-width);
-			height: 100%;
-			box-sizing: border-box;
-			border-right: 1px solid var(--rt-line);
-			background: var(--rt-screen);
-		}
+	.rail-drawer :global(.rt-side-rail) {
+		height: auto;
+		overflow-y: visible;
+		padding: var(--rt-space-4) calc(var(--rt-gutter) - var(--rt-space-3));
+	}
+
+	.rail-drawer__tiles {
+		padding-inline: var(--rt-space-3);
+	}
+
+	.rail-scrim {
+		position: fixed;
+		inset: var(--rail-top, 0px) 0 0 0;
+		z-index: calc(var(--rt-z-menu) - 1);
+		padding: 0;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
 	}
 
 	@media (max-width: 767px) {
 		.rail-drawer {
-			display: block;
-			position: fixed;
 			inset: 0 auto 0 0;
-			width: min(20rem, 82vw);
-			background: var(--rt-screen);
-			visibility: hidden;
+			z-index: auto;
+			width: var(--rail-drawer-width);
+			box-shadow: none;
+			transform: none;
 			transition: visibility 0s linear var(--rt-motion);
 		}
 
 		.rail-drawer--open {
-			visibility: visible;
 			transition: none;
 		}
 
 		.rail-scrim {
-			position: fixed;
-			inset: 0 0 0 min(20rem, 82vw);
+			inset: 0 0 0 var(--rail-drawer-width);
 			z-index: var(--rt-z-modal);
-			padding: 0;
-			border: 0;
-			background: transparent;
-			cursor: pointer;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rail-drawer,
+		.rail-drawer--open {
+			transition: none;
 		}
 	}
 </style>

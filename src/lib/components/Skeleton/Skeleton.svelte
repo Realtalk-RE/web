@@ -35,6 +35,7 @@
 
 <style>
 	.rt-skeleton {
+		--rt-glint: color-mix(in srgb, var(--rt-ink) 7%, transparent);
 		box-sizing: border-box;
 		max-width: 100%;
 	}
@@ -52,13 +53,13 @@
 		width: 100%;
 		height: 0.75em;
 		border-radius: var(--rt-radius-pill);
-		background: var(--rt-wash);
+		background-color: var(--rt-wash);
 	}
 	.rt-skeleton--block,
 	.rt-skeleton--circle {
 		display: block;
 		flex: none;
-		background: var(--rt-wash);
+		background-color: var(--rt-wash);
 	}
 	.rt-skeleton--block {
 		border-radius: var(--rt-radius-squircle-24);
@@ -71,18 +72,11 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.rt-skeleton {
-			animation: rt-skeleton-pulse var(--rt-motion-slow) var(--rt-motion-ease) infinite;
-		}
-	}
-
-	@keyframes rt-skeleton-pulse {
-		0%,
-		100% {
-			opacity: 1;
-		}
-		50% {
-			opacity: 0.5;
+		.rt-skeleton__line::before,
+		.rt-skeleton--block,
+		.rt-skeleton--circle {
+			animation: rt-glint-loop calc((var(--rt-motion-slow) + var(--rt-motion-press)) * 4) ease-in-out
+				infinite;
 		}
 	}
 </style>

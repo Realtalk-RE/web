@@ -1,4 +1,5 @@
 import { featureOn } from '#lib/features.js';
+import { SOCIALS } from '#lib/podcasts/media.js';
 
 export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
@@ -8,7 +9,7 @@ export const SECTIONS = [
 	{ id: 'track', label: 'Track', href: '/track', icon: 'bookmark' },
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
-	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'podcasts' },
+	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'mic' },
 	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' }
 ];
 
@@ -19,7 +20,6 @@ export const ADMIN_MAP = { label: 'Admin site map', href: '/admin' };
 export const MENU_TAB = { id: 'menu', label: 'Menu', icon: 'menu', menu: true };
 
 export const DEAL_STAGES = [
-	{ id: 'watch', label: 'Watchlist' },
 	{ id: 'analyze', label: 'Analyze' },
 	{ id: 'offer', label: 'Offer' },
 	{ id: 'escrow', label: 'Escrow' },
@@ -34,9 +34,9 @@ export const MAP_TABS = [
 ];
 
 export const FUNNEL_TABS = [
-	{ id: 'pipeline', label: 'Deal pipeline', href: '/deals' },
-	{ id: 'doors', label: 'My doors', href: '/portfolio' },
-	{ id: 'services', label: 'Support services', href: '/services' }
+	{ id: 'pipeline', label: 'Pipeline', href: '/deals', icon: 'grid' },
+	{ id: 'services', label: 'Support services', href: '/services', icon: 'briefcase' },
+	{ id: 'watchlist', label: 'Watchlist', href: '/track', icon: 'eye' }
 ];
 
 const calc = (id, label) => ({ label, href: `/analyze/${id}` });
@@ -69,18 +69,19 @@ const MENU_ITEMS = {
 		calc('saved', 'Saved calculations')
 	],
 	doors: [
-		{ label: 'Deal pipeline', href: '/deals' },
+		{ label: 'Pipeline', href: '/deals' },
 		...DEAL_STAGES.map((stage) => ({
 			label: stage.label,
 			href: `/deals/stage/${stage.id}`,
 			step: true
 		})),
-		{ label: 'My doors', href: '/portfolio' },
 		{ label: 'Support services', href: '/services' },
 		{ label: 'Wishlist', href: '/wishlist' }
 	],
 	learn: [
 		{ label: 'Your learning path', href: '/learn' },
+		{ label: 'Books', href: '/learn?view=books' },
+		{ label: 'Freebies', href: '/learn?view=freebies' },
 		{ label: 'Ways to invest', href: '/learn/strategies' },
 		{ label: 'Analyzing a deal', href: '/learn/deal-analysis' },
 		{ label: 'Financing', href: '/learn/financing' },
@@ -104,7 +105,7 @@ const within = (path, root) => path === root || path.startsWith(`${root}/`);
 
 export function activeSection(path) {
 	if (path === '/' || within(path, '/news') || within(path, '/topics')) return 'feed';
-	if (['/doors', '/deals', '/portfolio', '/services'].some((root) => within(path, root))) {
+	if (['/doors', '/deals', '/services'].some((root) => within(path, root))) {
 		return 'doors';
 	}
 	if (within(path, '/map')) return 'map';
@@ -114,6 +115,7 @@ export function activeSection(path) {
 export const PAGES = {
 	map: { label: 'Map', href: '/map' },
 	research: { label: 'Research markets', href: '/map/markets' },
+	doors: { label: 'My doors', href: '/me/profile?tab=doors' },
 	guides: { label: 'Free guides', href: '/guides' },
 	people: { label: 'People', href: '/people' },
 	ask: { label: 'Ask David', href: '/ask' },
@@ -167,14 +169,21 @@ export function footerColumns({ beta = false } = {}) {
 				...(beta ? [PAGES.beta] : []),
 				PAGES.membership
 			]
-		}
+		},
+		{ title: 'Follow David', links: SOCIALS.map(({ name, href }) => ({ label: name, href })) }
 	].map((column) => ({
 		...column,
 		links: column.links.map(({ label, href }) => ({ label, href }))
 	}));
 }
 
-export const LEGAL_LINKS = [PAGES.privacy, PAGES.terms, PAGES.promise, PAGES.companies];
+export const LEGAL_LINKS = [
+	PAGES.privacy,
+	PAGES.terms,
+	PAGES.promise,
+	PAGES.companies,
+	{ label: SITE_MAP.label, href: SITE_MAP.href }
+];
 
 export function moreLinks({ feedback = null } = {}) {
 	return [
@@ -199,6 +208,7 @@ export const MENU = SECTIONS.filter((s) => MENU_ITEMS[s.id]).map((s) => ({
 
 export const MENU_EXTRAS = [
 	...(featureOn('rates') ? [{ label: 'Today’s rates', href: '/rates' }] : []),
+	PAGES.doors,
 	PAGES.guides,
 	PAGES.ask,
 	PAGES.mentorship,
@@ -224,4 +234,43 @@ export function currentMenuHref(url) {
 		if (closer) best = { href, score };
 	}
 	return best.href;
+}
+
+const TILE_ART = {
+	feed: 'feed',
+	forums: 'forums',
+	analyze: 'calculators',
+	doors: 'deals',
+	track: 'track',
+	map: 'map',
+	learn: 'learn',
+	podcasts: 'podcasts',
+	connect: 'connect'
+};
+
+export function menuTiles({ feedback = '', editor = false, current = '', active = '' } = {}) {
+	const tile = ({ id = '', label, href }, art) => ({
+		id,
+		label: label.replaceAll('/', '/\u200b'),
+		href,
+		art: `/menu/${art}.svg`
+	});
+	const tiles = [
+		...SECTIONS.map((s) => tile(s, TILE_ART[s.id])),
+		...(featureOn('rates') ? [tile({ label: 'Today’s rates', href: '/rates' }, 'rates')] : []),
+		tile(PAGES.doors, 'doors'),
+		tile(PAGES.guides, 'guides'),
+		tile(PAGES.ask, 'ask'),
+		tile(PAGES.mentorship, 'mentorship'),
+		tile(PAGES.people, 'people'),
+		tile(PAGES.prices, 'prices'),
+		tile(PAGES.managers, 'managers'),
+		tile(PAGES.trust, 'trust'),
+		tile(PAGES.membership, 'plus'),
+		tile(SITE_MAP, 'sitemap'),
+		...(feedback ? [tile({ label: 'Send feedback', href: feedback }, 'feedback')] : []),
+		...(editor ? [tile(ADMIN_MAP, 'admin')] : [])
+	];
+	const here = tiles.find((t) => t.href === current) ?? tiles.find((t) => t.id && t.id === active);
+	return tiles.map((t) => ({ ...t, current: t === here }));
 }

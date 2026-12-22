@@ -7,13 +7,20 @@
 		action,
 		heading,
 		toolbar,
+		aside,
+		asideOpen = false,
 		ruled = true,
 		compact = false,
 		children
 	} = $props();
 </script>
 
-<main class="page" class:page--unruled={!ruled}>
+<main
+	class="page"
+	class:page--unruled={!ruled}
+	class:page--aside={!!aside}
+	class:page--aside-open={!!aside && asideOpen}
+>
 	<div class="page__sheet" class:page__sheet--compact={compact}>
 		<header class="page__head" class:page__head--bare={!title && !intro}>
 			{#if title}<SectionHead
@@ -30,6 +37,11 @@
 			{@render children?.()}
 		</div>
 	</div>
+	{#if aside}
+		<aside class="page__aside" inert={!asideOpen}>
+			<div class="page__aside-inner">{@render aside()}</div>
+		</aside>
+	{/if}
 </main>
 
 <style>
@@ -40,6 +52,60 @@
 		box-sizing: border-box;
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
+	}
+
+	.page__aside {
+		display: none;
+	}
+
+	@media (min-width: 1200px) {
+		.page--aside {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 0rem;
+			align-items: start;
+			padding-right: 0;
+		}
+		.page--aside-open {
+			grid-template-columns: minmax(0, 1fr) 17rem;
+		}
+		.page__aside {
+			display: block;
+			position: sticky;
+			top: var(--rail-top, 0px);
+			height: calc(100dvh - var(--rail-top, 0px));
+			overflow: hidden;
+			border-left: 1px solid transparent;
+		}
+		.page--aside-open .page__aside {
+			border-left-color: var(--rt-line);
+		}
+		.page__aside-inner {
+			box-sizing: border-box;
+			width: 17rem;
+			height: 100%;
+			padding: var(--rt-space-5) var(--rt-space-3);
+			overflow-y: auto;
+			opacity: 0;
+			translate: var(--rt-space-4) 0;
+		}
+		.page--aside-open .page__aside-inner {
+			opacity: 1;
+			translate: 0 0;
+		}
+	}
+
+	@media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
+		.page--aside {
+			transition: grid-template-columns var(--rt-motion-slow) var(--rt-motion-ease-out);
+		}
+		.page__aside {
+			transition: top var(--rt-motion) ease-out;
+		}
+		.page__aside-inner {
+			transition:
+				opacity var(--rt-motion) ease-out,
+				translate var(--rt-motion-slow) var(--rt-motion-ease);
+		}
 	}
 
 	.page__sheet {

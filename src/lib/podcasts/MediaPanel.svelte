@@ -5,8 +5,6 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import GuideGrid from '#lib/GuideGrid.svelte';
-	import Seo from '#lib/Seo.svelte';
-	import { OWNERSHIP_ADVISORY } from '#lib/companies.js';
 	import { BOOKS, PARTNERS, SOCIALS } from './media.js';
 
 	let { tab } = $props();
@@ -14,20 +12,19 @@
 	const HEADS = {
 		books: { title: 'Books', note: 'David Greene’s books, with a free summary of each.' },
 		freebies: { title: 'Freebies', note: 'Free PDFs from David Greene’s books and shows.' },
-		social: { title: 'Social media', note: 'Follow David between episodes.' },
-		partners: { title: 'Partners', note: OWNERSHIP_ADVISORY }
+		social: { title: 'Social media', note: 'Follow David between episodes.' }
 	};
 
 	const head = $derived(HEADS[tab]);
 </script>
 
-<Seo title={head.title} description={head.note} />
-
 <section class="media">
-	<div>
-		<SectionHead title={head.title} level={1} size="display" />
-		<p class="media__note">{head.note}</p>
-	</div>
+	{#if head}
+		<div>
+			<SectionHead title={head.title} level={2} />
+			<p class="media__note">{head.note}</p>
+		</div>
+	{/if}
 
 	{#if tab === 'freebies'}
 		<GuideGrid />
@@ -41,6 +38,7 @@
 					<div class="media__words">
 						<h2>{partner.name}</h2>
 						<p>{partner.text}</p>
+						{#if partner.more}<p>{partner.more}</p>{/if}
 						{#if partner.fine}<p class="media__fine">{partner.fine}</p>{/if}
 					</div>
 					<div class="media__go">
@@ -116,11 +114,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-5);
-	}
-	@media (min-width: 768px) {
-		.media {
-			margin-inline: calc(var(--rt-space-4) - var(--rt-gutter));
-		}
 	}
 	.media__note,
 	.media__card p,

@@ -59,8 +59,3 @@ export function togglePref(feedId, optionId) {
 	prefs[feedId] = next;
 	save();
 }
-
-export function setAllPrefs(feedId) {
-	prefs[feedId] = FEEDS.find((feed) => feed.id === feedId).options.map((option) => option.id);
-	save();
-}

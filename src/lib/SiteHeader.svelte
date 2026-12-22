@@ -9,15 +9,7 @@
 	import { clampScroll, nextScrollHide } from '#lib/scrollHide.js';
 	import { getProfile, adoptAccountPhoto, accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
-	import {
-		MENU_TAB,
-		SECTIONS,
-		SITE_MAP,
-		activeSection,
-		profilePath,
-		withInviteCount
-	} from '#lib/nav.js';
-	import Icon from '#lib/components/Icon/Icon.svelte';
+	import { MENU_TAB, SECTIONS, activeSection, profilePath, withInviteCount } from '#lib/nav.js';
 	import { reminders, startReminders } from '#lib/vault/reminders.svelte.js';
 	import { onMount } from 'svelte';
 	import { squad } from '#lib/squad/squad.svelte.js';
@@ -200,15 +192,6 @@
 		alerts={reminders.due.length}
 		onalerts={() => goto('/me/profile#reminders')}
 	>
-		{#snippet searchEnd()}
-			<a
-				class="site-header__map"
-				href={SITE_MAP.href}
-				aria-current={page.url.pathname === SITE_MAP.href ? 'page' : undefined}
-			>
-				<Icon name={SITE_MAP.icon} size={16} />{SITE_MAP.label}
-			</a>
-		{/snippet}
 		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>
 </div>
@@ -289,30 +272,6 @@
 		display: none;
 	}
 
-	.site-header__map {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--rt-space-2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: var(--rt-weight-semibold);
-		color: var(--rt-ink-2);
-		text-decoration: none;
-		white-space: nowrap;
-	}
-	.site-header__map:hover,
-	.site-header__map:focus-visible,
-	.site-header__map[aria-current='page'] {
-		color: var(--rt-ink);
-	}
-
-	@media (min-width: 768px) {
-		.site-header--desktop {
-			margin-left: calc(var(--rail-width) * -1);
-			width: calc(100% + var(--rail-width));
-		}
-	}
-
 	.site-header__brief {
 		display: grid;
 		grid-template-rows: 0fr;
@@ -333,7 +292,7 @@
 	}
 	.site-header__slot {
 		width: 100%;
-		height: 3.25rem;
+		height: 3rem;
 	}
 
 	@media (max-width: 767px) {

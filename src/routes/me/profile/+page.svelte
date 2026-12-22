@@ -17,6 +17,7 @@
 	import EditSheet from '#lib/components/EditSheet/EditSheet.svelte';
 	import ProfileHeader from '#lib/components/ProfileHeader/ProfileHeader.svelte';
 	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
+	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import NotificationRow from '#lib/components/NotificationRow/NotificationRow.svelte';
@@ -29,11 +30,19 @@
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { inferHomeMarket } from '#lib/intent.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
-	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
-	import { listPublicDoors } from '#lib/portfolio/api.js';
-	import { publicDoorRow } from '#lib/portfolio/holdings.js';
-	import WorkWindows from '#lib/vault/WorkWindows.svelte';
+	import { listPortfolio } from '#lib/portfolio/api.js';
 	import ReminderList from '#lib/vault/ReminderList.svelte';
+	import ProfileDeals from '#lib/vault/ProfileDeals.svelte';
+	import WatchRail from '#lib/vault/WatchRail.svelte';
+	import { reminders } from '#lib/vault/reminders.svelte.js';
+	import { listDeals, onDealChange } from '#lib/vault/deals.js';
+	import MyDoors from '#lib/portfolio/MyDoors.svelte';
+	import { onMount, untrack } from 'svelte';
+
+	const profileTabs = [
+		...forum.PROFILE_TABS.map((t) => (t.id === 'doors' ? { ...t, label: 'My doors' } : t)),
+		{ id: 'activity', label: 'Activity' }
+	];
 
 	const ctx = useClerkContext();
 	const wide = viewportVariant(1024);
@@ -41,6 +50,7 @@
 	const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 	const LOADING_POSTS = 3;
+	const OWN_TABS = ['activity', 'doors'];
 	const openSettings = () => goto('/me/settings/account');
 
 	let promptedSignIn = false;
@@ -49,9 +59,28 @@
 	let joinedAt = $state('');
 	let postCount = $state(0);
 	let posts = $state([]);
-	let tab = $state(page.url.searchParams.get('tab') === 'activity' ? 'activity' : 'posts');
+	const askedTab = $derived(
+		profileTabs.some((t) => t.id === page.url.searchParams.get('tab'))
+			? page.url.searchParams.get('tab')
+			: 'posts'
+	);
+	let tab = $state(untrack(() => askedTab));
 	let tabLoading = $state(false);
-	let doors = $state([]);
+	let doorCount = $state(0);
+	let deals = $state([]);
+	let remindersOpen = $state(false);
+	const COVER = '/design/covers/desert-skyline.svg';
+
+	onMount(() => {
+		deals = listDeals();
+		return onDealChange(() => (deals = listDeals()));
+	});
+
+	const stats = $derived([
+		{ label: postCount === 1 ? 'Post' : 'Posts', value: postCount },
+		{ label: doorCount === 1 ? 'Door' : 'Doors', value: doorCount },
+		{ label: deals.length === 1 ? 'Deal' : 'Deals', value: deals.length }
+	]);
 
 	let sheet = $state('');
 	let saving = $state(false);
@@ -76,6 +105,9 @@
 	const avatarSrc = $derived(profile?.avatar_url || forum.myAvatar(ctx.user));
 	const shownName = $derived(profile?.display_name || clerkName || profile?.handle || '');
 
+	const countDoors = (properties) =>
+		(doorCount = properties.reduce((total, p) => total + p.units, 0));
+
 	async function load() {
 		status = 'loading';
 		try {
@@ -83,8 +115,11 @@
 			const mine = await forum.getPublicProfile(profile.handle);
 			joinedAt = mine?.profile.joinedAt ?? '';
 			postCount = mine?.profile.posts ?? 0;
-			posts = tab === 'activity' ? [] : (mine?.posts ?? []);
+			posts = OWN_TABS.includes(tab) ? [] : (mine?.posts ?? []);
 			status = 'ready';
+			listPortfolio()
+				.then(({ properties }) => countDoors(properties))
+				.catch(() => {});
 		} catch {
 			status = 'error';
 		}
@@ -96,30 +131,41 @@
 
 	$effect(() => {
 		if (!ctx.isLoaded || ctx.auth.userId || promptedSignIn) return;
-		if (viewport.variant !== 'mobile') return;
+		if (viewport.variant !== 'mobile' || tab === 'doors') return;
 		promptedSignIn = true;
 		goto(signInHref());
 	});
 
+	$effect(() => {
+		const id = askedTab;
+		untrack(() => profile && selectTab(id));
+	});
+
+	let tabsRow = $state();
+
+	$effect(() => {
+		tab;
+		const strip = tabsRow?.querySelector('[role="tablist"]');
+		const picked = strip?.querySelector('[aria-selected="true"]');
+		if (!picked) return;
+		const box = picked.getBoundingClientRect();
+		const view = strip.getBoundingClientRect();
+		if (box.left >= view.left && box.right <= view.right) return;
+		strip.scrollLeft += box.left - view.left - (view.width - box.width) / 2;
+	});
+
+	const pickTab = (id) =>
+		goto(id === 'posts' ? '/me/profile' : `/me/profile?tab=${id}`, {
+			replace: true,
+			reset: false
+		});
+
 	async function selectTab(id) {
 		if (id === tab) return;
 		tab = id;
-		if (id === 'activity') {
+		if (OWN_TABS.includes(id)) {
+			tabLoading = false;
 			posts = [];
-			return;
-		}
-		if (id === 'doors') {
-			posts = [];
-			tabLoading = true;
-			try {
-				const found = await listPublicDoors(profile.handle);
-				if (tab === id) doors = found.map(publicDoorRow);
-			} catch (err) {
-				if (tab === id) doors = [];
-				flash(err instanceof Error ? err.message : 'We couldn’t load this tab.');
-			} finally {
-				if (tab === id) tabLoading = false;
-			}
 			return;
 		}
 		tabLoading = true;
@@ -155,24 +201,13 @@
 			note: 'Say what a story means for you.',
 			action: 'Read the news',
 			href: '/'
-		},
-		doors: {
-			icon: 'home',
-			title: 'No public doors yet',
-			note: 'Switch a door to Public in Deal funnel and it shows here.',
-			action: 'Open Deal funnel',
-			href: '/portfolio'
 		}
 	};
 
 	const flash = (message) => notify(message, { record: false });
 	const record = (message, icon) => notify(message, { icon });
 
-	const profileTabs = [...forum.PROFILE_TABS, { id: 'activity', label: 'Activity' }];
-
 	const activityLabel = (at) => forum.relativeTime(new Date(at).toISOString());
-
-	const postsLabel = (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'post' : 'posts'}`;
 
 	const meta = $derived(
 		[
@@ -180,8 +215,7 @@
 				icon: 'pin',
 				label: profile?.location || inferHomeMarket().place
 			},
-			joinedAt && { icon: 'calendar', label: forum.joinedLabel(joinedAt) },
-			{ icon: 'chat', label: postsLabel(postCount) }
+			joinedAt && { icon: 'calendar', label: forum.joinedLabel(joinedAt) }
 		].filter(Boolean)
 	);
 
@@ -367,10 +401,36 @@
 	});
 </script>
 
-<svelte:head><title>Your profile · RealTalk</title></svelte:head>
+<svelte:head><title>{tab === 'doors' ? 'My doors' : 'Your profile'} · RealTalk</title></svelte:head>
+
+{#snippet myDoors()}
+	<div class="me-profile__doors">
+		<MyDoors />
+		<ProfileDeals {deals} />
+	</div>
+{/snippet}
 
 <main class="me-profile">
-	{#if ctx.isLoaded && !ctx.auth.userId}
+	{#if ctx.isLoaded && !ctx.auth.userId && tab === 'doors'}
+		<div class="me-profile__layout" class:me-profile__layout--doors={tab === 'doors'}>
+			<div class="me-profile__page">
+				<div class="me-profile__guest">
+					<SectionHead title="My doors" level={1} size="display">
+						{#snippet action()}
+							<Button size="compact" onclick={() => goto(signInHref())}>Sign in</Button>
+						{/snippet}
+					</SectionHead>
+					<p class="me-profile__soft">
+						Your doors live in your profile. Sign in to keep them with your account.
+					</p>
+				</div>
+				{@render myDoors()}
+			</div>
+			{#if wide.variant === 'desktop'}
+				<div class="me-profile__rail"><WatchRail closable={false} /></div>
+			{/if}
+		</div>
+	{:else if ctx.isLoaded && !ctx.auth.userId}
 		<EmptyState fill icon="account" title="Your profile lives here" note="Sign in to see it.">
 			{#snippet action()}
 				<Button onclick={() => goto(signInHref())}>Sign in</Button>
@@ -388,13 +448,25 @@
 			{/snippet}
 		</EmptyState>
 	{:else}
-		<div class="me-profile__layout">
+		<div class="me-profile__layout" class:me-profile__layout--doors={tab === 'doors'}>
 			<div class="me-profile__page">
 				{#if status === 'loading' || !profile}
 					<SkeletonGroup label="Loading your profile">
-						<ProfileHeader loading actions={false} onedit={openDetails} onsettings={openSettings} />
-						<div class="me-profile__tabs"><ProfileTabs tabs={profileTabs} active={tab} /></div>
-						{#if tab !== 'activity'}
+						<ProfileHeader
+							loading
+							cover={COVER}
+							{stats}
+							actions={false}
+							onedit={openDetails}
+							onsettings={openSettings}
+							onreminders={() => {}}
+						/>
+						<div class="me-profile__tabs" bind:this={tabsRow}>
+							<ProfileTabs tabs={profileTabs} active={tab} />
+						</div>
+						{#if tab === 'doors'}
+							{@render myDoors()}
+						{:else if tab !== 'activity'}
 							<div class="me-profile__feed">
 								<FeedColumn title="">
 									{#each { length: LOADING_POSTS }, i (i)}
@@ -411,6 +483,10 @@
 						handle="@{profile.handle}"
 						bio={profile.bio}
 						{meta}
+						{stats}
+						cover={COVER}
+						reminders={reminders.due.length}
+						onreminders={() => (remindersOpen = !remindersOpen)}
 						actions={false}
 						onedit={openDetails}
 						onshare={shareProfile}
@@ -418,72 +494,74 @@
 						onphoto={openPhoto}
 					/>
 					<SocialLinks {profile} />
-					<div class="me-profile__work" id="reminders">
-						<ReminderList heading="Your reminders" limit={20} hideWhenEmpty={false} />
+					{#if remindersOpen}
+						<div class="me-profile__reminders" id="reminders">
+							<ReminderList heading="Your reminders" limit={20} hideWhenEmpty={false} />
+						</div>
+					{/if}
+					<div class="me-profile__tabs" bind:this={tabsRow}>
+						<ProfileTabs tabs={profileTabs} active={tab} onchange={pickTab} />
 					</div>
-					<div class="me-profile__work"><WorkWindows /></div>
-					<div class="me-profile__tabs">
-						<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
-					</div>
-					<div class="me-profile__feed">
-						<FeedColumn title="">
-							{#if tab === 'activity'}
-								{#each toasts.history as entry (entry.id)}
-									<NotificationRow
-										icon={entry.icon}
-										message={entry.message}
-										time={activityLabel(entry.at)}
-										href={entry.href}
-										onremove={() => removeActivity(entry.id)}
-									/>
-								{:else}
-									<EmptyState
-										icon="bell"
-										title="Nothing yet"
-										note="Follows, saves and other things you do show up here."
-									>
-										{#snippet action()}
-											<Button onclick={() => goto('/map')}>Explore markets</Button>
-										{/snippet}
-									</EmptyState>
-								{/each}
-								{#if toasts.history.length}
-									<div class="me-profile__activity-foot">
-										<Button variant="ghost" size="compact" onclick={clearActivity}
-											>Clear activity</Button
+					{#if tab === 'doors'}
+						{@render myDoors()}
+					{:else}
+						<div class="me-profile__feed">
+							<FeedColumn title="">
+								{#if tab === 'activity'}
+									{#each toasts.history as entry (entry.id)}
+										<NotificationRow
+											icon={entry.icon}
+											message={entry.message}
+											time={activityLabel(entry.at)}
+											href={entry.href}
+											onremove={() => removeActivity(entry.id)}
+										/>
+									{:else}
+										<EmptyState
+											icon="bell"
+											title="Nothing yet"
+											note="Follows, saves and other things you do show up here."
 										>
-									</div>
-								{/if}
-							{:else if tabLoading}
-								<SkeletonGroup label="Loading {tab}" count={tab === 'doors' ? 1 : LOADING_POSTS}>
-									{#snippet children(i)}
-										{#if tab === 'doors'}
-											<PortfolioList loading addLabel="" />
-										{:else}
+											{#snippet action()}
+												<Button onclick={() => goto('/map')}>Explore markets</Button>
+											{/snippet}
+										</EmptyState>
+									{/each}
+									{#if toasts.history.length}
+										<div class="me-profile__activity-foot">
+											<Button variant="ghost" size="compact" onclick={clearActivity}
+												>Clear activity</Button
+											>
+										</div>
+									{/if}
+								{:else if tabLoading}
+									<SkeletonGroup label="Loading {tab}" count={LOADING_POSTS}>
+										{#snippet children(i)}
 											<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
-										{/if}
-									{/snippet}
-								</SkeletonGroup>
-							{:else if tab === 'doors' && doors.length}
-								<PortfolioList properties={doors} addLabel="" />
-							{:else}
-								{#each posts as p, i (p.id)}
-									<PostCard {...cardProps(p, i)} />
-								{:else}
-									{@const empty = emptyTabs[tab]}
-									<EmptyState icon={empty.icon} title={empty.title} note={empty.note}>
-										{#snippet action()}
-											<Button onclick={() => goto(empty.href)}>{empty.action}</Button>
 										{/snippet}
-									</EmptyState>
-								{/each}
-							{/if}
-						</FeedColumn>
-					</div>
+									</SkeletonGroup>
+								{:else}
+									{#each posts as p, i (p.id)}
+										<PostCard {...cardProps(p, i)} />
+									{:else}
+										{@const empty = emptyTabs[tab]}
+										<EmptyState icon={empty.icon} title={empty.title} note={empty.note}>
+											{#snippet action()}
+												<Button onclick={() => goto(empty.href)}>{empty.action}</Button>
+											{/snippet}
+										</EmptyState>
+									{/each}
+								{/if}
+							</FeedColumn>
+						</div>
+					{/if}
 				{/if}
 			</div>
-			{#if wide.variant === 'desktop' && profile}
-				<div class="me-profile__rail"><ProfileRail exclude={profile.handle} /></div>
+			{#if wide.variant === 'desktop'}
+				<div class="me-profile__rail">
+					<WatchRail closable={false} />
+					<ProfileRail exclude={profile?.handle ?? ''} />
+				</div>
 			{/if}
 		</div>
 	{/if}
@@ -570,11 +648,23 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}
-	.me-profile__work {
-		padding: var(--rt-space-4) var(--rt-gutter);
+	.me-profile__reminders {
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
 	}
 	.me-profile__feed {
 		--rt-container-inset: var(--rt-gutter);
+	}
+	.me-profile__doors {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-5);
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
+	}
+	.me-profile__guest {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
 	}
 	.me-profile__count {
 		align-self: flex-end;
@@ -599,6 +689,9 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 	.me-profile__rail {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
 		padding-top: var(--rt-space-4);
 	}
 	@media (min-width: 768px) {
@@ -608,10 +701,15 @@
 	}
 	@media (min-width: 1024px) {
 		.me-profile__layout {
+			max-width: var(--rt-width-wide);
+			margin-inline: auto;
 			grid-template-columns: minmax(0, 1fr) 22rem;
 			gap: var(--rt-space-6);
 			padding: 0 var(--rt-gutter);
 		}
+	}
+	.me-profile__layout--doors {
+		max-width: none;
 	}
 	.me-profile__activity-foot {
 		display: flex;

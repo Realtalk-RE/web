@@ -371,6 +371,8 @@ const isoToday = (now) =>
 const dayLabel = (iso, options) =>
 	new Date(dayOf(iso)).toLocaleDateString('en-US', { timeZone: 'UTC', ...options });
 
+export const FED_WATCH_DAYS = 14;
+
 export function fedWatch(now = new Date()) {
 	const today = isoToday(now);
 	const next = FED_MEETINGS.find((m) => m.end >= today && m.decision);
@@ -378,6 +380,7 @@ export function fedWatch(now = new Date()) {
 	const days = Math.round((dayOf(next.end) - dayOf(today)) / 86400000);
 	return {
 		decision: dayLabel(next.end, { weekday: 'short', month: 'short', day: 'numeric' }),
-		days
+		days,
+		soon: days <= FED_WATCH_DAYS
 	};
 }

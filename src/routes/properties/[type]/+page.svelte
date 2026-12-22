@@ -42,7 +42,8 @@
 
 	<div class="property__actions">
 		<Button variant="primary" onclick={() => goto('/analyze/cash-flow')}>Run the numbers</Button>
-		<Button variant="tertiary" onclick={() => goto('/portfolio')}>Add one you own</Button>
+		<Button variant="tertiary" onclick={() => goto('/me/profile?tab=doors')}>Add one you own</Button
+		>
 	</div>
 
 	<h2 class="property__head">For sale in our markets</h2>

@@ -29,11 +29,18 @@
 		onfollowing,
 		onmessage,
 		onmore,
-		onnotify
+		onnotify,
+		cover = '',
+		stats = [],
+		reminders = 0,
+		onreminders
 	} = $props();
 </script>
 
-<div class="rt-profile-header">
+<div class="rt-profile-header" class:rt-profile-header--cover={cover}>
+	{#if cover}
+		<div class="rt-profile-header__cover"><img src={cover} alt="" /></div>
+	{/if}
 	<div class="rt-profile-header__body">
 		<div class="rt-profile-header__top">
 			{#if loading}
@@ -60,14 +67,22 @@
 					<button type="button" aria-label="Share profile" onclick={onshare}>
 						<Icon name="share" size={18} />
 					</button>
+					{#if onreminders}
+						<button
+							type="button"
+							class="rt-profile-header__bell"
+							aria-label={reminders ? `Reminders, ${reminders} due` : 'Reminders'}
+							onclick={onreminders}
+						>
+							<Icon name="bell" size={18} />
+							{#if reminders}<span class="rt-profile-header__dot">{reminders}</span>{/if}
+						</button>
+					{/if}
 					{#if onsettings}
 						<button type="button" aria-label="Settings" onclick={onsettings}>
 							<Icon name="sliders" size={18} />
 						</button>
 					{/if}
-					<button type="button" class="rt-profile-header__edit" onclick={onedit}>
-						Edit profile
-					</button>
 				</div>
 			{:else if actions}<div class="rt-profile-header__tools">
 					<button type="button" aria-label="More" onclick={onmore}
@@ -109,6 +124,23 @@
 				{/each}
 			</div>
 		{/if}
+
+		{#if stats.length}
+			<dl class="rt-profile-header__stats">
+				{#each stats as stat (stat.label)}
+					<div class="rt-profile-header__stat">
+						<dt>{stat.label}</dt>
+						<dd>
+							{#if loading}<Skeleton width="2rem" />{:else}{stat.value.toLocaleString('en-US')}{/if}
+						</dd>
+					</div>
+				{/each}
+			</dl>
+		{/if}
+
+		{#if onedit}<div class="rt-profile-header__actions">
+				<button type="button" class="rt-profile-header__message" onclick={onedit}>Edit profile</button>
+			</div>{/if}
 
 		{#if actions}<div class="rt-profile-header__counts">
 				{#if followerAvatars.length}
@@ -161,6 +193,7 @@
 
 <style>
 	.rt-profile-header {
+		--rt-profile-avatar: 8.375rem;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -181,7 +214,6 @@
 		gap: 0.75rem;
 	}
 	.rt-profile-header__avatar {
-		--rt-profile-avatar: 8.375rem;
 		position: relative;
 		display: flex;
 		border-radius: 50%;
@@ -246,13 +278,64 @@
 		align-items: center;
 		justify-content: center;
 	}
-	.rt-profile-header__tools .rt-profile-header__edit {
-		width: auto;
-		padding: 0 var(--rt-space-5);
+	.rt-profile-header__bell {
+		position: relative;
+	}
+	.rt-profile-header__dot {
+		position: absolute;
+		top: -0.125rem;
+		right: -0.125rem;
+		min-width: 1.125rem;
+		height: 1.125rem;
+		padding: 0 0.25rem;
 		border-radius: var(--rt-radius-pill);
-		font: inherit;
+		background: var(--rt-cta);
+		color: var(--rt-on-cta);
+		font-size: var(--rt-meta-size);
+		line-height: 1.125rem;
 		font-weight: 600;
-		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.rt-profile-header__cover {
+		height: 11rem;
+		overflow: hidden;
+		background: var(--rt-wash);
+	}
+	.rt-profile-header__cover img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.rt-profile-header--cover .rt-profile-header__top {
+		align-items: flex-end;
+		margin-top: calc(var(--rt-space-5) * -1 - var(--rt-profile-avatar) / 2);
+	}
+	.rt-profile-header--cover .rt-profile-header__avatar {
+		box-shadow: 0 0 0 4px var(--rt-paper);
+	}
+
+	.rt-profile-header__stats {
+		display: flex;
+		gap: var(--rt-space-6);
+		margin: 0;
+	}
+	.rt-profile-header__stat {
+		display: flex;
+		flex-direction: column-reverse;
+	}
+	.rt-profile-header__stat dt {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+	}
+	.rt-profile-header__stat dd {
+		margin: 0;
+		font-size: var(--rt-paragraph-large-size);
+		line-height: var(--rt-body-line);
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.rt-profile-header__who {
@@ -346,8 +429,11 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 	@media (max-width: 767px) {
-		.rt-profile-header__avatar {
+		.rt-profile-header {
 			--rt-profile-avatar: 5rem;
+		}
+		.rt-profile-header__cover {
+			height: 7.5rem;
 		}
 	}
 </style>

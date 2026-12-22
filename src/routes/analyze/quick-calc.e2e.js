@@ -37,8 +37,8 @@ test('estimated expenses fill in and complete the flow', async ({ page }) => {
 	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
 	await expect(page.locator('.stack__item dt')).toHaveText([
 		'Debt service',
-		'Costs + Reserves',
-		'Left over'
+		'Other expenses',
+		'Cash flow'
 	]);
 	await expect(page.locator('.stack__segment').first()).toBeVisible();
 });
@@ -180,6 +180,30 @@ test('the chart over time has a scale and years', async ({ page }) => {
 	await expect(labels.filter({ hasText: 'Today' })).toBeVisible();
 	await expect(labels.filter({ hasText: 'Year 10' })).toBeVisible();
 	await expect(labels.filter({ hasText: '$0' })).toBeVisible();
+});
+
+test('a deal goes to Analyze in Deal funnel and reopens with its own numbers', async ({ page }) => {
+	await open(page, filled);
+	await page.locator('.add-funnel').getByRole('button', { name: 'Create deal card' }).click();
+	await page.locator('.add-funnel').getByRole('link', { name: 'See your deal card' }).click();
+	const analyze = page.locator('[data-stage="analyze"]');
+	await expect(analyze).toContainText('12 Elm St');
+	await analyze.getByRole('button', { name: 'Deal card' }).click();
+	await expect(page.getByRole('dialog', { name: 'Deal card' })).toContainText('12 Elm St');
+	await page
+		.getByRole('dialog', { name: 'Deal card' })
+		.getByRole('button', { name: 'Close' })
+		.click();
+	await analyze.getByRole('link', { name: '12 Elm St' }).click();
+	await expect(page).toHaveURL(/\/deals\/result/);
+	await page.getByRole('link', { name: 'Run the numbers', exact: true }).first().click();
+	await page.locator('a[href^="/analyze/cash-flow"][href*="deal=result"]').click();
+	await expect(page).toHaveURL(/deal=result/);
+	await page.locator('.quick__row').filter({ hasText: 'Purchase price' }).click();
+	await page.keyboard.type('120000');
+	await page.locator('.add-funnel').getByRole('button', { name: 'Update my deal' }).click();
+	await page.locator('.add-funnel').getByRole('link', { name: 'See your deal card' }).click();
+	await expect(analyze.getByRole('link', { name: '12 Elm St' })).toHaveCount(1);
 });
 
 test('the down payment row shows the cash to close, with closing costs', async ({ page }) => {

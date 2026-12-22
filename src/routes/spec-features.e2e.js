@@ -33,16 +33,15 @@ test('signing in from a page comes back to it', async ({ page }) => {
 test('footer carries the ownership line, the license line and the new pages', async ({ page }) => {
 	await open(page, '/companies');
 	await expect(page.getByRole('heading', { name: 'Our companies' })).toBeVisible();
-	await expect(page.getByText('NMLS #2142653. Equal Housing Opportunity.')).toBeVisible();
-	await expect(
-		page.getByText('The One Brokerage · NMLS #2142653 · Equal Housing Opportunity')
-	).toBeVisible();
+	const license = page.getByText('The One Brokerage · NMLS #2142653 · Equal Housing Opportunity');
+	await expect(license).toHaveCount(2);
+	await expect(license.last()).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Our promise' }).first()).toBeVisible();
 	await open(page, '/promise');
 	await expect(page.getByRole('heading', { name: 'You will not be pitched' })).toBeVisible();
 });
 
-test('the Deal funnel board moves a deal from Watchlist into My doors', async ({ page }) => {
+test('a home goes from the Watchlist tab through the board into My doors', async ({ page }) => {
 	await page.addInitScript(() => {
 		localStorage.setItem(
 			'rt_analyze_properties',
@@ -63,7 +62,11 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 			])
 		);
 	});
-	await page.goto('/deals');
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await open(page, '/deals');
+	const rail = page.getByRole('region', { name: 'Watchlist', exact: true });
+	await rail.getByRole('link', { name: /12 Elm St/ }).hover();
+	await page.getByTitle('Move to Analyze').click();
 	const board = page.getByRole('region', { name: 'Deal board' });
 	const column = (name) => board.getByRole('group', { name });
 	const moveTo = async (from, to) => {
@@ -72,14 +75,13 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 			.click();
 		await page.getByRole('menuitemradio', { name: to }).click();
 	};
-	await expect(
-		column('Watchlist, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
-	).toBeVisible();
-	await moveTo('Watchlist, 1 deal', 'Analyze');
+	const openDeal = async (name) => {
+		await column(name).getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
+	};
+	await expect(column('Analyze, 1 deal').getByText('1', { exact: true })).toHaveCount(2);
 	await moveTo('Analyze, 1 deal', 'Offer');
 	await expect(page).toHaveURL(/\/deals$/);
-	await column('Offer, 1 deal').getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
-
+	await openDeal('Offer, 1 deal');
 	await expect(page).toHaveURL(/\/deals\/property/);
 	await expect(
 		page.getByRole('heading', { name: '12 Elm St, Phoenix, AZ 85001', level: 1 })
@@ -89,28 +91,30 @@ test('the Deal funnel board moves a deal from Watchlist into My doors', async ({
 		/^mailto:Intake@TheOneBrokerage\.com/
 	);
 	await expect(page.getByText('NMLS #2142653').first()).toBeVisible();
-	await page.getByLabel('Add your own step to Offer').fill('Ask about the roof');
-	await page.getByRole('button', { name: 'Add', exact: true }).first().click();
-	await expect(page.getByText('Ask about the roof')).toBeVisible();
+	const ownStep = page.getByRole('textbox', { name: 'Add your own step to Offer' });
+	await ownStep.fill('Ask about the roof');
+	await ownStep.press('Enter');
+	await expect(page.getByRole('link', { name: '4 Ask about the roof', exact: true })).toBeVisible();
 	await page.getByRole('button', { name: 'Mark done' }).click();
 	await expect(page.getByRole('heading', { name: 'Get an agent', level: 3 })).toBeVisible();
 	await expect(
-		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /Offer/ })
+		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /^2\. Offer/ })
 	).toContainText('1 of 4 done');
 
 	await page.goto('/deals');
 	await moveTo('Offer, 1 deal', 'Escrow');
 	await expect(page).toHaveURL(/\/deals$/);
-	await column('Escrow, 1 deal')
-		.getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' })
-		.click();
+	await openDeal('Escrow, 1 deal');
 	await expect(page).toHaveURL(/\/deals\/property/);
-	await expect(page.getByText('Get it inspected')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Inspection', level: 3 })).toBeVisible();
 
 	await page.goto('/deals');
 
-	await column('Escrow, 1 deal').getByRole('button', { name: 'Closed' }).click();
-	await expect(page).toHaveURL(/\/portfolio$/);
+	await moveTo('Escrow, 1 deal', 'Post closing');
+	await column('Post closing, 1 deal')
+		.getByRole('button', { name: 'Add it to your vault' })
+		.click();
+	await expect(page).toHaveURL(/\/me\/profile\?tab=doors$/);
 	const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('rt_vault_deals')));
 	expect(Object.values(stored)[0].stage).toBe('vault');
 });
@@ -186,17 +190,12 @@ test('the Deal funnel tab opens the board; old Funnel and Vault links open it', 
 	await sections.getByText('Deal funnel').click();
 	await expect(page).toHaveURL(/\/deals$/);
 	await expect(page.getByRole('region', { name: 'Deal board' })).toBeVisible();
-	const funnel = page.getByRole('navigation', { name: 'Deal funnel' });
-	await funnel.getByRole('link', { name: 'My doors' }).click();
-	await expect(page).toHaveURL(/\/portfolio$/, { timeout: 15000 });
-	await expect(funnel.getByRole('link', { name: 'My doors' })).toHaveAttribute(
-		'aria-current',
-		'page'
-	);
+	const funnel = page.getByRole('navigation', { name: 'Deal funnel', exact: true });
+	await expect(funnel.getByRole('link', { name: 'My doors' })).toHaveCount(0);
 	await funnel.getByRole('link', { name: 'Support services' }).click();
 	await expect(page).toHaveURL(/\/services$/, { timeout: 15000 });
 	await open(page, '/funnel');
-	await expect(page).toHaveURL(/\/portfolio$/);
+	await expect(page).toHaveURL(/\/me\/profile\?tab=doors$/);
 	await open(page, '/vault');
 	await expect(page).toHaveURL(/\/deals$/);
 	await open(page, '/analyze');
@@ -815,5 +814,7 @@ test('bookmarking a news story puts it on the Saved page', async ({ page }) => {
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await page.getByRole('button', { name: 'See saved' }).click();
 	await expect(page).toHaveURL(/\/saved$/);
-	await expect(page.getByRole('link', { name: /Builders slow down this fall/ })).toBeVisible();
+	await expect(
+		page.getByRole('main').getByRole('link', { name: /Builders slow down this fall/ })
+	).toBeVisible();
 });

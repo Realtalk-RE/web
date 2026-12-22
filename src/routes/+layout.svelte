@@ -11,7 +11,7 @@
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import SiteTicker from '#lib/ticker/SiteTicker.svelte';
 	import RailHost from '#lib/RailHost.svelte';
-	import { rail, siteMenu } from '#lib/rail.svelte.js';
+	import { rail } from '#lib/rail.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import DealsSync from '#lib/vault/DealsSync.svelte';
 	import MemberSync from '#lib/MemberSync.svelte';
@@ -132,11 +132,7 @@
 	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<GuestGate />
 	<div class="app-frame" inert={behindAuth}>
-		<div
-			class="app-shell"
-			class:app-shell--rail-open={rail.open}
-			class:app-shell--menu-open={siteMenu.open && !chromeless}
-		>
+		<div class="app-shell" class:app-shell--rail-open={rail.open}>
 			{#if !chromeless}<RailHost />{/if}
 			<div class="app-shell__main">
 				{#if !chromeless}<SiteHeader /><SiteTicker />{/if}
@@ -229,28 +225,14 @@
 		max-width: 100%;
 		overflow-x: clip;
 	}
-	@property --rail-width {
-		syntax: '<length>';
-		inherits: true;
-		initial-value: 0px;
-	}
 	.app-shell {
-		--rail-open-width: 15rem;
-		--rail-width: 0px;
+		--rail-drawer-width: calc(100% - var(--rt-space-6));
 		display: flex;
 		flex-direction: row;
 		flex: 1 0 auto;
 		width: 100%;
 		max-width: 100%;
 		overflow-x: clip;
-	}
-	.app-shell--menu-open {
-		--rail-width: var(--rail-open-width);
-	}
-	@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-		.app-shell {
-			transition: --rail-width var(--rt-motion-slow) var(--rt-motion-ease-out);
-		}
 	}
 	@media (max-width: 767px) {
 		.app-shell:has(:global(.site-header__brief--open)) {
@@ -269,7 +251,7 @@
 		.app-shell--rail-open .app-shell__main {
 			height: 100dvh;
 			overflow: hidden;
-			transform: translateX(min(20rem, 82vw));
+			transform: translateX(var(--rail-drawer-width));
 			border-start-start-radius: var(--rt-radius-squircle-40);
 			border-end-start-radius: var(--rt-radius-squircle-40);
 			box-shadow: var(--rt-shadow-lift);
@@ -287,6 +269,11 @@
 	}
 	.app-shell__content--tabbed {
 		padding-bottom: var(--app-bottom-space);
+	}
+	@media (min-width: 768px) {
+		.app-frame__footer :global(.rt-footer__columns) {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 	.app-frame__footer {
 		background: var(--rt-screen);

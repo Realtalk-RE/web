@@ -28,7 +28,6 @@
 	import {
 		BOARD,
 		NEXT_STAGE,
-		STEPS,
 		addLink,
 		addSub,
 		getDeal,
@@ -40,10 +39,12 @@
 		setNotes,
 		setStage,
 		setSubDone,
-		markOf
+		markOf,
+		MENU_STAGES,
+		stageOfMark
 	} from './deals.js';
 	import { closeDeal } from './closeDeal.js';
-	import { stepsFor } from './steps.js';
+	import { stepGroups } from './steps.js';
 	import { recordFor } from './records.js';
 	import StepRecord from './StepRecord.svelte';
 	import { syncStatus } from './syncStatus.svelte.js';
@@ -51,7 +52,6 @@
 	let { id } = $props();
 
 	const ctx = useClerkContext();
-	const SUB_STAGES = STEPS;
 	const labelOf = (stage) => BOARD.find((s) => s.id === stage)?.label ?? '';
 	const NOTES_DELAY_MS = 500;
 
@@ -77,27 +77,12 @@
 					deal.numbers.down && { label: 'Down payment', value: `${deal.numbers.down}%` },
 					deal.numbers.rate && { label: 'Rate', value: `${deal.numbers.rate}%` },
 					deal.numbers.rent && { label: 'Expected rent', value: `${money(deal.numbers.rent)}/mo` },
-					deal.value && { label: deal.sub, value: deal.value }
+					deal.value && { label: deal.valueLabel, value: deal.value }
 				].filter(Boolean)
 			: []
 	);
 
-	const groups = $derived(
-		deal
-			? SUB_STAGES.map((stage) => {
-					const built = stepsFor(deal, stage.id).map((step) => ({
-						...step,
-						done: !!deal.checks?.[step.id],
-						custom: false
-					}));
-					const added = deal.subs
-						.filter((sub) => sub.stage === stage.id)
-						.map((sub) => ({ ...sub, note: '', actions: [], custom: true }));
-					const rows = [...built, ...added];
-					return { ...stage, rows, done: rows.filter((r) => r.done).length };
-				})
-			: []
-	);
+	const groups = $derived(deal ? stepGroups(deal) : []);
 	const postedOn = (at) =>
 		new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 	const ORDER = BOARD.map((stage) => stage.id);
@@ -285,7 +270,7 @@
 	async function close() {
 		closing = true;
 		await closeDeal(deal, !!ctx.auth.userId);
-		goto('/portfolio');
+		goto('/me/profile?tab=doors');
 	}
 
 	function pass() {
@@ -320,14 +305,14 @@
 		<div class="deal">
 			<div class="deal__bar">
 				{#if deal.stage === 'vault'}
-					<Button variant="tint" size="compact" href="/portfolio"
+					<Button variant="tint" size="compact" href="/me/profile?tab=doors"
 						>Closed · see it in My doors</Button
 					>
 				{:else}
 					<StageMenu
-						stages={BOARD}
-						value={deal.stage}
-						onchange={move}
+						stages={MENU_STAGES}
+						value={markOf(deal.stage)}
+						onchange={(mark) => changeStage(stageOfMark(mark))}
 						removeLabel="Pass"
 						onremove={pass}
 					/>

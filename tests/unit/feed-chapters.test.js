@@ -11,7 +11,7 @@ import {
 	storyLean,
 	weaveColumns
 } from '../../src/lib/home/feedChapters.js';
-import { currentFedRate } from '../../src/lib/news/fed.js';
+import { loadFedRate } from '../../src/lib/news/fed.js';
 
 const card = (kind, data) => ({ key: `${kind}:${data.id}`, kind, data });
 const story = (id, headline, topicLabel = 'Local') => card('story', { id, headline, topicLabel });
@@ -151,12 +151,17 @@ test('Fed watch counts down to the next rate decision', () => {
 	assert.equal(watch.decision, 'Wed, Jan 27');
 });
 
-test('the Fed rate hides once a newer decision has passed', () => {
-	const last = { date: 'December 9, 2026', rate: '4.00%–4.25%' };
-	assert.equal(currentFedRate(Date.parse('2027-01-27T18:59:00Z'), last), '4.00%–4.25%');
-	assert.equal(currentFedRate(Date.parse('2027-01-27T19:00:00Z'), last), '');
-	const updated = { date: 'January 27, 2027', rate: '4.25%–4.50%' };
-	assert.equal(currentFedRate(Date.parse('2027-01-27T20:00:00Z'), updated), '4.25%–4.50%');
+test('Fed watch only shows in the two weeks before a decision', () => {
+	assert.equal(fedWatch(new Date(2026, 11, 21)).soon, false);
+	assert.equal(fedWatch(new Date(2027, 0, 13)).soon, true);
+	assert.equal(fedWatch(new Date(2027, 0, 27)).soon, true);
+});
+
+test('the Fed rate comes from the live feed and is blank when it fails', async () => {
+	const ok = async () => ({ ok: true, json: async () => ({ range: '4.00%–4.25%' }) });
+	const down = async () => ({ ok: false });
+	assert.equal(await loadFedRate(ok), '4.00%–4.25%');
+	assert.equal(await loadFedRate(down), '');
 });
 
 test('Fed watch skips the October strategy meeting', () => {

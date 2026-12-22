@@ -6,6 +6,7 @@ import {
 	renameSaved,
 	saveProperty,
 	setSavedImage,
+	setSavedNumbers,
 	tidyAddress
 } from '#lib/calculators/savedProperties.js';
 import { listResults, resultHref } from '#lib/calculators/pastResults.js';
@@ -54,6 +55,8 @@ export const VAULT_STEP = {
 };
 export const BOARD = [WATCH_STEP, ...STEPS];
 export const markOf = (stage) => (stage === 'prep' ? 'vault' : stage);
+export const stageOfMark = (mark) => (mark === 'vault' ? 'prep' : mark);
+export const MENU_STAGES = BOARD.map((stage) => ({ ...stage, id: markOf(stage.id) }));
 export const NEXT_STAGE = { watch: 'analyze', analyze: 'offer', offer: 'escrow', escrow: 'prep' };
 
 const OLD_STAGES = {
@@ -116,35 +119,49 @@ function calcHref(p) {
 	const params = new URLSearchParams(query);
 	params.set('address', p.address);
 	params.set('picked', '1');
+	params.set('deal', `property:${addressKey(p.address)}`);
 	return `${path}?${params}`;
 }
 
-function fromProperty(p) {
+const fromAnalysis = (result, id, address) => ({
+	value: result.value,
+	valueLabel: result.label,
+	href: resultHref(result, { address, dealId: id }),
+	calc: result.id && result.values ? { id: result.id, values: result.values } : null
+});
+
+function fromProperty(p, result) {
+	const id = `property:${addressKey(p.address)}`;
 	const bits = [p.price && money(p.price), p.rent && `${money(p.rent)}/mo rent`].filter(Boolean);
 	return {
-		id: `property:${addressKey(p.address)}`,
+		id,
 		kind: 'property',
+		name: '',
+		address: p.address,
 		image: p.image ?? '',
 		needsPhoto: p.image === undefined,
 		title: p.address,
 		sub: bits.join(' · '),
 		value: '',
+		valueLabel: '',
 		href: calcHref(p),
 		numbers: { price: p.price, rent: p.rent, down: p.down, rate: p.rate, term: p.term },
 		details: p.details ?? null,
-		addedAt: p.savedAt ?? ''
+		addedAt: p.savedAt ?? '',
+		...(result ? fromAnalysis(result, id, p.address) : {})
 	};
 }
 
-function fromResult(r) {
+function fromResult(r, id) {
+	const address = r.address ?? '';
 	return {
-		id: `result:${r.at}`,
+		id,
 		kind: 'result',
-		title: r.title || r.name,
+		name: r.title ?? '',
+		address,
+		title: r.title || address || r.name,
 		sub: r.label,
-		value: r.value,
-		href: resultHref(r),
-		calc: r.id && r.values ? { id: r.id, values: r.values } : null,
+		...fromAnalysis(r, id, address),
 		numbers: {
 			price: r.values?.price ?? '',
 			rent: r.values?.rent ?? '',
@@ -160,10 +177,10 @@ export function listDeals() {
 	const records = readRecords();
 	const fromSaved = listSaved()
 		.filter((p) => addressKey(p.address))
-		.map(fromProperty);
+		.map((p) => fromProperty(p, records[`property:${addressKey(p.address)}`]?.result));
 	const tracked = Object.entries(records)
 		.filter(([id, rec]) => id.startsWith('result:') && rec.result)
-		.map(([, rec]) => fromResult(rec.result));
+		.map(([id, rec]) => fromResult(rec.result, id));
 	return [...fromSaved, ...tracked]
 		.map((deal) => {
 			const rec = records[deal.id] ?? {};
@@ -189,12 +206,29 @@ export function listDeals() {
 
 export function untrackedResults(limit = 5) {
 	const records = readRecords();
+	const kept = new Set(Object.values(records).map((rec) => rec.result?.at));
 	return listResults()
-		.filter((r) => !records[`result:${r.at}`])
+		.filter((r) => !records[`result:${r.at}`] && !kept.has(r.at))
 		.slice(0, limit);
 }
 
 export const trackResult = (result) => update(`result:${result.at}`, { result, stage: 'watch' });
+
+export function saveAnalysis(result, { dealId = '', address = '' } = {}) {
+	const deals = listDeals();
+	const key = addressKey(address);
+	const existing =
+		deals.find((deal) => deal.id === dealId) ??
+		deals.find((deal) => key && addressKey(deal.address) === key);
+	const id = existing?.id ?? `result:${result.at}`;
+	if (existing?.kind === 'property') setSavedNumbers(existing.address, result.values);
+	update(id, {
+		result: { ...result, address: address || existing?.address || '' },
+		stage: !existing || existing.stage === 'watch' ? 'analyze' : existing.stage,
+		checks: { ...existing?.checks, numbers: true }
+	});
+	return id;
+}
 
 export const setStage = (id, stage) => stageIds.has(stage) && update(id, { stage });
 
@@ -369,9 +403,9 @@ export function doorDraftFrom(deal) {
 	const payment = loan && rate ? Math.round(monthlyPayment(loan, rate, term)) : 0;
 	const today = new Date().toISOString().slice(0, 10);
 	return {
-		name: deal.kind === 'property' ? deal.title.split(',')[0] : '',
-		address: deal.kind === 'property' ? deal.title : '',
-		city: deal.kind === 'property' ? cityFrom(deal.title) : '',
+		name: deal.address.split(',')[0],
+		address: deal.address,
+		city: cityFrom(deal.address),
 		purchase_price: price ? String(price) : '',
 		current_value: price ? String(price) : '',
 		loan_balance: loan ? String(loan) : '',
@@ -384,12 +418,12 @@ export function doorDraftFrom(deal) {
 export function dealLines(deal) {
 	const n = deal.numbers;
 	return [
-		deal.kind === 'property' ? `Property: ${deal.title}` : `Calculator: ${deal.title}`,
+		deal.address ? `Property: ${deal.address}` : `Calculator: ${deal.title}`,
 		n.price && `Price: ${money(n.price)}`,
 		n.down && `Down payment: ${n.down}%`,
 		n.rate && `Rate I used: ${n.rate}%`,
 		n.rent && `Expected rent: ${money(n.rent)}/mo`,
-		deal.value && `${deal.sub}: ${deal.value}`
+		deal.value && `${deal.valueLabel}: ${deal.value}`
 	].filter(Boolean);
 }
 
@@ -425,7 +459,9 @@ const trimmed = (snapshot) =>
 function snapshotOf(deal, records) {
 	if (deal.kind === 'result') return trimmed(records[deal.id]?.result ?? {});
 	const key = deal.id.slice('property:'.length);
-	return trimmed(listSaved().find((p) => addressKey(p.address) === key) ?? {});
+	const saved = listSaved().find((p) => addressKey(p.address) === key) ?? {};
+	const result = records[deal.id]?.result;
+	return trimmed(result ? { ...saved, result } : saved);
 }
 
 export function exportDeals() {
@@ -463,9 +499,11 @@ export function importDeal(doc) {
 			saveProperty(doc.snapshot);
 	}
 	const records = readRecords();
+	const result = doc.kind === 'result' ? doc.snapshot : doc.snapshot?.result;
+	if (doc.kind === 'property' && result) setSavedNumbers(doc.snapshot.address, result.values ?? {});
 	records[doc.key] = {
 		...(records[doc.key] ?? {}),
-		...(doc.kind === 'result' ? { result: doc.snapshot } : {}),
+		...(result ? { result } : {}),
 		stage: doc.stage,
 		pursue: {},
 		checks: doc.checks ?? {},

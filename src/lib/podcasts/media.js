@@ -1,14 +1,11 @@
 import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
 
-export const MEDIA_TABS = [
-	{ id: 'podcasts', label: 'Podcasts', icon: 'podcasts' },
-	{ id: 'books', label: 'Books', icon: 'book' },
-	{ id: 'freebies', label: 'Freebies', icon: 'download' },
-	{ id: 'social', label: 'Social media', icon: 'chat' },
-	{ id: 'partners', label: 'Partners', icon: 'people' }
-];
-
-export const mediaTab = (id) => (MEDIA_TABS.some((tab) => tab.id === id) ? id : MEDIA_TABS[0].id);
+export const MOVED_TABS = {
+	books: '/learn?view=books',
+	freebies: '/learn?view=freebies',
+	partners: '/companies',
+	social: '/podcasts#social'
+};
 
 const book = (id, name, note, more = {}) => ({
 	id,
@@ -92,6 +89,7 @@ export const PARTNERS = [
 		name: 'The One Brokerage',
 		text: 'Home loans for buyers and investors: primary residence, conventional, FHA, VA, DSCR, hard money and HELOC.',
 		fine: `${COMPANY_NOTE} ${LENDING_NOTICE}`,
+		more: 'You will see it on loan questions in the calculators and on Mortgage Monday.',
 		logo: '/partners/one-brokerage.png',
 		label: 'Talk to a loan officer',
 		href: 'https://www.theonebrokerage.com'
@@ -101,6 +99,7 @@ export const PARTNERS = [
 		name: 'Coast to Coast Getaways',
 		text: 'Furnished short and mid-term stays, and management for owners.',
 		fine: COMPANY_NOTE,
+		more: 'You will see it on the short-term and mid-term rental calculators.',
 		logo: '/partners/coast-to-coast.webp',
 		label: 'Visit Coast to Coast',
 		href: 'https://coasttocoastgetaways.com'
@@ -118,6 +117,7 @@ export const PARTNERS = [
 		name: 'The DG Mastermind',
 		text: 'A paid membership group for investors who want to work with David directly: weekly group calls, deal reviews, portfolio architecture and mindset coaching.',
 		fine: COMPANY_NOTE,
+		more: 'It is listed on the Mentorship page.',
 		logo: '/brand/dg-mastermind-lion.png',
 		label: 'See the mastermind',
 		href: 'https://davidgreenemastermind.com'

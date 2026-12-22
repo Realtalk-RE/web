@@ -48,8 +48,8 @@
 				{
 					id: 'doors',
 					icon: 'briefcase',
-					label: 'Deal funnel',
-					onclick: () => goto('/portfolio')
+					label: 'My doors',
+					onclick: () => goto('/me/profile?tab=doors')
 				},
 				{ id: 'account', icon: 'key', label: 'Account', onclick: open('account') },
 				{ id: 'billing', icon: 'billing', label: 'Plan and billing', onclick: open('billing') }

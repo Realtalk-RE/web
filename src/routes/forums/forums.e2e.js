@@ -59,7 +59,7 @@ test('renders a live post with its poll and calculation', async ({ page }) => {
 	await expect(post.getByText('8 votes · Ends in 20h')).toBeVisible();
 	const receipt = post.getByRole('article', { name: 'Cash flow receipt' });
 	await expect(receipt).toBeVisible();
-	await expect(receipt.getByText('−$194', { exact: true })).toBeVisible();
+	await expect(receipt.getByText('−$641', { exact: true }).first()).toBeVisible();
 	await expect(post.getByRole('button', { name: 'Like' })).toHaveText('4');
 	await expect(post.getByRole('button', { name: 'More' })).toHaveCount(0);
 });
@@ -67,7 +67,7 @@ test('renders a live post with its poll and calculation', async ({ page }) => {
 test('signed-out interactions send the visitor to sign in', async ({ page }) => {
 	await page.goto('/forums');
 	await page.getByRole('button', { name: 'Like' }).first().click();
-	await expect(page).toHaveURL(/\/auth/);
+	await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
 });
 
 test('a failing feed offers a retry', async ({ page }) => {
@@ -172,5 +172,5 @@ test('signed-out verdict votes send the visitor to sign in', async ({ page }) =>
 		.getByRole('region', { name: 'Latest in every forum feed' })
 		.getByRole('button', { name: 'Counter' })
 		.click();
-	await expect(page).toHaveURL(/\/auth/);
+	await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
 });

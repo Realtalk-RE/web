@@ -1,12 +1,10 @@
 <script>
-	import FunnelTabs from '#lib/vault/FunnelTabs.svelte';
 	import { onMount } from 'svelte';
 	import { takeVaultDraft } from '#lib/vault/deals.js';
 	import { tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
-	import PageSheet from '#lib/PageSheet.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import HoldingsTable from '#lib/components/HoldingsTable/HoldingsTable.svelte';
@@ -48,7 +46,7 @@
 		removeGuest,
 		setPortfolioMode
 	} from '#lib/portfolio/guest.js';
-	import { VALUE_FIELD, editStep, returnPath } from '#lib/portfolio/edit.js';
+	import { DOORS_HREF, VALUE_FIELD, editStep, returnPath } from '#lib/portfolio/edit.js';
 	import {
 		HOLDING_COLUMNS,
 		PORTFOLIO_GROUPS,
@@ -293,7 +291,7 @@
 		} else {
 			hideForm();
 			notice = MISSING_PROPERTY;
-			goto('/portfolio', { replace: true, reset: false });
+			goto(DOORS_HREF, { replace: true, reset: false });
 		}
 	}
 
@@ -307,6 +305,7 @@
 		formError = '';
 		submitted = false;
 		formOpen = true;
+		if (!property && properties.length) townExpanded = true;
 		revealForm(focusValue);
 	}
 
@@ -320,6 +319,7 @@
 	}
 
 	function hideForm() {
+		townExpanded = false;
 		formOpen = false;
 		editingId = '';
 	}
@@ -347,7 +347,7 @@
 			return false;
 		}
 		if (page.url.searchParams.has('edit')) {
-			await goto('/portfolio', { replace: true, reset: false });
+			await goto(DOORS_HREF, { replace: true, reset: false });
 		}
 		await restoreFocus();
 		return true;
@@ -432,8 +432,6 @@
 		openForm();
 	}
 </script>
-
-<svelte:head><title>My doors · RealTalk</title></svelte:head>
 
 {#snippet skeleton()}
 	<SkeletonGroup label="Loading your portfolio">
@@ -598,21 +596,16 @@
 	</form>
 {/snippet}
 
-<PageSheet title="Deal funnel" ruled={false}>
-	{#snippet toolbar()}
-		<div class="portfolio__toolbar">
-			<FunnelTabs active="doors" />
-			<SortMenu
-				label="Portfolio"
-				options={MODES}
-				actions={demo ? NEW_PORTFOLIO : []}
-				value={mode}
-				onchange={changeMode}
-				onaction={startMine}
-			/>
-		</div>
-	{/snippet}
-	{#snippet action()}
+<section class="portfolio" aria-label="My doors">
+	<div class="portfolio__tools">
+		<SortMenu
+			label="Portfolio"
+			options={MODES}
+			actions={demo ? NEW_PORTFOLIO : []}
+			value={mode}
+			onchange={changeMode}
+			onaction={startMine}
+		/>
 		{#if !demo && (canAdd || pending)}
 			<Button
 				id={ADD_BUTTON_ID}
@@ -624,7 +617,7 @@
 				Add property
 			</Button>
 		{/if}
-	{/snippet}
+	</div>
 
 	{#if !authKnown || !mode}
 		<div class="portfolio__layout">
@@ -801,7 +794,7 @@
 			</div>
 		</div>
 	{/if}
-</PageSheet>
+</section>
 
 <div class="portfolio__confirm">
 	<ConfirmDialog
@@ -813,6 +806,19 @@
 </div>
 
 <style>
+	.portfolio {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		min-width: 0;
+	}
+	.portfolio__tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--rt-space-3);
+	}
 	.portfolio__sample {
 		display: flex;
 		justify-content: center;
@@ -1028,14 +1034,7 @@
 		gap: var(--rt-space-5);
 		min-width: 0;
 	}
-	.portfolio__town .portfolio__cards {
-		grid-template-columns: minmax(0, 1fr);
-	}
 	@media (min-width: 1024px) {
-		.portfolio__overview {
-			grid-template-columns: minmax(0, 1fr) 20rem;
-			column-gap: var(--rt-space-6);
-		}
 		.portfolio__chart {
 			min-width: 0;
 		}
@@ -1054,7 +1053,7 @@
 		gap: var(--rt-space-4);
 	}
 	@media (min-width: 768px) {
-		.portfolio__cards:not(.portfolio__town .portfolio__cards) {
+		.portfolio__cards {
 			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 		}
 	}
@@ -1118,12 +1117,5 @@
 	}
 	.portfolio__confirm :global(.rt-confirm__title) {
 		overflow-wrap: anywhere;
-	}
-	.portfolio__toolbar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--rt-space-3);
 	}
 </style>

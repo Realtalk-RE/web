@@ -214,25 +214,24 @@
 
 				<div class="rt-thread-composer__main">
 					<div class="rt-thread-composer__who">
-						<span class="rt-thread-composer__handle">{handle}</span>
-						{#if mode === 'new'}
-							<Icon name="chevron-right" size={16} />
-							<div class="rt-thread-composer__forums" role="radiogroup" aria-label="Forum">
-								{#each forums as forum (forum.id)}
-									<button
-										type="button"
-										role="radio"
-										class="rt-thread-composer__chip"
-										aria-checked={draft.category === forum.id}
-										onclick={() => (draft.category = forum.id)}
-									>
-										<img src={forum.icon} alt="" width="16" height="16" />{forum.label}
-									</button>
-								{/each}
-							</div>
-						{/if}
+						{#if handle}<span class="rt-thread-composer__handle">{handle}</span>{/if}
 						{#if draft.cityLabel.trim()}<Tag kind="city" size="plain" label={draft.cityLabel.trim()} />{/if}
 					</div>
+					{#if mode === 'new'}
+						<div class="rt-thread-composer__forums" role="radiogroup" aria-label="Forum">
+							{#each forums as forum (forum.id)}
+								<button
+									type="button"
+									role="radio"
+									class="rt-thread-composer__chip"
+									aria-checked={draft.category === forum.id}
+									onclick={() => (draft.category = forum.id)}
+								>
+									<img src={forum.icon} alt="" width="16" height="16" />{forum.label}
+								</button>
+							{/each}
+						</div>
+					{/if}
 
 					<label class="rt-thread-composer__hidden" for="rt-thread-composer-text-{uid}">
 						{mode === 'edit' ? 'Edit your post' : 'Write a post'}
@@ -514,8 +513,11 @@
 	}
 
 	.rt-thread-composer__body {
+		display: flex;
+		flex-direction: column;
 		flex: 1;
 		min-height: 0;
+		overflow-x: hidden;
 		overflow-y: auto;
 		padding: var(--rt-space-5) 1.5rem 0.5rem;
 	}
@@ -558,19 +560,30 @@
 		font-weight: 600;
 		color: var(--rt-ink);
 	}
+	.rt-thread-composer__who:empty {
+		display: none;
+	}
 	.rt-thread-composer__forums {
 		display: flex;
-		flex-wrap: wrap;
 		gap: var(--rt-space-2);
+		margin-right: -1.5rem;
+		padding-right: 1.5rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.rt-thread-composer__forums::-webkit-scrollbar {
+		display: none;
 	}
 	.rt-thread-composer__chip {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--rt-space-2);
+		flex: none;
 		height: 2rem;
 		padding: 0 0.75rem;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
+		white-space: nowrap;
 		background: var(--rt-wash);
 		color: var(--rt-ink);
 		font: inherit;
@@ -788,9 +801,12 @@
 	.rt-thread-composer__add {
 		display: flex;
 		align-items: center;
+		align-self: flex-start;
 		gap: var(--rt-space-5);
-		padding: 0 0 1rem var(--rt-space-3);
+		margin-bottom: var(--rt-space-3);
+		padding: var(--rt-space-2) var(--rt-space-4) var(--rt-space-2) var(--rt-space-3);
 		border: 0;
+		border-radius: var(--rt-radius-pill);
 		background: none;
 		color: var(--rt-ink-2);
 		font: inherit;
@@ -850,6 +866,10 @@
 		}
 		.rt-thread-composer__calc-fields {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.rt-thread-composer__forums {
+			margin-right: -1rem;
+			padding-right: 1rem;
 		}
 	}
 </style>

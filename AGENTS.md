@@ -2,6 +2,10 @@
 
 The hub `AGENTS.md` (`../../AGENTS.md` from this repo root, or https://github.com/Realtalk-RE/realtalk) is the master copy of the shared rules and production warnings. This file carries only what is specific to this repo.
 
+## Developing
+
+`pnpm install`, then `pnpm dev`. `pnpm dev` and `pnpm build` first run `pnpm sync`. In `pnpm dev`, Vite forwards `/api/*` to the Rust API on `localhost:8080`. `pnpm test` runs `test:unit`, then builds the site, serves it on port 4173 and runs every Playwright `*.e2e.js` file under `tests/` and `src/routes/`.
+
 ## Checks
 
 `pnpm lint` runs every mechanical rule: `sync:check` (the copies of `../../systems/design` and COETMap have not drifted), `design:check` (no hand-rolled color, type, spacing, radius, shadow, motion or z-index, no raw form element or hand-built overlay outside `src/lib/components/`), `comments:check` (no comment in any tracked file), prettier and eslint. The hooks in `.claude/hooks/` block the same design and layout cases as they are written. Run `pnpm lint` and `pnpm test` before calling work done.
@@ -30,6 +34,62 @@ Every empty box a member fills in shows a suggested value in gray whenever we ca
 `pnpm pages:check` opens every page at 390px and 1440px on the mock site, starting server-mock and web-mock itself if they are off. No UI change is done until it passes. Add new pages to the list in `scripts/check-pages.js`. When the owner reports a visual fault it missed, teach `scripts/page-faults.js` to catch it, with a planted example, in the same change as the fix.
 
 `.githooks/pre-push` runs it on every push and stops the push when it fails. It takes several minutes, so push in the background or with a 10 minute timeout. Never skip it with `--no-verify`; fix the page. It checks the files on disk, including unsaved work from other chats. A fresh clone turns it on once with `git config core.hooksPath .githooks`.
+
+## Market research data
+
+Learn › Markets is served from JSON files in `src/lib/server/research/`, built from free public data. Downloads are cached in `.cache/research/` (not committed); add `--refresh` to download again.
+
+| Command                           | Writes                                        | Key in `.env`                                                                                         |
+| --------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `pnpm research:build`             | `markets.json` and `hoods.json`               | optional `BLS_API_KEY` for job growth, free from https://data.bls.gov/registrationEngine/             |
+| `node scripts/research/crime.mjs` | `.cache/research/crime-by-county.json`        | `DATA_GOV_API_KEY`, free from https://api.data.gov/signup/. Run it before `research:build` for crime. |
+| `pnpm research:trends`            | `trends.json`, the monthly Your market charts | none                                                                                                  |
+| `pnpm research:summaries`         | `summaries.json`                              | `ANTHROPIC_API_KEY`                                                                                   |
+
+`AIRBTICS_API_KEY` in `.env.example` (short-term rental data) comes from https://app.airbtics.com/api-dashboard; no script reads it yet.
+
+## Deploying to Railway
+
+Railway builds this repo (`Realtalk-RE/web`) with the `Dockerfile`. The settings for
+`Web | realtalk` and `Web | davids` are in `.railway/railway.ts`. Pushing does not apply them.
+With Railway CLI 5.42.1 or newer, linked to the `production` environment:
+
+```bash
+npm install --prefix .railway
+railway config plan
+railway config apply
+```
+
+`railway.json` stays until that file has been applied; Railway stops reading it on 2027-01-01.
+The repo has to build on its own, so nothing in it may point outside this folder:
+
+- **Design system.** `scripts/sync-design.js` copies the web files from `../../systems/design`
+  into `src/lib/components` and `src/lib/styles` as real, committed files. It runs before
+  every `dev` and `build`. Never edit the copies; edit `systems/design`, then run
+  `pnpm design:sync` and commit. `pnpm sync:check` fails when the copies have drifted.
+- **Map library.** `scripts/sync-coet-map.js` does the same for `@coet/map`, copying
+  `~/COET/Libraries/COETMap` into `vendor/coet-map`. Update with `pnpm vendor:sync`.
+- **No build-time variables.** Every variable in `src/env.js` is read when the server starts,
+  so the image builds without secrets.
+
+Service settings:
+
+| Setting        | Value                                                          |
+| -------------- | -------------------------------------------------------------- |
+| Root Directory | empty (the repo root)                                          |
+| Builder        | Dockerfile (from `.railway/railway.ts`)                        |
+| Target port    | the port in `railway logs \| grep -i listening`, normally 8080 |
+
+Service variables (runtime):
+
+| Variable                                                          | Value                                                                                             |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `API_ORIGIN`                                                      | the Rust API's private address, e.g. `http://${{Server \| realtalk.RAILWAY_PRIVATE_DOMAIN}}:8080` |
+| `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`                | the production Clerk keys                                                                         |
+| `PUBLIC_STRIPE_PRICE_ID_MONTHLY`, `PUBLIC_STRIPE_PRICE_ID_YEARLY` | the Stripe price IDs                                                                              |
+
+The browser calls `/api/*` on the web's own domain. `src/hooks.server.js` forwards those
+requests to `API_ORIGIN`; in `pnpm dev`, Vite forwards them to `localhost:8080`.
 
 ## Production warnings
 

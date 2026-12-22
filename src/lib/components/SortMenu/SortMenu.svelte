@@ -11,7 +11,8 @@
 		heading = false,
 		selected = undefined,
 		summary = '',
-		size = 'meta'
+		size = 'meta',
+		align = 'start'
 	} = $props();
 
 	const multiple = $derived(Array.isArray(selected));
@@ -88,6 +89,7 @@
 	{#if open}
 		<ul
 			class="rt-sort-menu__list"
+			class:rt-sort-menu__list--end={align === 'end'}
 			role="listbox"
 			aria-label={label}
 			aria-multiselectable={multiple || undefined}
@@ -211,6 +213,10 @@
 		corner-shape: var(--rt-corner-shape);
 		box-shadow: var(--rt-shadow-lift);
 	}
+	.rt-sort-menu__list--end {
+		left: auto;
+		right: 0;
+	}
 
 	.rt-sort-menu__rule {
 		height: 1px;
@@ -230,6 +236,7 @@
 		font-size: var(--rt-body-size);
 		font-weight: 600;
 		text-align: left;
+		white-space: nowrap;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;

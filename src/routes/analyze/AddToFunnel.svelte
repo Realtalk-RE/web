@@ -4,9 +4,9 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { getDeal } from '#lib/vault/deals.js';
-	import { isSaved, saveDeal } from './dealSave.svelte.js';
+	import { isSaved, saveDeal, savedHref } from './dealSave.svelte.js';
 
-	let { calculator, values, title = '' } = $props();
+	let { calculator, values, title = '', label = 'Create deal card', onsave } = $props();
 
 	const added = $derived(isSaved(calculator, values));
 	const fromDeal = $derived.by(() => {
@@ -22,27 +22,27 @@
 		}
 	});
 
-	const add = () => saveDeal(calculator, values, title);
+	const add = () => (onsave ? onsave() : saveDeal(calculator, values, title));
 </script>
 
-{#if browser && ran && !fromDeal}
+{#if browser && ran && (onsave || !fromDeal)}
 	<section class="add-funnel" aria-label="Deal funnel">
 		{#if added}
-			<Button variant="primary" size="large" href="/track"
+			<Button variant="primary" size="large" href={savedHref()}
 				><Icon name="arrow-right" size={20} /> See your deal card</Button
 			>
 		{:else}
 			<Button variant="primary" size="large" onclick={add}
-				><Icon name="plus" size={20} /> Create deal card</Button
+				><Icon name="plus" size={20} /> {label}</Button
 			>
 		{/if}
 		<span class="add-funnel__text">
 			{#if added}
-				<b>Deal card saved to your Watchlist.</b>
+				<b>Deal card saved to your Deal funnel.</b>
 				<span>The receipt is saved with it. Track it through Analyze, Offer and Escrow.</span>
 			{:else}
 				<b>Want to keep tracking this deal?</b>
-				<span>Create a deal card with this receipt and keep it in your Watchlist.</span>
+				<span>Save a deal card with this receipt to Analyze in your Deal funnel.</span>
 			{/if}
 		</span>
 		<img

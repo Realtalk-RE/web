@@ -5,9 +5,10 @@
 	import { loadDealOfTheWeek, loadFacts, loadLiveEvents } from '#lib/home/feedSources.js';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
-	import { tickerItems } from './tickerItems.js';
+	import { fedCountdown, tickerItems } from './tickerItems.js';
 
-	let items = $state(tickerItems({ fed: fedWatch(new Date()) }));
+	const fed = fedCountdown(fedWatch(new Date()));
+	let items = $state(tickerItems());
 	let paused = $state(false);
 
 	$effect(() => {
@@ -23,7 +24,6 @@
 			items = tickerItems({
 				news,
 				rates: rates?.rates ?? [],
-				fed: fedWatch(new Date()),
 				deal,
 				facts,
 				events
@@ -62,9 +62,17 @@
 		aria-label="RealTalk ticker"
 		style:--ticker-count={items.length}
 	>
-		<div class="ticker__track">
-			{@render run(false)}
-			{@render run(true)}
+		{#if fed}
+			<a class="ticker__fed" href={fed.href} title={fed.title} aria-label="{fed.title}. {fed.text}">
+				<b>{fed.label}</b>
+				<span>{fed.text}</span>
+			</a>
+		{/if}
+		<div class="ticker__window">
+			<div class="ticker__track">
+				{@render run(false)}
+				{@render run(true)}
+			</div>
 		</div>
 		<div class="ticker__pause">
 			<Button
@@ -94,6 +102,36 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink);
+	}
+	.ticker__fed {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-2) var(--rt-space-3) var(--rt-space-2) var(--rt-gutter);
+		background: var(--rt-cta);
+		color: var(--rt-on-cta);
+		white-space: nowrap;
+		text-decoration: none;
+	}
+	.ticker__fed b {
+		font-weight: var(--rt-weight-semibold);
+	}
+	.ticker__fed span {
+		font-variant-numeric: tabular-nums;
+	}
+	.ticker__fed:hover span {
+		text-decoration: underline;
+	}
+	.ticker__fed:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
+	}
+	.ticker__window {
+		flex: 1;
+		min-width: 0;
+		margin-left: var(--rt-space-3);
+		overflow: hidden;
 	}
 	.ticker__track {
 		display: flex;
@@ -174,7 +212,7 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.ticker {
+		.ticker__window {
 			overflow-x: auto;
 		}
 		.ticker__track {
