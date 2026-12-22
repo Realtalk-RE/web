@@ -16,6 +16,11 @@ type their own. Only suggest a number we can work out accurately. The same
 goes for copy that sends users to find a number elsewhere (a city fee, a
 quote): it also gives a typical figure to start from.
 
+On the one-question-at-a-time pages, `keepSuggestion.js` decides when Next works on
+a gray number. A gray number that differs from what a blank answer uses is only an
+example: list it in `EXAMPLE_ONLY` and Next stays off. A price, rate, rent or
+expenses is always typed.
+
 ## Answering and results
 
 - Every question shows its help text: under the question in "One at a time", and for the box you're in under its group in "All at once".
@@ -349,6 +354,8 @@ it’s given one.
   0.70%, 0.53%, 0.38% or 0.20% of the loan a year for 3–4.99%, 5–9.99%,
   10–14.99% and 15–19.99% down (Arch MI 2026 card, 740–759 credit), and $0 at 20%.
   It counts in the monthly payment and comes out of cash flow.
+  Better Than Cash Flow and **Over time** stop charging it the year after the loan
+  falls to 80% of the price.
 
 ## Flip and BRRRR (`flip.js`, `brrrr.js`, through `fixes.js`)
 

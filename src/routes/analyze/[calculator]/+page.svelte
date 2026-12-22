@@ -76,6 +76,7 @@
 	import { onMount, tick, mount, unmount, untrack } from 'svelte';
 	import AllFields from '../AllFields.svelte';
 	import QuickCalc from '../QuickCalc.svelte';
+	import { keepSuggestion } from '#lib/calculators/keepSuggestion.js';
 	import { marketRates } from '#lib/calculators/marketLookup.js';
 	import { roundGuess } from '#lib/calculators/marketRates.js';
 	import DealStepBar from '../DealStepBar.svelte';
@@ -118,6 +119,40 @@
 		return () => {
 			live = false;
 		};
+	});
+
+	$effect(() => {
+		if (!stepping || quick) return;
+		const current = calculator.steps[step];
+		const typed = !['', undefined, null].includes(values[current?.key]);
+		const kept = keepSuggestion(calculator, current, values);
+		const undo = new AbortController();
+		tick().then(() => {
+			const card = undo.signal.aborted ? null : document.querySelector('.rt-calculator__stepping');
+			const next = card?.querySelector('.rt-calc-step__row .rt-button');
+			if (!next) return;
+			next.disabled = !typed && !kept;
+			if (!kept) return;
+			const keep = async (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+				undo.abort();
+				if (kept.skip) {
+					card.querySelector('.rt-calc-step__foot .rt-button--tint')?.click();
+					return;
+				}
+				values = { ...values, [current.key]: kept.value };
+				await tick();
+				next.click();
+			};
+			next.addEventListener('click', keep, { signal: undo.signal });
+			card
+				.querySelector('.rt-calc-step__field input')
+				?.addEventListener('keydown', (event) => event.key === 'Enter' && keep(event), {
+					signal: undo.signal
+				});
+		});
+		return () => undo.abort();
 	});
 
 	$effect(() => {

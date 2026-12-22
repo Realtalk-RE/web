@@ -1,7 +1,7 @@
 import { formatValue, mortgagePayment } from '#lib/components/Calculator/calculators.js';
 import { termStep, termYears } from '#lib/components/Calculator/cashFlow.js';
 import { closingOn } from './loan.js';
-import { pmiOn } from './costs.js';
+import { PMI_ENDS_AT, pmiOn } from './costs.js';
 
 const num = (v, fallback = 0) =>
 	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
@@ -502,7 +502,7 @@ const PILLARS = [
 	['buy', 'Buy equity', 'Bought below what it’s worth'],
 	['forced', 'Forced equity', 'Value the rehab adds beyond its cost'],
 	['natural', 'Appreciation', 'Your market’s growth or the national average, whichever is greater'],
-	['cashFlow', 'Cash flow', 'Rent left after every bill and the mortgage'],
+	['cashFlow', 'Cash flow', 'Rent left after every bill, the mortgage and any mortgage insurance'],
 	['forcedCash', 'Forced cash flow', 'Higher rent after improvements'],
 	['rentGrowth', 'Rent growth', 'Rents rising faster than expenses'],
 	['tax', 'Tax savings', 'Depreciation, straight-line over 27.5 years'],
@@ -572,9 +572,10 @@ const btcfCalculator = {
 				'What will the rehab cost?',
 				'$',
 				'',
-				'40,000',
+				'0',
 				true
 			),
+			zeroOk: true,
 			guess: () => 0
 		},
 		{
@@ -646,6 +647,7 @@ const btcfCalculator = {
 				true
 			),
 			decimal: true,
+			keep: true,
 			guess: (v) => marketGuess(v.marketApp, BTCF.appreciation)
 		},
 		{
@@ -660,6 +662,7 @@ const btcfCalculator = {
 				true
 			),
 			decimal: true,
+			keep: true,
 			guess: (v) => marketGuess(v.marketRent, BTCF.rentGrowth)
 		},
 		{
@@ -734,7 +737,9 @@ const btcfCalculator = {
 		const loan = price * (1 - downPercent / 100);
 		const closing = closingOn(loan, values);
 		const P = mortgagePayment(loan, rate, years);
-		const debt = (y) => (y <= years ? P * 12 : 0);
+		const pmi = pmiOn(loan, downPercent, values);
+		const owesPmi = (y) => balanceAfter(loan, rate, years, (y - 1) * 12) > price * PMI_ENDS_AT;
+		const debt = (y) => (y <= years ? P * 12 + (owesPmi(y) ? pmi * 12 : 0) : 0);
 		let debtOver = 0;
 		for (let y = 1; y <= t; y++) debtOver += debt(y);
 		const start = rehab > 0 ? arv : asIs;
@@ -832,7 +837,7 @@ const btcfCalculator = {
 			buy: ['price', 'asIs'],
 			forced: ['asIs', 'rehab', 'arv'],
 			natural: ['asIs', 'arv', 'marketGrowth'],
-			cashFlow: ['rent', 'expenses', 'price', 'down', 'rate'],
+			cashFlow: ['rent', 'expenses', 'price', 'down', 'rate', 'pmi'],
 			forcedCash: ['rentAfter', 'expensesAfter'],
 			rentGrowth: ['rentAfter', 'expensesAfter', 'rentGrowth'],
 			tax: ['price', 'rehab', 'taxBracket'],

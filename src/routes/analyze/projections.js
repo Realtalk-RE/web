@@ -9,7 +9,7 @@ import { loanBalance } from '#lib/calculators/dealScore.js';
 import { closingOn, pmiFor } from '#lib/calculators/loan.js';
 import { BRRRR } from '#lib/calculators/brrrr.js';
 import { FLIP } from '#lib/calculators/flip.js';
-import { OWNER_LIVES_THERE, withCostsFilled } from '#lib/calculators/costs.js';
+import { OWNER_LIVES_THERE, PMI_ENDS_AT, withCostsFilled } from '#lib/calculators/costs.js';
 
 export const horizons = [5, 10, 20, 30];
 
@@ -17,7 +17,6 @@ const HISTORY_URL = '/data/market-history.json';
 const LOW_PERCENTILE = 0.1;
 const HIGH_PERCENTILE = 0.9;
 const TYPICAL_PERCENTILE = 0.5;
-const PMI_ENDS_AT = 0.8;
 
 const strategyOrder = ['cash-flow', 'brrrr', 'house-hack', 'flip'];
 

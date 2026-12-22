@@ -73,3 +73,22 @@ test('tax savings follow the bracket, 24% when blank', () => {
 	);
 	assert.match(btcf.run(base).note, /24% tax bracket/);
 });
+
+test('PMI comes out of cash flow until the loan falls to 80% of the price', () => {
+	const low = { ...base, down: '10', hold: '10' };
+	const none = btcf.figures({ ...low, pmi: '0' });
+	const typed = btcf.figures({ ...low, pmi: '100' });
+	const gap = none.pillars.cashFlow - typed.pillars.cashFlow;
+	assert.equal(Math.round(gap), 100 * 12 * 9);
+	assert.equal(Math.round(none.total - typed.total), Math.round(gap));
+	assert.ok(typed.yearly < none.yearly);
+	assert.ok(btcf.figures(low).total < none.total);
+});
+
+test('with 20% or more down there is no PMI', () => {
+	for (const down of ['20', '25'])
+		assert.equal(
+			btcf.figures({ ...base, down }).total,
+			btcf.figures({ ...base, down, pmi: '0' }).total
+		);
+});

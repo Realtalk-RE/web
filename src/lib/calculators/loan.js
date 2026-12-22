@@ -103,7 +103,7 @@ export function withLoan(calculator) {
 		question: 'What’s the PMI each month?',
 		prefix: '$',
 		suffix: '/mo',
-		placeholder: '',
+		placeholder: '0',
 		canSkip: true,
 		skipLabel: 'Work it out from my down payment',
 		zeroOk: true,

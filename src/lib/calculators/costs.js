@@ -115,6 +115,7 @@ export const PMI_BANDS = [
 	{ below: 15, rate: 0.38 },
 	{ below: 20, rate: 0.2 }
 ];
+export const PMI_ENDS_AT = 0.8;
 export const COST_SOURCES =
 	'Property tax: Tax Foundation, 2024 effective rates by state. Insurance: Insurance.com 2026 state averages, plus 25% for a landlord policy. PMI: Arch MI 2026 rate card, 740–759 credit.';
 
