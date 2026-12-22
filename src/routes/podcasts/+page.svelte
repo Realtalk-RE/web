@@ -1,5 +1,7 @@
 <script>
 	import ShowsGrid from '#lib/podcasts/ShowsGrid.svelte';
+	import ShowLogos from '#lib/podcasts/ShowLogos.svelte';
+	import { episodesNamed, logoShow } from '#lib/podcasts/showLogos.js';
 	import Seo from '#lib/Seo.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -25,7 +27,7 @@
 	let shown = $state(PAGE_SIZE);
 
 	const activeId = $derived(page.url.searchParams.get('show') ?? ALL_EPISODES);
-	const activeShow = $derived(shows.find((s) => s.id === activeId));
+	const activeShow = $derived(shows.find((s) => s.id === activeId) ?? logoShow(activeId));
 	const headTitle = $derived(
 		activeId === ALL_EPISODES || !activeShow ? 'Podcasts' : activeShow.name
 	);
@@ -39,12 +41,18 @@
 			.finally(() => (showsLoading = false));
 	});
 
+	async function loadEpisodes(showId) {
+		const named = logoShow(showId);
+		if (!named || (await listShows()).some((s) => s.id === showId)) return listEpisodes(showId);
+		return episodesNamed(named, await listEpisodes(ALL_EPISODES));
+	}
+
 	$effect(() => {
 		const showId = activeId;
 		loading = true;
 		failed = false;
 		shown = PAGE_SIZE;
-		listEpisodes(showId)
+		loadEpisodes(showId)
 			.then((loaded) => {
 				if (showId === activeId) episodes = loaded;
 			})
@@ -82,6 +90,8 @@
 
 <PageSheet>
 	{#if activeId === ALL_EPISODES || !activeShow}<h1 class="podcasts__sr-title">{headTitle}</h1>{/if}
+
+	<ShowLogos active={activeId} />
 
 	{#if showsLoading}
 		<div class="podcasts__shows">
@@ -162,7 +172,7 @@
 		{/if}
 	{:else}
 		<EmptyState
-			fill
+			fill={activeId === ALL_EPISODES}
 			icon="podcasts"
 			title="No episodes yet"
 			note="New episodes show up here as soon as they're on YouTube."
