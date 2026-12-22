@@ -18,7 +18,7 @@ import {
 test('the menu skips Feed, and keeps the other tabs in tab order', () => {
 	assert.deepEqual(
 		MENU.map((group) => group.id),
-		['forums', 'analyze', 'doors', 'map', 'learn', 'podcasts']
+		['forums', 'analyze', 'doors', 'map', 'learn', 'podcasts', 'connect']
 	);
 	for (const group of MENU) assert.ok(group.items.length, group.label);
 });
@@ -108,6 +108,8 @@ test('the menu selects the one link that best matches the address', () => {
 	assert.equal(selected('/analyze/cash-flow'), '/analyze/cash-flow');
 	assert.equal(selected('/analyze/cash-flow?method=brrrr'), '/analyze/cash-flow?method=brrrr');
 	assert.equal(selected('/deals'), '/deals');
+	assert.equal(selected('/connect?city=Austin%2C+TX'), '/connect');
+	assert.equal(selected('/connect#meetups'), '/connect#meetups');
 	assert.equal(selected('/deals/stage/offer'), '/deals/stage/offer');
 	assert.equal(selected('/map/markets/compare'), '/map/markets/compare');
 	assert.equal(selected('/markets/AUS'), '/markets');

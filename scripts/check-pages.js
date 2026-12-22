@@ -20,6 +20,8 @@ const PAGES = [
 	'/ask',
 	'/behind-the-shine',
 	'/companies',
+	'/connect',
+	'/connect?city=Phoenix%2C+AZ',
 	'/deals',
 	'/feedback',
 	'/guides',

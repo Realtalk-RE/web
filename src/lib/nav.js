@@ -8,7 +8,8 @@ export const SECTIONS = [
 	{ id: 'track', label: 'Track', href: '/track', icon: 'bookmark' },
 	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
-	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'podcasts' }
+	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'podcasts' },
+	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' }
 ];
 
 export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' };
@@ -87,6 +88,10 @@ const MENU_ITEMS = {
 		{ label: 'Property management', href: '/learn/property-management' }
 	],
 	forums: [{ label: 'All forums', href: '/forums' }],
+	connect: [
+		{ label: 'Members near you', href: '/connect' },
+		{ label: 'Meetups', href: '/connect#meetups' }
+	],
 	podcasts: [
 		{ label: 'All episodes', href: '/podcasts' },
 		{ label: 'The Greene Room (live)', href: '/live' },
@@ -133,7 +138,7 @@ export function footerColumns({ beta = false } = {}) {
 	return [
 		{
 			title: 'Read',
-			links: [section('feed'), section('forums'), section('podcasts')]
+			links: [section('feed'), section('forums'), section('podcasts'), section('connect')]
 		},
 		{
 			title: 'Tools',
