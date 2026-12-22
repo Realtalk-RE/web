@@ -912,7 +912,6 @@
 		return () => (calcFocus.active = false);
 	});
 
-	let chipShaking = $state('');
 	let methodsEl = $state();
 
 	$effect(() => {
@@ -1478,9 +1477,8 @@
 				type="button"
 				role="radio"
 				aria-checked={m.id === methodId}
-				class="quick__chip quick__chip--{outcomes[m.id].state}"
+				class="quick__chip"
 				class:quick__chip--on={m.id === methodId}
-				class:quick__chip--shake={chipShaking === m.id}
 				title={outcomes[m.id].state === 'idle' && outcomes[m.id].needs.length
 					? `Needs ${lowerLabel(outcomes[m.id].needs.join(', '))}`
 					: undefined}
@@ -2812,56 +2810,6 @@
 		50% {
 			opacity: 0.9;
 			box-shadow: 0 0 0 2px var(--rt-cta);
-		}
-	}
-	.quick__chip--works:not(.quick__chip--on),
-	.quick__chip--fails:not(.quick__chip--on) {
-		border-color: var(--chip-color);
-		border-bottom-color: var(--chip-color);
-		background: color-mix(in srgb, var(--chip-color) 16%, var(--rt-paper));
-		color: var(--chip-color);
-	}
-	@media (hover: hover) {
-		.quick__chip--works:hover:not(.quick__chip--on):not(.quick__chip--shake),
-		.quick__chip--fails:hover:not(.quick__chip--on):not(.quick__chip--shake) {
-			background: color-mix(in srgb, var(--chip-color) 28%, var(--rt-paper));
-		}
-	}
-	.quick__chip--works {
-		--chip-color: var(--rt-up);
-	}
-	.quick__chip--fails {
-		--chip-color: var(--rt-error);
-	}
-	.quick__chip.quick__chip--shake,
-	.quick__chip.quick__chip--shake:hover {
-		border-color: var(--rt-error);
-		border-bottom-color: color-mix(in srgb, var(--rt-error) 72%, black);
-		background: var(--rt-error);
-		color: var(--rt-paper);
-		box-shadow: none;
-		animation: quick-chip-shake var(--rt-motion-slow) var(--rt-motion-ease) both;
-	}
-	.quick__chip.quick__chip--shake :global(svg) {
-		color: var(--rt-paper);
-	}
-	@keyframes quick-chip-shake {
-		10%,
-		90% {
-			transform: translateX(-2px);
-		}
-		20%,
-		80% {
-			transform: translateX(4px);
-		}
-		30%,
-		50%,
-		70% {
-			transform: translateX(-6px);
-		}
-		40%,
-		60% {
-			transform: translateX(6px);
 		}
 	}
 	.quick__reason-dot {
