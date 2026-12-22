@@ -1,11 +1,11 @@
 import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
 
 export const MEDIA_TABS = [
-	{ id: 'podcasts', label: 'Podcasts' },
-	{ id: 'books', label: 'Books' },
-	{ id: 'freebies', label: 'Freebies' },
-	{ id: 'social', label: 'Social media' },
-	{ id: 'partners', label: 'Partners' }
+	{ id: 'podcasts', label: 'Podcasts', icon: 'podcasts' },
+	{ id: 'books', label: 'Books', icon: 'book' },
+	{ id: 'freebies', label: 'Freebies', icon: 'download' },
+	{ id: 'social', label: 'Social media', icon: 'chat' },
+	{ id: 'partners', label: 'Partners', icon: 'people' }
 ];
 
 export const mediaTab = (id) => (MEDIA_TABS.some((tab) => tab.id === id) ? id : MEDIA_TABS[0].id);

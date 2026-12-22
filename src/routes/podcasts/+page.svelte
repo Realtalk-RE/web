@@ -2,12 +2,17 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
-	import FeedTabs from '#lib/components/FeedTabs/FeedTabs.svelte';
+	import CategoryTabs from '#lib/components/CategoryTabs/CategoryTabs.svelte';
+	import { ICONS } from '#lib/components/Icon/Icon.svelte';
 	import MediaPanel from '#lib/podcasts/MediaPanel.svelte';
 	import PodcastsPanel from '#lib/podcasts/PodcastsPanel.svelte';
 	import { dragScroll } from '#lib/dragScroll.js';
 	import { MEDIA_TABS, mediaTab } from '#lib/podcasts/media.js';
 
+	const tabs = MEDIA_TABS.map((item) => ({
+		...item,
+		icon: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="${ICONS[item.icon]}"/></svg>`)}`
+	}));
 	const tab = $derived(mediaTab(page.url.searchParams.get('tab')));
 
 	let strip = $state();
@@ -32,7 +37,13 @@
 <PageSheet>
 	<div class="media-tabs rt-bleed" bind:this={strip} use:dragScroll>
 		<div class="media-tabs__row">
-			<FeedTabs tabs={MEDIA_TABS} active={tab} onchange={pickTab} label="Media sections" />
+			<CategoryTabs
+				categories={tabs}
+				active={tab}
+				onchange={pickTab}
+				label="Media sections"
+				size="bar"
+			/>
 		</div>
 	</div>
 	{#if tab === 'podcasts'}
@@ -56,5 +67,13 @@
 	.media-tabs__row {
 		width: max-content;
 		min-width: 100%;
+	}
+	:global([data-theme='dark']) .media-tabs :global(img) {
+		filter: invert(1);
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .media-tabs :global(img) {
+			filter: invert(1);
+		}
 	}
 </style>
