@@ -27,8 +27,8 @@ export const DEAL_STAGES = [
 ];
 
 export const MAP_TABS = [
-	{ id: 'map', label: 'Map', href: '/map' },
 	{ id: 'markets', label: 'Markets', href: '/map/markets' },
+	{ id: 'map', label: 'Map', href: '/map' },
 	{ id: 'compare', label: 'Compare', href: '/map/markets/compare' },
 	{ id: 'recommended', label: 'RealTalk Recommends', href: '/map/markets/recommended' }
 ];

@@ -95,12 +95,12 @@ test('the admin site map stays out of the lists everyone sees', () => {
 	assert.ok(!shared.some((item) => item.href === ADMIN_MAP.href));
 });
 
-test('Map has its own tabs, with Markets second', () => {
+test('Map has its own tabs, with Markets first and Map second', () => {
 	assert.deepEqual(
 		MAP_TABS.map((tab) => tab.label),
-		['Map', 'Markets', 'Compare', 'RealTalk Recommends']
+		['Markets', 'Map', 'Compare', 'RealTalk Recommends']
 	);
-	assert.equal(MAP_TABS[1].href, '/map/markets');
+	assert.equal(MAP_TABS[0].href, '/map/markets');
 });
 
 test('the menu selects the one link that best matches the address', () => {
