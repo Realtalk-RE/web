@@ -1,4 +1,5 @@
 <script>
+	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import { dragScroll } from '#lib/dragScroll.js';
 	import { LOGO_SHOWS } from './showLogos.js';
 
@@ -17,6 +18,10 @@
 </script>
 
 <nav class="show-logos__nav" aria-label="Our shows">
+	<div class="show-logos__head">
+		<SectionHead title="Our show lineup" level={2} size="display" />
+		<p>Topical shows geared towards your RE interests</p>
+	</div>
 	<ul class="show-logos rt-bleed" bind:this={row} use:dragScroll>
 		{#each LOGO_SHOWS as show (show.id)}
 			<li>
@@ -39,6 +44,15 @@
 		--rt-bleed: var(--rt-gutter);
 		min-width: 0;
 	}
+	.show-logos__head {
+		margin-bottom: var(--rt-space-4);
+	}
+	.show-logos__head p {
+		margin: var(--rt-space-1) 0 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink-2);
+	}
 	.show-logos {
 		display: flex;
 		gap: var(--rt-space-3);
@@ -57,6 +71,9 @@
 		width: 16rem;
 	}
 	@media (min-width: 768px) {
+		.show-logos__head {
+			margin-inline: calc(var(--rt-space-4) - var(--rt-gutter));
+		}
 		.show-logos {
 			padding-inline: var(--rt-space-4);
 			scroll-padding-inline: var(--rt-space-4);
