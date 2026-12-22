@@ -1,4 +1,5 @@
-const SHOWS = [
+export const SHOWS = [
+	{ id: 'david-greene-show', name: 'The David Greene Show' },
 	{
 		id: 'real-talk-real-estate',
 		name: 'Real Talk Real Estate',
