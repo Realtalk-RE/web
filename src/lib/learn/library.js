@@ -671,8 +671,8 @@ export const LIBRARY = [
 						},
 						{ label: 'YouTube: @davidgreene24', href: 'https://www.youtube.com/@davidgreene24' },
 						{
-							label: 'TikTok: @davidgreeneofficial',
-							href: 'https://www.tiktok.com/@davidgreeneofficial'
+							label: 'TikTok: @OfficialDavidGreene',
+							href: 'https://www.tiktok.com/@OfficialDavidGreene'
 						},
 						{ label: 'Facebook: @davidgreene24', href: 'https://www.facebook.com/davidgreene24' },
 						{ label: 'X: @davidgreene24', href: 'https://x.com/davidgreene24' },

@@ -59,9 +59,9 @@ export const SOCIALS = [
 	{
 		id: 'tiktok',
 		name: 'TikTok',
-		handle: '@davidgreeneofficial',
+		handle: '@OfficialDavidGreene',
 		icon: 'video',
-		href: 'https://www.tiktok.com/@davidgreeneofficial'
+		href: 'https://www.tiktok.com/@OfficialDavidGreene'
 	},
 	{
 		id: 'facebook',
