@@ -2,10 +2,10 @@ const SHOWS = [
 	{
 		id: 'real-talk-real-estate',
 		name: 'Real Talk Real Estate',
-		logo: '/shows/real-talk-real-estate.webp'
+		logo: '/shows/real-talk-real-estate-white.webp'
 	},
-	{ id: 'mortgage-monday', name: 'Mortgage Monday', logo: '/shows/mortgage-monday.webp' },
-	{ id: 'finance-friday', name: 'Finance Friday', logo: '/shows/finance-friday.webp' },
+	{ id: 'mortgage-monday', name: 'Mortgage Monday', logo: '/shows/mortgage-monday-white.webp' },
+	{ id: 'finance-friday', name: 'Finance Friday', logo: '/shows/finance-friday-white.webp' },
 	{ id: 'seeing-greene', name: 'Seeing Greene' },
 	{ id: 'real-talking', name: 'Real Talking' },
 	{ id: 'deal-deep-dives', name: 'Deal Deep Dives', titles: ['deal deep dive'] },
