@@ -101,6 +101,8 @@ test('Map has its own tabs, with Markets first and Map second', () => {
 		['Markets', 'Map', 'Compare', 'RealTalk Recommends']
 	);
 	assert.equal(MAP_TABS[0].href, '/map/markets');
+	assert.equal(SECTIONS.find((section) => section.id === 'map').href, '/map/markets');
+	for (const tab of MAP_TABS) assert.equal(activeSection(tab.href), 'map');
 });
 
 test('the menu selects the one link that best matches the address', () => {
@@ -116,6 +118,6 @@ test('the menu selects the one link that best matches the address', () => {
 	assert.equal(selected('/guides'), '/guides');
 	assert.equal(selected('/site-map'), '/site-map');
 	assert.equal(selected('/admin'), '/admin');
-	assert.equal(selected('/map'), '');
+	assert.equal(selected('/map'), '/map');
 	assert.equal(selected('/'), '');
 });

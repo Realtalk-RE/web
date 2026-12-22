@@ -6,7 +6,7 @@ export const SECTIONS = [
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
 	{ id: 'track', label: 'Track', href: '/track', icon: 'bookmark' },
-	{ id: 'map', label: 'Map', href: '/map', icon: 'map' },
+	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'podcasts' },
 	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' }
@@ -44,6 +44,7 @@ const calc = (id, label) => ({ label, href: `/analyze/${id}` });
 const MENU_ITEMS = {
 	map: [
 		{ label: 'Markets', href: '/map/markets' },
+		{ label: 'Map', href: '/map' },
 		{ label: 'Compare cities on the map', href: '/map?compare=AUS' },
 		{ label: 'Discover markets', href: '/markets' },
 		{ label: 'Compare markets', href: '/map/markets/compare' },
@@ -106,10 +107,12 @@ export function activeSection(path) {
 	if (['/doors', '/deals', '/portfolio', '/services'].some((root) => within(path, root))) {
 		return 'doors';
 	}
+	if (within(path, '/map')) return 'map';
 	return SECTIONS.find((s) => s.href !== '/' && within(path, s.href))?.id ?? '';
 }
 
 export const PAGES = {
+	map: { label: 'Map', href: '/map' },
 	research: { label: 'Research markets', href: '/map/markets' },
 	guides: { label: 'Free guides', href: '/guides' },
 	people: { label: 'People', href: '/people' },
@@ -143,7 +146,7 @@ export function footerColumns({ beta = false } = {}) {
 		{
 			title: 'Tools',
 			links: [
-				section('map'),
+				PAGES.map,
 				PAGES.research,
 				section('analyze'),
 				section('doors'),
