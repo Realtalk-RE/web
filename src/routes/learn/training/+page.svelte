@@ -80,7 +80,7 @@
 		if (sound) sfx.open();
 		const url = new URL(page.url);
 		url.searchParams.set('tab', id);
-		goto(url, { replaceState: true, noScroll: true, keepFocus: true }).then(() =>
+		goto(url, { replace: true, reset: false }).then(() =>
 			brief(briefing(active, activeIndex, PATHS.length), active.id)
 		);
 	}

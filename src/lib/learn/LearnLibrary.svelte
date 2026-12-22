@@ -135,9 +135,7 @@
 		if (sound) sfx.open();
 		const url = new URL(page.url);
 		url.searchParams.set('tab', id);
-		goto(url, { replaceState: true, noScroll: true, keepFocus: true }).then(() =>
-			brief(brief_of(active), active.id)
-		);
+		goto(url, { replace: true, reset: false }).then(() => brief(brief_of(active), active.id));
 	}
 
 	const hover = () => sound && sfx.hover();
