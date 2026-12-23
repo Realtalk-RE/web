@@ -7,12 +7,26 @@ export const SHOWS = [
 	},
 	{ id: 'mortgage-monday', name: 'Mortgage Monday', logo: '/shows/mortgage-monday-white.webp' },
 	{ id: 'finance-friday', name: 'Finance Friday', logo: '/shows/finance-friday-white.webp' },
-	{ id: 'seeing-greene', name: 'Seeing Greene' },
-	{ id: 'real-talking', name: 'Real Talking' },
-	{ id: 'deal-deep-dives', name: 'Deal Deep Dives', titles: ['deal deep dive'] },
-	{ id: 'real-talk-realtor', name: 'Real Talk Realtor' },
-	{ id: 'short-term-talk', name: 'Short Term Talk' },
-	{ id: 'the-cre-show', name: 'The CRE Show', titles: ['cre show', 'real cre'] }
+	{ id: 'seeing-greene', name: 'Seeing Greene', logo: '/shows/seeing-greene-white.webp' },
+	{ id: 'real-talking', name: 'Real Talking', logo: '/shows/real-talking-white.webp' },
+	{
+		id: 'deal-deep-dives',
+		name: 'Deal Deep Dives',
+		logo: '/shows/deal-deep-dives-white.webp',
+		titles: ['deal deep dive']
+	},
+	{
+		id: 'real-talk-realtor',
+		name: 'Real Talk Realtor',
+		logo: '/shows/real-talk-realtor-white.webp'
+	},
+	{ id: 'short-term-talk', name: 'Short Term Talk', logo: '/shows/short-term-talk-white.webp' },
+	{
+		id: 'the-cre-show',
+		name: 'The CRE Show',
+		logo: '/shows/the-cre-show-white.webp',
+		titles: ['cre show', 'real cre']
+	}
 ];
 
 export const LOGO_SHOWS = SHOWS.filter((show) => show.logo);
