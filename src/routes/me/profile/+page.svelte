@@ -33,6 +33,7 @@
 	import { listPortfolio } from '#lib/portfolio/api.js';
 	import ReminderList from '#lib/vault/ReminderList.svelte';
 	import ProfileDeals from '#lib/vault/ProfileDeals.svelte';
+	import WorkWindows from '#lib/vault/WorkWindows.svelte';
 	import WatchRail from '#lib/vault/WatchRail.svelte';
 	import { reminders } from '#lib/vault/reminders.svelte.js';
 	import { listDeals, onDealChange } from '#lib/vault/deals.js';
@@ -505,6 +506,9 @@
 					{#if tab === 'doors'}
 						{@render myDoors()}
 					{:else}
+						{#if tab === 'posts'}
+							<div class="me-profile__work"><WorkWindows /></div>
+						{/if}
 						<div class="me-profile__feed">
 							<FeedColumn title="">
 								{#if tab === 'activity'}
@@ -649,6 +653,9 @@
 		line-height: var(--rt-meta-line);
 	}
 	.me-profile__reminders {
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
+	}
+	.me-profile__work {
 		padding: var(--rt-space-4) var(--rt-gutter) 0;
 	}
 	.me-profile__feed {
