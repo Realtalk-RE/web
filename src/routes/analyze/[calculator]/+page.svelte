@@ -184,10 +184,10 @@
 		step = calculator.steps.length - 1;
 		await tick();
 		const card = document.querySelector('.rt-calculator__stepping');
-		const buttons = [...(card?.querySelectorAll('button') ?? [])];
-		const run = buttons.find((b) => /run my numbers/i.test(b.textContent) && !b.disabled);
-		const skip = buttons.find((b) => /estimate it/i.test(b.textContent));
-		(run ?? skip)?.click();
+		const run = card?.querySelector('.rt-calc-step__row .rt-button');
+		const skip = card?.querySelector('.rt-calc-step__foot .rt-button--tint');
+		const answered = !['', undefined, null].includes(values[calculator.steps[step].key]);
+		(answered ? run : (skip ?? run))?.click();
 	}
 
 	let elite = $state(false);

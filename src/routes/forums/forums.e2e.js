@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { visitAsGuest } from '../../../tests/support/visitor.js';
 
 const hourAgo = () => new Date(Date.now() - 3600e3).toISOString();
 const inADay = () => new Date(Date.now() + 20 * 3600e3).toISOString();
@@ -44,6 +45,7 @@ function feed() {
 }
 
 test.beforeEach(async ({ page }) => {
+	await visitAsGuest(page);
 	await page.route('**/api/v1/posts?*', (route) => route.fulfill({ json: feed() }));
 });
 
