@@ -1,8 +1,12 @@
 import { expect, test } from '@playwright/test';
 
+const NO_KEYS_ON_THIS_COMPUTER = 'svelte-clerk: Clerk keys are missing from your environment.';
+
 async function openSignedOut(page, { guestSeconds = 0 } = {}) {
 	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
+	page.on('pageerror', (error) => {
+		if (!error.message.startsWith(NO_KEYS_ON_THIS_COMPUTER)) errors.push(error.message);
+	});
 	page.on('console', (message) => {
 		if (message.text().includes('effect_update_depth_exceeded')) errors.push(message.text());
 	});

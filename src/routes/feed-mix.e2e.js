@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { open, visitAsGuest } from '../../tests/support/visitor.js';
+
+test.beforeEach(({ page }) => visitAsGuest(page));
 
 const post = (n) => ({
 	id: `p${n}`,
@@ -16,17 +19,27 @@ const post = (n) => ({
 	views: 0
 });
 
-const feed = (page, n) => page.getByRole('region', { name: `Feed ${n}`, exact: true });
+const feed = (page, n) =>
+	page.getByRole('region', { name: new RegExp(`^Feed ${n}(, continued)?$`) });
 
 test.describe('every feed mixes forums, tool cards and keeps loading', () => {
 	test.use({ viewport: { width: 1600, height: 900 } });
 
 	test('each feed fills from sample posts when the server has none', async ({ page }) => {
 		await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
-		await page.goto('/');
+		await open(page, '/');
 		for (const n of [1, 2, 3]) {
 			await expect(feed(page, n).locator('.rt-post-card').first()).toBeVisible();
 		}
+	});
+
+	test('no feed says it is empty while its posts carry on under a break', async ({ page }) => {
+		await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
+		await open(page, '/');
+		for (const n of [1, 2, 3]) {
+			await expect(feed(page, n).locator('.feed-mix__item').first()).toBeVisible();
+		}
+		await expect(page.getByText('Nothing here yet')).toHaveCount(0);
 	});
 
 	test('real posts show up in the feeds', async ({ page }) => {
@@ -35,13 +48,13 @@ test.describe('every feed mixes forums, tool cards and keeps loading', () => {
 				json: { posts: Array.from({ length: 6 }, (_, i) => ({ ...post(i + 1), replies: 500 })) }
 			})
 		);
-		await page.goto('/');
+		await open(page, '/');
 		await expect(page.getByText('Server post number 1 about rent')).toBeVisible();
 	});
 
 	test('every feed loads more as it scrolls', async ({ page }) => {
 		await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
-		await page.goto('/');
+		await open(page, '/');
 		const items = (n) => feed(page, n).locator('.feed-mix__item');
 		const before = [];
 		for (const n of [1, 2, 3]) {
@@ -51,7 +64,12 @@ test.describe('every feed mixes forums, tool cards and keeps loading', () => {
 		for (const n of [1, 2, 3]) {
 			await expect
 				.poll(async () => {
-					await feed(page, n).evaluate((el) => el.scrollTo(0, el.scrollHeight));
+					await feed(page, n)
+						.last()
+						.evaluate((el) => {
+							const scroller = el.closest('[data-feeds-inside]');
+							scroller.scrollTo(0, scroller.scrollHeight);
+						});
 					return items(n).count();
 				})
 				.toBeGreaterThan(before[n - 1]);
@@ -60,7 +78,7 @@ test.describe('every feed mixes forums, tool cards and keeps loading', () => {
 
 	test('tool cards sit inside the feeds, not in a column of their own', async ({ page }) => {
 		await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
-		await page.goto('/');
+		await open(page, '/');
 		await expect(page.getByRole('region', { name: 'Tools feed' })).toHaveCount(0);
 		const toolCards = page.locator('.feed__col aside[aria-label]').filter({
 			has: page.getByRole('link', {
@@ -83,14 +101,14 @@ test.describe('feed breakpoints', () => {
 	]) {
 		test(`home at ${width}px shows ${feeds} feed(s)`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
-			await page.goto('/');
+			await open(page, '/');
 			await expect(page.locator('.feed__columns')).toHaveAttribute('data-feeds', String(feeds));
 			await expect(page.locator('.feed__col[id^="feed-"]')).toHaveCount(feeds);
 		});
 
 		test(`topic page at ${width}px shows ${feeds} feed(s)`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
-			await page.goto('/topics/rates');
+			await open(page, '/topics/rates');
 			await expect(page.locator('.feed__columns')).toHaveAttribute('data-feeds', String(feeds));
 			await expect(page.locator('.feed__col')).toHaveCount(feeds);
 		});
@@ -102,7 +120,7 @@ test.describe('adding a post from the feed', () => {
 		test(`the top row and the plus both open New thread at ${width}px`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
 			await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
-			await page.goto('/');
+			await open(page, '/');
 			const dialog = page.getByRole('dialog', { name: 'New thread' });
 			const buttons = page.getByRole('button', { name: 'Add a post' });
 			await expect(buttons).toHaveCount(2);

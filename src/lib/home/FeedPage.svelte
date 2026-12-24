@@ -429,18 +429,20 @@
 			<YourMarket />
 		</div>
 	{/if}
-	<MixedStream
-		{items}
-		pending={streamPending}
-		{error}
-		fill={!last}
-		endnote={last}
-		onretry={loadArticles}
-		{latestPost}
-		onlike={toggleLike}
-		onrepost={toggleRepost}
-		onshare={sharePost}
-	/>
+	{#if items.length || last || streamPending}
+		<MixedStream
+			{items}
+			pending={streamPending}
+			{error}
+			fill={!last}
+			endnote={last}
+			onretry={loadArticles}
+			{latestPost}
+			onlike={toggleLike}
+			onrepost={toggleRepost}
+			onshare={sharePost}
+		/>
+	{/if}
 {/snippet}
 
 <main class="feed">
