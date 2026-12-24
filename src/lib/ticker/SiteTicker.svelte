@@ -5,9 +5,11 @@
 	import { loadDealOfTheWeek, loadFacts, loadLiveEvents } from '#lib/home/feedSources.js';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import { live, watchLive } from '#lib/live/live.svelte.js';
 	import { tickerItems } from './tickerItems.js';
 
-	let items = $state(tickerItems({ fed: fedWatch(new Date()) }));
+	let sources = $state.raw({ fed: fedWatch(new Date()) });
+	const items = $derived(tickerItems({ ...sources, posts: live.posts }));
 	let paused = $state(false);
 
 	$effect(() => {
@@ -20,19 +22,21 @@
 			loadLiveEvents()
 		]).then(([news, rates, deal, facts, events]) => {
 			if (!live) return;
-			items = tickerItems({
+			sources = {
 				news,
 				rates: rates?.rates ?? [],
 				fed: fedWatch(new Date()),
 				deal,
 				facts,
 				events
-			});
+			};
 		});
 		return () => {
 			live = false;
 		};
 	});
+
+	$effect(() => watchLive());
 </script>
 
 {#snippet run(copy)}

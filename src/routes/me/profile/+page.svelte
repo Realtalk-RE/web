@@ -29,6 +29,9 @@
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { inferHomeMarket } from '#lib/intent.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
+	import NewPost from '#lib/forums/NewPost.svelte';
+	import StoryCircles from '#lib/home/StoryCircles.svelte';
+	import { addLive, live, watchLive } from '#lib/live/live.svelte.js';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import { listPublicDoors } from '#lib/portfolio/api.js';
 	import { publicDoorRow } from '#lib/portfolio/holdings.js';
@@ -330,6 +333,16 @@
 	}
 
 	let manager = $state();
+	let newPost = $state();
+
+	$effect(() => watchLive());
+
+	function addPosted(created) {
+		addLive(created);
+		postCount += 1;
+		if (tab === 'posts') posts = [created, ...posts];
+		notify('Posted.', { icon: 'check', href: `/forums/${created.id}`, actionLabel: 'View' });
+	}
 
 	function showEdited(fresh) {
 		posts = posts.map((p) => (p.id === fresh.id ? fresh : p));
@@ -418,6 +431,7 @@
 						onphoto={openPhoto}
 					/>
 					<SocialLinks {profile} />
+					<StoryCircles posts={live.posts} pending={!live.loaded} onadd={() => newPost.start()} />
 					<div class="me-profile__work" id="reminders">
 						<ReminderList heading="Your reminders" limit={20} hideWhenEmpty={false} />
 					</div>
@@ -489,6 +503,7 @@
 	{/if}
 </main>
 
+<NewPost bind:this={newPost} onposted={addPosted} />
 <PostManager bind:this={manager} onupdated={showEdited} ondeleted={dropPost} />
 
 <EditSheet

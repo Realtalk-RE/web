@@ -1,7 +1,9 @@
 import { LENDING_NOTICE } from '#lib/companies.js';
+import { snippet } from '#lib/live/live.js';
 
 export const RATE_EVERY = 5;
 export const PROMO_EVERY = 8;
+export const MEMBER_POSTS = 5;
 
 export const TIPS = [
 	{
@@ -170,6 +172,7 @@ export function tickerItems({
 	deal = null,
 	facts = [],
 	events = [],
+	posts = [],
 	now = Date.now()
 } = {}) {
 	const newsItems = news.slice(0, 6).map((a) => ({
@@ -179,6 +182,14 @@ export function tickerItems({
 		tone: 'ink',
 		text: a.headline,
 		href: a.href
+	}));
+	const memberItems = posts.slice(0, MEMBER_POSTS).map((post) => ({
+		id: `post-${post.id}`,
+		emoji: '💬',
+		label: post.handle,
+		tone: 'blue',
+		text: snippet(post.body),
+		href: post.mock ? null : `/forums/${post.id}`
 	}));
 	const extras = [];
 	if (fed)
@@ -219,7 +230,7 @@ export function tickerItems({
 		text: f.text,
 		href: null
 	}));
-	const base = interleave([newsItems, tipsFor(now), extras, factItems]);
+	const base = interleave([newsItems, memberItems, tipsFor(now), extras, factItems]);
 	const rateItems = rates.map(rateItem);
 	const out = [];
 	let sinceRate = 0;

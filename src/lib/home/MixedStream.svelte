@@ -1,14 +1,9 @@
 <script>
-	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import FeedItem from '#lib/components/FeedItem/FeedItem.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
-	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
-	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
-	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
-	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
@@ -18,9 +13,10 @@
 	import { HOME_FEED } from '#lib/ads/house.js';
 	import ToolCard from './ToolCard.svelte';
 	import FeedCard from './FeedCard.svelte';
+	import PostAttachments from './PostAttachments.svelte';
 	import { withLoadedPictures } from '#lib/articles.js';
 	import { relativeTime, recordView } from '#lib/forums/api.js';
-	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
+	import { profileHref } from '#lib/forums/embeds.js';
 	import { pageAt, hasMoreAt } from './feedPaging.js';
 
 	const PRELOAD_BELOW_AND_CATCH_UP_ABOVE = '1000000px 0px 800px 0px';
@@ -132,30 +128,6 @@
 	});
 </script>
 
-{#snippet attachments(post)}
-	<div class="feed-mix__embed">
-		{#if post.poll}
-			<PostPoll
-				options={post.poll.options}
-				myVote={post.poll.myVote}
-				closed={post.poll.closed}
-				endsLabel=""
-			/>
-		{/if}
-		{#if post.embed?.kind === 'property'}
-			<PropertyCard {...propertyEmbed(post)} />
-		{:else if post.embed?.kind === 'calculation'}
-			{#if post.embed.calculation?.deal_address}
-				<SharedDealCard calculation={post.embed.calculation} createdAt={post.createdAt} />
-			{:else}
-				<ReceiptPrinter animate={false} label="Shared calculation">
-					<CalculatorReceipt {...calcReceipt(post.embed.calculation, post.createdAt)} />
-				</ReceiptPrinter>
-			{/if}
-		{/if}
-	</div>
-{/snippet}
-
 {#snippet waiting(count)}
 	<div class="feed-mix">
 		<SkeletonGroup label="Loading stories" {count}>
@@ -182,7 +154,7 @@
 					{@const post = latestPost(item.data)}
 					{#if post.embed || post.poll}
 						<PostCard {...postProps(post)}>
-							{#snippet embed()}{@render attachments(post)}{/snippet}
+							{#snippet embed()}<PostAttachments {post} />{/snippet}
 						</PostCard>
 					{:else}
 						<PostCard {...postProps(post)} />
@@ -271,29 +243,6 @@
 	}
 	.feed-mix__note {
 		padding: var(--rt-space-5) 0;
-	}
-	.feed-mix__embed {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-2);
-		min-width: 0;
-		container-type: inline-size;
-	}
-	@container (max-width: 22rem) {
-		.feed-mix__embed :global(.rt-property-card__stats) {
-			grid-template-columns: minmax(0, 1fr);
-			gap: var(--rt-space-2);
-		}
-		.feed-mix__embed :global(.rt-property-card__stat) {
-			flex-direction: row;
-			justify-content: space-between;
-			align-items: center;
-			gap: var(--rt-space-2);
-			padding: 0;
-		}
-		.feed-mix__embed :global(.rt-property-card__stat + .rt-property-card__stat) {
-			border-left: 0;
-		}
 	}
 	.feed-mix__rents {
 		display: flex;

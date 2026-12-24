@@ -44,7 +44,26 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import { wishlist } from '#lib/wishlist/wishlist.svelte.js';
 
+	import CityPosts from '#lib/live/CityPosts.svelte';
+	import { postCount, postsByCity } from '#lib/live/live.js';
+	import { live } from '#lib/live/live.svelte.js';
+
 	const viewport = viewportVariant();
+
+	const cityPosts = $derived(postsByCity(live.posts));
+	const postsIn = (market) => cityPosts.get(market?.place) ?? [];
+	const metrosWithPosts = $derived(
+		allMarkets.map((market) => {
+			const count = postsIn(market).length;
+			return count ? { ...market, name: `${market.name} · ${postCount(count)}` } : market;
+		})
+	);
+	let openCity = $state(null);
+
+	function openMetro(metro) {
+		if (postsIn(metro).length) openCity = metro;
+		else goto(`/markets/${metro.code}`);
+	}
 	const ctx = useClerkContext();
 
 	const priceMin = 250000;
@@ -678,6 +697,15 @@
 	{/if}
 </Sheet>
 
+{#if openCity}
+	<CityPosts
+		place={openCity.place}
+		posts={postsIn(openCity)}
+		marketHref={`/markets/${openCity.code}`}
+		onclose={() => (openCity = null)}
+	/>
+{/if}
+
 <div class="map-tabs-row"><MapTabs active="map" /></div>
 
 <main class="map" bind:this={mapEl} class:map--full={isDesktop || !selectedListing}>
@@ -702,8 +730,8 @@
 					bind:selectedPin={selectedIndex}
 					onpinclick={(i) => (selectedIndex = i)}
 					onlistingclick={(i) => (selectedIndex = i)}
-					metros={allMarkets}
-					onmetroclick={(metro) => goto(`/markets/${metro.code}`)}
+					metros={metrosWithPosts}
+					onmetroclick={openMetro}
 					onareachange={onAreaChange}
 					variant={viewport.variant}
 					{infoViews}
@@ -716,6 +744,14 @@
 					onmapclick={placeTarget}
 					bind:toolsOpen
 				/>
+				{#if postsIn(mapMarket).length}
+					<span class="map__posts">
+						<Button variant="outline" size="compact" onclick={() => (openCity = mapMarket)}>
+							<Icon name="chat" size={18} />
+							{postCount(postsIn(mapMarket).length)} near {mapMarket.name}
+						</Button>
+					</span>
+				{/if}
 				<span class="map__target-toggle">
 					<Button variant="tint" size="compact" onclick={toggleTarget}>
 						<Icon name="pin" size={18} />
@@ -764,6 +800,18 @@
 		position: relative;
 	}
 
+	.map__posts {
+		position: absolute;
+		top: 4.5rem;
+		left: var(--rt-gutter);
+		z-index: var(--rt-z-raised);
+	}
+	@media (min-width: 768px) {
+		.map__posts {
+			top: 1.75rem;
+			left: calc(var(--rt-gutter) + 23rem);
+		}
+	}
 	.map__target-toggle {
 		position: absolute;
 		left: var(--rt-gutter);
