@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { open, visitAsGuest } from '../../tests/support/visitor.js';
+
+test.beforeEach(({ page }) => visitAsGuest(page));
 
 const SIZES = [
 	{ name: 'mobile, one feed', width: 390, height: 900, feeds: 1 },
@@ -36,7 +39,7 @@ for (const size of SIZES) {
 		test.use({ viewport: { width: size.width, height: size.height } });
 
 		test('shows one feed per column', async ({ page }) => {
-			await page.goto('/');
+			await open(page, '/');
 			for (let n = 1; n <= size.feeds; n++) {
 				await expect(page.getByRole('region', { name: `Feed ${n}`, exact: true })).toBeAttached();
 			}
@@ -44,7 +47,7 @@ for (const size of SIZES) {
 		});
 
 		test('lays the three feeds out in the right number of columns', async ({ page }) => {
-			await page.goto('/');
+			await open(page, '/');
 			const first = page.locator('.feed__columns').first();
 			await expect(first).toHaveAttribute('data-feeds', String(size.feeds));
 			await expect(first.locator(firstCols)).toHaveCount(size.feeds);
@@ -53,7 +56,7 @@ for (const size of SIZES) {
 		test('the feed bar links every topic feed and one Customize menu holds the toggles', async ({
 			page
 		}) => {
-			await page.goto('/');
+			await open(page, '/');
 			await storiesLoaded(page);
 			await expect(page.getByRole('link', { name: 'For you' })).toHaveAttribute(
 				'aria-current',
@@ -70,7 +73,7 @@ for (const size of SIZES) {
 		});
 
 		test('the feeds touch, with no gap between them', async ({ page }) => {
-			await page.goto('/');
+			await open(page, '/');
 			const boxes = await page
 				.locator('.feed__columns')
 				.first()
@@ -87,7 +90,7 @@ for (const size of SIZES) {
 		});
 
 		test('the spanning widget crosses the feeds', async ({ page }) => {
-			await page.goto('/');
+			await open(page, '/');
 			const span = page.locator('.feed__span').first();
 			if (!(await span.isVisible())) test.skip(true, 'rates are not published');
 			const spanBox = await span.boundingBox();
@@ -100,7 +103,7 @@ for (const size of SIZES) {
 			page
 		}) => {
 			await page.clock.setFixedTime(MEETING_WEEK);
-			await page.goto('/');
+			await open(page, '/');
 			await storiesLoaded(page);
 			const fed = page.getByRole('region', { name: 'Fed Watch' });
 			await expect(fed).toHaveCount(1);
@@ -109,7 +112,7 @@ for (const size of SIZES) {
 				await expect(only.getByRole('region', { name: 'Fed Watch' })).toBeAttached();
 				return;
 			}
-			const banner = await page.locator('.feed__banner').boundingBox();
+			const banner = await page.locator('.feed__banner--fed').boundingBox();
 			const first = await page.locator('#feed-0').boundingBox();
 			const second = await page.locator('#feed-1').boundingBox();
 			expect(banner.x).toBeCloseTo(first.x, 0);
@@ -123,7 +126,7 @@ for (const size of SIZES) {
 
 		test('feeds scroll on their own, with the two under Fed Watch as a pair', async ({ page }) => {
 			await page.clock.setFixedTime(MEETING_WEEK);
-			await page.goto('/');
+			await open(page, '/');
 			await storiesLoaded(page);
 			const toggle = page.getByRole('switch', { name: 'Scroll together' });
 			if (size.feeds < 3) await expect(toggle).toHaveCount(0);
@@ -141,7 +144,7 @@ for (const size of SIZES) {
 
 		test('the Scroll together switch links all three and is remembered', async ({ page }) => {
 			test.skip(size.feeds < 3, 'two or fewer feeds always scroll together');
-			await page.goto('/');
+			await open(page, '/');
 			await storiesLoaded(page);
 			const toggle = page.getByRole('switch', { name: 'Scroll together' });
 			await toggle.click();
@@ -156,7 +159,7 @@ for (const size of SIZES) {
 		});
 
 		test('has no sideways page scroll', async ({ page }) => {
-			await page.goto('/');
+			await open(page, '/');
 			const overflow = await page.evaluate(
 				() => document.documentElement.scrollWidth - document.documentElement.clientWidth
 			);

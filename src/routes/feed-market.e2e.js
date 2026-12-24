@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { open, visitAsGuest } from '../../tests/support/visitor.js';
 
 const SIZES = [
 	{ name: 'phone', width: 390, height: 844, minChartHeight: 220 },
@@ -14,6 +15,7 @@ const topOf = async (locator) => (await locator.boundingBox()).y;
 const rentOf = (page) => page.getByRole('region', { name: 'Rent in your city' });
 
 test.beforeEach(async ({ page }) => {
+	await visitAsGuest(page);
 	await page.route(/\/api\/v1\/rents\?/, (route) => {
 		const place = new URL(route.request().url()).searchParams.get('place');
 		return route.fulfill({
@@ -34,8 +36,8 @@ for (const { name, width, height, minChartHeight } of SIZES) {
 	test.describe(`rent in your city on ${name}`, () => {
 		test.use({ viewport: { width, height } });
 
-		test('is a large chart above Your market and the news, not in Tools', async ({ page }) => {
-			await page.goto('/');
+		test('is a large chart above Your market and the posts, filling its feed', async ({ page }) => {
+			await open(page, '/');
 			const rent = rentOf(page);
 			const chart = rent.getByRole('slider');
 			await expect(chart).toBeVisible();
@@ -45,14 +47,23 @@ for (const { name, width, height, minChartHeight } of SIZES) {
 			expect(await topOf(rent)).toBeLessThan(await topOf(yours));
 			const box = await chart.boundingBox();
 			expect(box.height).toBeGreaterThan(minChartHeight);
-			expect(box.width).toBeGreaterThan(width * 0.85);
-			expect(box.x + box.width).toBeLessThanOrEqual(width);
-			const news = page.getByRole('heading', { name: 'News', exact: true }).first();
-			expect(await topOf(rent)).toBeLessThan(await topOf(news));
+			const feed = page.locator('.feed__col').filter({ has: chart });
+			await expect(feed).toHaveCount(1);
+			const column = await feed.boundingBox();
+			expect(box.width).toBeGreaterThan(column.width * 0.85);
+			expect(box.x).toBeGreaterThanOrEqual(column.x);
+			expect(box.x + box.width).toBeLessThanOrEqual(column.x + column.width);
+			const feedName = (await feed.getAttribute('aria-label')).replace(', continued', '');
+			const firstPost = page
+				.getByRole('region', { name: new RegExp(`^${feedName}(, continued)?$`) })
+				.locator('.feed-mix__item')
+				.first();
+			await expect(firstPost).toBeVisible();
+			expect(await topOf(yours)).toBeLessThan(await topOf(firstPost));
 		});
 
 		test('switches city from a chip and from the search', async ({ page }) => {
-			await page.goto('/');
+			await open(page, '/');
 			const rent = rentOf(page);
 			await expect(rent.getByText('Phoenix rent', { exact: true })).toBeVisible();
 			await rent.getByRole('tab', { name: /Las Vegas|LAS/ }).click();
@@ -70,7 +81,7 @@ test.describe('a visitor in Chicago time', () => {
 		await page.route('**/api/v1/research/near-me', (route) =>
 			route.fulfill({ json: { via: null, place: null, market: null } })
 		);
-		await page.goto('/');
+		await open(page, '/');
 		await expect(rentOf(page).getByText('Chicago is our best guess for your area.')).toBeVisible();
 		await expect(rentOf(page).getByText('Chicago rent', { exact: true })).toBeVisible();
 	});
@@ -81,14 +92,14 @@ test.describe('a visitor in Chicago time', () => {
 				json: { via: 'ip', place: { city: 'Waukesha', region: 'WI', lat: 43, lon: -88.2 } }
 			})
 		);
-		await page.goto('/');
+		await open(page, '/');
 		await expect(rentOf(page).getByText('Milwaukee looks closest to you.')).toBeVisible();
 		await expect(rentOf(page).getByText('Milwaukee rent', { exact: true })).toBeVisible();
 		await expect(rentOf(page).getByRole('link', { name: 'maxmind.com' })).toBeVisible();
 	});
 
 	test('moves to the exact spot when they share it', async ({ page, context }) => {
-		await page.goto('/');
+		await open(page, '/');
 		const locate = rentOf(page).getByRole('button', { name: 'Use my location' });
 		await expect(locate).toBeVisible();
 		await context.grantPermissions(['geolocation']);
@@ -101,7 +112,7 @@ test.describe('a visitor in Chicago time', () => {
 
 test('looking up a city tags it, and the x removes the others', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto('/');
+	await open(page, '/');
 	const rent = rentOf(page);
 	await expect(rent.getByText('Phoenix rent', { exact: true })).toBeVisible();
 	await expect(rent.getByRole('tab')).toHaveCount(5);
@@ -131,19 +142,21 @@ test('opens on the first saved city', async ({ page }) => {
 	await page.addInitScript(() => {
 		localStorage.setItem('rt-member-cities', JSON.stringify(['las-vegas-nv', 'phoenix-az']));
 	});
-	await page.goto('/');
+	await open(page, '/');
 	await expect(rentOf(page).getByText('Las Vegas rent', { exact: true })).toBeVisible();
 });
 
 test('scrolling on desktop does not skip past the chart', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
-	await page.goto('/');
+	await open(page, '/');
 	const rent = rentOf(page);
 	await expect(rent.getByRole('slider')).toBeVisible();
+	const chartTop = () => topOf(rent);
 	await rent.hover();
+	const before = await chartTop();
 	await page.mouse.wheel(0, 80);
 	await page.waitForTimeout(1000);
-	const scrolled = await page.evaluate(() => scrollY);
+	const scrolled = before - (await chartTop());
 	expect(scrolled).toBeGreaterThan(0);
 	expect(scrolled).toBeLessThanOrEqual(80);
 });
