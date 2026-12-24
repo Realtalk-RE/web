@@ -33,12 +33,26 @@ test('mortgage choices do not reveal clear without hover or keyboard focus', asy
 test('estimated expenses fill in and complete the flow', async ({ page }) => {
 	await open(page, filled);
 	await page.locator('.quick__row').filter({ hasText: 'Property tax' }).click();
-	await page.keyboard.press('Enter');
+	for (const name of [
+		'Property tax',
+		'Insurance',
+		'HOA',
+		'Property management',
+		'Vacancy',
+		'Maintenance',
+		'Capital expenditures'
+	]) {
+		await expect(page.locator('.quick__row').filter({ hasText: name })).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+		await page.keyboard.press('Enter');
+	}
 	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
 	await expect(page.locator('.stack__item dt')).toHaveText([
 		'Debt service',
-		'Costs + Reserves',
-		'Left over'
+		'Other expenses',
+		'Cash flow'
 	]);
 	await expect(page.locator('.stack__segment').first()).toBeVisible();
 });
