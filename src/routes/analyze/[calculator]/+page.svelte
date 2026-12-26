@@ -240,6 +240,12 @@
 		else if (flipAnswered) flipSeen = true;
 	});
 	const flipReady = $derived(flipAnswered || (flipSeen && quick && method === 'flip'));
+	const rentalReady = $derived(
+		quick &&
+			reruns > 0 &&
+			(!method || method === 'cash-flow') &&
+			['price', 'rent'].every((k) => Number(values[k]) > 0)
+	);
 	const shown = $derived(
 		quick && method && method !== calculator.id
 			? (findCalculator(method) ?? calculator)
@@ -668,9 +674,11 @@
 		<div class="calculator__form-link">
 			<Button variant="link" href="/analyze/property">Use the full property form</Button>
 		</div>
-		{#if flipReady}
+		{#if flipReady || rentalReady}
 			<div class="calculator__flip-fix">
-				<MakeItWork calculator={shown} bind:values {elite} runs={reruns} />
+				{#key shown.id}
+					<MakeItWork calculator={shown} bind:values {elite} runs={reruns} />
+				{/key}
 			</div>
 		{/if}
 	{:else}

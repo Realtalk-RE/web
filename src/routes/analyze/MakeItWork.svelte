@@ -5,6 +5,7 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
+	import Toggle from '#lib/components/Toggle/Toggle.svelte';
 	import Paywall from '#lib/components/Paywall/Paywall.svelte';
 	import { cleanNumber } from '#lib/components/Calculator/cashFlow.js';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -20,6 +21,7 @@
 		triesUsed,
 		useTry
 	} from '#lib/calculators/makeItWork.js';
+	import { PLAN_QUESTIONS, hasPlan, makePlan } from '#lib/calculators/makeItWorkPlan.js';
 
 	let { calculator, values = $bindable(), elite = false, runs = 0 } = $props();
 
@@ -36,6 +38,14 @@
 	let goal = $state('');
 	let growth = $state('');
 	let answer = $state(null);
+	let plan = $state(null);
+	let yes = $state({});
+	let typed = $state(
+		Object.fromEntries(
+			PLAN_QUESTIONS.map((q) => [q.id, Object.fromEntries(q.fields.map((f) => [f.key, '']))])
+		)
+	);
+	let off = $state({});
 	let original = $state(null);
 	let tried = $state('');
 	let panel = $state();
@@ -78,7 +88,30 @@
 			target,
 			growth: growthNow
 		});
+		plan =
+			hasPlan(calculator, goalNow.id) && !answer.done
+				? makePlan(calculator, original ?? values, { target, yes, typed, off })
+				: null;
 	}
+
+	function sayYes(id, on) {
+		yes[id] = on;
+		solve();
+	}
+
+	function switchStep(id, on) {
+		if (id in typed) yes[id] = on;
+		else off[id] = !on;
+		solve();
+	}
+
+	const percent = (v) => `${Number.isFinite(v) ? v.toFixed(1) : '0'}%`;
+	const gained = (step) =>
+		step.on ? `${step.gain < 0 ? '−' : '+'}${percent(Math.abs(step.gain))}` : 'Off';
+	const planLever = $derived(
+		plan && { key: 'plan', value: JSON.stringify(plan.set), set: plan.set }
+	);
+	const planTried = $derived(!!planLever && tried === `plan:${planLever.value}`);
 
 	function solveOnEnter(e) {
 		if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
@@ -224,7 +257,73 @@
 			<Button variant="primary" type="submit">Show me</Button>
 		</form>
 
-		{#if answer}
+		{#if plan}
+			<div class="miw__answer">
+				<h3>What’s possible here?</h3>
+				{#each PLAN_QUESTIONS as q (q.id)}
+					<Toggle
+						title={q.title}
+						subtitle={q.subtitle}
+						checked={!!yes[q.id]}
+						onchange={(on) => sayYes(q.id, on)}
+					/>
+					{#if yes[q.id]}
+						<div class="miw__fields" oninput={solve}>
+							{#each q.fields as f (f.key)}
+								<Input
+									label={f.label}
+									placeholder={f.suggest ? f.suggest.toLocaleString('en-US') : ''}
+									bind:value={typed[q.id][f.key]}
+									inputmode="decimal"
+								/>
+							{/each}
+						</div>
+						{#if q.help}<p>{q.help}</p>{/if}
+					{/if}
+				{/each}
+			</div>
+			<div class="miw__answer" aria-live="polite">
+				<h3>
+					{plan.met
+						? `Your plan to earn ${plan.target}% cash on cash:`
+						: `The closest this plan gets is ${percent(plan.earns)}:`}
+				</h3>
+				<ul class="miw__plan">
+					{#each plan.steps as step (step.id)}
+						<li>
+							<Toggle
+								title={step.title}
+								subtitle={step.on ? step.note : ''}
+								checked={step.on}
+								onchange={(on) => switchStep(step.id, on)}
+							/>
+							<span class="miw__change"><strong>{gained(step)}</strong></span>
+						</li>
+					{/each}
+				</ul>
+				<p>
+					Today it earns {percent(plan.start)}. With this plan it earns {percent(plan.earns)}.
+				</p>
+				{#if planTried}
+					<span class="miw__on"><Icon name="check" size={16} /> In your numbers</span>
+				{:else if Object.keys(plan.set).length}
+					<Button variant="primary" onclick={() => tryIt(planLever)}>Try it</Button>
+				{/if}
+				{#if plan.waiting.length || plan.notes.length || !plan.met}
+					<ul class="miw__tips">
+						{#each [...plan.waiting, ...plan.notes] as note (note)}
+							<li>{note}</li>
+						{/each}
+						{#if !plan.met}
+							<li>Turn on another step, try a lower goal, or pass on this one.</li>
+						{/if}
+					</ul>
+				{/if}
+				{#if original}
+					<Button variant="link" onclick={undo}>Back to my numbers</Button>
+				{/if}
+			</div>
+		{:else if answer}
 			<div class="miw__answer" aria-live="polite">
 				{#if answer.done}
 					<h3>You’re already there</h3>
@@ -379,6 +478,27 @@
 	}
 	.miw__levers li.miw__lever--on {
 		box-shadow: inset 0 0 0 2px var(--rt-blue);
+	}
+	.miw__plan {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.miw__plan li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: start;
+		gap: 0.75rem;
+	}
+	.miw__fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		gap: 0.5rem;
+		width: 100%;
 	}
 	.miw__label {
 		display: flex;

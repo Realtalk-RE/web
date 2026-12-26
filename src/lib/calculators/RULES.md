@@ -621,22 +621,44 @@ box to change it. Switching tabs answers again at that tab's suggestion.
   - **Offer price**: the highest offer that hits the goal. The house is still
     worth the price entered, so on Equity it also says how much equity you get
     on day one.
-  - **Interest rate, bought down**: 1/8% steps, one point (1% of the loan) per
-    0.25% off, up to 4 points. The points are added to cash in, since they're
-    paid at closing. It says what the points cost and whether a seller credit
-    (up to 2% of the price) could pay for them. If 4 points isn't enough it
-    says so.
+  - **Interest rate, bought down**: 1/8% steps, 1.5 points (1.5% of the loan)
+    per 0.25% off (`POINTS_PER_QUARTER`), up to 4 points, so at most 5/8% off.
+    The points are added to cash in, since they're paid at closing, and **Try
+    it** adds them to the Closing costs box too. It says what the points cost
+    and whether a seller credit (up to 2% of the price) could pay for them. If
+    the most points allowed isn't enough it says so.
   - **Rent** (cash flow only): the rent needed, with ideas for the extra
     income (a bedroom or ADU, laundry, storage, parking, pet fees).
   - **Down payment** (equity only): less down, no lower than 15%, with what
     cash flow becomes.
   - **A mix** (cash flow only): a lower offer plus a 2% seller credit spent on
     points.
+- On the Cash flow page the card shows under the long-term result after **Run
+  the numbers**. **Fix my numbers** in the verdict window is separate.
+- **The combined plan** (`makeItWorkPlan.js`, Cash Flow calculator with the
+  Cash flow goal). Instead of separate changes it builds one plan, in this
+  order, and stops as soon as the goal is met:
+  1. **Seller credit**: 2% of the offer, spent on as much rate buydown as it
+     covers. What's left goes to closing costs.
+  2. **Income**, only what the member says yes to. **Short-term rental** asks
+     for the nightly rate, nights booked (65%), running costs ($1,300 a month)
+     and furniture ($28,000), and takes out a 20% manager. **ADU** asks for the
+     build cost and rent. Furniture and the build count as cash in. A change
+     that lowers the return, or that isn't needed, is left out and says so.
+  3. **Price** last, only as far as the goal still needs. More than 15% under
+     is called a long shot. If no price gets there it shows 15% under as the
+     closest.
+
+  Every step shows what it adds to the return and has a switch. One **Try it**
+  puts the whole plan in the boxes: points, furniture and the ADU build go in
+  Closing costs, and short-term income goes in Rent after the manager and
+  running costs, with Vacancy and Property management set to 0.
+
 - **Already there?** It says so, and on Cash flow shows **The most you could
   offer** and still hit the goal, as room to negotiate. (Not on Equity:
   paying over value costs equity on day one.)
 - **No one change gets there?** It puts them together: a lower offer with a
-  full 4-point buydown (plus 15% down on Equity), as one **Try it**. If even
+  full buydown (plus 15% down on Equity), as one **Try it**. If even
   that can't reach the goal, it shows **The closest we can get** (15% under,
   full buydown, 15% down on Equity, 10% more rent on Cash flow), what that
   earns, and suggests it as the goal.

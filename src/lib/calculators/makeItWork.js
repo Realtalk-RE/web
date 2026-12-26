@@ -45,10 +45,15 @@ export const GOALS = {
 };
 export const SUGGESTED_GROWTH = 4;
 
-const SELLER_CREDIT_CAP = 0.02;
-const RATE_PER_POINT = 0.25;
-const MOST_POINTS = 4;
-const LOWEST_PRICE = 0.3;
+export const SELLER_CREDIT_CAP = 0.02;
+export const POINTS_PER_QUARTER = 1.5;
+const RATE_PER_POINT = 0.25 / POINTS_PER_QUARTER;
+export const MOST_POINTS = 4;
+export const MOST_EIGHTHS = Math.floor(MOST_POINTS * RATE_PER_POINT * 8);
+export const pointsFor = (eighths) => (eighths / 2) * POINTS_PER_QUARTER;
+const FULL_CUT = MOST_EIGHTHS / 8;
+const FULL_POINTS = pointsFor(MOST_EIGHTHS);
+export const LOWEST_PRICE = 0.3;
 const LOWEST_DOWN = 15;
 
 const SOLVABLE = {
@@ -109,9 +114,9 @@ export function want(kind, target) {
 	return `To earn ${target}% ${kind === 'cash' ? 'cash on cash' : 'a year in equity'}`;
 }
 
-const has = (calculator, key) => !!key && calculator.steps.some((s) => s.key === key);
+export const has = (calculator, key) => !!key && calculator.steps.some((s) => s.key === key);
 
-function numberFor(calculator, values, key) {
+export function numberFor(calculator, values, key) {
 	const v = values[key];
 	if (v !== '' && v != null) return Number(v) || 0;
 	const s = calculator.steps.find((x) => x.key === key);
@@ -165,7 +170,7 @@ export function returns(calculator, values, { value, growth, points = 0, credit 
 	};
 }
 
-function edge(test, lo, hi, wantHigh) {
+export function edge(test, lo, hi, wantHigh) {
 	if (!test(wantHigh ? lo : hi)) return null;
 	if (test(wantHigh ? hi : lo)) return wantHigh ? hi : lo;
 	for (let i = 0; i < 60; i++) {
@@ -248,9 +253,9 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 
 	if (has(calculator, 'rate') && now.rate > 1) {
 		let found = null;
-		for (let eighths = 1; eighths <= MOST_POINTS * RATE_PER_POINT * 8; eighths++) {
+		for (let eighths = 1; eighths <= MOST_EIGHTHS; eighths++) {
 			const rate = Math.round((now.rate - eighths / 8) * 1000) / 1000;
-			const points = eighths / 8 / RATE_PER_POINT;
+			const points = pointsFor(eighths);
 			if (meets(at('rate', rate), { points })) {
 				found = { rate, points, cost: now.loan * points * 0.01 };
 				break;
@@ -263,6 +268,7 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 				from: `${now.rate}%`,
 				to: `${found.rate}%`,
 				value: found.rate,
+				set: { rate: found.rate, ...closingWith(calculator, base, now.loan, found.cost) },
 				note: `${found.points.toFixed(2).replace(/\.?0+$/, '')} points, about ${money(found.cost)} more at closing`
 			});
 			const credit = Math.floor((now.price * SELLER_CREDIT_CAP) / 1000) * 1000;
@@ -274,7 +280,7 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 			);
 		} else if (kind === 'cash') {
 			result.tips.push(
-				`A buydown alone can’t get there: even ${MOST_POINTS} points (about ${money(now.loan * MOST_POINTS * 0.01)}) only takes 1% off the rate.`
+				`A buydown alone can’t get there: even ${FULL_POINTS} points (about ${money(now.loan * FULL_POINTS * 0.01)}) only takes ${FULL_CUT}% off the rate.`
 			);
 		}
 	}
@@ -350,19 +356,24 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 	return result;
 }
 
+export const closingWith = (calculator, values, loan, extra) =>
+	has(calculator, 'loanClosing')
+		? { loanClosing: Math.max(0, Math.round(closingOn(loan, values) + extra)) }
+		: {};
+
 function together(calculator, base, cfg, now, result) {
 	const { kind, target, growth } = result;
 	const worth = now.price;
 	const canRate = has(calculator, 'rate') && now.rate > 1;
-	const rate = canRate
-		? Math.max(0, Math.round((now.rate - MOST_POINTS * RATE_PER_POINT) * 8) / 8)
-		: now.rate;
-	const points = canRate ? MOST_POINTS : 0;
+	const rate = canRate ? Math.max(0, Math.round((now.rate - FULL_CUT) * 1000) / 1000) : now.rate;
+	const points = canRate ? FULL_POINTS : 0;
 	const lessDown = kind === 'equity' && has(calculator, 'down') && now.down > LOWEST_DOWN;
 	const set = { ...(canRate ? { rate } : {}), ...(lessDown ? { down: LOWEST_DOWN } : {}) };
 	const score = (v) => returns(calculator, v, { value: worth, growth, points })[kind];
-	const pointsCost = (price) =>
-		price * (1 - Number(set.down ?? now.down) / 100) * MOST_POINTS * 0.01;
+	const loanAt = (price) => price * (1 - Number(set.down ?? now.down) / 100);
+	const pointsCost = (price) => loanAt(price) * points * 0.01;
+	const closing = (price) =>
+		canRate ? closingWith(calculator, base, loanAt(price), pointsCost(price)) : {};
 	const withRate = (v) => ({ ...base, ...set, ...v });
 
 	if (has(calculator, 'price') && now.price > 0) {
@@ -384,10 +395,10 @@ function together(calculator, base, cfg, now, result) {
 					from: money(now.price),
 					to: money(offer),
 					value: offer,
-					set: { ...set, price: offer },
+					set: { ...set, price: offer, ...closing(offer) },
 					note: [
 						canRate &&
-							`rate ${rate}%, ${MOST_POINTS} points, about ${money(pointsCost(offer))} at closing`,
+							`rate ${rate}%, ${FULL_POINTS} points, about ${money(pointsCost(offer))} at closing`,
 						lessDown && `${LOWEST_DOWN}% down`
 					]
 						.filter(Boolean)
@@ -415,7 +426,7 @@ function together(calculator, base, cfg, now, result) {
 	result.tips.push(
 		`${target}% is out of reach for this deal. If you ${parts.join(', ')}, it earns about ${Number.isFinite(best) ? best.toFixed(1) : '0'}%. Try that as your goal, or pass on this one.`
 	);
-	const changes = { ...set };
+	const changes = { ...set, ...closing(offer ?? now.price) };
 	if (offer) changes.price = offer;
 	if (rentKey) changes[rentKey] = rentTo;
 	return Object.keys(changes).length

@@ -1194,6 +1194,7 @@
 			return;
 		}
 		finished = true;
+		padOpen = false;
 		showResult();
 	}
 
@@ -1217,6 +1218,7 @@
 			if (ready) {
 				keyClick();
 				finished = true;
+				padOpen = false;
 				showResult();
 			} else edit(missing[0].key);
 			return;
