@@ -54,6 +54,7 @@
 	import { fetchHudRent, HUD_FILLS, HUD_KEYS, rentFor } from '#lib/calculators/hudRent.js';
 	import { fetchLaborCost, LABOR_CALCULATORS } from '#lib/calculators/laborCost.js';
 	import MakeItWork from '../MakeItWork.svelte';
+	import PriceSlider from '../PriceSlider.svelte';
 	import { dealForEpisode } from '#lib/calculators/episodeDeals.js';
 	import {
 		calculationFor,
@@ -498,6 +499,8 @@
 		const down = subToDownPercent(values);
 		if (down && values.down !== down) values = { ...values, down };
 	});
+	const keepSubTo = (next) =>
+		subTo ? { ...next, down: subToDownPercent(next) || next.down } : next;
 	const blank = (c) => Object.fromEntries(c.steps.map((s) => [s.key, s.default ?? '']));
 
 	let stepping = $state(true);
@@ -828,6 +831,9 @@
 		<div class="calculator__all">
 			<AllFields calculator={shown} bind:values live />
 		</div>
+		<div class="calculator__price">
+			<PriceSlider calculator={shown} bind:values adjust={keepSubTo} />
+		</div>
 	{/if}
 	{#if !stepping && !gate && next?.links.length}
 		<section class="calculator__boost" aria-labelledby="next-title">
@@ -1093,6 +1099,13 @@
 	.calculator__loan {
 		max-width: var(--rt-width-max);
 		margin: var(--rt-space-7) auto 0;
+	}
+	.calculator__price {
+		max-width: var(--rt-width-wide);
+		margin: var(--rt-space-6) auto 0;
+	}
+	.calculator__price:empty {
+		display: none;
 	}
 	.calculator__form-link {
 		max-width: var(--rt-width-max);

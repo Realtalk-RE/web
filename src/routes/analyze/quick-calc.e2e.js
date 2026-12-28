@@ -188,3 +188,30 @@ test('the down payment row shows the cash to close, with closing costs', async (
 		/25% · \$(?!75,000)/
 	);
 });
+
+test('dragging the price bar moves the return and can be put in the numbers', async ({ page }) => {
+	await open(page, filled);
+	const card = page.getByRole('region', { name: 'What if you paid a different price?' });
+	const bar = card.getByRole('slider', { name: 'House price' });
+	const figures = card.locator('dd');
+	const returnShown = page.locator('.quick__return b').first();
+	await expect(figures.first()).toHaveText('$100,000');
+	const before = await figures.last().innerText();
+	await expect(returnShown).toHaveText(before);
+	const track = await bar.boundingBox();
+	await bar.hover();
+	await page.mouse.down();
+	await page.mouse.move(track.x + track.width / 4, track.y + track.height / 2, { steps: 5 });
+	await page.mouse.up();
+	await expect(figures.first()).not.toHaveText('$100,000');
+	const after = await figures.last().innerText();
+	expect(parseFloat(after)).toBeGreaterThan(parseFloat(before));
+	await expect(returnShown).toHaveText(before);
+	const price = await figures.first().innerText();
+	await card.getByRole('button', { name: 'Use this price' }).click();
+	await expect(returnShown).toHaveText(after);
+	await expect(page.locator('.quick__row').filter({ hasText: 'Purchase price' })).toContainText(
+		price
+	);
+	await expect(card.getByRole('button', { name: 'Back to my price' })).toBeDisabled();
+});
