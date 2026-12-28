@@ -559,6 +559,7 @@
 		onretry={loadArticles}
 		onopen={(post) => openPost(post, index)}
 		{latestPost}
+		expected={topic ? ['story', 'story'] : undefined}
 		onlike={toggleLike}
 		onrepost={toggleRepost}
 		onshare={sharePost}
@@ -883,7 +884,6 @@
 		min-width: 0;
 	}
 	.feed__col {
-		position: relative;
 		min-width: 0;
 		padding-bottom: var(--rt-space-5);
 		box-sizing: border-box;

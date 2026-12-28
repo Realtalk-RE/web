@@ -1,6 +1,5 @@
 <script>
 	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
-	import FramingLoader from '#lib/components/FramingLoader/FramingLoader.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { untrack } from 'svelte';
 	import FeedItem from '#lib/components/FeedItem/FeedItem.svelte';
@@ -26,6 +25,8 @@
 
 	const PRELOAD_BELOW_AND_CATCH_UP_ABOVE = '1000000px 0px 800px 0px';
 	const PREVIEW_CHARS = 140;
+	const SKELETON_KINDS = ['story', 'post', 'video'];
+	const SKELETON_COUNT = 3;
 
 	let {
 		items = [],
@@ -33,6 +34,7 @@
 		error = '',
 		endnote = true,
 		lead = false,
+		expected = ['story', 'post', 'story'],
 		fill = false,
 		latestPost = (post) => post,
 		onretry,
@@ -50,6 +52,14 @@
 	let run = 0;
 	let appliedKey = null;
 	const finished = $derived(!hasMoreAt(items, cursor));
+	const coming = $derived.by(() => {
+		if (pending) return expected;
+		const kinds = pageAt(items, cursor)
+			.map((item) => item.kind)
+			.filter((kind) => SKELETON_KINDS.includes(kind))
+			.slice(0, SKELETON_COUNT);
+		return kinds.length ? kinds : expected.slice(0, 1);
+	});
 
 	const preview = (body) =>
 		body.length > PREVIEW_CHARS ? `${body.slice(0, PREVIEW_CHARS).trimEnd()}…` : body;
@@ -163,10 +173,22 @@
 	</div>
 {/snippet}
 
-{#snippet waiting(count)}
-	<FramingLoader label="Loading stories" {count}>
-		<div class="feed-mix__item" data-frame-row><FeedItem loading /></div>
-	</FramingLoader>
+{#snippet waiting()}
+	<div class="feed-mix">
+		<SkeletonGroup label="Loading stories" count={coming.length}>
+			{#snippet children(i)}
+				<div class="feed-mix__item feed-mix__item--{coming[i]}">
+					{#if coming[i] === 'post'}
+						<PostCard loading divider={false} />
+					{:else if coming[i] === 'video'}
+						<VideoCard variant="tile" loading />
+					{:else}
+						<FeedItem loading />
+					{/if}
+				</div>
+			{/snippet}
+		</SkeletonGroup>
+	</div>
 {/snippet}
 
 {#snippet waitingPost()}
@@ -233,14 +255,14 @@
 		</NewsPlaceholder>
 	</div>
 {:else if pending || !started}
-	{#if lead}{@render waitingPost()}{:else}{@render waiting(2)}{/if}
+	{#if lead}{@render waitingPost()}{:else}{@render waiting()}{/if}
 {:else}
 	<div class="feed-mix__note">
 		<NewsPlaceholder label="Nothing here yet" note="Check back soon." />
 	</div>
 {/if}
 
-{#if loading && shown.length}{@render waiting(1)}{/if}
+{#if loading && shown.length}{@render waiting()}{/if}
 
 {#if started && !finished}
 	<div class="feed-mix__sentinel" bind:this={sentinel}></div>
