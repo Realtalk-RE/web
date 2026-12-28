@@ -12,8 +12,6 @@ const articles = Array.from({ length: 12 }, (_, n) => ({
 	body: []
 }));
 
-const LUMBER = '.rt-framing-loader__canvas';
-
 async function open(page, held) {
 	await page.addInitScript(() => {
 		window.Clerk = {
@@ -38,24 +36,15 @@ for (const width of [390, 1440]) {
 	test.describe(`the feed at ${width}px`, () => {
 		test.use({ viewport: { width, height: 900 } });
 
-		test('is framed while it loads and the lumber clears once it arrives', async ({ page }) => {
+		test('shows the skeletons of its own cards while it loads', async ({ page }) => {
 			let arrive;
 			await open(page, new Promise((resolve) => (arrive = resolve)));
-			await expect(page.locator(LUMBER).first()).toBeVisible();
-			await page.locator(LUMBER).first().scrollIntoViewIfNeeded();
-			await page.evaluate((lumber) => {
-				window.lumberOverStories = false;
-				new MutationObserver(() => {
-					window.lumberOverStories ||= Boolean(
-						document.querySelector(`.feed__col > ${lumber}`) &&
-						document.querySelector('.feed-mix__item--story')
-					);
-				}).observe(document.body, { childList: true, subtree: true });
-			}, LUMBER);
+			const loading = page.locator('.feed-mix:has([aria-label="Loading stories"])').first();
+			await expect(loading.locator('.rt-feed-item .rt-skeleton--block').first()).toBeVisible();
+			await expect(loading.locator('.rt-post-card .rt-skeleton--circle')).toBeVisible();
 			arrive();
-			await expect(page.locator('.feed-mix__item--story').first()).toBeVisible();
-			await expect(page.locator(LUMBER)).toHaveCount(0);
-			expect(await page.evaluate(() => window.lumberOverStories)).toBe(true);
+			await expect(page.locator('a.rt-feed-item', { hasText: 'Home sales' }).first()).toBeVisible();
+			await expect(page.locator('.feed-mix [aria-label="Loading stories"]')).toHaveCount(0);
 		});
 
 		test('compares before and after by keyboard and by drag', async ({ page }) => {
@@ -85,10 +74,3 @@ for (const width of [390, 1440]) {
 		});
 	});
 }
-
-test('reduced motion keeps the plain loading shapes', async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await open(page, new Promise(() => {}));
-	await expect(page.locator('.rt-framing-loader .rt-skeleton').first()).toBeVisible();
-	await expect(page.locator(LUMBER)).toHaveCount(0);
-});
