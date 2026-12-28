@@ -16,7 +16,8 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--rt-space-4);
-		padding: var(--rt-space-4) var(--rt-gutter);
+		padding-block: var(--rt-space-3);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.sign-in-prompt__text {

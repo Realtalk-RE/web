@@ -88,8 +88,8 @@ const one = (item) => (item ? [item] : []);
 const MARKET_NEWS = ['market', 'mine', 'fun'];
 const NEWS_FOR_YOU = ['mine', 'market', 'fun'];
 const FUN_NEWS = ['fun', 'mine', 'market'];
-const TALK = ['post', 'dealPost'];
-const SHARED_DEALS = ['dealPost', 'post'];
+const TALK = ['followed', 'post', 'dealPost'];
+const SHARED_DEALS = ['followed', 'dealPost', 'post'];
 const FROM_THE_SITE = ['site', 'tool'];
 const DAVID_ON_MARKETS = ['davidMarket', 'davidMine', 'davidFun'];
 const DAVID_FOR_YOU = ['davidMine', 'davidMarket', 'davidFun'];
@@ -97,6 +97,7 @@ const DAVID_LIFE = ['davidFun', 'davidMine', 'davidMarket'];
 
 export const INFLUENCES = [
 	[
+		'topic',
 		'trending',
 		MARKET_NEWS,
 		MARKET_NEWS,
@@ -205,6 +206,7 @@ const mentions = (story, cities) => {
 export function buildColumns({
 	stories = [],
 	posts = [],
+	topic = null,
 	videos = [],
 	tools = [],
 	site = [],
@@ -234,20 +236,26 @@ export function buildColumns({
 	const cities = (interests.cities ?? []).map(lower);
 	const mine = stories.filter((s) => s.data && mentions(s.data, cities));
 	const rest = stories.filter((s) => s.data && !mine.includes(s));
+	const talk = posts.filter((p) => p.key !== topic?.key);
+	const followed = talk
+		.filter((p) => p.data.following)
+		.sort((a, b) => Date.parse(b.data.createdAt) - Date.parse(a.data.createdAt));
 	const ranked = rankPosts(
-		posts.map((p) => p.data),
+		talk.filter((p) => !p.data.following).map((p) => p.data),
 		interests,
 		now
 	);
 	const asStory = (item) => ({ headline: item.data.text });
 	const davidMine = xPosts.filter((p) => p.data && mentions(asStory(p), cities));
 	const davidRest = xPosts.filter((p) => p.data && !davidMine.includes(p));
-	const byId = new Map(posts.map((p) => [p.data.id, p]));
+	const byId = new Map(talk.map((p) => [p.data.id, p]));
 	const rankedItems = ranked.map((p) => byId.get(p.id));
 	return weaveColumns({
 		market: rest.filter((s) => storyLean(s.data) === 'market'),
 		fun: rest.filter((s) => storyLean(s.data) === 'fun'),
 		mine,
+		topic: one(topic),
+		followed,
 		post: rankedItems.filter((p) => !isDealPost(p.data)),
 		dealPost: rankedItems.filter((p) => isDealPost(p.data)),
 		video: videos,
@@ -314,17 +322,17 @@ export function foldColumns(columns, count) {
 }
 
 const ROUGH_HEIGHTS = {
-	tool: 105,
-	post: 170,
-	story: 110,
-	concept: 200,
-	video: 350,
-	ad: 480,
-	makeover: 430
+	tool: 90,
+	post: 160,
+	story: 95,
+	concept: 185,
+	video: 330,
+	ad: 460,
+	makeover: 410
 };
-const DEAL_POST_HEIGHT = 660;
-const PICTURE_STORY_HEIGHT = 370;
-const OTHER_HEIGHT = 270;
+const DEAL_POST_HEIGHT = 630;
+const PICTURE_STORY_HEIGHT = 350;
+const OTHER_HEIGHT = 250;
 
 export function roughHeight(item) {
 	if (item.kind === 'post' && isDealPost(item.data)) return DEAL_POST_HEIGHT;
