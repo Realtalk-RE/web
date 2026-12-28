@@ -6,6 +6,8 @@ import {
 	fedWatch,
 	foldColumns,
 	hotMarkets,
+	leadWith,
+	leadsOf,
 	rankPosts,
 	roughHeight,
 	storyLean,
@@ -231,4 +233,16 @@ test('posts from people the member follows come first, newest on top', () => {
 	assert.equal(first.length, 3);
 	const at = (key) => first.findIndex((item) => item.key === key);
 	assert.ok(at('post:newer') < at('post:busy') && at('post:older') < at('post:busy'));
+});
+
+test('new posts go on top of the first column only, ahead of the trending topic', () => {
+	const fresh = { ...post('new'), lead: true };
+	const topic = { ...post('hot'), lead: true };
+	const columns = leadWith([fresh], [[topic, post('a')], [post('b')]]);
+	assert.deepEqual(
+		columns.map((column) => column.map((item) => item.key)),
+		[['post:new', 'post:hot', 'post:a'], ['post:b']]
+	);
+	assert.deepEqual(leadsOf(columns[0]), [fresh, topic]);
+	assert.deepEqual(leadsOf(columns[1]), []);
 });

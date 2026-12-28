@@ -260,6 +260,7 @@
 			.rt-clip-sheet,
 			.rt-map-popup,
 			.rt-masthead__menu-inner,
+			.rt-new-posts-pill,
 			.rt-post-card__menu
 		) {
 		animation: rt-motion-enter var(--rt-motion-slow) var(--rt-motion-ease-out) both;

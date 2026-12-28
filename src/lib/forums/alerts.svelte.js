@@ -2,12 +2,12 @@ import { listNotifications, markNotificationsRead } from './api.js';
 
 const CHECK_EVERY_MS = 120000;
 
-export const alerts = $state({ unread: 0 });
+export const alerts = $state({ posts: [] });
 
 async function check() {
 	if (document.hidden) return;
 	try {
-		alerts.unread = (await listNotifications()).filter((n) => !n.read).length;
+		alerts.posts = (await listNotifications()).filter((n) => !n.read);
 	} catch {
 		return;
 	}
@@ -20,11 +20,11 @@ export function watchAlerts() {
 	return () => {
 		clearInterval(timer);
 		document.removeEventListener('visibilitychange', check);
-		alerts.unread = 0;
+		alerts.posts = [];
 	};
 }
 
 export async function clearAlerts() {
-	alerts.unread = 0;
+	alerts.posts = [];
 	await markNotificationsRead();
 }

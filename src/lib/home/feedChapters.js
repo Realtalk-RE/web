@@ -321,6 +321,15 @@ export function foldColumns(columns, count) {
 	return [alternate(columns)];
 }
 
+export function leadWith(cards, columns) {
+	return columns.map((items, index) => (index === 0 ? [...cards, ...items] : items));
+}
+
+export function leadsOf(items) {
+	const end = items.findIndex((item) => !item.lead);
+	return end === -1 ? items : items.slice(0, end);
+}
+
 const ROUGH_HEIGHTS = {
 	tool: 90,
 	post: 160,

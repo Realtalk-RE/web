@@ -19,8 +19,8 @@
 	import MixedStream from './MixedStream.svelte';
 	import FeedCard from './FeedCard.svelte';
 	import FeedThread from './FeedThread.svelte';
-	import ListRow from '#lib/components/ListRow/ListRow.svelte';
-	import { alerts } from '#lib/forums/alerts.svelte.js';
+	import NewPostsPill from '#lib/components/NewPostsPill/NewPostsPill.svelte';
+	import { alerts, clearAlerts } from '#lib/forums/alerts.svelte.js';
 	import { trendingTopic, withFollowed } from '#lib/forums/wall.js';
 	import {
 		FEED_BANNERS,
@@ -33,6 +33,8 @@
 		balanceEnds,
 		buildColumns,
 		foldColumns,
+		leadWith,
+		leadsOf,
 		hotMarkets,
 		fedWatch,
 		roughHeight,
@@ -99,6 +101,7 @@
 	const EPISODES_LOADED = 12;
 	const FORUM_POSTS_LOADED = 40;
 	const RENT_ROWS = 6;
+	const MOST_NEW_ON_TOP = 5;
 	const YOUR_MARKET_HEIGHT = 520;
 
 	let { title = 'Feed', topic = undefined, market = null } = $props();
@@ -110,6 +113,7 @@
 	let latestPosts = $state([]);
 	let followedPosts = $state([]);
 	const forumPosts = $derived(withFollowed(latestPosts, followedPosts));
+	let newIds = $state([]);
 	let changedPosts = $state({});
 	let forumPending = $state(true);
 	let episodesPending = $state(true);
@@ -368,12 +372,14 @@
 		if (topic) return [];
 		const now = Date.now();
 		const markets = hotMarkets(profiles, interests);
-		const talk = showsDetail('forums') ? forumPosts : [];
+		const talk = showsDetail('forums')
+			? forumPosts.filter((post) => !newIds.includes(post.id))
+			: [];
 		const hot = trendingTopic(talk, now);
 		return buildColumns({
 			stories: pool.map((s) => card('story', s)),
 			posts: talk.map((p) => card('post', p)),
-			topic: hot ? { ...card('post', hot), trending: true } : null,
+			topic: hot ? { ...card('post', hot), trending: true, lead: true } : null,
 			videos: showsDetail('podcast') ? episodes.map((e) => card('video', e)) : [],
 			tools: toolCardsFor(prefs.tools).map((t) => card('tool', t)),
 			site: SITE_NEWS.map(siteCard),
@@ -410,9 +416,47 @@
 			now
 		});
 	});
-	const feeds = $derived(
-		topic ? dealToFeeds(mixed, feedCount) : balanceEnds(foldColumns(columns, feedCount))
+	const newCards = $derived(
+		showsDetail('forums')
+			? forumPosts
+					.filter((post) => newIds.includes(post.id))
+					.map((post) => ({ ...card('post', post), lead: true }))
+			: []
 	);
+	const feeds = $derived(
+		topic
+			? dealToFeeds(mixed, feedCount)
+			: leadWith(newCards, balanceEnds(foldColumns(columns, feedCount)))
+	);
+
+	const newPosters = $derived(
+		[...new Map(alerts.posts.map((n) => [n.actorHandle, n])).values()].map((n) => ({
+			handle: n.actorHandle,
+			avatarSrc: n.actorAvatar
+		}))
+	);
+	const newPostsLabel = $derived(
+		alerts.posts.length === 1
+			? `1 new post from ${newPosters[0].handle}`
+			: `${alerts.posts.length} new posts from people you follow`
+	);
+
+	async function showNewPosts() {
+		const ids = alerts.posts.slice(0, MOST_NEW_ON_TOP).map((n) => n.id);
+		if (showsDetail('forums')) {
+			await loadFollowed();
+			newIds = ids.filter((id) => forumPosts.some((post) => post.id === id));
+		}
+		if (!newIds.length) {
+			goto('/me/notifications');
+			return;
+		}
+		clearAlerts().catch(() => {});
+		await tick();
+		const behavior = reducedMotion() ? 'auto' : 'smooth';
+		for (const el of [window, ...document.querySelectorAll('[data-feeds-inside]')])
+			el.scrollTo({ top: 0, behavior });
+	}
 
 	function loadArticles() {
 		fetched = false;
@@ -457,6 +501,12 @@
 		sources.listNewMembers().then(set('members'));
 	}
 
+	function loadFollowed() {
+		return listFeed({ limit: FORUM_POSTS_LOADED, following: true })
+			.then((posts) => (followedPosts = posts))
+			.catch(() => {});
+	}
+
 	function loadForums() {
 		return listFeed({ limit: FORUM_POSTS_LOADED })
 			.catch(() => [])
@@ -485,9 +535,7 @@
 			followedPosts = [];
 			return;
 		}
-		listFeed({ limit: FORUM_POSTS_LOADED, following: true })
-			.then((posts) => (followedPosts = posts))
-			.catch(() => {});
+		loadFollowed();
 	});
 
 	$effect(() => onMemberPulled(loadInterests));
@@ -519,9 +567,9 @@
 {/snippet}
 
 {#snippet stream(items, index, first, last)}
-	{@const lead = !topic && !sideBySide && first && items[0]?.trending ? items[0] : null}
-	{#if !topic && !sideBySide && first && (lead || forumPending)}
-		{@render mix(lead ? [lead] : [], index, true, {
+	{@const leads = !topic && !sideBySide && first ? leadsOf(items) : []}
+	{#if !topic && !sideBySide && first && (leads.length || forumPending)}
+		{@render mix(leads, index, true, {
 			lead: true,
 			pending: forumPending,
 			error: '',
@@ -534,7 +582,7 @@
 			<YourMarket />
 		</div>
 	{/if}
-	{@render mix(lead ? items.slice(1) : items, index, last, {
+	{@render mix(leads.length ? items.slice(leads.length) : items, index, last, {
 		pending: streamPending,
 		endnote: last
 	})}
@@ -589,19 +637,6 @@
 			</section>
 		{/if}
 
-		{#if !topic && alerts.unread}
-			<div class="feed__alerts">
-				<ListRow
-					title={alerts.unread === 1
-						? '1 new post from someone you follow'
-						: `${alerts.unread} new posts from people you follow`}
-					href="/me/notifications"
-					divider={false}
-					compact
-				/>
-			</div>
-		{/if}
-
 		{#if !topic}
 			<PostComposer
 				avatarSrc={myAvatar(clerk.user)}
@@ -635,6 +670,12 @@
 		{:else if canLink}
 			<div class="feed__bar">
 				<div class="feed__tools">{@render scrollTogether()}</div>
+			</div>
+		{/if}
+
+		{#if !topic && !thread && alerts.posts.length}
+			<div class="feed__new">
+				<NewPostsPill people={newPosters} label={newPostsLabel} onclick={showNewPosts} />
 			</div>
 		{/if}
 
@@ -890,9 +931,19 @@
 	.feed__lane--end-covered .feed__banner {
 		margin-inline-end: calc(100% / var(--lane-span));
 	}
-	.feed__alerts {
-		padding: 0 var(--rt-gutter);
-		border-bottom: 1px solid var(--rt-line);
+	.feed__new {
+		position: sticky;
+		top: calc(var(--header-bottom, 0px) + var(--rt-space-6));
+		z-index: var(--rt-z-sticky);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 0;
+		pointer-events: none;
+	}
+	.feed__new > :global(*) {
+		margin-bottom: var(--rt-space-3);
+		pointer-events: auto;
 	}
 	.feed__frame > :global(.rt-post-composer) {
 		--rt-container-inset: var(--rt-gutter);

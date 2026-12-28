@@ -143,7 +143,7 @@ test('people you follow show in the feed and light up the bell', async ({ page }
 	await page.goto('/');
 	await expect(page.getByText('You follow ·')).toBeVisible();
 	await expect(page.getByText('Closed on five acres')).toBeVisible();
-	await expect(page.getByText('1 new post from someone you follow')).toBeVisible();
+	await expect(page.getByRole('button', { name: '1 new post from friend_fay' })).toBeVisible();
 	await page.getByRole('button', { name: 'Alerts, 1 new' }).click();
 	await expect(page).toHaveURL(/\/me\/notifications$/);
 	await expect(page.getByText('posted: Closed on five acres')).toBeVisible();
@@ -164,3 +164,23 @@ test('on a phone the trending post is above the rent tools and shows once', asyn
 		.poll(async () => (await post.boundingBox()).y - (await rent.boundingBox()).y)
 		.toBeLessThan(0);
 });
+
+for (const width of [390, 1440])
+	test(`the new posts pill brings their post to the top at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		const reads = await mockWall(page, { signedIn: true });
+		await page.goto('/');
+		const pill = page.getByRole('button', { name: '1 new post from friend_fay' });
+		await expect(pill).toBeVisible();
+		await expect(page.getByText('Trending in')).toBeVisible();
+		await page.mouse.wheel(0, 600);
+		await expect(pill).toBeInViewport();
+		await pill.click();
+		await expect(pill).toHaveCount(0);
+		const post = page.getByText('Closed on five acres');
+		await expect(post).toHaveCount(1);
+		await expect(post).toBeInViewport();
+		const trending = await page.getByText('Trending in').boundingBox();
+		expect((await post.boundingBox()).y).toBeLessThan(trending.y);
+		expect(reads.length).toBe(1);
+	});
