@@ -21,8 +21,10 @@
 	import ReportButton from '#lib/forums/ReportButton.svelte';
 	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
 	import * as api from '#lib/forums/api.js';
+	import { forumContext } from '#lib/forums/wall.js';
+	import { untrack } from 'svelte';
 
-	let { id, onopen, onback, title = $bindable('Thread') } = $props();
+	let { id, seed = null, onopen, onback, onchange, ondeleted } = $props();
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
@@ -30,36 +32,48 @@
 	let post = $state(null);
 	let replies = $state([]);
 	let loading = $state(true);
+	let repliesLoading = $state(false);
 	let error = $state('');
 	let notFound = $state(false);
 	let draft = $state('');
 	let profile = $state(null);
 
+	let run = 0;
+
 	async function load(id) {
-		loading = true;
+		const mine = (run += 1);
+		const known = seed?.id === id ? seed : null;
 		error = '';
 		notFound = false;
-		post = null;
-		replies = [];
+		if (post?.id !== id) {
+			post = known;
+			replies = [];
+		}
+		loading = !post;
+		if (known?.mock) return;
+		repliesLoading = !replies.length;
 		try {
-			post = await api.getPost(id);
-			replies = await api.listReplies(id);
+			const [fresh, thread] = await Promise.all([api.getPost(id), api.listReplies(id)]);
+			if (mine !== run) return;
+			post = fresh;
+			replies = thread;
+			onchange?.(fresh);
 		} catch (err) {
+			if (mine !== run) return;
 			if (err.status === 404) notFound = true;
 			else error = err.message;
 		} finally {
-			loading = false;
+			if (mine === run) {
+				loading = false;
+				repliesLoading = false;
+			}
 		}
 	}
 
 	$effect(() => {
-		const known = signedIn;
-		void known;
-		load(id);
-	});
-
-	$effect(() => {
-		title = post?.parentId ? 'Reply' : 'Thread';
+		void signedIn;
+		const wanted = id;
+		untrack(() => load(wanted));
 	});
 
 	$effect(() => {
@@ -71,7 +85,10 @@
 	});
 
 	function replace(next) {
-		if (post?.id === next.id) post = next;
+		if (post?.id === next.id) {
+			post = next;
+			onchange?.(next);
+		}
 		replies = replies.map((r) => (r.id === next.id ? next : r));
 	}
 
@@ -84,6 +101,7 @@
 	async function interact(target, optimistic, call) {
 		if (!requireSignIn()) return;
 		replace(optimistic);
+		if (target.mock) return;
 		try {
 			await call();
 		} catch (err) {
@@ -100,6 +118,7 @@
 		interact(p, api.withRepost(p, !p.reposted), () => api.setRepost(p.id, !p.reposted));
 
 	async function sharePost(p) {
+		if (p.mock) return;
 		const url = `${window.location.origin}/forums/${p.id}`;
 		try {
 			if (navigator.share) await navigator.share({ title: `${p.handle} on RealTalk`, url });
@@ -139,9 +158,18 @@
 	function startCounter() {
 		if (!signedIn) return;
 		countering = true;
-		const input = document.querySelector('#reply input');
-		input?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-		input?.focus({ preventScroll: true });
+		focusReply();
+	}
+
+	function focusReply() {
+		const box = document.getElementById('reply');
+		box?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+		box?.querySelector('input')?.focus({ preventScroll: true });
+	}
+
+	function open(p) {
+		if (onopen) onopen(p);
+		else goto(`/forums/${p.id}`);
 	}
 
 	async function sendReply() {
@@ -150,8 +178,8 @@
 		draft = '';
 		try {
 			const created = await api.reply(post.id, body);
-			replies = [...replies, created];
-			post = { ...post, comments: post.comments + 1 };
+			replies = [created, ...replies];
+			replace({ ...post, comments: post.comments + 1 });
 		} catch (err) {
 			draft = body;
 			notify(err.message, { record: false });
@@ -178,17 +206,18 @@
 			return false;
 		}
 		if (post?.id === target.id) {
+			ondeleted?.(target.id);
 			onback?.();
 			return;
 		}
 		replies = replies.filter((r) => r.id !== target.id);
-		if (post) post = { ...post, comments: Math.max(0, post.comments - 1) };
+		if (post) replace({ ...post, comments: Math.max(0, post.comments - 1) });
 	}
 
 	const cardProps = (p) => ({
 		avatarSrc: p.avatarSrc,
 		handle: p.handle,
-		handleHref: profileHref(p.handle),
+		handleHref: p.mock ? undefined : profileHref(p.handle),
 		time: api.relativeTime(p.createdAt),
 		edited: p.edited,
 		sentiment: p.sentiment,
@@ -199,18 +228,32 @@
 		reposts: p.reposts,
 		shares: p.shares,
 		views: p.views,
-		onview: () => api.recordView(p.id),
+		onview: p.mock ? undefined : () => api.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
 		mine: p.mine,
 		onlike: () => toggleLike(p),
-		onreply: () => document.getElementById('reply')?.scrollIntoView({ block: 'center' }),
 		onrepost: () => toggleRepost(p),
 		onshare: () => sharePost(p),
 		ondelete: () => askDelete(p)
 	});
 
-	const LOADING_POSTS = 3;
+	const focalProps = (p) => ({
+		...cardProps(p),
+		focal: true,
+		context: forumContext(p),
+		stamp: api.fullTime(p.createdAt),
+		onreply: focusReply
+	});
+
+	const replyProps = (p) => ({
+		...cardProps(p),
+		href: `/forums/${p.id}`,
+		onopen: () => open(p),
+		onreply: () => open(p)
+	});
+
+	const LOADING_REPLIES = 3;
 </script>
 
 <svelte:head>
@@ -264,19 +307,17 @@
 	</div>
 {/snippet}
 
-{#if loading}
-	<SkeletonGroup label="Loading thread" count={LOADING_POSTS}>
-		{#snippet children(i)}
-			<PostCard
-				loading
-				shares={0}
-				views={0}
-				threadTop={i > 0}
-				threadBottom={i < LOADING_POSTS - 1}
-				divider={false}
-			/>
-		{/snippet}
+{#snippet loadingReplies()}
+	<SkeletonGroup label="Loading replies" count={LOADING_REPLIES}>
+		<PostCard loading shares={0} views={0} />
 	</SkeletonGroup>
+{/snippet}
+
+{#if loading}
+	<SkeletonGroup label="Loading post" count={1}>
+		<PostCard loading focal shares={0} />
+	</SkeletonGroup>
+	{@render loadingReplies()}
 {:else if notFound}
 	<EmptyState
 		fill
@@ -301,52 +342,50 @@
 	</EmptyState>
 {:else if post}
 	{#if post.parentId}
-		{#if onopen}
-			<button type="button" class="thread__parent" onclick={() => onopen(post.parentId)}>
-				View the full thread
-			</button>
-		{:else}
-			<a class="thread__parent" href={resolve(`/forums/${post.parentId}`)}>View the full thread</a>
-		{/if}
+		<a class="thread__parent" href={resolve(`/forums/${post.parentId}`)}>View the full thread</a>
 	{/if}
 	{#if post.poll || post.embed}
-		<PostCard {...cardProps(post)} threadBottom={!!replies.length} divider={!replies.length}>
+		<PostCard {...focalProps(post)}>
 			{#snippet embed()}{@render embedFor(post)}{/snippet}
 		</PostCard>
 	{:else}
-		<PostCard {...cardProps(post)} threadBottom={!!replies.length} divider={!replies.length} />
+		<PostCard {...focalProps(post)} />
 	{/if}
 	{@render reportFor(post)}
-	{#each replies as r, i (r.id)}
-		<div id="post-{r.id}">
-			{#if r.poll || r.embed}
-				<PostCard {...cardProps(r)} threadTop threadBottom={i < replies.length - 1} divider={false}>
-					{#snippet embed()}{@render embedFor(r)}{/snippet}
-				</PostCard>
+	{#if post.mock}
+		<p class="thread__note">This is a sample post, so replies are off.</p>
+	{:else}
+		<div id="reply" class="thread__reply">
+			{#if ctx.isLoaded && !signedIn}
+				<SignInPrompt text="Sign in to reply to {post.handle}." />
 			{:else}
-				<PostCard
-					{...cardProps(r)}
-					threadTop
-					threadBottom={i < replies.length - 1}
-					divider={false}
+				<PostComposer
+					avatarSrc={profile?.avatar_url || api.myAvatar(ctx.user)}
+					avatarSeed={profile?.handle || api.myAvatarSeed(ctx.user)}
+					placeholder={countering ? COUNTER_PROMPT : 'Post your reply'}
+					inputLabel="Reply to {post.handle}"
+					postLabel="Reply"
+					bind:value={draft}
+					onpost={sendReply}
 				/>
 			{/if}
-			{@render reportFor(r)}
 		</div>
-	{/each}
-	<div id="reply" class="thread__reply">
-		{#if ctx.isLoaded && !signedIn}
-			<SignInPrompt text="Sign in to reply to {post.handle}." />
-		{:else}
-			<PostComposer
-				avatarSrc={profile?.avatar_url || api.myAvatar(ctx.user)}
-				avatarSeed={profile?.handle || api.myAvatarSeed(ctx.user)}
-				placeholder={countering ? COUNTER_PROMPT : `Reply to ${post.handle}…`}
-				bind:value={draft}
-				onpost={sendReply}
-			/>
+		{#if repliesLoading}
+			{@render loadingReplies()}
 		{/if}
-	</div>
+		{#each replies as r (r.id)}
+			<div id="post-{r.id}">
+				{#if r.poll || r.embed}
+					<PostCard {...replyProps(r)}>
+						{#snippet embed()}{@render embedFor(r)}{/snippet}
+					</PostCard>
+				{:else}
+					<PostCard {...replyProps(r)} />
+				{/if}
+				{@render reportFor(r)}
+			</div>
+		{/each}
+	{/if}
 {/if}
 
 <ConfirmDialog
@@ -362,15 +401,12 @@
 <style>
 	.thread__parent {
 		display: inline-block;
-		padding: var(--rt-space-4) var(--rt-gutter) 0;
-		border: 0;
-		background: none;
-		font: inherit;
+		padding-block: var(--rt-space-2) 0;
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-blue-text);
 		text-decoration: none;
-		cursor: pointer;
 	}
 	.thread__embed {
 		display: flex;
@@ -383,12 +419,12 @@
 		justify-content: flex-end;
 		padding: 0 var(--rt-gutter);
 	}
-	.thread__reply {
-		border-top: 1px solid var(--rt-line);
-	}
-	@media (max-width: 767px) {
-		.thread__reply :global(.rt-post-composer) {
-			padding: var(--rt-space-5) var(--rt-gutter);
-		}
+	.thread__note {
+		margin: 0;
+		padding-block: var(--rt-space-4);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
 	}
 </style>

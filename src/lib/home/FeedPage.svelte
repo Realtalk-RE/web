@@ -7,7 +7,9 @@
 	import CityRent from '#lib/market/CityRent.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Toggle from '#lib/components/Toggle/Toggle.svelte';
+	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { useClerkContext } from 'svelte-clerk';
 	import { signInHref } from '#lib/auth';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -16,6 +18,10 @@
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
 	import MixedStream from './MixedStream.svelte';
 	import FeedCard from './FeedCard.svelte';
+	import FeedThread from './FeedThread.svelte';
+	import ListRow from '#lib/components/ListRow/ListRow.svelte';
+	import { alerts } from '#lib/forums/alerts.svelte.js';
+	import { trendingTopic, withFollowed } from '#lib/forums/wall.js';
 	import {
 		FEED_BANNERS,
 		isCovered,
@@ -100,7 +106,9 @@
 	let fetched = $state(false);
 	let error = $state('');
 	let episodes = $state([]);
-	let forumPosts = $state([]);
+	let latestPosts = $state([]);
+	let followedPosts = $state([]);
+	const forumPosts = $derived(withFollowed(latestPosts, followedPosts));
 	let changedPosts = $state({});
 	let forumPending = $state(true);
 	let episodesPending = $state(true);
@@ -233,8 +241,55 @@
 		newPost.start({ tools });
 	});
 
+	let opened = $state.raw({});
+	const thread = $derived(page.state.thread ?? null);
+	const threadFeed = $derived(thread ? Math.min(thread.feed, feedCount - 1) : -1);
+	const threadSeed = $derived.by(() => {
+		if (!thread) return null;
+		const known = opened[thread.id] ?? forumPosts.find((post) => post.id === thread.id);
+		return known ? latestPost(known) : null;
+	});
+	const reading = $derived(!!thread && !sideBySide);
+	let feedScroll = 0;
+	let feedTitle = '';
+
+	async function openPost(post, feed) {
+		if (!thread) {
+			feedScroll = window.scrollY;
+			feedTitle = document.title;
+		}
+		opened = { ...opened, [post.id]: post };
+		await goto(post.mock ? page.url.href : `/forums/${post.id}`, {
+			shallow: true,
+			state: { thread: { id: post.id, feed } }
+		});
+		if (!sideBySide) {
+			await tick();
+			window.scrollTo(0, 0);
+		}
+	}
+
+	const openReply = (post) => openPost(post, threadFeed);
+	const closeThread = () => history.back();
+
+	let wasReading = false;
+	let wasOpen = false;
+	$effect(() => {
+		const open = !!thread;
+		const now = reading;
+		if (wasOpen && !open && feedTitle) document.title = feedTitle;
+		if (wasReading && !open) tick().then(() => window.scrollTo(0, feedScroll));
+		wasOpen = open;
+		wasReading = now;
+	});
+
+	function dropPost(id) {
+		latestPosts = latestPosts.filter((post) => post.id !== id);
+		followedPosts = followedPosts.filter((post) => post.id !== id);
+	}
+
 	function addPosted(created) {
-		forumPosts = [created, ...forumPosts];
+		latestPosts = [created, ...latestPosts];
 		notify('Posted.', { icon: 'check', href: `/forums/${created.id}`, actionLabel: 'View' });
 	}
 
@@ -311,9 +366,12 @@
 		if (topic) return [];
 		const now = Date.now();
 		const markets = hotMarkets(profiles, interests);
+		const talk = showsDetail('forums') ? forumPosts : [];
+		const hot = trendingTopic(talk, now);
 		return buildColumns({
 			stories: pool.map((s) => card('story', s)),
-			posts: showsDetail('forums') ? forumPosts.map((p) => card('post', p)) : [],
+			posts: talk.map((p) => card('post', p)),
+			topic: hot ? { ...card('post', hot), trending: true } : null,
 			videos: showsDetail('podcast') ? episodes.map((e) => card('video', e)) : [],
 			tools: toolCardsFor(prefs.tools).map((t) => card('tool', t)),
 			site: SITE_NEWS.map(siteCard),
@@ -398,7 +456,7 @@
 	function loadForums() {
 		return listFeed({ limit: FORUM_POSTS_LOADED })
 			.catch(() => [])
-			.then((posts) => (forumPosts = withMockPosts(posts)))
+			.then((posts) => (latestPosts = withMockPosts(posts)))
 			.finally(() => (forumPending = false));
 	}
 
@@ -415,6 +473,17 @@
 		listProfiles().then((found) => (profiles = found));
 		loadForums();
 		if (!topic) loadExtras();
+	});
+
+	$effect(() => {
+		if (topic) return;
+		if (!signedIn) {
+			followedPosts = [];
+			return;
+		}
+		listFeed({ limit: FORUM_POSTS_LOADED, following: true })
+			.then((posts) => (followedPosts = posts))
+			.catch(() => {});
 	});
 
 	$effect(() => onMemberPulled(loadInterests));
@@ -444,6 +513,7 @@
 		fill={!last}
 		endnote={last}
 		onretry={loadArticles}
+		onopen={(post) => openPost(post, index)}
 		{latestPost}
 		onlike={toggleLike}
 		onrepost={toggleRepost}
@@ -451,8 +521,23 @@
 	/>
 {/snippet}
 
+{#snippet openThread(scrollable)}
+	<FeedThread
+		id={thread.id}
+		seed={threadSeed}
+		{scrollable}
+		onopen={openReply}
+		onback={closeThread}
+		onchange={replacePost}
+		ondeleted={dropPost}
+	/>
+{/snippet}
+
 <main class="feed">
-	<div class="feed__frame">
+	{#if reading}
+		<div class="feed__reading">{@render openThread(false)}</div>
+	{/if}
+	<div class="feed__frame" class:feed__frame--away={reading}>
 		{#if !topic}
 			<h1 class="feed__sr-title">{title}</h1>
 			<BreakingBar />
@@ -483,6 +568,19 @@
 			<section class="feed__span" aria-label="Across all feeds">
 				<RatesBand />
 			</section>
+		{/if}
+
+		{#if !topic && alerts.unread}
+			<div class="feed__alerts">
+				<ListRow
+					title={alerts.unread === 1
+						? '1 new post from someone you follow'
+						: `${alerts.unread} new posts from people you follow`}
+					href="/me/notifications"
+					divider={false}
+					compact
+				/>
+			</div>
 		{/if}
 
 		{#if !topic}
@@ -546,6 +644,9 @@
 						class="feed__lane"
 						class:feed__lane--beside={beside}
 						style:grid-column="{lane.start + 1} / span {lane.span}"
+						class:feed__lane--start-covered={lane.span > 1 && threadFeed === lane.start}
+						class:feed__lane--end-covered={lane.span > 1 &&
+							threadFeed === lane.start + lane.span - 1}
 						style:--lane-span={lane.span}
 						data-feeds-inside={feedsInside(lane)}
 					>
@@ -563,6 +664,9 @@
 										<section
 											class="feed__col"
 											class:feed__col--cut={!last}
+											class:feed__col--first={index === 0}
+											class:feed__col--last={index === feedCount - 1}
+											inert={sideBySide && threadFeed === index}
 											id={first ? `feed-${index}` : undefined}
 											aria-label={`Feed ${index + 1}${first ? '' : ', continued'}`}
 										>
@@ -577,6 +681,9 @@
 					<section
 						class="feed__col"
 						class:feed__col--beside={beside}
+						class:feed__col--first={lane.start === 0}
+						class:feed__col--last={lane.start === feedCount - 1}
+						inert={sideBySide && threadFeed === lane.start}
 						style:grid-column={lane.start + 1}
 						data-feeds-inside={lane.start}
 						id="feed-{lane.start}"
@@ -586,13 +693,23 @@
 					</section>
 				{/if}
 			{/each}
+			{#if thread && sideBySide}
+				<div
+					class="feed__thread"
+					class:feed__col--first={threadFeed === 0}
+					class:feed__col--last={threadFeed === feedCount - 1}
+					style:grid-column={threadFeed + 1}
+				>
+					{@render openThread(true)}
+				</div>
+			{/if}
 		</div>
 	</div>
 </main>
 
 {#if !topic}
 	<NewPost bind:this={newPost} onposted={addPosted} />
-	<FloatingAction label="Add a post" onclick={() => newPost.start()} />
+	{#if !reading}<FloatingAction label="Add a post" onclick={() => newPost.start()} />{/if}
 {/if}
 
 <style>
@@ -640,7 +757,7 @@
 	.feed__jump {
 		display: grid;
 		grid-template-rows: 1fr;
-		padding: var(--rt-space-4) 0 var(--rt-space-3) var(--rt-gutter);
+		padding: var(--rt-space-3) 0 var(--rt-space-2) var(--rt-gutter);
 		transition:
 			grid-template-rows var(--rt-motion-slow) var(--rt-motion-ease),
 			padding var(--rt-motion-slow) var(--rt-motion-ease),
@@ -661,8 +778,9 @@
 	.feed__market {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-6);
-		padding: var(--rt-space-5) 0;
+		gap: var(--rt-space-5);
+		padding-block: var(--rt-space-4);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__span {
@@ -676,7 +794,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-3);
-		padding: var(--rt-space-2) var(--rt-gutter);
+		padding: var(--rt-space-1) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__topics {
@@ -692,6 +810,12 @@
 		gap: var(--rt-space-3);
 		margin-inline-start: auto;
 	}
+	.feed__tools :global(.rt-toggle) {
+		align-items: center;
+	}
+	.feed__tools :global(.rt-toggle__hit) {
+		margin-block: calc(var(--rt-space-2) * -1);
+	}
 	.feed__columns {
 		display: grid;
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
@@ -700,9 +824,58 @@
 	}
 	.feed__col {
 		min-width: 0;
-		padding: 0 var(--rt-gutter) var(--rt-space-5);
+		padding-bottom: var(--rt-space-5);
 		box-sizing: border-box;
 		background: var(--rt-paper);
+	}
+	.feed__col--first {
+		--rt-container-inset: var(--rt-gutter) var(--rt-space-4);
+	}
+	.feed__col--last {
+		--rt-container-inset: var(--rt-space-4) var(--rt-gutter);
+	}
+	.feed__col--first.feed__col--last {
+		--rt-container-inset: var(--rt-gutter);
+	}
+	.feed__frame--away {
+		display: none;
+	}
+	.feed__reading {
+		--rt-feed-column-top: var(--rail-top, 0px);
+
+		padding-bottom: var(--rt-space-7);
+		background: var(--rt-paper);
+	}
+	.feed__thread {
+		position: relative;
+		z-index: var(--rt-z-raised);
+		grid-row: 2;
+		min-width: 0;
+		height: var(--feed-view);
+		background: var(--rt-paper);
+	}
+	.feed__thread > :global(.rt-feed-column--scrollable) {
+		scrollbar-gutter: auto;
+	}
+	.feed__thread:not(.feed__col--first) {
+		border-inline-start: 1px solid var(--rt-line);
+	}
+	.feed__thread:not(.feed__col--last) {
+		margin-inline-end: -1px;
+		border-inline-end: 1px solid var(--rt-line);
+	}
+	.feed__lane--start-covered .feed__banner {
+		margin-inline-start: calc(100% / var(--lane-span));
+	}
+	.feed__lane--end-covered .feed__banner {
+		margin-inline-end: calc(100% / var(--lane-span));
+	}
+	.feed__alerts {
+		padding: 0 var(--rt-gutter);
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed__frame > :global(.rt-post-composer) {
+		--rt-container-inset: var(--rt-gutter);
 	}
 	.feed__columns--apart {
 		--feed-view: calc(100dvh - var(--rail-top, 0px));
@@ -740,7 +913,7 @@
 	.feed__banner {
 		grid-row: 1;
 		min-width: 0;
-		padding: var(--rt-space-5) var(--rt-gutter);
+		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__banner--fed {

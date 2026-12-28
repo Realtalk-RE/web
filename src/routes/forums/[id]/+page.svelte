@@ -12,14 +12,12 @@
 
 	const deal = $derived(browser ? dealForPost(page.params.id) : null);
 
-	let title = $state('Thread');
 	const home = () => goto(resolve('/'));
 </script>
 
 <main class="thread">
-	<FeedColumn {title} framed>
-		<a class="thread__back" href={resolve('/')}>Back to the feed</a>
-		<ThreadView id={page.params.id} bind:title onback={home} />
+	<FeedColumn title="Post" framed onback={home} backLabel="Back to the feed">
+		<ThreadView id={page.params.id} onback={home} />
 		{#if deal}
 			<div class="thread__deal">
 				{#key deal.id}<FeedbackDone {deal} />{/key}
@@ -35,7 +33,9 @@
 	.thread {
 		display: flex;
 		justify-content: center;
-		padding: var(--rt-space-5) 0 var(--rt-space-8);
+		--rt-feed-column-top: var(--rail-top, 0px);
+
+		padding: 0 0 var(--rt-space-8);
 		background: var(--rt-screen);
 		font-family: var(--rt-font-family);
 	}
@@ -47,13 +47,5 @@
 	}
 	.thread__related {
 		padding: var(--rt-space-4) var(--rt-gutter) 0;
-	}
-	.thread__back {
-		display: inline-block;
-		padding: var(--rt-space-4) var(--rt-gutter) 0;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-blue-text);
-		text-decoration: none;
 	}
 </style>

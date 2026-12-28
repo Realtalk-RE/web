@@ -80,11 +80,14 @@
 		>
 			<Icon name="bookmark" size={20} />
 		</button>
+	{/if}
+
+	{#if onalerts && account !== 'signedOut'}
 		<button
 			type="button"
 			class="rt-masthead-account__icon"
 			aria-label={alerts ? `Alerts, ${alerts} new` : 'Alerts'}
-			onclick={() => onalerts?.()}
+			onclick={() => onalerts()}
 		>
 			<Icon name="bell" size={20} />
 			{#if alerts}<span class="rt-masthead-account__dot" aria-hidden="true"></span>{/if}

@@ -206,3 +206,29 @@ test('each column gets one idea from a book', () => {
 		[['concept:b0'], ['concept:b1'], ['concept:b2']]
 	);
 });
+
+test('the trending topic leads the first column and shows once', () => {
+	const posts = [post('a', { likes: 90 }), post('hot', { likes: 40 }), post('b')];
+	const columns = buildColumns({
+		stories: [story(1, 'Mortgage rates jump')],
+		posts,
+		topic: { ...posts[1], trending: true }
+	});
+	assert.equal(columns[0][0].key, 'post:hot');
+	assert.equal(columns[0][0].trending, true);
+	assert.equal(columns.flat().filter((item) => item.key === 'post:hot').length, 1);
+});
+
+test('posts from people the member follows come first, newest on top', () => {
+	const columns = buildColumns({
+		posts: [
+			post('busy', { likes: 500, comments: 90 }),
+			post('older', { following: true, createdAt: '2026-12-14T00:00:00Z' }),
+			post('newer', { following: true, createdAt: '2026-12-15T00:00:00Z' })
+		]
+	});
+	const [first] = foldColumns(columns, 1);
+	assert.equal(first.length, 3);
+	const at = (key) => first.findIndex((item) => item.key === key);
+	assert.ok(at('post:newer') < at('post:busy') && at('post:older') < at('post:busy'));
+});

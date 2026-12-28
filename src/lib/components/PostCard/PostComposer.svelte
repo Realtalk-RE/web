@@ -10,6 +10,8 @@
 		placeholder = 'Ask the forum or share a deal',
 		attachments = [],
 		attached = $bindable([]),
+		postLabel = 'Post',
+		inputLabel = 'Write a post',
 		onpost,
 		onopen
 	} = $props();
@@ -26,6 +28,10 @@
 	}
 </script>
 
+{#snippet postButton()}
+	<Button variant="primary" size="compact" onclick={onpost}>{postLabel}</Button>
+{/snippet}
+
 <div class="rt-post-composer">
 	<div
 		class="rt-post-composer__row"
@@ -39,24 +45,29 @@
 				{placeholder}
 			</button>
 		{:else}
-			<label class="rt-post-composer__label" for="rt-composer-{uid}">Write a post</label>
+			<label class="rt-post-composer__label" for="rt-composer-{uid}">{inputLabel}</label>
 			<input id="rt-composer-{uid}" class="rt-post-composer__input" {placeholder} bind:value />
 		{/if}
-		<Button variant="primary" size="compact" onclick={onpost}>Post</Button>
+		{#if !attachments.length}{@render postButton()}{/if}
 	</div>
 
 	{#if attachments.length}
-		<div class="rt-post-composer__attach" role="group" aria-label="Attach">
-			{#each attachments as item (item.id)}
-				<button
-					type="button"
-					class="rt-post-composer__chip"
-					aria-pressed={attached.includes(item.id)}
-					onclick={() => toggle(item.id)}
-				>
-					<Icon name={item.icon} size={16} />{item.label}
-				</button>
-			{/each}
+		<div class="rt-post-composer__tools">
+			<div class="rt-post-composer__attach" role="group" aria-label="Attach">
+				{#each attachments as item (item.id)}
+					<button
+						type="button"
+						class="rt-post-composer__chip"
+						aria-label={item.label}
+						title={item.label}
+						aria-pressed={attached.includes(item.id)}
+						onclick={() => toggle(item.id)}
+					>
+						<Icon name={item.icon} size={20} />
+					</button>
+				{/each}
+			</div>
+			{@render postButton()}
 		</div>
 	{/if}
 </div>
@@ -65,8 +76,9 @@
 	.rt-post-composer {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: var(--rt-space-5) 1.5rem;
+		gap: var(--rt-space-1);
+		padding-block: var(--rt-space-3);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 		border-bottom: 1px solid var(--rt-line);
 	}
 
@@ -116,24 +128,32 @@
 
 	.rt-post-composer__attach {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: var(--rt-space-1);
+		margin-left: calc(-1 * var(--rt-space-2));
+	}
+	.rt-post-composer__tools {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--rt-space-3);
+		padding-left: calc(var(--rt-space-6) + var(--rt-space-2) + var(--rt-space-3));
 	}
 	.rt-post-composer__chip {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--rt-space-2);
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
 		height: 2.5rem;
-		padding: 0 var(--rt-space-4);
+		padding: 0;
 		border: 0;
 		border-radius: var(--rt-radius-pill);
-		background: var(--rt-wash);
-		color: var(--rt-ink);
-		font-family: var(--rt-font-family);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: 600;
+		background: none;
+		color: var(--rt-blue-text);
 		cursor: pointer;
+	}
+	@media (hover: hover) {
+		.rt-post-composer__chip:hover {
+			background: var(--rt-wash);
+		}
 	}
 	.rt-post-composer__chip[aria-pressed='true'] {
 		background: color-mix(in srgb, var(--rt-blue) 10%, transparent);

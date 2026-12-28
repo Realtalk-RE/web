@@ -148,8 +148,13 @@
 		{#if title || tabs || pinned}
 			<header class="rt-feed-column__head">
 				{#if title}
-					<div class="rt-feed-column__bar">
+					<div class="rt-feed-column__bar" class:rt-feed-column__bar--back={onback}>
 						<div class="rt-feed-column__heading">
+							{#if onback}
+								<button type="button" class="rt-feed-column__back" aria-label={backLabel} onclick={onback}>
+									<Icon name="arrow-left" size={20} />
+								</button>
+							{/if}
 							<h2 class="rt-feed-column__title">{title}</h2>
 							{#if filter}{@render filter()}{/if}
 						</div>
@@ -203,7 +208,7 @@
 
 	.rt-feed-column__head {
 		position: sticky;
-		top: 0;
+		top: var(--rt-feed-column-top, 0px);
 		z-index: calc(var(--rt-z-raised) + 2);
 		background: var(--rt-screen);
 		border-bottom: 1px solid var(--rt-line);
@@ -222,6 +227,16 @@
 		.rt-feed-column__bar {
 			padding-left: 1rem;
 		}
+	}
+	.rt-feed-column__bar.rt-feed-column__bar--back {
+		min-height: 3rem;
+		padding-block: var(--rt-space-1);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
+		border-bottom: 0;
+	}
+	.rt-feed-column__bar--back .rt-feed-column__heading {
+		gap: var(--rt-space-5);
+		margin-inline-start: -0.75rem;
 	}
 	.rt-feed-column__heading {
 		display: flex;

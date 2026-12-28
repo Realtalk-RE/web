@@ -2,7 +2,6 @@
 	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { untrack } from 'svelte';
-	import { goto } from '$app/navigation';
 	import FeedItem from '#lib/components/FeedItem/FeedItem.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
@@ -19,6 +18,7 @@
 	import ToolCard from './ToolCard.svelte';
 	import FeedCard from './FeedCard.svelte';
 	import { withLoadedPictures } from '#lib/articles.js';
+	import { forumContext } from '#lib/forums/wall.js';
 	import { relativeTime, recordView } from '#lib/forums/api.js';
 	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
 	import { pageAt, hasMoreAt } from './feedPaging.js';
@@ -34,6 +34,7 @@
 		fill = false,
 		latestPost = (post) => post,
 		onretry,
+		onopen,
 		onlike,
 		onrepost,
 		onshare
@@ -109,7 +110,8 @@
 		return () => observer.disconnect();
 	});
 
-	const postProps = (post) => ({
+	const postProps = (post, trending = false) => ({
+		context: forumContext(post, { trending }),
 		avatarSrc: post.avatarSrc,
 		handle: post.handle,
 		handleHref: post.mock ? undefined : profileHref(post.handle),
@@ -128,7 +130,8 @@
 		divider: false,
 		onview: post.mock ? undefined : () => recordView(post.id),
 		onlike: () => onlike?.(post),
-		onreply: post.mock ? undefined : () => goto(`/forums/${post.id}`),
+		onopen: () => onopen?.(post),
+		onreply: () => onopen?.(post),
 		onrepost: () => onrepost?.(post),
 		onshare: post.mock ? undefined : () => onshare?.(post)
 	});
@@ -183,11 +186,11 @@
 				{:else if item.kind === 'post'}
 					{@const post = latestPost(item.data)}
 					{#if post.embed || post.poll}
-						<PostCard {...postProps(post)}>
+						<PostCard {...postProps(post, item.trending)}>
 							{#snippet embed()}{@render attachments(post)}{/snippet}
 						</PostCard>
 					{:else}
-						<PostCard {...postProps(post)} />
+						<PostCard {...postProps(post, item.trending)} />
 					{/if}
 				{:else if item.kind === 'video'}
 					<VideoCard
@@ -242,11 +245,11 @@
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
-		--rt-container-inset: 0;
 	}
 	.feed-mix__item {
 		min-width: 0;
-		padding: var(--rt-space-5) 0;
+		padding-block: var(--rt-space-3);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed-mix__item--ad:not(:has(*)) {
@@ -265,14 +268,19 @@
 		padding: 0;
 	}
 	.feed-mix__item--tool {
-		padding: var(--rt-space-4) 0;
+		padding-block: var(--rt-space-2);
+	}
+	.feed-mix__item :global(.rt-story-row) {
+		padding: 0;
+		border-bottom: 0;
 	}
 	.feed-mix__item > :global(.rt-feed-item) {
 		padding: 0;
 		border-bottom: 0;
 	}
 	.feed-mix__note {
-		padding: var(--rt-space-5) 0;
+		padding-block: var(--rt-space-4);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 	}
 	.feed-mix__embed {
 		display: flex;

@@ -39,6 +39,7 @@ const PAGES = [
 	'/markets/CLE',
 	'/markets/PHX',
 	'/me',
+	'/me/notifications',
 	'/me/profile',
 	'/membership',
 	'/mentorship',
