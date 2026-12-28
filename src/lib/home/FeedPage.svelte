@@ -503,26 +503,41 @@
 	/>
 {/snippet}
 
-{#snippet stream(items, index, first, last)}
-	{#if !topic && first && index === marketColumn}
-		<div class="feed__market">
-			<CityRent />
-			<YourMarket />
-		</div>
-	{/if}
+{#snippet mix(items, index, last, options)}
 	<MixedStream
 		{items}
-		pending={streamPending}
 		{error}
 		fill={!last}
-		endnote={last}
 		onretry={loadArticles}
 		onopen={(post) => openPost(post, index)}
 		{latestPost}
 		onlike={toggleLike}
 		onrepost={toggleRepost}
 		onshare={sharePost}
+		{...options}
 	/>
+{/snippet}
+
+{#snippet stream(items, index, first, last)}
+	{@const lead = !topic && !sideBySide && first && items[0]?.trending ? items[0] : null}
+	{#if !topic && !sideBySide && first && (lead || forumPending)}
+		{@render mix(lead ? [lead] : [], index, true, {
+			lead: true,
+			pending: forumPending,
+			error: '',
+			endnote: false
+		})}
+	{/if}
+	{#if !topic && first && index === marketColumn}
+		<div class="feed__market">
+			<CityRent />
+			<YourMarket />
+		</div>
+	{/if}
+	{@render mix(lead ? items.slice(1) : items, index, last, {
+		pending: streamPending,
+		endnote: last
+	})}
 {/snippet}
 
 {#snippet openThread(scrollable)}

@@ -1,6 +1,7 @@
 <script>
 	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
 	import FramingLoader from '#lib/components/FramingLoader/FramingLoader.svelte';
+	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { untrack } from 'svelte';
 	import FeedItem from '#lib/components/FeedItem/FeedItem.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
@@ -31,6 +32,7 @@
 		pending = false,
 		error = '',
 		endnote = true,
+		lead = false,
 		fill = false,
 		latestPost = (post) => post,
 		onretry,
@@ -167,6 +169,14 @@
 	</FramingLoader>
 {/snippet}
 
+{#snippet waitingPost()}
+	<div class="feed-mix">
+		<SkeletonGroup label="Loading the trending post" count={1}>
+			<div class="feed-mix__item feed-mix__item--post"><PostCard loading divider={false} /></div>
+		</SkeletonGroup>
+	</div>
+{/snippet}
+
 {#if shown.length}
 	<div class="feed-mix" class:feed-mix--fill={fill}>
 		{#each shown as item (item.key)}
@@ -223,7 +233,7 @@
 		</NewsPlaceholder>
 	</div>
 {:else if pending || !started}
-	{@render waiting(2)}
+	{#if lead}{@render waitingPost()}{:else}{@render waiting(2)}{/if}
 {:else}
 	<div class="feed-mix__note">
 		<NewsPlaceholder label="Nothing here yet" note="Check back soon." />

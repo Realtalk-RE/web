@@ -150,3 +150,17 @@ test('people you follow show in the feed and light up the bell', async ({ page }
 	await expect.poll(() => reads.length).toBeGreaterThan(0);
 	await expect(page.getByRole('button', { name: 'Alerts', exact: true })).toBeVisible();
 });
+
+test('on a phone the trending post is above the rent tools and shows once', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await mockWall(page);
+	await page.goto('/');
+	const post = page.getByText('Rates dropped this morning');
+	await expect(post).toBeVisible();
+	await expect(post).toHaveCount(1);
+	const rent = page.getByRole('region', { name: 'Rent in your city' });
+	await expect(rent).toBeVisible();
+	await expect
+		.poll(async () => (await post.boundingBox()).y - (await rent.boundingBox()).y)
+		.toBeLessThan(0);
+});
