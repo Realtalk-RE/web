@@ -275,7 +275,7 @@
 	.fc {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-3);
+		gap: var(--rt-space-2);
 		min-width: 0;
 	}
 	.fc__title {

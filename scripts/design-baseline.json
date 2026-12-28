@@ -121,9 +121,6 @@
 		"spacing": 1,
 		"radius": 1
 	},
-	"src/lib/forums/ThreadView.svelte": {
-		"raw-element": 1
-	},
 	"src/lib/forums/Verdict.svelte": {
 		"raw-element": 1
 	},

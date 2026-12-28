@@ -29,6 +29,10 @@
 		threadBottom = false,
 		divider = true,
 		loading = false,
+		focal = false,
+		stamp = '',
+		context = undefined,
+		onopen,
 		onlike,
 		onreply,
 		onrepost,
@@ -53,6 +57,23 @@
 		);
 		observer.observe(node);
 		return { destroy: () => observer.disconnect() };
+	}
+
+	const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="slider"]';
+	const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+
+	function openOnClick(node) {
+		const onclick = (event) => {
+			if (!onopen || event.defaultPrevented || event.button !== 0) return;
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+			const control = event.target.closest(INTERACTIVE);
+			if (control && !control.classList.contains('rt-post-card__body--link')) return;
+			if (window.getSelection()?.toString()) return;
+			event.preventDefault();
+			onopen();
+		};
+		node.addEventListener('click', onclick);
+		return { destroy: () => node.removeEventListener('click', onclick) };
 	}
 
 	const SPARKS = 8;
@@ -120,10 +141,17 @@
 </script>
 
 {#snippet count(value)}
-	{#if loading}<Skeleton width="1rem" />{:else}{value}{/if}
+	{#if loading}<Skeleton width="1rem" />{:else if value}{compact.format(value)}{/if}
 {/snippet}
 
-<article class="rt-post-card" class:rt-post-card--divider={divider} use:reportView>
+<article
+	class="rt-post-card"
+	class:rt-post-card--divider={divider}
+	class:rt-post-card--focal={focal}
+	class:rt-post-card--opens={onopen}
+	use:reportView
+	use:openOnClick
+>
 	<div class="rt-post-card__rail">
 		<span class="rt-post-card__thread" class:rt-post-card__thread--on={threadTop}></span>
 		{#if loading}
@@ -135,50 +163,63 @@
 	</div>
 
 	<div class="rt-post-card__main">
-		<header class="rt-post-card__header">
-			{#if loading}
-				<span class="rt-post-card__handle"><Skeleton width="7rem" /></span>
-			{:else if handleHref}
-				<a class="rt-post-card__handle rt-post-card__handle--link" href={handleHref}>{handle}</a>
-			{:else}
-				<span class="rt-post-card__handle">{handle}</span>
+		<div class="rt-post-card__top">
+			{#if context && !loading}
+				<p class="rt-post-card__context">
+					{#if context.icon}<Icon name={context.icon} size={16} />{/if}
+					{#if context.text}<span>{context.text}</span>{/if}
+					{#if context.href}<a href={context.href}>{context.label}</a>{:else}<span>{context.label}</span>{/if}
+				</p>
 			{/if}
-			{#if verified}<Badge kind="verified-owner" />{/if}
-			{#if proLabel}<Badge kind="agent" label={proLabel} />{/if}
-			<span class="rt-post-card__time">{#if loading}<Skeleton width="3rem" />{:else}{time}{edited ? ' · Edited' : ''}{/if}</span>
-			{#if sentiment || mine}
-				<span class="rt-post-card__end">
-					{#if sentiment}<Tag kind="sentiment" direction={sentiment} label={sentimentLabel} />{/if}
-					{#if mine}
-						<span class="rt-post-card__more" onfocusout={closeMenu}>
-							<button
-								type="button"
-								class="rt-post-card__more-button"
-								bind:this={moreButton}
-								aria-label="More"
-								aria-haspopup="menu"
-								aria-expanded={menuOpen}
-								onclick={() => (menuOpen = !menuOpen)}
-							>
-								<Icon name="more" size={20} />
-							</button>
-							{#if menuOpen}
-								<span class="rt-post-card__menu" role="menu">
-									{#if onedit}
-										<button type="button" role="menuitem" onclick={() => pick(onedit)}>
-											<Icon name="sheet" size={18} />Edit
+			<header class="rt-post-card__header">
+				{#if loading}
+					<span class="rt-post-card__handle"><Skeleton width="7rem" /></span>
+				{:else if handleHref}
+					<a class="rt-post-card__handle rt-post-card__handle--link" href={handleHref}>{handle}</a>
+				{:else}
+					<span class="rt-post-card__handle">{handle}</span>
+				{/if}
+				{#if verified}<Badge kind="verified-owner" />{/if}
+				{#if proLabel}<Badge kind="agent" label={proLabel} />{/if}
+				{#if loading}
+					<span class="rt-post-card__time"><Skeleton width="3rem" /></span>
+				{:else if !focal && time}
+					<span class="rt-post-card__time">· {time}{edited ? ' · Edited' : ''}</span>
+				{/if}
+				{#if sentiment || mine}
+					<span class="rt-post-card__end">
+						{#if sentiment}<Tag kind="sentiment" direction={sentiment} label={sentimentLabel} />{/if}
+						{#if mine}
+							<span class="rt-post-card__more" onfocusout={closeMenu}>
+								<button
+									type="button"
+									class="rt-post-card__more-button"
+									bind:this={moreButton}
+									aria-label="More"
+									aria-haspopup="menu"
+									aria-expanded={menuOpen}
+									onclick={() => (menuOpen = !menuOpen)}
+								>
+									<Icon name="more" size={20} />
+								</button>
+								{#if menuOpen}
+									<span class="rt-post-card__menu" role="menu">
+										{#if onedit}
+											<button type="button" role="menuitem" onclick={() => pick(onedit)}>
+												<Icon name="sheet" size={18} />Edit
+											</button>
+										{/if}
+										<button type="button" role="menuitem" onclick={() => pick(ondelete)}>
+											<Icon name="trash" size={18} />Delete
 										</button>
-									{/if}
-									<button type="button" role="menuitem" onclick={() => pick(ondelete)}>
-										<Icon name="trash" size={18} />Delete
-									</button>
-								</span>
-							{/if}
-						</span>
-					{/if}
-				</span>
-			{/if}
-		</header>
+									</span>
+								{/if}
+							</span>
+						{/if}
+					</span>
+				{/if}
+			</header>
+		</div>
 
 		{#if loading}
 			<p class="rt-post-card__body"><Skeleton lines={3} /></p>
@@ -190,7 +231,39 @@
 
 		{#if embed}<div class="rt-post-card__embed">{@render embed()}</div>{/if}
 
+		{#if focal}
+			<p class="rt-post-card__stamp">
+				{#if loading}
+					<Skeleton width="12rem" />
+				{:else}
+					{stamp}{edited ? ' · Edited' : ''}{#if views}{' · '}<b>{compact.format(views)}</b>
+						{views === 1 ? 'View' : 'Views'}{/if}
+				{/if}
+			</p>
+		{/if}
+
 		<footer class="rt-post-card__actions">
+			<button type="button" class="rt-post-card__reply" aria-label="Reply" onclick={handleReply}>
+				{#key replyKey}
+					<span class="rt-post-card__glyph" class:rt-post-card__glyph--pop={replyKey > 0}>
+						<Icon name="reply" size={20} />
+					</span>
+				{/key}{@render count(comments)}
+			</button>
+			<button
+				type="button"
+				class="rt-post-card__repost"
+				class:rt-post-card__action--on={reposted}
+				aria-label={reposted ? 'Undo repost' : 'Repost'}
+				aria-pressed={reposted}
+				onclick={handleRepost}
+			>
+				{#key repostKey}
+					<span class="rt-post-card__glyph" class:rt-post-card__glyph--spin={repostKey > 0}>
+						<Icon name="repost" size={20} weight={reposted ? 'bold' : 'regular'} />
+					</span>
+				{/key}{@render count(reposts)}
+			</button>
 			<button
 				type="button"
 				class="rt-post-card__like"
@@ -222,27 +295,11 @@
 				</span>
 				{@render count(likes)}
 			</button>
-			<button type="button" class="rt-post-card__reply" aria-label="Reply" onclick={handleReply}>
-				{#key replyKey}
-					<span class="rt-post-card__glyph" class:rt-post-card__glyph--pop={replyKey > 0}>
-						<Icon name="reply" size={20} />
-					</span>
-				{/key}{@render count(comments)}
-			</button>
-			<button
-				type="button"
-				class="rt-post-card__repost"
-				class:rt-post-card__action--on={reposted}
-				aria-label={reposted ? 'Undo repost' : 'Repost'}
-				aria-pressed={reposted}
-				onclick={handleRepost}
-			>
-				{#key repostKey}
-					<span class="rt-post-card__glyph" class:rt-post-card__glyph--spin={repostKey > 0}>
-						<Icon name="repost" size={20} weight={reposted ? 'bold' : 'regular'} />
-					</span>
-				{/key}{@render count(reposts)}
-			</button>
+			{#if views !== undefined && !focal}
+				<span class="rt-post-card__views" role="img" aria-label="{views} views">
+					<Icon name="eye" size={20} />{@render count(views)}
+				</span>
+			{/if}
 			{#if shares !== undefined}
 				<button type="button" class="rt-post-card__share" aria-label="Share" onclick={handleShare}>
 					{#key shareKey}
@@ -251,11 +308,6 @@
 						</span>
 					{/key}{@render count(shares)}
 				</button>
-			{/if}
-			{#if views !== undefined}
-				<span class="rt-post-card__views" role="img" aria-label="{views} views">
-					<Icon name="eye" size={20} />{@render count(views)}
-				</span>
 			{/if}
 		</footer>
 	</div>
@@ -266,8 +318,8 @@
 		--rt-post-like: #f91880;
 		--rt-post-like-soft: #ff7eb6;
 		display: flex;
-		gap: 0.75rem;
-		padding: 0 var(--rt-container-inset, 1.5rem);
+		gap: var(--rt-space-3);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -276,10 +328,15 @@
 	.rt-post-card--divider {
 		border-bottom: 1px solid var(--rt-line);
 	}
-	@media (max-width: 767px) {
-		.rt-post-card {
-			padding: 0 var(--rt-container-inset, 1rem);
-			gap: var(--rt-space-3);
+	.rt-post-card--opens {
+		cursor: pointer;
+	}
+	@media (hover: hover) {
+		.rt-post-card--opens {
+			transition: background-color var(--rt-motion) var(--rt-motion-ease-out);
+		}
+		.rt-post-card--opens:hover {
+			background: color-mix(in srgb, var(--rt-ink) 3%, transparent);
 		}
 	}
 
@@ -292,7 +349,7 @@
 	}
 	.rt-post-card__thread {
 		width: 2px;
-		height: 1.25rem;
+		height: var(--rt-space-3);
 	}
 	.rt-post-card__thread--on,
 	.rt-post-card__thread--down {
@@ -301,7 +358,7 @@
 	.rt-post-card__thread--down {
 		flex: 1;
 		height: auto;
-		margin-top: 0.5rem;
+		margin-top: var(--rt-space-1);
 	}
 
 	.rt-post-card__main {
@@ -309,17 +366,60 @@
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: var(--rt-space-5) 0;
+		padding-block: var(--rt-space-3);
+	}
+
+	.rt-post-card__top {
+		min-width: 0;
+	}
+	.rt-post-card__context {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-1);
+		min-width: 0;
+		margin: 0;
+		overflow: hidden;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: 600;
+		white-space: nowrap;
+		color: var(--rt-ink-2);
+	}
+	.rt-post-card__context :global(svg),
+	.rt-post-card__context span {
+		flex: none;
+	}
+	.rt-post-card__context > :last-child {
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.rt-post-card__context a {
+		color: inherit;
+		text-decoration: none;
+	}
+	@media (hover: hover) {
+		.rt-post-card__context a:hover {
+			text-decoration: underline;
+		}
+	}
+	.rt-post-card__context a:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
 	}
 
 	.rt-post-card__header {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--rt-space-1);
+		min-width: 0;
 	}
 	.rt-post-card__handle {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		font-weight: 600;
 	}
 	.rt-post-card__handle--link {
@@ -336,6 +436,7 @@
 		outline-offset: 2px;
 	}
 	.rt-post-card__time {
+		flex: none;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
@@ -343,6 +444,7 @@
 	.rt-post-card__end {
 		display: flex;
 		align-items: center;
+		flex: none;
 		gap: 0.25rem;
 		margin-left: auto;
 	}
@@ -419,14 +521,14 @@
 
 	.rt-post-card__embed {
 		max-width: 25rem;
-		margin-top: 0.25rem;
+		margin-top: var(--rt-space-3);
 	}
 
 	.rt-post-card__actions {
 		display: flex;
 		justify-content: space-between;
-		gap: 1rem;
-		max-width: 25rem;
+		gap: var(--rt-space-3);
+		max-width: 36rem;
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
@@ -435,8 +537,9 @@
 		display: flex;
 		align-items: center;
 		gap: 0.25rem;
+		min-width: 2.75rem;
 		height: 2.75rem;
-		margin: -0.5rem 0 -0.75rem;
+		margin-bottom: calc(-1 * var(--rt-space-3));
 		padding: 0;
 		border: 0;
 		background: none;
@@ -478,9 +581,48 @@
 		align-items: center;
 		gap: 0.25rem;
 		height: 2.75rem;
-		margin: -0.5rem 0 -0.75rem;
+		margin-bottom: calc(-1 * var(--rt-space-3));
 		font-variant-numeric: tabular-nums;
 	}
+	.rt-post-card__actions > :last-child {
+		justify-content: flex-end;
+	}
+
+	.rt-post-card--focal {
+		display: grid;
+		grid-template-columns: 2.5rem minmax(0, 1fr);
+		row-gap: 0;
+	}
+	.rt-post-card--focal .rt-post-card__main {
+		display: contents;
+	}
+	.rt-post-card--focal .rt-post-card__top {
+		padding-top: var(--rt-space-3);
+	}
+	.rt-post-card--focal .rt-post-card__body,
+	.rt-post-card--focal .rt-post-card__embed,
+	.rt-post-card--focal .rt-post-card__stamp,
+	.rt-post-card--focal .rt-post-card__actions {
+		grid-column: 1 / -1;
+	}
+	.rt-post-card--focal .rt-post-card__body {
+		margin-top: var(--rt-space-3);
+	}
+	.rt-post-card--focal .rt-post-card__actions {
+		max-width: none;
+		padding-bottom: var(--rt-space-3);
+	}
+	.rt-post-card__stamp {
+		margin: var(--rt-space-3) 0 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+	.rt-post-card__stamp b {
+		font-weight: 600;
+		color: var(--rt-ink);
+	}
+
 	.rt-post-card__glyph {
 		display: grid;
 		place-items: center;

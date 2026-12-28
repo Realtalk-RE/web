@@ -1,5 +1,6 @@
 import { getToken } from 'svelte-clerk';
 import { me } from './me.svelte.js';
+import { engagement, relevance } from './relevance.js';
 import { SOCIAL_LINK_LIMIT, SOCIAL_NETWORKS } from './socials.js';
 
 const NETWORK_ERROR_STATUS = 0;
@@ -46,6 +47,13 @@ export function relativeTime(iso, now = Date.now()) {
 	return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
+export function fullTime(iso) {
+	const at = new Date(iso);
+	const time = at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+	const day = at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+	return `${time} · ${day}`;
+}
+
 export function endsLabel(iso, now = Date.now()) {
 	const minutes = Math.max(0, (new Date(iso).getTime() - now) / 60000);
 	if (minutes < 60) return `Ends in ${Math.max(1, Math.ceil(minutes))}m`;
@@ -79,6 +87,7 @@ export function toPost(p) {
 		shares: p.shares,
 		views: p.views ?? 0,
 		mine: p.mine,
+		following: !!p.following,
 		embed: toEmbed(p.embed),
 		poll: p.poll
 			? {
@@ -156,8 +165,9 @@ export function toCreateRequest(draft, listingsById = {}) {
 	};
 }
 
-export async function listFeed({ category = 'all', limit = 30 } = {}) {
+export async function listFeed({ category = 'all', limit = 30, following = false } = {}) {
 	const params = new URLSearchParams({ limit: String(limit) });
+	if (following) params.set('following', 'true');
 	if (category && category !== 'all') params.set('category', category);
 	const data = await request('GET', `/posts?${params}`);
 	return (data.posts ?? []).map(toPost);
@@ -171,16 +181,6 @@ export const sortOptions = [
 ];
 
 const isUnansweredDeal = (p) => !!p.embed && !p.parentId && p.comments === 0;
-
-const engagement = (p) => p.likes + p.bulls + p.bears + p.comments * 2 + p.reposts + p.shares;
-const HOURS_MS = 3600000;
-const RELEVANCE_AGE_OFFSET_HOURS = 2;
-const RELEVANCE_DECAY = 1.5;
-
-function relevance(p, now) {
-	const hours = Math.max(0, (now - new Date(p.createdAt).getTime()) / HOURS_MS);
-	return (engagement(p) + 1) / Math.pow(hours + RELEVANCE_AGE_OFFSET_HOURS, RELEVANCE_DECAY);
-}
 
 export function sortPosts(posts, sort, now = Date.now()) {
 	const byDate = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);

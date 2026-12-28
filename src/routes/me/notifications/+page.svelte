@@ -8,6 +8,7 @@
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
 	import * as api from '#lib/forums/api.js';
+	import { clearAlerts } from '#lib/forums/alerts.svelte.js';
 
 	const ctx = useClerkContext();
 	let items = $state([]);
@@ -19,7 +20,7 @@
 		error = '';
 		try {
 			items = await api.listNotifications();
-			if (items.some((n) => !n.read)) api.markNotificationsRead().catch(() => {});
+			if (items.some((n) => !n.read)) clearAlerts().catch(() => {});
 		} catch (err) {
 			error = err.message;
 		} finally {
@@ -61,7 +62,7 @@
 		<EmptyState
 			icon="bell"
 			title="Nothing yet"
-			note="When someone replies to your posts or votes on your deals, it shows up here."
+			note="When someone you follow posts in the forums, it shows up here."
 		/>
 	{:else}
 		<ul class="alerts__list">
