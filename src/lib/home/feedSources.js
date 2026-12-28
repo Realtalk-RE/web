@@ -95,6 +95,38 @@ export async function loadXPosts() {
 		}));
 }
 
+const CREATOR_ACTIONS = {
+	youtube: 'Watch on YouTube',
+	podcast: 'Listen to the episode',
+	blog: 'Read the post',
+	x: 'View on X',
+	instagram: 'View on Instagram',
+	bluesky: 'View on Bluesky'
+};
+
+export async function loadCreatorPosts() {
+	const body = await getJson('/api/v1/feed/creators');
+	return list(body?.posts)
+		.filter(
+			(p) => p?.id && p?.creator && p?.url && (p.title || p.text) && p.platform in CREATOR_ACTIONS
+		)
+		.map((p) => ({
+			id: p.id,
+			platform: p.platform,
+			creator: p.creator,
+			title: p.title || p.text,
+			url: p.url,
+			action: CREATOR_ACTIONS[p.platform],
+			image: p.image_url ?? '',
+			createdAt: p.published_at ?? ''
+		}));
+}
+
+export async function loadConcepts() {
+	const body = await getJson('/api/v1/feed/concepts');
+	return list(body?.concepts).filter((c) => c?.id && c.title && c.text && c.book && c.author);
+}
+
 export async function loadShorts() {
 	const body = await getJson('/api/v1/shorts');
 	return list(body?.shorts)

@@ -185,3 +185,24 @@ test('David’s X posts lean by topic: markets left, the member’s cities middl
 	assert.equal(where('x:phx'), 1);
 	assert.equal(where('x:gym'), 2);
 });
+
+test('creator posts are shared across all three columns', () => {
+	const creators = Array.from({ length: 6 }, (_, n) => card('creator', { id: `c${n}` }));
+	const columns = buildColumns({ creators });
+	assert.deepEqual(
+		columns.map((column) => column.map((item) => item.key)),
+		[
+			['creator:c0', 'creator:c3'],
+			['creator:c1', 'creator:c4'],
+			['creator:c2', 'creator:c5']
+		]
+	);
+});
+
+test('each column gets one idea from a book', () => {
+	const concepts = Array.from({ length: 3 }, (_, n) => card('concept', { id: `b${n}` }));
+	assert.deepEqual(
+		buildColumns({ concepts }).map((column) => column.map((item) => item.key)),
+		[['concept:b0'], ['concept:b1'], ['concept:b2']]
+	);
+});

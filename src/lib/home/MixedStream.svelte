@@ -51,6 +51,8 @@
 	const preview = (body) =>
 		body.length > PREVIEW_CHARS ? `${body.slice(0, PREVIEW_CHARS).trimEnd()}…` : body;
 
+	const hasPicture = (item) => item.kind === 'story' || item.kind === 'creator';
+
 	function scrollParent(node) {
 		for (let el = node.parentElement; el && el !== document.body; el = el.parentElement) {
 			const overflow = getComputedStyle(el).overflowY;
@@ -64,13 +66,13 @@
 		const mine = run;
 		loading = true;
 		const page = pageAt(items, cursor);
-		const stories = page.filter((item) => item.kind === 'story').map((item) => item.data);
-		const checked = new Map((await withLoadedPictures(stories)).map((story) => [story.id, story]));
+		const pictured = page.filter(hasPicture).map((item) => item.data);
+		const checked = new Map((await withLoadedPictures(pictured)).map((data) => [data.id, data]));
 		if (mine !== run) return;
 		shown = [
 			...shown,
 			...page.map((item) =>
-				item.kind === 'story' ? { ...item, data: checked.get(item.data.id) ?? item.data } : item
+				hasPicture(item) ? { ...item, data: checked.get(item.data.id) ?? item.data } : item
 			)
 		];
 		cursor += page.length;

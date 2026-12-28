@@ -101,7 +101,9 @@ export const INFLUENCES = [
 		MARKET_NEWS,
 		MARKET_NEWS,
 		'fed',
+		'concept',
 		TALK,
+		'creator',
 		'calendar',
 		DAVID_ON_MARKETS,
 		MARKET_NEWS,
@@ -111,6 +113,7 @@ export const INFLUENCES = [
 		MARKET_NEWS,
 		'bts',
 		SHARED_DEALS,
+		'creator',
 		MARKET_NEWS,
 		DAVID_ON_MARKETS,
 		'fact',
@@ -121,6 +124,7 @@ export const INFLUENCES = [
 		'markets',
 		TALK,
 		NEWS_FOR_YOU,
+		'creator',
 		FROM_THE_SITE,
 		TALK,
 		'win',
@@ -128,11 +132,13 @@ export const INFLUENCES = [
 		DAVID_FOR_YOU,
 		'rates',
 		['tool', 'site'],
+		'concept',
 		TALK,
 		'video',
 		'fact',
 		NEWS_FOR_YOU,
 		'property',
+		'creator',
 		TALK,
 		'rents',
 		'deal',
@@ -142,6 +148,7 @@ export const INFLUENCES = [
 		'video',
 		FUN_NEWS,
 		SHARED_DEALS,
+		'creator',
 		'members',
 		TALK,
 		FUN_NEWS,
@@ -151,8 +158,10 @@ export const INFLUENCES = [
 		DAVID_LIFE,
 		FUN_NEWS,
 		SHARED_DEALS,
+		'creator',
 		'shorts',
 		'live',
+		'concept',
 		DAVID_LIFE,
 		FUN_NEWS,
 		'ad'
@@ -212,6 +221,8 @@ export function buildColumns({
 	members = null,
 	quiz = null,
 	xPosts = [],
+	creators = [],
+	concepts = [],
 	shorts = null,
 	live = null,
 	ad = null,
@@ -256,6 +267,8 @@ export function buildColumns({
 		davidMarket: davidRest.filter((p) => storyLean(asStory(p)) === 'market'),
 		davidFun: davidRest.filter((p) => storyLean(asStory(p)) === 'fun'),
 		davidMine,
+		creator: creators,
+		concept: concepts,
 		shorts: one(shorts),
 		live: one(live),
 		ad: one(ad)
@@ -297,14 +310,14 @@ export function foldColumns(columns, count) {
 	return [alternate(columns)];
 }
 
-const ROUGH_HEIGHTS = { tool: 105, post: 170, story: 110, video: 350, ad: 480 };
+const ROUGH_HEIGHTS = { tool: 105, post: 170, story: 110, concept: 200, video: 350, ad: 480 };
 const DEAL_POST_HEIGHT = 660;
 const PICTURE_STORY_HEIGHT = 370;
 const OTHER_HEIGHT = 270;
 
 export function roughHeight(item) {
 	if (item.kind === 'post' && isDealPost(item.data)) return DEAL_POST_HEIGHT;
-	if (item.kind === 'story' && item.data?.image) return PICTURE_STORY_HEIGHT;
+	if (['story', 'creator'].includes(item.kind) && item.data?.image) return PICTURE_STORY_HEIGHT;
 	return ROUGH_HEIGHTS[item.kind] ?? OTHER_HEIGHT;
 }
 

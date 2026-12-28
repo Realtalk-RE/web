@@ -155,6 +155,18 @@
 				Source · {d.source}{d.asOf ? ` · as of ${d.asOf}` : ''}
 			</p>{/if}
 	</aside>
+{:else if item.kind === 'concept'}
+	<section class="fc" aria-label="From the bookshelf">
+		<SectionHead title="From the bookshelf" level={3} size="title" />
+		<h3 class="fc__title">{d.title}</h3>
+		<p class="fc__fact">{d.text}</p>
+		<p class="fc__meta">Idea from <cite>{d.book}</cite> by {d.author}</p>
+		{#if d.link}
+			<div class="fc__actions">
+				<Button variant="outline" size="compact" href={d.link.href}>{d.link.label}</Button>
+			</div>
+		{/if}
+	</section>
 {:else if item.kind === 'property'}
 	<div class="fc">
 		<SectionHead title={d.label} level={3} size="title" />
@@ -245,6 +257,30 @@
 			>
 		</div>
 	</div>
+{:else if item.kind === 'creator'}
+	<section class="fc" aria-label="Creators we follow">
+		<SectionHead title="Creators we follow" level={3} size="title" />
+		{#if d.platform === 'youtube' && d.image}
+			<VideoCard
+				variant="tile"
+				image={d.image}
+				title={d.title}
+				meta={[d.creator, relativeTime(d.createdAt)].join(' · ')}
+				href={d.url}
+				external
+			/>
+		{:else}
+			<ActivityRow handle={d.creator} time={relativeTime(d.createdAt)} text={d.title} />
+			{#if d.image}
+				<img class="fc__x-image" src={d.image} alt="" loading="lazy" referrerpolicy="no-referrer" />
+			{/if}
+		{/if}
+		<div class="fc__actions">
+			<Button variant="link" size="small" href={d.url} target="_blank" rel="noopener noreferrer"
+				>{d.action}</Button
+			>
+		</div>
+	</section>
 {:else if item.kind === 'shorts'}
 	<section class="fc" aria-label="Real Talk Shorts">
 		<SectionHead title="Real Talk Shorts" level={3} size="title" href="/videos" />

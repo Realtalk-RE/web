@@ -91,6 +91,15 @@ export function liveCard(events, now = Date.now()) {
 	return card('live', { id: rows[0].id, rows });
 }
 
+export function conceptCards(concepts, now = Date.now(), count = 3) {
+	const total = concepts?.length ?? 0;
+	const shown = Math.min(count, total);
+	const day = Math.floor(now / DAY_MS);
+	return Array.from({ length: shown }, (_, n) =>
+		card('concept', concepts[(day + Math.floor((n * total) / shown)) % total])
+	);
+}
+
 export function factCard(facts, strategies = [], now = Date.now()) {
 	if (!facts?.length) return null;
 	const matching = facts.filter((f) => strategies.some((s) => f.topic?.includes(s)));

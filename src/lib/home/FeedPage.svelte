@@ -37,6 +37,7 @@
 		calendarCard,
 		btsCard,
 		liveCard,
+		conceptCards,
 		factCard,
 		propertyCard,
 		siteCard
@@ -112,6 +113,8 @@
 		calendar: [],
 		live: [],
 		x: [],
+		creators: [],
+		concepts: [],
 		shorts: [],
 		wins: [],
 		deal: null,
@@ -335,6 +338,8 @@
 				: null,
 			quiz: server.quiz ? card('quiz', server.quiz) : null,
 			xPosts: server.x.map((post) => card('x', post)),
+			creators: showsDetail('creators') ? server.creators.map((post) => card('creator', post)) : [],
+			concepts: showsDetail('concepts') ? conceptCards(server.concepts, now) : [],
 			shorts: server.shorts.length
 				? card('shorts', { id: server.shorts[0].id, shorts: server.shorts.slice(0, 4) })
 				: null,
@@ -378,6 +383,8 @@
 		sources.loadCalendar().then(set('calendar'));
 		sources.loadLiveEvents().then(set('live'));
 		sources.loadXPosts().then(set('x'));
+		sources.loadCreatorPosts().then(set('creators'));
+		sources.loadConcepts().then(set('concepts'));
 		sources.loadShorts().then(set('shorts'));
 		sources.loadMemberWins().then(set('wins'));
 		sources.loadDealOfTheWeek().then(set('deal'));
