@@ -230,6 +230,19 @@ export async function loadGetawayPick() {
 		: null;
 }
 
+export async function loadMakeover() {
+	const m = (await getJson('/api/v1/feed/before-after'))?.makeover;
+	if (!m?.id || !m?.title || !m?.before_url || !m?.after_url) return null;
+	return {
+		id: String(m.id),
+		title: m.title,
+		meta: [m.first_name, m.city].filter(Boolean).join(' · '),
+		before: m.before_url,
+		after: m.after_url,
+		href: m.href ?? ''
+	};
+}
+
 export async function listNewMembers(limit = 6) {
 	const body = await getJson(`/api/v1/members/recent?limit=${limit}`);
 	return list(body?.members)

@@ -147,6 +147,7 @@ export const INFLUENCES = [
 	[
 		'video',
 		FUN_NEWS,
+		'makeover',
 		SHARED_DEALS,
 		'creator',
 		'members',
@@ -213,6 +214,7 @@ export function buildColumns({
 	fed = null,
 	wins = [],
 	property = null,
+	makeover = null,
 	fact = null,
 	deal = null,
 	trending = null,
@@ -257,6 +259,7 @@ export function buildColumns({
 		fed: one(fed),
 		win: wins,
 		property: one(property),
+		makeover: one(makeover),
 		fact: one(fact),
 		deal: one(deal),
 		trending: one(trending),
@@ -310,7 +313,15 @@ export function foldColumns(columns, count) {
 	return [alternate(columns)];
 }
 
-const ROUGH_HEIGHTS = { tool: 105, post: 170, story: 110, concept: 200, video: 350, ad: 480 };
+const ROUGH_HEIGHTS = {
+	tool: 105,
+	post: 170,
+	story: 110,
+	concept: 200,
+	video: 350,
+	ad: 480,
+	makeover: 430
+};
 const DEAL_POST_HEIGHT = 660;
 const PICTURE_STORY_HEIGHT = 370;
 const OTHER_HEIGHT = 270;

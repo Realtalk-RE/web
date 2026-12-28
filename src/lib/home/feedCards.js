@@ -118,6 +118,17 @@ export function propertyCard(betterGuests, getaway) {
 	return p ? card('property', { ...p, label: 'Property of the week · Better-Guests' }) : null;
 }
 
+export const SAMPLE_MAKEOVER = {
+	id: 'sample',
+	title: 'Drag to see what a full renovation changes',
+	meta: 'Example drawing, not a real sale',
+	before: '/design/homes/makeover-before.webp',
+	after: '/design/homes/makeover-after.webp',
+	href: ''
+};
+
+export const makeoverCard = (makeover) => card('makeover', makeover ?? SAMPLE_MAKEOVER);
+
 export const siteCard = (news) =>
 	card(
 		'tool',

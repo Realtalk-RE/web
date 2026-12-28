@@ -1,6 +1,6 @@
 <script>
 	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
-	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
+	import FramingLoader from '#lib/components/FramingLoader/FramingLoader.svelte';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import FeedItem from '#lib/components/FeedItem/FeedItem.svelte';
@@ -159,11 +159,9 @@
 {/snippet}
 
 {#snippet waiting(count)}
-	<div class="feed-mix">
-		<SkeletonGroup label="Loading stories" {count}>
-			<div class="feed-mix__item"><FeedItem loading /></div>
-		</SkeletonGroup>
-	</div>
+	<FramingLoader label="Loading stories" {count}>
+		<div class="feed-mix__item" data-frame-row><FeedItem loading /></div>
+	</FramingLoader>
 {/snippet}
 
 {#if shown.length}

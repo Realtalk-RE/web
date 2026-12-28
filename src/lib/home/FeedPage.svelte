@@ -40,7 +40,8 @@
 		conceptCards,
 		factCard,
 		propertyCard,
-		siteCard
+		siteCard,
+		makeoverCard
 	} from './feedCards.js';
 	import * as sources from './feedSources.js';
 	import { loadRates } from '#lib/rates/rates.js';
@@ -122,6 +123,7 @@
 		facts: [],
 		betterGuests: null,
 		getaway: null,
+		makeover: null,
 		members: []
 	});
 
@@ -328,6 +330,7 @@
 			rates: showsDetail('rates') && rates ? card('rates', { id: 'today' }) : null,
 			wins: server.wins.map((w) => card('win', w)),
 			property: propertyCard(server.betterGuests, server.getaway),
+			makeover: makeoverCard(server.makeover),
 			fact: factCard(server.facts, interests.strategies, now),
 			deal: server.deal ? card('deal', server.deal) : null,
 			trending: server.trending ? card('trending', server.trending) : null,
@@ -392,6 +395,7 @@
 		sources.loadFacts().then(set('facts'));
 		sources.loadBetterGuests().then(set('betterGuests'));
 		sources.loadGetawayPick().then(set('getaway'));
+		sources.loadMakeover().then(set('makeover'));
 		sources.listNewMembers().then(set('members'));
 	}
 
@@ -699,6 +703,7 @@
 		min-width: 0;
 	}
 	.feed__col {
+		position: relative;
 		min-width: 0;
 		padding: 0 var(--rt-gutter) var(--rt-space-5);
 		box-sizing: border-box;

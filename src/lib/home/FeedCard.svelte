@@ -7,6 +7,7 @@
 	import Tag from '#lib/components/Tag/Tag.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
+	import BeforeAfter from '#lib/components/BeforeAfter/BeforeAfter.svelte';
 	import FedWatch from '#lib/components/FedWatch/FedWatch.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { relativeTime } from '#lib/forums/api.js';
@@ -179,6 +180,20 @@
 			imageAlt={d.name}
 		/>
 	</div>
+{:else if item.kind === 'makeover'}
+	<section class="fc" aria-label="Before and after">
+		<SectionHead title="Before and after" level={3} size="title" />
+		<BeforeAfter
+			before={d.before}
+			after={d.after}
+			beforeAlt="The house before the work"
+			afterAlt="The house after the work"
+		/>
+		<h3 class="fc__title">
+			{#if d.href}<a href={d.href}>{d.title}</a>{:else}{d.title}{/if}
+		</h3>
+		{#if d.meta}<p class="fc__meta">{d.meta}</p>{/if}
+	</section>
 {:else if item.kind === 'deal'}
 	<div class="fc">
 		<SectionHead title="Deal of the Week" level={3} size="title" />
