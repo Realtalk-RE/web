@@ -10,7 +10,7 @@ registerHooks({
 });
 
 const { findCalculator } = await import('../../src/lib/calculators/index.js');
-const { cashReturn, priceAt, priceRange } =
+const { cashReturn, dealWorks, highestWorking, priceAt, priceRange } =
 	await import('../../src/lib/calculators/priceSlider.js');
 
 const filled = (calculator, price) => ({
@@ -60,4 +60,24 @@ test('no bar without a price or a cash-on-cash return', () => {
 	assert.equal(cashReturn(cashFlow, filled(cashFlow, 0)), null);
 	const afford = findCalculator('afford');
 	assert.equal(cashReturn(afford, filled(afford, 250000)), null);
+});
+
+test('the highest working price works and the next stop up does not', () => {
+	for (const id of ['mid-term', 'flip', 'commercial', 'small-multifamily']) {
+		const calculator = findCalculator(id);
+		const works = (price) =>
+			dealWorks(calculator, { ...filled(calculator, price), rent: '1500', mtrRent: '1700' });
+		const range = priceRange(400000);
+		const limit = highestWorking(400000, range, works);
+		assert.ok(limit < 0, `${id}: ${limit}`);
+		assert.ok(works(priceAt(400000, range.step, limit)), id);
+		assert.ok(!works(priceAt(400000, range.step, limit + 1)), id);
+	}
+});
+
+test('no working price is reported as none', () => {
+	assert.equal(
+		highestWorking(400000, priceRange(400000), () => false),
+		null
+	);
 });

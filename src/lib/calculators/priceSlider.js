@@ -1,5 +1,15 @@
 const STEPS_EACH_WAY = 40;
 const REACH = 0.4;
+const LOWEST_SHARE = 0.3;
+
+const RULES = {
+	'cash-flow': 'clear $200 a month',
+	brrrr: 'give all your cash back at the refi',
+	'house-hack': 'have the rent cover your whole monthly cost',
+	dscr: 'have the rent cover the loan 1.25 times'
+};
+
+export const ruleFor = (calculator) => RULES[calculator.id] ?? 'stop losing money';
 
 const asksPrice = (calculator) => calculator.steps.some((step) => step.key === 'price');
 
@@ -18,6 +28,28 @@ export function priceRange(price) {
 export function priceAt(price, step, offset) {
 	if (!offset) return price;
 	return Math.round((price + offset * step) / step) * step;
+}
+
+export function highestWorking(price, { step, reach }, works) {
+	const at = (offset) => works(priceAt(price, step, offset));
+	let low = -Math.floor((price * (1 - LOWEST_SHARE)) / step);
+	let high = reach;
+	if (at(high)) return high;
+	if (!at(low)) return null;
+	while (high - low > 1) {
+		const middle = Math.floor((low + high) / 2);
+		if (at(middle)) low = middle;
+		else high = middle;
+	}
+	return low;
+}
+
+export function dealWorks(calculator, values) {
+	try {
+		return !!calculator.run(values).up;
+	} catch {
+		return false;
+	}
 }
 
 export function cashReturn(calculator, values) {

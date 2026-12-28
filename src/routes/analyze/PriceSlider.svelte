@@ -3,13 +3,21 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Slider from '#lib/components/Slider/Slider.svelte';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
-	import { cashReturn, priceAt, priceRange } from '#lib/calculators/priceSlider.js';
+	import {
+		cashReturn,
+		dealWorks,
+		highestWorking,
+		priceAt,
+		priceRange,
+		ruleFor
+	} from '#lib/calculators/priceSlider.js';
 
 	let {
 		calculator,
 		values = $bindable(),
 		adjust = (next) => next,
-		measure = cashReturn
+		measure = cashReturn,
+		works = dealWorks
 	} = $props();
 
 	const start = $derived(Number(values.price) || 0);
@@ -27,13 +35,20 @@
 	const before = $derived(start > 0 ? measure(calculator, values) : null);
 	const after = $derived(returnFor(offset));
 	const price = $derived(priceFor(offset));
-	const gap = $derived(Math.abs(price - start));
+	const limit = $derived(
+		before ? highestWorking(start, range, (n) => works(calculator, withPrice(n))) : null
+	);
+	const fits = $derived(
+		limit === null ? null : { price: priceFor(limit), result: returnFor(limit) }
+	);
+	const fails = $derived(!!before && !works(calculator, offset ? withPrice(price) : values));
+	const shown = $derived(fails ? fits : { price, result: after });
 
 	const money = (n) => formatValue(n, 'money');
 	const percent = (n) => formatValue(n, 'percent');
 	const spoken = (n) => {
 		const found = returnFor(n);
-		return `${money(priceFor(n))}${found ? `, ${percent(found.value)} cash-on-cash` : ''}`;
+		return `${money(priceFor(n))}${found ? `, ${percent(found.value)} cash-on-cash` : ''}${n > (limit ?? -Infinity) ? ', doesn’t work' : ''}`;
 	};
 </script>
 
@@ -42,44 +57,64 @@
 		<div class="price-slider">
 			<div class="price-slider__words">
 				<h2 id="price-slider-title">What if you paid a different price?</h2>
-				<p>Drag the bar to change the house price and watch your return move with it.</p>
+				<p>
+					Drag the bar to change the house price. A price that doesn’t work is crossed out, next to
+					what it needs to be.
+				</p>
 			</div>
 			<dl class="price-slider__figures">
 				<div>
-					<dt>House price</dt>
-					<dd>{money(price)}</dd>
+					<dt>{fails && fits ? 'Price it needs to be' : 'House price'}</dt>
+					<dd>
+						{#if fails}<s>{money(price)}</s>{/if}
+						{#if shown}<b>{money(shown.price)}</b>{/if}
+					</dd>
 				</div>
 				<div>
 					<dt>{before.label}</dt>
-					<dd
-						class:price-slider__up={after?.value >= 0}
-						class:price-slider__down={after?.value < 0}
-					>
-						{after ? percent(after.value) : '–'}
+					<dd>
+						{#if fails && after}<s>{percent(after.value)}</s>{/if}
+						{#if shown?.result}
+							<b
+								class:price-slider__up={shown.result.value >= 0}
+								class:price-slider__down={shown.result.value < 0}>{percent(shown.result.value)}</b
+							>
+						{/if}
 					</dd>
 				</div>
 			</dl>
 			<Slider
 				label="House price"
-				min={-range.reach}
+				min={Math.min(-range.reach, limit ?? 0)}
 				max={range.reach}
 				bind:value={offset}
 				format={(n) => money(priceFor(n))}
 				valueText={spoken}
 			/>
 			<p class="price-slider__note">
-				{#if offset && after}
-					{money(gap)}
-					{offset < 0 ? 'less' : 'more'} than your {money(start)} price moves your return from
-					{percent(before.value)} to {percent(after.value)}.
+				{#if fails && fits}
+					{money(price)} doesn’t work. To {ruleFor(calculator)}, the price needs to be {money(
+						fits.price
+					)} or less.
+				{:else if fails}
+					{money(price)} doesn’t work, and a lower price alone won’t fix it. The rent or the loan has
+					to change too.
+				{:else if offset && after}
+					{money(price)} works. It moves your return from {percent(before.value)} to {percent(
+						after.value
+					)}.
 				{:else}
-					This is your price now. Everything else in your numbers stays as you have it, and
-					estimates that follow the price move with it.
+					Your price works.{fits && limit < range.reach
+						? ` You could pay up to ${money(fits.price)} before it stops working.`
+						: ''}
 				{/if}
 			</p>
 			<div class="price-slider__actions">
-				<Button variant="primary" disabled={!offset} onclick={() => (values = withPrice(price))}
-					>Use this price</Button
+				<Button
+					variant="primary"
+					disabled={!shown || shown.price === start}
+					onclick={() => (values = withPrice(shown.price))}
+					>{shown && shown.price !== start ? `Use ${money(shown.price)}` : 'Use this price'}</Button
 				>
 				<Button variant="ghost" disabled={!offset} onclick={() => (offset = 0)}
 					>Back to my price</Button
@@ -116,8 +151,8 @@
 		color: var(--rt-ink-2);
 	}
 	.price-slider__figures {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		display: flex;
+		justify-content: space-between;
 		gap: var(--rt-space-4);
 		margin: 0;
 	}
@@ -126,6 +161,9 @@
 		flex-direction: column;
 		justify-content: space-between;
 		gap: var(--rt-space-1);
+	}
+	.price-slider__figures > div:last-child dd {
+		justify-content: flex-end;
 	}
 	.price-slider__figures > div:last-child {
 		text-align: right;
@@ -136,6 +174,10 @@
 		color: var(--rt-ink-2);
 	}
 	.price-slider dd {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: var(--rt-space-3);
 		margin: 0;
 		font-size: var(--rt-display-size);
 		line-height: var(--rt-display-line);
@@ -143,10 +185,19 @@
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 	}
-	.price-slider dd.price-slider__up {
+	.price-slider dd b {
+		font-weight: 600;
+	}
+	.price-slider dd s {
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		letter-spacing: var(--rt-title-tracking);
+		color: var(--rt-down);
+	}
+	.price-slider dd .price-slider__up {
 		color: var(--rt-up);
 	}
-	.price-slider dd.price-slider__down {
+	.price-slider dd .price-slider__down {
 		color: var(--rt-down);
 	}
 	.price-slider p.price-slider__note {
