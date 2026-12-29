@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const { tickerItems, tipsFor, rateLine, RATE_EVERY, TIPS } =
 	await import('../../src/lib/ticker/tickerItems.js');
+const { featureOn } = await import('../../src/lib/features.js');
 
 const news = Array.from({ length: 6 }, (_, i) => ({
 	id: i,
@@ -54,4 +55,13 @@ test('every item has an emoji, a label and one line', () => {
 	})) {
 		assert.ok(item.emoji && item.label && item.text, item.id);
 	}
+});
+
+test('the strip links to the rates page only while that page is on', () => {
+	const fed = { decision: 'January 27', days: 30 };
+	const links = [
+		...tickerItems({ news, rates, fed, now: 0 }),
+		...TIPS.map((tip) => ({ href: tip.href ?? null }))
+	].map((item) => item.href);
+	assert.equal(links.includes('/rates'), featureOn('rates'));
 });

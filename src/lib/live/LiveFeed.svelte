@@ -160,4 +160,8 @@
 		flex: 1;
 		min-width: 0;
 	}
+	.live-feed :global(.rt-live-indicator__pill) {
+		display: inline-flex;
+		align-items: center;
+	}
 </style>

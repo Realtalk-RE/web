@@ -1,9 +1,12 @@
 import { LENDING_NOTICE } from '#lib/companies.js';
+import { featureOn } from '#lib/features.js';
 import { snippet } from '#lib/live/live.js';
 
 export const RATE_EVERY = 5;
 export const PROMO_EVERY = 8;
 export const MEMBER_POSTS = 5;
+
+const RATES = featureOn('rates') ? '/rates' : null;
 
 export const TIPS = [
 	{
@@ -25,12 +28,12 @@ export const TIPS = [
 	{
 		id: 6,
 		text: 'Want the lowest down payment? Use primary residence financing and move in.',
-		href: '/rates'
+		href: RATES
 	},
 	{
 		id: 8,
 		text: 'You can buy a 2–4 unit property with less than 20% down if you live in one of the units.',
-		href: '/rates'
+		href: RATES
 	},
 	{
 		id: 9,
@@ -139,7 +142,7 @@ const rateItem = (rate) => ({
 	label: 'Today’s rate',
 	tone: 'blue',
 	text: rateLine(rate),
-	href: '/rates'
+	href: RATES
 });
 
 const tipItem = (tip) => ({
@@ -202,7 +205,7 @@ export function tickerItems({
 				fed.days === 0
 					? `The Fed decides on rates today, ${fed.decision}.`
 					: `Next Fed rate decision ${fed.decision}, in ${fed.days} ${fed.days === 1 ? 'day' : 'days'}.`,
-			href: '/rates'
+			href: RATES
 		});
 	if (deal)
 		extras.push({

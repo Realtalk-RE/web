@@ -71,4 +71,8 @@
 		height: min(44rem, 85dvh);
 		padding: var(--rt-space-4);
 	}
+	.live-bar :global(.rt-live-indicator__pill) {
+		display: inline-flex;
+		align-items: center;
+	}
 </style>
