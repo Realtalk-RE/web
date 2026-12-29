@@ -138,7 +138,7 @@ export const PAGES = {
 	privacy: { label: 'Privacy', href: '/privacy' },
 	terms: { label: 'Terms', href: '/terms' },
 	promise: { label: 'Our promise', href: '/promise' },
-	companies: { label: 'Our companies', href: '/companies' }
+	companies: { label: 'Our companies', href: '/podcasts?tab=partners' }
 };
 
 export function withInviteCount(sections, count) {

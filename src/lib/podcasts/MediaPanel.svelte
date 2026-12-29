@@ -6,30 +6,29 @@
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import GuideGrid from '#lib/GuideGrid.svelte';
 	import Seo from '#lib/Seo.svelte';
-	import { OWNERSHIP_ADVISORY } from '#lib/companies.js';
+	import MarkList from '#lib/MarkList.svelte';
+	import { LEGAL_UPDATED, companyTerms } from '#lib/legal.js';
 	import { BOOKS, PARTNERS, SOCIALS } from './media.js';
 
-	let { tab, headless = false } = $props();
+	let { tab } = $props();
 
 	const HEADS = {
 		books: { title: 'Books', note: 'David Greene’s books, with a free summary of each.' },
 		freebies: { title: 'Freebies', note: 'Free PDFs from David Greene’s books and shows.' },
 		social: { title: 'Social media', note: 'Follow David between episodes.' },
-		partners: { title: 'Partners', note: OWNERSHIP_ADVISORY }
+		partners: { title: 'Partners', note: 'Real Talk Real Estate Preferred Partners' }
 	};
 
 	const head = $derived(HEADS[tab]);
 </script>
 
-{#if !headless}<Seo title={head.title} description={head.note} />{/if}
+<Seo title={head.title} description={head.note} />
 
-<section class="media" class:media--tab={!headless}>
-	{#if !headless}
-		<div>
-			<SectionHead title={head.title} level={1} size="display" />
-			<p class="media__note">{head.note}</p>
-		</div>
-	{/if}
+<section class="media">
+	<div>
+		<SectionHead title={head.title} level={1} size="display" />
+		<p class="media__note">{head.note}</p>
+	</div>
 
 	{#if tab === 'freebies'}
 		<GuideGrid />
@@ -58,6 +57,9 @@
 				</li>
 			{/each}
 		</ul>
+		<SectionHead title="What this means for you" />
+		<MarkList items={companyTerms} />
+		<p class="media__updated">Last updated {LEGAL_UPDATED}</p>
 	{:else}
 		<ul class="media__grid">
 			{#if tab === 'books'}
@@ -121,7 +123,7 @@
 		gap: var(--rt-space-5);
 	}
 	@media (min-width: 768px) {
-		.media--tab {
+		.media {
 			margin-inline: calc(var(--rt-space-4) - var(--rt-gutter));
 		}
 	}
@@ -131,6 +133,12 @@
 		margin: 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
+		color: var(--rt-ink-2);
+	}
+	.media__updated {
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 	.media__note {

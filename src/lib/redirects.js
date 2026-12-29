@@ -1,7 +1,8 @@
 export const REDIRECTS = {
 	'/privacy-policy': '/privacy',
 	'/terms-conditions': '/terms',
-	'/contact-us': '/companies',
+	'/companies': '/podcasts?tab=partners',
+	'/contact-us': '/podcasts?tab=partners',
 	'/category/mortgage-news': '/topics/rates',
 	'/category/real-estate-news': '/',
 	'/house-hacking-highlighted-in-the-news': '/',

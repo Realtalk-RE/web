@@ -133,26 +133,6 @@ export const termsSections = [
 	}
 ];
 
-export const companies = [
-	{
-		title: 'The One Brokerage',
-		text: 'Home loans for buyers and investors: primary residence, conventional, FHA, VA, DSCR, hard money and HELOC.',
-		more: 'You will see it on loan questions in the calculators and on Mortgage Monday.',
-		fine: 'NMLS #2142653. Equal Housing Opportunity. TheOneBrokerage.com.'
-	},
-	{
-		title: 'Coast to Coast Getaways',
-		text: 'Manages furnished short-term and mid-term rentals.',
-		more: 'You will see it on the short-term and mid-term rental calculators.'
-	},
-	{
-		title: 'The DG Mastermind',
-		text: 'A paid membership group for investors who want to work with David directly.',
-		more: 'It is listed on the',
-		link: { label: 'Mentorship page', href: '/mentorship' }
-	}
-];
-
 export const companyTerms = [
 	'You never have to use them to use RealTalk.',
 	'Calculators, forums and articles work the same either way.',
@@ -188,6 +168,6 @@ export const promiseRules = [
 	{
 		title: "David's companies are optional",
 		text: 'David Greene owns The One Brokerage and Coast to Coast Getaways. You never have to use them.',
-		link: { label: 'Our companies', href: '/companies' }
+		link: { label: 'Our companies', href: '/podcasts?tab=partners' }
 	}
 ];

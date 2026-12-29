@@ -4,7 +4,7 @@
 
 <p class="disclosure">
 	{OWNERSHIP_ADVISORY}
-	<a href="/companies">Our companies</a>
+	<a href="/podcasts?tab=partners">Our companies</a>
 	<span class="disclosure__notice">{LENDING_NOTICE}</span>
 </p>
 

@@ -749,7 +749,7 @@ export const LIBRARY = [
 							label: 'Better-Guests: verified guests for hosts',
 							href: 'https://www.better-guests.com'
 						},
-						{ label: 'Our companies, and how we keep it fair', href: '/companies' }
+						{ label: 'Our companies, and how we keep it fair', href: '/podcasts?tab=partners' }
 					])
 				]
 			)

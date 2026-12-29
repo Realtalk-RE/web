@@ -32,7 +32,12 @@ test('signing in from a page comes back to it', async ({ page }) => {
 
 test('footer carries the ownership line, the license line and the new pages', async ({ page }) => {
 	await open(page, '/companies');
-	await expect(page.getByRole('heading', { name: 'Our companies' })).toBeVisible();
+	await expect(page).toHaveURL(/\/podcasts\?tab=partners$/);
+	await expect(page.getByRole('heading', { name: 'Partners', exact: true })).toBeVisible();
+	await expect(page.getByText('You never have to use them to use RealTalk.')).toBeVisible();
+	await expect(
+		page.getByRole('contentinfo').getByRole('link', { name: 'Our companies' })
+	).toHaveAttribute('href', '/podcasts?tab=partners');
 	const license = page.getByText('The One Brokerage · NMLS #2142653 · Equal Housing Opportunity');
 	await expect(license).toHaveCount(2);
 	await expect(license.last()).toBeVisible();

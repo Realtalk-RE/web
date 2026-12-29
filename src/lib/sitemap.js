@@ -22,7 +22,6 @@ export const STATIC_PATHS = [
 	'/beta',
 	'/mentorship',
 	'/behind-the-shine',
-	'/companies',
 	'/promise',
 	'/trust',
 	'/start',

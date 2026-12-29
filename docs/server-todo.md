@@ -819,7 +819,7 @@ The project rules say not to edit the synced copies in `src/lib/components`. The
 
 ## Lawyer review before launch
 
-- Ownership advisory (footer), Our companies (`/companies`), Our promise (`/promise`).
+- Ownership advisory (footer), Our companies (`/podcasts?tab=partners`), Our promise (`/promise`).
 - The privacy and terms changes on December 3: the connection-to-companies paragraph, and the house rules on selling and coaching.
 - Where the lending notice must appear and its exact form. It currently shows "The One Brokerage · NMLS #2142653 · Equal Housing Opportunity" on loan prompts, the property panel, the Offer and Escrow checklists, rates and the footer.
 - Behind the Shine text consent wording.
