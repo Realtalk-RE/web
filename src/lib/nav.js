@@ -9,7 +9,7 @@ export const SECTIONS = [
 	{ id: 'track', label: 'Track', href: '/track', icon: 'bookmark' },
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
-	{ id: 'podcasts', label: 'Podcasts', href: '/podcasts', icon: 'mic' },
+	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'mic' },
 	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' }
 ];
 
