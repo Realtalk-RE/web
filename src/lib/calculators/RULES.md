@@ -730,6 +730,21 @@ so All at once clicks its hidden Run button, and the tabs are placed into the
 card’s spot from the page. A `run()` the page can call and a slot above the
 question card would be cleaner.
 
+## Keypad or List (the Calculators page)
+
+The Calculators page has a **Keypad / List** switch under the calculator buttons, and the
+browser remembers the pick. **Keypad** is Jason's page: one box at a time with the number pad.
+**List** (`QuickList.svelte`, `quickList.js`) is David's row layout: the results stay in a band
+at the top, and each number is a row with a minus amount, a box and a plus amount. The two
+share the same answers, sums, Run the numbers and deal card.
+
+- Price goes up and down by $10K, down payment by 5%, rates by ¼%, closing costs by $1K,
+  rehab by $5K and monthly amounts by $50.
+- Vacancy, maintenance, capital expenditures and management show their dollars a month.
+- **Total ROI** is a year of cash flow plus the loan paid down in the first year, over the cash
+  put in. It leaves out appreciation.
+- The band fills in without the house details, which sit at the bottom.
+
 ## Drag the price (after the result)
 
 Every calculator that asks a purchase price and shows a cash-on-cash return ends its

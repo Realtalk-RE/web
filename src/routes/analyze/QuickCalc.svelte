@@ -42,6 +42,8 @@
 	import { lowerLabel } from './lowerLabel.js';
 	import DealPrompt from './DealPrompt.svelte';
 	import SalePriceHelp from './SalePriceHelp.svelte';
+	import QuickList from './QuickList.svelte';
+	import { inputId, needsNow, totalReturn } from '#lib/calculators/quickList.js';
 	import { dragScroll } from '#lib/dragScroll.js';
 	import DealNext from './DealNext.svelte';
 	import FixDeal from './FixDeal.svelte';
@@ -115,6 +117,7 @@
 						: s.hint,
 				placeholder: s.placeholder,
 				options: s.options,
+				fallback: s.default,
 				optional:
 					!!s.options || s.key === 'down' || (s.canSkip && (!ZERO_OK.includes(s.key) || !!s.guess)),
 				zeroOk: !!s.canSkip || !!s.zeroOk,
@@ -171,6 +174,32 @@
 		)
 	);
 	let padOpen = $state(true);
+	const DISPLAY_KEY = 'rt-calc-display';
+	const DISPLAYS = [
+		{ id: 'keypad', label: 'Keypad' },
+		{ id: 'list', label: 'List' }
+	];
+	let showAs = $state('keypad');
+	const asList = $derived(showAs === 'list');
+
+	onMount(() => {
+		try {
+			if (localStorage.getItem(DISPLAY_KEY) === 'list') showAs = 'list';
+		} catch {
+			showAs = 'keypad';
+		}
+	});
+
+	function chooseDisplay(next) {
+		showAs = next;
+		finished = false;
+		if (next === 'keypad') addressSet = addressSet || FIELDS.some((f) => !f.options && has(f.key));
+		try {
+			localStorage.setItem(DISPLAY_KEY, next);
+		} catch {
+			return;
+		}
+	}
 	const working = $derived(addressSet);
 	let note = $state('');
 	let shareBusy = $state(false);
@@ -294,7 +323,7 @@
 
 	const clerk = useClerkContext();
 	const rentAddress = $derived(
-		addressSet && clerk.auth.userId && takesRentGuess(methodId) && zipFrom(address)
+		(addressSet || asList) && clerk.auth.userId && takesRentGuess(methodId) && zipFrom(address)
 			? streetAddress
 			: ''
 	);
@@ -408,7 +437,7 @@
 
 	$effect(() => {
 		const f = field;
-		if (!addressSet) return;
+		if (!addressSet || asList) return;
 		untrack(() => {
 			assumed = '';
 			if (has(f.key)) return;
@@ -960,6 +989,54 @@
 			};
 		return null;
 	}
+	const listStats = $derived.by(() => {
+		const open = !needsNow(missing, current.fields).length;
+		const rows = [];
+		if (isCash) {
+			const total = totalReturn({
+				cashFlow: r.cashFlow,
+				cashIn,
+				loan: deal.loan,
+				rate: deal.rate,
+				payment: r.mortgage
+			});
+			rows.push(
+				{ label: 'Cash on cash', value: open ? formatValue(cashOnCash, 'percent') : '0%' },
+				{
+					label: `Cash flow (${money(open ? r.cashFlow * 12 : 0)}/yr)`,
+					value: money(open ? r.cashFlow : 0)
+				},
+				{ label: 'Total ROI', value: open ? formatValue(total, 'percent') : '0%', small: true },
+				{ label: 'Cap rate', value: open ? formatValue(capRate, 'percent') : '0%', small: true }
+			);
+			return rows;
+		}
+		const summary = (() => {
+			try {
+				return open ? current.run(values) : null;
+			} catch {
+				return null;
+			}
+		})();
+		const back = open ? returnOf(methodId) : null;
+		rows.push(
+			{
+				label: back?.label ?? (methodId === 'flip' ? 'ROI' : 'Cash on cash'),
+				value: back ? formatValue(back.value, 'percent') : '0%'
+			},
+			{
+				label: summary?.label ?? 'Result',
+				value: summary ? `${formatValue(summary.value, summary.format)}${summary.per ?? ''}` : '$0'
+			}
+		);
+		if (open && FIELDS.some((f) => f.key === 'rent') && capRateText)
+			rows.push({
+				label: 'Cap rate',
+				value: capRateText.replace(' cap rate', ''),
+				small: true
+			});
+		return rows;
+	});
 	const summaryFigure = $derived(
 		summaryNow ? formatValue(summaryNow.value, summaryNow.format) : ''
 	);
@@ -967,14 +1044,14 @@
 	const nextField = $derived(missing[0] ?? null);
 
 	$effect(() => {
-		calcFocus.active = working && mobile && padOpen;
+		calcFocus.active = working && mobile && padOpen && !asList;
 		return () => (calcFocus.active = false);
 	});
 
 	let methodsEl = $state();
 
 	$effect(() => {
-		if (!mobile || !working || !padOpen || !methodsEl) return;
+		if (!mobile || !working || !padOpen || !methodsEl || asList) return;
 		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		untrack(() => methodsEl.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }));
 	});
@@ -1209,6 +1286,7 @@
 	}
 
 	function onkeydown(event) {
+		if (asList) return;
 		if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
 		if (event.metaKey || event.ctrlKey || event.altKey) return;
 		if (/^[0-9]$/.test(event.key)) press(event.key);
@@ -1276,6 +1354,7 @@
 		if (!ready) {
 			warning();
 			edit(missing[0].key);
+			if (asList) document.getElementById(inputId(missing[0].key))?.focus();
 			return;
 		}
 		finished = true;
@@ -1560,171 +1639,197 @@
 <div
 	class="quick"
 	bind:this={quickEl}
-	class:quick--intro={!working}
+	class:quick--intro={!working && !asList}
 	class:quick--working={working}
+	class:quick--list={asList}
 	class:quick--ready={ready}
-	class:quick--sheet-open={working && padOpen}
+	class:quick--sheet-open={working && padOpen && !asList}
 >
 	<nav class="quick__methods" aria-label="Calculators" bind:this={methodsEl}>
 		{@render methodChips()}
 	</nav>
-	<section class="quick__numbers" aria-label="Your numbers">
-		<ul class="quick__rows">
-			<li>
-				<button
-					type="button"
-					class="quick__row"
-					class:quick__row--on={!addressSet}
-					aria-pressed={!addressSet}
-					onclick={editAddress}
-				>
-					<span class="quick__row-name">Address</span>
-					<span class="quick__row-end">
-						{#if !addressSet}<span class="quick__editing">Editing</span>{/if}
-						<span class="quick__row-value quick__row-value--clip"
-							>{address.trim() || (addressSet ? 'Add it' : '')}</span
-						>
-					</span>
-					{#if !addressSet}
-						{#key pingKey}<span class="quick__ping" aria-hidden="true"></span>{/key}
-					{/if}
-				</button>
-			</li>
-			{#each FIELDS as f (f.key)}
-				{#if groupStarts[f.key]}
-					<li class="quick__group">
-						<h3>
-							{groupStarts[f.key].label}
-							{#if groupStarts[f.key].loan}
-								<a
-									class="quick__loan-help"
-									href={loanOfficer.href}
-									target="_blank"
-									rel="noopener"
-									aria-label="Review my loan options with a licensed loan officer"
-								>
-									<Icon name="help" size={16} />
-									<span class="quick__loan-tip" role="tooltip"
-										>Review my loan options with a licensed loan officer</span
-									>
-								</a>
-							{/if}
-						</h3>
-						{#if groupStarts[f.key].help}
-							<span
-								class="quick__loan-help quick__group-help"
-								role="img"
-								aria-label={groupStarts[f.key].help}
-							>
-								<Icon name="help" size={16} />
-								<span class="quick__loan-tip quick__loan-tip--end" role="tooltip"
-									>{groupStarts[f.key].help}</span
-								>
-							</span>
-						{:else if groupStarts[f.key].note}<span>{groupStarts[f.key].note}</span>{/if}
-					</li>
-				{/if}
-				<li class="quick__item" class:quick__item--half={HALF_KEYS.has(f.key)}>
+	<div class="quick__display">
+		<SegmentedControl
+			label="Display"
+			options={DISPLAYS}
+			active={showAs}
+			onchange={chooseDisplay}
+			fit
+		/>
+	</div>
+	<section class="quick__numbers" aria-label="Calculator">
+		{#if asList}
+			<QuickList
+				fields={FIELDS}
+				groups={current.fields ?? []}
+				loan={loanNow}
+				stats={listStats}
+				bind:values
+				bind:address
+			/>
+		{:else}
+			<ul class="quick__rows">
+				<li>
 					<button
 						type="button"
 						class="quick__row"
-						class:quick__row--half={HALF_KEYS.has(f.key)}
-						class:quick__row--filled={has(f.key)}
-						class:quick__row--on={f.key === editingKey}
-						aria-pressed={f.key === editingKey}
-						onclick={() => pick(f.key)}
+						class:quick__row--on={!addressSet}
+						aria-pressed={!addressSet}
+						onclick={editAddress}
 					>
-						<span class="quick__row-name">{f.name}</span>
+						<span class="quick__row-name">Address</span>
 						<span class="quick__row-end">
-							{#if f.key === editingKey}{#key pingKey}<span class="quick__editing">Editing</span
-									>{/key}{/if}
-							<span
-								class="quick__row-value"
-								class:quick__row-value--guess={!has(f.key) &&
-									f.key !== 'down' &&
-									!f.options &&
-									(f.guess || f.key === 'tax' || f.key === 'ins' || (f.optional && f.placeholder))}
-								>{f.key === editingKey ? display(f) : shown(f)}</span
+							{#if !addressSet}<span class="quick__editing">Editing</span>{/if}
+							<span class="quick__row-value quick__row-value--clip"
+								>{address.trim() || (addressSet ? 'Add it' : '')}</span
 							>
 						</span>
-						{#if f.key === editingKey}
+						{#if !addressSet}
 							{#key pingKey}<span class="quick__ping" aria-hidden="true"></span>{/key}
 						{/if}
 					</button>
-					{#if has(f.key)}
+				</li>
+				{#each FIELDS as f (f.key)}
+					{#if groupStarts[f.key]}
+						<li class="quick__group">
+							<h3>
+								{groupStarts[f.key].label}
+								{#if groupStarts[f.key].loan}
+									<a
+										class="quick__loan-help"
+										href={loanOfficer.href}
+										target="_blank"
+										rel="noopener"
+										aria-label="Review my loan options with a licensed loan officer"
+									>
+										<Icon name="help" size={16} />
+										<span class="quick__loan-tip" role="tooltip"
+											>Review my loan options with a licensed loan officer</span
+										>
+									</a>
+								{/if}
+							</h3>
+							{#if groupStarts[f.key].help}
+								<span
+									class="quick__loan-help quick__group-help"
+									role="img"
+									aria-label={groupStarts[f.key].help}
+								>
+									<Icon name="help" size={16} />
+									<span class="quick__loan-tip quick__loan-tip--end" role="tooltip"
+										>{groupStarts[f.key].help}</span
+									>
+								</span>
+							{:else if groupStarts[f.key].note}<span>{groupStarts[f.key].note}</span>{/if}
+						</li>
+					{/if}
+					<li class="quick__item" class:quick__item--half={HALF_KEYS.has(f.key)}>
 						<button
 							type="button"
-							class="quick__chip quick__clear"
-							aria-label="Clear {f.name}"
-							onclick={() => clearRow(f.key)}
+							class="quick__row"
+							class:quick__row--half={HALF_KEYS.has(f.key)}
+							class:quick__row--filled={has(f.key)}
+							class:quick__row--on={f.key === editingKey}
+							aria-pressed={f.key === editingKey}
+							onclick={() => pick(f.key)}
 						>
-							Clear
-						</button>
-					{/if}
-				</li>
-				{#if f.key === 'arv'}
-					<li class="quick__item">
-						<SalePriceHelp bind:values {address} />
-					</li>
-				{/if}
-				{#if f.key === 'addSqft' && addedSpace}
-					<li class="quick__item">
-						<DealPrompt
-							icon="growth"
-							title="Could add about {money(addedSpace.value)} in value"
-							note="Roughly {money(addedSpace.low)} to {money(
-								addedSpace.high
-							)}: {addedSpace.added.toLocaleString(
-								'en-US'
-							)} sq ft at half to three quarters of the {money(
-								addedSpace.perSqft
-							)} a square foot this house is worth on its {addedSpace.basis}. Finished basements, attics and garages usually sell for less than the main floor."
-							label="Price the work"
-							href={rehabHref(methodId, values, address)}
-						/>
-					</li>
-				{/if}
-				{#if f.key === 'rehab' && REHAB_FOR[methodId]}
-					<li class="quick__item">
-						<DealPrompt
-							icon="receipt"
-							title={has('rehab')
-								? 'Want a closer rehab number?'
-								: 'Not sure what the rehab costs?'}
-							note="Price it room by room in the Rehab estimator. Your total comes back into this box."
-							label="Open the Rehab estimator"
-							href={rehabHref(methodId, values, address)}
-						/>
-					</li>
-				{/if}
-				{#if f.key === loanEnd && loanNow}
-					<li class="quick__item">
-						<div class="quick__row quick__row--total">
-							<span class="quick__row-name"
-								>Monthly payment{#if loanNow.interestOnly}<span class="quick__meta">
-										Interest only</span
-									>{:else if loanNow.pmi > 0}<span class="quick__meta">
-										Includes {money(loanNow.pmi)} PMI</span
-									>{/if}</span
-							>
-							<span class="quick__row-value">{money(loanNow.payment + (loanNow.pmi || 0))}/mo</span>
-						</div>
-					</li>
-					<li class="quick__item">
-						<a class="quick__lo" href={loanOfficer.href} target="_blank" rel="noopener sponsored">
-							<img src={loanOfficer.logo} alt={loanOfficer.logoAlt} />
-							<span class="quick__lo-words">
-								<b>Connect with a licensed loan officer</b>
-								<span>Review your options, improve your deal</span>
+							<span class="quick__row-name">{f.name}</span>
+							<span class="quick__row-end">
+								{#if f.key === editingKey}{#key pingKey}<span class="quick__editing">Editing</span
+										>{/key}{/if}
+								<span
+									class="quick__row-value"
+									class:quick__row-value--guess={!has(f.key) &&
+										f.key !== 'down' &&
+										!f.options &&
+										(f.guess ||
+											f.key === 'tax' ||
+											f.key === 'ins' ||
+											(f.optional && f.placeholder))}
+									>{f.key === editingKey ? display(f) : shown(f)}</span
+								>
 							</span>
-							<Icon name="chevron-right" size={16} />
-						</a>
+							{#if f.key === editingKey}
+								{#key pingKey}<span class="quick__ping" aria-hidden="true"></span>{/key}
+							{/if}
+						</button>
+						{#if has(f.key)}
+							<button
+								type="button"
+								class="quick__chip quick__clear"
+								aria-label="Clear {f.name}"
+								onclick={() => clearRow(f.key)}
+							>
+								Clear
+							</button>
+						{/if}
 					</li>
-				{/if}
-			{/each}
-		</ul>
+					{#if f.key === 'arv'}
+						<li class="quick__item">
+							<SalePriceHelp bind:values {address} />
+						</li>
+					{/if}
+					{#if f.key === 'addSqft' && addedSpace}
+						<li class="quick__item">
+							<DealPrompt
+								icon="growth"
+								title="Could add about {money(addedSpace.value)} in value"
+								note="Roughly {money(addedSpace.low)} to {money(
+									addedSpace.high
+								)}: {addedSpace.added.toLocaleString(
+									'en-US'
+								)} sq ft at half to three quarters of the {money(
+									addedSpace.perSqft
+								)} a square foot this house is worth on its {addedSpace.basis}. Finished basements, attics and garages usually sell for less than the main floor."
+								label="Price the work"
+								href={rehabHref(methodId, values, address)}
+							/>
+						</li>
+					{/if}
+					{#if f.key === 'rehab' && REHAB_FOR[methodId]}
+						<li class="quick__item">
+							<DealPrompt
+								icon="receipt"
+								title={has('rehab')
+									? 'Want a closer rehab number?'
+									: 'Not sure what the rehab costs?'}
+								note="Price it room by room in the Rehab estimator. Your total comes back into this box."
+								label="Open the Rehab estimator"
+								href={rehabHref(methodId, values, address)}
+							/>
+						</li>
+					{/if}
+					{#if f.key === loanEnd && loanNow}
+						<li class="quick__item">
+							<div class="quick__row quick__row--total">
+								<span class="quick__row-name"
+									>Monthly payment{#if loanNow.interestOnly}<span class="quick__meta">
+											Interest only</span
+										>{:else if loanNow.pmi > 0}<span class="quick__meta">
+											Includes {money(loanNow.pmi)} PMI</span
+										>{/if}</span
+								>
+								<span class="quick__row-value"
+									>{money(loanNow.payment + (loanNow.pmi || 0))}/mo</span
+								>
+							</div>
+						</li>
+						<li class="quick__item">
+							<a class="quick__lo" href={loanOfficer.href} target="_blank" rel="noopener sponsored">
+								<img src={loanOfficer.logo} alt={loanOfficer.logoAlt} />
+								<span class="quick__lo-words">
+									<b>Connect with a licensed loan officer</b>
+									<span>Review your options, improve your deal</span>
+								</span>
+								<Icon name="chevron-right" size={16} />
+							</a>
+						</li>
+					{/if}
+				{/each}
+			</ul>
+		{/if}
 		<TodaysRate calculator={current} bind:values />
-		{#if addressSet}
+		{#if addressSet || asList}
 			<div class="quick__run">
 				<Button variant="primary" onclick={runNumbers}>Run the numbers</Button>
 				{#if saved}
@@ -1870,7 +1975,7 @@
 		</div>
 	</Sheet>
 
-	{#if mobile && working}
+	{#if asList}{:else if mobile && working}
 		<Sheet modal={false} tone="wash" label="Edit numbers" bind:open={padOpen}>
 			<span class="quick__close">
 				<Button
@@ -1890,7 +1995,7 @@
 			{@render padBody()}
 		</section>
 	{/if}
-	{#if working && !padOpen && nextField}
+	{#if working && !asList && !padOpen && nextField}
 		<button
 			type="button"
 			class="quick__live"
@@ -2120,7 +2225,7 @@
 	.quick {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'methods' 'pad' 'numbers' 'top' 'ideas';
+		grid-template-areas: 'methods' 'display' 'pad' 'numbers' 'top' 'ideas';
 		gap: var(--rt-space-6);
 		color: var(--rt-ink);
 		font-variant-numeric: tabular-nums;
@@ -2128,7 +2233,7 @@
 	@media (min-width: 1024px) {
 		.quick {
 			grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-			grid-template-areas: 'methods methods' 'pad numbers' 'pad top' 'pad ideas';
+			grid-template-areas: 'methods methods' 'display display' 'pad numbers' 'pad top' 'pad ideas';
 			align-items: start;
 		}
 		.quick__pad {
@@ -2145,6 +2250,12 @@
 		.quick__pad .quick__key {
 			min-height: 2.75rem;
 		}
+	}
+	.quick__display {
+		grid-area: display;
+		margin-block: calc(var(--rt-space-4) - var(--rt-space-6));
+		display: flex;
+		justify-content: flex-end;
 	}
 	.quick__top {
 		grid-area: top;
@@ -3376,7 +3487,7 @@
 			padding-bottom: var(--quick-sheet);
 		}
 		.quick--working {
-			grid-template-areas: 'methods' 'numbers' 'top' 'ideas';
+			grid-template-areas: 'methods' 'display' 'numbers' 'top' 'ideas';
 		}
 		.quick :global(.rt-sheet--docked) {
 			display: flex;
@@ -3524,5 +3635,18 @@
 	}
 	.quick__tabs::-webkit-scrollbar {
 		display: none;
+	}
+	@media (max-width: 1023px) {
+		.quick--list {
+			grid-template-areas: 'methods' 'display' 'numbers' 'top' 'ideas';
+			align-content: start;
+		}
+	}
+	@media (min-width: 1024px) {
+		.quick--list {
+			grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+			grid-template-areas: 'methods methods' 'display display' 'numbers top' 'numbers ideas';
+			grid-template-rows: auto auto auto 1fr;
+		}
 	}
 </style>

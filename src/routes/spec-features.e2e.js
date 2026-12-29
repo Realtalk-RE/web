@@ -208,6 +208,27 @@ test('the Deal funnel tab opens the board; old Funnel and Vault links open it', 
 	await expect(page).toHaveURL(/\/analyze\/cash-flow$/);
 });
 
+test('the calculator switches between Keypad and List and remembers it', async ({ page }) => {
+	await open(page, '/analyze/cash-flow');
+	const display = page.getByRole('group', { name: 'Display' });
+	await expect(page.getByRole('heading', { name: 'Property address' })).toBeVisible();
+	await display.getByRole('button', { name: 'List' }).click();
+	const numbers = page.getByRole('region', { name: 'Your numbers' });
+	await numbers.getByLabel('Purchase price', { exact: true }).fill('155000');
+	await numbers.getByLabel('Interest rate', { exact: true }).fill('7.125');
+	await numbers.getByLabel('Rent', { exact: true }).fill('1850');
+	await numbers.getByRole('button', { name: 'Purchase price +$10K' }).click();
+	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('$165,000');
+	await expect(numbers.getByText('Total ROI')).toBeVisible();
+	await page.reload();
+	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('$165,000');
+	await display.getByRole('button', { name: 'Keypad' }).click();
+	await expect(numbers).toHaveCount(0);
+	await expect(page.getByRole('button', { name: /Purchase price/ }).first()).toContainText(
+		'$165,000'
+	);
+});
+
 test('Learn tab opens Construction and its topics', async ({ page }) => {
 	await open(page, '/');
 	await page
