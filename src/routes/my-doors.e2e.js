@@ -143,6 +143,8 @@ test('Optimize opens for everyone in the beta, and the consultation form stays c
 	await expect(page).toHaveURL(/\/portfolio\/optimize$/);
 	await expect(page.getByRole('main').getByText('31 Sample Ln').first()).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Talk through my plan' })).toHaveCount(0);
+	await page.getByRole('link', { name: 'Back to My doors' }).click();
+	await expect(page).toHaveURL(/\/me\/profile\?tab=doors$/);
 });
 
 test('a member’s main numbers go to the account and the private details stay on the device', async ({

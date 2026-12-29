@@ -350,7 +350,7 @@
 			onchange={changeMode}
 			onaction={startMine}
 		/>
-		{#if featureOn('optimize') && houses.length && !demo}
+		{#if featureOn('optimize') && houses.length}
 			<Button size="compact" href={OPTIMIZE}>Optimize my portfolio</Button>
 		{/if}
 	</div>

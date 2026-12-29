@@ -5,8 +5,9 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
-	import FunnelTabs from '#lib/vault/FunnelTabs.svelte';
-	import { ADD, reviewLink } from '#lib/doors/links.js';
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import { getPortfolioMode } from '#lib/portfolio/guest.js';
+	import { ADD, LIST, reviewLink } from '#lib/doors/links.js';
 	import { loadDoors } from '#lib/doors/save.js';
 	import { areasFor } from '#lib/optimize/areas.js';
 	import { EXAMPLE_RATE } from '#lib/optimize/assumptions.js';
@@ -22,6 +23,7 @@
 	let areas = $state.raw({});
 	let rate = $state.raw(EXAMPLE_RATE);
 	let loading = $state(true);
+	let demo = $state(false);
 	let problem = $state('');
 	let goal = $state('cash');
 	let plan = $state([]);
@@ -36,8 +38,9 @@
 		loading = true;
 		problem = '';
 		const asked = userId;
+		demo = getPortfolioMode(userId ? 'mine' : 'demo') === 'demo';
 		try {
-			const found = await loadDoors({ demo: false, userId });
+			const found = await loadDoors({ demo, userId });
 			const [nearby, today] = await Promise.all([areasFor(found.houses), reviewRate()]);
 			if (asked !== userId) return;
 			houses = found.houses;
@@ -71,7 +74,14 @@
 <svelte:head><title>Optimize my portfolio · RealTalk</title></svelte:head>
 
 <PageSheet title="Optimize my portfolio" ruled={false}>
-	{#snippet toolbar()}<FunnelTabs active="doors" />{/snippet}
+	{#snippet toolbar()}
+		<div class="optimize__top">
+			<Button variant="tint" size="compact" href={LIST}
+				><Icon name="arrow-left" size={18} /> Back to My doors</Button
+			>
+			{#if demo}<span>These are the demo homes. Add your own to see your ideas.</span>{/if}
+		</div>
+	{/snippet}
 	{#if problem}
 		<EmptyState icon="info" title="Your doors didn’t load" note={problem}>
 			{#snippet action()}<Button variant="outline" onclick={load}>Try again</Button>{/snippet}
@@ -109,3 +119,15 @@
 		/>
 	{/if}
 </PageSheet>
+
+<style>
+	.optimize__top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-3);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
+</style>
