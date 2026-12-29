@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { fedCountdown, tickerItems, tipsFor, rateLine, RATE_EVERY, TIPS } =
+const { tickerItems, tipsFor, rateLine, RATE_EVERY, TIPS } =
 	await import('../../src/lib/ticker/tickerItems.js');
 const { featureOn } = await import('../../src/lib/features.js');
 
@@ -54,13 +54,6 @@ test('every item has an emoji, a label and one line', () => {
 	})) {
 		assert.ok(item.emoji && item.label && item.text, item.id);
 	}
-});
-
-test('the pinned Fed countdown counts days and says today on the day', () => {
-	assert.equal(fedCountdown({ decision: 'Wed, Jan 27', days: 36 }).text, '36 days');
-	assert.equal(fedCountdown({ decision: 'Wed, Jan 27', days: 1 }).text, '1 day');
-	assert.equal(fedCountdown({ decision: 'Wed, Jan 27', days: 0 }).text, 'Today');
-	assert.equal(fedCountdown(null), null);
 });
 
 test('the strip links to the rates page only while that page is on', () => {

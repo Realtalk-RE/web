@@ -124,6 +124,21 @@ for (const size of SIZES) {
 			}
 		});
 
+		test('Fed Watch is in the feed all year with the rate, and not in the ticker', async ({
+			page
+		}) => {
+			await page.clock.setFixedTime(new Date('2026-12-28T17:00:00Z'));
+			await page.route('**/fed-rate', (route) => route.fulfill({ json: { range: '4.00%–4.25%' } }));
+			await open(page, '/');
+			await storiesLoaded(page);
+			const fed = page.getByRole('region', { name: 'Fed Watch' });
+			await expect(fed).toHaveCount(1);
+			await expect(fed).toContainText('4.00%–4.25%');
+			await expect(
+				page.getByRole('region', { name: 'RealTalk ticker' }).getByText('Fed Watch')
+			).toHaveCount(0);
+		});
+
 		test('feeds scroll on their own, with the two under Fed Watch as a pair', async ({ page }) => {
 			await page.clock.setFixedTime(MEETING_WEEK);
 			await open(page, '/');

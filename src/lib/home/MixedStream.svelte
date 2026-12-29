@@ -60,6 +60,9 @@
 	const preview = (body) =>
 		body.length > PREVIEW_CHARS ? `${body.slice(0, PREVIEW_CHARS).trimEnd()}…` : body;
 
+	const withRate = (item) =>
+		item.kind === 'fed' ? (items.find(({ key }) => key === item.key) ?? item) : item;
+
 	const hasPicture = (item) => item.kind === 'story' || item.kind === 'creator';
 
 	function scrollParent(node) {
@@ -213,7 +216,7 @@
 						<FigureList figures={item.data.figures} />
 					</section>
 				{:else}
-					<FeedCard {item} />
+					<FeedCard item={withRate(item)} />
 				{/if}
 			</div>
 		{/each}

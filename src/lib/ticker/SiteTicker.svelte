@@ -1,14 +1,12 @@
 <script>
 	import { listArticles } from '#lib/articles.js';
 	import { loadRates } from '#lib/rates/rates.js';
-	import { fedWatch } from '#lib/home/feedChapters.js';
 	import { loadDealOfTheWeek, loadFacts, loadLiveEvents } from '#lib/home/feedSources.js';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { live, watchLive } from '#lib/live/live.svelte.js';
-	import { fedCountdown, tickerItems } from './tickerItems.js';
+	import { tickerItems } from './tickerItems.js';
 
-	const fed = fedCountdown(fedWatch(new Date()));
 	let sources = $state.raw({});
 	const items = $derived(tickerItems({ ...sources, posts: live.posts }));
 	let paused = $state(false);
@@ -66,12 +64,6 @@
 		aria-label="RealTalk ticker"
 		style:--ticker-count={items.length}
 	>
-		{#if fed}
-			<a class="ticker__fed" href={fed.href} title={fed.title} aria-label="{fed.title}. {fed.text}">
-				<b>{fed.label}</b>
-				<span>{fed.text}</span>
-			</a>
-		{/if}
 		<div class="ticker__window">
 			<div class="ticker__track">
 				{@render run(false)}
@@ -107,34 +99,9 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink);
 	}
-	.ticker__fed {
-		display: flex;
-		flex: none;
-		align-items: center;
-		gap: var(--rt-space-2);
-		padding: var(--rt-space-2) var(--rt-space-3) var(--rt-space-2) var(--rt-gutter);
-		background: var(--rt-cta);
-		color: var(--rt-on-cta);
-		white-space: nowrap;
-		text-decoration: none;
-	}
-	.ticker__fed b {
-		font-weight: var(--rt-weight-semibold);
-	}
-	.ticker__fed span {
-		font-variant-numeric: tabular-nums;
-	}
-	.ticker__fed:hover span {
-		text-decoration: underline;
-	}
-	.ticker__fed:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: calc(var(--rt-focus-offset) * -1);
-	}
 	.ticker__window {
 		flex: 1;
 		min-width: 0;
-		margin-left: var(--rt-space-3);
 		overflow: hidden;
 	}
 	.ticker__track {

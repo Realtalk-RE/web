@@ -364,7 +364,7 @@
 	const SLIM = ['fed', 'textletter'];
 	let fedRate = $state('');
 	const bannerItems = $derived({
-		fed: fed?.soon ? card('fed', { id: 'next', rate: fedRate, ...fed }) : null,
+		fed: fed ? card('fed', { id: 'next', rate: fedRate, ...fed }) : null,
 		textletter: card('textletter', { id: 'signup' })
 	});
 	const layout = $derived(
@@ -497,7 +497,7 @@
 		loadRates()
 			.then((r) => (rates = r))
 			.catch(() => (rates = null));
-		if (fed?.soon) loadFedRate().then((range) => (fedRate = range));
+		if (fed) loadFedRate().then((range) => (fedRate = range));
 		const set = (key) => (value) => (server[key] = value ?? server[key]);
 		sources.loadTrending().then(set('trending'));
 		sources.loadBehindTheShine().then(set('bts'));

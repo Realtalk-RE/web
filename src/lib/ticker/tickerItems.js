@@ -161,17 +161,6 @@ export function tipsFor(now = Date.now(), count = 4) {
 	);
 }
 
-export function fedCountdown(fed) {
-	if (!fed) return null;
-	const wait = fed.days === 0 ? 'Today' : `${fed.days} ${fed.days === 1 ? 'day' : 'days'}`;
-	return {
-		label: 'Fed Watch',
-		text: wait,
-		title: `Next Fed rate decision: ${fed.decision}`,
-		href: RATES_HREF
-	};
-}
-
 function interleave(lists) {
 	const queues = lists.map((l) => [...l]);
 	const out = [];
