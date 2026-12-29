@@ -4,7 +4,6 @@
 	import Input from '#lib/components/Input/Input.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { REVIEW_PROMPT } from '#lib/calculators/reviewDeal.js';
-	import { featureOn } from '#lib/features.js';
 
 	let { forum = 'Single-family', onpost } = $props();
 
@@ -38,11 +37,7 @@
 	{#if posted}
 		<p class="review__done">
 			<Icon name="check" size={18} />
-			<span
-				>Posted to the {forum} forum. Replies show up there{featureOn('notifications')
-					? ' and in your notifications'
-					: ''}.</span
-			>
+			<span>Posted to the {forum} forum. Replies show up there.</span>
 		</p>
 	{:else if !open}
 		<Button variant="outline" onclick={start}><Icon name="chat" size={18} /> Review my deal</Button>

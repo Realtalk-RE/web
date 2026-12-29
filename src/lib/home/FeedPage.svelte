@@ -7,7 +7,9 @@
 	import CityRent from '#lib/market/CityRent.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Toggle from '#lib/components/Toggle/Toggle.svelte';
+	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { useClerkContext } from 'svelte-clerk';
 	import { signInHref } from '#lib/auth';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -17,10 +19,12 @@
 	import MixedStream from './MixedStream.svelte';
 	import LiveBar from '#lib/live/LiveBar.svelte';
 	import LiveFeed from '#lib/live/LiveFeed.svelte';
-	import Button from '#lib/components/Button/Button.svelte';
-	import { mergePosts, unseenPosts } from '#lib/live/live.js';
-	import { addLive, live, LIVE_MS, watchLive } from '#lib/live/live.svelte.js';
+	import { addLive, dropLive, LIVE_MS, watchLive } from '#lib/live/live.svelte.js';
 	import FeedCard from './FeedCard.svelte';
+	import FeedThread from './FeedThread.svelte';
+	import NewPostsPill from '#lib/components/NewPostsPill/NewPostsPill.svelte';
+	import { alerts, clearAlerts } from '#lib/forums/alerts.svelte.js';
+	import { trendingTopic, withFollowed } from '#lib/forums/wall.js';
 	import {
 		FEED_BANNERS,
 		isCovered,
@@ -32,6 +36,8 @@
 		balanceEnds,
 		buildColumns,
 		foldColumns,
+		leadWith,
+		leadsOf,
 		hotMarkets,
 		fedWatch,
 		roughHeight,
@@ -42,9 +48,11 @@
 		calendarCard,
 		btsCard,
 		liveCard,
+		conceptCards,
 		factCard,
 		propertyCard,
-		siteCard
+		siteCard,
+		makeoverCard
 	} from './feedCards.js';
 	import * as sources from './feedSources.js';
 	import { getawayTile, promoTiles } from './promoTiles.js';
@@ -97,6 +105,7 @@
 	const EPISODES_LOADED = 12;
 	const FORUM_POSTS_LOADED = 40;
 	const RENT_ROWS = 6;
+	const MOST_NEW_ON_TOP = 5;
 	const YOUR_MARKET_HEIGHT = 520;
 	const LIVE_HEIGHT = 560;
 
@@ -106,7 +115,10 @@
 	let fetched = $state(false);
 	let error = $state('');
 	let episodes = $state([]);
-	let forumPosts = $state([]);
+	let latestPosts = $state([]);
+	let followedPosts = $state([]);
+	const forumPosts = $derived(withFollowed(latestPosts, followedPosts));
+	let newIds = $state([]);
 	let changedPosts = $state({});
 	let forumPending = $state(true);
 	let episodesPending = $state(true);
@@ -119,6 +131,8 @@
 		calendar: [],
 		live: [],
 		x: [],
+		creators: [],
+		concepts: [],
 		shorts: [],
 		wins: [],
 		deal: null,
@@ -126,6 +140,7 @@
 		facts: [],
 		betterGuests: null,
 		getaway: null,
+		makeover: null,
 		members: []
 	});
 
@@ -240,17 +255,59 @@
 		newPost.start({ tools });
 	});
 
-	const arrived = $derived(forumPending ? [] : unseenPosts(live.posts, forumPosts));
+	const sendLive = (text) => newPost.quickPost(text);
 
-	function showArrived() {
-		forumPosts = mergePosts(forumPosts, arrived);
+	let opened = $state.raw({});
+	const thread = $derived(page.state.thread ?? null);
+	const threadFeed = $derived(thread ? Math.min(thread.feed, feedCount - 1) : -1);
+	const threadSeed = $derived.by(() => {
+		if (!thread) return null;
+		const known = opened[thread.id] ?? forumPosts.find((post) => post.id === thread.id);
+		return known ? latestPost(known) : null;
+	});
+	const reading = $derived(!!thread && !sideBySide);
+	let feedScroll = 0;
+	let feedTitle = '';
+
+	async function openPost(post, feed) {
+		if (!thread) {
+			feedScroll = window.scrollY;
+			feedTitle = document.title;
+		}
+		opened = { ...opened, [post.id]: post };
+		await goto(post.mock ? page.url.href : `/forums/${post.id}`, {
+			shallow: true,
+			state: { thread: { id: post.id, feed } }
+		});
+		if (!sideBySide) {
+			await tick();
+			window.scrollTo(0, 0);
+		}
 	}
 
-	const sendLive = (text) => newPost.quickPost(text);
+	const openReply = (post) => openPost(post, threadFeed);
+	const closeThread = () => history.back();
+
+	let wasReading = false;
+	let wasOpen = false;
+	$effect(() => {
+		const open = !!thread;
+		const now = reading;
+		if (wasOpen && !open && feedTitle) document.title = feedTitle;
+		if (wasReading && !open) tick().then(() => window.scrollTo(0, feedScroll));
+		wasOpen = open;
+		wasReading = now;
+	});
+
+	function dropPost(id) {
+		latestPosts = latestPosts.filter((post) => post.id !== id);
+		followedPosts = followedPosts.filter((post) => post.id !== id);
+		dropLive(id);
+	}
 
 	function addPosted(created) {
 		addLive(created);
-		forumPosts = [created, ...forumPosts];
+		latestPosts = [created, ...latestPosts];
 		notify('Posted.', { icon: 'check', href: `/forums/${created.id}`, actionLabel: 'View' });
 	}
 
@@ -329,9 +386,14 @@
 		if (topic) return [];
 		const now = Date.now();
 		const markets = hotMarkets(profiles, interests);
+		const talk = showsDetail('forums')
+			? forumPosts.filter((post) => !newIds.includes(post.id))
+			: [];
+		const hot = trendingTopic(talk, now);
 		return buildColumns({
 			stories: pool.map((s) => card('story', s)),
-			posts: showsDetail('forums') ? forumPosts.map((p) => card('post', p)) : [],
+			posts: talk.map((p) => card('post', p)),
+			topic: hot ? { ...card('post', hot), trending: true, lead: true } : null,
 			videos: showsDetail('podcast') ? episodes.map((e) => card('video', e)) : [],
 			tools: toolCardsFor(prefs.tools).map((t) => card('tool', t)),
 			site: SITE_NEWS.map(siteCard),
@@ -348,6 +410,7 @@
 			wins: server.wins.map((w) => card('win', w)),
 			property: propertyCard(server.betterGuests, server.getaway) ?? getawayTile(),
 			...promoTiles(now),
+			makeover: makeoverCard(server.makeover),
 			fact: factCard(server.facts, interests.strategies, now),
 			deal: server.deal ? card('deal', server.deal) : null,
 			trending: server.trending ? card('trending', server.trending) : null,
@@ -358,6 +421,8 @@
 				: null,
 			quiz: server.quiz ? card('quiz', server.quiz) : null,
 			xPosts: server.x.map((post) => card('x', post)),
+			creators: showsDetail('creators') ? server.creators.map((post) => card('creator', post)) : [],
+			concepts: showsDetail('concepts') ? conceptCards(server.concepts, now) : [],
 			shorts: server.shorts.length
 				? card('shorts', { id: server.shorts[0].id, shorts: server.shorts.slice(0, 4) })
 				: null,
@@ -367,9 +432,47 @@
 			now
 		});
 	});
-	const feeds = $derived(
-		topic ? dealToFeeds(mixed, feedCount) : balanceEnds(foldColumns(columns, feedCount))
+	const newCards = $derived(
+		showsDetail('forums')
+			? forumPosts
+					.filter((post) => newIds.includes(post.id))
+					.map((post) => ({ ...card('post', post), lead: true }))
+			: []
 	);
+	const feeds = $derived(
+		topic
+			? dealToFeeds(mixed, feedCount)
+			: leadWith(newCards, balanceEnds(foldColumns(columns, feedCount)))
+	);
+
+	const newPosters = $derived(
+		[...new Map(alerts.posts.map((n) => [n.actorHandle, n])).values()].map((n) => ({
+			handle: n.actorHandle,
+			avatarSrc: n.actorAvatar
+		}))
+	);
+	const newPostsLabel = $derived(
+		alerts.posts.length === 1
+			? `1 new post from ${newPosters[0].handle}`
+			: `${alerts.posts.length} new posts from people you follow`
+	);
+
+	async function showNewPosts() {
+		const ids = alerts.posts.slice(0, MOST_NEW_ON_TOP).map((n) => n.id);
+		if (showsDetail('forums')) {
+			await loadFollowed();
+			newIds = ids.filter((id) => forumPosts.some((post) => post.id === id));
+		}
+		if (!newIds.length) {
+			goto('/me/notifications');
+			return;
+		}
+		clearAlerts().catch(() => {});
+		await tick();
+		const behavior = reducedMotion() ? 'auto' : 'smooth';
+		for (const el of [window, ...document.querySelectorAll('[data-feeds-inside]')])
+			el.scrollTo({ top: 0, behavior });
+	}
 
 	function loadArticles() {
 		fetched = false;
@@ -401,6 +504,8 @@
 		sources.loadCalendar().then(set('calendar'));
 		sources.loadLiveEvents().then(set('live'));
 		sources.loadXPosts().then(set('x'));
+		sources.loadCreatorPosts().then(set('creators'));
+		sources.loadConcepts().then(set('concepts'));
 		sources.loadShorts().then(set('shorts'));
 		sources.loadMemberWins().then(set('wins'));
 		sources.loadDealOfTheWeek().then(set('deal'));
@@ -408,13 +513,20 @@
 		sources.loadFacts().then(set('facts'));
 		sources.loadBetterGuests().then(set('betterGuests'));
 		sources.loadGetawayPick().then(set('getaway'));
+		sources.loadMakeover().then(set('makeover'));
 		sources.listNewMembers().then(set('members'));
+	}
+
+	function loadFollowed() {
+		return listFeed({ limit: FORUM_POSTS_LOADED, following: true })
+			.then((posts) => (followedPosts = posts))
+			.catch(() => {});
 	}
 
 	function loadForums() {
 		return listFeed({ limit: FORUM_POSTS_LOADED })
 			.catch(() => [])
-			.then((posts) => (forumPosts = withMockPosts(posts)))
+			.then((posts) => (latestPosts = withMockPosts(posts)))
 			.finally(() => (forumPending = false));
 	}
 
@@ -433,6 +545,15 @@
 		if (!topic) loadExtras();
 	});
 
+	$effect(() => {
+		if (topic) return;
+		if (!signedIn) {
+			followedPosts = [];
+			return;
+		}
+		loadFollowed();
+	});
+
 	$effect(() => onMemberPulled(loadInterests));
 	$effect(() => (topic ? undefined : watchLive(LIVE_MS)));
 </script>
@@ -447,7 +568,33 @@
 	/>
 {/snippet}
 
+{#snippet mix(items, index, last, options)}
+	<MixedStream
+		{items}
+		{error}
+		fill={!last}
+		onretry={loadArticles}
+		onopen={(post) => openPost(post, index)}
+		{latestPost}
+		expected={topic ? ['story', 'story'] : undefined}
+		onlike={toggleLike}
+		onrepost={toggleRepost}
+		onshare={sharePost}
+		{...options}
+	/>
+{/snippet}
+
 {#snippet stream(items, index, first, last)}
+	{@const leads = !topic && !sideBySide && first ? leadsOf(items) : []}
+	{@const rest = items.slice(leads.length)}
+	{#if !topic && !sideBySide && first && (leads.length || forumPending)}
+		{@render mix(leads, index, true, {
+			lead: true,
+			pending: forumPending,
+			error: '',
+			endnote: false
+		})}
+	{/if}
 	{#if !topic && first && index === marketColumn}
 		<div class="feed__market">
 			<CityRent />
@@ -455,30 +602,39 @@
 		</div>
 	{/if}
 	{#if first && index === liveColumn}
-		<div class="feed__live"><LiveFeed onsend={sendLive} /></div>
+		<div class="feed__live">
+			<LiveFeed onsend={sendLive} onopen={(post) => openPost(post, index)} />
+		</div>
 	{/if}
-	{#if items.length || last || streamPending}
-		<MixedStream
-			{items}
-			pending={streamPending}
-			{error}
-			fill={!last}
-			endnote={last}
-			onretry={loadArticles}
-			{latestPost}
-			onlike={toggleLike}
-			onrepost={toggleRepost}
-			onshare={sharePost}
-		/>
+	{#if rest.length || last || streamPending}
+		{@render mix(rest, index, last, { pending: streamPending, endnote: last })}
 	{/if}
 {/snippet}
 
+{#snippet openThread(scrollable)}
+	<FeedThread
+		id={thread.id}
+		seed={threadSeed}
+		{scrollable}
+		onopen={openReply}
+		onback={closeThread}
+		onchange={replacePost}
+		ondeleted={dropPost}
+	/>
+{/snippet}
+
 <main class="feed">
-	<div class="feed__frame">
+	{#if reading}
+		<div class="feed__reading">{@render openThread(false)}</div>
+	{/if}
+	<div class="feed__frame" class:feed__frame--away={reading}>
 		{#if !topic}
 			<h1 class="feed__sr-title">{title}</h1>
 			<BreakingBar />
-			{#if liveColumn < 0}<LiveBar onsend={sendLive} />{/if}
+			{#if liveColumn < 0}<LiveBar
+					onsend={sendLive}
+					onopen={(post) => openPost(post, feedCount - 1)}
+				/>{/if}
 			{#if reminders.all.length}
 				<div class="feed__reminders"><ReminderList heading="Your reminders" limit={3} /></div>
 			{/if}
@@ -544,11 +700,9 @@
 			</div>
 		{/if}
 
-		{#if !topic && arrived.length}
-			<div class="feed__arrived">
-				<Button variant="primary" size="compact" onclick={showArrived}>
-					Show {arrived.length} new {arrived.length === 1 ? 'post' : 'posts'}
-				</Button>
+		{#if !topic && !thread && alerts.posts.length}
+			<div class="feed__new">
+				<NewPostsPill people={newPosters} label={newPostsLabel} onclick={showNewPosts} />
 			</div>
 		{/if}
 
@@ -578,6 +732,9 @@
 						class="feed__lane"
 						class:feed__lane--beside={beside}
 						style:grid-column="{lane.start + 1} / span {lane.span}"
+						class:feed__lane--start-covered={lane.span > 1 && threadFeed === lane.start}
+						class:feed__lane--end-covered={lane.span > 1 &&
+							threadFeed === lane.start + lane.span - 1}
 						style:--lane-span={lane.span}
 						data-feeds-inside={feedsInside(lane)}
 					>
@@ -599,6 +756,9 @@
 										<section
 											class="feed__col"
 											class:feed__col--cut={!last}
+											class:feed__col--first={index === 0}
+											class:feed__col--last={index === feedCount - 1}
+											inert={sideBySide && threadFeed === index}
 											id={first ? `feed-${index}` : undefined}
 											aria-label={`Feed ${index + 1}${first ? '' : ', continued'}`}
 										>
@@ -613,6 +773,9 @@
 					<section
 						class="feed__col"
 						class:feed__col--beside={beside}
+						class:feed__col--first={lane.start === 0}
+						class:feed__col--last={lane.start === feedCount - 1}
+						inert={sideBySide && threadFeed === lane.start}
 						style:grid-column={lane.start + 1}
 						data-feeds-inside={lane.start}
 						id="feed-{lane.start}"
@@ -622,13 +785,23 @@
 					</section>
 				{/if}
 			{/each}
+			{#if thread && sideBySide}
+				<div
+					class="feed__thread"
+					class:feed__col--first={threadFeed === 0}
+					class:feed__col--last={threadFeed === feedCount - 1}
+					style:grid-column={threadFeed + 1}
+				>
+					{@render openThread(true)}
+				</div>
+			{/if}
 		</div>
 	</div>
 </main>
 
 {#if !topic}
 	<NewPost bind:this={newPost} onposted={addPosted} />
-	<FloatingAction label="Add a post" onclick={() => newPost.start()} />
+	{#if !reading}<FloatingAction label="Add a post" onclick={() => newPost.start()} />{/if}
 {/if}
 
 <style>
@@ -676,7 +849,7 @@
 	.feed__jump {
 		display: grid;
 		grid-template-rows: 1fr;
-		padding: var(--rt-space-4) 0 var(--rt-space-3) var(--rt-gutter);
+		padding: var(--rt-space-3) 0 var(--rt-space-2) var(--rt-gutter);
 		transition:
 			grid-template-rows var(--rt-motion-slow) var(--rt-motion-ease),
 			padding var(--rt-motion-slow) var(--rt-motion-ease),
@@ -697,22 +870,19 @@
 	.feed__market {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-6);
-		padding: var(--rt-space-5) 0;
+		gap: var(--rt-space-5);
+		padding-block: var(--rt-space-4);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__live {
 		box-sizing: border-box;
 		height: 35rem;
-		padding: var(--rt-space-5) 0;
+		padding-block: var(--rt-space-4);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 		border-bottom: 1px solid var(--rt-line);
 	}
-	.feed__arrived {
-		display: flex;
-		justify-content: center;
-		padding: var(--rt-space-3) var(--rt-gutter);
-		border-bottom: 1px solid var(--rt-line);
-	}
+
 	.feed__span {
 		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
@@ -724,7 +894,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-3);
-		padding: var(--rt-space-2) var(--rt-gutter);
+		padding: var(--rt-space-1) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__topics {
@@ -740,6 +910,12 @@
 		gap: var(--rt-space-3);
 		margin-inline-start: auto;
 	}
+	.feed__tools :global(.rt-toggle) {
+		align-items: center;
+	}
+	.feed__tools :global(.rt-toggle__hit) {
+		margin-block: calc(var(--rt-space-2) * -1);
+	}
 	.feed__columns {
 		display: grid;
 		grid-template-columns: repeat(var(--feed-count, 1), minmax(0, 1fr));
@@ -748,9 +924,68 @@
 	}
 	.feed__col {
 		min-width: 0;
-		padding: 0 var(--rt-gutter) var(--rt-space-5);
+		padding-bottom: var(--rt-space-5);
 		box-sizing: border-box;
 		background: var(--rt-paper);
+	}
+	.feed__col--first {
+		--rt-container-inset: var(--rt-gutter) var(--rt-space-4);
+	}
+	.feed__col--last {
+		--rt-container-inset: var(--rt-space-4) var(--rt-gutter);
+	}
+	.feed__col--first.feed__col--last {
+		--rt-container-inset: var(--rt-gutter);
+	}
+	.feed__frame--away {
+		display: none;
+	}
+	.feed__reading {
+		--rt-feed-column-top: var(--rail-top, 0px);
+
+		padding-bottom: var(--rt-space-7);
+		background: var(--rt-paper);
+	}
+	.feed__thread {
+		position: relative;
+		z-index: var(--rt-z-raised);
+		grid-row: 2;
+		min-width: 0;
+		height: var(--feed-view);
+		background: var(--rt-paper);
+	}
+	.feed__thread > :global(.rt-feed-column--scrollable) {
+		scrollbar-gutter: auto;
+	}
+	.feed__thread:not(.feed__col--first) {
+		border-inline-start: 1px solid var(--rt-line);
+	}
+	.feed__thread:not(.feed__col--last) {
+		margin-inline-end: -1px;
+		border-inline-end: 1px solid var(--rt-line);
+	}
+	.feed__lane--start-covered .feed__banner {
+		margin-inline-start: calc(100% / var(--lane-span));
+	}
+	.feed__lane--end-covered .feed__banner {
+		margin-inline-end: calc(100% / var(--lane-span));
+	}
+	.feed__new {
+		position: sticky;
+		top: calc(var(--header-bottom, 0px) + var(--rt-space-6));
+		z-index: var(--rt-z-sticky);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 0;
+		pointer-events: none;
+	}
+	.feed__new > :global(*) {
+		margin-bottom: var(--rt-space-3);
+		pointer-events: auto;
+	}
+	.feed__frame > :global(.rt-post-composer) {
+		--rt-container-inset: var(--rt-gutter);
 	}
 	.feed__columns--apart {
 		--feed-view: calc(100dvh - var(--rail-top, 0px));
@@ -788,7 +1023,7 @@
 	.feed__banner {
 		grid-row: 1;
 		min-width: 0;
-		padding: var(--rt-space-5) var(--rt-gutter);
+		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__banner--slim {

@@ -17,7 +17,7 @@
 	];
 	const LINE_LENGTH = 240;
 
-	let { onsend } = $props();
+	let { onsend, onopen } = $props();
 
 	let show = $state('all');
 	let text = $state('');
@@ -25,6 +25,12 @@
 	let error = $state('');
 
 	const lines = $derived(liveLines(live.posts, show));
+
+	function openHere(event, post) {
+		if (!onopen || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		onopen(post);
+	}
 
 	async function send(event) {
 		event.preventDefault();
@@ -72,9 +78,10 @@
 		{:else}
 			{#each lines as post (post.id)}
 				<svelte:element
-					this={post.mock ? 'div' : 'a'}
+					this={post.mock && !onopen ? 'div' : 'a'}
 					class="live-feed__post"
-					href={post.mock ? undefined : `/forums/${post.id}`}
+					href={post.mock && !onopen ? undefined : `/forums/${post.id}`}
+					onclick={(event) => openHere(event, post)}
 				>
 					<ActivityRow
 						avatarSrc={post.avatarSrc}

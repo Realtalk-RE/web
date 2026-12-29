@@ -19,6 +19,8 @@ export const FEEDS = [
 			{ id: 'rates', label: 'Today’s rates' },
 			{ id: 'rents', label: 'Median rent' },
 			{ id: 'forums', label: 'Forums' },
+			{ id: 'creators', label: 'Creators we follow' },
+			{ id: 'concepts', label: 'Ideas from books' },
 			{ id: 'podcast', label: 'Latest podcast' }
 		]
 	}

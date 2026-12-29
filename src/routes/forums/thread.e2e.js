@@ -139,7 +139,7 @@ for (const width of [390, 1280])
 		await page.goto(`/forums/${THREAD_ID}`);
 		const composer = page.locator('#reply .rt-post-composer');
 		await expect(composer).toBeVisible();
-		const column = await page.getByRole('region', { name: 'Thread feed' }).boundingBox();
+		const column = await page.getByRole('region', { name: 'Post feed' }).boundingBox();
 		expect(column.width).toBe(Math.min(width, 640));
 		const box = await composer.boundingBox();
 		const post = await page.locator('.rt-post-card').first().boundingBox();

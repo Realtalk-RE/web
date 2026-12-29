@@ -41,12 +41,32 @@ test('new posts reach an open page, and questions can be shown alone', async ({ 
 	await expect(feed.getByText('Member thought number 2')).toBeVisible();
 	posts = [post(1), ...posts];
 	await expect(feed.getByText('Member thought number 1')).toBeVisible({ timeout: 20000 });
-	await page.getByRole('button', { name: 'Show 1 new post' }).click();
-	await expect(page.getByRole('button', { name: 'Show 1 new post' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: /^Show \d+ new post/ })).toHaveCount(0);
 	await feed.getByRole('button', { name: 'Questions' }).click();
 	await expect(feed.getByText('Is this roof worth fixing?')).toBeVisible();
 	await expect(feed.getByText('Member thought number 2')).toHaveCount(0);
 });
+
+for (const width of [390, 1440]) {
+	test(`a live post opens inside the feed and Back returns at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await visitAsGuest(page);
+		await servePosts(page, () => [post(1), post(2)]);
+		await page.route(/\/api\/v1\/posts\/p1(\?|$)/, (route) =>
+			route.fulfill({ json: { post: post(1), ancestors: [], replies: [] } })
+		);
+		await open(page, '/');
+		if (width < 768) await page.locator('.live-bar').getByRole('button').click();
+		const feed = page.getByRole('region', { name: 'Live feed' });
+		await feed.getByRole('link', { name: /Member thought number 1/ }).click();
+		await expect(page).toHaveURL(/\/forums\/p1$/);
+		await expect(page.getByRole('heading', { name: 'Post', exact: true })).toBeVisible();
+		await page.getByRole('button', { name: 'Back to the feed' }).click();
+		await expect(page).toHaveURL(/\/$/);
+		await expect(page.getByRole('heading', { name: 'Post', exact: true })).toHaveCount(0);
+		await expect(page.getByRole('region', { name: 'Feed 1', exact: true })).toBeVisible();
+	});
+}
 
 test('a member posts from the live feed on a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });

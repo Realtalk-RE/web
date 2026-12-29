@@ -1,5 +1,7 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
+	import { featureOn } from '#lib/features.js';
+	import { alerts, watchAlerts } from '#lib/forums/alerts.svelte.js';
 	import { signInHref } from '#lib/auth';
 	import { BETA, feedbackHref } from '#lib/beta.js';
 	import { page } from '$app/state';
@@ -61,6 +63,8 @@
 		const hiding = hidden && !onCalculator;
 		const top = hiding || !deskHeaderHeight ? 0 : deskHeaderHeight;
 		document.documentElement.style.setProperty('--rail-top', `${top}px`);
+		const bottom = hiding ? 0 : deskHeaderHeight || phoneHeaderHeight;
+		document.documentElement.style.setProperty('--header-bottom', `${bottom}px`);
 	});
 
 	function trackScroll() {
@@ -158,6 +162,10 @@
 	}
 
 	onMount(startReminders);
+
+	$effect(() => {
+		if (userId && featureOn('notifications')) return watchAlerts();
+	});
 </script>
 
 <div
@@ -189,8 +197,11 @@
 		onprofile={() => goto(profilePath(me.handle))}
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
-		alerts={reminders.due.length}
-		onalerts={() => goto('/me/profile#reminders')}
+		alerts={reminders.due.length + alerts.posts.length}
+		onalerts={() =>
+			goto(
+				!alerts.posts.length && reminders.due.length ? '/me/profile#reminders' : '/me/notifications'
+			)}
 	>
 		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>

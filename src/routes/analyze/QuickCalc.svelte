@@ -44,6 +44,9 @@
 	import SalePriceHelp from './SalePriceHelp.svelte';
 	import { dragScroll } from '#lib/dragScroll.js';
 	import DealNext from './DealNext.svelte';
+	import { featureOn } from '#lib/features.js';
+	import PriceSlider from './PriceSlider.svelte';
+	import { cashReturn, dealWorks } from '#lib/calculators/priceSlider.js';
 	import { addedSpaceValue } from '#lib/calculators/addedSpace.js';
 	import { loanFor } from '#lib/calculators/loan.js';
 	import { stateFrom } from '#lib/calculators/costs.js';
@@ -838,6 +841,13 @@
 	onMount(() => {
 		member = isPlusMember();
 	});
+	function returnAt(calc, next) {
+		if (calc.id !== calculator.id) return cashReturn(calc, next);
+		const at = evaluateDeal(next);
+		return at.cashIn > 0 ? { value: at.cashOnCash, label: 'Cash-on-cash return' } : null;
+	}
+	const worksAt = (calc, next) =>
+		calc.id === calculator.id ? evaluateDeal(next).good : dealWorks(calc, next);
 	const everyResult = $derived(
 		methods.map((m) => {
 			const outcome = outcomes[m.id];
@@ -1786,6 +1796,9 @@
 				<div class="quick__funnel">
 					<AddToFunnel calculator={current} {values} label={cardLabel} onsave={() => keepDeal()} />
 				</div>
+				{#if featureOn('priceBar')}
+					<PriceSlider calculator={current} bind:values measure={returnAt} works={worksAt} />
+				{/if}
 			{/if}
 		</section>
 	{/if}

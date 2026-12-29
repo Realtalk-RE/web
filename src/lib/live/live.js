@@ -33,11 +33,6 @@ export function liveLines(posts, show = 'all') {
 		.slice(0, LIVE_LIMIT);
 }
 
-export const unseenPosts = (posts, shown) => {
-	const ids = new Set(shown.map((post) => post.id));
-	return posts.filter((post) => !post.mock && !ids.has(post.id));
-};
-
 export function postsByCity(posts) {
 	const cities = new Map();
 	for (const post of posts) {

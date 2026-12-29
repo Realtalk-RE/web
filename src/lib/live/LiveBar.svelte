@@ -7,7 +7,7 @@
 	import { live } from './live.svelte.js';
 	import LiveFeed from './LiveFeed.svelte';
 
-	let { onsend } = $props();
+	let { onsend, onopen } = $props();
 
 	let open = $state(false);
 	const latest = $derived(live.posts[0]);
@@ -16,6 +16,11 @@
 		const sent = await onsend(text);
 		if (!sent) open = false;
 		return sent;
+	}
+
+	function openPost(post) {
+		open = false;
+		onopen(post);
 	}
 </script>
 
@@ -31,7 +36,7 @@
 </div>
 
 <Sheet bind:open tall label="Live feed">
-	<div class="live-bar__sheet"><LiveFeed onsend={send} /></div>
+	<div class="live-bar__sheet"><LiveFeed onsend={send} onopen={onopen && openPost} /></div>
 </Sheet>
 
 <style>

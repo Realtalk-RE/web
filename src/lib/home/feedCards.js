@@ -91,6 +91,15 @@ export function liveCard(events, now = Date.now()) {
 	return card('live', { id: rows[0].id, rows });
 }
 
+export function conceptCards(concepts, now = Date.now(), count = 3) {
+	const total = concepts?.length ?? 0;
+	const shown = Math.min(count, total);
+	const day = Math.floor(now / DAY_MS);
+	return Array.from({ length: shown }, (_, n) =>
+		card('concept', concepts[(day + Math.floor((n * total) / shown)) % total])
+	);
+}
+
 export function factCard(facts, strategies = [], now = Date.now()) {
 	if (!facts?.length) return null;
 	const matching = facts.filter((f) => strategies.some((s) => f.topic?.includes(s)));
@@ -108,6 +117,17 @@ export function propertyCard(betterGuests, getaway) {
 	const p = betterGuests?.featured;
 	return p ? card('property', { ...p, label: 'Property of the week · Better-Guests' }) : null;
 }
+
+export const SAMPLE_MAKEOVER = {
+	id: 'sample',
+	title: 'Drag to see what a full renovation changes',
+	meta: 'Example drawing, not a real sale',
+	before: '/design/homes/makeover-before.webp',
+	after: '/design/homes/makeover-after.webp',
+	href: ''
+};
+
+export const makeoverCard = (makeover) => card('makeover', makeover ?? SAMPLE_MAKEOVER);
 
 export const siteCard = (news) =>
 	card(

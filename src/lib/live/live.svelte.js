@@ -70,3 +70,7 @@ export function watchLive(every = QUIET_MS) {
 export function addLive(post) {
 	live.posts = mergePosts(live.posts, [post]);
 }
+
+export function dropLive(id) {
+	live.posts = live.posts.filter((post) => post.id !== id);
+}

@@ -1,7 +1,6 @@
 <script>
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { untrack } from 'svelte';
-	import { goto } from '$app/navigation';
 	import FeedItem from '#lib/components/FeedItem/FeedItem.svelte';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
@@ -15,21 +14,27 @@
 	import FeedCard from './FeedCard.svelte';
 	import PostAttachments from './PostAttachments.svelte';
 	import { withLoadedPictures } from '#lib/articles.js';
+	import { forumContext } from '#lib/forums/wall.js';
 	import { relativeTime, recordView } from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { pageAt, hasMoreAt } from './feedPaging.js';
 
 	const PRELOAD_BELOW_AND_CATCH_UP_ABOVE = '1000000px 0px 800px 0px';
 	const PREVIEW_CHARS = 140;
+	const SKELETON_KINDS = ['story', 'post', 'video'];
+	const SKELETON_COUNT = 3;
 
 	let {
 		items = [],
 		pending = false,
 		error = '',
 		endnote = true,
+		lead = false,
+		expected = ['story', 'post', 'story'],
 		fill = false,
 		latestPost = (post) => post,
 		onretry,
+		onopen,
 		onlike,
 		onrepost,
 		onshare
@@ -43,9 +48,19 @@
 	let run = 0;
 	let appliedKey = null;
 	const finished = $derived(!hasMoreAt(items, cursor));
+	const coming = $derived.by(() => {
+		if (pending) return expected;
+		const kinds = pageAt(items, cursor)
+			.map((item) => item.kind)
+			.filter((kind) => SKELETON_KINDS.includes(kind))
+			.slice(0, SKELETON_COUNT);
+		return kinds.length ? kinds : expected.slice(0, 1);
+	});
 
 	const preview = (body) =>
 		body.length > PREVIEW_CHARS ? `${body.slice(0, PREVIEW_CHARS).trimEnd()}…` : body;
+
+	const hasPicture = (item) => item.kind === 'story' || item.kind === 'creator';
 
 	function scrollParent(node) {
 		for (let el = node.parentElement; el && el !== document.body; el = el.parentElement) {
@@ -60,13 +75,13 @@
 		const mine = run;
 		loading = true;
 		const page = pageAt(items, cursor);
-		const stories = page.filter((item) => item.kind === 'story').map((item) => item.data);
-		const checked = new Map((await withLoadedPictures(stories)).map((story) => [story.id, story]));
+		const pictured = page.filter(hasPicture).map((item) => item.data);
+		const checked = new Map((await withLoadedPictures(pictured)).map((data) => [data.id, data]));
 		if (mine !== run) return;
 		shown = [
 			...shown,
 			...page.map((item) =>
-				item.kind === 'story' ? { ...item, data: checked.get(item.data.id) ?? item.data } : item
+				hasPicture(item) ? { ...item, data: checked.get(item.data.id) ?? item.data } : item
 			)
 		];
 		cursor += page.length;
@@ -103,7 +118,8 @@
 		return () => observer.disconnect();
 	});
 
-	const postProps = (post) => ({
+	const postProps = (post, trending = false) => ({
+		context: forumContext(post, { trending }),
 		avatarSrc: post.avatarSrc,
 		handle: post.handle,
 		handleHref: post.mock ? undefined : profileHref(post.handle),
@@ -122,16 +138,35 @@
 		divider: false,
 		onview: post.mock ? undefined : () => recordView(post.id),
 		onlike: () => onlike?.(post),
-		onreply: post.mock ? undefined : () => goto(`/forums/${post.id}`),
+		onopen: () => onopen?.(post),
+		onreply: () => onopen?.(post),
 		onrepost: () => onrepost?.(post),
 		onshare: post.mock ? undefined : () => onshare?.(post)
 	});
 </script>
 
-{#snippet waiting(count)}
+{#snippet waiting()}
 	<div class="feed-mix">
-		<SkeletonGroup label="Loading stories" {count}>
-			<div class="feed-mix__item"><FeedItem loading /></div>
+		<SkeletonGroup label="Loading stories" count={coming.length}>
+			{#snippet children(i)}
+				<div class="feed-mix__item feed-mix__item--{coming[i]}">
+					{#if coming[i] === 'post'}
+						<PostCard loading divider={false} />
+					{:else if coming[i] === 'video'}
+						<VideoCard variant="tile" loading />
+					{:else}
+						<FeedItem loading />
+					{/if}
+				</div>
+			{/snippet}
+		</SkeletonGroup>
+	</div>
+{/snippet}
+
+{#snippet waitingPost()}
+	<div class="feed-mix">
+		<SkeletonGroup label="Loading the trending post" count={1}>
+			<div class="feed-mix__item feed-mix__item--post"><PostCard loading divider={false} /></div>
 		</SkeletonGroup>
 	</div>
 {/snippet}
@@ -153,11 +188,11 @@
 				{:else if item.kind === 'post'}
 					{@const post = latestPost(item.data)}
 					{#if post.embed || post.poll}
-						<PostCard {...postProps(post)}>
+						<PostCard {...postProps(post, item.trending)}>
 							{#snippet embed()}<PostAttachments {post} />{/snippet}
 						</PostCard>
 					{:else}
-						<PostCard {...postProps(post)} />
+						<PostCard {...postProps(post, item.trending)} />
 					{/if}
 				{:else if item.kind === 'video'}
 					<VideoCard
@@ -192,14 +227,14 @@
 		</NewsPlaceholder>
 	</div>
 {:else if pending || !started}
-	{@render waiting(2)}
+	{#if lead}{@render waitingPost()}{:else}{@render waiting()}{/if}
 {:else}
 	<div class="feed-mix__note">
 		<NewsPlaceholder label="Nothing here yet" note="Check back soon." />
 	</div>
 {/if}
 
-{#if loading && shown.length}{@render waiting(1)}{/if}
+{#if loading && shown.length}{@render waiting()}{/if}
 
 {#if started && !finished}
 	<div class="feed-mix__sentinel" bind:this={sentinel}></div>
@@ -212,11 +247,11 @@
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
-		--rt-container-inset: 0;
 	}
 	.feed-mix__item {
 		min-width: 0;
-		padding: var(--rt-space-5) 0;
+		padding-block: var(--rt-space-3);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed-mix__item--ad:not(:has(*)) {
@@ -235,14 +270,19 @@
 		padding: 0;
 	}
 	.feed-mix__item--tool {
-		padding: var(--rt-space-4) 0;
+		padding-block: var(--rt-space-2);
+	}
+	.feed-mix__item :global(.rt-story-row) {
+		padding: 0;
+		border-bottom: 0;
 	}
 	.feed-mix__item > :global(.rt-feed-item) {
 		padding: 0;
 		border-bottom: 0;
 	}
 	.feed-mix__note {
-		padding: var(--rt-space-5) 0;
+		padding-block: var(--rt-space-4);
+		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 	}
 	.feed-mix__rents {
 		display: flex;

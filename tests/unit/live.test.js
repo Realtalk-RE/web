@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { liveLines, mergePosts, postsByCity, snippet, unseenPosts } =
-	await import('../../src/lib/live/live.js');
+const { liveLines, mergePosts, postsByCity, snippet } = await import('../../src/lib/live/live.js');
 const { firstUnseen, MAX_CIRCLES, stepStory, storyGroups } =
 	await import('../../src/lib/home/stories.js');
 const { tickerItems, MEMBER_POSTS } = await import('../../src/lib/ticker/tickerItems.js');
@@ -38,14 +37,6 @@ test('merging keeps one copy of each post, the newer copy, newest first', () => 
 		['b', 'c', 'a']
 	);
 	assert.equal(merged[2].likes, 9);
-});
-
-test('only real posts that are not on the page yet count as new', () => {
-	const posts = [post('a', 'ann', 1), post('b', 'bob', 1), post('m', 'sample', 1, { mock: true })];
-	assert.deepEqual(
-		unseenPosts(posts, [posts[0]]).map((p) => p.id),
-		['b']
-	);
 });
 
 test('posts are grouped by city from a name or a market code, and unknown places are left out', () => {

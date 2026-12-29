@@ -706,6 +706,28 @@ so All at once clicks its hidden Run button, and the tabs are placed into the
 card’s spot from the page. A `run()` the page can call and a slot above the
 question card would be cleaner.
 
+## Drag the price (after the result)
+
+Every calculator that asks a purchase price and shows a cash-on-cash return ends its
+result with **What if you paid a different price?** (`priceSlider.js`,
+`PriceSlider.svelte`), in the same well as our ads.
+
+- The bar starts at the member's price and runs about 40% either way, in round steps.
+- **A price that doesn't work is crossed out**, with its return, next to the highest
+  price that works and the return there. The note says the same in words. "Works" is the
+  page's own verdict: $200 a month on Cash flow, all cash back on BRRRR, living free on
+  House hack, 1.25 on DSCR, not losing money on the rest. Prices go down to 30% of what
+  they typed; if none works, it says the rent or loan has to change too.
+- Dragging shows the new price and its cash-on-cash return. Down payment %, rate and
+  rent hold still; blank tax, insurance, closing costs and PMI follow the price.
+- Dragging changes nothing else on the page. **Use $X** puts the working price in the
+  numbers and the bar starts again from there. **Back to my price** undoes the drag.
+- BRRRR always measures against the cash first put in, because the cash left after the
+  refi can reach zero partway along the bar. With no cash flow after the refi there is
+  no bar, because the price can't fix that.
+- Cash flow uses the same return as the number at the top of its result, closing costs
+  included.
+
 ## Try next (after the result)
 
 Every calculator's result has a **Try next** panel with three tools that pick
