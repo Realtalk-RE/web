@@ -48,6 +48,9 @@
 	import { canMakeItWork } from '#lib/calculators/makeItWork.js';
 	import { addedSpaceValue } from '#lib/calculators/addedSpace.js';
 	import { loanFor } from '#lib/calculators/loan.js';
+	import { takesRentGuess, withRentGuess } from '#lib/calculators/rentGuess.js';
+	import { lookupProperty } from '#lib/listings/data.js';
+	import { useClerkContext } from 'svelte-clerk';
 	import { stateFrom } from '#lib/calculators/costs.js';
 	import { marketRates } from '#lib/calculators/marketLookup.js';
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
@@ -78,7 +81,10 @@
 		}))
 	);
 
-	const current = $derived(methods.find((m) => m.id === methodId)?.calc ?? calculator);
+	let home = $state.raw(null);
+	const current = $derived(
+		withRentGuess(methods.find((m) => m.id === methodId)?.calc ?? calculator, home)
+	);
 	const isCash = $derived(methodId === calculator.id);
 	$effect(() => {
 		method = methodId;
@@ -281,6 +287,26 @@
 		fetchHudRent(zip).then((found) => {
 			if (live) hud = found ? { ...found, zip } : { zip, missing: true };
 		});
+		return () => {
+			live = false;
+		};
+	});
+
+	const clerk = useClerkContext();
+	const rentAddress = $derived(
+		addressSet && clerk.auth.userId && takesRentGuess(methodId) && zipFrom(address)
+			? streetAddress
+			: ''
+	);
+	$effect(() => {
+		const asked = rentAddress;
+		home = null;
+		if (!asked) return;
+		let live = true;
+		lookupProperty(asked).then(
+			(found) => live && (home = found),
+			() => {}
+		);
 		return () => {
 			live = false;
 		};
