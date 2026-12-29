@@ -229,6 +229,8 @@ const HALF_BATH = { vanity: 1, toilet: 1, bathFaucet: 1, vanityLight: 1, mirror:
 const ROOF_PER_SQUARE = { shingles: 3, underlayment: 0.1 };
 const ROOF_SQUARES_PER_SQFT = 1.15 / 100;
 
+const HVAC_PRICED_TONS = 3;
+
 export const materials = {
 	rooms: (level) => cost(ROOMS_PER_SQFT[level] ?? ROOMS_PER_SQFT.moderate),
 	interiorPaint: (sqft) => cost(INTERIOR_PAINT_PER_SQFT) * sqft,
@@ -238,7 +240,7 @@ export const materials = {
 	halfBath: () => cost(HALF_BATH),
 	spaceFinish: (sqft) => cost(SPACE_FINISH_PER_SQFT) * sqft,
 	roof: (sqft) => cost(ROOF_PER_SQUARE) * sqft * ROOF_SQUARES_PER_SQFT,
-	hvac: () => cost({ hvac: 1 }),
+	hvac: (tons = HVAC_PRICED_TONS) => cost({ hvac: tons / HVAC_PRICED_TONS }),
 	fence: (feet) => cost(FENCE_PER_FOOT) * feet,
 	patio: (sqft) => cost(PATIO_PER_SQFT) * sqft,
 	lawn: (sqft) => cost(LAWN_PER_SQFT) * sqft,

@@ -438,7 +438,7 @@ All live in `planning.js`. Anything a user skips is estimated and labeled
   recapture and capital gains (15% if skipped). Depreciation is estimated
   straight-line on 80% of what was paid. Shows what a 1031 exchange keeps
   working and what keeping it earns on the equity. Not tax advice.
-- **Rehab estimator**: built from the parts of the house the user picks (see "Rehab estimator: pick the parts of the house"), plus a 10% contingency. Rough national labor; always get local bids.
+- **Rehab estimator**: built from the parts of the house the user picks (see "Rehab estimator: pick the parts of the house"), plus contractor overhead and profit (43% if skipped) and a 10% contingency. Rough national labor; always get local bids.
 - **Section 8** (`section8.js`, id `section-8-cash-flow`): voucher rent is HUD’s fair market
   rent × the payment standard (100% if skipped), minus the utility allowance
   when the tenant pays utilities (12% of fair market rent if skipped). When the
@@ -812,9 +812,9 @@ one reprints the receipt without it. Elite’s Make it work sits under this pane
 
 ## Rehab estimator: pick the parts of the house
 
-- Above the questions, **What's in the rehab?** is a row of buttons, one per part of the house (`REHAB_SECTIONS` in `planning.js`). The user turns on every part they're redoing and only those questions show (`stepsFor`). ZIP, house size, bedrooms, bathrooms, local labor and contingency are always asked. Answers to hidden questions are ignored in the math. The picks are saved as `sections` (comma list).
+- Above the questions, **What's in the rehab?** is a row of buttons, one per part of the house (`REHAB_SECTIONS` in `planning.js`). The user turns on every part they're redoing and only those questions show (`stepsFor`). ZIP, house size, bedrooms, bathrooms, local labor, contractor overhead and profit, and contingency are always asked. Answers to hidden questions are ignored in the math. The picks are saved as `sections` (comma list).
 - Before anything is picked it starts on Whole interior, Kitchen, Bathrooms, Flooring and Interior paint, the old whole-house rehab. Turning everything off gives $0.
-- **Whole interior** and **Bedrooms** / **Living areas** turn each other off, since the whole interior already covers those rooms.
+- **Whole interior** and **Bedrooms** / **Living areas** turn each other off, since the whole interior already covers those rooms. **Siding** and **Exterior paint** turn each other off too.
 - The buttons are the same picker Income taxes uses ("What do you have?"). Any calculator can have one by adding `picker` (`key`, `title`, `note`, `types`, `selected`, optional `toggle`); the page draws it in both One at a time and All at once.
 
 | Part                | Asks                                                                  | How it's priced                                                   |
@@ -828,7 +828,13 @@ one reprints the receipt without it. Elite’s Make it work sits under this pane
 | **Flooring**        | type (vinyl plank, thick vinyl plank, tile, carpet), square feet      | Home Depot flooring, plus 10% for cuts and waste; carpet adds pad |
 | Interior paint      | square feet of floor being painted                                    | Home Depot interior paint for walls and ceilings                  |
 | Roof                | house size                                                            | Home Depot roof list                                              |
-| Heating and cooling | nothing extra                                                         | Home Depot heat pump                                              |
+| Heating and cooling | house size                                                            | Home Depot heat pump, sized to the house                          |
+| Windows             | how many                                                              | National installed price                                          |
+| Siding              | house size                                                            | National installed price                                          |
+| Water heater        | nothing extra                                                         | National installed price                                          |
+| Electrical panel    | nothing extra                                                         | National installed price                                          |
+| Sewer line          | feet                                                                  | Our estimate per foot                                             |
+| Foundation          | cost                                                                  | National average, or the quote they type                          |
 | Exterior paint      | house size                                                            | Home Depot exterior paint and caulk                               |
 | Backyard            | feet of fence, patio sq ft, new grass sq ft, desert landscaping sq ft | Home Depot fence, paver, sod and rock lists                       |
 
@@ -837,7 +843,16 @@ one reprints the receipt without it. Elite’s Make it work sits under this pane
 - Labor, rough national installed cost (the labor share is adjusted for local pay): rooms $4 / $16 / $40 a sq ft for cosmetic / moderate / full gut (55% labor); vinyl plank $5 a sq ft (50%), thick vinyl $6 (45%), tile $12 (70%), carpet $4 (50%); interior paint $3 per sq ft of floor (80%). Kitchens and baths are unchanged. Rooms + vinyl + paint add up to the old whole-house rates ($12 / $25 / $50).
 - Carpet and pad were priced Nov 26, 2026: TrafficMaster Hartsfield 16 oz texture $1.26 a sq ft, FUTURE FOAM Contractor 3/8 in. pad $0.32 a sq ft.
 - Backyard and exterior paint materials were priced at the same Home Depot on Nov 26, 2026 (`PRICES` in `rehabMaterials.js`). Fence per foot: 5-1/2 in. cedar pickets side by side, a 4x4 post every 8 ft in two bags of fast-setting concrete, three 2x4 rails per section. Patio per sq ft: 2 x 2 ft concrete pavers on 4 in. of paver base and 1 in. of sand. Grass per sq ft: sod on 1 in. of topsoil. Desert landscaping per sq ft: bagged landscape rock 2 in. deep over weed barrier fabric (10% overlap), a staple every 8 sq ft. Bagged rock costs more than bulk delivery from a rock yard, so this runs high for big yards. Exterior paint per sq ft of living space: wall area 0.9 x the floor (one story), two coats at 350 sq ft a gallon, one tube of caulk per 200 sq ft. **Home Depot doesn't sell sod in Arizona**; the sod price is its listed pallet price (fescue), so treat grass as a national figure. Labor is a rough national installed cost, with its labor share adjusted for local pay: fence $35 a foot (60% labor), patio $20 a sq ft (60%), sod $1.50 a sq ft (50%), desert landscaping $3 a sq ft (50%), exterior paint $3 per sq ft of living space (80%).
-- Permits and dumpsters are added when the level is Full gut and any room is picked. Cost per square foot shows when Whole interior is picked. With more than one kitchen, bathroom or bedroom, the receipt shows the cost per room, including contingency.
+- Permits: any full gut adds a flat $2,000 plus two dumpster hauls. Otherwise each part that usually needs one adds its own (`PERMITS` in `rehabCosts.js`), up to $2,000 together. Cosmetic kitchens, baths and basements add none. These are our estimates. Cost per square foot shows when Whole interior is picked. With more than one kitchen, bathroom or bedroom, the receipt shows the cost per room, including contingency.
+
+## Rehab estimator: overhead, depth by room and big repairs
+
+- **Overhead and profit** is a percent of materials and labor with its own line on the receipt and the bid. Blank uses 43%: NAHB's 2024 remodelers kept 29.9% of what they charged, which is 43% on top of cost. An owner running their own crews types 0. Parts priced as a finished job (marked `rough`: windows, siding, water heater, panel, sewer, foundation and most of an added space) already include it, so it isn't added to them. Contingency applies after it.
+- **Different by room** is the fourth choice for how deep. It asks a depth for each room part that's picked (`ROOM_LEVELS`); blank is moderate. The other three choices still set every room at once, so saved links give the same picks.
+- **Heating and cooling** is sized from the house: a ton per 500 sq ft (24 BTU a square foot, inside Carrier's 20 to 30), rounded to half a ton, and split into two or more systems over 5 tons. Equipment scales from the priced 3-ton system and labor is charged per system.
+- **Big repairs**, national finished-job prices with the labor share adjusted for local pay: windows $800 each (blank = one per 160 sq ft), vinyl siding $14.36 per sq ft of wall (wall = 0.9 x the floor), water heater $1,700, 200 amp panel $2,400, sewer line $90 a foot (blank = 50 ft), foundation $5,200 (a typed quote is used as is).
+- Every source and date is in `REHAB_SOURCES` and shows on the page under **Where these numbers come from**, and parts priced as a finished job get their own receipt group instead of sitting under Home Depot. The list also says which ones are our own estimates. Update it with the prices.
+- The result bar is off here. It covered the question, counted answers differently from the receipt, and called a repair cost a deal that makes money. The receipt shows the total and the Share button.
 
 ## Rehab estimator: Add a space
 

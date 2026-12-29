@@ -15,6 +15,17 @@ import {
 	MATERIAL_PRICES_DATE,
 	MATERIAL_PRICES_STORE
 } from './rehabMaterials.js';
+import {
+	BIG_PARTS,
+	NO_PERMIT_WHEN_COSMETIC,
+	OVERHEAD_PCT,
+	REHAB_SOURCES,
+	SEWER_FEET,
+	WALL_PER_FLOOR_SQFT,
+	hvacSize,
+	permitTotal,
+	windowsFor
+} from './rehabCosts.js';
 import { pmiOn } from './costs.js';
 
 const PMI_YEARS = 8;
@@ -1152,6 +1163,25 @@ const REHAB_LEVELS = {
 	full: { label: 'Full gut', perSqft: 40, kitchen: 45000, bath: 22000 }
 };
 
+const MIXED = 'mixed';
+const ROOM_LEVELS = {
+	interior: 'interiorLevel',
+	kitchen: 'kitchenLevel',
+	baths: 'bathLevel',
+	bedrooms: 'bedroomLevel',
+	living: 'livingLevel',
+	basement: 'basementLevel'
+};
+const levelStep = (key, label, question) =>
+	choice(
+		key,
+		label,
+		'Cosmetic refreshes what’s there. Moderate puts in new. Full gut goes down to the studs.',
+		question,
+		Object.entries(REHAB_LEVELS).map(([value, l]) => ({ value, label: l.label })),
+		'moderate'
+	);
+
 const REHAB_FLOORS = {
 	vinyl: { label: 'Vinyl plank', installed: 5, share: 0.5 },
 	thickVinyl: { label: 'Thick vinyl plank', installed: 6, share: 0.45 },
@@ -1256,7 +1286,13 @@ export const REHAB_SECTIONS = [
 	{ id: 'flooring', label: 'Flooring', asks: ['floorType', 'floorSqft'] },
 	{ id: 'paint', label: 'Interior paint', asks: ['paintSqft'] },
 	{ id: 'roof', label: 'Roof', asks: ['sqft'] },
-	{ id: 'hvac', label: 'Heating and cooling', asks: [] },
+	{ id: 'hvac', label: 'Heating and cooling', asks: ['sqft'] },
+	{ id: 'windows', label: 'Windows', asks: ['windows'] },
+	{ id: 'siding', label: 'Siding', asks: ['sqft'] },
+	{ id: 'waterHeater', label: 'Water heater', asks: [] },
+	{ id: 'panel', label: 'Electrical panel', asks: [] },
+	{ id: 'sewer', label: 'Sewer line', asks: ['sewerFeet'] },
+	{ id: 'foundation', label: 'Foundation', asks: ['foundationCost'] },
 	{ id: 'exterior', label: 'Exterior paint', asks: ['sqft'] },
 	{ id: 'backyard', label: 'Backyard', asks: ['fence', 'patio', 'lawn', 'rock'] },
 	{
@@ -1275,12 +1311,22 @@ export const REHAB_SECTIONS = [
 		]
 	}
 ];
-const REHAB_ALWAYS = new Set(['zip', 'sqft', 'beds', 'homeBaths', 'labor', 'contingency']);
+const REHAB_ALWAYS = new Set([
+	'zip',
+	'sqft',
+	'beds',
+	'homeBaths',
+	'labor',
+	'overhead',
+	'contingency'
+]);
 const REHAB_DEFAULT = ['interior', 'kitchen', 'baths', 'flooring', 'paint'];
 const REHAB_OVERLAP = {
 	interior: ['bedrooms', 'living'],
 	bedrooms: ['interior'],
-	living: ['interior']
+	living: ['interior'],
+	siding: ['exterior'],
+	exterior: ['siding']
 };
 
 export function rehabSections(values) {
@@ -1304,11 +1350,12 @@ const rehabCalculator = {
 	name: 'Rehab estimator',
 	note: 'A repair budget',
 	pitch:
-		'A rough repair budget built from the parts of the house you’re redoing: kitchen, baths, bedrooms, flooring, paint, roof, backyard and more. Good for offers; get bids before you buy.',
+		'A rough repair budget built from the parts of the house you’re redoing: kitchen, baths, bedrooms, flooring, paint, roof, windows, backyard and more. Good for offers; get bids before you buy.',
 	icon: 'receipt',
 	title: 'Your rehab',
 	source:
-		'Materials priced at Home Depot, labor adjusted to local contractor pay from the Bureau of Labor Statistics, plus a contingency',
+		'Materials priced at Home Depot, labor adjusted to local contractor pay from the Bureau of Labor Statistics, plus contractor overhead and profit and a contingency',
+	sources: REHAB_SOURCES,
 	picker: {
 		key: 'sections',
 		title: 'What’s in the rehab?',
@@ -1331,6 +1378,8 @@ const rehabCalculator = {
 			REHAB_SECTIONS.filter((s) => picked.includes(s.id)).flatMap((s) => s.asks)
 		);
 		if (!SPACE_TYPES[values?.spaceType]?.egress) asks.delete('spaceSleep');
+		if (values?.level === MIXED)
+			for (const [id, key] of Object.entries(ROOM_LEVELS)) if (picked.includes(id)) asks.add(key);
 		return this.steps.filter((s) => REHAB_ALWAYS.has(s.key) || asks.has(s.key));
 	},
 	steps: [
@@ -1346,10 +1395,17 @@ const rehabCalculator = {
 			[
 				{ value: 'cosmetic', label: 'Cosmetic' },
 				{ value: 'moderate', label: 'Moderate' },
-				{ value: 'full', label: 'Full gut' }
+				{ value: 'full', label: 'Full gut' },
+				{ value: MIXED, label: 'Different by room' }
 			],
 			'moderate'
 		),
+		levelStep('interiorLevel', 'Interior depth', 'How much work does the whole interior need?'),
+		levelStep('kitchenLevel', 'Kitchen depth', 'How much work does the kitchen need?'),
+		levelStep('bathLevel', 'Bathroom depth', 'How much work do the bathrooms need?'),
+		levelStep('bedroomLevel', 'Bedroom depth', 'How much work do the bedrooms need?'),
+		levelStep('livingLevel', 'Living area depth', 'How much work do the living areas need?'),
+		levelStep('basementLevel', 'Basement depth', 'How much work does the basement need?'),
 		step(
 			'kitchens',
 			'Kitchens',
@@ -1418,24 +1474,63 @@ const rehabCalculator = {
 			Object.entries(REHAB_FLOORS).map(([value, f]) => ({ value, label: f.label })),
 			'vinyl'
 		),
+		{
+			...step(
+				'floorSqft',
+				'Flooring area',
+				'Leave blank and we use the house size, or the rooms you picked.',
+				'How many square feet of new flooring?',
+				'',
+				'sq ft',
+				'1,600',
+				true
+			),
+			guess: (values) => rehabCalculator.figures({ ...values, floorSqft: '' }).floor.sqft
+		},
+		{
+			...step(
+				'paintSqft',
+				'Paint area',
+				'The floor area of the rooms you’re painting; we work out walls and ceilings from it. Leave blank and we use the house size, or the rooms you picked.',
+				'How many square feet are you painting?',
+				'',
+				'sq ft',
+				'1,600',
+				true
+			),
+			guess: (values) => rehabCalculator.figures({ ...values, paintSqft: '' }).paint.sqft
+		},
+		{
+			...step(
+				'windows',
+				'Windows',
+				'Standard vinyl windows, about $800 each installed. Leave blank and we use one for every 160 square feet of house.',
+				'How many windows are you replacing?',
+				'',
+				'',
+				'10',
+				true
+			),
+			guess: (values) => windowsFor(num(values.sqft, REHAB_GUESS.sqft))
+		},
 		step(
-			'floorSqft',
-			'Flooring area',
-			'Leave blank and we use the house size, or the rooms you picked.',
-			'How many square feet of new flooring?',
+			'sewerFeet',
+			'Sewer line',
+			'From the house to the street or septic tank. Get it scoped with a camera before you buy. Leave blank and we use 50 feet at $90 a foot.',
+			'How many feet of sewer line?',
 			'',
-			'sq ft',
-			'1,600',
+			'ft',
+			String(SEWER_FEET),
 			true
 		),
 		step(
-			'paintSqft',
-			'Paint area',
-			'The floor area of the rooms you’re painting; we work out walls and ceilings from it. Leave blank and we use the house size, or the rooms you picked.',
-			'How many square feet are you painting?',
+			'foundationCost',
+			'Foundation repair',
+			'The national average is $5,200, and most run $2,200 to $8,200. Have a structural engineer look before you trust any number.',
+			'What will the foundation repair cost?',
+			'$',
 			'',
-			'sq ft',
-			'1,600',
+			'5,200',
 			true
 		),
 		step(
@@ -1541,6 +1636,16 @@ const rehabCalculator = {
 		),
 		laborStep,
 		step(
+			'overhead',
+			'Contractor overhead and profit',
+			'What a contractor adds on top of materials and labor to run the business and make a living. Remodelers averaged 43%. Running the crews yourself? Put 0.',
+			'How much does the contractor add for overhead and profit?',
+			'',
+			'%',
+			String(OVERHEAD_PCT),
+			true
+		),
+		step(
 			'contingency',
 			'Contingency',
 			'Surprises always show up. Leave blank and we add 10%.',
@@ -1556,9 +1661,19 @@ const rehabCalculator = {
 		{
 			label: 'Rooms',
 			note: 'One time',
-			keys: ['level', 'kitchens', 'baths', 'bedrooms', 'bedroomSize', 'livingSize', 'basementSqft']
+			keys: [
+				'level',
+				...Object.values(ROOM_LEVELS),
+				'kitchens',
+				'baths',
+				'bedrooms',
+				'bedroomSize',
+				'livingSize',
+				'basementSqft'
+			]
 		},
 		{ label: 'Floors and paint', keys: ['floorType', 'floorSqft', 'paintSqft'] },
+		{ label: 'Big repairs', keys: ['windows', 'sewerFeet', 'foundationCost'] },
 		{ label: 'Outside', keys: ['fence', 'patio', 'lawn', 'rock'] },
 		{
 			label: 'The new space',
@@ -1572,11 +1687,14 @@ const rehabCalculator = {
 				'spaceBath'
 			]
 		},
-		{ label: 'Your area', keys: ['labor', 'contingency'] }
+		{ label: 'Your area', keys: ['labor', 'overhead', 'contingency'] }
 	],
 	figures(values) {
-		const key = REHAB_LEVELS[values.level] ? values.level : 'moderate';
-		const level = REHAB_LEVELS[key];
+		const mixed = values.level === MIXED;
+		const known = (value) => (REHAB_LEVELS[value] ? value : 'moderate');
+		const key = known(values.level);
+		const levelFor = (id) => (mixed ? known(values[ROOM_LEVELS[id]]) : key);
+		const level = mixed ? { label: 'Different by room' } : REHAB_LEVELS[key];
 		const picked = rehabSections(values);
 		const on = (id) => picked.includes(id);
 		const sections = REHAB_SECTIONS.filter((s) => on(s.id));
@@ -1586,8 +1704,8 @@ const rehabCalculator = {
 		const size = (k) => (asked.has(k) ? num(values[k], REHAB_SIZES[k]) : 0);
 
 		const guess = (k) => asked.has(k) && blank(values[k]);
-		const sqftEstimated = guess('sqft');
-		const sqft = sqftEstimated ? REHAB_GUESS.sqft : amount('sqft');
+		const houseSqft = num(values.sqft, REHAB_GUESS.sqft);
+		const sqft = asked.has('sqft') ? houseSqft : 0;
 		const kitchenCount = count('kitchens');
 		const whole = (k, house) =>
 			asked.has(k) ? num(values[k], Math.round(num(values[house], 1)) || 1) : 0;
@@ -1625,12 +1743,37 @@ const rehabCalculator = {
 		const areaFor = (k) => {
 			if (!asked.has(k)) return { sqft: 0, estimated: false };
 			if (!blank(values[k])) return { sqft: num(values[k]), estimated: false };
-			return { sqft: (sqft || roomsSqft) + spaceSqft, estimated: true };
+			const base = on('interior') ? sqft : roomsSqft || (spaceOn ? sqft : houseSqft);
+			return { sqft: base + spaceSqft, estimated: true };
 		};
 		const floor = areaFor('floorSqft');
 		const paint = areaFor('paintSqft');
 		const floorKey = REHAB_FLOORS[values.floorType] ? values.floorType : 'vinyl';
 		const floorType = REHAB_FLOORS[floorKey];
+
+		const windowsBlank = guess('windows');
+		const windowCount = !on('windows')
+			? 0
+			: windowsBlank
+				? windowsFor(houseSqft)
+				: num(values.windows);
+		const houseCounts =
+			asked.has('sqft') ||
+			windowsBlank ||
+			(!roomsSqft && !spaceOn && (floor.estimated || paint.estimated));
+		const sqftEstimated = houseCounts && blank(values.sqft);
+		const sewerFeet = !on('sewer')
+			? 0
+			: blank(values.sewerFeet)
+				? SEWER_FEET
+				: num(values.sewerFeet);
+		const foundationQuoted = !blank(values.foundationCost);
+		const foundationCost = !on('foundation')
+			? 0
+			: foundationQuoted
+				? num(values.foundationCost)
+				: BIG_PARTS.foundation.each;
+		const cooling = hvacSize(houseSqft);
 
 		const laborEstimated = blank(values.labor);
 		const labor = laborEstimated ? 100 : num(values.labor, 100);
@@ -1639,11 +1782,11 @@ const rehabCalculator = {
 			materials: mats,
 			labor: pay(qty * REHAB_INSTALLED[k], REHAB_LABOR_SHARE[k])
 		});
-		const rooms = (label, area, needs) => ({
+		const rooms = (id, label, area, needs) => ({
 			label,
 			needs,
-			materials: area * materials.rooms(key),
-			labor: pay(area * level.perSqft, REHAB_LABOR_SHARE.rooms)
+			materials: area * materials.rooms(levelFor(id)),
+			labor: pay(area * REHAB_LEVELS[levelFor(id)].perSqft, REHAB_LABOR_SHARE.rooms)
 		});
 		const yard = (k) => amount(k);
 		const rough = (label, needs, cost, share) => ({
@@ -1728,26 +1871,32 @@ const rehabCalculator = {
 			)
 		];
 		const jobs = [
-			rooms('Walls, trim, doors and lights', on('interior') ? sqft : 0, ['sqft', 'level']),
+			rooms('interior', 'Walls, trim, doors and lights', on('interior') ? sqft : 0, [
+				'sqft',
+				'level'
+			]),
 			{
 				label: 'Kitchens',
 				needs: ['kitchens', 'level'],
-				materials: kitchenCount * materials.kitchen(key),
-				labor: pay(kitchenCount * level.kitchen, REHAB_LABOR_SHARE.kitchen)
+				materials: kitchenCount * materials.kitchen(levelFor('kitchen')),
+				labor: pay(
+					kitchenCount * REHAB_LEVELS[levelFor('kitchen')].kitchen,
+					REHAB_LABOR_SHARE.kitchen
+				)
 			},
 			{
 				label: 'Bathrooms',
 				needs: ['baths', 'level'],
-				materials: bathCount * materials.bath(key),
-				labor: pay(bathCount * level.bath, REHAB_LABOR_SHARE.bath)
+				materials: bathCount * materials.bath(levelFor('baths')),
+				labor: pay(bathCount * REHAB_LEVELS[levelFor('baths')].bath, REHAB_LABOR_SHARE.bath)
 			},
-			rooms(bedroomCount > 1 ? 'Bedrooms' : 'Bedroom', bedroomCount * bedroomSize, [
+			rooms('bedrooms', bedroomCount > 1 ? 'Bedrooms' : 'Bedroom', bedroomCount * bedroomSize, [
 				'bedrooms',
 				'bedroomSize',
 				'level'
 			]),
-			rooms('Living areas', livingSize, ['livingSize', 'level']),
-			rooms('Basement', basementSqft, ['basementSqft', 'level']),
+			rooms('living', 'Living areas', livingSize, ['livingSize', 'level']),
+			rooms('basement', 'Basement', basementSqft, ['basementSqft', 'level']),
 			{
 				label: `Flooring · ${floorType.label.toLowerCase()}`,
 				needs: ['floorType', 'floorSqft'],
@@ -1766,10 +1915,51 @@ const rehabCalculator = {
 				labor: on('roof') ? pay(Math.max(9000, sqft * 7), REHAB_LABOR_SHARE.roof) : 0
 			},
 			{
-				label: 'Heating and cooling',
-				needs: [],
-				materials: on('hvac') ? materials.hvac() : 0,
-				labor: on('hvac') ? pay(9000, REHAB_LABOR_SHARE.hvac) : 0
+				label: `Heating and cooling · ${cooling.systems > 1 ? `${cooling.systems} systems, ` : ''}${cooling.tons} tons`,
+				needs: ['sqft'],
+				materials: on('hvac') ? materials.hvac(cooling.tons) : 0,
+				labor: on('hvac') ? pay(9000 * cooling.systems, REHAB_LABOR_SHARE.hvac) : 0
+			},
+			rough(
+				`Windows · ${windowCount}`,
+				['windows'],
+				windowCount * BIG_PARTS.windows.each,
+				BIG_PARTS.windows.share
+			),
+			rough(
+				'Siding · vinyl',
+				['sqft'],
+				on('siding') ? sqft * WALL_PER_FLOOR_SQFT * BIG_PARTS.siding.perWallSqft : 0,
+				BIG_PARTS.siding.share
+			),
+			rough(
+				'Water heater',
+				[],
+				on('waterHeater') ? BIG_PARTS.waterHeater.each : 0,
+				BIG_PARTS.waterHeater.share
+			),
+			rough(
+				'Electrical panel · 200 amp',
+				[],
+				on('panel') ? BIG_PARTS.panel.each : 0,
+				BIG_PARTS.panel.share
+			),
+			rough(
+				'Sewer line',
+				['sewerFeet'],
+				sewerFeet * BIG_PARTS.sewer.perFoot,
+				BIG_PARTS.sewer.share
+			),
+			{
+				...rough(
+					'Foundation repair',
+					['foundationCost'],
+					foundationCost,
+					BIG_PARTS.foundation.share
+				),
+				...(foundationQuoted
+					? { fixed: true, labor: foundationCost * BIG_PARTS.foundation.share }
+					: {})
 			},
 			{
 				label: 'Exterior paint',
@@ -1805,8 +1995,13 @@ const rehabCalculator = {
 		const materialsTotal = jobs.reduce((sum, j) => sum + j.materials, 0);
 		const laborTotal = jobs.reduce((sum, j) => sum + j.labor, 0);
 		const usesLevel = asked.has('level');
-		const extras = usesLevel ? [...allowances(key)] : [];
-		if (spaceOn && !extras.some((x) => x.label === 'Permits')) {
+		const gutted = Object.keys(ROOM_LEVELS).some((id) => on(id) && levelFor(id) === 'full');
+		const extras = gutted ? [...allowances('full')] : [];
+		const permits = permitTotal(
+			picked.filter((id) => !(NO_PERMIT_WHEN_COSMETIC.includes(id) && levelFor(id) === 'cosmetic'))
+		);
+		if (!gutted && permits) extras.push({ label: 'Permits', amount: permits, needs: [] });
+		if (spaceOn && !gutted) {
 			extras.push({
 				label: 'Permit for the new space',
 				say: 'a permit for the new space',
@@ -1815,13 +2010,25 @@ const rehabCalculator = {
 			});
 		}
 		const extrasTotal = extras.reduce((sum, x) => sum + x.amount, 0);
-		const subtotal = materialsTotal + laborTotal + extrasTotal;
+		const overheadEstimated = blank(values.overhead);
+		const overheadPct = overheadEstimated ? OVERHEAD_PCT : num(values.overhead);
+		const overhead =
+			jobs.reduce((sum, j) => sum + (j.rough ? 0 : j.total), 0) * (overheadPct / 100);
+		const subtotal = materialsTotal + laborTotal + overhead + extrasTotal;
 		const contingencyEstimated = blank(values.contingency);
 		const contingencyPct = contingencyEstimated ? 10 : num(values.contingency);
 		const contingency = subtotal * (contingencyPct / 100);
-		const cushion = 1 + contingencyPct / 100;
+		const cushion = (1 + contingencyPct / 100) * (1 + overheadPct / 100);
 		return {
 			level,
+			mixed,
+			levelFor,
+			windowCount,
+			sewerFeet,
+			cooling,
+			overhead,
+			overheadPct,
+			overheadEstimated,
 			usesLevel,
 			sections,
 			on,
@@ -1861,7 +2068,8 @@ const rehabCalculator = {
 			laborTotal,
 			extras,
 			extrasTotal,
-			extrasLabel: extras.length === 1 ? extras[0].label : 'Permits and dumpsters',
+			extrasLabel:
+				extras.length === 1 ? extras[0].label : gutted ? 'Permits and dumpsters' : 'Permits',
 			subtotal,
 			contingencyPct,
 			contingencyEstimated,
@@ -1900,6 +2108,7 @@ const rehabCalculator = {
 				{ label: 'Total', amount: f.total, lead: true },
 				{ label: 'Materials', amount: f.materialsTotal },
 				{ label: 'Labor', amount: f.laborTotal, estimated: true },
+				{ label: 'Overhead and profit', amount: f.overhead, estimated: f.overheadEstimated },
 				{ label: f.extrasLabel, amount: f.extrasTotal, estimated: true },
 				{ label: 'Contingency', amount: f.contingency }
 			].filter((r) => r.lead || r.amount)
@@ -1907,7 +2116,8 @@ const rehabCalculator = {
 	},
 	receipt(values) {
 		const f = this.figures(values);
-		const done = f.jobs.filter((j) => j.total);
+		const done = f.jobs.filter((j) => j.total && !j.rough);
+		const whole = f.jobs.filter((j) => j.total && j.rough);
 		const per = (label, total, n) =>
 			n > 1 && { label, value: (total * f.cushion) / n, format: 'money', up: false };
 		return {
@@ -1920,8 +2130,7 @@ const rehabCalculator = {
 							j.materials,
 							'out',
 							j.needs,
-							!!j.rough ||
-								(f.sqftEstimated && j.needs.includes('sqft')) ||
+							(f.sqftEstimated && j.needs.includes('sqft')) ||
 								(f.basementEstimated && j.needs.includes('basementSqft')) ||
 								(f.spaceEstimated && j.needs.includes('spaceSqft'))
 						)
@@ -1933,6 +2142,30 @@ const rehabCalculator = {
 						: `Labor · ${f.labor}% of the national average`,
 					lines: done.map((j) => line(j.label, j.labor, 'out', [...j.needs, 'labor'], true))
 				},
+				...(whole.length
+					? [
+							{
+								label: 'Whole jobs · national prices, contractor included',
+								lines: whole.map((j) => line(j.label, j.total, 'out', [...j.needs, 'labor'], true))
+							}
+						]
+					: []),
+				...(f.overhead
+					? [
+							{
+								label: 'Contractor',
+								lines: [
+									line(
+										`Overhead and profit · ${f.overheadPct}%`,
+										f.overhead,
+										'out',
+										['overhead'],
+										f.overheadEstimated
+									)
+								]
+							}
+						]
+					: []),
 				...(f.extras.length
 					? [
 							{
@@ -1991,7 +2224,14 @@ const rehabCalculator = {
 				`${sqftText(f.floor.sqft)} square feet of ${f.floorType.label.toLowerCase()} flooring`,
 			paint: () => `interior paint for ${sqftText(f.paint.sqft)} square feet`,
 			roof: () => 'a new roof',
-			hvac: () => 'new heating and cooling',
+			hvac: () =>
+				`new heating and cooling (${f.cooling.systems > 1 ? `${f.cooling.systems} systems, ` : ''}${f.cooling.tons} tons)`,
+			windows: () => plural(f.windowCount, 'new window'),
+			siding: () => 'new siding',
+			waterHeater: () => 'a new water heater',
+			panel: () => 'a new electrical panel',
+			sewer: () => `${sqftText(f.sewerFeet)} feet of sewer line`,
+			foundation: () => 'foundation repair',
 			exterior: () => 'exterior paint',
 			backyard: () => (yard.length ? listText(yard) : 'backyard work'),
 			space: () => {
@@ -2006,9 +2246,11 @@ const rehabCalculator = {
 				return adds.length ? `${turn} (with ${listText(adds)})` : turn;
 			}
 		};
-		const parts = f.sections.map((s) => describe[s.id]());
+		const depth = (id) =>
+			f.mixed && ROOM_LEVELS[id] ? ` (${REHAB_LEVELS[f.levelFor(id)].label.toLowerCase()})` : '';
+		const parts = f.sections.map((s) => `${describe[s.id]()}${depth(s.id)}`);
 		const lead = parts.length
-			? `${f.usesLevel ? `A ${f.level.label.toLowerCase()} rehab` : 'A rehab'} covering ${listText(parts)}`
+			? `${f.usesLevel && !f.mixed ? `A ${f.level.label.toLowerCase()} rehab` : 'A rehab'} covering ${listText(parts)}`
 			: 'With nothing picked yet, the rehab';
 		const guessed = f.sizeEstimated || f.floor.estimated || f.paint.estimated || f.spaceEstimated;
 		const sized = guessed
@@ -2017,14 +2259,17 @@ const rehabCalculator = {
 		const laborText = f.laborEstimated
 			? 'That uses national average labor costs; add a ZIP code to use local contractor pay.'
 			: `Contractor pay here runs ${f.labor}% of the national average, and we adjusted the labor part of each job for that.`;
-		const materialsText = `Materials are ${money(f.materialsTotal)} at ${MATERIAL_PRICES_STORE} prices from ${MATERIAL_PRICES_DATE}.`;
+		const materialsText = `Materials are ${money(f.jobs.reduce((sum, j) => sum + (j.rough ? 0 : j.materials), 0))} at ${MATERIAL_PRICES_STORE} prices from ${MATERIAL_PRICES_DATE}.`;
 		const extrasText = f.extras.length
-			? ` We used ${f.extras.map((x) => `${money(x.amount)} for ${x.say ?? x.label.toLowerCase()}`).join(' and ')}; permits often run $1,000 to $3,000, and your city’s building department can tell you the real fee.`
+			? ` We used ${f.extras.map((x) => `${money(x.amount)} for ${x.say ?? x.label.toLowerCase()}`).join(' and ')}; your city’s building department can tell you the real permit fee.`
+			: '';
+		const overheadText = f.overhead
+			? ` The contractor’s overhead and profit adds ${money(f.overhead)} at ${f.overheadPct}%.`
 			: '';
 		const spaceText = f.space
 			? ' Outside its walls, ceiling, wiring and lights, the new space’s costs are rough national figures.'
 			: '';
-		return `${lead} would run about ${money(f.total)}, including a ${f.contingencyPct}% cushion for surprises.${sized} ${laborText} ${materialsText}${extrasText}${spaceText} Get at least two local bids before you make an offer. Use this number in the BRRRR or Flip calculator.`;
+		return `${lead} would run about ${money(f.total)}, including a ${f.contingencyPct}% cushion for surprises.${sized} ${laborText} ${materialsText}${overheadText}${extrasText}${spaceText} Get at least two local bids before you make an offer. Use this number in the BRRRR or Flip calculator.`;
 	}
 };
 
