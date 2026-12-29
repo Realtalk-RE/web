@@ -6,14 +6,12 @@
 	import { getDeal, setStage, takeVaultDraft } from '#lib/vault/deals.js';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import AllocationBar from '#lib/components/AllocationBar/AllocationBar.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
-	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import PortfolioCity from '#lib/components/PortfolioCity/PortfolioCity.svelte';
+	import Glance from '#lib/portfolio/Glance.svelte';
 	import HomesWorld from '#lib/portfolio/HomesWorld.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
@@ -21,16 +19,7 @@
 	import { featureOn } from '#lib/features.js';
 	import { getPortfolioMode, setPortfolioMode } from '#lib/portfolio/guest.js';
 	import { VALUE_FIELD, returnPath } from '#lib/portfolio/edit.js';
-	import {
-		RANGES,
-		allocationOf,
-		chartCoverage,
-		chartOf,
-		cityOf,
-		citySummary,
-		coverageNote,
-		money
-	} from '#lib/portfolio/holdings.js';
+	import { allocationOf, cityOf, citySummary } from '#lib/portfolio/holdings.js';
 	import AddChooser from '#lib/doors/AddChooser.svelte';
 	import DoorList from '#lib/doors/DoorList.svelte';
 	import DoorWizard from '#lib/doors/DoorWizard.svelte';
@@ -105,16 +94,11 @@
 		return deal ? draftFromDeal(deal) : null;
 	});
 
-	let range = $state('1Y');
-	const charted = $derived(
-		chartCoverage(
-			properties,
-			RANGES.find((r) => r.id === range),
-			Date.now()
-		)
+	const tracked = $derived(
+		demo
+			? properties
+			: properties.map((p) => (p.value_source === 'simulated' ? { ...p, history: [] } : p))
 	);
-	const chart = $derived(chartOf(charted.series));
-	const chartNote = $derived(coverageNote(charted));
 	const allocation = $derived(allocationOf(properties, (p) => p.market));
 	const sourceDate = $derived(
 		properties.length
@@ -338,18 +322,9 @@
 
 {#snippet skeleton()}
 	<SkeletonGroup label="Loading your portfolio">
+		<Glance loading />
 		<DoorList loading editable={!demo} />
 		<div class="portfolio__overview">
-			<div class="portfolio__trend-column">
-				<div class="portfolio__summary">
-					<h2 class="portfolio__value"><Skeleton width="11rem" /></h2>
-					<p class="portfolio__change"><Skeleton width="10rem" /></p>
-				</div>
-				<div class="portfolio__card portfolio__chart">
-					<TrendChart bleed loading />
-					<SegmentedControl fit label="Period" size="small" options={RANGES} active={range} />
-				</div>
-			</div>
 			<div class="portfolio__town">
 				<HomesWorld loading summary={cityTotals} shareable={mode === 'mine'} onadd={openAdd} />
 				<div class="portfolio__allocation">
@@ -431,54 +406,11 @@
 			{/snippet}
 		</EmptyState>
 	{:else if properties.length}
-		<DoorList
-			{houses}
-			{sheets}
-			{saving}
-			{notice}
-			{unfinished}
-			editable={!demo}
-			onsheet={changeSheet}
-		/>
+		{#if notice}<p class="portfolio__notice" role="status">{notice}</p>{/if}
+		<Glance {houses} properties={tracked} title={pageTitle} />
+		<DoorList {houses} {sheets} {saving} {unfinished} editable={!demo} onsheet={changeSheet} />
 		{#if savedWhere}<p class="portfolio__eyebrow">{savedWhere}</p>{/if}
 		<div class="portfolio__overview">
-			<div class="portfolio__trend-column">
-				{#if chart}
-					<div class="portfolio__summary">
-						<h2 class="portfolio__value">{money(chart.last)}</h2>
-						<p class="portfolio__change" class:portfolio__change--up={chart.up}>
-							{chart.change}
-						</p>
-					</div>
-					<div class="portfolio__card portfolio__chart">
-						<TrendChart
-							bleed
-							title={pageTitle}
-							value={money(chart.last)}
-							change={chart.change}
-							up={chart.up}
-							points={chart.points}
-							min={chart.min}
-							max={chart.max}
-							tips={chart.tips}
-							yTicks={chart.yTicks}
-							xTicks={chart.xTicks}
-							label="Value of {pageTitle.toLowerCase()}, {range}"
-						/>
-						<SegmentedControl
-							fit
-							label="Period"
-							size="small"
-							options={RANGES}
-							active={range}
-							onchange={(id) => (range = id)}
-						/>
-						{#if chartNote}
-							<span class="portfolio__eyebrow" aria-live="polite">{chartNote}</span>
-						{/if}
-					</div>
-				{/if}
-			</div>
 			<div class="portfolio__town">
 				<HomesWorld
 					bind:expanded={townExpanded}
@@ -530,9 +462,7 @@
 		gap: var(--rt-space-3);
 		padding-top: var(--rt-space-4);
 	}
-	.portfolio__chart :global(.rt-trend-chart__head) {
-		display: none;
-	}
+
 	.portfolio__town :global(.rt-allocation__label) {
 		overflow-wrap: anywhere;
 	}
@@ -546,26 +476,7 @@
 	.portfolio__town :global(.rt-allocation__legend .rt-allocation__share) {
 		margin-left: auto;
 	}
-	.portfolio__summary {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-1);
-	}
-	.portfolio__value {
-		margin: 0;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-weight-semibold);
-		font-variant-numeric: tabular-nums;
-	}
-	.portfolio__change {
-		margin: 0;
-		font-weight: var(--rt-weight-semibold);
-		color: var(--rt-ink);
-	}
-	.portfolio__change--up {
-		color: var(--rt-up);
-	}
+
 	.portfolio__notice {
 		margin: 0;
 		color: var(--rt-ink-2);
@@ -583,7 +494,6 @@
 		align-items: start;
 		padding-top: var(--rt-space-5);
 	}
-	.portfolio__trend-column,
 	.portfolio__town {
 		display: flex;
 		flex-direction: column;
@@ -608,7 +518,7 @@
 		--rt-bleed: var(--rt-gutter);
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-4);
+		gap: var(--rt-space-5);
 		min-width: 0;
 	}
 	.portfolio__tools {
@@ -621,20 +531,6 @@
 	@media (max-width: 767px) {
 		.portfolio__allocation {
 			display: none;
-		}
-		.portfolio__chart :global(.rt-segmented .rt-segmented__option) {
-			flex: 1;
-			padding: 0 var(--rt-space-1);
-		}
-	}
-	@media (min-width: 768px) {
-		.portfolio__chart :global(.rt-segmented) {
-			width: fit-content;
-		}
-	}
-	@media (min-width: 1024px) {
-		.portfolio__chart {
-			min-width: 0;
 		}
 	}
 </style>

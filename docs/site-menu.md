@@ -35,7 +35,8 @@ Deal pipeline (`/deals`, the four buying stages), My doors (`/portfolio`) and Su
 (`/services`). Support services lists paid help members will be able to buy, such as direct mail
 and finding owner addresses (`src/lib/vault/services.js`); each one says "Coming soon" until it can
 be bought. All three pages are headed "Deal funnel"; the browser tab names the page. On My doors, the
-Demo / My portfolio picker sits beside the tabs. My doors opens on one wide table of properties, with a
+Demo / My portfolio picker sits beside the tabs. My doors opens on At a glance (total property
+value over time, three stats and a short table), then Detailed look: one wide table of properties, with a
 "Real Talk display / My original display" switch, Add a property and Import portfolio. Its screens share
 the one address (`?add=choose`, `?add=new`, `?import=file`, `?edit=`, `?expenses=`). Optimize my portfolio
 (`/portfolio/optimize`) is open to everyone during the beta. Talk to a professional

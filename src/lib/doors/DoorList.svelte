@@ -14,7 +14,6 @@
 		loading = false,
 		saving = false,
 		unfinished = 0,
-		notice = '',
 		onsheet
 	} = $props();
 
@@ -30,6 +29,7 @@
 
 <section class="doors" aria-label="My doors">
 	<div class="doors__head">
+		<h2>Detailed look</h2>
 		{#if editable}
 			<SegmentedControl
 				fit
@@ -45,11 +45,8 @@
 					{unfinished ? 'Finish import' : 'Import portfolio'}
 				</Button>
 			</div>
-		{:else}
-			<h2>Properties</h2>
 		{/if}
 	</div>
-	{#if notice}<p class="doors__notice" role="status">{notice}</p>{/if}
 	{#if unfinished && editable}
 		<p class="doors__notice">
 			{unfinished} from your spreadsheet still {unfinished === 1 ? 'needs' : 'need'} a few details.

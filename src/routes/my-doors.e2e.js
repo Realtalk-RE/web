@@ -8,7 +8,12 @@ const FILE = `Address,City,State,Current value,Purchase price,Monthly rent,Prope
 Total,,,400000,300000,2500,,,,
 `;
 
-const row = (page, address) => page.getByRole('row').filter({ hasText: address });
+const row = (page, address) =>
+	page
+		.getByRole('region', { name: 'My doors', exact: true })
+		.last()
+		.getByRole('row')
+		.filter({ hasText: address });
 
 async function typeInto(page, label, value) {
 	const box = page.getByLabel(label, { exact: true });
@@ -46,6 +51,7 @@ test('a house typed in by hand keeps the suggested costs and lands in My doors',
 	await expect(page.getByText('31 Sample Ln added to My doors.')).toBeVisible();
 	await expect(row(page, '31 Sample Ln')).toContainText('No mortgage');
 	await expect(row(page, '31 Sample Ln')).toContainText('$2,500');
+	await expect(page.getByRole('img', { name: /^Value of my portfolio/ })).toHaveCount(0);
 
 	await open(page, '/portfolio');
 	await page.getByRole('button', { name: /Open deal card/ }).click();
@@ -55,6 +61,23 @@ test('a house typed in by hand keeps the suggested costs and lands in My doors',
 	await expect(page.getByRole('link', { name: 'Add your first property' })).toBeVisible();
 	await expect(row(page, '31 Sample Ln')).toHaveCount(0);
 	expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('365000');
+});
+
+test('At a glance sits above Detailed look and says what the graph measures', async ({ page }) => {
+	await page.addInitScript(() => {
+		const original = HTMLCanvasElement.prototype.getContext;
+		HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+			return kind.startsWith('webgl') ? null : original.call(this, kind, ...rest);
+		};
+	});
+	await open(page, '/me/profile?tab=doors');
+	const glance = page.getByRole('region', { name: 'At a glance' });
+	await expect(glance.getByText('Loans and cash flow aren’t counted.')).toBeVisible({
+		timeout: HYDRATED_MS
+	});
+	await expect(glance.getByRole('img', { name: /^Value of demo portfolio/ })).toBeVisible();
+	const detail = page.getByRole('heading', { name: 'Detailed look' });
+	expect((await glance.boundingBox()).y).toBeLessThan((await detail.boundingBox()).y);
 });
 
 test('an imported spreadsheet skips private columns and stays in sync in both displays', async ({
