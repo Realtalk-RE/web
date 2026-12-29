@@ -36,6 +36,7 @@ export const MAP_TABS = [
 export const FUNNEL_TABS = [
 	{ id: 'pipeline', label: 'Pipeline', href: '/deals', icon: 'grid' },
 	{ id: 'services', label: 'Support services', href: '/services', icon: 'briefcase' },
+	{ id: 'my-doors', label: 'My doors', href: '/me/profile?tab=doors', icon: 'home' },
 	{ id: 'watchlist', label: 'Watchlist', href: '/track', icon: 'eye' }
 ];
 
