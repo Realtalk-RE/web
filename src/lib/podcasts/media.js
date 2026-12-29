@@ -1,11 +1,14 @@
 import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
 
-export const MOVED_TABS = {
-	books: '/learn?view=books',
-	freebies: '/learn?view=freebies',
-	partners: '/companies',
-	social: '/podcasts#social'
-};
+export const MEDIA_TABS = [
+	{ id: 'podcasts', label: 'Podcasts', icon: 'podcasts' },
+	{ id: 'books', label: 'Books', icon: 'book' },
+	{ id: 'freebies', label: 'Freebies', icon: 'download' },
+	{ id: 'social', label: 'Social media', icon: 'chat' },
+	{ id: 'partners', label: 'Partners', icon: 'people' }
+];
+
+export const mediaTab = (id) => (MEDIA_TABS.some((tab) => tab.id === id) ? id : MEDIA_TABS[0].id);
 
 const book = (id, name, note, more = {}) => ({
 	id,

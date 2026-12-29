@@ -13,7 +13,7 @@
 	title="Our companies"
 	intro="David Greene owns RealTalk, its podcast network and the companies below. The Spartan League is a faith group he leads. Using them is always your choice."
 >
-	<MediaPanel tab="partners" />
+	<MediaPanel tab="partners" headless />
 	<SectionHead title="What this means for you" />
 	<MarkList items={companyTerms} />
 	<p class="updated">Last updated {LEGAL_UPDATED}</p>

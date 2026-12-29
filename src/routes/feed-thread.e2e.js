@@ -183,7 +183,11 @@ for (const width of [390, 1440])
 		const post = page.getByText('Closed on five acres');
 		await expect(post).toHaveCount(1);
 		await expect(post).toBeInViewport();
-		const trending = await page.getByText('Trending in').boundingBox();
-		expect((await post.boundingBox()).y).toBeLessThan(trending.y);
+		const trending = await page.getByText('Trending in').elementHandle();
+		const gap = await post.evaluate(
+			(el, other) => other.getBoundingClientRect().top - el.getBoundingClientRect().top,
+			trending
+		);
+		expect(gap).toBeGreaterThan(0);
 		expect(reads.length).toBe(1);
 	});

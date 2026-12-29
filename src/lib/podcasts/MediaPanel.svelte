@@ -5,23 +5,28 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import GuideGrid from '#lib/GuideGrid.svelte';
+	import Seo from '#lib/Seo.svelte';
+	import { OWNERSHIP_ADVISORY } from '#lib/companies.js';
 	import { BOOKS, PARTNERS, SOCIALS } from './media.js';
 
-	let { tab } = $props();
+	let { tab, headless = false } = $props();
 
 	const HEADS = {
 		books: { title: 'Books', note: 'David Greene’s books, with a free summary of each.' },
 		freebies: { title: 'Freebies', note: 'Free PDFs from David Greene’s books and shows.' },
-		social: { title: 'Social media', note: 'Follow David between episodes.' }
+		social: { title: 'Social media', note: 'Follow David between episodes.' },
+		partners: { title: 'Partners', note: OWNERSHIP_ADVISORY }
 	};
 
 	const head = $derived(HEADS[tab]);
 </script>
 
-<section class="media">
-	{#if head}
+{#if !headless}<Seo title={head.title} description={head.note} />{/if}
+
+<section class="media" class:media--tab={!headless}>
+	{#if !headless}
 		<div>
-			<SectionHead title={head.title} level={2} />
+			<SectionHead title={head.title} level={1} size="display" />
 			<p class="media__note">{head.note}</p>
 		</div>
 	{/if}
@@ -114,6 +119,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-5);
+	}
+	@media (min-width: 768px) {
+		.media--tab {
+			margin-inline: calc(var(--rt-space-4) - var(--rt-gutter));
+		}
 	}
 	.media__note,
 	.media__card p,

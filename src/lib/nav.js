@@ -88,8 +88,6 @@ const MENU_ITEMS = {
 	],
 	learn: [
 		{ label: 'Your learning path', href: '/learn' },
-		{ label: 'Books', href: '/learn?view=books' },
-		{ label: 'Freebies', href: '/learn?view=freebies' },
 		{ label: 'Ways to invest', href: '/learn/strategies' },
 		{ label: 'Analyzing a deal', href: '/learn/deal-analysis' },
 		{ label: 'Financing', href: '/learn/financing' },
@@ -104,6 +102,8 @@ const MENU_ITEMS = {
 	],
 	podcasts: [
 		{ label: 'All episodes', href: '/podcasts' },
+		{ label: 'Books', href: '/podcasts?tab=books' },
+		{ label: 'Freebies', href: '/podcasts?tab=freebies' },
 		{ label: 'The Greene Room (live)', href: '/live' },
 		{ label: 'Behind the Shine', href: '/behind-the-shine' }
 	]

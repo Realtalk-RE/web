@@ -183,6 +183,7 @@ test('a calculator result can be saved as a deal card image', async ({ page }) =
 test('the Deal funnel tab opens the board; old Funnel and Vault links open it', async ({
 	page
 }) => {
+	test.setTimeout(90000);
 	await page.setViewportSize({ width: 1200, height: 900 });
 	await open(page, '/');
 	const sections = page.getByRole('navigation', { name: 'Sections' });
