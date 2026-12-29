@@ -1,6 +1,5 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
-	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
@@ -67,13 +66,16 @@
 	description="Estimate what a home rents for from its address, its ZIP code and similar rentals nearby."
 />
 
-<PageSheet
-	title="Estimators"
-	intro="What it could rent for, and what it costs to fix."
-	ruled={false}
->
-	{#snippet toolbar()}<EstimatorTabs active="rent" />{/snippet}
+<main class="rent-page">
+	<EstimatorTabs active="rent" />
 	<div class="rent">
+		<header class="rent__head">
+			<SectionHead title="Rent estimator" level={1} size="display" />
+			<p>
+				What a home could rent for each month, from its address, its ZIP code and similar rentals
+				nearby.
+			</p>
+		</header>
 		<section class="rent__section" aria-labelledby="rent-place">
 			<div id="rent-place"><SectionHead title="Where’s the rental?" level={2} /></div>
 			<form class="rent__form" onsubmit={look}>
@@ -152,16 +154,30 @@
 			<div><Button variant="tint" href={dealHref}>Use {money(best)} in Cash flow</Button></div>
 		{/if}
 	</div>
-</PageSheet>
+</main>
 
 <style>
+	.rent-page {
+		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
+		font-family: var(--rt-font-family);
+		color: var(--rt-ink);
+	}
+	.rent-page .rent {
+		margin: var(--rt-space-6) auto 0;
+	}
+	.rent__head p {
+		margin: 0;
+		max-width: var(--rt-width-read);
+		color: var(--rt-ink-2);
+	}
 	.rent {
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-6);
-		max-width: var(--rt-width-read);
+		max-width: 76rem;
 	}
 	.rent__section {
+		max-width: var(--rt-width-read);
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-3);

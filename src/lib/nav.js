@@ -35,8 +35,8 @@ export const MAP_TABS = [
 ];
 
 export const ESTIMATORS = [
-	{ id: 'rent', label: 'Rent estimator', href: '/estimators/rent' },
-	{ id: 'rehab', label: 'Rehab estimator', href: '/analyze/rehab' }
+	{ id: 'rent', label: 'Rent estimator', href: '/estimators/rent', icon: 'home' },
+	{ id: 'rehab', label: 'Rehab estimator', href: '/analyze/rehab', icon: 'receipt' }
 ];
 
 export const FUNNEL_TABS = [

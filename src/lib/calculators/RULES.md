@@ -909,7 +909,7 @@ The bar under the questions can only say a deal makes money or loses money, so `
 
 ## Estimators tab
 
-- **Estimators** sits right after Calculators in the menu and holds the Rent estimator (`/estimators/rent`) and the Rehab estimator, which keeps its `/analyze/rehab` address so saved links work.
+- **Estimators** sits right after Calculators in the menu and holds the Rent estimator (`/estimators/rent`) and the Rehab estimator, which keeps its `/analyze/rehab` address so saved links work. They are two separate tools: the same two option buttons sit at the very top of both pages (`EstimatorTabs.svelte`), and each page has its own title.
 - **Rent estimator:** a ZIP and bedrooms show HUD's fair market rent, labeled as a starting point because it includes utilities. A full address also asks our server for RentCast's estimate; that needs the member signed in and `RENTCAST_API_KEY` on the server. Three or more rents the member types give the median as the estimate, plus the average and the middle half (25th to 75th percentile).
 - **Gray rent suggestion** (`rentGuess.js`): once a signed-in member enters a full address with a ZIP, RentCast's estimate shows in gray in the rent box of Cash flow, BRRRR and Better Than Cash Flow, in each unit's box of Small multifamily, and as Section 8's market rent. Next keeps it. A building with more than one unit gets no whole-house suggestion, because RentCast prices one unit. House hack, short-term and mid-term get none.
 - **Use in Cash flow** sends the best one we have: the member's own rentals first, then RentCast, then HUD.

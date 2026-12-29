@@ -1130,9 +1130,7 @@
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
 	}
 	.calculator__estimators {
-		display: flex;
-		max-width: var(--rt-width-max);
-		margin: 0 auto var(--rt-space-5);
+		margin: 0 auto;
 	}
 	.calculator__funnel {
 		max-width: var(--rt-width-max);
