@@ -77,6 +77,7 @@
 	import AllFields from '../AllFields.svelte';
 	import QuickCalc from '../QuickCalc.svelte';
 	import { keepSuggestion } from '#lib/calculators/keepSuggestion.js';
+	import { showsResultBar } from '#lib/calculators/resultBar.js';
 	import { marketRates } from '#lib/calculators/marketLookup.js';
 	import { roundGuess } from '#lib/calculators/marketRates.js';
 	import DealStepBar from '../DealStepBar.svelte';
@@ -752,7 +753,7 @@
 				forumName={forumName(calculator.id)}
 				sourcesLabel={calculator.sources ? 'See which are our estimates' : 'Sources'}
 				sourcesHref={calculator.sources ? '#where-from' : '/trust'}
-				bar={calculator.id !== 'rehab'}
+				bar={showsResultBar(calculator.id)}
 				locked={!!gate}
 				{tabs}
 				tab={calculator.id}

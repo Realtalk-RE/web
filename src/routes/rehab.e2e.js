@@ -25,3 +25,15 @@ test('the Rehab estimator asks a depth per room and never calls a cost a profit'
 	await expect(page.locator('.rt-receipt')).toContainText('Overhead and profit · 43%');
 	await expect(page.getByText('This deal makes money')).toHaveCount(0);
 });
+
+test('a calculator that shows a cost has no profit bar, and a deal still does', async ({
+	page
+}) => {
+	for (const id of ['taxes', 'home-cost', 'afford', 'freedom-number']) {
+		await page.goto(`/analyze/${id}`);
+		await expect(page.locator('.rt-calc-step__question').first()).toBeVisible();
+		await expect(page.locator('.rt-calc-bar')).toHaveCount(0);
+	}
+	await page.goto('/analyze/commercial');
+	await expect(page.locator('.rt-calc-bar')).toBeVisible();
+});

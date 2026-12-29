@@ -810,6 +810,10 @@ question (or its boxes in All at once), scrolled into view. Run again and the
 button reads Remove / Use a regular loan, with “In your numbers now.” Removing
 one reprints the receipt without it. Elite’s Make it work sits under this panel.
 
+## Result bar
+
+The bar under the questions can only say a deal makes money or loses money, so `resultBar.js` lists the calculators where that's true (plus Cap rate and DSCR, which show their own note). Costs, budgets, limits and comparisons go without it; their receipt shows the total and the Share button. A new calculator has no bar until it's added to that list.
+
 ## Rehab estimator: pick the parts of the house
 
 - Above the questions, **What's in the rehab?** is a row of buttons, one per part of the house (`REHAB_SECTIONS` in `planning.js`). The user turns on every part they're redoing and only those questions show (`stepsFor`). ZIP, house size, bedrooms, bathrooms, local labor, contractor overhead and profit, and contingency are always asked. Answers to hidden questions are ignored in the math. The picks are saved as `sections` (comma list).
