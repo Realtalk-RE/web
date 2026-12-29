@@ -34,9 +34,9 @@ export const MAP_TABS = [
 ];
 
 export const FUNNEL_TABS = [
-	{ id: 'pipeline', label: 'Pipeline', href: '/deals', icon: 'grid' },
-	{ id: 'services', label: 'Support services', href: '/services', icon: 'briefcase' },
+	{ id: 'pipeline', label: 'Deal pipeline', href: '/deals', icon: 'grid' },
 	{ id: 'my-doors', label: 'My doors', href: '/me/profile?tab=doors', icon: 'home' },
+	{ id: 'services', label: 'Support services', href: '/services', icon: 'briefcase' },
 	{ id: 'watchlist', label: 'Watchlist', href: '/track', icon: 'eye' }
 ];
 
@@ -70,12 +70,13 @@ const MENU_ITEMS = {
 		calc('saved', 'Saved calculations')
 	],
 	doors: [
-		{ label: 'Pipeline', href: '/deals' },
+		{ label: 'Deal pipeline', href: '/deals' },
 		...DEAL_STAGES.map((stage) => ({
 			label: stage.label,
 			href: `/deals/stage/${stage.id}`,
 			step: true
 		})),
+		{ label: 'My doors', href: '/me/profile?tab=doors' },
 		{ label: 'Support services', href: '/services' },
 		{ label: 'Wishlist', href: '/wishlist' }
 	],
@@ -209,7 +210,6 @@ export const MENU = SECTIONS.filter((s) => MENU_ITEMS[s.id]).map((s) => ({
 
 export const MENU_EXTRAS = [
 	...(featureOn('rates') ? [{ label: 'Today’s rates', href: '/rates' }] : []),
-	PAGES.doors,
 	PAGES.guides,
 	PAGES.ask,
 	PAGES.mentorship,

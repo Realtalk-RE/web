@@ -5,7 +5,7 @@
 	let { data } = $props();
 </script>
 
-<svelte:head><title>{data.label} · Pipeline · RealTalk</title></svelte:head>
+<svelte:head><title>{data.label} · Deal pipeline · RealTalk</title></svelte:head>
 
 <DealsSheet active="pipeline" title="" ruled={false}>
 	{#key data.stage}

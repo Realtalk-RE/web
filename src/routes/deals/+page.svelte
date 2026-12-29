@@ -20,7 +20,7 @@
 
 <svelte:window onhashchange={() => showStage()} />
 
-<svelte:head><title>Pipeline · RealTalk</title></svelte:head>
+<svelte:head><title>Deal pipeline · RealTalk</title></svelte:head>
 
 <DealsSheet
 	active="pipeline"

@@ -23,11 +23,12 @@ test('the menu skips Feed, and keeps the other tabs in tab order', () => {
 	for (const group of MENU) assert.ok(group.items.length, group.label);
 });
 
-test('Deal funnel holds the pipeline, its stages and Support services', () => {
+test('Deal funnel holds the pipeline, its stages, My doors and Support services', () => {
 	const funnel = MENU.find((group) => group.id === 'doors');
 	const labels = funnel.items.map((item) => item.label);
-	assert.ok(labels.indexOf('Pipeline') < labels.indexOf('Support services'));
-	assert.ok(!labels.includes('My doors'));
+	assert.ok(labels.indexOf('Deal pipeline') < labels.indexOf('Support services'));
+	assert.ok(labels.indexOf('Deal pipeline') < labels.indexOf('My doors'));
+	assert.ok(labels.indexOf('My doors') < labels.indexOf('Support services'));
 	for (const stage of DEAL_STAGES) {
 		assert.ok(funnel.items.some((item) => item.href === `/deals/stage/${stage.id}` && item.step));
 	}
@@ -41,9 +42,9 @@ test('the Deal funnel pages share their tabs, My doors opens the profile and Wat
 	assert.deepEqual(
 		FUNNEL_TABS.map((tab) => [tab.label, tab.href]),
 		[
-			['Pipeline', '/deals'],
-			['Support services', '/services'],
+			['Deal pipeline', '/deals'],
 			['My doors', '/me/profile?tab=doors'],
+			['Support services', '/services'],
 			['Watchlist', '/track']
 		]
 	);
@@ -62,12 +63,16 @@ test('today’s rates show with the other pages only once they are switched on',
 	);
 });
 
-test('Map lists Markets, and My doors is a profile page, not a tab', () => {
+test('Map lists Markets, and My doors opens in the profile, not as a main tab', () => {
 	const map = MENU.find((group) => group.id === 'map');
 	assert.ok(map.items.some((item) => item.label === 'Markets' && item.href === '/map/markets'));
 	assert.equal(SECTIONS.find((section) => section.id === 'doors').label, 'Deal funnel');
 	assert.ok(!SECTIONS.some((section) => section.label === 'My doors'));
-	assert.equal(MENU_EXTRAS.find((item) => item.label === 'My doors').href, '/me/profile?tab=doors');
+	const funnel = MENU.find((group) => group.id === 'doors');
+	assert.equal(
+		funnel.items.find((item) => item.label === 'My doors').href,
+		'/me/profile?tab=doors'
+	);
 });
 
 test('no link shows twice in the menu', () => {
