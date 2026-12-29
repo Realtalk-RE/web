@@ -7,6 +7,7 @@
 		cashReturn,
 		dealWorks,
 		highestWorking,
+		pickedReturn,
 		priceAt,
 		priceRange,
 		ruleFor
@@ -15,6 +16,8 @@
 	let {
 		calculator,
 		values = $bindable(),
+		picked = $bindable(null),
+		rule = ruleFor(calculator),
 		adjust = (next) => next,
 		measure = cashReturn,
 		works = dealWorks
@@ -36,19 +39,25 @@
 	const after = $derived(returnFor(offset));
 	const price = $derived(priceFor(offset));
 	const limit = $derived(
-		before ? highestWorking(start, range, (n) => works(calculator, withPrice(n))) : null
+		before && rule ? highestWorking(start, range, (n) => works(calculator, withPrice(n))) : null
 	);
 	const fits = $derived(
 		limit === null ? null : { price: priceFor(limit), result: returnFor(limit) }
 	);
-	const fails = $derived(!!before && !works(calculator, offset ? withPrice(price) : values));
+	const fails = $derived(
+		!!before && !!rule && !works(calculator, offset ? withPrice(price) : values)
+	);
 	const shown = $derived(fails ? fits : { price, result: after });
+
+	$effect(() => {
+		picked = offset ? pickedReturn(before, after) : null;
+	});
 
 	const money = (n) => formatValue(n, 'money');
 	const percent = (n) => formatValue(n, 'percent');
 	const spoken = (n) => {
 		const found = returnFor(n);
-		return `${money(priceFor(n))}${found ? `, ${percent(found.value)} cash-on-cash` : ''}${n > (limit ?? -Infinity) ? ', doesn’t work' : ''}`;
+		return `${money(priceFor(n))}${found ? `, ${percent(found.value)} cash-on-cash` : ''}${rule && n > (limit ?? -Infinity) ? ', doesn’t work' : ''}`;
 	};
 </script>
 
@@ -58,8 +67,9 @@
 			<div class="price-slider__words">
 				<h2 id="price-slider-title">What if you paid a different price?</h2>
 				<p>
-					Drag the bar to change the house price. A price that doesn’t work is crossed out, next to
-					what it needs to be.
+					{rule
+						? 'Drag the bar to change the house price. A price that doesn’t work is crossed out, next to what it needs to be.'
+						: 'Drag the bar to pick a price and watch your return change.'}
 				</p>
 			</div>
 			<dl class="price-slider__figures">
@@ -93,12 +103,14 @@
 			/>
 			<p class="price-slider__note">
 				{#if fails && fits}
-					{money(price)} doesn’t work. To {ruleFor(calculator)}, the price needs to be {money(
-						fits.price
-					)} or less.
+					{money(price)} doesn’t work. To {rule}, the price needs to be {money(fits.price)} or less.
 				{:else if fails}
 					{money(price)} doesn’t work, and a lower price alone won’t fix it. The rent or the loan has
 					to change too.
+				{:else if !rule && offset && after}
+					At {money(price)} your return goes from {percent(before.value)} to {percent(after.value)}.
+				{:else if !rule}
+					Right now you earn {percent(before.value)} on the cash you put in.
 				{:else if offset && after}
 					{money(price)} works. It moves your return from {percent(before.value)} to {percent(
 						after.value

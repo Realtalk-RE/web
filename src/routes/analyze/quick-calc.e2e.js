@@ -254,13 +254,20 @@ test('dragging the price bar moves the return and can be put in the numbers', as
 	await expect(card.getByRole('button', { name: 'Back to my price' })).toBeDisabled();
 });
 
-test('a price that does not work is crossed out beside the price that does', async ({ page }) => {
+test('the return picked on the price bar becomes the Make it work goal', async ({ page }) => {
 	await open(page, filled.replace('price=100000', 'price=500000'));
 	const card = page.getByRole('region', { name: 'What if you paid a different price?' });
-	await expect(card.locator('dd s').first()).toHaveText('$500,000');
-	const needed = await card.locator('dd b').first().innerText();
-	await card.getByRole('button', { name: `Use ${needed}` }).click();
+	const bar = card.getByRole('slider', { name: 'House price' });
+	const button = page.getByRole('button', { name: 'Make it work!' });
 	await expect(card.locator('dd s')).toHaveCount(0);
-	await expect(card.locator('dd b').first()).toHaveText(needed);
-	await expect(card).toContainText('Your price works.');
+	expect((await card.boundingBox()).y).toBeLessThan((await button.boundingBox()).y);
+	await bar.focus();
+	for (let n = 0; n < 30; n++) await page.keyboard.press('ArrowLeft');
+	const picked = parseFloat(await card.locator('dd b').last().innerText());
+	await button.click();
+	const goal = parseFloat(await page.getByLabel('Return you want (%)').inputValue());
+	expect(Math.abs(goal - picked)).toBeLessThanOrEqual(0.11);
+	await card.getByRole('button', { name: 'Back to my price' }).click();
+	await expect(card.locator('dd s').first()).toHaveText('$500,000');
+	await expect(card).toContainText(`To earn ${goal}% on price alone`);
 });

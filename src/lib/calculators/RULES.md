@@ -595,13 +595,11 @@ downloads, so the download has to be done by hand.
 
 ## 13. Make it work (Elite)
 
-A **Make it work** card sits right under the receipt on Cash Flow (long
-term), Mid-term, Short-term, Section 8 cash flow, Small multifamily and
-Commercial, and Flip profit (`makeItWork.js`, `MakeItWork.svelte`). It's built to be seen: a
-blue-outlined, raised card that leads with what the deal earns now ("Counting
-closing costs, this deal earns 6.0% on your cash. Want more?") and a primary
-**Make it work!** button. That figure counts 3% closing, so it runs a little
-under the receipt's Cash-on-cash, which counts only the down payment.
+A **Make it work!** button sits right under the price bar (see “Drag the price”) on Cash
+Flow (long term), Mid-term, Short-term, Section 8 cash flow, Small multifamily, Commercial,
+BRRRR and Flip (`makeItWork.js`, `MakeItWork.svelte`, both held by `FixDeal.svelte`). It goes
+deeper than price, and the line under it names the changes it looks at. The return picked on
+the price bar is carried in as the goal.
 
 **Three free tries, then Elite.** Everyone gets 3 tries (`FREE_TRIES`); the
 card shows "3 free tries left", "2 free tries left", and so on. A try is used
@@ -628,30 +626,56 @@ box to change it. Switching tabs answers again at that tab's suggestion.
   - **Offer price**: the highest offer that hits the goal. The house is still
     worth the price entered, so on Equity it also says how much equity you get
     on day one.
-  - **Interest rate, bought down**: 1/8% steps, one point (1% of the loan) per
-    0.25% off, up to 4 points. The points are added to cash in, since they're
-    paid at closing. It says what the points cost and whether a seller credit
-    (up to 2% of the price) could pay for them. If 4 points isn't enough it
-    says so.
+  - **Interest rate, bought down**: 1/8% steps, 1.5 points (1.5% of the loan)
+    per 0.25% off (`POINTS_PER_QUARTER`), up to 4 points, so at most 5/8% off.
+    The points are added to cash in, since they're paid at closing, and **Try
+    it** adds them to the Closing costs box too. It says what the points cost
+    and whether a seller credit (up to 2% of the price) could pay for them. If
+    the most points allowed isn't enough it says so.
   - **Rent** (cash flow only): the rent needed, with ideas for the extra
     income (a bedroom or ADU, laundry, storage, parking, pet fees).
   - **Down payment** (equity only): less down, no lower than 15%, with what
     cash flow becomes.
   - **A mix** (cash flow only): a lower offer plus a 2% seller credit spent on
     points.
+- On the Cash flow page the button shows as soon as there is a result. **Fix my numbers** in
+  the verdict window is separate.
+- **The combined plan** (`makeItWorkPlan.js`, Cash Flow calculator with the
+  Cash flow goal). Instead of separate changes it builds one plan, in this
+  order, and stops as soon as the goal is met:
+  1. **Seller credit**: 2% of the offer, spent on as much rate buydown as it
+     covers. What's left goes to closing costs.
+  2. **Income**, only what the member says yes to. **Short-term rental** asks
+     for the nightly rate, nights booked (65%), running costs ($1,300 a month)
+     and furniture ($28,000), and takes out a 20% manager. **ADU** asks for the
+     build cost and rent. Furniture and the build count as cash in. A change
+     that lowers the return, or that isn't needed, is left out and says so.
+  3. **Price** last, only as far as the goal still needs. More than 15% under
+     is called a long shot. If no price gets there it shows 15% under as the
+     closest.
+
+  Every step shows what it adds to the return and has a switch. One **Try it**
+  puts the whole plan in the boxes: points, furniture and the ADU build go in
+  Closing costs, and short-term income goes in Rent after the manager and
+  running costs, with Vacancy and Property management set to 0.
+
 - **Already there?** It says so, and on Cash flow shows **The most you could
   offer** and still hit the goal, as room to negotiate. (Not on Equity:
   paying over value costs equity on day one.)
 - **No one change gets there?** It puts them together: a lower offer with a
-  full 4-point buydown (plus 15% down on Equity), as one **Try it**. If even
+  full buydown (plus 15% down on Equity), as one **Try it**. If even
   that can't reach the goal, it shows **The closest we can get** (15% under,
   full buydown, 15% down on Equity, 10% more rent on Cash flow), what that
   earns, and suggests it as the goal.
+- **BRRRR** aims for **Cash flow** (a year of cash flow after the refi ÷ the cash first put
+  in, suggested 8%) or **Cash back** (suggested $0 left in the deal). It can change the
+  **Offer price**, **Rehab budget**, **Refi rate, bought down** (the points come out of the
+  cash back) and **Rent, with an added unit**. The cost to build that unit isn’t counted, and
+  it says to add it to the rehab. If no one change works it puts a 15% leaner rehab, a lower
+  offer and a full buydown together, or shows the closest it gets.
 - **Flips** aim for **Profit** (suggested $30,000) or **Return on cost**
-  (suggested 15%). On the Cash flow page the card shows under the Flip result once
-  the price, rehab and sale price are answered. A losing flip reads "This flip
-  loses $X. Let's see what has to change."; a profitable one reads "This flip
-  makes $X… Want more?" and offers **Costs to sell** at 5% of the sale price
+  (suggested 15%). On the Cash flow page the button shows under the Flip result once
+  the price, rehab and sale price are answered. A profitable flip offers **Costs to sell** at 5% of the sale price
   (with how much more you'd keep) next to the most you could offer. When it's opened it reviews
   the three things to adjust, in this order:
   - **Purchase price** against the 70% rule (70% of the sale price minus rehab).
@@ -713,10 +737,13 @@ result with **What if you paid a different price?** (`priceSlider.js`,
 `PriceSlider.svelte`), in the same well as our ads.
 
 - The bar starts at the member's price and runs about 40% either way, in round steps.
+- **Where Make it work can help (not flips), the bar has no goal of its own.** It shows only
+  the price and the return until Make it work opens. From then on it uses that goal, on price
+  alone, so the two never disagree about what works.
 - **A price that doesn't work is crossed out**, with its return, next to the highest
-  price that works and the return there. The note says the same in words. "Works" is the
-  page's own verdict: $200 a month on Cash flow, all cash back on BRRRR, living free on
-  House hack, 1.25 on DSCR, not losing money on the rest. Prices go down to 30% of what
+  price that works and the return there. The note says the same in words. On the other
+  calculators "works" is the page's own verdict: living free on House hack, 1.25 on DSCR,
+  not losing money on the rest. Prices go down to 30% of what
   they typed; if none works, it says the rent or loan has to change too.
 - Dragging shows the new price and its cash-on-cash return. Down payment %, rate and
   rent hold still; blank tax, insurance, closing costs and PMI follow the price.

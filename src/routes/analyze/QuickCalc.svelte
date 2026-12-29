@@ -44,9 +44,8 @@
 	import SalePriceHelp from './SalePriceHelp.svelte';
 	import { dragScroll } from '#lib/dragScroll.js';
 	import DealNext from './DealNext.svelte';
-	import { featureOn } from '#lib/features.js';
-	import PriceSlider from './PriceSlider.svelte';
-	import { cashReturn, dealWorks } from '#lib/calculators/priceSlider.js';
+	import FixDeal from './FixDeal.svelte';
+	import { canMakeItWork } from '#lib/calculators/makeItWork.js';
 	import { addedSpaceValue } from '#lib/calculators/addedSpace.js';
 	import { loanFor } from '#lib/calculators/loan.js';
 	import { stateFrom } from '#lib/calculators/costs.js';
@@ -57,6 +56,7 @@
 		calculator,
 		values = $bindable(),
 		method = $bindable(''),
+		elite = false,
 		runs = $bindable(0),
 		forumName = '',
 		onpost,
@@ -393,6 +393,11 @@
 		});
 	});
 	const ready = $derived(missing.length === 0);
+	let fixedFor = $state('');
+	$effect(() => {
+		if (ready) fixedFor = methodId;
+	});
+	const fixing = $derived(fixedFor === methodId && canMakeItWork(current));
 	const nextEmpty = $derived(
 		order.slice(index + 1).find((f) => (f.optional ? !has(f.key) : !filled(f)))
 	);
@@ -841,13 +846,6 @@
 	onMount(() => {
 		member = isPlusMember();
 	});
-	function returnAt(calc, next) {
-		if (calc.id !== calculator.id) return cashReturn(calc, next);
-		const at = evaluateDeal(next);
-		return at.cashIn > 0 ? { value: at.cashOnCash, label: 'Cash-on-cash return' } : null;
-	}
-	const worksAt = (calc, next) =>
-		calc.id === calculator.id ? evaluateDeal(next).good : dealWorks(calc, next);
 	const everyResult = $derived(
 		methods.map((m) => {
 			const outcome = outcomes[m.id];
@@ -1255,6 +1253,7 @@
 			return;
 		}
 		finished = true;
+		padOpen = false;
 		showResult();
 	}
 
@@ -1281,6 +1280,7 @@
 			if (ready) {
 				keyClick();
 				finished = true;
+				padOpen = false;
 				showResult();
 			} else edit(missing[0].key);
 			return;
@@ -1774,8 +1774,13 @@
 		<DealNext good={ready && resultGood} title={dealNextTitle} />
 	</section>
 
-	{#if ideas.length || ready}
+	{#if ideas.length || ready || fixing}
 		<section class="quick__ideas" aria-label="Ways to improve">
+			{#if ready || fixing}
+				{#key current.id}
+					<FixDeal calculator={current} bind:values {ready} {elite} {runs} />
+				{/key}
+			{/if}
 			{#if ideas.length}
 				<h2 class="quick__ideas-title">Ways to improve</h2>
 				<ul class="quick__rows">
@@ -1796,9 +1801,6 @@
 				<div class="quick__funnel">
 					<AddToFunnel calculator={current} {values} label={cardLabel} onsave={() => keepDeal()} />
 				</div>
-				{#if featureOn('priceBar')}
-					<PriceSlider calculator={current} bind:values measure={returnAt} works={worksAt} />
-				{/if}
 			{/if}
 		</section>
 	{/if}

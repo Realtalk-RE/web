@@ -1,3 +1,5 @@
+import { returns } from './makeItWork.js';
+
 const STEPS_EACH_WAY = 40;
 const REACH = 0.4;
 const LOWEST_SHARE = 0.3;
@@ -72,3 +74,20 @@ export function cashReturn(calculator, values) {
 		return null;
 	}
 }
+
+const ROUNDING = 0.05;
+
+export function dealReturn(calculator, values) {
+	if (calculator.id === 'brrrr') return cashReturn(calculator, values);
+	if (!(Number(values.price) > 0)) return null;
+	const { cash } = returns(calculator, values);
+	return Number.isFinite(cash)
+		? { value: cash, label: 'Cash-on-cash, closing costs counted' }
+		: null;
+}
+
+export const meetsGoal = (calculator, values, goal) =>
+	goal === null || (dealReturn(calculator, values)?.value ?? -Infinity) >= goal - ROUNDING;
+
+export const pickedReturn = (before, after) =>
+	before && after && after.value > before.value ? Math.floor(after.value * 10) / 10 : null;

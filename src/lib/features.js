@@ -2,7 +2,6 @@ export const FEATURES = {
 	reports: false,
 	notifications: true,
 	rates: false,
-	priceBar: false,
 	textletter: false,
 	channels: false,
 	guideEmails: false,

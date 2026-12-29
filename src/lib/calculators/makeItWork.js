@@ -45,10 +45,15 @@ export const GOALS = {
 };
 export const SUGGESTED_GROWTH = 4;
 
-const SELLER_CREDIT_CAP = 0.02;
-const RATE_PER_POINT = 0.25;
-const MOST_POINTS = 4;
-const LOWEST_PRICE = 0.3;
+export const SELLER_CREDIT_CAP = 0.02;
+export const POINTS_PER_QUARTER = 1.5;
+const RATE_PER_POINT = 0.25 / POINTS_PER_QUARTER;
+export const MOST_POINTS = 4;
+export const MOST_EIGHTHS = Math.floor(MOST_POINTS * RATE_PER_POINT * 8);
+export const pointsFor = (eighths) => (eighths / 2) * POINTS_PER_QUARTER;
+const FULL_CUT = MOST_EIGHTHS / 8;
+const FULL_POINTS = pointsFor(MOST_EIGHTHS);
+export const LOWEST_PRICE = 0.3;
 const LOWEST_DOWN = 15;
 
 const SOLVABLE = {
@@ -60,8 +65,16 @@ const SOLVABLE = {
 	commercial: { rent: 'rent', yearly: true, term: 'amort' }
 };
 
-export const canMakeItWork = (c) => !!c && (c.id in SOLVABLE || c.id === 'flip');
+export const canMakeItWork = (c) => !!c && (c.id in SOLVABLE || isFlip(c) || isBrrrr(c));
 const isFlip = (c) => c?.id === 'flip';
+const isBrrrr = (c) => c?.id === 'brrrr';
+
+const WAYS = {
+	flip: 'purchase price, rehab budget, loan costs and costs to sell',
+	brrrr: 'purchase price, rehab budget, refi rate and added units',
+	'cash-flow': 'offer price, seller credit, rate buydown, short-term rental and added units'
+};
+export const waysFor = (c) => WAYS[c?.id] ?? 'offer price, rate buydown and rent';
 
 const pct = (v) => `${Number.isFinite(v) ? v.toFixed(1) : '0'}%`;
 
@@ -70,27 +83,23 @@ export const FLIP_GOALS = {
 	roc: { label: 'Return on cost', suggest: 15, unit: '%' }
 };
 
+export const BRRRR_GOALS = {
+	cash: GOALS.cash,
+	back: { label: 'Cash back', suggest: 0, unit: '$', ask: 'Cash back you want ($)' }
+};
+
 export const goalsFor = (calculator) =>
-	Object.entries(isFlip(calculator) ? FLIP_GOALS : GOALS).map(([id, g]) => ({
-		id,
-		unit: '%',
-		...g
-	}));
+	Object.entries(isFlip(calculator) ? FLIP_GOALS : isBrrrr(calculator) ? BRRRR_GOALS : GOALS).map(
+		([id, g]) => ({
+			id,
+			unit: '%',
+			...g
+		})
+	);
 
 export function standing(calculator, values, opts = {}) {
+	if (isBrrrr(calculator)) return brrrrReturns(calculator, values);
 	return isFlip(calculator) ? flipReturns(calculator, values) : returns(calculator, values, opts);
-}
-
-export function headline(calculator, now) {
-	if (isFlip(calculator))
-		return Number.isFinite(now.profit) && now.profit < 0
-			? `This flip loses ${money(-now.profit)}. Let’s see what has to change.`
-			: Number.isFinite(now.profit)
-				? `This flip makes ${money(now.profit)}, ${pct(now.roc)} on what it costs. Want more?`
-				: 'Not the profit you want?';
-	return Number.isFinite(now.cash)
-		? `Counting closing costs, this deal earns ${pct(now.cash)} on your cash. Want more?`
-		: 'Not the return you want?';
 }
 
 export function explain(calculator, kind, now) {
@@ -98,6 +107,10 @@ export function explain(calculator, kind, now) {
 		return `Profit is the sale price minus the purchase, rehab, closing to buy and sell and holding costs. Right now: ${money(now.profit)}.`;
 	if (kind === 'roc')
 		return `Return on cost is profit ÷ everything the flip costs (${money(now.spent)} here). Right now: ${pct(now.roc)}.`;
+	if (kind === 'back')
+		return `Cash back is the refi loan minus its closing costs and everything the deal cost. Right now: ${now.back < 0 ? `${money(-now.back)} stays in the deal` : `${money(now.back)} back`}.`;
+	if (isBrrrr(calculator))
+		return `Cash flow return is a year of cash flow after the refi ÷ the cash you first put in. Right now: ${pct(now.cash)} on ${money(now.cashIn)}.`;
 	if (kind === 'cash')
 		return `Cash flow return is a year of cash flow ÷ the cash you put in (down payment, closing costs and any points). Right now: ${pct(now.cash)} on ${money(now.cashIn)}.`;
 	return `Equity return is a year of appreciation plus the loan you pay down ÷ the cash you put in. Right now: ${pct(now.equity)}, about ${money(now.equityGain)} on ${money(now.cashIn)}.`;
@@ -105,13 +118,15 @@ export function explain(calculator, kind, now) {
 
 export function want(kind, target) {
 	if (kind === 'profit') return `To make ${money(target)} profit`;
+	if (kind === 'back')
+		return target > 0 ? `To get ${money(target)} back` : 'To get all your cash back';
 	if (kind === 'roc') return `To earn ${target}% on cost`;
 	return `To earn ${target}% ${kind === 'cash' ? 'cash on cash' : 'a year in equity'}`;
 }
 
-const has = (calculator, key) => !!key && calculator.steps.some((s) => s.key === key);
+export const has = (calculator, key) => !!key && calculator.steps.some((s) => s.key === key);
 
-function numberFor(calculator, values, key) {
+export function numberFor(calculator, values, key) {
 	const v = values[key];
 	if (v !== '' && v != null) return Number(v) || 0;
 	const s = calculator.steps.find((x) => x.key === key);
@@ -165,7 +180,7 @@ export function returns(calculator, values, { value, growth, points = 0, credit 
 	};
 }
 
-function edge(test, lo, hi, wantHigh) {
+export function edge(test, lo, hi, wantHigh) {
 	if (!test(wantHigh ? lo : hi)) return null;
 	if (test(wantHigh ? hi : lo)) return wantHigh ? hi : lo;
 	for (let i = 0; i < 60; i++) {
@@ -178,6 +193,7 @@ function edge(test, lo, hi, wantHigh) {
 
 export function makeItWork(calculator, values, { kind = 'cash', target, growth } = {}) {
 	if (isFlip(calculator)) return makeFlipWork(calculator, values, { kind, target });
+	if (isBrrrr(calculator)) return makeBrrrrWork(calculator, values, { kind, target });
 	const cfg = SOLVABLE[calculator.id] ?? {};
 	const base = Object.fromEntries(calculator.steps.map((s) => [s.key, values[s.key] ?? '']));
 	Object.assign(base, values);
@@ -248,9 +264,9 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 
 	if (has(calculator, 'rate') && now.rate > 1) {
 		let found = null;
-		for (let eighths = 1; eighths <= MOST_POINTS * RATE_PER_POINT * 8; eighths++) {
+		for (let eighths = 1; eighths <= MOST_EIGHTHS; eighths++) {
 			const rate = Math.round((now.rate - eighths / 8) * 1000) / 1000;
-			const points = eighths / 8 / RATE_PER_POINT;
+			const points = pointsFor(eighths);
 			if (meets(at('rate', rate), { points })) {
 				found = { rate, points, cost: now.loan * points * 0.01 };
 				break;
@@ -263,6 +279,7 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 				from: `${now.rate}%`,
 				to: `${found.rate}%`,
 				value: found.rate,
+				set: { rate: found.rate, ...closingWith(calculator, base, now.loan, found.cost) },
 				note: `${found.points.toFixed(2).replace(/\.?0+$/, '')} points, about ${money(found.cost)} more at closing`
 			});
 			const credit = Math.floor((now.price * SELLER_CREDIT_CAP) / 1000) * 1000;
@@ -274,7 +291,7 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 			);
 		} else if (kind === 'cash') {
 			result.tips.push(
-				`A buydown alone can’t get there: even ${MOST_POINTS} points (about ${money(now.loan * MOST_POINTS * 0.01)}) only takes 1% off the rate.`
+				`A buydown alone can’t get there: even ${FULL_POINTS} points (about ${money(now.loan * FULL_POINTS * 0.01)}) only takes ${FULL_CUT}% off the rate.`
 			);
 		}
 	}
@@ -350,19 +367,24 @@ export function makeItWork(calculator, values, { kind = 'cash', target, growth }
 	return result;
 }
 
+export const closingWith = (calculator, values, loan, extra) =>
+	has(calculator, 'loanClosing')
+		? { loanClosing: Math.max(0, Math.round(closingOn(loan, values) + extra)) }
+		: {};
+
 function together(calculator, base, cfg, now, result) {
 	const { kind, target, growth } = result;
 	const worth = now.price;
 	const canRate = has(calculator, 'rate') && now.rate > 1;
-	const rate = canRate
-		? Math.max(0, Math.round((now.rate - MOST_POINTS * RATE_PER_POINT) * 8) / 8)
-		: now.rate;
-	const points = canRate ? MOST_POINTS : 0;
+	const rate = canRate ? Math.max(0, Math.round((now.rate - FULL_CUT) * 1000) / 1000) : now.rate;
+	const points = canRate ? FULL_POINTS : 0;
 	const lessDown = kind === 'equity' && has(calculator, 'down') && now.down > LOWEST_DOWN;
 	const set = { ...(canRate ? { rate } : {}), ...(lessDown ? { down: LOWEST_DOWN } : {}) };
 	const score = (v) => returns(calculator, v, { value: worth, growth, points })[kind];
-	const pointsCost = (price) =>
-		price * (1 - Number(set.down ?? now.down) / 100) * MOST_POINTS * 0.01;
+	const loanAt = (price) => price * (1 - Number(set.down ?? now.down) / 100);
+	const pointsCost = (price) => loanAt(price) * points * 0.01;
+	const closing = (price) =>
+		canRate ? closingWith(calculator, base, loanAt(price), pointsCost(price)) : {};
 	const withRate = (v) => ({ ...base, ...set, ...v });
 
 	if (has(calculator, 'price') && now.price > 0) {
@@ -384,10 +406,10 @@ function together(calculator, base, cfg, now, result) {
 					from: money(now.price),
 					to: money(offer),
 					value: offer,
-					set: { ...set, price: offer },
+					set: { ...set, price: offer, ...closing(offer) },
 					note: [
 						canRate &&
-							`rate ${rate}%, ${MOST_POINTS} points, about ${money(pointsCost(offer))} at closing`,
+							`rate ${rate}%, ${FULL_POINTS} points, about ${money(pointsCost(offer))} at closing`,
 						lessDown && `${LOWEST_DOWN}% down`
 					]
 						.filter(Boolean)
@@ -415,7 +437,7 @@ function together(calculator, base, cfg, now, result) {
 	result.tips.push(
 		`${target}% is out of reach for this deal. If you ${parts.join(', ')}, it earns about ${Number.isFinite(best) ? best.toFixed(1) : '0'}%. Try that as your goal, or pass on this one.`
 	);
-	const changes = { ...set };
+	const changes = { ...set, ...closing(offer ?? now.price) };
 	if (offer) changes.price = offer;
 	if (rentKey) changes[rentKey] = rentTo;
 	return Object.keys(changes).length
@@ -693,6 +715,158 @@ function makeFlipWork(calculator, values, { kind = 'profit', target }) {
 				`That goal is out of reach for this flip. Offering ${money(offer)} with a ${money(leaner)} rehab makes about ${shown(best)}. Try that as your goal, or pass on this one.`
 			);
 		}
+	}
+	return result;
+}
+
+export function brrrrReturns(calculator, values) {
+	const f = calculator.figures(values);
+	return { ...f, cash: ((f.cashFlow * 12) / Math.max(1, f.cashIn)) * 100 };
+}
+
+const LEANER_REHAB = 0.85;
+const DEEP_REHAB_CUT = 0.6;
+const LONG_SHOT_PRICE = 0.85;
+
+function makeBrrrrWork(calculator, values, { kind = 'cash', target }) {
+	const base = { ...values };
+	const now = brrrrReturns(calculator, base);
+	const score = (v) => brrrrReturns(calculator, v)[kind];
+	const withNumbers = (set) => ({
+		...base,
+		...Object.fromEntries(Object.entries(set).map(([k, v]) => [k, String(v)]))
+	});
+	const meets = (set) => score(withNumbers(set)) >= target;
+	const shown = (v) =>
+		kind === 'back' ? (v < 0 ? `${money(-v)} left in` : `${money(v)} back`) : pct(v);
+	const downTo = (n) => Math.floor(n / 1000) * 1000;
+	const result = { kind, target, now: now[kind], levers: [], tips: [] };
+	const boughtDown = (eighths) => {
+		const points = pointsFor(eighths);
+		const cost = now.loan * points * 0.01;
+		return {
+			points,
+			cost,
+			set: {
+				refiRate: Math.round((now.refiRate - eighths / 8) * 1000) / 1000,
+				refiClosing: Math.round(now.refiClosing + cost)
+			}
+		};
+	};
+
+	if (now[kind] >= target) {
+		result.done = true;
+		result.tips.push(
+			kind === 'back'
+				? `This deal already gives you ${money(now.back)} back after the refi.`
+				: `This deal already earns ${pct(now.cash)} on the ${money(now.cashIn)} you first put in.`
+		);
+		const p = edge((x) => meets({ price: x }), now.price, now.price * 2, true);
+		const most = p == null ? null : downTo(p);
+		if (most != null && most > now.price)
+			result.levers.push({
+				key: 'price',
+				label: 'The most you could offer',
+				from: money(now.price),
+				to: money(most),
+				value: most
+			});
+		result.tips.push('Want more? Raise your goal and we’ll show what it takes.');
+		return result;
+	}
+
+	const p = edge((x) => meets({ price: x }), now.price * LOWEST_PRICE, now.price, true);
+	if (p != null) {
+		const offer = downTo(p);
+		result.levers.push({
+			key: 'price',
+			label: 'Offer price',
+			from: money(now.price),
+			to: money(offer),
+			value: offer
+		});
+		result.tips.push(
+			`Offer ${money(offer)} or less, ${money(now.price - offer)} (${Math.round(((now.price - offer) / now.price) * 100)}%) under the price you entered.`
+		);
+	}
+
+	if (now.rehab > 0) {
+		const found = edge((x) => meets({ rehab: x }), 0, now.rehab, true);
+		if (found != null) {
+			const budget = downTo(found);
+			result.levers.push({
+				key: 'rehab',
+				label: 'Rehab budget',
+				from: money(now.rehab),
+				to: money(budget),
+				value: budget,
+				note:
+					budget < now.rehab * DEEP_REHAB_CUT ? 'A cut that deep usually means a smaller job' : ''
+			});
+			result.tips.push(
+				`Bring the rehab to ${money(budget)}: get two more bids and keep the layout. Make sure the smaller job still supports the ${money(now.arv)} value.`
+			);
+		}
+	}
+
+	if (kind === 'cash') {
+		for (let eighths = 1; eighths <= MOST_EIGHTHS && now.refiRate - eighths / 8 >= 1; eighths++) {
+			const { points, cost, set } = boughtDown(eighths);
+			if (!meets(set)) continue;
+			result.levers.push({
+				key: 'refiRate',
+				label: 'Refi rate, bought down',
+				from: `${now.refiRate}%`,
+				to: `${set.refiRate}%`,
+				value: set.refiRate,
+				set,
+				note: `${Math.round(points * 100) / 100} points, about ${money(cost)} less cash back at the refi`
+			});
+			break;
+		}
+		const rent = edge((x) => meets({ rent: x }), now.rent, Math.max(now.rent, 1) * 4, false);
+		if (rent != null && rent > now.rent) {
+			const to = Math.ceil(rent / 10) * 10;
+			result.levers.push({
+				key: 'rent',
+				label: 'Rent, with an added unit',
+				from: money(now.rent),
+				to: money(to),
+				value: to,
+				note: 'Building the unit costs extra, so add it to your rehab'
+			});
+			result.tips.push(
+				`Bring in ${money(to - now.rent)} more a month: an ADU, a second unit or another bedroom. Check rents nearby, and put the cost to build in your rehab budget.`
+			);
+		}
+	}
+
+	if (!result.levers.length) {
+		const set = {
+			...(now.rehab > 0 ? { rehab: downTo(now.rehab * LEANER_REHAB) } : {}),
+			...(kind === 'cash' && now.refiRate > 2 ? boughtDown(MOST_EIGHTHS).set : {})
+		};
+		const words = [
+			set.rehab && `rehab ${money(set.rehab)}`,
+			set.refiRate && `refi rate ${set.refiRate}%`
+		].filter(Boolean);
+		const q = edge((x) => meets({ ...set, price: x }), now.price * LOWEST_PRICE, now.price, true);
+		const offer = downTo(q ?? now.price * LONG_SHOT_PRICE);
+		const best = score(withNumbers({ ...set, price: offer }));
+		result.levers.push({
+			key: 'together',
+			label: q == null ? 'The closest we can get' : 'These changes together',
+			from: q == null ? '' : money(now.price),
+			to: q == null ? shown(best) : money(offer),
+			value: offer,
+			set: { ...set, price: offer },
+			note: [q == null && `offer ${money(offer)}`, ...words].filter(Boolean).join(' · ')
+		});
+		result.tips.push(
+			q == null
+				? `That goal is out of reach for this deal. These changes get you to ${shown(best)}. Try a lower goal, or pass on this one.`
+				: 'No one change gets there, but together they do.'
+		);
 	}
 	return result;
 }

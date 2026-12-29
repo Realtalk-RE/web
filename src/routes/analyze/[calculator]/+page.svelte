@@ -53,9 +53,7 @@
 
 	import { fetchHudRent, HUD_FILLS, HUD_KEYS, rentFor } from '#lib/calculators/hudRent.js';
 	import { fetchLaborCost, LABOR_CALCULATORS } from '#lib/calculators/laborCost.js';
-	import MakeItWork from '../MakeItWork.svelte';
-	import { featureOn } from '#lib/features.js';
-	import PriceSlider from '../PriceSlider.svelte';
+	import FixDeal from '../FixDeal.svelte';
 	import { dealForEpisode } from '#lib/calculators/episodeDeals.js';
 	import {
 		calculationFor,
@@ -264,23 +262,6 @@
 
 	const base = $derived(findCalculator(data.id));
 	let method = $state('');
-	let reruns = $state(0);
-	const flipAnswered = $derived.by(() => {
-		if (!quick || method !== 'flip') return false;
-		const flip = findCalculator('flip');
-		if (!['price', 'rehab', 'arv'].every((k) => Number(values[k]) > 0)) return false;
-		try {
-			return Number.isFinite(flip.figures(values).profit);
-		} catch {
-			return false;
-		}
-	});
-	let flipSeen = $state(false);
-	$effect(() => {
-		if (!quick || method !== 'flip') flipSeen = false;
-		else if (flipAnswered) flipSeen = true;
-	});
-	const flipReady = $derived(flipAnswered || (flipSeen && quick && method === 'flip'));
 	const shown = $derived(
 		quick && method && method !== calculator.id
 			? (findCalculator(method) ?? calculator)
@@ -724,7 +705,7 @@
 			{calculator}
 			bind:values
 			bind:method
-			bind:runs={reruns}
+			{elite}
 			forumName={forumName(calculator.id)}
 			onpost={postReceipt}
 			{tabs}
@@ -732,11 +713,6 @@
 		<div class="calculator__form-link">
 			<Button variant="link" href="/analyze/property">Use the full property form</Button>
 		</div>
-		{#if flipReady}
-			<div class="calculator__flip-fix">
-				<MakeItWork calculator={shown} bind:values {elite} runs={reruns} />
-			</div>
-		{/if}
 	{:else}
 		{#key calculator.id}
 			<Calculator
@@ -863,9 +839,17 @@
 			</Button>
 		</aside>
 	{/if}
-	{#if !stepping && !gate && canMakeItWork(base)}
+	{#if !stepping && !gate}
 		{#key calculator.id}
-			<MakeItWork calculator={shown} bind:values {elite} />
+			<div class="calculator__fix">
+				<FixDeal
+					calculator={shown}
+					bind:values
+					fixable={canMakeItWork(base)}
+					{elite}
+					adjust={keepSubTo}
+				/>
+			</div>
 		{/key}
 	{/if}
 	{#if showLoanHelp && !gate && !stepping && !quick}
@@ -894,11 +878,6 @@
 		<div class="calculator__all">
 			<AllFields calculator={shown} bind:values live />
 		</div>
-		{#if featureOn('priceBar')}
-			<div class="calculator__price">
-				<PriceSlider calculator={shown} bind:values adjust={keepSubTo} />
-			</div>
-		{/if}
 	{/if}
 	{#if !stepping && !gate && next?.links.length}
 		<section class="calculator__boost" aria-labelledby="next-title">
@@ -1168,19 +1147,12 @@
 		max-width: var(--rt-width-max);
 		margin: var(--rt-space-7) auto 0;
 	}
-	.calculator__price {
-		max-width: var(--rt-width-wide);
-		margin: var(--rt-space-6) auto 0;
-	}
-	.calculator__price:empty {
-		display: none;
-	}
 	.calculator__form-link {
 		max-width: var(--rt-width-max);
 		margin: var(--rt-space-4) auto 0;
 	}
-	.calculator__flip-fix {
-		max-width: var(--rt-width-max);
+	.calculator__fix {
+		max-width: var(--rt-width-read);
 		margin: var(--rt-space-6) auto 0;
 	}
 	.calculator__loan--result {

@@ -5,6 +5,7 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
+	import Toggle from '#lib/components/Toggle/Toggle.svelte';
 	import Paywall from '#lib/components/Paywall/Paywall.svelte';
 	import { cleanNumber } from '#lib/components/Calculator/cashFlow.js';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -13,29 +14,41 @@
 		SUGGESTED_GROWTH,
 		explain,
 		goalsFor,
-		headline,
 		makeItWork,
 		standing,
 		want,
+		waysFor,
 		triesUsed,
 		useTry
 	} from '#lib/calculators/makeItWork.js';
+	import { PLAN_QUESTIONS, hasPlan, makePlan } from '#lib/calculators/makeItWorkPlan.js';
 
-	let { calculator, values = $bindable(), elite = false, runs = 0 } = $props();
+	let {
+		calculator,
+		values = $bindable(),
+		target = $bindable(null),
+		picked = null,
+		elite = false,
+		runs = 0
+	} = $props();
 
 	let open = $state(false);
 	const goals = $derived(goalsFor(calculator));
 	let kind = $state('');
 	const goalNow = $derived(goals.find((g) => g.id === kind) ?? goals[0]);
 	const flip = $derived(calculator.id === 'flip');
-	const leverWords = $derived(
-		flip
-			? 'purchase price, rehab, loan costs and costs to sell'
-			: 'offer price, rate buydown and rent'
-	);
+	const ways = $derived(waysFor(calculator));
 	let goal = $state('');
 	let growth = $state('');
 	let answer = $state(null);
+	let plan = $state(null);
+	let yes = $state({});
+	let typed = $state(
+		Object.fromEntries(
+			PLAN_QUESTIONS.map((q) => [q.id, Object.fromEntries(q.fields.map((f) => [f.key, '']))])
+		)
+	);
+	let off = $state({});
 	let original = $state(null);
 	let tried = $state('');
 	let panel = $state();
@@ -59,6 +72,7 @@
 		}
 		if (!elite) used = useTry();
 		open = true;
+		if (picked !== null && goalNow.id === 'cash') goal = String(picked);
 		solve();
 		await tick();
 		panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -72,13 +86,37 @@
 	}
 
 	function solve() {
-		const target = Number(cleanNumber(goal)) || goalNow.suggest;
+		const wanted = Number(cleanNumber(goal)) || goalNow.suggest;
+		target = goalNow.id === 'cash' ? wanted : null;
 		answer = makeItWork(calculator, original ?? values, {
 			kind: goalNow.id,
-			target,
+			target: wanted,
 			growth: growthNow
 		});
+		plan =
+			hasPlan(calculator, goalNow.id) && !answer.done
+				? makePlan(calculator, original ?? values, { target: wanted, yes, typed, off })
+				: null;
 	}
+
+	function sayYes(id, on) {
+		yes[id] = on;
+		solve();
+	}
+
+	function switchStep(id, on) {
+		if (id in typed) yes[id] = on;
+		else off[id] = !on;
+		solve();
+	}
+
+	const percent = (v) => `${Number.isFinite(v) ? v.toFixed(1) : '0'}%`;
+	const gained = (step) =>
+		step.on ? `${step.gain < 0 ? '−' : '+'}${percent(Math.abs(step.gain))}` : 'Off';
+	const planLever = $derived(
+		plan && { key: 'plan', value: JSON.stringify(plan.set), set: plan.set }
+	);
+	const planTried = $derived(!!planLever && tried === `plan:${planLever.value}`);
 
 	function solveOnEnter(e) {
 		if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
@@ -143,30 +181,22 @@
 		<Button variant="ghost" size="compact" onclick={() => (walled = false)}>Not now</Button>
 	</div>
 {:else if !open}
-	<section class="miw miw--start" aria-labelledby="miw-start-title">
-		<div class="miw__head">
-			<span class="miw__badge"><Icon name="sliders" size={20} stroke={1.75} /></span>
-			<div class="miw__words">
-				<h2 id="miw-start-title">
-					{headline(calculator, now)}
-				</h2>
-				<p>We’ll show the {leverWords} that get you to your number.</p>
-			</div>
-		</div>
-		<div class="miw__go">
-			{#if elite}
-				<Button variant="primary" onclick={start}>Make it work!</Button>
-			{:else if left > 0}
-				<Button variant="primary" onclick={start}>Make it work!</Button>
-				<Tag kind="accent" label="{tryWord(left)} left" />
-			{:else}
-				<Button variant="primary" onclick={start}
-					><Icon name="lock" size={18} /> Make it work!</Button
-				>
-				<Tag kind="plain" label="Elite" />
-			{/if}
-		</div>
-	</section>
+	<div class="miw__start">
+		<Button variant="primary" size="large" onclick={start}>
+			<Icon name={elite || left > 0 ? 'sliders' : 'lock'} size={20} /> Make it work!
+		</Button>
+		{#if !elite}
+			<Tag
+				kind={left > 0 ? 'accent' : 'plain'}
+				label={left > 0 ? `${tryWord(left)} left` : 'Elite'}
+			/>
+		{/if}
+		<p>
+			{picked !== null && goalNow.id === 'cash'
+				? `See every way to earn ${picked}%: ${ways}.`
+				: `Go deeper than price: ${ways}.`}
+		</p>
+	</div>
 {:else}
 	<section class="miw" aria-labelledby="miw-title" bind:this={panel}>
 		<div class="miw__head">
@@ -181,8 +211,7 @@
 					{/if}
 				</h2>
 				<p>
-					Pick the {flip ? 'profit' : 'return'} you want. We’ll work out the {leverWords} that get you
-					there.
+					Pick the {flip ? 'profit' : 'return'} you want. We’ll work out the {ways} that get you there.
 				</p>
 			</div>
 		</div>
@@ -206,7 +235,8 @@
 			onkeydowncapture={solveOnEnter}
 		>
 			<Input
-				label={goalNow.unit === '$' ? 'Profit you want ($)' : 'Return you want (%)'}
+				label={goalNow.ask ??
+					(goalNow.unit === '$' ? 'Profit you want ($)' : 'Return you want (%)')}
 				placeholder={goalNow.unit === '$'
 					? goalNow.suggest.toLocaleString('en-US')
 					: String(goalNow.suggest)}
@@ -224,7 +254,73 @@
 			<Button variant="primary" type="submit">Show me</Button>
 		</form>
 
-		{#if answer}
+		{#if plan}
+			<div class="miw__answer">
+				<h3>What’s possible here?</h3>
+				{#each PLAN_QUESTIONS as q (q.id)}
+					<Toggle
+						title={q.title}
+						subtitle={q.subtitle}
+						checked={!!yes[q.id]}
+						onchange={(on) => sayYes(q.id, on)}
+					/>
+					{#if yes[q.id]}
+						<div class="miw__fields" oninput={solve}>
+							{#each q.fields as f (f.key)}
+								<Input
+									label={f.label}
+									placeholder={f.suggest ? f.suggest.toLocaleString('en-US') : ''}
+									bind:value={typed[q.id][f.key]}
+									inputmode="decimal"
+								/>
+							{/each}
+						</div>
+						{#if q.help}<p>{q.help}</p>{/if}
+					{/if}
+				{/each}
+			</div>
+			<div class="miw__answer" aria-live="polite">
+				<h3>
+					{plan.met
+						? `Your plan to earn ${plan.target}% cash on cash:`
+						: `The closest this plan gets is ${percent(plan.earns)}:`}
+				</h3>
+				<ul class="miw__plan">
+					{#each plan.steps as step (step.id)}
+						<li>
+							<Toggle
+								title={step.title}
+								subtitle={step.on ? step.note : ''}
+								checked={step.on}
+								onchange={(on) => switchStep(step.id, on)}
+							/>
+							<span class="miw__change"><strong>{gained(step)}</strong></span>
+						</li>
+					{/each}
+				</ul>
+				<p>
+					Today it earns {percent(plan.start)}. With this plan it earns {percent(plan.earns)}.
+				</p>
+				{#if planTried}
+					<span class="miw__on"><Icon name="check" size={16} /> In your numbers</span>
+				{:else if Object.keys(plan.set).length}
+					<Button variant="primary" onclick={() => tryIt(planLever)}>Try it</Button>
+				{/if}
+				{#if plan.waiting.length || plan.notes.length || !plan.met}
+					<ul class="miw__tips">
+						{#each [...plan.waiting, ...plan.notes] as note (note)}
+							<li>{note}</li>
+						{/each}
+						{#if !plan.met}
+							<li>Turn on another step, try a lower goal, or pass on this one.</li>
+						{/if}
+					</ul>
+				{/if}
+				{#if original}
+					<Button variant="link" onclick={undo}>Back to my numbers</Button>
+				{/if}
+			</div>
+		{:else if answer}
 			<div class="miw__answer" aria-live="polite">
 				{#if answer.done}
 					<h3>You’re already there</h3>
@@ -277,8 +373,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		max-width: var(--rt-width-read);
-		margin: 1.5rem auto 0;
 		padding: var(--rt-space-5);
 		border-radius: var(--rt-radius-squircle-40);
 		corner-shape: var(--rt-corner-shape);
@@ -380,6 +474,27 @@
 	.miw__levers li.miw__lever--on {
 		box-shadow: inset 0 0 0 2px var(--rt-blue);
 	}
+	.miw__plan {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.miw__plan li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: start;
+		gap: 0.75rem;
+	}
+	.miw__fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		gap: 0.5rem;
+		width: 100%;
+	}
 	.miw__label {
 		display: flex;
 		flex-direction: column;
@@ -390,28 +505,24 @@
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
-	.miw--start {
-		box-shadow:
-			inset 0 0 0 2px var(--rt-blue),
-			var(--rt-shadow-lift);
-	}
-	.miw--start h2 {
-		display: block;
-		color: var(--rt-ink);
-	}
-	.miw__go {
+	.miw__start {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.75rem;
+	}
+	.miw__start p {
+		flex-basis: 100%;
+		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
 	}
 	.miw__wall {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		gap: 0.5rem;
-		max-width: var(--rt-width-read);
-		margin: 1.5rem auto 0;
 	}
 	.miw__change {
 		display: flex;
