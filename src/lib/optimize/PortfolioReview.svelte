@@ -7,7 +7,7 @@
 	import PlanButton from './PlanButton.svelte';
 	import Snowball from './Snowball.svelte';
 	import { featureOn } from '#lib/features.js';
-	import { CONSULT, LIST, editLink, reviewLink } from '#lib/doors/links.js';
+	import { CONSULT, editLink, reviewLink } from '#lib/doors/links.js';
 	import { costsOf, countOf, isKnown, percent, signedUsd, usd } from '#lib/doors/numbers.js';
 	import { FINE_PRINT } from './assumptions.js';
 	import { GOALS, bestOf, cashText, isOption, planTotals } from './moves.js';
@@ -65,7 +65,6 @@
 {/snippet}
 
 <div class="plan">
-	<div class="plan__back"><Button variant="link" href={LIST}>‹ My doors</Button></div>
 	<p class="plan__lead">
 		{#if loading}<Skeleton width="20rem" />{:else}{openingLine(known)}{/if}
 	</p>
@@ -218,9 +217,6 @@
 	}
 	.plan__main {
 		gap: var(--rt-space-6);
-	}
-	.plan__back :global(.rt-button) {
-		padding: 0;
 	}
 	h2,
 	h3,
