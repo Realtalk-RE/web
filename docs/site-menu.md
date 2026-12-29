@@ -38,7 +38,8 @@ be bought. All three pages are headed "Deal funnel"; the browser tab names the p
 Demo / My portfolio picker sits beside the tabs. My doors opens on one wide table of properties, with a
 "Real Talk display / My original display" switch, Add a property and Import portfolio. Its screens share
 the one address (`?add=choose`, `?add=new`, `?import=file`, `?edit=`, `?expenses=`). Optimize my portfolio
-(`/portfolio/optimize`) and Talk to a professional (`/portfolio/consult`) are built and switched off. Squad invite counts now show on the Deal funnel tab.
+(`/portfolio/optimize`) is open to everyone during the beta. Talk to a professional
+(`/portfolio/consult`) is built and switched off. Squad invite counts now show on the Deal funnel tab.
 
 The Map tab works the same way. Four pages share a row of tabs (`src/lib/MapTabs.svelte`, list
 `MAP_TABS` in `src/lib/nav.js`): Map (`/map`), Markets (`/map/markets`), Compare

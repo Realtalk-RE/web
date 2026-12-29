@@ -789,16 +789,15 @@ Branch `david/my-doors-optimize`. My doors works today without a server change. 
 - Make that door public, open it signed out, and confirm the response has no `details`.
 - Send another member's property id with `details` and get a 404.
 
-### Optimize my portfolio (off)
+### Optimize my portfolio (on for the beta)
 
-Everything runs in the browser from the member's own numbers, plus `GET /portfolio/optimize/area?city=` on this site. It needs no server work to run. Before `optimize` goes on:
+Everything runs in the browser from the member's own numbers, plus `GET /portfolio/optimize/area?city=` on this site. It needs no server work to run. David's call on December 28, 2026: paid features stay open to everyone during the beta. Before it becomes paid:
 
-- **Who gets it.** There is no Elite plan or price yet, and nothing in the code limits it to paying members. Turning the flag on opens it to everyone.
+- **Who gets it.** There is no Elite plan or price yet, and nothing in the code limits it to paying members. It is open to everyone until a tier check is added.
 - **Loan rate.** It uses a 6.25% example, labeled as an example, until the `rates` feature is live.
 - **Yearly rents.** There is no source, so the "Raise the rent" option never appears. It turns on when `area.rent` has a number.
 - **Furnished rents** are ballparks for a whole metro area. Check them against real rentals first.
 - **Legal review** of the option wording and the fine print.
-- Add `/portfolio/optimize` to `PAGES` in `scripts/check-pages.js`.
 
 ### Talk to a professional (off)
 

@@ -9,7 +9,7 @@ export const FEATURES = {
 	ask: false,
 	sneakyPreorder: false,
 	trending: false,
-	optimize: false,
+	optimize: true,
 	consult: false,
 	doorDetails: false
 };

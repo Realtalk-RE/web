@@ -85,18 +85,23 @@ test('an imported spreadsheet skips private columns and stays in sync in both di
 	expect(saved).not.toContain('someone');
 });
 
-test('Optimize and the consultation form stay closed while they are switched off', async ({
+test('Optimize opens for everyone in the beta, and the consultation form stays closed', async ({
 	page
 }) => {
-	for (const path of [
-		'/portfolio/optimize',
-		'/portfolio/optimize/area?city=Mesa%2C+AZ',
-		'/portfolio/consult'
-	])
-		expect((await page.request.get(path)).status()).toBe(404);
+	expect((await page.request.get('/portfolio/consult')).status()).toBe(404);
 	expect((await page.request.post('/portfolio/consult/send', { data: {} })).status()).toBe(404);
-	await open(page, '/portfolio');
-	await expect(page.getByRole('link', { name: 'Optimize my portfolio' })).toHaveCount(0);
+
+	await open(page, '/portfolio?add=new');
+	await typeInto(page, 'Address', '31 Sample Ln');
+	await typeInto(page, 'City and state', 'Mesa, AZ');
+	await typeInto(page, 'Purchase price', '365000');
+	await typeInto(page, 'Value today', '400000');
+	await page.getByRole('button', { name: 'Next' }).click();
+	await page.getByRole('button', { name: 'Save and finish later' }).click();
+	await page.getByRole('link', { name: 'Optimize my portfolio' }).click();
+	await expect(page).toHaveURL(/\/portfolio\/optimize$/);
+	await expect(page.getByRole('main').getByText('31 Sample Ln').first()).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Talk through my plan' })).toHaveCount(0);
 });
 
 test('a member’s main numbers go to the account and the private details stay on the device', async ({
