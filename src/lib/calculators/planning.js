@@ -1349,12 +1349,8 @@ const rehabCalculator = {
 	id: 'rehab',
 	name: 'Rehab estimator',
 	note: 'A repair budget',
-	pitch:
-		'A rough repair budget built from the parts of the house you’re redoing: kitchen, baths, bedrooms, flooring, paint, roof, windows, backyard and more. Good for offers; get bids before you buy.',
 	icon: 'receipt',
 	title: 'Your rehab',
-	source:
-		'Materials priced at Home Depot, labor adjusted to local contractor pay from the Bureau of Labor Statistics, plus contractor overhead and profit and a contingency',
 	sources: REHAB_SOURCES,
 	picker: {
 		key: 'sections',

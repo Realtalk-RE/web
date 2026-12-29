@@ -208,6 +208,75 @@ test('the Deal funnel tab opens the board; old Funnel and Vault links open it', 
 	await expect(page).toHaveURL(/\/analyze\/cash-flow$/);
 });
 
+test('the rent estimator finds the rent without asking for rentals', async ({ page }) => {
+	await open(page, '/estimators/rent');
+	const place = page.getByRole('textbox', { name: 'Address with ZIP, or just a ZIP code' });
+	const estimate = page.getByRole('button', { name: 'Estimate rent' });
+	await expect(page.getByText(/rentals you’ve found|Rental 1/)).toHaveCount(0);
+	await place.fill('44102');
+	await estimate.click();
+	await expect(page.getByText('Area estimate, 3 bedrooms in 44102')).toBeVisible();
+	await expect(page.getByText(/^Area rents: Zillow, .* HUD \d{4}/)).toBeVisible();
+	await expect(page.getByRole('link', { name: /^Use \$[\d,]+ in Cash flow$/ })).toBeVisible();
+	const size = page.getByRole('textbox', { name: 'Square footage' });
+	await size.focus();
+	await expect(size).toHaveAttribute('placeholder', '1,400');
+	await size.fill('12');
+	await estimate.click();
+	await expect(page.getByText('Type the size in square feet, like 1,400.')).toBeVisible();
+	await size.fill('2,000');
+	await estimate.click();
+	await expect(page.getByText('Area estimate, 3 bedrooms, 2,000 sq ft in 44102')).toBeVisible();
+	await expect(page.getByText(/Adjusted for the square footage/)).toBeVisible();
+	await place.fill('11930');
+	await estimate.click();
+	await expect(page.getByText(/vary too much/)).toBeVisible();
+	await expect(page.getByText(/^Area estimate/)).toHaveCount(0);
+	await place.fill('99999');
+	await estimate.click();
+	await expect(page.getByText(/Check the ZIP code/)).toBeVisible();
+});
+
+test('every newer estimator gives an answer from a ZIP code', async ({ page }) => {
+	const tools = [
+		['arv', 'Estimate ARV', {}, /^Area estimate, .* in 44102$/],
+		['expenses', 'Estimate expenses', { 'Purchase price, $': '200,000' }, 'Monthly expenses'],
+		[
+			'closing-costs',
+			'Estimate closing costs',
+			{ 'Price, $': '200,000' },
+			'Cash for closing costs'
+		],
+		['capex', 'Estimate savings', { 'Roof age, years': '22' }, 'Save each month'],
+		['utilities', 'Estimate utilities', {}, 'All utilities']
+	];
+	for (const [id, button, boxes, answer] of tools) {
+		await open(page, `/estimators/${id}`);
+		const submit = page.getByRole('button', { name: button });
+		await submit.click();
+		await expect(page.getByText(/^Add the 5-digit ZIP code/)).toBeVisible();
+		await page.getByRole('textbox', { name: /^Address with ZIP/ }).fill('44102');
+		for (const [label, value] of Object.entries(boxes))
+			await page.getByRole('textbox', { name: label }).fill(value);
+		await submit.click();
+		await expect(page.getByText(answer)).toBeVisible();
+		await expect(page.getByText(/NaN|undefined/)).toHaveCount(0);
+	}
+	const missing = await page.goto('/estimators/nothing');
+	expect(missing.status()).toBe(404);
+});
+
+test('a number sent from an estimator wins over the one kept from last time', async ({ page }) => {
+	await open(page, '/analyze/cash-flow');
+	await page.getByRole('group', { name: 'Display' }).getByRole('button', { name: 'List' }).click();
+	const numbers = page.getByRole('region', { name: 'Your numbers' });
+	await numbers.getByLabel('Purchase price', { exact: true }).fill('155000');
+	await numbers.getByLabel('Rent', { exact: true }).fill('1850');
+	await open(page, '/analyze/cash-flow?rent=1650');
+	await expect(numbers.getByRole('textbox', { name: /^Rent/ })).toHaveValue('$1,650');
+	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('$155,000');
+});
+
 test('the calculator switches between Keypad and List and remembers it', async ({ page }) => {
 	await open(page, '/analyze/cash-flow');
 	const display = page.getByRole('group', { name: 'Display' });

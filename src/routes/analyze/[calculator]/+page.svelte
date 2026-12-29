@@ -690,7 +690,7 @@
 	description={`Run the numbers with the free ${calculator.name} calculator. Every number shows its source.`}
 />
 
-<div class="calculator">
+<div class="calculator" class:calculator--rehab={data.id === 'rehab'}>
 	{#if data.id === 'rehab'}
 		<div class="calculator__estimators"><EstimatorTabs active="rehab" /></div>
 	{/if}
@@ -991,6 +991,9 @@
 	:global(.rt-calculator__rail) {
 		scroll-margin-top: 5rem;
 	}
+	.calculator--rehab :global(.rt-calculator__subject) {
+		display: none;
+	}
 	@media (hover: none) and (pointer: coarse) {
 		:global(.rt-calc-step__hint) {
 			display: none;
@@ -1130,6 +1133,7 @@
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
 	}
 	.calculator__estimators {
+		--rt-bleed: var(--rt-gutter);
 		margin: 0 auto;
 	}
 	.calculator__funnel {

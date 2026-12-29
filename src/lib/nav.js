@@ -35,8 +35,43 @@ export const MAP_TABS = [
 ];
 
 export const ESTIMATORS = [
-	{ id: 'rent', label: 'Rent estimator', href: '/estimators/rent', icon: 'home' },
-	{ id: 'rehab', label: 'Rehab estimator', href: '/analyze/rehab', icon: 'receipt' }
+	{ id: 'rent', label: 'Rent estimator', short: 'Rent', href: '/estimators/rent', icon: 'home' },
+	{
+		id: 'rehab',
+		label: 'Rehab estimator',
+		short: 'Rehab',
+		href: '/analyze/rehab',
+		icon: 'receipt'
+	},
+	{ id: 'arv', label: 'ARV estimator', short: 'ARV', href: '/estimators/arv', icon: 'tag' },
+	{
+		id: 'expenses',
+		label: 'Expenses',
+		short: 'Expenses',
+		href: '/estimators/expenses',
+		icon: 'currency-dollar'
+	},
+	{
+		id: 'closing-costs',
+		label: 'Closing costs',
+		short: 'Closing costs',
+		href: '/estimators/closing-costs',
+		icon: 'bank'
+	},
+	{
+		id: 'capex',
+		label: 'Capex',
+		short: 'Capex',
+		href: '/estimators/capex',
+		icon: 'wrench'
+	},
+	{
+		id: 'utilities',
+		label: 'Utilities',
+		short: 'Utilities',
+		href: '/estimators/utilities',
+		icon: 'waves'
+	}
 ];
 
 export const FUNNEL_TABS = [

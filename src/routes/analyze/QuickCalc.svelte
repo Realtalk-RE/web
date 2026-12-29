@@ -642,7 +642,12 @@
 			const kept = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null');
 			if (kept && !['picked', 'address', 'from'].some((key) => page.url.searchParams.has(key))) {
 				if (!linkedMethod && methods.some((m) => m.id === kept.methodId)) methodId = kept.methodId;
-				values = { ...values, ...kept.values };
+				const linked = Object.fromEntries(
+					Object.entries(values).filter(
+						([key, value]) => value !== '' && page.url.searchParams.has(key)
+					)
+				);
+				values = { ...values, ...kept.values, ...linked };
 				address = kept.address ?? '';
 				title = kept.title ?? '';
 				dealId = getDeal(kept.dealId)?.id ?? '';
