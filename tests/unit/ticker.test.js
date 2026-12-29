@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const { fedCountdown, tickerItems, tipsFor, rateLine, RATE_EVERY, TIPS } =
 	await import('../../src/lib/ticker/tickerItems.js');
+const { featureOn } = await import('../../src/lib/features.js');
 
 const news = Array.from({ length: 6 }, (_, i) => ({
 	id: i,
@@ -60,4 +61,12 @@ test('the pinned Fed countdown counts days and says today on the day', () => {
 	assert.equal(fedCountdown({ decision: 'Wed, Jan 27', days: 1 }).text, '1 day');
 	assert.equal(fedCountdown({ decision: 'Wed, Jan 27', days: 0 }).text, 'Today');
 	assert.equal(fedCountdown(null), null);
+});
+
+test('the strip links to the rates page only while that page is on', () => {
+	const links = [
+		...tickerItems({ news, rates, now: 0 }),
+		...TIPS.map((tip) => ({ href: tip.href ?? null }))
+	].map((item) => item.href);
+	assert.equal(links.includes('/rates'), featureOn('rates'));
 });

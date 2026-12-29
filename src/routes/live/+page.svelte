@@ -96,4 +96,8 @@
 			padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
 		}
 	}
+	.live :global(.rt-live-indicator__pill) {
+		display: inline-flex;
+		align-items: center;
+	}
 </style>

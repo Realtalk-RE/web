@@ -15,6 +15,11 @@
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
 	import MixedStream from './MixedStream.svelte';
+	import LiveBar from '#lib/live/LiveBar.svelte';
+	import LiveFeed from '#lib/live/LiveFeed.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import { mergePosts, unseenPosts } from '#lib/live/live.js';
+	import { addLive, live, LIVE_MS, watchLive } from '#lib/live/live.svelte.js';
 	import FeedCard from './FeedCard.svelte';
 	import {
 		FEED_BANNERS,
@@ -93,6 +98,7 @@
 	const FORUM_POSTS_LOADED = 40;
 	const RENT_ROWS = 6;
 	const YOUR_MARKET_HEIGHT = 520;
+	const LIVE_HEIGHT = 560;
 
 	let { title = 'Feed', topic = undefined, market = null } = $props();
 
@@ -132,6 +138,9 @@
 		canLink ? linkedIndexes(feedLinks.linked, feedCount) : feedCount > 1 ? [0, 1] : []
 	);
 	const marketColumn = $derived(feedCount > 1 ? 1 : 0);
+	const liveColumn = $derived(!topic && feedCount > 2 ? feedCount - 1 : -1);
+	const addedHeight = (index) =>
+		index === marketColumn ? YOUR_MARKET_HEIGHT : index === liveColumn ? LIVE_HEIGHT : 0;
 	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	let dismissed = $state([]);
@@ -231,7 +240,16 @@
 		newPost.start({ tools });
 	});
 
+	const arrived = $derived(forumPending ? [] : unseenPosts(live.posts, forumPosts));
+
+	function showArrived() {
+		forumPosts = mergePosts(forumPosts, arrived);
+	}
+
+	const sendLive = (text) => newPost.quickPost(text);
+
 	function addPosted(created) {
+		addLive(created);
 		forumPosts = [created, ...forumPosts];
 		notify('Posted.', { icon: 'check', href: `/forums/${created.id}`, actionLabel: 'View' });
 	}
@@ -303,7 +321,7 @@
 			feedsIn(lane).map((index) => feeds[index]),
 			lane.banners,
 			roughHeight,
-			feedsIn(lane).map((index) => (index === marketColumn ? YOUR_MARKET_HEIGHT : 0))
+			feedsIn(lane).map(addedHeight)
 		);
 	const streamPending = $derived(!fetched || (!topic && (forumPending || episodesPending)));
 	const mixed = $derived(topic ? mixFeed({ stories: pool }) : []);
@@ -416,6 +434,7 @@
 	});
 
 	$effect(() => onMemberPulled(loadInterests));
+	$effect(() => (topic ? undefined : watchLive(LIVE_MS)));
 </script>
 
 <svelte:window bind:innerWidth={viewWidth} />
@@ -434,6 +453,9 @@
 			<CityRent />
 			<YourMarket />
 		</div>
+	{/if}
+	{#if first && index === liveColumn}
+		<div class="feed__live"><LiveFeed onsend={sendLive} /></div>
 	{/if}
 	{#if items.length || last || streamPending}
 		<MixedStream
@@ -456,6 +478,7 @@
 		{#if !topic}
 			<h1 class="feed__sr-title">{title}</h1>
 			<BreakingBar />
+			{#if liveColumn < 0}<LiveBar onsend={sendLive} />{/if}
 			{#if reminders.all.length}
 				<div class="feed__reminders"><ReminderList heading="Your reminders" limit={3} /></div>
 			{/if}
@@ -518,6 +541,14 @@
 		{:else if canLink}
 			<div class="feed__bar">
 				<div class="feed__tools">{@render scrollTogether()}</div>
+			</div>
+		{/if}
+
+		{#if !topic && arrived.length}
+			<div class="feed__arrived">
+				<Button variant="primary" size="compact" onclick={showArrived}>
+					Show {arrived.length} new {arrived.length === 1 ? 'post' : 'posts'}
+				</Button>
 			</div>
 		{/if}
 
@@ -668,6 +699,18 @@
 		flex-direction: column;
 		gap: var(--rt-space-6);
 		padding: var(--rt-space-5) 0;
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed__live {
+		box-sizing: border-box;
+		height: 35rem;
+		padding: var(--rt-space-5) 0;
+		border-bottom: 1px solid var(--rt-line);
+	}
+	.feed__arrived {
+		display: flex;
+		justify-content: center;
+		padding: var(--rt-space-3) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__span {

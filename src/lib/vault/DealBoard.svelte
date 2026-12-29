@@ -86,7 +86,7 @@
 	const shownCard = $derived(receiptFor ? dealCardCalculation(receiptFor) : null);
 	let mounted = $state(false);
 
-	const member = $derived(mounted && canSave(!!ctx.auth.userId));
+	const member = $derived(mounted && canSave(ctx.auth.userId));
 	const columns = $derived(
 		BOARD.map((stage) => {
 			const own = deals.filter((d) => d.stage === stage.id);
@@ -164,7 +164,7 @@
 	}
 
 	async function close(deal) {
-		await closeDeal(deal, !!ctx.auth.userId);
+		await closeDeal(deal, ctx.auth.userId);
 		goto('/me/profile?tab=doors');
 	}
 

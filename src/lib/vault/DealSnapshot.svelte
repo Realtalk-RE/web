@@ -10,6 +10,7 @@
 		facts,
 		onreceipt,
 		receiptLabel = 'Show receipt',
+		emptyPhoto = 'Add a photo',
 		onshare,
 		actions
 	} = $props();
@@ -22,14 +23,20 @@
 					{ label: 'Price', value: facts.price ? money(facts.price) : '—', big: true },
 					{
 						label: 'ROI',
-						value: facts.roi == null ? 'All cash back' : formatValue(facts.roi, 'percent'),
-						tone: facts.roi == null || facts.roi >= 0 ? 'up' : 'down',
+						value:
+							facts.roi === undefined
+								? '—'
+								: facts.roi === null
+									? 'All cash back'
+									: formatValue(facts.roi, 'percent'),
+						tone:
+							facts.roi === undefined ? '' : facts.roi === null || facts.roi >= 0 ? 'up' : 'down',
 						big: true
 					},
 					{
 						label: 'Equity',
-						value: money(facts.equity),
-						tone: facts.equity >= 0 ? 'up' : 'down',
+						value: facts.equity === undefined ? '—' : money(facts.equity),
+						tone: facts.equity === undefined ? '' : facts.equity >= 0 ? 'up' : 'down',
 						big: true
 					},
 					{
@@ -41,7 +48,10 @@
 						value:
 							facts.beds || facts.baths ? `${facts.beds || '—'} bd · ${facts.baths || '—'} ba` : '—'
 					},
-					{ label: 'Capital invested', value: money(facts.capital) }
+					{
+						label: 'Capital invested',
+						value: facts.capital === undefined ? '—' : money(facts.capital)
+					}
 				]
 			: []
 	);
@@ -52,7 +62,7 @@
 		{#if image && !broken}
 			<img src={image} alt="Photo of {address}" onerror={() => (broken = true)} />
 		{:else}
-			<span class="snap__empty"><Icon name="photo" size={28} /> Add a photo</span>
+			<span class="snap__empty"><Icon name="photo" size={28} /> {emptyPhoto}</span>
 		{/if}
 		<header class="snap__head">
 			<b class="snap__address">{address || 'This property'}</b>

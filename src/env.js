@@ -22,6 +22,9 @@ export const variables = defineEnvVars({
 	FEEDBACK_WEBHOOK_URL: optional(
 		'Where /feedback sends notes: a Slack incoming webhook or any URL that accepts a JSON POST. Without it the feedback page opens the email app instead.'
 	),
+	CONSULT_WEBHOOK_URL: optional(
+		'Where /portfolio/consult sends requests: a Slack incoming webhook or any URL that accepts a JSON POST. Used only when the consult feature is on.'
+	),
 	MAXMIND_ACCOUNT_ID: optional(
 		'MaxMind GeoLite account ID. With the license key, /api/v1/research/near-me guesses a member’s city from their IP address. Free, 1,000 lookups a day.'
 	),

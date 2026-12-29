@@ -52,6 +52,7 @@
 			jobs: nationalFigures.jobs,
 			allowances: nationalFigures.extras,
 			laborIndex: resolveLaborIndex(values.labor, localIndex),
+			overheadPercent: nationalFigures.overheadPct,
 			contingencyPercent: contingency === '' ? values.contingency : contingency,
 			address,
 			date
@@ -68,6 +69,14 @@
 		}))
 	]);
 	const tableSummary = $derived([
+		...(bid.overhead
+			? [
+					{
+						label: `Overhead and profit · ${bid.overheadPercent}%`,
+						value: bidMoney(bid.overhead)
+					}
+				]
+			: []),
 		{ label: 'Subtotal', value: bidMoney(bid.subtotal) },
 		{ label: `Contingency · ${bid.contingencyPercent}%`, value: bidMoney(bid.contingency) },
 		{ label: 'Total', value: bidMoney(bid.total), strong: true }

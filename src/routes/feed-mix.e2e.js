@@ -49,7 +49,9 @@ test.describe('every feed mixes forums, tool cards and keeps loading', () => {
 			})
 		);
 		await open(page, '/');
-		await expect(page.getByText('Server post number 1 about rent')).toBeVisible();
+		await expect(
+			page.locator('.rt-post-card').getByText('Server post number 1 about rent')
+		).toBeVisible();
 	});
 
 	test('every feed loads more as it scrolls', async ({ page }) => {

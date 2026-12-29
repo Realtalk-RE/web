@@ -77,9 +77,11 @@
 	import AllFields from '../AllFields.svelte';
 	import QuickCalc from '../QuickCalc.svelte';
 	import { keepSuggestion } from '#lib/calculators/keepSuggestion.js';
+	import { showsResultBar } from '#lib/calculators/resultBar.js';
 	import { marketRates } from '#lib/calculators/marketLookup.js';
 	import { roundGuess } from '#lib/calculators/marketRates.js';
 	import DealStepBar from '../DealStepBar.svelte';
+	import RehabSources from '../RehabSources.svelte';
 	import AddToFunnel from '../AddToFunnel.svelte';
 	import ForumNext from '../ForumNext.svelte';
 	import DealNext from '../DealNext.svelte';
@@ -749,7 +751,9 @@
 				onrun={meterRun}
 				onpost={postReceipt}
 				forumName={forumName(calculator.id)}
-				sourcesHref="/trust"
+				sourcesLabel={calculator.sources ? 'See which are our estimates' : 'Sources'}
+				sourcesHref={calculator.sources ? '#where-from' : '/trust'}
+				bar={showsResultBar(calculator.id)}
 				locked={!!gate}
 				{tabs}
 				tab={calculator.id}
@@ -982,6 +986,9 @@
 		<div class="calculator__related">
 			<RelatedLinks links={relatedLinks({ kind: 'calculator' })} />
 		</div>
+	{/if}
+	{#if !quick && calculator.sources}
+		<RehabSources sources={calculator.sources} />
 	{/if}
 	{#if !quick && calculator.disclaimer}
 		<p class="calculator__disclaimer">{calculator.disclaimer}</p>

@@ -99,6 +99,26 @@
 		open = true;
 	}
 
+	export async function quickPost(text) {
+		if (!signedIn) {
+			stashPending(text);
+			goto(signInHref());
+			return false;
+		}
+		if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
+		const created = await api.createPost({
+			category: serverCategory(category),
+			city_label: inferHomeMarket()?.code ?? '',
+			sentiment: '',
+			body: text,
+			embed: null,
+			poll: null,
+			thread: []
+		});
+		onposted?.(created);
+		return true;
+	}
+
 	export function edit(post) {
 		mode = 'edit';
 		body = post.body;

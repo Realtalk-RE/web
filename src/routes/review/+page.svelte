@@ -100,7 +100,7 @@
 				<ul class="review__list">
 					{#each { length: 3 }, i (i)}
 						<li class="review__item">
-							<Story variant="standard" loading />
+							<Story variant="standard" href={null} loading />
 							<div class="review__actions">
 								{#each actions[tab] as act (act.status)}
 									<Button variant={act.variant} size="compact">{act.label}</Button>

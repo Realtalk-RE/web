@@ -184,6 +184,7 @@ export function guestCount() {
 export function addGuest(draft) {
 	const input = { ...toInput(draft), id: newId(), updated_at: new Date().toISOString() };
 	writeInputs([...readInputs(), input]);
+	return input;
 }
 
 export function editGuest(id, draft) {

@@ -1,4 +1,5 @@
 import { getToken } from 'svelte-clerk';
+import { featureOn } from '#lib/features.js';
 import { errorMessage } from './errors.js';
 
 export class PortfolioError extends Error {
@@ -88,12 +89,21 @@ export async function listPortfolio(action = 'list') {
 	return body;
 }
 
-export async function addProperty(draft) {
-	await request('save', 'POST', '/portfolio', toBody(draft));
+const withDetails = (body, details) =>
+	details && featureOn('doorDetails') ? { ...body, details } : body;
+
+export async function addProperty(draft, details = null) {
+	const body = await request('save', 'POST', '/portfolio', withDetails(toBody(draft), details));
+	return body?.property ?? null;
 }
 
-export async function editProperty(id, draft) {
-	await request('save', 'PUT', `/portfolio/${encodeURIComponent(id)}`, toBody(draft));
+export async function editProperty(id, draft, details = null) {
+	await request(
+		'save',
+		'PUT',
+		`/portfolio/${encodeURIComponent(id)}`,
+		withDetails(toBody(draft), details)
+	);
 }
 
 export async function removeProperty(id) {

@@ -24,6 +24,7 @@
 	import * as api from '#lib/forums/api.js';
 	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
+	import StoryCircles from '#lib/home/StoryCircles.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import { listPublicDoors } from '#lib/portfolio/api.js';
 	import { publicDoorRow } from '#lib/portfolio/holdings.js';
@@ -39,6 +40,7 @@
 	let status = $state('loading');
 	let profile = $state(null);
 	let posts = $state([]);
+	let storyPosts = $state([]);
 	let notice = $state('');
 	let tab = $state('posts');
 	let tabLoading = $state(false);
@@ -63,6 +65,7 @@
 			}
 			profile = result.profile;
 			posts = result.posts;
+			storyPosts = result.posts;
 			mine = result.posts.some((p) => p.mine);
 			status = 'ready';
 		} catch {
@@ -367,6 +370,7 @@
 						onchange={refreshCounts}
 					/>
 					<SocialLinks {profile} />
+					<StoryCircles posts={storyPosts} only={profile.handle} />
 					{#if me.handle !== profile.handle}
 						<div class="profile__report">
 							<ReportButton

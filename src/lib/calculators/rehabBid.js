@@ -40,21 +40,27 @@ export function buildBid({
 	allowances = [],
 	laborIndex,
 	contingencyPercent,
+	overheadPercent = 0,
 	address = '',
 	date = todayIso()
 }) {
 	const index = resolveLaborIndex(laborIndex);
+	let marked = 0;
 	const lines = jobs
 		.map((job) => {
 			const material = Math.round(Number(job.materials) || 0);
-			const labor = Math.round(((Number(job.labor) || 0) * index) / NATIONAL_LABOR_INDEX);
+			const rate = job.fixed ? NATIONAL_LABOR_INDEX : index;
+			const labor = Math.round(((Number(job.labor) || 0) * rate) / NATIONAL_LABOR_INDEX);
+			if (!job.rough) marked += material + labor;
 			return { name: job.label, material, labor, total: material + labor };
 		})
 		.filter((line) => line.total > 0);
 	const extras = allowances
 		.map((item) => ({ name: item.label, amount: Math.round(Number(item.amount) || 0) }))
 		.filter((item) => item.amount > 0);
+	const overhead = Math.round((marked * overheadPercent) / 100);
 	const subtotal =
+		overhead +
 		lines.reduce((sum, line) => sum + line.total, 0) +
 		extras.reduce((sum, item) => sum + item.amount, 0);
 	const percent = resolveContingency(contingencyPercent);
@@ -66,6 +72,8 @@ export function buildBid({
 		laborAssumed: index === NATIONAL_LABOR_INDEX,
 		lines,
 		allowances: extras,
+		overheadPercent,
+		overhead,
 		subtotal,
 		contingencyPercent: percent,
 		contingency,
@@ -82,6 +90,9 @@ export function bidAsText(bid) {
 	const laborNote = bid.laborAssumed
 		? 'Labor uses the national average.'
 		: `Labor is ${bid.laborIndex}% of the national average.`;
+	const overhead = bid.overhead
+		? [`Overhead and profit (${bid.overheadPercent}%): ${bidMoney(bid.overhead)}`]
+		: [];
 	const property = bid.address ? [`Property: ${bid.address}`] : [];
 	return [
 		'Rehab bid',
@@ -91,6 +102,7 @@ export function bidAsText(bid) {
 		'Scope of work',
 		...scope,
 		...extras,
+		...overhead,
 		'',
 		`Subtotal: ${bidMoney(bid.subtotal)}`,
 		`Contingency (${bid.contingencyPercent}%): ${bidMoney(bid.contingency)}`,

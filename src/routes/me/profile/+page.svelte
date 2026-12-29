@@ -31,6 +31,9 @@
 	import { inferHomeMarket } from '#lib/intent.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
 	import { listPortfolio } from '#lib/portfolio/api.js';
+	import NewPost from '#lib/forums/NewPost.svelte';
+	import StoryCircles from '#lib/home/StoryCircles.svelte';
+	import { addLive, live, watchLive } from '#lib/live/live.svelte.js';
 	import ReminderList from '#lib/vault/ReminderList.svelte';
 	import ProfileDeals from '#lib/vault/ProfileDeals.svelte';
 	import WorkWindows from '#lib/vault/WorkWindows.svelte';
@@ -66,6 +69,8 @@
 			: 'posts'
 	);
 	let tab = $state(untrack(() => askedTab));
+	const signedOut = $derived(ctx.isLoaded && !ctx.auth.userId);
+	const waiting = $derived(status === 'loading' || !profile);
 	let tabLoading = $state(false);
 	let doorCount = $state(0);
 	let deals = $state([]);
@@ -365,6 +370,16 @@
 	}
 
 	let manager = $state();
+	let newPost = $state();
+
+	$effect(() => watchLive());
+
+	function addPosted(created) {
+		addLive(created);
+		postCount += 1;
+		if (tab === 'posts') posts = [created, ...posts];
+		notify('Posted.', { icon: 'check', href: `/forums/${created.id}`, actionLabel: 'View' });
+	}
 
 	function showEdited(fresh) {
 		posts = posts.map((p) => (p.id === fresh.id ? fresh : p));
@@ -412,32 +427,13 @@
 {/snippet}
 
 <main class="me-profile">
-	{#if ctx.isLoaded && !ctx.auth.userId && tab === 'doors'}
-		<div class="me-profile__layout" class:me-profile__layout--doors={tab === 'doors'}>
-			<div class="me-profile__page">
-				<div class="me-profile__guest">
-					<SectionHead title="My doors" level={1} size="display">
-						{#snippet action()}
-							<Button size="compact" onclick={() => goto(signInHref())}>Sign in</Button>
-						{/snippet}
-					</SectionHead>
-					<p class="me-profile__soft">
-						Your doors live in your profile. Sign in to keep them with your account.
-					</p>
-				</div>
-				{@render myDoors()}
-			</div>
-			{#if wide.variant === 'desktop'}
-				<div class="me-profile__rail"><WatchRail closable={false} /></div>
-			{/if}
-		</div>
-	{:else if ctx.isLoaded && !ctx.auth.userId}
+	{#if signedOut && tab !== 'doors'}
 		<EmptyState fill icon="account" title="Your profile lives here" note="Sign in to see it.">
 			{#snippet action()}
 				<Button onclick={() => goto(signInHref())}>Sign in</Button>
 			{/snippet}
 		</EmptyState>
-	{:else if status === 'error'}
+	{:else if status === 'error' && tab !== 'doors'}
 		<EmptyState
 			fill
 			icon="refresh"
@@ -451,7 +447,29 @@
 	{:else}
 		<div class="me-profile__layout" class:me-profile__layout--doors={tab === 'doors'}>
 			<div class="me-profile__page">
-				{#if status === 'loading' || !profile}
+				{#if signedOut}
+					<div class="me-profile__guest">
+						<SectionHead title="My doors" level={1} size="display">
+							{#snippet action()}
+								<Button size="compact" onclick={() => goto(signInHref())}>Sign in</Button>
+							{/snippet}
+						</SectionHead>
+						<p class="me-profile__soft">
+							Your doors live in your profile. Sign in to keep them with your account.
+						</p>
+					</div>
+				{:else if status === 'error'}
+					<div class="me-profile__guest">
+						<SectionHead title="My doors" level={1} size="display">
+							{#snippet action()}
+								<Button size="compact" onclick={load}>Try again</Button>
+							{/snippet}
+						</SectionHead>
+						<p class="me-profile__soft">
+							The rest of your profile didn’t load. You can still use My doors.
+						</p>
+					</div>
+				{:else if waiting}
 					<SkeletonGroup label="Loading your profile">
 						<ProfileHeader
 							loading
@@ -465,17 +483,6 @@
 						<div class="me-profile__tabs" bind:this={tabsRow}>
 							<ProfileTabs tabs={profileTabs} active={tab} />
 						</div>
-						{#if tab === 'doors'}
-							{@render myDoors()}
-						{:else if tab !== 'activity'}
-							<div class="me-profile__feed">
-								<FeedColumn title="">
-									{#each { length: LOADING_POSTS }, i (i)}
-										<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
-									{/each}
-								</FeedColumn>
-							</div>
-						{/if}
 					</SkeletonGroup>
 				{:else}
 					<ProfileHeader
@@ -495,6 +502,7 @@
 						onphoto={openPhoto}
 					/>
 					<SocialLinks {profile} />
+					<StoryCircles posts={live.posts} pending={!live.loaded} onadd={() => newPost.start()} />
 					{#if remindersOpen}
 						<div class="me-profile__reminders" id="reminders">
 							<ReminderList heading="Your reminders" limit={20} hideWhenEmpty={false} />
@@ -503,74 +511,87 @@
 					<div class="me-profile__tabs" bind:this={tabsRow}>
 						<ProfileTabs tabs={profileTabs} active={tab} onchange={pickTab} />
 					</div>
-					{#if tab === 'doors'}
-						{@render myDoors()}
-					{:else}
-						{#if tab === 'posts'}
-							<div class="me-profile__work"><WorkWindows /></div>
-						{/if}
-						<div class="me-profile__feed">
-							<FeedColumn title="">
-								{#if tab === 'activity'}
-									{#each toasts.history as entry (entry.id)}
-										<NotificationRow
-											icon={entry.icon}
-											message={entry.message}
-											time={activityLabel(entry.at)}
-											href={entry.href}
-											onremove={() => removeActivity(entry.id)}
-										/>
-									{:else}
-										<EmptyState
-											icon="bell"
-											title="Nothing yet"
-											note="Follows, saves and other things you do show up here."
-										>
-											{#snippet action()}
-												<Button onclick={() => goto('/map')}>Explore markets</Button>
-											{/snippet}
-										</EmptyState>
+				{/if}
+				{#if tab === 'doors'}
+					{@render myDoors()}
+				{:else if waiting}
+					{#if tab !== 'activity'}
+						<SkeletonGroup label="Loading your posts">
+							<div class="me-profile__feed">
+								<FeedColumn title="">
+									{#each { length: LOADING_POSTS }, i (i)}
+										<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
 									{/each}
-									{#if toasts.history.length}
-										<div class="me-profile__activity-foot">
-											<Button variant="ghost" size="compact" onclick={clearActivity}
-												>Clear activity</Button
-											>
-										</div>
-									{/if}
-								{:else if tabLoading}
-									<SkeletonGroup label="Loading {tab}" count={LOADING_POSTS}>
-										{#snippet children(i)}
-											<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
-										{/snippet}
-									</SkeletonGroup>
-								{:else}
-									{#each posts as p, i (p.id)}
-										<PostCard {...cardProps(p, i)} />
-									{:else}
-										{@const empty = emptyTabs[tab]}
-										<EmptyState icon={empty.icon} title={empty.title} note={empty.note}>
-											{#snippet action()}
-												<Button onclick={() => goto(empty.href)}>{empty.action}</Button>
-											{/snippet}
-										</EmptyState>
-									{/each}
-								{/if}
-							</FeedColumn>
-						</div>
+								</FeedColumn>
+							</div>
+						</SkeletonGroup>
 					{/if}
+				{:else}
+					{#if tab === 'posts'}
+						<div class="me-profile__work"><WorkWindows /></div>
+					{/if}
+					<div class="me-profile__feed">
+						<FeedColumn title="">
+							{#if tab === 'activity'}
+								{#each toasts.history as entry (entry.id)}
+									<NotificationRow
+										icon={entry.icon}
+										message={entry.message}
+										time={activityLabel(entry.at)}
+										href={entry.href}
+										onremove={() => removeActivity(entry.id)}
+									/>
+								{:else}
+									<EmptyState
+										icon="bell"
+										title="Nothing yet"
+										note="Follows, saves and other things you do show up here."
+									>
+										{#snippet action()}
+											<Button onclick={() => goto('/map')}>Explore markets</Button>
+										{/snippet}
+									</EmptyState>
+								{/each}
+								{#if toasts.history.length}
+									<div class="me-profile__activity-foot">
+										<Button variant="ghost" size="compact" onclick={clearActivity}
+											>Clear activity</Button
+										>
+									</div>
+								{/if}
+							{:else if tabLoading}
+								<SkeletonGroup label="Loading {tab}" count={LOADING_POSTS}>
+									{#snippet children(i)}
+										<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
+									{/snippet}
+								</SkeletonGroup>
+							{:else}
+								{#each posts as p, i (p.id)}
+									<PostCard {...cardProps(p, i)} />
+								{:else}
+									{@const empty = emptyTabs[tab]}
+									<EmptyState icon={empty.icon} title={empty.title} note={empty.note}>
+										{#snippet action()}
+											<Button onclick={() => goto(empty.href)}>{empty.action}</Button>
+										{/snippet}
+									</EmptyState>
+								{/each}
+							{/if}
+						</FeedColumn>
+					</div>
 				{/if}
 			</div>
 			{#if wide.variant === 'desktop'}
 				<div class="me-profile__rail">
 					<WatchRail closable={false} />
-					<ProfileRail exclude={profile?.handle ?? ''} />
+					{#if !signedOut}<ProfileRail exclude={profile?.handle ?? ''} />{/if}
 				</div>
 			{/if}
 		</div>
 	{/if}
 </main>
 
+<NewPost bind:this={newPost} onposted={addPosted} />
 <PostManager bind:this={manager} onupdated={showEdited} ondeleted={dropPost} />
 
 <EditSheet

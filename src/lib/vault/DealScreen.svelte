@@ -269,7 +269,7 @@
 
 	async function close() {
 		closing = true;
-		await closeDeal(deal, !!ctx.auth.userId);
+		await closeDeal(deal, ctx.auth.userId);
 		goto('/me/profile?tab=doors');
 	}
 
