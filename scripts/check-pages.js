@@ -25,6 +25,8 @@ const PAGES = [
 	'/deals',
 	'/deals/stage/analyze',
 	'/deals/steps',
+	'/analyze/rehab',
+	'/estimators/rent',
 	'/feedback',
 	'/guides',
 	'/learn',

@@ -5,6 +5,7 @@ export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
 	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
+	{ id: 'estimators', label: 'Estimators', href: '/estimators/rent', icon: 'chart' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
 	{ id: 'track', label: 'Track', href: '/track', icon: 'bookmark' },
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
@@ -33,6 +34,11 @@ export const MAP_TABS = [
 	{ id: 'recommended', label: 'RealTalk Recommends', href: '/map/markets/recommended' }
 ];
 
+export const ESTIMATORS = [
+	{ id: 'rent', label: 'Rent estimator', href: '/estimators/rent' },
+	{ id: 'rehab', label: 'Rehab estimator', href: '/analyze/rehab' }
+];
+
 export const FUNNEL_TABS = [
 	{ id: 'pipeline', label: 'Deal pipeline', href: '/deals', icon: 'grid' },
 	{ id: 'my-doors', label: 'My doors', href: '/me/profile?tab=doors', icon: 'home' },
@@ -58,7 +64,6 @@ const MENU_ITEMS = {
 		{ label: 'House hack', href: '/analyze/cash-flow?method=house-hack' },
 		calc('afford', 'What can I afford?'),
 		calc('max-offer', 'Max offer'),
-		calc('rehab', 'Rehab estimator'),
 		calc('short-term', 'Short-term rental'),
 		calc('section-8-cash-flow', 'Section 8'),
 		calc('refinance', 'Refinance or cash-out'),
@@ -69,6 +74,7 @@ const MENU_ITEMS = {
 		calc('build-a-portfolio', 'Build a portfolio'),
 		calc('saved', 'Saved calculations')
 	],
+	estimators: ESTIMATORS.map(({ label, href }) => ({ label, href })),
 	doors: [
 		{ label: 'Deal pipeline', href: '/deals' },
 		...DEAL_STAGES.map((stage) => ({
@@ -110,6 +116,7 @@ export function activeSection(path) {
 	if (['/doors', '/deals', '/services'].some((root) => within(path, root))) {
 		return 'doors';
 	}
+	if (within(path, '/estimators') || within(path, '/analyze/rehab')) return 'estimators';
 	if (within(path, '/map')) return 'map';
 	return SECTIONS.find((s) => s.href !== '/' && within(path, s.href))?.id ?? '';
 }
@@ -153,6 +160,7 @@ export function footerColumns({ beta = false } = {}) {
 				PAGES.map,
 				PAGES.research,
 				section('analyze'),
+				section('estimators'),
 				section('doors'),
 				section('track'),
 				section('learn'),
@@ -241,6 +249,7 @@ const TILE_ART = {
 	feed: 'feed',
 	forums: 'forums',
 	analyze: 'calculators',
+	estimators: 'estimators',
 	doors: 'deals',
 	track: 'track',
 	map: 'map',

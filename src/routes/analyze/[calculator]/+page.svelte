@@ -76,6 +76,7 @@
 	import { onMount, tick, mount, unmount, untrack } from 'svelte';
 	import AllFields from '../AllFields.svelte';
 	import QuickCalc from '../QuickCalc.svelte';
+	import EstimatorTabs from '#lib/estimators/EstimatorTabs.svelte';
 	import { keepSuggestion } from '#lib/calculators/keepSuggestion.js';
 	import { showsResultBar } from '#lib/calculators/resultBar.js';
 	import { marketRates } from '#lib/calculators/marketLookup.js';
@@ -690,6 +691,9 @@
 />
 
 <div class="calculator">
+	{#if data.id === 'rehab'}
+		<div class="calculator__estimators"><EstimatorTabs active="rehab" /></div>
+	{/if}
 	{#if deal && stepping}
 		<div class="calculator__deal calculator__deal--top">
 			<DealPrompt
@@ -717,8 +721,8 @@
 		{#key calculator.id}
 			<Calculator
 				{calculator}
-				section="Calculators"
-				sectionHref="/analyze"
+				section={data.id === 'rehab' ? 'Estimators' : 'Calculators'}
+				sectionHref={data.id === 'rehab' ? '/estimators/rent' : '/analyze'}
 				name={calculator.name}
 				title={calculator.title}
 				source={calculator.source}
@@ -1124,6 +1128,11 @@
 	}
 	.calculator {
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
+	}
+	.calculator__estimators {
+		display: flex;
+		max-width: var(--rt-width-max);
+		margin: 0 auto var(--rt-space-5);
 	}
 	.calculator__funnel {
 		max-width: var(--rt-width-max);

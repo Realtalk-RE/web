@@ -907,6 +907,12 @@ The bar under the questions can only say a deal makes money or loses money, so `
 - Every source and date is in `REHAB_SOURCES` and shows on the page under **Where these numbers come from**, and parts priced as a finished job get their own receipt group instead of sitting under Home Depot. The list also says which ones are our own estimates. Update it with the prices.
 - The result bar is off here. It covered the question, counted answers differently from the receipt, and called a repair cost a deal that makes money. The receipt shows the total and the Share button.
 
+## Estimators tab
+
+- **Estimators** sits right after Calculators in the menu and holds the Rent estimator (`/estimators/rent`) and the Rehab estimator, which keeps its `/analyze/rehab` address so saved links work.
+- **Rent estimator:** a ZIP and bedrooms show HUD's fair market rent, labeled as a starting point because it includes utilities. A full address also asks our server for RentCast's estimate; that needs the member signed in and `RENTCAST_API_KEY` on the server. Three or more rents the member types give the median as the estimate, plus the average and the middle half (25th to 75th percentile).
+- **Use in Cash flow** sends the best one we have: the member's own rentals first, then RentCast, then HUD.
+
 ## Rehab estimator: Add a space
 
 - Under the **What's in the rehab?** buttons, an **Add a space** button (with "Turning a basement, attic, garage, sunroom or porch into living space?") turns on the `space` part and jumps One at a time straight to its first question. Once added it shows as a chip named for the space ("Screened porch conversion") that turns it off like the others. Any picker part with `add` (button label) and optional `addNote` works this way; `labelFor` names a chip from the answers.

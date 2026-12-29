@@ -18,7 +18,7 @@ import {
 test('the menu skips Feed, and keeps the other tabs in tab order', () => {
 	assert.deepEqual(
 		MENU.map((group) => group.id),
-		['forums', 'analyze', 'doors', 'map', 'learn', 'podcasts', 'connect']
+		['forums', 'analyze', 'estimators', 'doors', 'map', 'learn', 'podcasts', 'connect']
 	);
 	for (const group of MENU) assert.ok(group.items.length, group.label);
 });
