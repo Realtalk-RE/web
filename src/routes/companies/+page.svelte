@@ -9,10 +9,7 @@
 
 <Seo title="Our companies" description="Who owns RealTalk, and the companies you'll see here." />
 
-<PageSheet
-	title="Our companies"
-	intro="David Greene owns RealTalk, its podcast network and the companies below. The Spartan League is a faith group he leads. Using them is always your choice."
->
+<PageSheet title="Our companies" intro="Real Talk Real Estate Preferred Partners">
 	<MediaPanel tab="partners" headless />
 	<SectionHead title="What this means for you" />
 	<MarkList items={companyTerms} />
