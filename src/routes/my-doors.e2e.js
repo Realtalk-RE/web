@@ -63,13 +63,17 @@ test('a house typed in by hand keeps the suggested costs and lands in My doors',
 	expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('365000');
 });
 
-test('At a glance sits above Detailed look and says what the graph measures', async ({ page }) => {
+async function skipTown(page) {
 	await page.addInitScript(() => {
 		const original = HTMLCanvasElement.prototype.getContext;
 		HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
 			return kind.startsWith('webgl') ? null : original.call(this, kind, ...rest);
 		};
 	});
+}
+
+test('At a glance sits above Detailed look and says what the graph measures', async ({ page }) => {
+	await skipTown(page);
 	await open(page, '/me/profile?tab=doors');
 	const glance = page.getByRole('region', { name: 'At a glance' });
 	await expect(glance.getByText('Loans and cash flow aren’t counted.')).toBeVisible({
@@ -78,6 +82,20 @@ test('At a glance sits above Detailed look and says what the graph measures', as
 	await expect(glance.getByRole('img', { name: /^Value of demo portfolio/ })).toBeVisible();
 	const detail = page.getByRole('heading', { name: 'Detailed look' });
 	expect((await glance.boundingBox()).y).toBeLessThan((await detail.boundingBox()).y);
+});
+
+test('the glance table keeps every column in a narrower window', async ({ page }) => {
+	await skipTown(page);
+	await page.setViewportSize({ width: 1181, height: 900 });
+	await open(page, '/me/profile?tab=doors');
+	const table = page.getByRole('table', { name: 'Properties at a glance' });
+	for (const name of ['Value', 'Cash flow / mo', 'Equity', 'Past year']) {
+		await expect(table.getByRole('columnheader', { name })).toBeVisible({
+			timeout: HYDRATED_MS
+		});
+	}
+	const spill = await table.evaluate((el) => el.scrollWidth - el.parentElement.clientWidth);
+	expect(spill).toBeLessThanOrEqual(0);
 });
 
 test('an imported spreadsheet skips private columns and stays in sync in both displays', async ({

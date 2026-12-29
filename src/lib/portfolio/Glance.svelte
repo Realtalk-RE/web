@@ -55,7 +55,7 @@
 	);
 	const columns = $derived(
 		loading || holdings.some((h) => h.metrics.trend)
-			? [...HOLDING_COLUMNS, { key: 'trend', label: 'Value, past year', sortable: false }]
+			? [...HOLDING_COLUMNS, { key: 'trend', label: 'Past year', sortable: false }]
 			: HOLDING_COLUMNS
 	);
 	const cells = (metrics) => ({
@@ -176,6 +176,7 @@
 		min-width: 0;
 	}
 	.glance {
+		container-type: inline-size;
 		gap: var(--rt-space-5);
 	}
 	h2,
@@ -231,6 +232,9 @@
 	.glance :global(.rt-portfolio__words) {
 		overflow-wrap: anywhere;
 	}
+	.glance :global(.rt-holdings table) {
+		min-width: 0;
+	}
 	.glance :global(.rt-holdings__figure) {
 		white-space: nowrap;
 	}
@@ -256,12 +260,12 @@
 			padding-inline: var(--rt-space-4);
 		}
 	}
-	@media (max-width: 79.999rem) {
+	@container (max-width: 39.999rem) {
 		.glance__wide {
 			display: none;
 		}
 	}
-	@media (min-width: 80rem) {
+	@container (min-width: 40rem) {
 		.glance__narrow {
 			display: none;
 		}
