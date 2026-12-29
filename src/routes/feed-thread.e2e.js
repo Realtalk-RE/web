@@ -88,13 +88,16 @@ async function mockWall(page, { signedIn = false } = {}) {
 	return reads;
 }
 
+const hotPost = (page) =>
+	page.getByRole('link', { name: 'Rates dropped this morning', exact: true });
+
 test('a post opens in its own column and the other columns stay', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await mockWall(page);
 	await page.goto('/');
 	await expect(page.getByText('Trending in')).toBeVisible();
 	const column = await page.locator('#feed-0').boundingBox();
-	await page.getByText('Rates dropped this morning').click();
+	await hotPost(page).click();
 	const thread = page.getByRole('region', { name: 'Post feed' });
 	await expect(thread.getByText('Waiting for March')).toBeVisible();
 	await expect(page).toHaveURL(new RegExp(`/forums/${HOT}$`));
@@ -112,7 +115,7 @@ test('on a phone the post fills the feed and back returns to the same place', as
 	await page.setViewportSize({ width: 390, height: 844 });
 	await mockWall(page);
 	await page.goto('/');
-	const post = page.getByText('Rates dropped this morning');
+	const post = hotPost(page);
 	await post.scrollIntoViewIfNeeded();
 	const before = await page.evaluate(() => window.scrollY);
 	await post.click();
@@ -129,7 +132,7 @@ test('a reply opens as its own post and back returns to the thread', async ({ pa
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await mockWall(page);
 	await page.goto('/');
-	await page.getByText('Rates dropped this morning').click();
+	await hotPost(page).click();
 	await page.getByText('Waiting for March').click();
 	await expect(page).toHaveURL(new RegExp(`/forums/${REPLY}$`));
 	await page.goBack();
@@ -155,7 +158,7 @@ test('on a phone the trending post is above the rent tools and shows once', asyn
 	await page.setViewportSize({ width: 390, height: 844 });
 	await mockWall(page);
 	await page.goto('/');
-	const post = page.getByText('Rates dropped this morning');
+	const post = hotPost(page);
 	await expect(post).toBeVisible();
 	await expect(post).toHaveCount(1);
 	const rent = page.getByRole('region', { name: 'Rent in your city' });

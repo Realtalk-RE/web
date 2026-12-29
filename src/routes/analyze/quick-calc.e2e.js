@@ -265,7 +265,9 @@ test('the return picked on the price bar becomes the Make it work goal', async (
 	for (let n = 0; n < 30; n++) await page.keyboard.press('ArrowLeft');
 	const picked = parseFloat(await card.locator('dd b').last().innerText());
 	await button.click();
-	const goal = parseFloat(await page.getByLabel('Return you want (%)').inputValue());
+	const goal = parseFloat(
+		await page.getByRole('textbox', { name: 'Return you want (%)' }).inputValue()
+	);
 	expect(Math.abs(goal - picked)).toBeLessThanOrEqual(0.11);
 	await card.getByRole('button', { name: 'Back to my price' }).click();
 	await expect(card.locator('dd s').first()).toHaveText('$500,000');

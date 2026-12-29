@@ -81,6 +81,9 @@
 					this={post.mock && !onopen ? 'div' : 'a'}
 					class="live-feed__post"
 					href={post.mock && !onopen ? undefined : `/forums/${post.id}`}
+					aria-label={post.mock && !onopen
+						? undefined
+						: `${post.mine ? 'You' : post.handle}: ${snippet(post.body, LINE_LENGTH)}`}
 					onclick={(event) => openHere(event, post)}
 				>
 					<ActivityRow

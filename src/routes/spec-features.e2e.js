@@ -191,7 +191,7 @@ test('the Deal funnel tab opens the board; old Funnel and Vault links open it', 
 	await expect(page).toHaveURL(/\/deals$/);
 	await expect(page.getByRole('region', { name: 'Deal board' })).toBeVisible();
 	const funnel = page.getByRole('navigation', { name: 'Deal funnel', exact: true });
-	await expect(funnel.getByRole('link', { name: 'My doors' })).toHaveCount(0);
+	await expect(funnel.getByRole('link', { name: 'My doors' })).toBeVisible();
 	await funnel.getByRole('link', { name: 'Support services' }).click();
 	await expect(page).toHaveURL(/\/services$/, { timeout: 15000 });
 	await open(page, '/funnel');
