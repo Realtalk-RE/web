@@ -19,7 +19,9 @@ test('the rent estimate shows as a gray suggestion in the rent box only', () => 
 test('each unit of a small multifamily gets the one-unit estimate', () => {
 	const calculator = withUnitRents(findCalculator('small-multifamily'), 3);
 	const steps = withRentGuess(calculator, { ...home, units: 3 }).steps;
-	const units = steps.filter((step) => /^unitRent\d$/.test(step.key));
+	const units = steps.filter(
+		(step) => /^unitRent\d$/.test(step.key) && (step.showIf?.({ units: '3' }) ?? true)
+	);
 	assert.deepEqual(
 		units.map((step) => step.guess?.({})),
 		[2150, 2150, 2150]
