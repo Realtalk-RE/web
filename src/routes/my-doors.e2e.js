@@ -1,0 +1,137 @@
+import { expect, test } from '@playwright/test';
+import { open, visitAsGuest, visitAsMember } from '../../tests/support/visitor.js';
+
+const HYDRATED_MS = 15000;
+
+const FILE = `Address,City,State,Current value,Purchase price,Monthly rent,Property tax,Insurance,Login,Password
+12 Sample St,Mesa,AZ,400000,300000,2500,2400,1800,someone,hunter2
+Total,,,400000,300000,2500,,,,
+`;
+
+const row = (page, address) => page.getByRole('row').filter({ hasText: address });
+
+async function typeInto(page, label, value) {
+	const box = page.getByLabel(label, { exact: true });
+	await expect(box).toBeVisible({ timeout: HYDRATED_MS });
+	await box.fill(value);
+}
+
+test.beforeEach(async ({ page }) => {
+	await visitAsGuest(page);
+	await page.addInitScript(() =>
+		localStorage.setItem('rt-sneaky-preorder-seen', String(Date.now()))
+	);
+});
+
+test('a house typed in by hand keeps the suggested costs and lands in My doors', async ({
+	page
+}) => {
+	await open(page, '/portfolio?add=new');
+	await page.getByRole('button', { name: 'Next' }).click();
+	await expect(page.getByText('Enter the address.')).toBeVisible();
+	await typeInto(page, 'Address', '31 Sample Ln');
+	await typeInto(page, 'City and state', 'Mesa, AZ');
+	await typeInto(page, 'Purchase price', '365000');
+	await typeInto(page, 'Value today', '400000');
+	await page.getByRole('button', { name: 'Next' }).click();
+	await typeInto(page, 'Down payment', '365000');
+	await page.getByRole('button', { name: 'Next' }).click();
+	await typeInto(page, 'Rent', '2500');
+	await page.getByRole('button', { name: 'Next' }).click();
+	await page.getByRole('button', { name: 'No, it’s paid off' }).click();
+	await page.getByRole('button', { name: 'Next' }).click();
+	await page.getByRole('button', { name: 'I do' }).click();
+	await page.getByRole('button', { name: 'Add to My doors' }).click();
+	await expect(page).toHaveURL(/\/portfolio$/);
+	await expect(page.getByText('31 Sample Ln added to My doors.')).toBeVisible();
+	await expect(row(page, '31 Sample Ln')).toContainText('No mortgage');
+	await expect(row(page, '31 Sample Ln')).toContainText('$2,500');
+
+	await open(page, '/portfolio');
+	await page.getByRole('button', { name: /Open deal card/ }).click();
+	await page.getByRole('link', { name: 'Edit property' }).click();
+	await page.getByRole('button', { name: 'Delete property' }).click();
+	await page.getByRole('button', { name: 'Delete', exact: true }).click();
+	await expect(page.getByRole('link', { name: 'Add your first property' })).toBeVisible();
+	await expect(row(page, '31 Sample Ln')).toHaveCount(0);
+	expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('365000');
+});
+
+test('an imported spreadsheet skips private columns and stays in sync in both displays', async ({
+	page
+}) => {
+	await open(page, '/portfolio?import=file');
+	const choosing = page.waitForEvent('filechooser');
+	await page.getByRole('button', { name: 'Choose your CSV file' }).click();
+	await (
+		await choosing
+	).setFiles({ name: 'houses.csv', mimeType: 'text/csv', buffer: Buffer.from(FILE) });
+	await expect(page.getByText('We found 1 property')).toBeVisible();
+	await expect(page.getByText(/We skipped 2 columns that looked private/)).toBeVisible();
+	await page.getByRole('button', { name: 'Fill in what’s missing' }).click();
+	await page.getByRole('button', { name: 'Add 1 property to My doors' }).click();
+	await expect(page.getByText('1 property added to My doors.')).toBeVisible();
+
+	await page.getByRole('button', { name: 'My original display' }).click();
+	await page.getByRole('button', { name: /^Monthly rent for 12 Sample St/ }).click();
+	await page.getByLabel('Monthly rent', { exact: true }).fill('2750');
+	await page.keyboard.press('Enter');
+	await expect(row(page, 'Total')).toContainText('2750');
+	await page.getByRole('button', { name: 'Real Talk display' }).click();
+	await expect(row(page, '12 Sample St')).toContainText('$2,750');
+
+	const saved = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+	expect(saved).not.toContain('hunter2');
+	expect(saved).not.toContain('someone');
+});
+
+test('Optimize and the consultation form stay closed while they are switched off', async ({
+	page
+}) => {
+	for (const path of [
+		'/portfolio/optimize',
+		'/portfolio/optimize/area?city=Mesa%2C+AZ',
+		'/portfolio/consult'
+	])
+		expect((await page.request.get(path)).status()).toBe(404);
+	expect((await page.request.post('/portfolio/consult/send', { data: {} })).status()).toBe(404);
+	await open(page, '/portfolio');
+	await expect(page.getByRole('link', { name: 'Optimize my portfolio' })).toHaveCount(0);
+});
+
+test('a member’s main numbers go to the account and the private details stay on the device', async ({
+	page
+}) => {
+	const doors = [];
+	const sent = [];
+	await visitAsMember(page);
+	await page.route('**/api/v1/portfolio', async (route) => {
+		if (route.request().method() === 'POST') {
+			const body = route.request().postDataJSON();
+			sent.push(body);
+			doors.push({
+				...body,
+				id: `door-${doors.length + 1}`,
+				history: [],
+				updated_at: '2026-12-28T00:00:00Z'
+			});
+			await route.fulfill({ status: 201, json: {} });
+		} else await route.fulfill({ json: { properties: doors } });
+	});
+	await open(page, '/portfolio?add=new');
+	await typeInto(page, 'Address', '7 Member Way');
+	await typeInto(page, 'City and state', 'Tulsa, OK');
+	await typeInto(page, 'Purchase price', '150000');
+	await typeInto(page, 'Value today', '180000');
+	await page.getByRole('button', { name: 'Next' }).click();
+	await typeInto(page, 'Down payment', '41234');
+	await page.getByRole('button', { name: 'Save and finish later' }).click();
+	await expect(page.getByText('7 Member Way added to My doors.')).toBeVisible();
+	await expect(page.getByText(/saved to your account\./)).toBeVisible();
+
+	expect(sent).toHaveLength(1);
+	expect(sent[0]).toMatchObject({ purchase_price: 150000, current_value: 180000 });
+	expect(JSON.stringify(sent[0])).not.toContain('41234');
+	const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('rt-door-details')));
+	expect(kept.user_test.details['door-1'].put.down).toBe(41234);
+});

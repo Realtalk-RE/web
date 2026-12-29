@@ -23,6 +23,9 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 | Learn › Markets research              | none, shows “coming soon”  | `src/lib/learn/markets/*`, `src/routes/learn/markets/*`                                                                       |
 | Welcome answers (sync)                | none, works in browser     | `src/lib/member.js`, `src/routes/welcome/+page.svelte`                                                                        |
 | Terms acceptance and account deletion | none                       | `src/lib/auth.js`, `src/routes/me/settings/[section]/+page.svelte`                                                            |
+| My doors private details              | `doorDetails`              | `src/lib/doors/*`, `src/lib/portfolio/api.js`                                                                                 |
+| Optimize my portfolio                 | `optimize`                 | `src/lib/optimize/*`, `src/lib/server/optimize/*`, `src/routes/portfolio/optimize/*`                                          |
+| Talk to a professional                | `consult`                  | `src/routes/portfolio/consult/*`                                                                                              |
 | Home Feed                             | none, works in browser     | `src/lib/home/Feed.svelte`, `src/lib/home/feed.js`                                                                            |
 | Your Market (sync)                    | done, needs deploy         | `src/lib/market/YourMarket.svelte`, `src/lib/market/CityRent.svelte`, `src/lib/market/CityPicker.svelte`, `src/lib/member.js` |
 
@@ -757,6 +760,49 @@ turns on the "Read the recap" button.
 - **Step records:** each Offer, Escrow and Post closing prep step can save a small record on the deal (`records[stepId]`: lender, amounts, dates, offer status, agent contact, links to the letter, report, receipt or listing). They live only on the device, like `forumPost`, because the deal sync (`exportDeals` / `importDeal`) has no field for them. To sync them, the deals API needs a `records` object (string values only, about 300 characters each) on each deal, and both functions need to carry it.
 - **Watchlist contacts:** each Watchlist home can save one contact on the deal (`contact`: `role` of `agent` or `owner`, plus `name`, `email` and `phone`, about 200 characters each) from the Contact details column on `/deals/watchlist`. Like step records, it lives only on the device because `exportDeals` / `importDeal` have no field for it, and it needs a `contact` object on each deal to sync. Separately, `GET /api/v1/listings/lookup` could fill it in: RentCast's sale listings carry the listing agent's name, phone and email, and its property records carry the owner's name. If the lookup returned those as `listingAgent` and `ownerName`, the Add a property form could save them as the home's contact. This is groundwork for the owner follow-up system.
 - **Reminders:** Set reminder on a Watchlist home saves `{ id, dealId, title, place, href, at, done }` in `rt_reminders` on the device (`src/lib/vault/reminders.svelte.js`). Alerts only fire while the site is open in a tab. To remind members when the site is closed, the server needs to store reminders (`GET/PUT/DELETE /api/v1/reminders`), send them as notifications (the Notifications feature) and as web push or email at the due time, and the website would sync with it.
+
+## 19. My doors details and Optimize my portfolio (December 28, 2026)
+
+Branch `david/my-doors-optimize`. My doors works today without a server change. The main numbers a member types save to their account through the current `/portfolio` routes. The rest (each loan, each cost, cash put in, renewal dates, manager, photo, size, imported spreadsheet) saves only in that browser, and the page says so. This section moves it to the account.
+
+### What to build
+
+1. **One private column.** Add a nullable `details` JSONB column to the properties table. The server stores it and returns it as is. The site owns its shape (`detailsFrom` in `src/lib/doors/record.js`, with a `version` number inside).
+2. **Accept it.** `POST /api/v1/portfolio` and `PUT /api/v1/portfolio/{id}` take an optional `details` object. Leaving it out keeps the saved value. Reject anything that is not an object or is over 500 KB.
+3. **Return it to the owner only.** `GET /api/v1/portfolio` includes `details` on each property.
+4. **Return the new id.** `POST /api/v1/portfolio` answers `{ "property": { "id": "…" } }`. Today the site has to list everything again and match on the address.
+5. **Imported spreadsheets.** `GET` and `PUT /api/v1/portfolio/sheets`, one JSON list per member, 1 MB limit. The site has no call for this yet. Until then "My original display" stays on the device that imported the file.
+6. **Photos.** They are JPEGs up to 720 pixels wide, held inside `details.image` as data URLs. That is fine to start. Move them to file storage before the lists get long.
+
+### Privacy
+
+`details` holds loan balances, lenders and a property manager's phone and email. It must never appear in `GET /api/v1/doors/{id}`, `GET /api/v1/profiles/{handle}/doors`, town sharing, admin exports or logs, even when the member makes a door public. Deleting a property or an account deletes it. There is no field for a login, password or account number, and the import skips columns that look like one.
+
+### Turning it on
+
+1. Deploy the server change, then set `doorDetails: true` in `src/lib/features.js`.
+2. Details already saved in a browser stay there and still show. They reach the account the next time that property is saved.
+
+### Checks
+
+- Save a loan and a photo, sign in on a second device, and see both.
+- Make that door public, open it signed out, and confirm the response has no `details`.
+- Send another member's property id with `details` and get a 404.
+
+### Optimize my portfolio (off)
+
+Everything runs in the browser from the member's own numbers, plus `GET /portfolio/optimize/area?city=` on this site. It needs no server work to run. Before `optimize` goes on:
+
+- **Who gets it.** There is no Elite plan or price yet, and nothing in the code limits it to paying members. Turning the flag on opens it to everyone.
+- **Loan rate.** It uses a 6.25% example, labeled as an example, until the `rates` feature is live.
+- **Yearly rents.** There is no source, so the "Raise the rent" option never appears. It turns on when `area.rent` has a number.
+- **Furnished rents** are ballparks for a whole metro area. Check them against real rentals first.
+- **Legal review** of the option wording and the fine print.
+- Add `/portfolio/optimize` to `PAGES` in `scripts/check-pages.js`.
+
+### Talk to a professional (off)
+
+Set `CONSULT_WEBHOOK_URL` on Railway to where requests should go, then set `consult: true`. Without the URL the form says it was not sent. Add `/portfolio/consult` to `PAGES` in `scripts/check-pages.js`.
 
 ## Design system changes (Jason's `systems/design`)
 

@@ -35,7 +35,10 @@ Deal pipeline (`/deals`, the four buying stages), My doors (`/portfolio`) and Su
 (`/services`). Support services lists paid help members will be able to buy, such as direct mail
 and finding owner addresses (`src/lib/vault/services.js`); each one says "Coming soon" until it can
 be bought. All three pages are headed "Deal funnel"; the browser tab names the page. On My doors, the
-Demo / My portfolio picker sits beside the tabs. Squad invite counts now show on the Deal funnel tab.
+Demo / My portfolio picker sits beside the tabs. My doors opens on one wide table of properties, with a
+"Real Talk display / My original display" switch, Add a property and Import portfolio. Its screens share
+the one address (`?add=choose`, `?add=new`, `?import=file`, `?edit=`, `?expenses=`). Optimize my portfolio
+(`/portfolio/optimize`) and Talk to a professional (`/portfolio/consult`) are built and switched off. Squad invite counts now show on the Deal funnel tab.
 
 The Map tab works the same way. Four pages share a row of tabs (`src/lib/MapTabs.svelte`, list
 `MAP_TABS` in `src/lib/nav.js`): Map (`/map`), Markets (`/map/markets`), Compare

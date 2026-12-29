@@ -163,7 +163,7 @@
 	}
 
 	async function close(deal) {
-		await closeDeal(deal, !!ctx.auth.userId);
+		await closeDeal(deal, ctx.auth.userId);
 		goto('/portfolio');
 	}
 

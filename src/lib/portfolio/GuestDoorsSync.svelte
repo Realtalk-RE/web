@@ -1,20 +1,20 @@
 <script>
 	import { untrack } from 'svelte';
 	import { useClerkContext } from 'svelte-clerk';
-	import { addProperty } from '#lib/portfolio/api.js';
-	import { moveGuestToAccount } from '#lib/portfolio/guest.js';
+	import { moveDoorsToAccount } from '#lib/doors/save.js';
 
 	const ctx = useClerkContext();
-	const signedIn = $derived(ctx.isLoaded && !!ctx.auth.userId);
+	const userId = $derived(ctx.isLoaded ? (ctx.auth.userId ?? '') : '');
 	let running = false;
 
 	$effect(() => {
-		if (!signedIn) return;
+		const owner = userId;
+		if (!owner) return;
 		untrack(async () => {
 			if (running) return;
 			running = true;
 			try {
-				await moveGuestToAccount(addProperty);
+				await moveDoorsToAccount(owner);
 			} catch {
 				return;
 			} finally {
