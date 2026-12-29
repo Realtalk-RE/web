@@ -295,6 +295,10 @@
 			padding-inline: var(--rt-space-2);
 		}
 	}
+	.list__rows :global(:is(input, select, button)) {
+		scroll-margin-block: calc(var(--quick-header-bottom, 0px) + var(--rt-space-8) * 3)
+			var(--rt-space-8);
+	}
 	.list__box:not(.list__box--wide) :global(input) {
 		text-align: right;
 	}

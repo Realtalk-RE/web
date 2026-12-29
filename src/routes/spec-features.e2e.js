@@ -222,6 +222,15 @@ test('the calculator switches between Keypad and List and remembers it', async (
 	await expect(numbers.getByText('Total ROI')).toBeVisible();
 	await page.reload();
 	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('$165,000');
+	await numbers.getByLabel('Vacancy', { exact: true }).scrollIntoViewIfNeeded();
+	await page.mouse.wheel(0, 300);
+	const covered = () =>
+		numbers.getByText('Total ROI').evaluate((el) => {
+			const box = el.getBoundingClientRect();
+			const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+			return !el.contains(top) && !top?.contains(el);
+		});
+	await expect.poll(covered).toBe(false);
 	await display.getByRole('button', { name: 'Keypad' }).click();
 	await expect(numbers).toHaveCount(0);
 	await expect(page.getByRole('button', { name: /Purchase price/ }).first()).toContainText(

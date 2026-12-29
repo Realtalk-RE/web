@@ -1063,11 +1063,11 @@
 		const fitPadToViewport = () => {
 			const pad = quickEl.querySelector(':scope > .quick__pad');
 			const header = document.querySelector('.site-header--desktop');
-			if (!pad) return;
 			const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+			quickEl.style.setProperty('--quick-header-bottom', `${Math.max(0, headerBottom)}px`);
+			if (!pad) return;
 			const sameRow = quickEl.querySelector(':scope > .quick__numbers') ?? pad;
 			const padTop = sameRow.getBoundingClientRect().top + window.scrollY;
-			quickEl.style.setProperty('--quick-header-bottom', `${Math.max(0, headerBottom)}px`);
 			quickEl.style.setProperty('--quick-pad-top', `${padTop}px`);
 		};
 		fitPadToViewport();

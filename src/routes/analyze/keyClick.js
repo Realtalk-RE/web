@@ -1,5 +1,7 @@
 import { tap } from '#lib/feedback/haptics.js';
 
+const VOLUME = 0.65;
+
 let context;
 
 export function keyClick() {
@@ -23,7 +25,7 @@ export function keyClick() {
 	tone.frequency.value = 2600 + Math.random() * 500;
 	tone.Q.value = 1.1;
 	const snapLevel = context.createGain();
-	snapLevel.gain.value = 0.7;
+	snapLevel.gain.value = 0.7 * VOLUME;
 	snap.connect(tone).connect(snapLevel).connect(context.destination);
 
 	const thud = context.createOscillator();
@@ -31,7 +33,7 @@ export function keyClick() {
 	thud.frequency.setValueAtTime(190, start);
 	thud.frequency.exponentialRampToValueAtTime(55, start + 0.06);
 	const thudLevel = context.createGain();
-	thudLevel.gain.setValueAtTime(0.5, start);
+	thudLevel.gain.setValueAtTime(0.5 * VOLUME, start);
 	thudLevel.gain.exponentialRampToValueAtTime(0.001, start + 0.07);
 	thud.connect(thudLevel).connect(context.destination);
 
