@@ -12,15 +12,20 @@ const PLANS = {
 	'mid-term': { keys: ['hoa', 'maintenance', 'capex'] }
 };
 
+const FURNISHED = new Set(['short-term', 'mid-term']);
+const EXTRA_LABELS = {
+	hoa: 'HOA',
+	maintenance: 'Maintenance',
+	capex: 'Capital expenditures',
+	management: 'Property management'
+};
+
 function extraRows(keys, values, income) {
 	const rows = [];
-	if (keys.includes('hoa') && dues(values) > 0) rows.push({ label: 'HOA', amount: dues(values) });
-	for (const [key, label] of [
-		['maintenance', 'Maintenance'],
-		['capex', 'Capital expenditures'],
-		['management', 'Property management']
-	]) {
-		if (!keys.includes(key)) continue;
+	if (keys.includes('hoa') && dues(values) > 0)
+		rows.push({ label: EXTRA_LABELS.hoa, amount: dues(values) });
+	for (const [key, label] of Object.entries(EXTRA_LABELS)) {
+		if (key === 'hoa' || !keys.includes(key)) continue;
 		const amount = income * share(values, key);
 		if (amount > 0) rows.push({ label, amount });
 	}
@@ -52,19 +57,35 @@ export function withExtraCosts(calc) {
 			return { ...f, hoa, payment, ratio: payment > 0 ? f.rent / payment : f.ratio };
 		};
 	}
+	if (FURNISHED.has(calc.id)) {
+		wrapped.figures = function (values) {
+			const f = calc.figures.call(this, values);
+			const extra = extraRows(plan.keys, values, f.r.gross);
+			const cf = f.r.cf - extra.reduce((sum, row) => sum + row.amount, 0);
+			const coc = f.r.cash > 0 ? ((cf * 12) / f.r.cash) * 100 : 0;
+			return { ...f, extra, r: { ...f.r, cf, coc } };
+		};
+		wrapped.receipt = function (values) {
+			const out = calc.receipt.call(this, values);
+			const { extra } = this.figures(values);
+			const lines = extra.map((row) => ({
+				...row,
+				kind: 'out',
+				needs: plan.keys.filter((key) => EXTRA_LABELS[key] === row.label)
+			}));
+			return {
+				...out,
+				groups: out.groups.map((g) =>
+					g.label === 'Money out' ? { ...g, lines: [...g.lines, ...lines] } : g
+				)
+			};
+		};
+	}
 	wrapped.run = function (values) {
 		const out = calc.run.call(this, values);
 		const lead = out.rows?.find((row) => row.lead);
 		const extra = extraRows(plan.keys, values, lead?.amount ?? 0);
-		if (!extra.length) return out;
-		const cost = extra.reduce((sum, row) => sum + row.amount, 0);
-		const value = out.value - cost;
-		if (calc.id === 'dscr') return { ...out, rows: [...out.rows, ...extra] };
-		const label =
-			value < 0
-				? out.label.replace(/^Cash flow as/, 'Cost each month as')
-				: out.label.replace(/^Cost each month as/, 'Cash flow as');
-		return { ...out, label, value, up: value >= 0, rows: [...out.rows, ...extra] };
+		return extra.length ? { ...out, rows: [...out.rows, ...extra] } : out;
 	};
 	return wrapped;
 }

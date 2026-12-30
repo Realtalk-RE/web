@@ -282,7 +282,10 @@ Rental types:
   nights × occupancy (65% if skipped). Management about 20% of bookings.
 - Long-term management is about 8% of rent. Self-managing removes the fee and
   shows hours a month instead: about 2 long-term, 8 mid-term, 20 short-term.
-- Closing costs are 3% of the price. Furnishing counts toward the cash it takes
+- **Expenses** for both are tax, insurance, utilities and supplies. The mortgage,
+  management, HOA, maintenance and capital expenditures are counted on their own, and the
+  headline, receipt and cash-on-cash all use the same total.
+- Closing costs are 3% of the loan. Furnishing counts toward the cash it takes
   to get started.
 - **Compare all three** runs the same house as long, mid and short-term side by
   side and names the one that cash flows most.
@@ -381,6 +384,8 @@ it’s given one.
   value after rehab. Cash back is the refi loan minus the refi closing costs and
   everything the deal cost. Once rent is in, the result also says the cash flow
   after the refi, and the receipt adds the monthly bills, cash flow and DSCR.
+- Cash you put in, on both, is the down payment, rehab, closing costs, points, interest and
+  the taxes, insurance and utilities paid while holding.
 - Both count taxes, insurance and utilities while holding at 0.25% of the price a
   month, marked Estimated. Flip never asks vacancy, maintenance, capital
   expenditures or management; those stay on the rental calculators.
@@ -420,7 +425,8 @@ All live in `planning.js`. Anything a user skips is estimated and labeled
 
 - **Small multifamily** (2 to 4 units): one total rent for the building.
   Owner-paid utilities default to $75 a unit; tax to 1% of price a year.
-  Shows cash flow for the building and per door, cap rate and cash-on-cash.
+  Shows cash flow for the building and per door, cap rate and cash-on-cash. Cash in is the
+  down payment plus the closing costs in the box (3% of the loan if blank).
 - **Max offer**: works backwards from rent and the cash flow you want (break
   even if skipped) to the highest price. Repairs and vacancy are 15% of rent.
 - **Rent vs. buy**: total cost of each over the years you stay (7 if skipped).
@@ -734,16 +740,37 @@ question card would be cleaner.
 
 The Calculators page has a **Keypad / List** switch under the calculator buttons, and the
 browser remembers the pick. **Keypad** is Jason's page: one box at a time with the number pad.
-**List** (`QuickList.svelte`, `quickList.js`) is David's row layout: the results stay in a band
-at the top, and each number is a row with a minus amount, a box and a plus amount. The two
-share the same answers, sums, Run the numbers and deal card.
+**List** (`QuickList.svelte`, `quickList.js`) is a spreadsheet: the results and the field
+being edited stay in a band at the top, and each group of questions is a bordered table with
+the input next to what it comes to. The two share the same answers, sums, Run the numbers and
+deal card.
 
-- Price goes up and down by $10K, down payment by 5%, rates by ¼%, closing costs by $1K,
-  rehab by $5K and monthly amounts by $50.
-- Vacancy, maintenance, capital expenditures and management show their dollars a month.
+- Money that repeats shows Monthly and Yearly. One-time money shows Amount and % of price.
+  Each table ends in its totals, and **The result** at the bottom lists the whole sum.
+- Typed numbers are blue. Estimates are gray and stay live until typed over.
+- Enter or ↓ goes to the next cell, Shift+Enter or ↑ goes back.
+- The minus and plus buttons in the band move the field being edited: price by $10K, down
+  payment by 5%, rates by ¼%, closing costs by $1K, rehab by $5K, monthly amounts by $50.
+- On a phone the last column is hidden.
 - **Total ROI** is a year of cash flow plus the loan paid down in the first year, over the cash
   put in. It leaves out appreciation.
 - The band fills in without the house details, which sit at the bottom.
+
+## The result card (`profitModel.js`)
+
+Keypad and List show the same card. `profitView` works out all of it from the calculator's own
+result, so the profit, the parts and the ring always add up.
+
+- **Profit** leads. Rentals show it a month. Flip shows the profit on the sale. BRRRR shows
+  **Profit on paper**: the value after rehab minus everything it cost, before any sale, with the
+  cash left in the deal under Important numbers. Better Than Cash Flow shows the total over the
+  years held. A loss says Loss, in red.
+- **Where the money goes** splits the income into Loan, Bills, Set aside and Profit, or
+  Purchase, Rehab, Fees and Profit on Flip and BRRRR.
+- **The ring** is money in against money out.
+- **Profit over 10 years** holds rent and bills at today's numbers. Solid is the cash kept,
+  dotted adds the loan paid down. Flip and Better Than Cash Flow have no line.
+- **Over time** still compares strategies against market history.
 
 ## Drag the price (after the result)
 
