@@ -1,6 +1,13 @@
 import { resolveCity } from './cities.js';
 
 export const MEETUP_LIMITS = { title: 80, spot: 120, notes: 1000 };
+export const EVENT_KINDS = [
+	{ id: 'meetup', label: 'Meetup', plural: 'Meetups', icon: 'people' },
+	{ id: 'tour', label: 'Property tour', plural: 'Property tours', icon: 'home' },
+	{ id: 'coffee', label: 'Coffee', plural: 'Coffee', icon: 'chat' }
+];
+export const DEFAULT_KIND = EVENT_KINDS[0].id;
+export const kindOf = (id) => EVENT_KINDS.find((kind) => kind.id === id) ?? EVENT_KINDS[0];
 export const DEFAULT_TIME = '18:30';
 const DAYS_AHEAD = 90;
 const DAY_MS = 86_400_000;
@@ -102,8 +109,18 @@ export function dayOptions(timeZone, now = Date.now()) {
 	return [{ value: '', label: 'Pick a day' }, ...days];
 }
 
-export const suggestedTitle = (city) =>
-	city ? `${city.label.split(',')[0]} real estate investor meetup` : 'Real estate investor meetup';
+const TITLE_ENDINGS = {
+	meetup: 'real estate investor meetup',
+	tour: 'property tour',
+	coffee: 'investor coffee'
+};
+
+export function suggestedTitle(city, kind = DEFAULT_KIND) {
+	const ending = TITLE_ENDINGS[kindOf(kind).id];
+	return city
+		? `${city.label.split(',')[0]} ${ending}`
+		: ending.replace(/^./, (letter) => letter.toUpperCase());
+}
 
 export function meetupProblem({ city, date, time, spot }, now = Date.now()) {
 	if (!city) return { field: 'city', message: 'Add the city.' };
@@ -115,13 +132,14 @@ export function meetupProblem({ city, date, time, spot }, now = Date.now()) {
 	return null;
 }
 
-export function meetupBody({ title, city, date, time, spot, notes = '' }) {
+export function meetupBody({ title, kind = DEFAULT_KIND, city, date, time, spot, notes = '' }) {
 	const lines = [
-		`${PREFIX}${oneLine(title).slice(0, MEETUP_LIMITS.title) || suggestedTitle(city)}`,
+		`${PREFIX}${oneLine(title).slice(0, MEETUP_LIMITS.title) || suggestedTitle(city, kind)}`,
 		`City: ${city.label}`,
 		`When: ${whenLabel(date, time)}`,
 		`Where: ${oneLine(spot).slice(0, MEETUP_LIMITS.spot)}`
 	];
+	if (kind !== DEFAULT_KIND) lines.push(`Type: ${kindOf(kind).label}`);
 	const details = notes.trim().slice(0, MEETUP_LIMITS.notes);
 	return details ? `${lines.join('\n')}\n\n${details}` : lines.join('\n');
 }
@@ -143,11 +161,13 @@ export function toMeetup(post) {
 	return {
 		id: post.id,
 		title,
+		kind: EVENT_KINDS.find((kind) => kind.label === line('Type'))?.id ?? DEFAULT_KIND,
 		city,
 		...when,
 		spot: line('Where'),
 		notes: rest.join('\n\n').trim(),
 		host: post.handle,
+		hostAvatar: post.avatarSrc ?? '',
 		mine: !!post.mine,
 		interested: post.likes ?? 0,
 		amInterested: post.myReaction === 'like',

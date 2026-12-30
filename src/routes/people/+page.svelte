@@ -1,5 +1,6 @@
 <script>
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { useClerkContext } from 'svelte-clerk';
 	import { signInHref } from '#lib/auth';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -8,12 +9,21 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import FollowRow from '#lib/components/FollowRow/FollowRow.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
+	import MembersNear from '#lib/connect/MembersNear.svelte';
 	import { searchPeople, setFollow } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
 	import { MARKETS, ROLES, marketLabel, roleLabel } from '#lib/squad/squad.js';
 
 	const ALL_ROLES = 'All roles';
 	const ALL_MARKETS = 'All markets';
+
+	const VIEWS = [
+		{ id: 'everyone', label: 'Everyone', href: '/people' },
+		{ id: 'near', label: 'Near you', href: '/people?near=me' }
+	];
+
+	const view = $derived(page.url.searchParams.has('near') ? 'near' : 'everyone');
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
@@ -47,7 +57,7 @@
 	}
 
 	$effect(() => {
-		if (!ctx.isLoaded) return;
+		if (!ctx.isLoaded || view === 'near') return;
 		void signedIn;
 		const words = query.trim();
 		const pickedRole = role;
@@ -76,57 +86,72 @@
 	ruled={false}
 >
 	<div class="people">
-		<div class="people__filters">
-			<Input kind="search" label="Search by name or handle" bind:value={query} />
-			<Select
-				label="Role"
-				options={[ALL_ROLES, ...ROLES.map((r) => r.label)]}
-				bind:value={roleChoice}
-			/>
-			<Select
-				label="Market"
-				options={[ALL_MARKETS, ...MARKETS.map((m) => m.label)]}
-				bind:value={marketChoice}
-			/>
-		</div>
-
-		{#if status === 'error'}
-			<EmptyState icon="refresh" title="This list didn’t load" note="Try again in a moment.">
-				{#snippet action()}
-					<Button onclick={() => fetchPage(0, query.trim(), role, market)}>Try again</Button>
-				{/snippet}
-			</EmptyState>
-		{:else if status === 'ready' && !people.length}
-			<EmptyState
-				icon="people"
-				title="No one matches yet"
-				note="Try a different role or market, or clear the search."
-			/>
+		<SegmentedControl
+			label="Show"
+			fit
+			options={VIEWS}
+			active={view}
+			onchange={(id) => goto(VIEWS.find((option) => option.id === id).href, { reset: false })}
+		/>
+		{#if view === 'near'}
+			<MembersNear />
 		{:else}
-			<div class="people__rows">
-				{#each people as person (person.handle)}
-					<FollowRow
-						name={person.displayName || person.handle}
-						handle={describe(person) || `@${person.handle}`}
-						bio={person.bio}
-						avatarSrc={person.avatarSrc}
-						href="/profile/{encodeURIComponent(person.handle)}"
-						following={person.isFollowing}
-						followable={person.handle !== me.handle}
-						onfollow={() => toggle(person)}
-					/>
-				{/each}
-			</div>
-			{#if hasMore}
-				<Button
-					variant="outline"
-					disabled={status === 'loading'}
-					onclick={() => fetchPage(people.length, query.trim(), role, market)}>Show more</Button
-				>
-			{/if}
+			{@render everyone()}
 		{/if}
 	</div>
 </PageSheet>
+
+{#snippet everyone()}
+	<div class="people__filters">
+		<Input kind="search" label="Search by name or handle" bind:value={query} />
+		<Select
+			label="Role"
+			options={[ALL_ROLES, ...ROLES.map((r) => r.label)]}
+			bind:value={roleChoice}
+		/>
+		<Select
+			label="Market"
+			options={[ALL_MARKETS, ...MARKETS.map((m) => m.label)]}
+			bind:value={marketChoice}
+		/>
+	</div>
+
+	{#if status === 'error'}
+		<EmptyState icon="refresh" title="This list didn’t load" note="Try again in a moment.">
+			{#snippet action()}
+				<Button onclick={() => fetchPage(0, query.trim(), role, market)}>Try again</Button>
+			{/snippet}
+		</EmptyState>
+	{:else if status === 'ready' && !people.length}
+		<EmptyState
+			icon="people"
+			title="No one matches yet"
+			note="Try a different role or market, or clear the search."
+		/>
+	{:else}
+		<div class="people__rows">
+			{#each people as person (person.handle)}
+				<FollowRow
+					name={person.displayName || person.handle}
+					handle={describe(person) || `@${person.handle}`}
+					bio={person.bio}
+					avatarSrc={person.avatarSrc}
+					href="/profile/{encodeURIComponent(person.handle)}"
+					following={person.isFollowing}
+					followable={person.handle !== me.handle}
+					onfollow={() => toggle(person)}
+				/>
+			{/each}
+		</div>
+		{#if hasMore}
+			<Button
+				variant="outline"
+				disabled={status === 'loading'}
+				onclick={() => fetchPage(people.length, query.trim(), role, market)}>Show more</Button
+			>
+		{/if}
+	{/if}
+{/snippet}
 
 <style>
 	.people {
