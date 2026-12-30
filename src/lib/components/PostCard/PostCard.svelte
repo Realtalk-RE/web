@@ -23,6 +23,7 @@
 		views = undefined,
 		liked = false,
 		reposted = false,
+		saved = false,
 		mine = false,
 		avatarSrc = '',
 		threadTop = false,
@@ -37,6 +38,7 @@
 		onreply,
 		onrepost,
 		onshare,
+		onsave,
 		onview,
 		onedit,
 		ondelete,
@@ -243,6 +245,7 @@
 		{/if}
 
 		<footer class="rt-post-card__actions">
+			<div class="rt-post-card__counts">
 			<button type="button" class="rt-post-card__reply" aria-label="Reply" onclick={handleReply}>
 				{#key replyKey}
 					<span class="rt-post-card__glyph" class:rt-post-card__glyph--pop={replyKey > 0}>
@@ -300,14 +303,31 @@
 					<Icon name="eye" size={20} />{@render count(views)}
 				</span>
 			{/if}
-			{#if shares !== undefined}
-				<button type="button" class="rt-post-card__share" aria-label="Share" onclick={handleShare}>
-					{#key shareKey}
-						<span class="rt-post-card__glyph" class:rt-post-card__glyph--lift={shareKey > 0}>
-							<Icon name="share" size={20} />
-						</span>
-					{/key}{@render count(shares)}
-				</button>
+			</div>
+			{#if shares !== undefined || onsave}
+				<div class="rt-post-card__keep">
+					{#if onsave}
+						<button
+							type="button"
+							class="rt-post-card__save"
+							class:rt-post-card__action--on={saved}
+							aria-label={saved ? 'Remove from saved' : 'Save'}
+							aria-pressed={saved}
+							onclick={onsave}
+						>
+							<Icon name="bookmark" size={20} weight={saved ? 'fill' : 'regular'} />
+						</button>
+					{/if}
+					{#if shares !== undefined}
+						<button type="button" class="rt-post-card__share" aria-label="Share" onclick={handleShare}>
+							{#key shareKey}
+								<span class="rt-post-card__glyph" class:rt-post-card__glyph--lift={shareKey > 0}>
+									<Icon name="share" size={20} />
+								</span>
+							{/key}
+						</button>
+					{/if}
+				</div>
 			{/if}
 		</footer>
 	</div>
@@ -437,8 +457,8 @@
 	}
 	.rt-post-card__time {
 		flex: none;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
 		color: var(--rt-ink-2);
 	}
 	.rt-post-card__end {
@@ -520,7 +540,6 @@
 	}
 
 	.rt-post-card__embed {
-		max-width: 25rem;
 		margin-top: var(--rt-space-3);
 	}
 
@@ -528,10 +547,23 @@
 		display: flex;
 		justify-content: space-between;
 		gap: var(--rt-space-3);
-		max-width: 36rem;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
 		color: var(--rt-ink-2);
+	}
+	.rt-post-card__counts {
+		display: flex;
+		flex: 1;
+		justify-content: space-between;
+		min-width: 0;
+		max-width: 16rem;
+	}
+	.rt-post-card__keep {
+		display: flex;
+		flex: none;
+	}
+	.rt-post-card__keep button {
+		justify-content: flex-end;
 	}
 	.rt-post-card__actions button {
 		display: flex;
@@ -566,6 +598,7 @@
 	.rt-post-card__repost {
 		--rt-action-tone: var(--rt-up);
 	}
+	.rt-post-card__save,
 	.rt-post-card__share {
 		--rt-action-tone: var(--rt-ink);
 	}
@@ -583,9 +616,6 @@
 		height: 2.75rem;
 		margin-bottom: calc(-1 * var(--rt-space-3));
 		font-variant-numeric: tabular-nums;
-	}
-	.rt-post-card__actions > :last-child {
-		justify-content: flex-end;
 	}
 
 	.rt-post-card--focal {
@@ -609,7 +639,6 @@
 		margin-top: var(--rt-space-3);
 	}
 	.rt-post-card--focal .rt-post-card__actions {
-		max-width: none;
 		padding-bottom: var(--rt-space-3);
 	}
 	.rt-post-card__stamp {

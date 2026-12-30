@@ -290,14 +290,15 @@
 	}
 
 	.rt-calendar .rt-calendar__slack {
-		height: 2.75rem;
-		padding: 0 var(--rt-space-4);
-		border-radius: var(--rt-radius-pill);
+		height: 2.25rem;
+		padding: 0 var(--rt-space-3);
+		border-radius: var(--rt-radius-button);
 		background: var(--rt-paper);
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 	}
 	.rt-calendar .rt-calendar__slack[aria-pressed='true'] {
-		box-shadow: inset 0 0 0 2px var(--rt-ink);
+		background: var(--rt-wash);
+		box-shadow: none;
 	}
 
 	.rt-calendar__summary {

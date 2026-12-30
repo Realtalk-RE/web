@@ -200,46 +200,33 @@
 >
 	<div class="rt-thread-composer__sheet">
 		<header class="rt-thread-composer__header">
-			<button type="button" class="rt-thread-composer__cancel" onclick={cancel}>Cancel</button>
-			<h2 id="rt-thread-composer-title-{uid}" class="rt-thread-composer__title">{title}</h2>
-			<span></span>
+			<button
+				type="button"
+				class="rt-thread-composer__cancel"
+				aria-label="Cancel"
+				title="Cancel"
+				onclick={cancel}
+			>
+				<Icon name="x" size={20} />
+			</button>
+			<h2 id="rt-thread-composer-title-{uid}" class="rt-thread-composer__hidden">{title}</h2>
 		</header>
 
 		<div class="rt-thread-composer__body">
 			<div class="rt-thread-composer__post">
 				<div class="rt-thread-composer__rail">
 					<Avatar src={avatarSrc} seed={handle} alt="" size={40} />
-					{#if mode === 'new'}<span class="rt-thread-composer__line"></span>{/if}
+					{#if draft.thread.length}<span class="rt-thread-composer__line"></span>{/if}
 				</div>
 
 				<div class="rt-thread-composer__main">
-					<div class="rt-thread-composer__who">
-						{#if handle}<span class="rt-thread-composer__handle">{handle}</span>{/if}
-						{#if draft.cityLabel.trim()}<Tag kind="city" size="plain" label={draft.cityLabel.trim()} />{/if}
-					</div>
-					{#if mode === 'new'}
-						<div class="rt-thread-composer__forums" role="radiogroup" aria-label="Forum">
-							{#each forums as forum (forum.id)}
-								<button
-									type="button"
-									role="radio"
-									class="rt-thread-composer__chip"
-									aria-checked={draft.category === forum.id}
-									onclick={() => (draft.category = forum.id)}
-								>
-									<img src={forum.icon} alt="" width="16" height="16" />{forum.label}
-								</button>
-							{/each}
-						</div>
-					{/if}
-
 					<label class="rt-thread-composer__hidden" for="rt-thread-composer-text-{uid}">
 						{mode === 'edit' ? 'Edit your post' : 'Write a post'}
 					</label>
 					<textarea
 						id="rt-thread-composer-text-{uid}"
-						class="rt-thread-composer__text"
-						placeholder="What’s new?"
+						class="rt-thread-composer__text rt-thread-composer__text--lead"
+						placeholder="Something on your mind?"
 						rows="1"
 						bind:value={draft.body}
 						bind:this={textField}
@@ -289,7 +276,7 @@
 									Ends in {durationLabel(draft.poll.hours)}
 								</button>
 								<button type="button" class="rt-thread-composer__meta-button rt-thread-composer__meta-button--strong" onclick={togglePoll}>
-									Remove poll
+									Remove vote
 								</button>
 							</div>
 						</div>
@@ -327,24 +314,6 @@
 					{/if}
 
 					{#if mode === 'new'}
-						<div class="rt-thread-composer__tools" role="toolbar" aria-label="Add to post">
-							<button type="button" aria-label="Poll" aria-pressed={!!draft.poll} onclick={togglePoll}>
-								<Icon name="poll" size={20} />
-							</button>
-							<button
-								type="button"
-								aria-label="Attach a listing"
-								aria-pressed={!!draft.listing || panel === 'listing'}
-								disabled={!listings.length && !canAddProperty}
-								onclick={() => (panel = panel === 'listing' ? '' : 'listing')}
-							>
-								<Icon name="home" size={20} />
-							</button>
-							<button type="button" aria-label="Attach a calculation" aria-pressed={!!draft.calc} onclick={toggleCalc}>
-								<Icon name="calculator" size={20} />
-							</button>
-						</div>
-
 						{#if panel === 'listing'}
 							<ul class="rt-thread-composer__panel rt-thread-composer__listings" aria-label="Your listings">
 								{#each listings as listing (listing.id)}
@@ -375,6 +344,22 @@
 								oncancel={() => (panel = 'listing')}
 							/>
 						{/if}
+					{/if}
+					{#if mode === 'new'}
+						<div class="rt-thread-composer__forums" role="radiogroup" aria-label="Forum">
+							{#if draft.cityLabel.trim()}<Tag kind="city" size="plain" label={draft.cityLabel.trim()} />{/if}
+							{#each forums as forum (forum.id)}
+								<button
+									type="button"
+									role="radio"
+									class="rt-thread-composer__chip"
+									aria-checked={draft.category === forum.id}
+									onclick={() => (draft.category = forum.id)}
+								>
+									<img src={forum.icon} alt="" width="16" height="16" />{forum.label}
+								</button>
+							{/each}
+						</div>
 					{/if}
 				</div>
 			</div>
@@ -411,11 +396,11 @@
 					</div>
 				{/each}
 
-				{#if draft.thread.length < MAX_THREAD}
+				{#if draft.body.trim() && draft.thread.length < MAX_THREAD}
 					<button
 						type="button"
 						class="rt-thread-composer__add"
-						disabled={!draft.body.trim() || draft.thread.some((t) => !t.trim())}
+						disabled={draft.thread.some((t) => !t.trim())}
 						onclick={() => draft.thread.push('')}
 					>
 						<Avatar src={avatarSrc} seed={handle} alt="" size={20} />
@@ -428,24 +413,43 @@
 		{#if error}<p class="rt-thread-composer__error" role="alert">{error}</p>{/if}
 
 		<footer class="rt-thread-composer__footer">
-			<button
-				type="button"
-				class="rt-thread-composer__options-button"
-			>
-				<Icon name="sliders" size={20} />Post options
-			</button>
-			<Button variant="primary" size="compact" disabled={!canPost || !pollReady} onclick={submit}>
-				{busy ? 'Posting…' : mode === 'edit' ? 'Save' : 'Post'}
-			</Button>
+			{#if mode === 'new'}
+				<div class="rt-thread-composer__tools" role="toolbar" aria-label="Add to post">
+					<button
+						type="button"
+						aria-pressed={!!draft.listing || panel === 'listing'}
+						disabled={!listings.length && !canAddProperty}
+						onclick={() => (panel = panel === 'listing' ? '' : 'listing')}
+					>
+						<Icon name="home" size={20} />Property
+					</button>
+					<button type="button" aria-pressed={!!draft.calc} onclick={toggleCalc}>
+						<Icon name="calculator" size={20} />Calculation
+					</button>
+					<button type="button" aria-pressed={!!draft.poll} onclick={togglePoll}>
+						<Icon name="thumbs-up" size={20} />Vote
+					</button>
+				</div>
+			{/if}
+			<div class="rt-thread-composer__post-button">
+				<Button
+					variant={canPost && pollReady ? 'primary' : 'tertiary'}
+					shape="pill"
+					disabled={!canPost || !pollReady}
+					onclick={submit}
+				>
+					{busy ? 'Posting…' : mode === 'edit' ? 'Save' : 'Post'}
+				</Button>
+			</div>
 		</footer>
 	</div>
 </dialog>
 
 <style>
 	.rt-thread-composer {
-		width: min(37.5rem, calc(100vw - 2rem));
-		max-height: min(46rem, calc(100dvh - 2rem));
-		margin: auto;
+		width: min(40rem, calc(100vw - 2rem));
+		max-height: min(46rem, calc(100dvh - 2 * var(--rt-space-8)));
+		margin: var(--rt-space-8) auto auto;
 		padding: 0;
 		border: 0;
 		overflow: visible;
@@ -456,13 +460,13 @@
 		line-height: var(--rt-body-line);
 	}
 	.rt-thread-composer::backdrop {
-		background: color-mix(in srgb, var(--rt-screen) 86%, transparent);
+		background: color-mix(in srgb, black 40%, transparent);
 	}
 
 	.rt-thread-composer__sheet {
 		display: flex;
 		flex-direction: column;
-		max-height: min(46rem, calc(100dvh - 2rem));
+		max-height: min(46rem, calc(100dvh - 2 * var(--rt-space-8)));
 		overflow: hidden;
 		background: var(--rt-paper);
 		border-radius: var(--rt-radius-squircle-40);
@@ -491,26 +495,21 @@
 	}
 
 	.rt-thread-composer__header {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		align-items: center;
-		padding: 1rem 1.5rem;
-		border-bottom: 1px solid var(--rt-line);
+		display: flex;
+		padding: var(--rt-space-4) var(--rt-space-5) var(--rt-space-2);
 	}
 	.rt-thread-composer__cancel {
-		justify-self: start;
-		padding: 0.5rem 0;
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		margin-left: calc(-1 * var(--rt-space-2));
+		padding: 0;
 		border: 0;
+		border-radius: var(--rt-radius-pill);
 		background: none;
 		color: var(--rt-ink);
-		font: inherit;
 		cursor: pointer;
-	}
-	.rt-thread-composer__title {
-		margin: 0;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		font-weight: 600;
 	}
 
 	.rt-thread-composer__body {
@@ -520,7 +519,7 @@
 		min-height: 0;
 		overflow-x: hidden;
 		overflow-y: auto;
-		padding: var(--rt-space-5) 1.5rem 0.5rem;
+		padding: var(--rt-space-2) var(--rt-space-5);
 	}
 
 	.rt-thread-composer__post {
@@ -609,6 +608,12 @@
 		background: transparent;
 		color: var(--rt-ink);
 		font: inherit;
+	}
+	.rt-thread-composer__text--lead {
+		min-height: 6rem;
+		padding-top: var(--rt-space-2);
+		font-size: var(--rt-paragraph-large-size);
+		line-height: var(--rt-paragraph-large-line);
 	}
 	.rt-thread-composer__text::placeholder {
 		color: var(--rt-ink-2);
@@ -722,19 +727,24 @@
 
 	.rt-thread-composer__tools {
 		display: flex;
-		gap: 0.25rem;
-		margin-left: -0.5rem;
+		flex-wrap: wrap;
+		gap: var(--rt-space-1);
+		margin-left: calc(-1 * var(--rt-space-3));
 	}
 	.rt-thread-composer__tools button {
-		display: grid;
-		place-items: center;
-		width: 2.5rem;
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-2);
 		height: 2.5rem;
-		padding: 0;
+		padding: 0 var(--rt-space-3);
 		border: 0;
-		border-radius: var(--rt-radius-pill);
+		border-radius: var(--rt-radius-button);
 		background: none;
 		color: var(--rt-ink-2);
+		font: inherit;
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		font-weight: 600;
 		cursor: pointer;
 	}
 	@media (hover: hover) {
@@ -744,7 +754,8 @@
 		}
 	}
 	.rt-thread-composer__tools button[aria-pressed='true'] {
-		color: var(--rt-blue-text);
+		background: var(--rt-wash);
+		color: var(--rt-ink);
 	}
 	.rt-thread-composer__tools button:disabled {
 		opacity: var(--rt-disabled-opacity);
@@ -828,21 +839,20 @@
 
 	.rt-thread-composer__footer {
 		display: flex;
-		align-items: center;
+		align-items: flex-end;
 		justify-content: space-between;
-		padding: 0.75rem 1.5rem var(--rt-space-5);
+		gap: var(--rt-space-3);
+		margin-inline: var(--rt-space-4);
+		padding: var(--rt-space-3) var(--rt-space-2) var(--rt-space-4);
+		border-top: 1px solid var(--rt-line);
 	}
-	.rt-thread-composer__options-button {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0;
-		border: 0;
-		background: none;
-		color: var(--rt-ink);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
+	.rt-thread-composer__post-button {
+		flex: none;
+		margin-left: auto;
+	}
+	.rt-thread-composer__post-button :global(.rt-button:disabled) {
+		opacity: 1;
+		color: var(--rt-ink-2);
 	}
 
 	.rt-thread-composer__hidden {
@@ -860,8 +870,7 @@
 
 	@media (max-width: 30rem) {
 		.rt-thread-composer__header,
-		.rt-thread-composer__body,
-		.rt-thread-composer__footer {
+		.rt-thread-composer__body {
 			padding-left: 1rem;
 			padding-right: 1rem;
 		}

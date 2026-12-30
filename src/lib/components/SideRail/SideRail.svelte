@@ -124,7 +124,7 @@
 		box-sizing: border-box;
 		min-height: 2.25rem;
 		padding: var(--rt-space-2) var(--rt-space-3);
-		border-radius: var(--rt-radius-pill);
+		border-radius: var(--rt-radius-button);
 		color: var(--rt-ink-2);
 		text-decoration: none;
 		font-weight: 600;

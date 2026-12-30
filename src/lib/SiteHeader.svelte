@@ -11,7 +11,7 @@
 	import { clampScroll, nextScrollHide } from '#lib/scrollHide.js';
 	import { getProfile, adoptAccountPhoto, accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
-	import { MENU_TAB, SECTIONS, activeSection, profilePath, withInviteCount } from '#lib/nav.js';
+	import { SECTIONS, activeSection, profilePath, withInviteCount } from '#lib/nav.js';
 	import { reminders, startReminders } from '#lib/vault/reminders.svelte.js';
 	import { onMount } from 'svelte';
 	import { squad } from '#lib/squad/squad.svelte.js';
@@ -22,12 +22,11 @@
 	import { registerSlot } from '#lib/brief/dock.svelte.js';
 	import { brief, setLive } from '#lib/brief/player.svelte.js';
 	import { calcFocus, quietBrief } from '#lib/calcFocus.svelte.js';
-	import { openRail, siteMenu, toggleSiteMenu } from '#lib/rail.svelte.js';
+	import { openRail } from '#lib/rail.svelte.js';
 
 	const ctx = useClerkContext();
 
 	const sections = $derived(withInviteCount(SECTIONS, squad.received.length));
-	const deskSections = $derived([MENU_TAB, ...sections]);
 
 	const active = $derived(activeSection(page.url.pathname));
 
@@ -179,10 +178,8 @@
 		variant="desktop"
 		banner={BETA ? 'Every feature is free while we test.' : ''}
 		bannerLink={BETA ? { label: 'Send feedback', href: feedbackHref(page.url.pathname) } : null}
-		sections={deskSections}
+		{sections}
 		{active}
-		menuOpen={siteMenu.open}
-		onmenu={toggleSiteMenu}
 		{account}
 		freeLeft={null}
 		{avatar}
@@ -256,8 +253,7 @@
 
 	.site-header:has(:global([aria-expanded='true'])),
 	.site-header:has(:global(.rt-masthead__more-list)),
-	.site-header:has(:global(.rt-masthead-account__list)),
-	.site-header:has(:global(.rt-masthead__menu)) {
+	.site-header:has(:global(.rt-masthead-account__list)) {
 		z-index: var(--rt-z-menu);
 	}
 

@@ -609,7 +609,7 @@
 		box-sizing: border-box;
 		padding: 0 1rem 0 var(--rt-space-7);
 		border: 0;
-		border-radius: var(--rt-radius-pill);
+		border-radius: var(--rt-radius-search);
 		outline: 0;
 		background: var(--rt-wash);
 		font: inherit;

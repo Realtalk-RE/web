@@ -64,6 +64,7 @@
 	import { isNewVisitor, markExplored } from './lastPlace.js';
 	import { dealToFeeds, feedCountFor } from './feedLayout.js';
 	import { mixFeed } from './feedMix.js';
+	import { loadSaved } from './saved.svelte.js';
 	import { toolCardsFor } from './toolCards.js';
 	import { FEEDS, prefs, loadPrefs, togglePref } from './feedPrefs.svelte.js';
 	import { ALL_LINKED, linkSelection, linkedIndexes, scrollLinked } from './feedLink.js';
@@ -518,6 +519,7 @@
 	$effect(() => {
 		newVisitor = isNewVisitor();
 		loadPrefs();
+		loadSaved();
 		loadFeedLinks();
 		loadArticles();
 		listEpisodes(ALL_EPISODES, EPISODES_LOADED)
@@ -649,15 +651,17 @@
 		{/if}
 
 		{#if !topic}
-			<PostComposer
-				avatarSrc={myAvatar(clerk.user)}
-				avatarSeed={myAvatarSeed(clerk.user)}
-				placeholder="Add a post"
-				attachments={attachTools}
-				bind:attached
-				onpost={() => newPost.start()}
-				onopen={() => newPost.start()}
-			/>
+			<div class="feed__compose">
+				<PostComposer
+					avatarSrc={myAvatar(clerk.user)}
+					avatarSeed={myAvatarSeed(clerk.user)}
+					placeholder="Add a post"
+					attachments={attachTools}
+					bind:attached
+					onpost={() => newPost.start()}
+					onopen={() => newPost.start()}
+				/>
+			</div>
 		{/if}
 
 		{#if !topic}
@@ -785,11 +789,28 @@
 
 {#if !topic}
 	<NewPost bind:this={newPost} onposted={addPosted} />
-	{#if !reading}<FloatingAction label="Add a post" onclick={() => newPost.start()} />{/if}
+	{#if !reading}
+		<div class="feed__float feed__float--phone">
+			<FloatingAction label="Add a post" onclick={() => newPost.start()} />
+		</div>
+		<div class="feed__float feed__float--wide">
+			<PostComposer
+				floating
+				avatarSrc={myAvatar(clerk.user)}
+				avatarSeed={myAvatarSeed(clerk.user)}
+				placeholder="Something on your mind?"
+				onpost={() => newPost.start()}
+				onopen={() => newPost.start()}
+			/>
+		</div>
+	{/if}
 {/if}
 
 <style>
 	.feed {
+		--feed-edge: var(--rt-gutter);
+		--feed-inset: var(--rt-gutter);
+
 		display: flex;
 		min-width: 0;
 		max-width: 100%;
@@ -811,7 +832,7 @@
 		background: var(--rt-paper);
 	}
 	.feed__reminders {
-		padding: var(--rt-space-4) var(--rt-gutter) 0;
+		padding: var(--rt-space-4) var(--feed-edge) 0;
 	}
 	.feed__sr-title {
 		position: absolute;
@@ -824,7 +845,7 @@
 		white-space: nowrap;
 	}
 	.feed__head {
-		padding: var(--rt-space-4) var(--rt-gutter) 0;
+		padding: var(--rt-space-4) var(--feed-edge) 0;
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__head :global(.rt-section-head) {
@@ -833,7 +854,7 @@
 	.feed__start {
 		display: grid;
 		grid-template-rows: 1fr;
-		padding: var(--rt-space-3) 0 var(--rt-space-2) var(--rt-gutter);
+		padding: var(--rt-space-3) 0 var(--rt-space-2) var(--feed-edge);
 		transition:
 			grid-template-rows var(--rt-motion-slow) var(--rt-motion-ease),
 			padding var(--rt-motion-slow) var(--rt-motion-ease),
@@ -868,7 +889,7 @@
 	}
 
 	.feed__span {
-		padding: var(--rt-space-3) var(--rt-gutter);
+		padding: var(--rt-space-3) var(--feed-edge);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__span:not(:has(*)) {
@@ -878,7 +899,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-3);
-		padding: var(--rt-space-1) var(--rt-gutter);
+		padding: var(--rt-space-1) var(--feed-edge);
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.feed__topics {
@@ -913,13 +934,13 @@
 		background: var(--rt-paper);
 	}
 	.feed__col--first {
-		--rt-container-inset: var(--rt-gutter) var(--rt-space-4);
+		--rt-container-inset: var(--feed-inset) var(--rt-space-4);
 	}
 	.feed__col--last {
-		--rt-container-inset: var(--rt-space-4) var(--rt-gutter);
+		--rt-container-inset: var(--rt-space-4) var(--feed-inset);
 	}
 	.feed__col--first.feed__col--last {
-		--rt-container-inset: var(--rt-gutter);
+		--rt-container-inset: var(--feed-inset);
 	}
 	.feed__frame--away {
 		display: none;
@@ -968,7 +989,7 @@
 		margin-bottom: var(--rt-space-3);
 		pointer-events: auto;
 	}
-	.feed__frame > :global(.rt-post-composer) {
+	.feed__compose > :global(.rt-post-composer) {
 		--rt-container-inset: var(--rt-gutter);
 	}
 	.feed__columns--apart {
@@ -1083,6 +1104,36 @@
 	}
 	.feed__col + .feed__col {
 		border-inline-start: 1px solid var(--rt-line);
+	}
+	.feed__float--wide {
+		display: none;
+	}
+	@media (min-width: 768px) {
+		.feed {
+			--feed-edge: 0px;
+			--feed-inset: var(--rt-space-4);
+
+			width: 100%;
+			max-width: var(--rt-width-max);
+			padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-8);
+		}
+		.feed__columns {
+			overflow: clip;
+			border: 1px solid var(--rt-line);
+			border-radius: var(--rt-radius-squircle-24);
+			corner-shape: var(--rt-corner-shape);
+		}
+		.feed__bar {
+			border-bottom: 0;
+			padding-bottom: var(--rt-space-3);
+		}
+		.feed__compose,
+		.feed__float--phone {
+			display: none;
+		}
+		.feed__float--wide {
+			display: contents;
+		}
 	}
 	@media (max-width: 767px) {
 		.feed__frame {
