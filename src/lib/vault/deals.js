@@ -189,6 +189,7 @@ export function listDeals() {
 				...deal,
 				stage: stageIds.has(stage) ? stage : 'watch',
 				checks: { ...(rec.pursue ?? {}), ...(rec.checks ?? {}) },
+				checkedAt: rec.checkedAt && typeof rec.checkedAt === 'object' ? rec.checkedAt : {},
 				subs: Array.isArray(rec.subs) ? rec.subs : [],
 				notes: typeof rec.notes === 'string' ? rec.notes : '',
 				contact: cleanContact(rec.contact),
@@ -225,7 +226,8 @@ export function saveAnalysis(result, { dealId = '', address = '' } = {}) {
 	update(id, {
 		result: { ...result, address: address || existing?.address || '' },
 		stage: !existing || existing.stage === 'watch' ? 'analyze' : existing.stage,
-		checks: { ...existing?.checks, numbers: true }
+		checks: { ...existing?.checks, numbers: true },
+		checkedAt: { ...existing?.checkedAt, numbers: new Date().toISOString() }
 	});
 	return id;
 }
@@ -235,7 +237,10 @@ export const setStage = (id, stage) => stageIds.has(stage) && update(id, { stage
 export function setCheck(id, item, done) {
 	const rec = readRecords()[id] ?? {};
 	const current = { ...(rec.pursue ?? {}), ...(rec.checks ?? {}) };
-	return update(id, { checks: { ...current, [item]: done } });
+	return update(id, {
+		checks: { ...current, [item]: done },
+		checkedAt: { ...rec.checkedAt, [item]: done ? new Date().toISOString() : '' }
+	});
 }
 
 export function setForumPost(id, postId) {
@@ -302,7 +307,9 @@ export function addSub(id, stage, title) {
 }
 
 export function setSubDone(id, subId, done) {
-	const subs = (own(id).subs ?? []).map((sub) => (sub.id === subId ? { ...sub, done } : sub));
+	const subs = (own(id).subs ?? []).map((sub) =>
+		sub.id === subId ? { ...sub, done, doneAt: done ? new Date().toISOString() : '' } : sub
+	);
 	return update(id, { subs });
 }
 

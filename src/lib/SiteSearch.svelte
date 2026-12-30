@@ -6,10 +6,11 @@
 	import { listListings, searchCities } from '#lib/listings/data.js';
 	import { allMarkets, listProfiles } from '#lib/market/markets.js';
 	import { isSubscribed, toggleSubscription } from '#lib/market/subscriptions.svelte.js';
-	import { listFeed, searchPeople } from '#lib/forums/api.js';
+	import { listFeed, searchPeople, topPosts } from '#lib/forums/api.js';
 	import { placeName, searchPlaces } from '#lib/learn/markets/data.js';
 	import { ALL_EPISODES, listEpisodes, listShows } from '#lib/podcasts/data.js';
-	import { topics } from '#lib/topics.js';
+	import { FORUMS, forumById, forumOf } from '#lib/forums/channels.js';
+	import { roleLabel } from '#lib/squad/squad.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
 	let { open = $bindable(false), query = $bindable(''), standalone = false } = $props();
@@ -17,15 +18,20 @@
 	const RECENTS_KEY = 'rt-recent-searches';
 	const MAX_RECENTS = 3;
 	const MAX_PER_KIND = 4;
-	const POPULAR_COUNT = 4;
-	const FEED_LIMIT = 40;
-	const TOPIC_TONES = [
-		cities.PHX.ink,
-		cities.DFW.ink,
-		cities.AUS.ink,
-		cities.LAS.ink,
-		cities.IND.ink
+	const POPULAR_POSTS = 3;
+	const POPULAR_ARTICLES = 3;
+	const SUGGESTED_PEOPLE = 12;
+	const TOPIC_IDS = [
+		'house-hacking',
+		'brrrr',
+		'flips-and-fixers',
+		'taxes',
+		'financing',
+		'multifamily-and-commercial',
+		'contractor-bids',
+		'analyze-my-deal'
 	];
+	const FEED_LIMIT = 40;
 
 	const viewport = viewportVariant(768);
 
@@ -36,6 +42,7 @@
 	let posts = $state([]);
 	let profiles = $state({});
 	let people = $state([]);
+	let suggested = $state([]);
 	let cityHits = $state([]);
 	let researchHits = $state([]);
 	let shows = $state([]);
@@ -257,20 +264,46 @@
 		})
 	);
 
-	const topicChips = topics.map((t, i) => ({
-		label: t.label,
-		href: t.href,
-		tone: TOPIC_TONES[i % TOPIC_TONES.length]
-	}));
+	const topicChips = TOPIC_IDS.map((id) => FORUMS.find((forum) => forum.id === id)).map(
+		(forum) => ({
+			label: forum.label,
+			icon: forum.icon,
+			href: `/forums?forum=${forum.id}`
+		})
+	);
 
-	const popular = $derived(
-		articles.slice(0, POPULAR_COUNT).map((a) => ({
+	const peopleCards = $derived(
+		suggested.map((p) => ({
+			name: p.displayName.trim().split(/\s+/)[0] || p.handle,
+			seed: p.handle,
+			note: roleLabel(p.role),
+			img: p.avatarSrc,
+			href: `/profile/${encodeURIComponent(p.handle)}`
+		}))
+	);
+
+	const counted = (count, one, many) =>
+		count ? { value: count.toLocaleString('en-US'), caption: count === 1 ? one : many } : {};
+
+	const popular = $derived([
+		...topPosts(posts, POPULAR_POSTS).map((p) => {
+			const forum = forumById(forumOf(p));
+			return {
+				title: p.body,
+				meta: `${forum.label} · ${p.embed ? 'Deal' : 'Forum post'}`,
+				href: `/forums/${p.id}`,
+				img: p.embed?.property?.image,
+				icon: forum.icon,
+				...counted(p.comments, 'reply', 'replies')
+			};
+		}),
+		...articles.slice(0, POPULAR_ARTICLES).map((a) => ({
 			title: a.headline,
-			meta: [a.author || a.outlet, a.time].filter(Boolean).join(' · '),
+			meta: [a.topicLabel || a.author || a.outlet, 'Article'].filter(Boolean).join(' · '),
 			href: a.href,
 			img: a.image
 		}))
-	);
+	]);
 
 	function readList(key) {
 		try {
@@ -324,6 +357,10 @@
 			(list) => (posts = list),
 			() => {}
 		);
+		searchPeople('', { limit: SUGGESTED_PEOPLE }).then(
+			(page) => (suggested = page.people),
+			() => {}
+		);
 		listShows().then(
 			(list) => (shows = list),
 			() => {}
@@ -373,8 +410,11 @@
 	{recents}
 	markets={marketCards}
 	topics={topicChips}
+	topicsTitle="Topics in the forums"
+	people={peopleCards}
+	peopleHref="/people"
 	{popular}
-	popularTitle="Latest stories"
+	popularTitle="Popular right now"
 	{results}
 	onselect={select}
 	onclose={() => (standalone ? history.back() : (open = false))}

@@ -70,7 +70,7 @@
 <div class="rt-receipt">
 	<article class="rt-receipt__paper" aria-label={title}>
 		<div class="rt-receipt__top">
-			<Logo kind="lockup" tone="ink" size={17} />
+			<Logo kind="lockup" tone="paper" size={17} />
 			{#if run}<span class="rt-receipt__meta">{run}</span>{/if}
 		</div>
 

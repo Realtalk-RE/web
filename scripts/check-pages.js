@@ -22,6 +22,7 @@ const PAGES = [
 	'/connect',
 	'/connect?city=Phoenix%2C+AZ',
 	'/deals',
+	'/deals/stage/watch',
 	'/deals/stage/analyze',
 	'/deals/steps',
 	'/analyze/rehab',

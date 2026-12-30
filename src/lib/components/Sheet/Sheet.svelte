@@ -57,6 +57,7 @@
 		class:rt-sheet--tall={tall}
 		class:rt-sheet--center={placement === 'center'}
 		class:rt-sheet--left={drawer}
+		class:rt-sheet--full={placement === 'full'}
 		aria-label={label || undefined}
 		onclose={dismiss}
 		onclick={dismissFromBackdrop}
@@ -267,6 +268,31 @@
 		}
 	}
 
+	dialog.rt-sheet--full {
+		width: calc(100% - 2rem);
+		height: calc(100dvh - var(--rt-space-3));
+		max-height: none;
+		margin: var(--rt-space-3) auto 0;
+		border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
+	}
+	:global(html:has(dialog.rt-sheet--full[open])) {
+		overflow-y: hidden;
+	}
+	dialog.rt-sheet--full[open] {
+		animation-name: rt-sheet-up;
+	}
+	dialog.rt-sheet--full[open]::backdrop {
+		animation: rt-sheet-fade var(--rt-motion) ease-out;
+	}
+	@media (max-width: 40rem) {
+		dialog.rt-sheet--full {
+			width: 100%;
+		}
+		dialog.rt-sheet--full[open] > .rt-sheet__grab {
+			display: none;
+		}
+	}
+
 	@keyframes rt-sheet-in {
 		from {
 			opacity: 0;
@@ -294,6 +320,8 @@
 		.rt-sheet[open],
 		dialog.rt-sheet[open],
 		dialog.rt-sheet--center[open],
+		dialog.rt-sheet--full[open],
+		dialog.rt-sheet--full[open]::backdrop,
 		.rt-sheet--center[open]::backdrop {
 			animation: none;
 		}

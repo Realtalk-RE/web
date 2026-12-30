@@ -93,7 +93,7 @@
 		"spacing": 1
 	},
 	"src/lib/components/SearchOverlay/SearchOverlay.svelte": {
-		"radius": 2
+		"radius": 1
 	},
 	"src/lib/components/SpouseLink/SpouseLink.svelte": {
 		"letter-spacing": 1

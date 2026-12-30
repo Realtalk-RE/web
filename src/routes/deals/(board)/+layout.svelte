@@ -2,8 +2,14 @@
 	import DealBoard from '#lib/vault/DealBoard.svelte';
 	import DealsSheet from '#lib/vault/DealsSheet.svelte';
 	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
+	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import { relatedLinks } from '#lib/related.js';
-	import { afterNavigate } from '$app/navigation';
+	import { page } from '$app/state';
+	import { afterNavigate, goto } from '$app/navigation';
+
+	let { children } = $props();
+
+	const opened = $derived(!!(page.params.id || page.params.stage));
 
 	function showStage(tries = 20) {
 		const stage = decodeURIComponent(location.hash.slice(1));
@@ -15,12 +21,14 @@
 		} else if (tries) requestAnimationFrame(() => showStage(tries - 1));
 	}
 
+	function close() {
+		if (opened) goto('/deals', { reset: false });
+	}
+
 	afterNavigate(() => showStage());
 </script>
 
 <svelte:window onhashchange={() => showStage()} />
-
-<svelte:head><title>Deal pipeline · RealTalk</title></svelte:head>
 
 <DealsSheet
 	active="pipeline"
@@ -33,6 +41,14 @@
 		<RelatedLinks links={relatedLinks({ kind: 'deals' })} />
 	</div>
 </DealsSheet>
+
+{#if opened}
+	<Sheet open placement="full" label="Your deals" onclose={close}>
+		{@render children()}
+	</Sheet>
+{:else}
+	{@render children()}
+{/if}
 
 <style>
 	.deals {
