@@ -102,7 +102,7 @@ test('a home goes from the Watchlist tab through the board into My doors', async
 	await expect(sheet.getByText('What happens')).toHaveCount(4);
 	const approval = sheet.getByRole('region', { name: 'Get pre-approved' });
 	await approval.getByRole('button', { name: 'Add the details' }).click();
-	await approval.getByLabel('Lender').fill('Acme');
+	await approval.getByRole('textbox', { name: 'Lender' }).fill('Acme');
 	await approval.getByLabel('Approved amount').fill('350000');
 	await approval.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(approval).toContainText('$350,000');

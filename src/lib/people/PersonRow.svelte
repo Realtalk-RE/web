@@ -4,7 +4,7 @@
 	import { profilePath } from '#lib/nav.js';
 	import FollowButton from './FollowButton.svelte';
 
-	let { person = null, details = '', mine = false, loading = false, onfollow } = $props();
+	let { person = null, details = '', mine = false, loading = false, onfollow, action } = $props();
 </script>
 
 <div class="person-row">
@@ -26,6 +26,8 @@
 	</div>
 	{#if loading}
 		<Skeleton kind="block" width="5rem" height="2.5rem" />
+	{:else if action}
+		{@render action()}
 	{:else if !mine}
 		<FollowButton {person} {onfollow} />
 	{/if}

@@ -57,6 +57,19 @@ export function isNear(person, city) {
 	return miles !== null && miles <= NEAR_MILES;
 }
 
+export const aboutPerson = (person) =>
+	[person.city?.label.split(',')[0], person.bio].filter(Boolean).join(' · ');
+
+export function nearFirst(people, city, myHandle = '') {
+	const others = people
+		.filter(({ handle }) => handle !== myHandle)
+		.sort((a, b) => b.followers - a.followers || a.handle.localeCompare(b.handle));
+	return {
+		near: others.filter((person) => isNear(person, city)),
+		elsewhere: others.filter((person) => !isNear(person, city))
+	};
+}
+
 export function mergePeople(first, second) {
 	const known = new Set(first.map(({ handle }) => handle));
 	return [...first, ...second.filter(({ handle }) => !known.has(handle))];
@@ -83,7 +96,8 @@ export function dealCity(address) {
 	return found ? resolveCity(`${found[1]}, ${found[2]}`) : null;
 }
 
-const withArticle = (label) => `${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label.toLowerCase()}`;
+export const withArticle = (label) =>
+	`${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label.toLowerCase()}`;
 
 export function needsLabel(roles) {
 	if (!roles.length) return '';

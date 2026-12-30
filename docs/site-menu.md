@@ -104,6 +104,12 @@ David, The One Brokerage and Coast to Coast Getaways (marked as David Greene com
   Under the step track every step of that stage has its own numbered card: what happens, what to do,
   this deal's own figures and details (missing ones say so), its tools and a Mark step done button.
   The step to do now has the blue outline. Clicking a step in the track scrolls to its card.
+  Steps that need a person say who (agent, lender, contractor or property manager). The step to do
+  now lists up to three of them within 100 miles of the deal; See all opens the finder over the deal
+  (`src/lib/people/FindPerson.svelte`). Ask opens a question already written for that step and posts
+  it in the forums, tagged with their handle. It never fills in the street address. The step then
+  links to the answers. Asked questions are kept on this device only. Who helps with each step and
+  what to ask is in `src/lib/vault/helpers.js`.
 - "Steps" on a column opens that stage's list, `/deals/stage/<stage>` (`watch`, `analyze`, `offer`,
   `escrow` or `prep`), in the same sheet. Each deal is a row with its asking price, payoff and next
   date (the soonest reminder or dated step). Opening a row shows its steps with the day each was

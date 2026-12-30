@@ -18,6 +18,14 @@
 	import StepTrack from '#lib/components/StepTrack/StepTrack.svelte';
 	import { lookupProperty } from '#lib/listings/data.js';
 	import DealFrame from './DealFrame.svelte';
+	import FindPerson from '#lib/people/FindPerson.svelte';
+	import { dealCity } from '#lib/people/people.js';
+	import { placeLabelled } from '#lib/places/resolve.js';
+	import AskSheet from '#lib/people/AskSheet.svelte';
+	import { signInHref } from '#lib/auth';
+	import { squad } from '#lib/squad/squad.svelte.js';
+	import StepHelp from './StepHelp.svelte';
+	import { helperFor, questionTo } from './helpers.js';
 	import NextPanel from './NextPanel.svelte';
 	import SharedDealCard from './SharedDealCard.svelte';
 	import { dealCardCalculation } from './dealCard.js';
@@ -26,6 +34,7 @@
 	import {
 		BOARD,
 		NEXT_STAGE,
+		addAsk,
 		addLink,
 		addSub,
 		getDeal,
@@ -63,7 +72,7 @@
 	let notes = $state('');
 	let photoLink = $state('');
 	let photoMessage = $state('');
-	let finding = $state(false);
+	let findingPhoto = $state(false);
 	let brokenPhoto = $state('');
 
 	const money = (n) => `$${Math.round(Number(n)).toLocaleString('en-US')}`;
@@ -101,6 +110,39 @@
 	const homeStage = $derived(deal?.stage === 'vault' ? 'prep' : (deal?.stage ?? 'analyze'));
 	const shownCard = $derived(deal ? dealCardCalculation(deal) : null);
 	let cardOpen = $state(false);
+
+	const city = $derived(deal ? dealCity(deal.address) : null);
+	let asking = $state(false);
+	let question = $state('');
+	let finding = $state(false);
+	let helpStep = $state('');
+	let asked = $state('');
+	const helper = $derived(helperFor(helpStep, city));
+
+	function findPerson(stepId) {
+		helpStep = stepId;
+		finding = true;
+	}
+
+	function ask(stepId, person) {
+		if (!ctx.auth?.userId) return goto(signInHref());
+		helpStep = stepId;
+		asked = person ? person.displayName || person.handle : '';
+		finding = false;
+		question = questionTo(person, helperFor(stepId, city).question);
+		asking = true;
+	}
+
+	function saveAsk(post) {
+		addAsk(deal.id, helpStep, post.id, asked);
+		refresh();
+		message = 'Your question is in the forums.';
+	}
+
+	function inviteToSquad() {
+		finding = false;
+		squad.openSheet();
+	}
 
 	let open = $state('');
 	let picked = $state('');
@@ -208,10 +250,10 @@
 	}
 
 	async function findPhoto() {
-		finding = true;
+		findingPhoto = true;
 		photoMessage = '';
 		const found = await lookupProperty(deal.title).catch(() => null);
-		finding = false;
+		findingPhoto = false;
 		if (!found?.imageUrl) {
 			photoMessage = 'We couldn’t find a photo for this address. Paste a photo link instead.';
 			return;
@@ -340,6 +382,7 @@
 								fine={step.fine}
 								facts={stepFactsOf(deal, step.id)}
 								children={step.post || recordFor(step.id) ? details : undefined}
+								help={helperFor(step.id, city) ? help : undefined}
 							>
 								{#snippet tools()}
 									{#each step.actions as action (action.label)}
@@ -372,6 +415,18 @@
 									{/if}
 								{/snippet}
 							</StepCard>
+							{#snippet help()}
+								{#key step.state}
+									<StepHelp
+										helper={helperFor(step.id, city)}
+										{city}
+										asks={deal.asks.filter((ask) => ask.stepId === step.id)}
+										active={step.state === 'now'}
+										onask={(person) => ask(step.id, person)}
+										onfind={() => findPerson(step.id)}
+									/>
+								{/key}
+							{/snippet}
 							{#snippet details()}
 								{#if step.post}
 									<div>
@@ -453,8 +508,8 @@
 						/>
 					{/if}
 					<div class="deal__actions">
-						<Button variant="tint" size="compact" disabled={finding} onclick={findPhoto}>
-							{finding ? 'Looking…' : deal.image ? 'Find another photo' : 'Find a photo'}
+						<Button variant="tint" size="compact" disabled={findingPhoto} onclick={findPhoto}>
+							{findingPhoto ? 'Looking…' : deal.image ? 'Find another photo' : 'Find a photo'}
 						</Button>
 						{#if deal.image}
 							<Button variant="ghost-quiet" size="compact" onclick={removePhoto}>Remove</Button>
@@ -476,6 +531,21 @@
 			{:else}Saved to your account.{/if}
 		</p>
 	</DealFrame>
+
+	<FindPerson
+		bind:open={finding}
+		{helper}
+		{city}
+		onask={(person) => ask(helpStep, person)}
+		oninvite={inviteToSquad}
+	/>
+	<AskSheet
+		bind:open={asking}
+		name={asked}
+		{question}
+		cityCode={placeLabelled(city?.label)?.code ?? ''}
+		onposted={saveAsk}
+	/>
 
 	<Sheet bind:open={cardOpen} placement="center" label="Deal card">
 		{#if shownCard}

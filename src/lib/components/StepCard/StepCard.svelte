@@ -16,6 +16,7 @@
 		level = 3,
 		tools,
 		action,
+		help,
 		children
 	} = $props();
 
@@ -82,6 +83,8 @@
 			{/if}
 		</div>
 	{/if}
+
+	{@render help?.()}
 
 	{#if tools || action}
 		<footer class="rt-step-card__foot">

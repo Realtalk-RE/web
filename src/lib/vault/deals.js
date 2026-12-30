@@ -197,6 +197,7 @@ export function listDeals() {
 				links: Array.isArray(rec.links) ? rec.links : [],
 				forumPost: typeof rec.forumPost?.id === 'string' ? rec.forumPost : null,
 				records: rec.records && typeof rec.records === 'object' ? rec.records : {},
+				asks: Array.isArray(rec.asks) ? rec.asks : [],
 				hidden: !!rec.hidden,
 				updatedAt: rec.updatedAt ?? deal.addedAt
 			};
@@ -248,6 +249,11 @@ export function setForumPost(id, postId) {
 	return setCheck(id, 'second-opinion', true);
 }
 
+export function addAsk(id, stepId, postId, name = '') {
+	const ask = { stepId, postId: String(postId), name, at: new Date().toISOString() };
+	return update(id, { asks: [...(own(id).asks ?? []), ask].slice(-LIMITS.asks) });
+}
+
 export function setRecord(id, stepId, record) {
 	const deal = getDeal(id);
 	if (!deal) return null;
@@ -295,6 +301,7 @@ export const LIMITS = {
 	label: 200,
 	href: HREF_LIMIT,
 	notes: 10000,
+	asks: 50,
 	contact: 200
 };
 
