@@ -1,6 +1,6 @@
 import { loanBalance } from '#lib/calculators/dealScore.js';
 
-export const PROFIT_YEARS = 10;
+const PROFIT_YEARS = 10;
 const MONTHS = 12;
 const TIED_UP = /^cash (you put in|in|to get started)$/i;
 const RETURN = /^(cash.on.cash|return on cost)/i;
@@ -54,31 +54,33 @@ function withProfit(parts, lead, profit) {
 }
 
 export function flowSteps({ income, parts }) {
-	let spent = 0;
-	const steps = parts.map((part) => {
-		const from = part.key === 'loss' ? income.amount : spent;
-		spent = from + part.amount;
-		return { ...part, from, to: spent };
-	});
-	const most = Math.max(income.amount, ...steps.map((step) => step.to)) || 1;
-	const at = (amount) => (amount / most) * 100;
-	return [{ key: 'income', ...income, share: 100, from: 0, to: income.amount }, ...steps].map(
-		({ from, to, ...step }, i, all) => ({
-			...step,
-			start: at(from),
-			end: at(to),
-			drop: at(all[i + 1]?.from ?? to)
-		})
-	);
+	let left = income.amount;
+	const spans = [{ key: 'income', ...income, share: 100, top: income.amount, bottom: 0 }];
+	for (const part of parts) {
+		if (part.key === 'loss') spans.push({ ...part, top: 0, bottom: -part.amount });
+		else spans.push({ ...part, top: left, bottom: left - part.amount });
+		left -= part.amount;
+	}
+	const high = Math.max(...spans.map((span) => span.top));
+	const low = Math.min(...spans.map((span) => span.bottom));
+	const share = (amount) => (amount / (high - low || 1)) * 100;
+	return {
+		zero: share(high),
+		steps: spans.map(({ top, bottom, ...span }) => ({
+			...span,
+			start: share(high - top),
+			height: share(top - bottom)
+		}))
+	};
 }
 
-export function profitByYear({ monthly, loan = 0, rate = 0, payment = 0, years = PROFIT_YEARS }) {
-	const at = Array.from({ length: years + 1 }, (_, year) => year * MONTHS);
-	const kept = at.map((months) => monthly * months);
-	const owned = at.map((months, year) =>
-		loan > 0 ? kept[year] + loan - loanBalance(loan, rate, payment, months) : kept[year]
-	);
-	return { years, kept, owned };
+function paidDownInAYear(id, loan, figures) {
+	const debt =
+		id === 'brrrr'
+			? { amount: figures.loan, rate: figures.refiRate, payment: figures.payment }
+			: loan;
+	if (!(debt?.amount > 0)) return 0;
+	return debt.amount - loanBalance(debt.amount, debt.rate, debt.payment, MONTHS);
 }
 
 const monthlyWords = (id, value) => {
@@ -116,20 +118,13 @@ function headline(id, summary, figures) {
 function pillars(summary) {
 	const parts = summary.rows
 		.filter((row) => !row.lead && row.amount !== 0)
-		.map((row, i) => ({ key: `pillar-${i + 1}`, label: row.label, amount: row.amount }));
+		.map((row, i) => ({
+			key: `pillar-${i + 1}`,
+			label: row.label.replace('Appreciation', 'Appre\u00adciation'),
+			amount: row.amount
+		}));
 	if (!(summary.value > 0) || parts.some((part) => part.amount < 0)) return [];
 	return parts.map((part) => ({ ...part, share: (part.amount / summary.value) * 100 }));
-}
-
-function lineOf(id, monthly, loan, figures) {
-	if (monthly == null) return null;
-	const debt =
-		id === 'brrrr'
-			? { loan: figures.loan, rate: figures.refiRate, payment: figures.payment }
-			: { loan: loan?.amount, rate: loan?.rate, payment: loan?.payment };
-	const words =
-		id === 'brrrr' ? 'Cash flow after the refi,' : monthly < 0 ? 'Loss over' : 'Profit over';
-	return { label: `${words} ${PROFIT_YEARS} years`, ...profitByYear({ monthly, ...debt }) };
 }
 
 export function profitView({ id, summary, figures = null, ratios = [], loan = null }) {
@@ -152,7 +147,7 @@ export function profitView({ id, summary, figures = null, ratios = [], loan = nu
 	const parts = wealth
 		? pillars(summary)
 		: withProfit(grouped(id, costs), income.amount, top.value);
-	const line = lineOf(id, monthly, loan, figures);
+	const paidDown = monthly == null ? 0 : paidDownInAYear(id, loan, figures);
 	const numbers = [
 		id === 'brrrr' && { label: summary.label, value: summary.value, format: summary.format },
 		monthly != null && {
@@ -163,9 +158,9 @@ export function profitView({ id, summary, figures = null, ratios = [], loan = nu
 		...ratios
 			.filter((row) => !RETURN.test(row.label) && !TIED_UP.test(row.label))
 			.map(({ label, value, format }) => ({ label, value, format })),
-		line?.owned[1] > line?.kept[1] && {
+		paidDown > 0 && {
 			label: 'Loan paid down in the first year',
-			value: line.owned[1] - line.kept[1],
+			value: paidDown,
 			format: 'money'
 		},
 		...ratios
@@ -177,13 +172,8 @@ export function profitView({ id, summary, figures = null, ratios = [], loan = nu
 		income,
 		parts,
 		per: top.per,
-		flow: wealth
-			? null
-			: {
-					in: income.amount,
-					out: costs.reduce((sum, row) => sum + row.amount, 0)
-				},
-		line,
+		adds: wealth,
+		out: costs.reduce((sum, row) => sum + row.amount, 0),
 		numbers
 	};
 }
