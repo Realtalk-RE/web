@@ -690,9 +690,13 @@
 	description={`Run the numbers with the free ${calculator.name} calculator. Every number shows its source.`}
 />
 
-<div class="calculator" class:calculator--rehab={data.id === 'rehab'}>
+<div
+	class="calculator"
+	class:calculator--rehab={data.id === 'rehab'}
+	class:with-estimators={data.id === 'rehab'}
+>
 	{#if data.id === 'rehab'}
-		<div class="calculator__estimators"><EstimatorTabs active="rehab" /></div>
+		<EstimatorTabs active="rehab" />
 	{/if}
 	{#if deal && stepping}
 		<div class="calculator__deal calculator__deal--top">
@@ -1131,10 +1135,6 @@
 	}
 	.calculator {
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
-	}
-	.calculator__estimators {
-		--rt-bleed: var(--rt-gutter);
-		margin: 0 auto;
 	}
 	.calculator__funnel {
 		max-width: var(--rt-width-max);

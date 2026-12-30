@@ -100,7 +100,7 @@
 	description="Estimate what a home rents for from its address or ZIP code and its bedrooms."
 />
 
-<main class="rent-page">
+<main class="rent-page with-estimators">
 	<EstimatorTabs active="rent" />
 	<div class="rent">
 		<header class="rent__head">
@@ -170,6 +170,11 @@
 	}
 	.rent-page .rent {
 		margin: var(--rt-space-6) auto 0;
+	}
+	@media (min-width: 1024px) {
+		.rent-page .rent {
+			margin-top: 0;
+		}
 	}
 	.rent__head p {
 		margin: 0;

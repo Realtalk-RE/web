@@ -237,6 +237,41 @@ test('the rent estimator finds the rent without asking for rentals', async ({ pa
 	await expect(page.getByText(/Check the ZIP code/)).toBeVisible();
 });
 
+for (const path of ['/estimators/rent', '/estimators/arv', '/analyze/rehab']) {
+	test(`the estimators are a left column on desktop and a top row on a phone at ${path}`, async ({
+		page
+	}) => {
+		const nav = page.getByRole('navigation', { name: 'Estimators' });
+		const title = page.getByRole('heading', { level: 1 });
+		const boxes = () =>
+			nav
+				.getByRole('link')
+				.evaluateAll((links) => links.map((link) => link.getBoundingClientRect().toJSON()));
+		const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
+		for (const width of [1024, 1440]) {
+			await page.setViewportSize({ width, height: 900 });
+			await open(page, path);
+			const links = await boxes();
+			expect(links).toHaveLength(7);
+			for (const [i, link] of links.entries()) {
+				expect(link.x).toBeCloseTo(links[0].x, 0);
+				if (i) expect(link.top).toBeGreaterThanOrEqual(links[i - 1].bottom);
+			}
+			expect((await title.boundingBox()).x).toBeGreaterThan(links[0].right);
+			const footer = await page.locator('footer').last().boundingBox();
+			expect(footer.y).toBeGreaterThanOrEqual(links.at(-1).bottom);
+			expect(await sideways()).toBeLessThanOrEqual(0);
+		}
+
+		await page.setViewportSize({ width: 390, height: 844 });
+		const row = await boxes();
+		for (const link of row) expect(link.top).toBeCloseTo(row[0].top, 0);
+		expect((await title.boundingBox()).y).toBeGreaterThan(row[0].bottom);
+		expect(await sideways()).toBeLessThanOrEqual(0);
+	});
+}
+
 test('every newer estimator gives an answer from a ZIP code', async ({ page }) => {
 	const tools = [
 		['arv', 'Estimate ARV', {}, /^Area estimate, .* in 44102$/],

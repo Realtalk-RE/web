@@ -55,7 +55,7 @@
 
 <Seo title={tool.name} description={tool.about} />
 
-<main class="estimator-page">
+<main class="estimator-page with-estimators">
 	<EstimatorTabs active={tool.id} />
 	<div class="estimator">
 		<header class="estimator__head">
@@ -118,6 +118,11 @@
 		gap: var(--rt-space-6);
 		max-width: 76rem;
 		margin: var(--rt-space-6) auto 0;
+	}
+	@media (min-width: 1024px) {
+		.estimator {
+			margin-top: 0;
+		}
 	}
 	.estimator__head p {
 		margin: 0;
