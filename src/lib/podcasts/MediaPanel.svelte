@@ -1,7 +1,7 @@
 <script>
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
-	import Book from '#lib/components/Book/Book.svelte';
+	import BookShelf from '#lib/components/BookShelf/BookShelf.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import GuideGrid from '#lib/GuideGrid.svelte';
@@ -20,6 +20,7 @@
 	};
 
 	const head = $derived(HEADS[tab]);
+	const pagesFor = async (book) => (await import('./bookPages.js')).bookPages(book.id);
 </script>
 
 <Seo title={head.title} description={head.note} />
@@ -60,58 +61,46 @@
 		<SectionHead title="What this means for you" />
 		<MarkList items={companyTerms} />
 		<p class="media__updated">Last updated {LEGAL_UPDATED}</p>
-	{:else}
+	{:else if tab === 'books'}
+		<BookShelf books={BOOKS} start="better-than-cash-flow" label="David Greene’s books" {pagesFor}>
+			{#snippet details(book, look)}
+				<div class="media__pick">
+					<p>{book.note}</p>
+					<div class="media__actions">
+						<Button variant="outline" size="compact" onclick={look}>Open the book</Button>
+						<Button variant="outline" size="compact" href={book.href}>Read the summary</Button>
+						{#if book.buy}
+							<Button size="compact" href={book.buy.href} target="_blank" rel="noopener"
+								>{book.buy.label}</Button
+							>
+						{/if}
+					</div>
+				</div>
+			{/snippet}
+		</BookShelf>
+	{:else if tab === 'social'}
 		<ul class="media__grid">
-			{#if tab === 'books'}
-				{#each BOOKS as book (book.id)}
-					<li>
-						<Card padding="var(--rt-space-4)">
-							<div class="media__card">
-								<div class="media__book">
-									{#if book.cover}
-										<img src={book.cover} alt="" />
-									{:else}
-										<Book title={book.name} author="David Greene" />
-									{/if}
-								</div>
-								<h2>{book.name}</h2>
-								<p>{book.note}</p>
-								<div class="media__actions">
-									<Button variant="outline" size="compact" href={book.href}>Read the summary</Button
-									>
-									{#if book.buy}
-										<Button size="compact" href={book.buy.href} target="_blank" rel="noopener"
-											>{book.buy.label}</Button
-										>
-									{/if}
-								</div>
+			{#each SOCIALS as social (social.id)}
+				<li>
+					<Card padding="var(--rt-space-4)">
+						<div class="media__card">
+							<span class="media__icon"><Icon name={social.icon} size={22} /></span>
+							<h2>{social.name}</h2>
+							<p>{social.handle}</p>
+							<div class="media__actions">
+								<Button
+									variant="outline"
+									size="compact"
+									href={social.href}
+									target="_blank"
+									rel="noopener"
+									aria-label="Follow David on {social.name}">Follow</Button
+								>
 							</div>
-						</Card>
-					</li>
-				{/each}
-			{:else if tab === 'social'}
-				{#each SOCIALS as social (social.id)}
-					<li>
-						<Card padding="var(--rt-space-4)">
-							<div class="media__card">
-								<span class="media__icon"><Icon name={social.icon} size={22} /></span>
-								<h2>{social.name}</h2>
-								<p>{social.handle}</p>
-								<div class="media__actions">
-									<Button
-										variant="outline"
-										size="compact"
-										href={social.href}
-										target="_blank"
-										rel="noopener"
-										aria-label="Follow David on {social.name}">Follow</Button
-									>
-								</div>
-							</div>
-						</Card>
-					</li>
-				{/each}
-			{/if}
+						</div>
+					</Card>
+				</li>
+			{/each}
 		</ul>
 	{/if}
 </section>
@@ -167,23 +156,26 @@
 		line-height: var(--rt-title-line);
 		font-weight: var(--rt-title-weight);
 	}
+	.media__pick {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--rt-space-2);
+		text-align: center;
+	}
+	.media__pick p {
+		margin: 0;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+		color: var(--rt-ink-2);
+	}
+	.media__pick .media__actions {
+		justify-content: center;
+		margin-top: 0;
+	}
 	.media__words .media__fine {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-	}
-	.media__book {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		box-sizing: border-box;
-		width: 100%;
-		height: 17rem;
-		padding: var(--rt-space-4) 0 var(--rt-space-6);
-	}
-	.media__book img {
-		width: 100%;
-		height: 100%;
-		object-fit: contain;
 	}
 	.media__icon {
 		display: flex;
