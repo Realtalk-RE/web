@@ -1,6 +1,7 @@
 <script>
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { keepView } from '#lib/learn/view.js';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import CalculatorProgress from '#lib/components/Calculator/CalculatorProgress.svelte';
@@ -31,6 +32,11 @@
 	const questions = allQuestions.filter((q) => q.id === only);
 	const detail = questions.length > 0;
 	const learn = page.url.searchParams.get('for') === 'learn';
+
+	function openPath(href) {
+		keepView('path');
+		goto(href);
+	}
 
 	const back = $derived(safeNext(page.url.searchParams.get('next') ?? '') || '/');
 
@@ -134,7 +140,7 @@
 	</main>
 {:else if learn}
 	<main class="welcome welcome--flow">
-		<OnboardingFlow learn onfinish={(href) => goto(href)} onskip={() => goto('/learn')} />
+		<OnboardingFlow learn onfinish={openPath} onskip={() => goto('/learn')} />
 	</main>
 {:else}
 	<main class="welcome welcome--flow">
