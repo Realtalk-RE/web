@@ -48,16 +48,16 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-		height: 2.75rem;
-		padding: 0 var(--rt-space-5);
+		height: 2.5rem;
+		padding: 0 1rem;
 		border: 0;
 		text-decoration: none;
 		border-radius: var(--rt-radius-button);
 		font-family: var(--rt-font-family);
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		font-weight: 600;
-		letter-spacing: var(--rt-body-tracking);
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		font-weight: var(--rt-weight-medium);
+		letter-spacing: var(--rt-paragraph-small-tracking);
 		cursor: pointer;
 		transition:
 			background-color var(--rt-motion-press) ease,
@@ -149,27 +149,31 @@
 	}
 
 	.rt-button--compact {
-		height: 2.5rem;
-		padding: 0 1rem;
+		height: 2.25rem;
+		padding: 0 0.75rem;
 	}
 	.rt-button--small {
 		height: 2rem;
 		padding: 0 0.75rem;
 	}
 	.rt-button--large {
-		height: 3rem;
-		padding: 0 1.5rem;
+		height: 2.75rem;
+		padding: 0 1rem;
 	}
 	.rt-button--glyph {
 		height: 1rem;
 		padding: 0;
 	}
+	.rt-button--default::after,
 	.rt-button--compact::after,
 	.rt-button--small::after,
 	.rt-button--glyph::after {
 		content: '';
 		position: absolute;
 		inset: -0.125rem 0;
+	}
+	.rt-button--compact::after {
+		inset: -0.25rem 0;
 	}
 	.rt-button--small::after {
 		inset: -0.375rem 0;
@@ -282,8 +286,8 @@
 	}
 
 	.rt-button--icon {
-		width: 2.75rem;
-		height: 2.75rem;
+		width: 2.5rem;
+		height: 2.5rem;
 		padding: 0;
 		border-radius: 50%;
 		background: var(--rt-paper);

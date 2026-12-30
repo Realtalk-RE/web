@@ -124,7 +124,7 @@
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
-		font-weight: 600;
+		font-weight: var(--rt-weight-medium);
 		color: var(--rt-ink-2);
 		white-space: nowrap;
 		cursor: pointer;

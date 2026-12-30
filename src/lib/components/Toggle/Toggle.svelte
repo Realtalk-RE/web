@@ -51,7 +51,7 @@
 		--rt-toggle-line: var(--rt-body-line);
 		display: flex;
 		align-items: flex-start;
-		gap: 1rem;
+		gap: 0.75rem;
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -81,7 +81,8 @@
 
 	.rt-toggle__hit {
 		flex: none;
-		width: 2.75rem;
+		position: relative;
+		width: 2rem;
 		height: 2.75rem;
 		margin-top: calc((var(--rt-toggle-line) - 2.75rem) / 2);
 		padding: 0;
@@ -90,6 +91,11 @@
 		display: flex;
 		align-items: center;
 		cursor: pointer;
+	}
+	.rt-toggle__hit::after {
+		content: '';
+		position: absolute;
+		inset: 0 -0.375rem;
 	}
 	.rt-toggle__hit:disabled {
 		cursor: default;
@@ -104,8 +110,8 @@
 
 	.rt-toggle__switch {
 		position: relative;
-		width: 2.75rem;
-		height: 1.5rem;
+		width: 2rem;
+		height: 1.125rem;
 		overflow: hidden;
 		border-radius: var(--rt-radius-control);
 		background: var(--rt-line);
@@ -118,15 +124,14 @@
 		position: absolute;
 		top: 0.125rem;
 		left: 0.125rem;
-		width: 1.25rem;
-		height: 1.25rem;
+		width: 0.875rem;
+		height: 0.875rem;
 		border-radius: calc(var(--rt-radius-control) - 0.125rem);
 		background: var(--rt-paper);
-		box-shadow: var(--rt-shadow-raise);
 		transition: left var(--rt-motion-press) ease-out;
 	}
 	.rt-toggle__switch--on .rt-toggle__thumb {
-		left: 1.375rem;
+		left: 1rem;
 	}
 
 	.rt-toggle__text {
@@ -139,7 +144,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-weight: 600;
+		font-weight: var(--rt-weight-medium);
 	}
 	.rt-toggle--prominent .rt-toggle__title {
 		font-size: var(--rt-title-size);
