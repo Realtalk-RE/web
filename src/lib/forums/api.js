@@ -126,6 +126,9 @@ function toEmbed(embed) {
 	if (embed.kind === 'calculation' && embed.calculation) {
 		return { kind: 'calculation', calculation: { ...embed.calculation } };
 	}
+	if (embed.kind === 'before_after' && embed.before_after) {
+		return { kind: 'before_after', photos: { ...embed.before_after } };
+	}
 	return null;
 }
 
@@ -154,6 +157,9 @@ export function toCreateRequest(draft, listingsById = {}) {
 		embed = { kind: 'property', property: listingToProperty(listing) };
 	} else if (draft.embed?.kind === 'calculation') {
 		embed = { kind: 'calculation', calculation: draft.embed.calculation };
+	} else if (draft.embed?.kind === 'before_after') {
+		const { before, after } = draft.embed;
+		embed = { kind: 'before_after', before_after: { before, after } };
 	}
 	return {
 		category: draft.category,

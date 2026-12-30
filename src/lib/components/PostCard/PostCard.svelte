@@ -3,6 +3,7 @@
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Tag from '../Tag/Tag.svelte';
 	import Icon from '../Icon/Icon.svelte';
+	import { splitMentions } from './mentions.js';
 	import Badge from '../Badge/Badge.svelte';
 
 	let {
@@ -15,6 +16,7 @@
 		sentiment = '',
 		sentimentLabel = '',
 		body = '',
+		mentionHref = (name) => `/profile/${name}`,
 		href = undefined,
 		likes = 0,
 		comments = 0,
@@ -44,6 +46,9 @@
 		ondelete,
 		embed
 	} = $props();
+
+	const parts = $derived(splitMentions(body));
+	const tagsSomeone = $derived(parts.some((part) => part.handle));
 
 	const VIEW_VISIBLE_RATIO = 0.5;
 
@@ -225,6 +230,8 @@
 
 		{#if loading}
 			<p class="rt-post-card__body"><Skeleton lines={3} /></p>
+		{:else if tagsSomeone}
+			<p class="rt-post-card__body">{#each parts as part (part.at)}{#if part.handle}<a class="rt-post-card__mention" href={mentionHref(part.handle)}>{part.text}</a>{:else if href}<a class="rt-post-card__body--link rt-post-card__body--part" {href}>{part.text}</a>{:else}{part.text}{/if}{/each}</p>
 		{:else if body && href}
 			<a class="rt-post-card__body rt-post-card__body--link" {href}>{body}</a>
 		{:else if body}
@@ -534,6 +541,20 @@
 		color: inherit;
 		text-decoration: none;
 	}
+	.rt-post-card__body--part {
+		display: inline;
+	}
+	.rt-post-card__mention {
+		color: var(--rt-blue-text);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	@media (hover: hover) {
+		.rt-post-card__mention:hover {
+			text-decoration: underline;
+		}
+	}
+	.rt-post-card__mention:focus-visible,
 	.rt-post-card__body--link:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
