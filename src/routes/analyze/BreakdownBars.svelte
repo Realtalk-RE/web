@@ -1,13 +1,8 @@
 <script>
 	import { money } from '#lib/components/Calculator/cashFlow.js';
+	import { costGroups } from './costGroups.js';
 
-	let {
-		bars = [],
-		units = [],
-		label = 'Where the money goes',
-		mode = 'rent',
-		facts = null
-	} = $props();
+	let { bars = [], units = [], mode = 'rent', facts = null, bubble } = $props();
 
 	const DEAL = {
 		flip: { gain: 'Profit', loss: 'Money lost' },
@@ -25,10 +20,6 @@
 		costBars.reduce((sum, bar) => sum + bar.amount, 0) - dealBuy - dealRehab
 	);
 	const dealLeft = $derived(dealLead - dealBuy - dealRehab - dealFees);
-	const dealScale = $derived(Math.max(dealLead, dealBuy + dealRehab + dealFees) || 1);
-	const dealWidth = (amount) => `${(Math.max(amount, 0) / dealScale) * 100}%`;
-	const dealPercent = (amount) =>
-		dealLead > 0 ? `${((amount / dealLead) * 100).toFixed(1)}%` : '';
 	const dealParts = $derived(
 		[
 			{ key: 'buy', label: 'Purchase', amount: dealBuy },
@@ -46,19 +37,6 @@
 		].filter((part) => part.amount > 0)
 	);
 
-	const GROUPS = {
-		Mortgage: ['debt', 'Mortgage'],
-		'Loan payments': ['debt', 'Mortgage'],
-		'Property tax': ['other', 'Taxes and insurance'],
-		Insurance: ['other', 'Taxes and insurance'],
-		Expenses: ['other', 'Expenses'],
-		HOA: ['hoa', 'HOA'],
-		Vacancy: ['reserve', 'Reserves'],
-		Repairs: ['reserve', 'Reserves'],
-		CapEx: ['reserve', 'Reserves'],
-		Management: ['manage', 'Management'],
-		Manager: ['manage', 'Management']
-	};
 	const PLANS = {
 		'house-hack': { per: '/mo', gain: 'You get paid', loss: 'You pay to live there' },
 		dscr: { per: '/mo', gain: 'Left after the payment', loss: 'Short each month' },
@@ -68,21 +46,10 @@
 	};
 	const LEVEL = 1.25;
 	const plan = $derived(PLANS[mode] ?? null);
-	const groups = $derived.by(() => {
-		const out = [];
-		for (const bar of costBars) {
-			const [key, name] = GROUPS[bar.label] ?? ['other', bar.label];
-			const found = out.find((g) => g.label === name);
-			if (found) found.amount += bar.amount;
-			else out.push({ key, label: name, amount: bar.amount });
-		}
-		const order = ['debt', 'other', 'hoa', 'reserve', 'manage'];
-		return out.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
-	});
+	const groups = $derived(costGroups(costBars));
 	const planLead = $derived(leadBar?.amount ?? 0);
 	const planCosts = $derived(groups.reduce((sum, g) => sum + g.amount, 0));
 	const planLeft = $derived(planLead - planCosts);
-	const planScale = $derived(Math.max(planLead, planCosts) || 1);
 	const planParts = $derived(
 		[
 			...groups,
@@ -137,23 +104,9 @@
 	const debt = $derived(sumOf('debt'));
 	const other = $derived(sumOf('cost'));
 	const flow = $derived(income - debt - other);
-	const scale = $derived(Math.max(income, debt + other) || 1);
-	const width = (amount) => `${(Math.max(amount, 0) / scale) * 100}%`;
-	const percent = (amount) => (income > 0 ? `${((amount / income) * 100).toFixed(1)}%` : '');
-	const wide = (amount) => amount / scale >= 0.09;
 	const incomeLabel = $derived(bars.find((bar) => bar.kind === 'income')?.label ?? 'Rent');
 	const sources = $derived(units.length > 1 ? units : [{ label: incomeLabel, amount: income }]);
 	const lost = $derived(Math.max(-flow, 0));
-	const debtPaid = $derived(lost ? Math.min(debt, income) : debt);
-	const otherPaid = $derived(lost ? Math.min(other, Math.max(income - debt, 0)) : other);
-	const parts = $derived(
-		[
-			{ key: 'debt', amount: debtPaid },
-			{ key: 'other', amount: otherPaid },
-			{ key: 'flow', amount: flow },
-			{ key: 'lost', amount: lost, text: `−${money(lost)}` }
-		].filter((part) => part.amount > 0)
-	);
 	const legend = $derived([
 		{ key: 'debt', label: 'Debt service', text: money(debt) },
 		{ key: 'other', label: 'Other expenses', text: money(other) },
@@ -165,21 +118,12 @@
 
 {#if deal}
 	<div class="stack">
-		<p class="stack__income">
-			<span class="stack__income-label">{leadBar?.label}</span>
-			<b>{money(dealLead)}</b>
-		</p>
-		<div class="stack__rows" role="img" aria-label={label}>
-			<div class="stack__bar">
-				{#each dealParts as part, i (part.key)}
-					<span
-						class="stack__segment stack__segment--{part.key}"
-						style:width={dealWidth(part.amount)}
-						style:--i={i + 1}
-						>{#if part.amount / dealScale >= 0.09}{part.text ?? dealPercent(part.amount)}{/if}</span
-					>
-				{/each}
-			</div>
+		<div class="stack__top">
+			<p class="stack__income">
+				<span class="stack__income-label">{leadBar?.label}</span>
+				<b>{money(dealLead)}</b>
+			</p>
+			{@render bubble?.()}
 		</div>
 		<dl class="stack__legend">
 			{#each dealParts as part (part.key)}
@@ -193,11 +137,14 @@
 	</div>
 {:else if plan}
 	<div class="stack">
-		<p class="stack__income">
-			<span class="stack__income-label">{leadBar?.label}</span>
-			<b>{money(planLead)}<span class="stack__per">{plan.per}</span></b>
-			{#if planSub}<span class="stack__sources">{planSub}</span>{/if}
-		</p>
+		<div class="stack__top">
+			<p class="stack__income">
+				<span class="stack__income-label">{leadBar?.label}</span>
+				<b>{money(planLead)}<span class="stack__per">{plan.per}</span></b>
+				{#if planSub}<span class="stack__sources">{planSub}</span>{/if}
+			</p>
+			{@render bubble?.()}
+		</div>
 		{#if coverage}
 			<div
 				class="stack__gauge"
@@ -220,19 +167,6 @@
 				</p>
 			</div>
 		{/if}
-		<div class="stack__rows" role="img" aria-label={label}>
-			<div class="stack__bar">
-				{#each planParts as part, i (part.key)}
-					<span
-						class="stack__segment stack__segment--{part.key}"
-						style:width={`${(part.amount / planScale) * 100}%`}
-						style:--i={i + 1}
-						>{#if part.amount / planScale >= 0.09}{part.text ??
-								`${((part.amount / (planLead || 1)) * 100).toFixed(1)}%`}{/if}</span
-					>
-				{/each}
-			</div>
-		</div>
 		<dl class="stack__legend">
 			{#each planParts as part (part.key)}
 				<div class="stack__item">
@@ -250,27 +184,18 @@
 	</div>
 {:else}
 	<div class="stack">
-		<p class="stack__income">
-			<span class="stack__income-label">Income</span>
-			<b>{money(income)}<span class="stack__per">/mo</span></b>
-			{#if sources.length > 1}
-				<span class="stack__sources">
-					{#each sources as source, i (source.label)}{i ? ' + ' : ''}{source.label}
-						{money(source.amount)}{/each}
-				</span>
-			{/if}
-		</p>
-		<div class="stack__rows" role="img" aria-label={label}>
-			<div class="stack__bar">
-				{#each parts as part, i (part.key)}
-					<span
-						class="stack__segment stack__segment--{part.key}"
-						style:width={width(part.amount)}
-						style:--i={i + 1}
-						>{#if wide(part.amount)}{part.text ?? percent(part.amount)}{/if}</span
-					>
-				{/each}
-			</div>
+		<div class="stack__top">
+			<p class="stack__income">
+				<span class="stack__income-label">Income</span>
+				<b>{money(income)}<span class="stack__per">/mo</span></b>
+				{#if sources.length > 1}
+					<span class="stack__sources">
+						{#each sources as source, i (source.label)}{i ? ' + ' : ''}{source.label}
+							{money(source.amount)}{/each}
+					</span>
+				{/if}
+			</p>
+			{@render bubble?.()}
 		</div>
 
 		<dl class="stack__legend">
@@ -292,37 +217,11 @@
 		gap: var(--rt-space-4);
 		font-variant-numeric: tabular-nums;
 	}
-	.stack__rows {
+	.stack__top {
 		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-1);
-	}
-	.stack__bar {
-		display: flex;
-		gap: var(--rt-space-1);
-		height: var(--rt-space-7);
-	}
-	.stack__segment {
-		display: grid;
-		place-items: center;
-		flex: none;
-		min-width: var(--rt-space-2);
-		overflow: hidden;
-		border-radius: var(--rt-space-2);
-		color: var(--rt-on-cta);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: 600;
-		white-space: nowrap;
-		transform-origin: left;
-	}
-	.stack__segment:first-child {
-		border-start-start-radius: var(--rt-space-4);
-		border-end-start-radius: var(--rt-space-4);
-	}
-	.stack__segment:last-child {
-		border-start-end-radius: var(--rt-space-4);
-		border-end-end-radius: var(--rt-space-4);
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-3) var(--rt-space-5);
 	}
 	.stack__income {
 		display: flex;
@@ -480,17 +379,5 @@
 	}
 	.stack__item dd.stack__short {
 		color: var(--rt-error);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.stack__segment {
-			animation: stack-grow var(--rt-motion-slow) var(--rt-motion-ease) both;
-			animation-delay: calc(var(--i) * 80ms);
-		}
-	}
-	@keyframes stack-grow {
-		from {
-			transform: scaleX(0);
-			opacity: 0;
-		}
 	}
 </style>

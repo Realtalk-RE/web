@@ -1,6 +1,16 @@
 <script>
 	import Button from '#lib/components/Button/Button.svelte';
 	import Field from '#lib/components/Field/Field.svelte';
+	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
+	import {
+		PERIODS,
+		fromTyped,
+		keptBoxes,
+		periodOf,
+		toMonth,
+		toYear,
+		yearText
+	} from '#lib/calculators/yearly.js';
 	import { MORTGAGE_TERMS, cleanNumber, money } from '#lib/components/Calculator/cashFlow.js';
 	import {
 		inputId,
@@ -11,14 +21,18 @@
 		stepOf,
 		stepped,
 		subline,
-		suggested
+		suggested,
+		valueOf
 	} from '#lib/calculators/quickList.js';
 
 	let {
 		fields,
 		groups = [],
 		loan = null,
-		stats = [],
+		results,
+		expenseKeys = [],
+		per = $bindable('month'),
+		boxPer = $bindable({}),
 		values = $bindable(),
 		address = $bindable('')
 	} = $props();
@@ -34,8 +48,40 @@
 		const text = pretty(f, value);
 		return text && f.prefix === '$' ? `$${text}` : text;
 	};
-	const shown = (f) =>
-		f.key === focusKey ? String(values[f.key] ?? '') : dollars(f, values[f.key]);
+	let yearTyped = $state({ key: '', text: '', month: '' });
+	const isExpense = (f) => expenseKeys.includes(f.key);
+	const perOf = (f) => periodOf(boxPer, f.key, per);
+	const isYearly = (f) => isExpense(f) && perOf(f) === 'year';
+	const textOf = (f) =>
+		isYearly(f) ? yearText(yearTyped, f.key, values[f.key]) : String(values[f.key] ?? '');
+	const shown = (f) => (f.key === focusKey ? textOf(f) : dollars(f, textOf(f)));
+	const hinted = (f) => {
+		const text = suggested(f, values);
+		return dollars(f, isYearly(f) ? toYear(text) : text);
+	};
+	function type(f, text) {
+		const next = cleanNumber(text);
+		if (isExpense(f)) boxPer = { ...boxPer, [f.key]: perOf(f) };
+		if (!isYearly(f)) return set(f.key, next);
+		yearTyped = { key: f.key, text: next, month: toMonth(next) };
+		set(f.key, yearTyped.month);
+	}
+	function flip(f) {
+		const text = textOf(f);
+		const next = isYearly(f) ? 'month' : 'year';
+		boxPer = { ...boxPer, [f.key]: next };
+		if (text === '') return;
+		const month = fromTyped(text, next);
+		if (next === 'year') yearTyped = { key: f.key, text, month };
+		set(f.key, month);
+	}
+	function step(f, sign) {
+		if (!isYearly(f)) return type(f, stepped(f, values, sign));
+		const year = Number(toYear(valueOf(f, values)));
+		type(f, String(Math.max(0, year + sign * stepOf(f))));
+	}
+	const under = (f) =>
+		isYearly(f) && valueOf(f, values) > 0 ? `${money(valueOf(f, values))}/mo` : subline(f, values);
 	const unit = (f) => ((f.suffix ?? '').trim().startsWith('%') ? '%' : '');
 </script>
 
@@ -59,15 +105,6 @@
 {/snippet}
 
 <section class="list" aria-label="Your numbers">
-	<div class="list__head" aria-live="polite">
-		{#each stats as stat (stat.label)}
-			<p class="list__stat" class:list__stat--small={stat.small}>
-				<b>{stat.value}</b>
-				<span>{stat.label}</span>
-			</p>
-		{/each}
-	</div>
-
 	<ul class="list__rows">
 		<li class="list__row list__row--address">
 			<label class="list__name" for={inputId('address')}>Address</label>
@@ -85,7 +122,22 @@
 			{#if loan && section.mortgageAfter === ''}{@render mortgage()}{/if}
 			{#each section.rows as f (f.key)}
 				{@const by = stepOf(f)}
-				{@const under = subline(f, values)}
+				{@const note = under(f)}
+				{#if f.key === expenseKeys[0]}
+					<li class="list__title list__title--per">
+						<h3>Expenses</h3>
+						<SegmentedControl
+							size="small"
+							label="Expenses per"
+							options={PERIODS}
+							active={per}
+							onchange={(next) => {
+								boxPer = keptBoxes(boxPer, values);
+								per = next;
+							}}
+						/>
+					</li>
+				{/if}
 				<li
 					class="list__row"
 					onfocusin={(event) => {
@@ -93,16 +145,30 @@
 					}}
 					onfocusout={() => (focusKey = '')}
 				>
-					<label class="list__name" for={inputId(f.key)}
-						>{f.name}{#if under}<small>{under}</small>{/if}</label
-					>
+					<div class="list__name" class:list__name--per={isExpense(f)}>
+						<label for={inputId(f.key)}
+							>{f.name}{#if note}<small>{note}</small>{/if}</label
+						>
+						{#if isExpense(f)}
+							<span class="list__per">
+								<Button
+									variant="ghost"
+									size="small"
+									aria-label="{f.name} is {perOf(f) === 'year'
+										? 'yearly. Make it monthly'
+										: 'monthly. Make it yearly'}"
+									onclick={() => flip(f)}>/{perOf(f) === 'year' ? 'yr' : 'mo'}</Button
+								>
+							</span>
+						{/if}
+					</div>
 					{#if by}
 						<span class="list__step list__step--less">
 							<Button
-								variant="ghost"
+								variant="tint"
 								size="small"
 								aria-label="{f.name} {stepLabel(f, -1)}"
-								onclick={() => set(f.key, stepped(f, values, -1))}>{stepLabel(f, -1)}</Button
+								onclick={() => step(f, -1)}>{stepLabel(f, -1)}</Button
 							>
 						</span>
 					{/if}
@@ -119,18 +185,18 @@
 							<Field
 								id={inputId(f.key)}
 								suffix={unit(f)}
-								placeholder={dollars(f, suggested(f, values))}
-								bind:value={() => shown(f), (next) => set(f.key, cleanNumber(next))}
+								placeholder={hinted(f)}
+								bind:value={() => shown(f), (next) => type(f, next)}
 							/>
 						{/if}
 					</span>
 					{#if by}
 						<span class="list__step">
 							<Button
-								variant="ghost"
+								variant="tint"
 								size="small"
 								aria-label="{f.name} {stepLabel(f, 1)}"
-								onclick={() => set(f.key, stepped(f, values, 1))}>{stepLabel(f, 1)}</Button
+								onclick={() => step(f, 1)}>{stepLabel(f, 1)}</Button
 							>
 						</span>
 					{:else if !f.options}
@@ -141,6 +207,10 @@
 			{/each}
 		{/each}
 	</ul>
+
+	<div class="list__results" aria-live="polite">
+		{@render results?.()}
+	</div>
 </section>
 
 <style>
@@ -149,41 +219,21 @@
 		border: 1px solid var(--rt-line);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-paper);
+		background: var(--rt-wash);
+		box-shadow: var(--rt-shadow-raise);
 	}
-	.list__head {
+	.list__results {
 		position: sticky;
-		top: var(--quick-header-bottom, 0px);
+		bottom: 0;
 		z-index: calc(var(--rt-z-raised) + 4);
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--rt-space-2) var(--rt-space-4);
-		padding: var(--rt-space-4);
-		border-radius: var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0 0;
-		corner-shape: var(--rt-corner-shape);
-		background: var(--rt-cta);
-		color: var(--rt-on-cta);
-	}
-	.list__stat {
 		display: flex;
 		flex-direction: column;
-		margin: 0;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-	}
-	.list__stat b {
-		font-size: var(--rt-display-size);
-		line-height: var(--rt-display-line);
-		letter-spacing: var(--rt-display-tracking);
-	}
-	.list__stat--small {
-		flex-direction: row;
-		gap: var(--rt-space-1);
-	}
-	.list__stat--small b {
-		font-size: inherit;
-		line-height: inherit;
-		letter-spacing: inherit;
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-4);
+		border-radius: 0 0 var(--rt-radius-squircle-24) var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		border-top: 1px solid var(--rt-line);
+		background: var(--rt-paper);
 	}
 	.list__rows {
 		display: flex;
@@ -195,6 +245,12 @@
 	}
 	.list__title {
 		padding-top: var(--rt-space-3);
+	}
+	.list__title--per {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--rt-space-3);
 	}
 	.list__title h3 {
 		margin: 0;
@@ -223,6 +279,21 @@
 		line-height: var(--rt-body-line);
 		overflow-wrap: anywhere;
 	}
+	.list__name label {
+		display: flex;
+		flex-direction: column;
+	}
+	.list__name--per {
+		flex-flow: row wrap;
+		align-items: flex-start;
+		column-gap: var(--rt-space-2);
+	}
+	.list__per :global(.rt-button) {
+		height: var(--rt-body-line);
+		min-width: 0;
+		padding-inline: 0;
+		color: var(--rt-blue-text);
+	}
 	.list__name small {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
@@ -238,9 +309,12 @@
 		justify-content: flex-end;
 	}
 	.list__step :global(.rt-button) {
+		width: 100%;
+		height: 2.75rem;
 		min-width: 0;
 		padding-inline: 0;
-		color: var(--rt-blue-text);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
 	}
 	.list__row--mortgage > * {
 		grid-row: 1;
@@ -296,8 +370,8 @@
 		}
 	}
 	.list__rows :global(:is(input, select, button)) {
-		scroll-margin-block: calc(var(--quick-header-bottom, 0px) + var(--rt-space-8) * 3)
-			var(--rt-space-8);
+		scroll-margin-block: calc(var(--quick-header-bottom, 0px) + var(--rt-space-8))
+			calc(var(--rt-space-8) * 3);
 	}
 	.list__box:not(.list__box--wide) :global(input) {
 		text-align: right;

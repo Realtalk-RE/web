@@ -39,6 +39,13 @@ export function breakdownBars(summary, { skipDisplay = false } = {}) {
 	];
 }
 
+export function monthlyCosts(summary) {
+	const costs = breakdownBars(summary).filter((bar) => bar.kind === 'debt' || bar.kind === 'cost');
+	return costs.some((bar) => bar.kind === 'debt')
+		? costs.reduce((sum, bar) => sum + bar.amount, 0)
+		: null;
+}
+
 function longTermExpenses(values) {
 	if (!blank(values.ltrOpex)) return num(values.ltrOpex);
 	const tax = blank(values.tax) ? defaults.tax : num(values.tax);
@@ -64,15 +71,10 @@ export function rentalPick(values = {}) {
 }
 
 const MONEY_LINES = {
-	'cash-flow': (v, good, value) =>
-		good
-			? ['This will cash flow', `You keep ${v} a month after every bill.`]
-			: value >= 0
-				? [
-						'This barely cash flows',
-						`Only ${v} a month after every bill. Aim for ${formatValue(MIN_CASH_FLOW, 'money')} or more.`
-					]
-				: ['This won’t cash flow', `You’d pay ${v} a month out of your own pocket.`],
+	'cash-flow': (v) => [
+		'This barely cash flows',
+		`Only ${v} a month after every bill. Aim for ${formatValue(MIN_CASH_FLOW, 'money')} or more.`
+	],
 	brrrr: (v, good, value, summary) => {
 		const after = summary?.rows?.find((r) => r.label === 'Cash flow after the refi');
 		const flow = after
@@ -108,23 +110,14 @@ const MONEY_LINES = {
 			: [`This flip loses ${v}`, 'Costs eat more than the sale brings in.']
 };
 
-const RENTAL_TERMS = { 'short-term': 'short-term', 'mid-term': 'mid-term' };
+const RENTALS = new Set(['short-term', 'mid-term']);
 
 export function verdictBanner(id, summary, good) {
 	if (!summary) return null;
+	const barely = !good && summary.value >= 0;
+	if (RENTALS.has(id) || (id === 'cash-flow' && !barely)) return { good, hidden: true };
 	const v = formatValue(Math.abs(summary.value), summary.format);
 	let lines = MONEY_LINES[id]?.(v, good, summary.value, summary);
-	if (!lines && RENTAL_TERMS[id]) {
-		lines = good
-			? [
-					`This will cash flow as a ${RENTAL_TERMS[id]} rental`,
-					`You keep ${v} a month after expenses, management and the mortgage.`
-				]
-			: [
-					`This won’t cash flow as a ${RENTAL_TERMS[id]} rental`,
-					`You’d pay ${v} a month out of your own pocket.`
-				];
-	}
 	if (!lines) lines = [summary.label, summary.note ?? ''];
 	return { good, headline: lines[0], detail: lines[1] };
 }

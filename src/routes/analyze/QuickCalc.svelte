@@ -3,7 +3,7 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Surface from '#lib/components/Surface/Surface.svelte';
 	import CalculatorShare from '#lib/components/Calculator/CalculatorShare.svelte';
-	import { estimates, money } from '#lib/components/Calculator/cashFlow.js';
+	import { cleanNumber, estimates, money } from '#lib/components/Calculator/cashFlow.js';
 	import { evaluateDeal, fixNumbers, MIN_CASH_FLOW } from './fixNumbers.js';
 	import { GROWTH_RATE, LENDER_MINIMUM } from '#lib/calculators/dealScore.js';
 	import { moneyRain } from '#lib/components/Confetti/Confetti.svelte';
@@ -17,8 +17,7 @@
 	import { FREE_LOOKS, useLook } from './freeLooks.js';
 	import AddToFunnel from './AddToFunnel.svelte';
 	import DealReceipt from './DealReceipt.svelte';
-	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
-	import { cardCalculation } from '#lib/vault/dealCard.js';
+	import PrintReceipt from './PrintReceipt.svelte';
 	import { isSaved, saveDeal, savedHref } from './dealSave.svelte.js';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -26,7 +25,7 @@
 	import FlipNumber from './FlipNumber.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import ResultChart from './ResultChart.svelte';
-	import { breakdownBars, rentalPick, verdictBanner } from './chartModel.js';
+	import { breakdownBars, monthlyCosts, rentalPick, verdictBanner } from './chartModel.js';
 	import { compareStrategies, horizons, loadHistory } from './projections.js';
 	import { onMount, tick, untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -44,16 +43,26 @@
 	import SalePriceHelp from './SalePriceHelp.svelte';
 	import QuickList from './QuickList.svelte';
 	import { inputId, needsNow, totalReturn } from '#lib/calculators/quickList.js';
+	import {
+		PERIODS,
+		fromTyped,
+		keptBoxes,
+		periodOf,
+		toMonth,
+		yearText,
+		yearlyKeys
+	} from '#lib/calculators/yearly.js';
 	import { dragScroll } from '#lib/dragScroll.js';
 	import DealNext from './DealNext.svelte';
 	import FixDeal from './FixDeal.svelte';
-	import { canMakeItWork } from '#lib/calculators/makeItWork.js';
+	import { canMakeItWork, offersWork } from '#lib/calculators/makeItWork.js';
 	import { addedSpaceValue } from '#lib/calculators/addedSpace.js';
 	import { loanFor } from '#lib/calculators/loan.js';
 	import { takesRentGuess, withRentGuess } from '#lib/calculators/rentGuess.js';
 	import { lookupProperty } from '#lib/listings/data.js';
 	import { useClerkContext } from 'svelte-clerk';
-	import { stateFrom } from '#lib/calculators/costs.js';
+	import { placeOf } from '#lib/estimators/zipState.js';
+	import { fetchZipHome } from '#lib/calculators/zipHome.js';
 	import { marketRates } from '#lib/calculators/marketLookup.js';
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
 
@@ -94,8 +103,32 @@
 
 	let address = $state(untrack(() => page.url.searchParams.get('address') ?? ''));
 	$effect(() => {
-		const state = stateFrom(address);
+		const { state } = placeOf(address);
 		if (values && values.taxState !== state) values.taxState = state;
+	});
+	let zipHome = $state.raw({ zip: '', home: null });
+	$effect(() => {
+		const zip = zipFrom(address);
+		if (!zip) return;
+		let live = true;
+		fetchZipHome(zip).then((home) => {
+			if (live) zipHome = { zip, home };
+		});
+		return () => {
+			live = false;
+		};
+	});
+	$effect(() => {
+		const zip = zipFrom(address);
+		if (!values || (zip && zipHome.zip !== zip)) return;
+		const home = zip ? zipHome.home : null;
+		const local = {
+			zipTaxRate: String(home?.tax_rate || ''),
+			zipInsBill: String(home?.insurance?.bill || ''),
+			zipInsValue: String(home?.insurance?.value || '')
+		};
+		for (const [key, value] of Object.entries(local))
+			if ((values[key] ?? '') !== value) values[key] = value;
 	});
 	let hud = $state(null);
 
@@ -152,10 +185,30 @@
 		}
 		return starts;
 	});
+	let expensesPer = $state('month');
+	let yearTyped = $state({ key: '', text: '', month: '' });
+	const expenseKeys = $derived(yearlyKeys(FIELDS, current.fields));
+	let boxPer = $state({});
+	const perOf = (f) => periodOf(boxPer, f.key, expensesPer);
+	const hasToggle = (f) => ZERO_OK.includes(f.key) && expenseKeys.includes(f.key);
+	const isAdd = (f) => f.key === 'addSqft' && f.key !== editingKey && !Number(values.addSqft);
+	const amountOnly = (f) =>
+		(f.key === editingKey ? display(f) : shown(f)).replace(/\/(mo|yr)$/, '');
+	const isYearly = (f) => expenseKeys.includes(f.key) && perOf(f) === 'year';
+	const typedText = (f) =>
+		isYearly(f) ? yearText(yearTyped, f.key, values[f.key]) : (values[f.key] ?? '');
 	const loanEnd = $derived(
 		(current.fields ?? []).find((g) => g.keys.includes('loanClosing'))?.keys.at(-1) ?? ''
 	);
 	const loanNow = $derived(loanEnd ? loanFor(current, values) : null);
+	const totalExpenses = $derived.by(() => {
+		if (!loanNow) return null;
+		try {
+			return monthlyCosts(current.run(values));
+		} catch {
+			return null;
+		}
+	});
 	const has = (key) => values[key] !== '' && values[key] != null;
 	const filled = (f) => has(f.key) && (!!f.options || f.zeroOk || Number(values[f.key]) > 0);
 	const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'];
@@ -201,6 +254,16 @@
 		}
 	}
 	const working = $derived(addressSet);
+	function setBoxPer(f, next) {
+		if (next === perOf(f)) return;
+		const text = String(typedText(f));
+		boxPer = { ...boxPer, [f.key]: next };
+		if (text === '' || assumed === f.key) return;
+		const month = fromTyped(text, next);
+		if (next === 'year') yearTyped = { key: f.key, text, month };
+		values = { ...values, [f.key]: month };
+	}
+
 	let note = $state('');
 	let shareBusy = $state(false);
 	let shareError = $state('');
@@ -452,13 +515,12 @@
 	$effect(() => {
 		if (ready) fixedFor = methodId;
 	});
+	let fixDeal = $state();
 	const fixing = $derived(fixedFor === methodId && canMakeItWork(current));
 	const nextEmpty = $derived(
 		order.slice(index + 1).find((f) => (f.optional ? !has(f.key) : !filled(f)))
 	);
 	const completes = $derived(ready && !nextEmpty);
-
-	let shaking = $state(false);
 
 	let printRuns = $state(0);
 
@@ -466,19 +528,7 @@
 		printRuns += 1;
 		if (resultGood) success();
 		else warning();
-		if (resultGood || shaking) {
-			sheetId = methodId;
-			return;
-		}
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			sheetId = methodId;
-			return;
-		}
-		shaking = true;
-		setTimeout(() => {
-			shaking = false;
-			sheetId = methodId;
-		}, 520);
+		sheetId = methodId;
 	}
 
 	function openShare() {
@@ -548,7 +598,7 @@
 	const streetAddress = $derived(/^\d+\s+\S/.test(address.trim()) ? address.trim() : '');
 	const openDealId = $derived(addressKey(dealAddress) === addressKey(address) ? dealId : '');
 	const saveLabel = $derived(openDealId ? 'Update my deal' : 'Add to Deal funnel');
-	const cardLabel = $derived(openDealId ? 'Update my deal' : 'Create deal card');
+	const cardLabel = $derived(openDealId ? 'Update my deal' : 'Create a deal card');
 
 	function seeSaved() {
 		sheetId = '';
@@ -619,6 +669,7 @@
 		return `${((capRate * price) / allIn).toFixed(1)}% cap rate`;
 	});
 	const addedSpace = $derived(addedSpaceValue(values));
+	let equityOpen = $state(false);
 	function cashOnCashOf(calc) {
 		try {
 			const row = calc
@@ -642,13 +693,20 @@
 			const kept = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null');
 			if (kept && !['picked', 'address', 'from'].some((key) => page.url.searchParams.has(key))) {
 				if (!linkedMethod && methods.some((m) => m.id === kept.methodId)) methodId = kept.methodId;
-				values = { ...values, ...kept.values };
+				const linked = Object.fromEntries(
+					Object.entries(values).filter(
+						([key, value]) => value !== '' && page.url.searchParams.has(key)
+					)
+				);
+				values = { ...values, ...kept.values, ...linked };
 				address = kept.address ?? '';
 				title = kept.title ?? '';
 				dealId = getDeal(kept.dealId)?.id ?? '';
 				dealAddress = kept.dealAddress ?? '';
 				addressSet = !!kept.addressSet;
 				if (kept.active) active = kept.active;
+				if (kept.expensesPer) expensesPer = kept.expensesPer;
+				boxPer = kept.boxPer ?? {};
 			}
 		} catch {
 			sessionStorage.removeItem(SESSION_KEY);
@@ -680,7 +738,9 @@
 					addressSet,
 					active,
 					dealId,
-					dealAddress
+					dealAddress,
+					expensesPer,
+					boxPer
 				})
 			);
 		} catch {
@@ -696,6 +756,17 @@
 	});
 
 	const series = $derived(history ? compareStrategies({ values, history, years: horizon }) : []);
+	let chartView = $state('bars');
+	let chartStage = $state();
+	const canSwitchChart = $derived(
+		ready && chartBars.length > 0 && (!history || series.some((line) => line.works !== null))
+	);
+	async function switchChart(next) {
+		chartView = next;
+		await tick();
+		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		chartStage?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+	}
 
 	let seeded = false;
 	$effect(() => {
@@ -896,6 +967,10 @@
 	);
 	const returnStat = $derived(ready ? returnOf(methodId) : null);
 
+	const offersFix = $derived(
+		ready && canMakeItWork(current) && offersWork(returnStat?.value, resultGood)
+	);
+
 	let member = $state(false);
 	let maximized = $state(false);
 	onMount(() => {
@@ -1001,13 +1076,20 @@
 				payment: r.mortgage
 			});
 			rows.push(
-				{ label: 'Cash on cash', value: open ? formatValue(cashOnCash, 'percent') : '0%' },
+				{
+					label: 'Cash on cash',
+					value: open ? formatValue(cashOnCash, 'percent') : '0%',
+					back: true
+				},
 				{
 					label: `Cash flow (${money(open ? r.cashFlow * 12 : 0)}/yr)`,
-					value: money(open ? r.cashFlow : 0)
+					value: money(open ? r.cashFlow : 0),
+					per: '/mo',
+					down: open && r.cashFlow < 0,
+					lead: true
 				},
-				{ label: 'Total ROI', value: open ? formatValue(total, 'percent') : '0%', small: true },
-				{ label: 'Cap rate', value: open ? formatValue(capRate, 'percent') : '0%', small: true }
+				{ label: 'Total ROI', value: open ? formatValue(total, 'percent') : '0%' },
+				{ label: 'Cap rate', value: open ? formatValue(capRate, 'percent') : '0%' }
 			);
 			return rows;
 		}
@@ -1022,21 +1104,34 @@
 		rows.push(
 			{
 				label: back?.label ?? (methodId === 'flip' ? 'ROI' : 'Cash on cash'),
-				value: back ? formatValue(back.value, 'percent') : '0%'
+				value: back ? formatValue(back.value, 'percent') : '0%',
+				back: true
 			},
 			{
 				label: summary?.label ?? 'Result',
-				value: summary ? `${formatValue(summary.value, summary.format)}${summary.per ?? ''}` : '$0'
+				value: summary ? formatValue(summary.value, summary.format) : '$0',
+				per: summary?.per ?? '',
+				down: summary?.value < 0,
+				lead: true
 			}
 		);
 		if (open && FIELDS.some((f) => f.key === 'rent') && capRateText)
 			rows.push({
 				label: 'Cap rate',
-				value: capRateText.replace(' cap rate', ''),
-				small: true
+				value: capRateText.replace(' cap rate', '')
 			});
 		return rows;
 	});
+	const listReturn = $derived(needsNow(missing, current.fields).length ? null : returnOf(methodId));
+	const listLead = $derived(listStats.find((s) => s.lead));
+	const listLine = $derived(
+		[
+			listLead.label,
+			...listStats
+				.filter((s) => !s.lead && !(s.back && listReturn))
+				.map((s) => `${s.value} ${s.label}`)
+		].join(' · ')
+	);
 	const summaryFigure = $derived(
 		summaryNow ? formatValue(summaryNow.value, summaryNow.format) : ''
 	);
@@ -1165,24 +1260,28 @@
 
 	function shown(f) {
 		const raw = values[f.key];
+		const times = isYearly(f) ? 12 : 1;
+		const suffix = isYearly(f) ? '/yr' : f.suffix;
 		if (f.options) return f.options.find((o) => o.value === String(raw))?.label ?? '';
-		if (f.key === 'tax' && raw === '' && !f.guess) return `${money(r.tax)}${f.suffix}`;
-		if (f.key === 'ins' && raw === '' && !f.guess) return `${money(r.ins)}${f.suffix}`;
+		if (f.key === 'tax' && raw === '' && !f.guess) return `${money(r.tax * times)}${suffix}`;
+		if (f.key === 'ins' && raw === '' && !f.guess) return `${money(r.ins * times)}${suffix}`;
 		if (f.key === 'down') return `${downPercent}% · ${money(cashIn)}`;
 		if ((raw === '' || raw == null) && f.guess) {
 			const g = f.guess(values);
 			return f.prefix === '$'
-				? `${money(g)}${f.suffix}`
+				? `${money(g * times)}${suffix}`
 				: `${Math.round(g * 100) / 100}${f.suffix}`;
 		}
+		if ((raw === '' || raw == null) && f.optional && f.placeholder && times > 1)
+			return `${money((Number(cleanNumber(f.placeholder)) || 0) * times)}${suffix}`;
 		if ((raw === '' || raw == null) && f.optional && f.placeholder)
 			return `${f.prefix === '$' ? '$' : ''}${f.placeholder}${f.suffix}`;
-		if (f.prefix === '$') return `${money(Number(raw) || 0)}${f.suffix}`;
+		if (f.prefix === '$') return `${money((Number(raw) || 0) * times)}${suffix}`;
 		return `${raw || 0}${f.suffix}`;
 	}
 
 	function display(f) {
-		const raw = values[f.key] || '';
+		const raw = typedText(f) || '';
 		if (f.key === 'down' && downUnit === 'dollars')
 			return `$${Number(downCash || 0).toLocaleString('en-US')}${raw ? ` · ${raw}%` : ''}`;
 		if (f.options) return f.options.find((o) => o.value === String(raw))?.label ?? raw;
@@ -1246,6 +1345,7 @@
 		resetArmed = false;
 		finished = false;
 		values = Object.fromEntries(calculator.steps.map((st) => [st.key, st.default ?? '']));
+		boxPer = {};
 		sheetId = '';
 		fix = null;
 		dealId = '';
@@ -1258,14 +1358,8 @@
 	function press(key) {
 		finished = false;
 		pingKey += 1;
-		const current = values[active] ?? '';
-		if (key === 'del' && (field.options || current === '')) {
-			if (index > 0) {
-				edit(order[index - 1].key);
-			}
-			return;
-		}
-		if (field.options) return;
+		const current = typedText(field);
+		if (field.options || (key === 'del' && current === '')) return;
 		keyClick();
 		if (active === 'down' && downUnit === 'dollars') {
 			assumed = '';
@@ -1282,6 +1376,11 @@
 		if (key === 'del') next = next.slice(0, -1);
 		else if (key === '.') next = field.decimal && !next.includes('.') ? `${next || '0'}.` : next;
 		else if (next.replace('.', '').length < 8) next = next === '0' ? key : next + key;
+		if (expenseKeys.includes(active)) boxPer = { ...boxPer, [active]: perOf(field) };
+		if (isYearly(field)) {
+			yearTyped = { key: active, text: next, month: toMonth(next) };
+			next = yearTyped.month;
+		}
 		values = { ...values, [active]: next };
 	}
 
@@ -1405,13 +1504,55 @@
 	</span>
 {/snippet}
 
-{#snippet returnBox()}
-	{#if returnStat}
-		<span class="quick__return" class:quick__return--down={returnStat.value < 0}>
-			<b>{formatValue(returnStat.value, 'percent')}</b>
+{#snippet listResults()}
+	<div class="quick__list-top">
+		<span class="quick__big quick__big--list" class:quick__big--down={listLead.down}
+			>{listLead.value}<span class="quick__per">{listLead.per}</span></span
+		>
+		{@render returnBox(listReturn)}
+	</div>
+	<span class="quick__change">{listLine}</span>
+{/snippet}
+
+{#snippet spaceValue()}
+	{#if addedSpace}
+		<div class="quick__space">
+			<Button
+				variant="tint"
+				size="small"
+				aria-expanded={equityOpen}
+				onclick={() => (equityOpen = !equityOpen)}
+				><span class="quick__chev" class:quick__chev--up={equityOpen}
+					><Icon name="chevron-down" size={16} /></span
+				>
+				{equityOpen ? 'Hide' : 'See'} forced equity</Button
+			>
+			{#if equityOpen}
+				<DealPrompt
+					icon="growth"
+					title="Could add about {money(addedSpace.value)} in value"
+					note="Roughly {money(addedSpace.low)} to {money(
+						addedSpace.high
+					)}: {addedSpace.added.toLocaleString(
+						'en-US'
+					)} sq ft at half to three quarters of the {money(
+						addedSpace.perSqft
+					)} a square foot this house is worth on its {addedSpace.basis}. Finished basements, attics and garages usually sell for less than the main floor."
+					label="Price the work"
+					href={rehabHref(methodId, values, address)}
+				/>
+			{/if}
+		</div>
+	{/if}
+{/snippet}
+
+{#snippet returnBox(stat = returnStat)}
+	{#if stat}
+		<span class="quick__return" class:quick__return--down={stat.value < 0}>
+			<b>{formatValue(stat.value, 'percent')}</b>
 			<span class="quick__return-words">
-				<span class="quick__return-label">{returnStat.label}</span>
-				<span class="quick__return-detail">{returnStat.detail}</span>
+				<span class="quick__return-label">{stat.label}</span>
+				<span class="quick__return-detail">{stat.detail}</span>
 			</span>
 		</span>
 	{/if}
@@ -1427,14 +1568,16 @@
 	/>
 {/snippet}
 
-{#snippet seeResult()}
-	<span
-		class="quick__who-action"
-		class:quick__who-action--bad={!resultGood}
-		class:quick__who-action--shake={shaking}
+{#snippet makeWork(size)}
+	<Button variant="primary" {size} onclick={() => fixDeal?.launch()}
+		><Icon name="sliders" size={size === 'large' ? 24 : 20} /> Make it work!</Button
 	>
-		<Button variant="primary" size="compact" onclick={showResult}>See result</Button>
-	</span>
+{/snippet}
+
+{#snippet bigFix()}
+	{#if offersFix}
+		<span class="quick__fix">{@render makeWork('large')}</span>
+	{/if}
 {/snippet}
 
 {#snippet resultFigure()}
@@ -1446,9 +1589,8 @@
 				></span
 			>
 			{@render david(summaryNow.value >= 0)}
-			{@render seeResult()}
+			{@render bigFix()}
 		</span>
-		{@render returnBox()}
 		{#if !chartBanner}
 			<span class="quick__change" class:quick__up={summaryNow.up}>
 				<FlipNumber
@@ -1464,9 +1606,8 @@
 				></span
 			>
 			{@render david(up)}
-			{@render seeResult()}
+			{@render bigFix()}
 		</span>
-		{@render returnBox()}
 		{#if !chartBanner}
 			<span class="quick__change" class:quick__up={up}>
 				<FlipNumber
@@ -1514,8 +1655,10 @@
 			>
 		</div>
 	{:else}
-		<span class="quick__pad-label">{field.name}</span>
-		<span class="quick__pad-value" class:quick__pad-value--empty={!has(field.key)}
+		<span class="quick__pad-label">{field.name}{isYearly(field) ? ' per year' : ''}</span>
+		<span
+			class="quick__pad-value"
+			class:quick__pad-value--empty={!has(field.key) || assumed === field.key}
 			><FlipNumber text={display(field)} />{#if !field.options}<span
 					class="quick__caret"
 					aria-hidden="true"
@@ -1532,6 +1675,17 @@
 				/>
 			</div>
 		{/if}
+		{#if expenseKeys.includes(field.key)}
+			<div class="quick__down-unit">
+				<SegmentedControl
+					label="{field.name} per"
+					size="small"
+					options={PERIODS}
+					active={perOf(field)}
+					onchange={(next) => setBoxPer(field, next)}
+				/>
+			</div>
+		{/if}
 		{#if zeroBlocked}
 			<span class="quick__pad-warn" role="status">{field.name} can’t be 0.</span>
 		{:else}
@@ -1544,14 +1698,16 @@
 				<div class="quick__suggest">
 					<ul>
 						{#each parts as part (part.label)}
-							<li><span>{part.label}</span><b>{money(part.amount)}</b></li>
+							<li>
+								<span>{part.label}</span><b>{money(part.amount * (isYearly(field) ? 12 : 1))}</b>
+							</li>
 						{/each}
 					</ul>
 					<Button
 						variant="tint"
 						size="small"
 						onclick={() => (values = { ...values, [field.key]: String(Math.round(total)) })}
-						>Use {money(total)}</Button
+						>Use {money(total * (isYearly(field) ? 12 : 1))}</Button
 					>
 				</div>
 			{/if}
@@ -1598,7 +1754,7 @@
 		<div class="quick__pad-actions">
 			<Button variant="outline" disabled={index === 0} onclick={() => move(-1)}>Back</Button>
 			<Button variant="secondary" disabled={!canMove} onclick={() => move(1)}
-				>{completes || (index === order.length - 1 && ready) ? 'See result' : 'Next'}</Button
+				>{completes || (index === order.length - 1 && ready) ? 'Deal receipt' : 'Next'}</Button
 			>
 		</div>
 		<div class="quick__reset">
@@ -1663,7 +1819,10 @@
 				fields={FIELDS}
 				groups={current.fields ?? []}
 				loan={loanNow}
-				stats={listStats}
+				results={listResults}
+				{expenseKeys}
+				bind:per={expensesPer}
+				bind:boxPer
 				bind:values
 				bind:address
 			/>
@@ -1709,7 +1868,18 @@
 									</a>
 								{/if}
 							</h3>
-							{#if groupStarts[f.key].help}
+							{#if groupStarts[f.key].label === 'Expenses' && expenseKeys.length}
+								<SegmentedControl
+									size="small"
+									label="Expenses per"
+									options={PERIODS}
+									active={expensesPer}
+									onchange={(next) => {
+										boxPer = keptBoxes(boxPer, values);
+										expensesPer = next;
+									}}
+								/>
+							{:else if groupStarts[f.key].help}
 								<span
 									class="quick__loan-help quick__group-help"
 									role="img"
@@ -1724,36 +1894,72 @@
 						</li>
 					{/if}
 					<li class="quick__item" class:quick__item--half={HALF_KEYS.has(f.key)}>
-						<button
-							type="button"
-							class="quick__row"
-							class:quick__row--half={HALF_KEYS.has(f.key)}
-							class:quick__row--filled={has(f.key)}
-							class:quick__row--on={f.key === editingKey}
-							aria-pressed={f.key === editingKey}
-							onclick={() => pick(f.key)}
+						<div
+							class="quick__box"
+							class:quick__box--per={hasToggle(f)}
+							class:quick__box--year={hasToggle(f) && isYearly(f)}
 						>
-							<span class="quick__row-name">{f.name}</span>
-							<span class="quick__row-end">
-								{#if f.key === editingKey}{#key pingKey}<span class="quick__editing">Editing</span
-										>{/key}{/if}
-								<span
-									class="quick__row-value"
-									class:quick__row-value--guess={!has(f.key) &&
-										f.key !== 'down' &&
-										!f.options &&
-										(f.guess ||
-											f.key === 'tax' ||
-											f.key === 'ins' ||
-											(f.optional && f.placeholder))}
-									>{f.key === editingKey ? display(f) : shown(f)}</span
-								>
-							</span>
-							{#if f.key === editingKey}
-								{#key pingKey}<span class="quick__ping" aria-hidden="true"></span>{/key}
+							<button
+								type="button"
+								class="quick__row"
+								class:quick__row--half={HALF_KEYS.has(f.key)}
+								class:quick__row--filled={has(f.key)}
+								class:quick__row--on={f.key === editingKey}
+								aria-pressed={f.key === editingKey}
+								onclick={() => pick(f.key)}
+							>
+								<span class="quick__row-name" class:quick__row-name--add={isAdd(f)}>{f.name}</span>
+								<span class="quick__row-end">
+									{#if f.key === editingKey}{#key pingKey}<span class="quick__editing">Editing</span
+											>{/key}{/if}
+									{#if f.key === 'down'}
+										<span class="quick__down">
+											<span class="quick__down-part">
+												<b>{downPercent}%</b>
+												<span class="quick__meta">of the price</span>
+											</span>
+											<span class="quick__down-part quick__down-part--cash">
+												<b>{money(cashIn)}</b>
+											</span>
+										</span>
+									{:else if !isAdd(f)}
+										<span
+											class="quick__row-value"
+											class:quick__row-value--rent={/^(rent|mtrRent|unitRent\d+)$/.test(f.key)}
+											class:quick__row-value--guess={(!has(f.key) || assumed === f.key) &&
+												f.key !== 'down' &&
+												!f.options &&
+												(f.guess ||
+													f.key === 'tax' ||
+													f.key === 'ins' ||
+													(f.optional && f.placeholder))}
+											>{hasToggle(f)
+												? amountOnly(f)
+												: f.key === editingKey
+													? display(f)
+													: shown(f)}</span
+										>
+									{/if}
+								</span>
+								{#if f.key === editingKey}
+									{#key pingKey}<span class="quick__ping" aria-hidden="true"></span>{/key}
+								{/if}
+							</button>
+							{#if hasToggle(f)}
+								<div class="quick__box-per">
+									<Button
+										variant="ghost"
+										size="small"
+										aria-label="{f.name} is {perOf(f) === 'year'
+											? 'yearly. Make it monthly'
+											: 'monthly. Make it yearly'}"
+										onclick={() => setBoxPer(f, perOf(f) === 'year' ? 'month' : 'year')}
+										>/{perOf(f) === 'year' ? 'yr' : 'mo'}</Button
+									>
+								</div>
 							{/if}
-						</button>
-						{#if has(f.key)}
+						</div>
+						{#if has(f.key) && !isAdd(f)}
 							<button
 								type="button"
 								class="quick__chip quick__clear"
@@ -1767,23 +1973,6 @@
 					{#if f.key === 'arv'}
 						<li class="quick__item">
 							<SalePriceHelp bind:values {address} />
-						</li>
-					{/if}
-					{#if f.key === 'addSqft' && addedSpace}
-						<li class="quick__item">
-							<DealPrompt
-								icon="growth"
-								title="Could add about {money(addedSpace.value)} in value"
-								note="Roughly {money(addedSpace.low)} to {money(
-									addedSpace.high
-								)}: {addedSpace.added.toLocaleString(
-									'en-US'
-								)} sq ft at half to three quarters of the {money(
-									addedSpace.perSqft
-								)} a square foot this house is worth on its {addedSpace.basis}. Finished basements, attics and garages usually sell for less than the main floor."
-								label="Price the work"
-								href={rehabHref(methodId, values, address)}
-							/>
 						</li>
 					{/if}
 					{#if f.key === 'rehab' && REHAB_FOR[methodId]}
@@ -1803,7 +1992,7 @@
 						<li class="quick__item">
 							<div class="quick__row quick__row--total">
 								<span class="quick__row-name"
-									>Monthly payment{#if loanNow.interestOnly}<span class="quick__meta">
+									>Mortgage{#if loanNow.interestOnly}<span class="quick__meta">
 											Interest only</span
 										>{:else if loanNow.pmi > 0}<span class="quick__meta">
 											Includes {money(loanNow.pmi)} PMI</span
@@ -1831,22 +2020,33 @@
 		<TodaysRate calculator={current} bind:values />
 		{#if addressSet || asList}
 			<div class="quick__run">
-				<Button variant="primary" onclick={runNumbers}>Run the numbers</Button>
-				{#if saved}
-					<Button variant="tint" href={savedHref()}
-						><Icon name="arrow-right" size={18} /> See your deal card</Button
-					>
-				{:else}
-					{#if ready}
-						<div class="quick__card-sample" aria-label="Sample deal card">
-							<span class="quick__meta">Your deal card</span>
-							<SharedDealCard calculation={cardCalculation(current.id, values, title || address)} />
-						</div>
-					{/if}
-					<Button variant="tint" onclick={createDealCard}
-						><Icon name="plus" size={18} /> {cardLabel}</Button
-					>
+				{#if asList}{@render spaceValue()}{/if}
+				{#if totalExpenses !== null && !asList}
+					<div class="quick__row quick__row--total">
+						<span class="quick__row-name"
+							>Total expenses<span class="quick__meta">Mortgage and every other bill</span></span
+						>
+						<span class="quick__row-value">{money(totalExpenses)}/mo</span>
+					</div>
 				{/if}
+				{#if !asList}<Button variant="primary" onclick={runNumbers}>Run the numbers</Button>{/if}
+				<div class="quick__card-actions">
+					{#if saved}
+						<Button variant="tint" size="small" href={savedHref()}
+							><Icon name="arrow-right" size={16} /> See your deal card</Button
+						>
+					{:else}
+						<Button variant="tint" size="small" onclick={createDealCard}
+							><Icon name="plus" size={16} /> {cardLabel}</Button
+						>
+					{/if}
+					{#if ready}
+						<PrintReceipt calculator={current} {values} title={title || address} runs={printRuns} />
+					{/if}
+					{#if asList && offersFix}
+						{@render makeWork('compact')}
+					{/if}
+				</div>
 			</div>
 		{/if}
 	</section>
@@ -1872,7 +2072,7 @@
 			freeLooks={FREE_LOOKS}
 			onunlock={() => openPlans()}
 			units={unitRents}
-			banner={chartBanner}
+			banner={chartBanner?.hidden ? null : chartBanner}
 			{series}
 			years={horizon}
 			{horizons}
@@ -1880,6 +2080,10 @@
 			bind:selected={compared}
 			loading={!history && !historyError}
 			error={historyError}
+			view={chartView}
+			brief={asList}
+			receiptOut={printRuns > 0}
+			bind:stage={chartStage}
 			focus={methodId}
 		>
 			{#snippet beside()}
@@ -1895,11 +2099,12 @@
 					/>
 				{/if}
 			{/snippet}
+			{#snippet bubble()}
+				{@render returnBox()}
+				{@render spaceValue()}
+			{/snippet}
 			{#snippet figure()}
 				{@render resultFigure()}
-			{/snippet}
-			{#snippet tools()}
-				{@render maximize()}
 			{/snippet}
 		</ResultChart>
 		<DealNext good={ready && resultGood} title={dealNextTitle} />
@@ -1909,7 +2114,15 @@
 		<section class="quick__ideas" aria-label="Ways to improve">
 			{#if ready || fixing}
 				{#key current.id}
-					<FixDeal calculator={current} bind:values {ready} {elite} {runs} />
+					<FixDeal
+						bind:this={fixDeal}
+						calculator={current}
+						bind:values
+						{ready}
+						{elite}
+						{runs}
+						startsElsewhere
+					/>
 				{/key}
 			{/if}
 			{#if ideas.length}
@@ -1931,6 +2144,31 @@
 			{#if ready}
 				<div class="quick__funnel">
 					<AddToFunnel calculator={current} {values} label={cardLabel} onsave={() => keepDeal()} />
+				</div>
+			{/if}
+			{#if ready}
+				<div class="quick__views">
+					{@render maximize()}
+					{#if canSwitchChart && asList}
+						<Button
+							variant="tint"
+							size="small"
+							aria-pressed={chartView === 'lines'}
+							onclick={() => switchChart(chartView === 'lines' ? 'bars' : 'lines')}
+							>{chartView === 'lines' ? 'Hide over time' : 'Over time'}</Button
+						>
+					{:else if canSwitchChart}
+						<SegmentedControl
+							size="small"
+							label="Chart style"
+							options={[
+								{ id: 'bars', label: 'Breakdown' },
+								{ id: 'lines', label: 'Over time' }
+							]}
+							active={chartView}
+							onchange={switchChart}
+						/>
+					{/if}
 				</div>
 			{/if}
 		</section>
@@ -2269,36 +2507,11 @@
 		gap: var(--rt-space-3);
 		padding-bottom: var(--rt-space-5);
 	}
-	.quick__who-action {
-		align-self: center;
-		flex: none;
-	}
-	.quick__who-action--bad :global(.rt-button) {
-		background: var(--rt-error);
-		color: var(--rt-paper);
-		transition: background-color var(--rt-motion) ease-out;
-	}
-	.quick__who-action--shake {
-		animation: quick-shake var(--rt-motion-slow) var(--rt-motion-ease) both;
-	}
-	@keyframes quick-shake {
-		10%,
-		90% {
-			transform: translateX(-2px);
-		}
-		20%,
-		80% {
-			transform: translateX(4px);
-		}
-		30%,
-		50%,
-		70% {
-			transform: translateX(-8px);
-		}
-		40%,
-		60% {
-			transform: translateX(8px);
-		}
+	.quick__card-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-2);
 	}
 	.quick__who h1 {
 		margin: 0;
@@ -2338,14 +2551,16 @@
 		font-weight: 600;
 		letter-spacing: -0.035em;
 	}
-	.quick__card-sample {
+	.quick__big--list {
+		font-size: var(--rt-display-size);
+		line-height: var(--rt-display-line);
+	}
+	.quick__list-top {
 		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-2);
-		padding: var(--rt-space-3);
-		border-radius: var(--rt-space-4);
-		border: 2px dashed var(--rt-line);
+		flex-wrap: wrap;
 		align-items: center;
+		justify-content: space-between;
+		gap: var(--rt-space-2) var(--rt-space-3);
 	}
 	.quick__headline {
 		display: flex;
@@ -2358,6 +2573,12 @@
 		width: auto;
 		height: calc(var(--rt-space-8) * 1.5);
 		object-fit: contain;
+	}
+	.quick__fix :global(.rt-button) {
+		height: 3.75rem;
+		padding-inline: var(--rt-space-6);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
 	}
 	.quick__big--down {
 		color: var(--rt-error);
@@ -2538,6 +2759,36 @@
 		align-items: stretch;
 		gap: var(--rt-space-2);
 	}
+	.quick__box {
+		position: relative;
+		display: flex;
+		flex: 1;
+		min-width: 0;
+	}
+	.quick__box > .quick__row {
+		flex: 1;
+		width: auto;
+		min-width: 0;
+	}
+	.quick__box--per > .quick__row {
+		padding-right: calc(var(--rt-space-7) + var(--rt-space-1));
+	}
+	.quick__box--year > .quick__row {
+		padding-right: calc(var(--rt-space-7) - var(--rt-space-2));
+	}
+	.quick__box-per {
+		position: absolute;
+		inset-block: 0;
+		right: var(--rt-space-3);
+		display: flex;
+		align-items: center;
+	}
+	.quick__box-per :global(.rt-button) {
+		min-width: 0;
+		padding-inline: var(--rt-space-1);
+		color: var(--rt-blue-text);
+		font-size: var(--rt-title-size);
+	}
 	.quick__item > .quick__row {
 		flex: 1;
 		width: auto;
@@ -2550,7 +2801,7 @@
 		min-height: 3.5rem;
 	}
 	.quick__item:hover .quick__chip.quick__clear,
-	.quick__row:focus-visible + .quick__chip.quick__clear {
+	.quick__box:has(> .quick__row:focus-visible) + .quick__chip.quick__clear {
 		display: inline-flex;
 		animation: quick-clear-in var(--rt-motion) var(--rt-motion-ease) both;
 	}
@@ -2641,8 +2892,15 @@
 			0 0 0 2px var(--rt-paper),
 			0 0 0 2.75px var(--rt-blue);
 	}
+	.quick__row-end:has(> .quick__row-value--clip) {
+		flex: 1;
+		flex-direction: row-reverse;
+		justify-content: flex-end;
+		min-width: 0;
+	}
 	.quick__row-value--clip {
-		max-width: 16rem;
+		min-width: 0;
+		text-align: left;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -2715,8 +2973,8 @@
 	.quick__lo {
 		display: flex;
 		align-items: center;
-		gap: var(--rt-space-3);
-		padding: var(--rt-space-2) var(--rt-space-3);
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-1) var(--rt-space-2);
 		border-radius: var(--rt-space-3);
 		background: color-mix(in srgb, var(--rt-blue) 8%, var(--rt-paper));
 		color: var(--rt-blue-text);
@@ -2726,12 +2984,11 @@
 		text-decoration: none;
 	}
 	.quick__lo img {
-		height: 1.5rem;
+		height: 2.5rem;
 		width: auto;
 	}
 	.quick__lo-words {
 		display: flex;
-		flex: 1;
 		flex-direction: column;
 	}
 	.quick__lo-words span {
@@ -2768,6 +3025,13 @@
 	.quick__ideas {
 		display: grid;
 		gap: var(--rt-space-3);
+	}
+	.quick__views {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-3);
+		padding-block: var(--rt-space-3);
 	}
 	.quick__ideas-title {
 		margin: 0;
@@ -2835,12 +3099,28 @@
 		background: color-mix(in srgb, var(--rt-error) 14%, transparent);
 		color: var(--rt-error);
 	}
+	.quick__chev {
+		display: inline-flex;
+	}
+	.quick__chev--up {
+		rotate: 180deg;
+	}
+	.quick__space {
+		display: flex;
+		flex: 1 0 100%;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--rt-space-2);
+		min-width: 0;
+	}
+	.quick__space > :global(:not(.rt-button)) {
+		align-self: stretch;
+	}
 	.quick__return {
 		display: flex;
 		align-items: center;
-		align-self: stretch;
-		gap: var(--rt-space-3);
-		padding: var(--rt-space-3) var(--rt-space-4);
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-2) var(--rt-space-3);
 		border: 2px solid var(--rt-up);
 		border-radius: var(--rt-radius-well);
 		background: color-mix(in srgb, var(--rt-up) 10%, var(--rt-paper));
@@ -2853,9 +3133,9 @@
 	}
 	.quick__return b {
 		color: var(--rt-up);
-		font-size: var(--rt-value-size);
-		line-height: var(--rt-value-line);
-		letter-spacing: var(--rt-value-tracking);
+		font-size: var(--rt-display-size);
+		line-height: var(--rt-display-line);
+		letter-spacing: var(--rt-display-tracking);
 		font-weight: var(--rt-weight-semibold);
 		font-variant-numeric: tabular-nums;
 	}
@@ -2867,8 +3147,8 @@
 		flex-direction: column;
 	}
 	.quick__return-label {
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 		font-weight: var(--rt-weight-semibold);
 	}
 	.quick__return-detail {
@@ -3074,6 +3354,38 @@
 	}
 	.quick__row--half .quick__editing {
 		display: none;
+	}
+	.quick__down {
+		display: flex;
+		align-items: stretch;
+		gap: var(--rt-space-3);
+	}
+	.quick__down-part {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		white-space: nowrap;
+	}
+	.quick__down-part b {
+		color: var(--rt-blue-text);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-weight-semibold);
+		font-variant-numeric: tabular-nums;
+	}
+	.quick__down-part--cash {
+		justify-content: center;
+		padding-left: var(--rt-space-3);
+		border-left: 1px solid var(--rt-line);
+	}
+	.quick__down-part--cash b {
+		color: var(--rt-up);
+	}
+	.quick__row-value--rent {
+		color: var(--rt-blue-text);
+	}
+	.quick__row-name--add {
+		color: var(--rt-blue-text);
 	}
 	.quick__row-value--guess {
 		color: var(--rt-ink-2);
@@ -3636,17 +3948,24 @@
 	.quick__tabs::-webkit-scrollbar {
 		display: none;
 	}
-	@media (max-width: 1023px) {
-		.quick--list {
-			grid-template-areas: 'methods' 'display' 'numbers' 'top' 'ideas';
-			align-content: start;
-		}
+	.quick--list {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: 'methods' 'display' 'numbers' 'top' 'ideas';
+		align-content: start;
 	}
-	@media (min-width: 1024px) {
-		.quick--list {
-			grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
-			grid-template-areas: 'methods methods' 'display display' 'numbers top' 'numbers ideas';
-			grid-template-rows: auto auto auto 1fr;
-		}
+	.quick--list:not(
+		:has(> .quick__top > :global(:not(.result-chart)), > .quick__top > :global(.result-chart > *))
+	) {
+		grid-template-areas: 'methods' 'display' 'numbers' 'ideas';
+	}
+	.quick--list
+		> .quick__top:not(:has(> :global(:not(.result-chart)), > :global(.result-chart > *))) {
+		display: none;
+	}
+	.quick--list > :is(.quick__numbers, .quick__top, .quick__ideas) {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 30rem;
+		justify-self: center;
 	}
 </style>

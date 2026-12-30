@@ -318,9 +318,13 @@ it’s given one.
   are picked, but each can be skipped (**Skip, use 1,600 sq ft** for size). A blank
   "bathrooms / bedrooms you're redoing" uses the house's count, or 1.
 
-- Square footage is followed by **Square footage to be added** (`addSqft`), on the same row, then Bedrooms and Bathrooms side by side:
+- Square footage is followed by **+ Square footage** (`addSqft`, space that could be added), on the same row. Until an
+  amount is typed it is only the plus and the words, with no number (David, December 30, 2026); then Bedrooms and Bathrooms side by side:
   a basement, attic, garage, sunroom or porch that could become living space. It
   can be skipped. Flip and BRRRR send it to the Rehab estimator as `spaceSqft`.
+  What it could add in value never shows among the inputs: it sits under the cash-on-cash return
+  in the Keypad and under the results in the List, closed behind a small **See forced equity**
+  button (David, December 30, 2026).
 
 ## The loan section (`loan.js`)
 
@@ -329,11 +333,15 @@ it’s given one.
   its **The loan** group with **Closing costs** (`loanClosing`).
 - Closing costs are 3% of the loan. Left blank, the box shows that estimate and
   follows the loan as the price or down payment changes; typing a number replaces it.
-- Under the loan group: **Monthly payment**, worked out from the price, down payment,
+- Under the loan group: **Mortgage**, worked out from the price, down payment,
   rate and term (interest-only for Flip and BRRRR's hard money loan), then
   **Want to speak with a licensed loan officer?** linking to The One Brokerage with
   its disclosures. In One at a time it shows on the closing costs question, and the
   larger loan officer ad steps aside there.
+- In the Keypad view, **Total expenses** sits just above **Run the numbers**: the mortgage
+  plus every other monthly cost in the breakdown, set-asides included (`monthlyCosts`).
+  Flip, BRRRR and Better Than Cash Flow don't show it, because their results list one-time
+  costs or no monthly breakdown.
 - Closing costs count toward the cash you put in: Cash flow's cash in and cash on
   cash, Make it work, Section 8, Home cost's cash to close, Compare all three's
   starting cash, and Better than cash flow.
@@ -343,11 +351,17 @@ it’s given one.
 - Property tax and insurance fill themselves in on every calculator that asks them
   and has a purchase price. Blank boxes show the estimate and follow the price;
   typing a number replaces it.
-- Property tax is the price times the state's effective rate (Tax Foundation,
-  2024 owner-occupied rates by state, 0.89% when the state is unknown). The state
-  comes from the address on the Cash flow page.
-- Insurance is the state's average homeowners premium (Insurance.com, 2026, on
-  $300,000 of coverage) as a share of the price, plus 25% for a landlord policy.
+- Property tax is the price times the typical rate for the ZIP code in the address
+  on the Cash flow page (Census 2020 to 2024, `zipTaxRate`, the same rate the
+  Expenses estimator uses). Without a ZIP rate it is the state's effective rate (Tax
+  Foundation, 2024 owner-occupied rates by state), and 0.89% when the state is
+  unknown too. A two-letter state at the end of the address is
+  enough for the state rate.
+- Insurance on the Cash flow page starts from the average bill for the ZIP code in the
+  address (U.S. Treasury, raised to 2026, `zipInsBill` and `zipInsValue`), moved for the
+  price the same way as the Expenses estimator, plus 25% for a landlord policy. David,
+  December 30, 2026. Without a ZIP it is the state's average homeowners premium
+  (Insurance.com, 2026, on $300,000 of coverage) as a share of the price, plus the same 25%.
   Home cost, Rent vs. buy and House hack use the homeowners rate.
 - **PMI** sits in the loan section after closing costs on every 30-year-style loan
   (not Flip or BRRRR's hard money loan, DSCR or Commercial). Under 20% down it is
@@ -370,7 +384,7 @@ it’s given one.
   the box is blank it follows the sale price, and the keypad lists the two parts
   with a **Use $X** button that puts the total in the box; typing a number
   replaces it.
-- A **Run the numbers** button sits under the last box on the Cash flow page
+- In the Keypad view, a **Run the numbers** button sits under the last box on the Cash flow page
   (every tab). It opens the result for the numbers in the boxes and refreshes
   Make it work; with a box still empty it jumps to that box instead.
 - BRRRR: **Going in**, **The loan**, **The refi** (value after rehab, months to the
@@ -595,11 +609,15 @@ downloads, so the download has to be done by hand.
 
 ## 13. Make it work (Elite)
 
+**Make it work! shows only when the cash-on-cash return is under 2%** (`WORK_BELOW`), as rounded on
+the page (David, December 30, 2026). Flip uses its ROI. With no return to show, it follows the
+page's own verdict. A panel that is already open stays open.
+
 A **Make it work!** button sits right under the price bar (see “Drag the price”) on Cash
 Flow (long term), Mid-term, Short-term, Section 8 cash flow, Small multifamily, Commercial,
 BRRRR and Flip (`makeItWork.js`, `MakeItWork.svelte`, both held by `FixDeal.svelte`). It goes
-deeper than price, and the line under it names the changes it looks at. The return picked on
-the price bar is carried in as the goal.
+deeper than price, and the line under it names the changes it looks at. It works
+from the price the bar is on.
 
 **Three free tries, then Elite.** Everyone gets 3 tries (`FREE_TRIES`); the
 card shows "3 free tries left", "2 free tries left", and so on. A try is used
@@ -643,14 +661,19 @@ box to change it. Switching tabs answers again at that tab's suggestion.
 - **The combined plan** (`makeItWorkPlan.js`, Cash Flow calculator with the
   Cash flow goal). Instead of separate changes it builds one plan, in this
   order, and stops as soon as the goal is met:
-  1. **Seller credit**: 2% of the offer, spent on as much rate buydown as it
-     covers. What's left goes to closing costs.
-  2. **Income**, only what the member says yes to. **Short-term rental** asks
+  1. **Seller credit**: 2% of the offer, all of it toward closing costs, so the buyer
+     keeps that much more of their own cash.
+  2. **Force cash flow**, only after a yes: the extra rent a month the member types (a
+     room, parking, storage). It counts even when the goal is already met, with no cost.
+  3. **Buy down the rate**: its own step with its own switch, paid for at closing (1.5
+     points per 0.25%). It is on when the goal isn't met yet and it raises the return;
+     otherwise it still shows, switched off.
+  4. **Income**, only what the member says yes to. **Short-term rental** asks
      for the nightly rate, nights booked (65%), running costs ($1,300 a month)
      and furniture ($28,000), and takes out a 20% manager. **ADU** asks for the
      build cost and rent. Furniture and the build count as cash in. A change
      that lowers the return, or that isn't needed, is left out and says so.
-  3. **Price** last, only as far as the goal still needs. More than 15% under
+  5. **Price** last, only as far as the goal still needs. More than 15% under
      is called a long shot. If no price gets there it shows 15% under as the
      closest.
 
@@ -734,10 +757,21 @@ question card would be cleaner.
 
 The Calculators page has a **Keypad / List** switch under the calculator buttons, and the
 browser remembers the pick. **Keypad** is Jason's page: one box at a time with the number pad.
-**List** (`QuickList.svelte`, `quickList.js`) is David's row layout: the results stay in a band
-at the top, and each number is a row with a minus amount, a box and a plus amount. The two
-share the same answers, sums, Run the numbers and deal card.
+**List** (`QuickList.svelte`, `quickList.js`) is David's row layout: the results stay in a white
+band at the bottom, drawn like the Keypad's result (David, December 30, 2026), and each number is a row with a minus amount, a box and a plus amount. The two
+share the same answers, sums and deal card. The List has no **Run the numbers** button: its band
+updates with every input (David, December 30, 2026).
 
+- The list is a narrow card, so each box sits near its name, and the plus and minus amounts
+  look like calculator keys (David, December 30, 2026).
+- **Print deal receipt** prints only the receipt. It sits after Create a deal card in both views,
+  and there is no Deal receipt button in that row. When **Make it work!** is offered, the Keypad
+  shows it large, to the right of cartoon David; the List, which has no cartoon, shows it third in
+  the row. It opens the panel under Adjust the price (David, December 30, 2026).
+- The List has no Total expenses row, cartoon David, big monthly number, income line, second
+  cash-on-cash bubble or cost legend (David, December 30, 2026). The band already carries the
+  result. **Over time** opens the chart on its own.
+- The full result sits under the list at every width, never beside it (David, December 30, 2026).
 - Price goes up and down by $10K, down payment by 5%, rates by ¼%, closing costs by $1K,
   rehab by $5K and monthly amounts by $50.
 - Vacancy, maintenance, capital expenditures and management show their dollars a month.
@@ -748,7 +782,7 @@ share the same answers, sums, Run the numbers and deal card.
 ## Drag the price (after the result)
 
 Every calculator that asks a purchase price and shows a cash-on-cash return ends its
-result with **What if you paid a different price?** (`priceSlider.js`,
+result with **Adjust the price** (`priceSlider.js`,
 `PriceSlider.svelte`), in the same well as our ads.
 
 - The bar starts at the member's price and runs about 40% either way, in round steps.
@@ -756,14 +790,15 @@ result with **What if you paid a different price?** (`priceSlider.js`,
   the price and the return until Make it work opens. From then on it uses that goal, on price
   alone, so the two never disagree about what works.
 - **A price that doesn't work is crossed out**, with its return, next to the highest
-  price that works and the return there. The note says the same in words. On the other
+  price that works and the return there. On the other
   calculators "works" is the page's own verdict: living free on House hack, 1.25 on DSCR,
   not losing money on the rest. Prices go down to 30% of what
-  they typed; if none works, it says the rent or loan has to change too.
+  they typed; if none works, only the crossed-out price shows.
 - Dragging shows the new price and its cash-on-cash return. Down payment %, rate and
   rent hold still; blank tax, insurance, closing costs and PMI follow the price.
-- Dragging changes nothing else on the page. **Use $X** puts the working price in the
-  numbers and the bar starts again from there. **Back to my price** undoes the drag.
+- Dragging sets **Purchase price** in the calculator, in the Keypad and the List, and every
+  result follows (David, December 30, 2026). The bar keeps its place while it is dragged; a
+  price typed in the box, or set by Make it work, centers it again. Nothing sits below the line.
 - BRRRR always measures against the cash first put in, because the cash left after the
   refi can reach zero partway along the bar. With no cash flow after the refi there is
   no bar, because the price can't fix that.

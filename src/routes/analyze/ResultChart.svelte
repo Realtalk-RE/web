@@ -1,7 +1,6 @@
 <script>
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
-	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
 	import BreakdownBars from './BreakdownBars.svelte';
 	import StrategyChart from './StrategyChart.svelte';
@@ -26,12 +25,14 @@
 		loading = false,
 		error = '',
 		focus = '',
+		view = 'bars',
+		brief = false,
+		receiptOut = true,
+		stage = $bindable(),
 		figure,
-		tools,
+		bubble,
 		beside
 	} = $props();
-
-	let view = $state('bars');
 
 	const hasBars = $derived(bars.length > 0);
 	const hasLines = $derived(series.some((s) => s.works !== null) || loading || !!error);
@@ -46,7 +47,6 @@
 						? 'lines'
 						: 'empty'
 	);
-	const canSwitch = $derived(ready && hasBars && hasLines);
 	const waitingFor = $derived(
 		missing.length > 2
 			? `${missing.slice(0, 2).join(', ')} and ${missing.length - 2} more`
@@ -70,34 +70,35 @@
 		</div>
 	{/if}
 
-	{#if ready}<div class="result-chart__figure">{@render figure?.()}</div>{/if}
+	{#if ready && !brief}<div class="result-chart__figure">{@render figure?.()}</div>{/if}
 
-	<div class="result-chart__stage">
-		{#if shown === 'empty'}
-			<div class="result-chart__empty" role="status">
-				<Icon name="chart" size={20} />
-				<span>
-					{waitingFor ? `Add ${waitingFor} to see the chart` : 'Add your numbers to see the chart'}
-				</span>
-			</div>
-		{:else if shown === 'bars'}
-			<BreakdownBars {bars} {units} {mode} {facts} />
-		{:else}
-			<StrategyChart
-				{series}
-				{years}
-				{horizons}
-				{onhorizon}
-				bind:selected
-				{loading}
-				{error}
-				{focus}
-			/>
-		{/if}
-	</div>
-
-	{#if ready && tools}
-		<div class="result-chart__tools">{@render tools()}</div>
+	{#if !brief || shown === 'lines'}
+		<div class="result-chart__stage" bind:this={stage}>
+			{#if shown === 'empty'}
+				<div class="result-chart__empty" role="status">
+					<Icon name="chart" size={20} />
+					<span>
+						{waitingFor
+							? `Add ${waitingFor} to see the chart`
+							: 'Add your numbers to see the chart'}
+					</span>
+				</div>
+			{:else if shown === 'bars'}
+				<BreakdownBars {bars} {units} {mode} {facts} {bubble} />
+			{:else}
+				{#if bubble && !brief}<div class="result-chart__bubble">{@render bubble()}</div>{/if}
+				<StrategyChart
+					{series}
+					{years}
+					{horizons}
+					{onhorizon}
+					bind:selected
+					{loading}
+					{error}
+					{focus}
+				/>
+			{/if}
+		</div>
 	{/if}
 
 	{#if ready && pick}
@@ -144,24 +145,8 @@
 		</div>
 	{/if}
 
-	{#if canSwitch || (ready && beside)}
-		<div class="result-chart__switch-row">
-			{#if canSwitch}
-				<div class="result-chart__switch">
-					<SegmentedControl
-						size="small"
-						label="Chart style"
-						options={[
-							{ id: 'bars', label: 'Breakdown' },
-							{ id: 'lines', label: 'Over time' }
-						]}
-						active={shown}
-						onchange={(next) => (view = next)}
-					/>
-				</div>
-			{/if}
-			{#if ready && beside}{@render beside()}{/if}
-		</div>
+	{#if ready && beside && receiptOut}
+		<div class="result-chart__switch-row">{@render beside()}</div>
 	{/if}
 </div>
 
@@ -222,6 +207,10 @@
 	}
 	.result-chart__banner-text span {
 		color: var(--rt-ink-2);
+	}
+	.result-chart__bubble {
+		display: flex;
+		padding-bottom: var(--rt-space-4);
 	}
 	.result-chart__empty {
 		display: flex;
@@ -303,9 +292,6 @@
 		flex-wrap: wrap;
 		align-items: flex-start;
 		gap: var(--rt-space-3);
-	}
-	.result-chart__switch {
-		flex: none;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.result-chart__pick-bar {

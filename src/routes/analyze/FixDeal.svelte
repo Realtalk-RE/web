@@ -1,8 +1,14 @@
 <script>
 	import PriceSlider from './PriceSlider.svelte';
 	import MakeItWork from './MakeItWork.svelte';
-	import { canMakeItWork } from '#lib/calculators/makeItWork.js';
-	import { dealReturn, dealWorks, meetsGoal, ruleFor } from '#lib/calculators/priceSlider.js';
+	import { canMakeItWork, offersWork } from '#lib/calculators/makeItWork.js';
+	import {
+		dealReturn,
+		dealWorks,
+		meetsGoal,
+		returnNow,
+		ruleFor
+	} from '#lib/calculators/priceSlider.js';
 
 	let {
 		calculator,
@@ -11,15 +17,21 @@
 		ready = true,
 		elite = false,
 		runs = 0,
+		startsElsewhere = false,
 		adjust = (next) => next
 	} = $props();
 
 	let goal = $state(null);
-	let picked = $state(null);
+	let maker = $state();
+
+	export const launch = () => maker?.launch();
 
 	const sharesGoal = $derived(fixable && calculator.id !== 'flip');
 	const rule = $derived(
 		sharesGoal ? (goal === null ? '' : `earn ${goal}% on price alone`) : ruleFor(calculator)
+	);
+	const offered = $derived(
+		!startsElsewhere && offersWork(returnNow(calculator, values), dealWorks(calculator, values))
 	);
 	const works = (calc, next) => (sharesGoal ? meetsGoal(calc, next, goal) : dealWorks(calc, next));
 </script>
@@ -29,7 +41,6 @@
 		<PriceSlider
 			{calculator}
 			bind:values
-			bind:picked
 			{adjust}
 			{rule}
 			{works}
@@ -37,7 +48,15 @@
 		/>
 	{/if}
 	{#if fixable}
-		<MakeItWork {calculator} bind:values bind:target={goal} {picked} {elite} {runs} />
+		<MakeItWork
+			bind:this={maker}
+			{calculator}
+			bind:values
+			bind:target={goal}
+			{elite}
+			{runs}
+			{offered}
+		/>
 	{/if}
 </div>
 

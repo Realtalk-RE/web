@@ -56,7 +56,7 @@ export const homeBathsStep = {
 
 export const addSqftStep = {
 	key: 'addSqft',
-	label: 'Square footage to be added',
+	label: '+ Square footage',
 	short: 'Could add',
 	hint: 'Space you could turn into living space: a basement, attic, garage, sunroom or porch. Enter 0 if there’s none.',
 	question: 'How much square footage could you add?',

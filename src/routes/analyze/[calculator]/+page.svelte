@@ -794,7 +794,7 @@
 		<div class="calculator__deal">
 			<p class="calculator__payment">
 				<span
-					>Monthly payment{stepLoan.interestOnly
+					>Mortgage{stepLoan.interestOnly
 						? ' · interest only'
 						: stepLoan.pmi > 0
 							? ` · includes ${formatValue(stepLoan.pmi, 'money')} PMI`

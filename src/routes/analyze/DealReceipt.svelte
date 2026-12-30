@@ -5,7 +5,7 @@
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
 	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
 	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
-	import { calculationHref } from '#lib/calculators/reviewDeal.js';
+	import { dealReceiptProps, receiptDay } from './dealReceiptProps.js';
 	import { isSaved, saveDeal, savedHref } from './dealSave.svelte.js';
 
 	let {
@@ -37,39 +37,9 @@
 		popped = true;
 	});
 
-	const today = new Date().toLocaleDateString('en-US', {
-		month: 'short',
-		day: 'numeric',
-		year: 'numeric'
-	});
-
-	const printed = $derived.by(() => {
-		try {
-			const filledValues = {
-				...Object.fromEntries(calculator.steps.map((s) => [s.key, ''])),
-				...values
-			};
-			const summary = calculator.run(filledValues);
-			if (!Number.isFinite(summary?.value)) return null;
-			return { receipt: calculator.receipt(filledValues), summary };
-		} catch {
-			return null;
-		}
-	});
+	const today = receiptDay();
+	const receiptProps = $derived(dealReceiptProps({ calculator, values, title, runs, date: today }));
 	const saved = $derived(isSaved(calculator, values));
-	const receiptProps = $derived(
-		printed && {
-			receipt: printed.receipt,
-			summary: printed.summary,
-			heading: calculator.name,
-			title: `${calculator.name} receipt`,
-			place: title,
-			date: today,
-			run: `Run ${Math.max(1, runs)}`,
-			sourcesLabel: 'Run it yourself',
-			sourcesHref: calculationHref({ calculator: calculator.id, ...values })
-		}
-	);
 </script>
 
 {#snippet actions()}
@@ -91,7 +61,7 @@
 	</div>
 {/snippet}
 
-{#if printed}
+{#if receiptProps}
 	<Sheet bind:open={popped} placement="center" label="Deal receipt">
 		<div class="deal-receipt__pop">
 			<SheetHeader title="Your deal receipt" onclose={() => (popped = false)} />
