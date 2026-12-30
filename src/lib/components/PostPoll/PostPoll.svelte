@@ -95,10 +95,10 @@
 		cursor: pointer;
 	}
 	.rt-post-poll__option--yes {
-		--rt-poll-tone: var(--rt-up);
+		--rt-poll-tone: var(--rt-vote-buy);
 	}
 	.rt-post-poll__option--no {
-		--rt-poll-tone: var(--rt-error);
+		--rt-poll-tone: var(--rt-vote-pass);
 	}
 	.rt-post-poll__option:disabled {
 		cursor: default;
@@ -127,8 +127,8 @@
 		overflow-wrap: anywhere;
 	}
 	@media (hover: hover) {
-		.rt-post-poll__option:hover:not(:disabled) .rt-post-poll__label {
-			color: var(--rt-poll-tone);
+		.rt-post-poll__option:hover:not(:disabled) .rt-post-poll__icon {
+			background: color-mix(in srgb, var(--rt-poll-tone) 20%, transparent);
 		}
 	}
 	.rt-post-poll__track {
@@ -150,7 +150,9 @@
 		height: 2.25rem;
 		border-radius: var(--rt-radius-button);
 		background: var(--rt-poll-tone);
-		color: var(--rt-paper);
+		border-bottom: 2px solid color-mix(in srgb, black 18%, var(--rt-poll-tone));
+		box-sizing: border-box;
+		color: var(--rt-on-cta);
 		font-size: var(--rt-paragraph-small-size);
 		line-height: var(--rt-paragraph-small-line);
 		font-weight: 600;
