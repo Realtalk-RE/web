@@ -5,6 +5,14 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<script>
+			try {
+				if (localStorage.getItem('rt-ticker') === 'off')
+					document.documentElement.dataset.ticker = 'off';
+			} catch {
+				document.documentElement.dataset.ticker = 'on';
+			}
+		</script>
+		<script>
 			(() => {
 				try {
 					if (sessionStorage.getItem('rt-visit')) return;

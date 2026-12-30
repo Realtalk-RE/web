@@ -7,8 +7,13 @@
 	import { live, watchLive } from '#lib/live/live.svelte.js';
 	import { tickerItems } from './tickerItems.js';
 
+	let { notice = null, onclose } = $props();
+
 	let sources = $state.raw({});
-	const items = $derived(tickerItems({ ...sources, posts: live.posts }));
+	const items = $derived([
+		...(notice ? [{ id: 'notice', emoji: '📣', ...notice }] : []),
+		...tickerItems({ ...sources, posts: live.posts })
+	]);
 	let paused = $state(false);
 
 	$effect(() => {
@@ -70,7 +75,7 @@
 				{@render run(true)}
 			</div>
 		</div>
-		<div class="ticker__pause">
+		<div class="ticker__buttons">
 			<Button
 				variant="ghost-quiet"
 				shape="circle"
@@ -80,6 +85,15 @@
 				onclick={() => (paused = !paused)}
 			>
 				<Icon name={paused ? 'play' : 'pause'} size={14} />
+			</Button>
+			<Button
+				variant="ghost-quiet"
+				shape="circle"
+				size="compact"
+				aria-label="Close the ticker"
+				onclick={onclose}
+			>
+				<Icon name="x" size={14} />
 			</Button>
 		</div>
 	</section>
@@ -93,6 +107,7 @@
 		width: 100%;
 		min-width: 0;
 		overflow: hidden;
+		padding-top: env(safe-area-inset-top, 0px);
 		background: var(--rt-cta);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
@@ -152,21 +167,21 @@
 	.ticker__label {
 		font-weight: var(--rt-weight-semibold);
 	}
-	.ticker__pause {
+	.ticker__buttons {
 		position: absolute;
 		inset-block: 0;
 		right: 0;
-		display: grid;
-		place-items: center;
+		display: flex;
+		align-items: center;
 		padding-inline: var(--rt-space-1);
 		background: var(--rt-cta);
 		box-shadow: calc(var(--rt-space-4) * -1) 0 var(--rt-space-4) var(--rt-cta);
 	}
-	.ticker__pause :global(.rt-button),
-	.ticker__pause :global(.rt-button:hover:not(:disabled)) {
+	.ticker__buttons :global(.rt-button),
+	.ticker__buttons :global(.rt-button:hover:not(:disabled)) {
 		color: var(--rt-on-cta);
 	}
-	.ticker__pause :global(.rt-button:focus-visible) {
+	.ticker__buttons :global(.rt-button:focus-visible) {
 		outline-color: var(--rt-on-cta);
 		outline-offset: calc(var(--rt-focus-offset) * -2);
 	}
@@ -186,7 +201,7 @@
 			animation: none;
 		}
 		.ticker__run + .ticker__run,
-		.ticker__pause {
+		.ticker__buttons :global([aria-pressed]) {
 			display: none;
 		}
 	}

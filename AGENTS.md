@@ -103,7 +103,7 @@ requests to `API_ORIGIN`; in `pnpm dev`, Vite forwards them to `localhost:8080`.
 
 - `/testing` lists every feature with something to try and a Works or Broken mark, kept in the tester's browser. It is a 404 while testing is off.
 - Right-clicking anywhere opens a quick comment box with tips on how to describe a fix. Shift and right-click, or right-clicking a text box, gives the browser's own menu. Phones use the menu's Send feedback tile.
-- The top banner says testing is on and links to the list.
+- The first line of the ticker at the top says testing is on and links to the list. Someone who has closed the ticker does not see it.
 
 Comments and results go through `/feedback/send` to `FEEDBACK_WEBHOOK_URL`, for example a Slack channel. Without that variable each one opens the tester's email app instead. The list is built from `MENU`, `MENU_EXTRAS` and `SECTIONS` in `src/lib/nav.js`, so a new menu page joins it by itself; give it its own task in `src/lib/testing/features.js`.
 
