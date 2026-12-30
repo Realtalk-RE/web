@@ -98,6 +98,9 @@ test.describe('the posting sheet on a phone', () => {
 		await dialog.getByRole('textbox', { name: 'Write a post' }).fill('Is this flip worth it?');
 		const words = await dialog.getByRole('textbox', { name: 'Write a post' }).boundingBox();
 		expect(words.height).toBeGreaterThanOrEqual(40);
+		const card = await dialog.getByRole('group', { name: 'Flip' }).boundingBox();
+		expect(card.y - words.y - words.height).toBeLessThan(12);
+		expect(words.height).toBeLessThan(48);
 		await dialog.getByRole('button', { name: 'Post', exact: true }).click();
 		await expect(dialog).toBeHidden();
 		expect(sent[0].category).toBe('fixers');
@@ -178,4 +181,71 @@ test('a wide screen keeps the pop-up window', async ({ page }) => {
 	expect((await dialog.boundingBox()).width).toBe(640);
 	await expect(dialog.getByRole('toolbar', { name: 'Add to post' })).toBeVisible();
 	await expect(dialog.getByRole('searchbox')).toHaveCount(0);
+});
+
+for (const { width, height } of [
+	{ width: 390, height: 844 },
+	{ width: 1440, height: 900 }
+]) {
+	test(`typing @ finds a person to tag at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		const { dialog, sent } = await openSheet(page);
+		const everyone = [
+			{ handle: 'amy_flips', display_name: 'Amy Reed', role: 'agent' },
+			{ handle: 'andre', display_name: 'Andre Cole', role: '' }
+		];
+		await page.route('**/api/v1/people?**', (route) => {
+			const words = new URL(route.request().url()).searchParams.get('q') ?? '';
+			return route.fulfill({
+				json: { people: everyone.filter((p) => p.handle.includes(words)), has_more: false }
+			});
+		});
+		const field = dialog.getByRole('textbox', { name: 'Write a post' });
+		const people = dialog.getByRole('option');
+		await field.click();
+		await field.pressSequentially('Thanks @');
+		await expect(people).toHaveCount(2);
+		await page.keyboard.press('Escape');
+		await expect(people).toHaveCount(0);
+		await expect(dialog).toBeVisible();
+
+		await field.pressSequentially('am');
+		await expect(people).toHaveCount(1);
+		await page.keyboard.press('Enter');
+		await expect(field).toHaveValue('Thanks @amy_flips ');
+
+		await field.pressSequentially('and @an');
+		await people.filter({ hasText: 'Andre Cole' }).click();
+		await expect(field).toHaveValue('Thanks @amy_flips and @andre ');
+		await expect(field).toBeFocused();
+
+		await field.pressSequentially('@zzz');
+		await expect(dialog.getByText('Nobody named “zzz”.')).toBeVisible();
+		await dialog.getByRole('button', { name: 'Post', exact: true }).click();
+		await expect(dialog).toBeHidden();
+		expect(sent[0].body).toBe('Thanks @amy_flips and @andre @zzz');
+	});
+}
+
+test('a tagged name in a post opens that profile', async ({ page }) => {
+	await visitAsMember(page);
+	await page.route('**/api/v1/posts**', (route) =>
+		route.fulfill({
+			json: {
+				posts: [
+					{
+						id: 'p1',
+						handle: 'jo',
+						category: 'fixers',
+						body: 'Thanks @amy_flips for the tour',
+						created_at: new Date().toISOString(),
+						reactions: {}
+					}
+				]
+			}
+		})
+	);
+	await open(page, '/forums');
+	await page.getByRole('link', { name: '@amy_flips', exact: true }).click();
+	await expect(page).toHaveURL(/\/profile\/amy_flips$/);
 });

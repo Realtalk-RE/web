@@ -18,6 +18,7 @@
 	import { listResults } from '#lib/calculators/pastResults.js';
 	import { listSaved } from '#lib/calculators/savedProperties.js';
 	import * as api from '#lib/forums/api.js';
+	import { ROLES } from '#lib/member.js';
 	import { me } from '#lib/forums/me.svelte.js';
 
 	let { forum = '', onposted, onedited, oncancel } = $props();
@@ -42,6 +43,7 @@
 	let results = $state([]);
 	let saved = $state([]);
 
+	const TAG_LIMIT = 6;
 	const REHAB_CALCULATOR = 'rehab';
 
 	const category = $derived(forum || FORUMS[0]?.id || 'general');
@@ -201,6 +203,19 @@
 		}
 	}
 
+	async function peopleToTag(words) {
+		const { people } = await api.searchPeople(words, { limit: TAG_LIMIT + 1 });
+		return people
+			.filter((person) => person.handle !== me.handle)
+			.slice(0, TAG_LIMIT)
+			.map((person) => ({
+				handle: person.handle,
+				name: person.displayName,
+				avatarSrc: person.avatarSrc,
+				note: ROLES.find((role) => role.id === person.role)?.title ?? ''
+			}));
+	}
+
 	async function createProperty(fields) {
 		if (!(await ensureProfile())) throw new Error(profileError);
 		const listing = await createListing(fields);
@@ -237,4 +252,5 @@
 	onsubmit={submit}
 	{oncancel}
 	onsignin={signInFirst}
+	searchPeople={peopleToTag}
 />

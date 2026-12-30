@@ -10,6 +10,7 @@
 	import BeforeAfter from '../BeforeAfter/BeforeAfter.svelte';
 	import AttachCard from './AttachCard.svelte';
 	import AttachPicker from './AttachPicker.svelte';
+	import MentionMenu from './MentionMenu.svelte';
 	import AddPropertyForm from '../AddPropertyForm/AddPropertyForm.svelte';
 	import { cashFlow, cashFlowRows, estimateNote, money } from '../Calculator/cashFlow.js';
 
@@ -24,6 +25,7 @@
 		listings = [],
 		calculationPicks = [],
 		propertyPicks = [],
+		searchPeople = undefined,
 		tools = [],
 		lookupProperty = undefined,
 		createProperty = undefined,
@@ -55,6 +57,8 @@
 	let dialog = $state();
 	let textField = $state();
 	let draft = $state(freshDraft());
+	let threadFields = $state([]);
+	let tagging = $state(false);
 	let panel = $state('');
 	let view = $state('');
 	let keyboard = $state(0);
@@ -146,13 +150,15 @@
 
 	function handleCancelEvent(event) {
 		event.preventDefault();
-		cancel();
+		if (!tagging) cancel();
 	}
 
 	function grow(node) {
 		const fit = () => {
 			node.style.height = 'auto';
+			node.style.minHeight = '0';
 			node.style.height = `${node.scrollHeight}px`;
+			node.style.minHeight = '';
 		};
 		fit();
 		node.addEventListener('input', fit);
@@ -247,6 +253,7 @@
 	bind:this={dialog}
 	class="rt-thread-composer"
 	class:rt-thread-composer--attached={attached}
+	class:rt-thread-composer--tagging={tagging}
 	tabindex="-1"
 	style:--keyboard="{keyboard}px"
 	aria-labelledby="rt-thread-composer-title-{uid}"
@@ -289,6 +296,9 @@
 						bind:this={textField}
 						use:grow
 					></textarea>
+					{#if searchPeople}
+						<MentionMenu field={textField} search={searchPeople} bind:open={tagging} />
+					{/if}
 					{#if draft.body.length > maxLength - 200}
 						<span class="rt-thread-composer__count" class:rt-thread-composer__count--over={draft.body.length > maxLength}>
 							{maxLength - draft.body.length}
@@ -455,8 +465,12 @@
 								placeholder="Say more…"
 								rows="1"
 								bind:value={draft.thread[i]}
+								bind:this={threadFields[i]}
 								use:grow
 							></textarea>
+							{#if searchPeople}
+								<MentionMenu field={threadFields[i]} search={searchPeople} />
+							{/if}
 						</div>
 					</div>
 				{/each}
@@ -654,6 +668,10 @@
 		padding-top: var(--rt-space-2);
 		font-size: var(--rt-paragraph-large-size);
 		line-height: var(--rt-paragraph-large-line);
+	}
+	.rt-thread-composer--tagging .rt-thread-composer__text--lead {
+		flex: none;
+		min-height: 2.5rem;
 	}
 	.rt-thread-composer__text::placeholder {
 		color: var(--rt-ink-2);
@@ -957,6 +975,7 @@
 		.rt-thread-composer__text--lead {
 			min-height: 4.5rem;
 		}
+		.rt-thread-composer--tagging .rt-thread-composer__text--lead,
 		.rt-thread-composer--attached .rt-thread-composer__text--lead {
 			flex: none;
 			min-height: 2.5rem;
