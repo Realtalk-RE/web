@@ -30,6 +30,7 @@
 		"test": "npm run test:unit && npm run test:e2e",
 		"research:build": "node scripts/research/build.mjs",
 		"research:trends": "node scripts/research/trends.mjs",
+		"research:zip-insurance": "node scripts/research/zip-insurance.mjs --refresh",
 		"research:zip-rents": "node scripts/research/zip-rents.mjs --refresh",
 		"research:zip-prices": "node scripts/research/zip-prices.mjs --refresh",
 		"research:summaries": "node --env-file-if-exists=.env scripts/research/summaries.mjs"

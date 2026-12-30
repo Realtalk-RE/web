@@ -11,6 +11,7 @@ export const SECTIONS = [
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'mic' },
+	{ id: 'blog', label: 'Blog', href: '/blog', icon: 'book' },
 	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' }
 ];
 
@@ -141,6 +142,10 @@ const MENU_ITEMS = {
 		{ label: 'Freebies', href: '/podcasts?tab=freebies' },
 		{ label: 'The Greene Room (live)', href: '/live' },
 		{ label: 'Behind the Shine', href: '/behind-the-shine' }
+	],
+	blog: [
+		{ label: 'Articles', href: '/blog' },
+		{ label: 'Podcast episodes', href: '/blog?tab=podcasts' }
 	]
 };
 
@@ -290,6 +295,7 @@ const TILE_ART = {
 	map: 'map',
 	learn: 'learn',
 	podcasts: 'podcasts',
+	blog: 'blog',
 	connect: 'connect'
 };
 

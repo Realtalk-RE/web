@@ -62,3 +62,16 @@ test('blank tax and insurance are worked out from the price and state', () => {
 		taxRateFor('TX') === NATIONAL_TAX ? '' : 'TX'
 	);
 });
+
+test('the ZIP code tax rate wins over the state, and a typed bill wins over both', () => {
+	const calc = findCalculator('cash-flow');
+	const guess = calc.steps.find((s) => s.key === 'tax').guess;
+	const base = { price: '200000', down: '25', rent: '1650', taxState: 'OH' };
+	assert.equal(Math.round(guess(base)), 227);
+	assert.equal(Math.round(guess({ ...base, zipTaxRate: '' })), 227);
+	assert.equal(Math.round(guess({ ...base, zipTaxRate: '2.77' })), 462);
+	const byZip = calc.run({ ...base, zipTaxRate: '2.77' }).value;
+	assert.equal(Math.round(calc.run(base).value - byZip), 235);
+	const typed = { ...base, tax: '300' };
+	assert.equal(calc.run(typed).value, calc.run({ ...typed, zipTaxRate: '2.77' }).value);
+});

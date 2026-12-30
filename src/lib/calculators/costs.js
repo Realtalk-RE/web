@@ -117,7 +117,7 @@ export const PMI_BANDS = [
 ];
 export const PMI_ENDS_AT = 0.8;
 export const COST_SOURCES =
-	'Property tax: Tax Foundation, 2024 effective rates by state. Insurance: Insurance.com 2026 state averages, plus 25% for a landlord policy. PMI: Arch MI 2026 rate card, 740–759 credit.';
+	'Property tax: Census 2020–2024 rates by ZIP code, or Tax Foundation 2024 effective rates by state. Insurance: Insurance.com 2026 state averages, plus 25% for a landlord policy. PMI: Arch MI 2026 rate card, 740–759 credit.';
 
 const blank = (v) => v === '' || v == null;
 const num = (v) => Number(v) || 0;
@@ -132,7 +132,7 @@ export function stateFrom(address) {
 export const taxRateFor = (state) => TAX_RATES[state] ?? NATIONAL_TAX;
 
 export const taxGuess = (values, base = 'price') =>
-	(num(values[base]) * taxRateFor(values.taxState)) / 100 / 12;
+	(num(values[base]) * (num(values.zipTaxRate) || taxRateFor(values.taxState))) / 100 / 12;
 
 export const insRateFor = (state, landlord = true) =>
 	((INS_PREMIUMS[state] ?? NATIONAL_PREMIUM) / PREMIUM_COVERAGE) * (landlord ? LANDLORD_MARKUP : 1);
@@ -172,7 +172,7 @@ export function withCosts(calculator) {
 			return {
 				...s,
 				placeholder: '',
-				hint: 'We work it out from the price and the state’s average property tax rate. Type the real bill to replace it.',
+				hint: 'We work it out from the price and the typical tax rate for the ZIP code in the address, or an average rate without one. Type the real bill to replace it.',
 				guess: (values) => taxGuess(values, base)
 			};
 		}

@@ -54,6 +54,7 @@
 	import { lookupProperty } from '#lib/listings/data.js';
 	import { useClerkContext } from 'svelte-clerk';
 	import { stateFrom } from '#lib/calculators/costs.js';
+	import { fetchZipHome } from '#lib/calculators/zipHome.js';
 	import { marketRates } from '#lib/calculators/marketLookup.js';
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
 
@@ -96,6 +97,24 @@
 	$effect(() => {
 		const state = stateFrom(address);
 		if (values && values.taxState !== state) values.taxState = state;
+	});
+	let zipTax = $state.raw({ zip: '', rate: '' });
+	$effect(() => {
+		const zip = zipFrom(address);
+		if (!zip) return;
+		let live = true;
+		fetchZipHome(zip).then((home) => {
+			if (live) zipTax = { zip, rate: home?.tax_rate ? String(home.tax_rate) : '' };
+		});
+		return () => {
+			live = false;
+		};
+	});
+	$effect(() => {
+		const zip = zipFrom(address);
+		if (zip && zipTax.zip !== zip) return;
+		const rate = zip ? zipTax.rate : '';
+		if (values && (values.zipTaxRate ?? '') !== rate) values.zipTaxRate = rate;
 	});
 	let hud = $state(null);
 

@@ -1,6 +1,6 @@
 import { card } from './feedCards.js';
 import { GUIDES, guideHref } from '#lib/guides.js';
-import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
+import { LENDING_NOTICE } from '#lib/companies.js';
 import { loanOfficer } from '#lib/calculators/helpLinks.js';
 import { PROGRAMS } from '#lib/mentorship.js';
 
@@ -52,7 +52,7 @@ export function promoTiles(now = Date.now()) {
 			title: 'Talk to a licensed loan officer, free',
 			body: 'Review your options and improve your deal with a loan officer at The One Brokerage.',
 			cta: { label: 'Book a free consultation', href: loanOfficer.href, external: true },
-			note: `${COMPANY_NOTE} ${LENDING_NOTICE}`
+			note: LENDING_NOTICE
 		}),
 		mastermind: mastermind
 			? card('promo', {
@@ -125,8 +125,7 @@ export function promoTiles(now = Date.now()) {
 				label: 'Get a management quote',
 				href: 'https://coasttocoastgetaways.com',
 				external: true
-			},
-			note: COMPANY_NOTE
+			}
 		})
 	};
 }
@@ -137,6 +136,5 @@ export const getawayTile = () =>
 		label: 'Property of the week · Coast to Coast Getaways',
 		title: 'This week’s featured stay',
 		body: 'Furnished short and mid-term stays managed by Coast to Coast Getaways.',
-		cta: { label: 'See the stay', href: 'https://coasttocoastgetaways.com', external: true },
-		note: COMPANY_NOTE
+		cta: { label: 'See the stay', href: 'https://coasttocoastgetaways.com', external: true }
 	});

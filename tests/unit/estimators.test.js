@@ -4,6 +4,7 @@ import { ESTIMATORS } from '#lib/nav.js';
 import { bigRepairs } from '#lib/estimators/bigRepairs.js';
 import { TOOLS, findTool, startValues } from '#lib/estimators/tools.js';
 import { NO_TRANSFER_TAX, transferTax } from '#lib/estimators/transferTax.js';
+import { buildZipInsurance } from '#lib/server/research/zipInsurance.js';
 import { utilityBills } from '#lib/estimators/utilityBills.js';
 import { placeOf, stateOfZip } from '#lib/estimators/zipState.js';
 import { TAX_RATES } from '#lib/calculators/costs.js';
@@ -87,16 +88,58 @@ test('closing costs depend on the side, the loan and the state', () => {
 	assert.match(sell.actions[0].href, /arv=200000&sellClosing=14800/);
 });
 
-test('expenses use the Cash flow defaults and add a manager only when asked', () => {
-	const alone = run('expenses', { price: '200,000', rent: '2,000' });
-	assert.equal(alone.value, '$673');
-	const managed = run('expenses', {
-		price: '200,000',
-		rent: '2,000',
-		manager: 'Manager, 10% of rent'
-	});
-	assert.equal(managed.value, '$873');
+const expensesFor = (typed, home = null) =>
+	run('expenses', { price: '200,000', rent: '2,000', ...typed }, { area: { home } });
+const lineOf = (result, label) => result.figures.find((f) => f.label === label).value;
+
+test('expenses add a manager only when asked and send every number to Cash flow', () => {
+	const alone = expensesFor({});
+	const managed = expensesFor({ manager: 'Manager, 10% of rent' });
+	const total = (result) => Number(result.value.replace(/\D/g, ''));
+	assert.equal(total(managed) - total(alone), 200);
 	assert.match(managed.actions[0].href, /management=10/);
+	assert.match(alone.actions[0].href, /maintenance=5\.1&capex=10\.\d/);
+});
+
+test('expenses use the ZIP code tax rate, and the state rate without one', () => {
+	assert.equal(lineOf(expensesFor({}, { tax_rate: 1.52 }), 'Property tax'), '$253/mo');
+	assert.equal(lineOf(expensesFor({}, { tax_rate: null }), 'Property tax'), '$227/mo');
+	assert.equal(lineOf(expensesFor({}), 'Property tax'), '$227/mo');
+});
+
+test('repairs follow the size and year built', () => {
+	const repairsOf = (typed, home) => lineOf(expensesFor(typed, home), 'Repairs');
+	assert.equal(repairsOf({ built: '1950' }), '$101/mo');
+	assert.equal(repairsOf({ built: '2015' }), '$66/mo');
+	assert.equal(repairsOf({ built: '2022' }), '$18/mo');
+	assert.equal(repairsOf({}, { built: 2015 }), '$66/mo');
+	assert.equal(repairsOf({ built: '1950', sqft: '2,800' }), '$143/mo');
+});
+
+test('insurance starts from the ZIP code bill and moves slower than the price', () => {
+	const home = { insurance: { bill: 1000, value: 200000, local: true } };
+	const at = (price) => lineOf(expensesFor({ price }, home), 'Landlord insurance');
+	assert.equal(at('200,000'), '$144/mo');
+	assert.equal(at('450,000'), '$216/mo');
+	assert.equal(lineOf(expensesFor({}), 'Landlord insurance'), '$146/mo');
+});
+
+test('closing costs use the same tax and insurance as expenses', () => {
+	const home = { tax_rate: 1.52, insurance: { bill: 1000, value: 200000, local: true } };
+	const buy = (typed) => run('closing-costs', { price: '200,000', ...typed }, { area: { home } });
+	assert.equal(lineOf(buy(), 'First year of insurance'), '$1,728');
+	assert.equal(lineOf(buy(), 'Property tax set aside, 3 months'), '$759');
+	const cash = buy({ down: 'Cash, no loan' });
+	assert.ok(!cash.figures.some(({ label }) => label.startsWith('Property tax')));
+	assert.ok(!cash.source.includes('Census 2020–2024'));
+});
+
+test('one odd ZIP bill can’t run away from its state', () => {
+	const bills = { 44101: { 2021: 1000, 2022: 1100 }, 44102: { 2021: 9000, 2022: 9900 } };
+	const homes = { 44101: { owners: 100, value: 200000 } };
+	const built = buildZipInsurance(bills, homes, () => 'OH');
+	assert.deepEqual(built.states, { OH: [1100, 200000] });
+	assert.deepEqual(built.zips, { 44101: 1100, 44102: 4400 });
 });
 
 test('ARV uses the asking price per foot, then Zillow, then nothing', () => {

@@ -343,9 +343,12 @@ it’s given one.
 - Property tax and insurance fill themselves in on every calculator that asks them
   and has a purchase price. Blank boxes show the estimate and follow the price;
   typing a number replaces it.
-- Property tax is the price times the state's effective rate (Tax Foundation,
-  2024 owner-occupied rates by state, 0.89% when the state is unknown). The state
-  comes from the address on the Cash flow page.
+- Property tax is the price times the typical rate for the ZIP code in the address
+  on the Cash flow page (Census 2020 to 2024, `zipTaxRate`, the same rate the
+  Expenses estimator uses). Without a ZIP rate it is the state's effective rate (Tax
+  Foundation, 2024 owner-occupied rates by state), and 0.89% when the state is
+  unknown too. David, December 29, 2026: tax only for now; insurance stays on state
+  averages here until the ZIP insurance is tested on real bills.
 - Insurance is the state's average homeowners premium (Insurance.com, 2026, on
   $300,000 of coverage) as a share of the price, plus 25% for a landlord policy.
   Home cost, Rent vs. buy and House hack use the homeowners rate.
@@ -933,8 +936,10 @@ The bar under the questions can only say a deal makes money or loses money, so `
 - **The five newer tools** share one layout, `EstimatorPage.svelte`, so a design change there reaches all of them. Their boxes, math and words are in `tools.js`. David, December 29, 2026: get them working first, then Jason can change the design.
 - **ARV estimator:** first version, ZIP data only: the ZIP's asking price per square foot times the size, or Zillow's typical home for the bedrooms when there are no listings. It's called an area estimate because it covers homes in all conditions. Real sold homes come once the RentCast key is connected.
 - **Furnished rental** was built and taken off (David, December 29, 2026): outside about 30 cities the numbers were our own guess. Don't bring it back without a source we can trust and are allowed to show.
-- **Expenses:** property tax and insurance from `costs.js`, and the Cash flow calculator's own 5% each for repairs, big replacements and empty months. A blank rent uses the ZIP's 3-bedroom rent.
-- **Closing costs:** buying is 3% of the loan (at least $2,993, LodeStar's 2025 average for title and closing without taxes), a year of landlord insurance, 3 months of property tax and the buyer's transfer tax. Selling is the Flip calculator's 6% and 1% plus the seller's transfer tax.
+- **Expenses:** property tax is the ZIP's own rate, middle tax bill over middle home value for homes owners live in (Census 2020 to 2024, already in `hoods.json`, about 18,000 ZIPs); other ZIPs use the state rate in `costs.js`. Some places tax rentals more than the owner's own home, which this misses. A blank rent uses the ZIP's 3-bedroom rent. Empty months stay at 5% of rent.
+- **Expenses, insurance:** the ZIP's average homeowner bill (U.S. Treasury 2018 to 2022, `zip-insurance.json`, about 25,300 ZIPs, homes owners live in), raised 38% to 2026 prices, plus 25% for a landlord policy, times (price ÷ the ZIP's middle home value) to the power 0.5. Treasury didn't check every ZIP, so each one is the middle of its five yearly comparisons with its state, kept between 0.4 and 4 times. Without a ZIP bill or home value we use the state's average bill; Connecticut uses `costs.js`. Checked on 12,941 real bills in 15 metros (Census housing survey 2023): typical metro miss about 15 to 19%, against 30% for the state table in `costs.js`. Treasury leaves out state-run insurers such as Florida's Citizens.
+- **Expenses, repairs** (`upkeep.js`): average yearly upkeep for owner-occupied houses, Census housing survey 2023: $1,217 built before 2010, $792 for 2010 to 2019 and $214 for 2020 or later at 1,400 sq ft, times (size ÷ 1,400) to the power 0.5. Past about 15 years, age barely changes it. Big replacements are the Capex estimator's total for the size, with local pay. David approved both, December 29, 2026.
+- **Closing costs:** buying is 3% of the loan (at least $2,993, LodeStar's 2025 average for title and closing without taxes), a year of landlord insurance, 3 months of property tax (both worked out the same way as Expenses) and the buyer's transfer tax. Selling is the Flip calculator's 6% and 1% plus the seller's transfer tax.
 - **Transfer tax** (`transferTax.js`): state rates checked against two lists that cite state law (rates checked October to December 2026). It includes the local part where nearly every county charges it (CA, DE, IL, MI, OH, PA, SC, WV), Clark County's rate for Nevada and Washington's 2027 brackets. City taxes such as Chicago, New York City and Philadelphia are not included. Where the law doesn't say who pays, we use the usual custom.
 - **Capex:** prices come from the Rehab estimator with local pay, and how long things last from InterNACHI (middle of its ranges). With an age, the cost is spread over the years left, at least one; without, over its whole life.
 - **Utilities:** the state's average electric bill (EIA, 2024) and natural gas spending (EIA, 2020, raised 41% to 2025 prices), adjusted for size by (size ÷ 1,650) to the power 0.42, measured from EIA's 2020 home energy survey. All-electric homes get 14% more electricity, from the same survey. Water and sewer is the national middle bill (doxo, 2026) and trash is Move.org's 2026 average, the weakest number here.

@@ -3,7 +3,7 @@
 On computers and tablets (768px and wider) the first tab in the header is **Menu**. Clicking it opens
 a column down the left side, under the header, and the page moves over to make room; clicking Menu
 again (or pressing Escape) closes it. It stays open while you move between pages. The column lists
-Map, Calculators, Deal funnel, Learn and Podcasts/Media as headings that open to show the specific
+Map, Calculators, Deal funnel, Learn, Podcasts/Media and Blog as headings that open to show the specific
 features under each, then a **More** group (Today's rates, Free guides, Ask David, Mentorship,
 People, What did you pay?, Manager reviews, How we check, RealTalk Plus, Send feedback), then a link
 to the whole site map. Feed is left out on purpose. Deal funnel holds the Deal
@@ -55,7 +55,7 @@ Old `/map#research`, `/learn/markets` and `/map/markets/find` links open it.
 The pipeline has five stages: Watchlist, Analyze, Offer, Escrow and Post closing. Every stage
 after Watchlist has steps (`src/lib/vault/steps.js`), and each step has buttons for the help the site
 offers: calculators filled in with the deal's numbers, Manager reviews, What did you pay?, Ask
-David, The One Brokerage and Coast to Coast Getaways (marked as David Greene companies).
+David, The One Brokerage and Coast to Coast Getaways.
 
 - `/deals` is the overview: five stage tiles (Watchlist, Analyze, Offer, Escrow, Post closing) with
   each stage's number, note and deal count, then a "Tell me more" button, then "Saved properties"

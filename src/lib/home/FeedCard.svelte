@@ -13,7 +13,6 @@
 	import PromoTile from './PromoTile.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { relativeTime } from '#lib/forums/api.js';
-	import { COMPANY_NOTE } from '#lib/companies.js';
 	import { ROLES } from '#lib/member.js';
 	import { FED_SCHEDULE_SOURCE } from '#lib/news/fed.js';
 	import { countdown } from './feedCards.js';
@@ -181,7 +180,6 @@
 			href={d.url}
 			title={[d.name, d.town].filter(Boolean).join(' · ')}
 			dek={d.special || (d.facts ?? []).join(' · ')}
-			meta={COMPANY_NOTE}
 			image={d.image}
 			imageAlt={d.name}
 		/>

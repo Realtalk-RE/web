@@ -266,6 +266,23 @@ test('every newer estimator gives an answer from a ZIP code', async ({ page }) =
 	expect(missing.status()).toBe(404);
 });
 
+test('Cash flow uses the tax rate for the ZIP code in the address', async ({ page }) => {
+	for (const [zip, tax] of [
+		['44102', '$3,036/yr'],
+		['44118', '$5,544/yr']
+	]) {
+		await open(
+			page,
+			`/analyze/cash-flow?address=12+Elm+St,+Cleveland,+OH+${zip}&price=200000&down=25&rate=7&rent=1900&picked=1`
+		);
+		await page
+			.getByRole('group', { name: 'Display' })
+			.getByRole('button', { name: 'List' })
+			.click();
+		await expect(page.getByText(tax)).toBeVisible();
+	}
+});
+
 test('a number sent from an estimator wins over the one kept from last time', async ({ page }) => {
 	await open(page, '/analyze/cash-flow');
 	await page.getByRole('group', { name: 'Display' }).getByRole('button', { name: 'List' }).click();
@@ -864,7 +881,7 @@ test('home feeds: breaking bar, Trending now, Behind the Shine, market reports, 
 	await expect(reports).toContainText('Will rates move on Wednesday?');
 	await expect(reports).toContainText('High impact');
 	await expect(feeds.getByText('Moonlight Ridge · Gatlinburg, TN')).toBeVisible();
-	await expect(feeds.getByText('A David Greene company.').first()).toBeVisible();
+	await expect(page.getByText(/a David Greene company/i)).toHaveCount(0);
 	await expect(feeds.getByRole('link', { name: 'Meet Johnny' })).toHaveAttribute(
 		'href',
 		'/profile/johnny_h'

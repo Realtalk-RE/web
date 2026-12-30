@@ -1,10 +1,5 @@
 import { findCalculator, prefillHref } from '#lib/calculators/index.js';
-import {
-	AGENT_REFERRAL_CONTACT,
-	COMPANY_NOTE,
-	LENDING_NOTICE,
-	ONE_BROKERAGE_INTAKE
-} from '#lib/companies.js';
+import { AGENT_REFERRAL_CONTACT, LENDING_NOTICE, ONE_BROKERAGE_INTAKE } from '#lib/companies.js';
 import { STEPS, dealLines } from './deals.js';
 
 const mail = (deal, to, subject, intro, ask) =>
@@ -165,7 +160,7 @@ export function stepsFor(deal, stage) {
 		{
 			id: 'preapproval',
 			title: 'Get pre-approved',
-			note: `Sellers take offers with a pre-approval seriously. The One Brokerage has every loan an investor needs. ${COMPANY_NOTE}`,
+			note: 'Sellers take offers with a pre-approval seriously. The One Brokerage has every loan an investor needs.',
 			fine: LENDING_NOTICE,
 			actions: [
 				{

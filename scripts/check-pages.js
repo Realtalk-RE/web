@@ -19,6 +19,7 @@ const PAGES = [
 	'/analyze/saved',
 	'/ask',
 	'/behind-the-shine',
+	'/blog',
 	'/connect',
 	'/connect?city=Phoenix%2C+AZ',
 	'/deals',

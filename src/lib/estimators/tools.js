@@ -4,8 +4,10 @@ import { FLIP } from '#lib/calculators/flip.js';
 import { fetchLaborCost } from '#lib/calculators/laborCost.js';
 import { LOAN_CLOSING } from '#lib/calculators/loan.js';
 import { zillowEstimate, zipEstimate } from '#lib/calculators/salePrice.js';
+import { fetchZipHome } from '#lib/calculators/zipHome.js';
 import { areaEstimate, fetchAreaRent, sizeFrom } from './areaRent.js';
 import { REPAIR_SIZE, bigRepairs } from './bigRepairs.js';
+import { landlordInsurance, upkeepCost } from './upkeep.js';
 import { NO_TRANSFER_TAX, transferTax } from './transferTax.js';
 import { TYPICAL_ENERGY_SIZE, utilityBills } from './utilityBills.js';
 
@@ -17,6 +19,7 @@ const DOWN_SHARE = [1, 0.035, 0.05, 0.1, 0.2, 0.25];
 const TITLE_FEES = 2993;
 const TAX_MONTHS_AHEAD = 3;
 const OLDEST = 150;
+const FIRST_YEAR = 1700;
 
 export const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 const monthly = (n) => `${money(n)}/mo`;
@@ -24,7 +27,10 @@ const number = (text) => Number(String(text ?? '').replace(/[^0-9.]/g, '')) || 0
 const to = (n, step) => Math.round(n / step) * step;
 const link = (path, values) =>
 	`${path}${path.includes('?') ? '&' : '?'}${new URLSearchParams(
-		Object.entries(values).map(([key, value]) => [key, String(Math.round(value))])
+		Object.entries(values).map(([key, value]) => [
+			key,
+			typeof value === 'string' ? value : String(Math.round(value))
+		])
 	)}`;
 const monthName = (month) =>
 	new Date(`${month}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -54,6 +60,31 @@ const size = (typical) => ({
 });
 const price = (label) => ({ key: 'price', label, money: true, check: priceError });
 const age = (key, label) => ({ key, label, check: ageError });
+const yearError = (text) => {
+	const typed = String(text).trim();
+	const year = Number(typed);
+	return !typed || (/^\d{4}$/.test(typed) && year >= FIRST_YEAR && year <= new Date().getFullYear())
+		? ''
+		: 'Type the year, like 1975.';
+};
+
+function taxAndInsurance(home, price, state) {
+	const cost = { price, taxState: state };
+	const rate = home?.tax_rate;
+	const bills = home?.insurance;
+	return {
+		tax: Math.round(rate ? (price * rate) / 100 / 12 : taxGuess(cost)),
+		ins: Math.round(bills ? landlordInsurance(bills, price) : insGuess(cost)),
+		taxNote: rate
+			? `Tax is ${rate}% of the price a year, typical for this ZIP code.`
+			: 'Tax uses the state average.',
+		insNote: bills?.local
+			? 'Insurance starts from average bills in this ZIP code.'
+			: 'Insurance starts from the state average.',
+		taxSource: rate ? 'Census 2020–2024' : 'Tax Foundation 2024',
+		insSource: bills ? 'U.S. Treasury 2022, raised to 2026' : 'Insurance.com 2026'
+	};
+}
 
 const homeValue = {
 	id: 'arv',
@@ -136,22 +167,45 @@ const expenses = {
 					? ''
 					: 'Type the rent, like 1,500.'
 		},
+		size(REPAIR_SIZE),
+		{
+			key: 'built',
+			label: 'Year built',
+			placeholder: (area) => String(area?.home?.built ?? ''),
+			check: yearError
+		},
 		{ key: 'manager', label: 'Who manages it', options: MANAGERS, start: MANAGERS[0] }
 	],
-	load: async ({ zip }) => ({ rents: await fetchAreaRent(zip).catch(() => null) }),
+	load: async ({ zip }) => {
+		const [rents, home, labor] = await Promise.all([
+			fetchAreaRent(zip).catch(() => null),
+			fetchZipHome(zip),
+			fetchLaborCost(zip).catch(() => null)
+		]);
+		return { rents, home, labor };
+	},
 	estimate({ values, area, state }) {
-		const cost = { price: number(values.price), taxState: state };
+		const price = number(values.price);
 		const typical = areaEstimate(area.rents, 3)?.rent;
 		const rent = number(values.rent) || typical;
-		const tax = Math.round(taxGuess(cost));
-		const ins = Math.round(insGuess(cost));
+		const local = taxAndInsurance(area.home, price, state);
+		const { tax, ins } = local;
+		const sqft = sizeFrom(values.sqft) || REPAIR_SIZE;
+		const built = Number(values.built) || area.home?.built || 0;
+		const upkeep = upkeepCost({ sqft, built });
+		const big = bigRepairs({ sqft, labor: area.labor?.index ?? 100 }).monthly;
+		const shareOfRent = (amount) => ((amount / rent) * 100).toFixed(1);
+		const guessed = [
+			!sizeFrom(values.sqft) && `${REPAIR_SIZE.toLocaleString('en-US')} sq ft`,
+			!Number(values.built) && built && `built in ${built}, typical for this ZIP code`
+		].filter(Boolean);
 		const share = (percent) => (rent * percent) / 100;
 		const fee = MANAGER_FEES[MANAGERS.indexOf(values.manager)];
 		const rows = [
 			['Property tax', tax],
 			['Landlord insurance', ins],
-			[`Repairs, ${expenseDefaults.maintenance}% of rent`, share(expenseDefaults.maintenance)],
-			[`Big replacements, ${expenseDefaults.capex}% of rent`, share(expenseDefaults.capex)],
+			['Repairs', upkeep],
+			['Big replacements', big],
 			[`Empty months, ${expenseDefaults.vacancy}% of rent`, share(expenseDefaults.vacancy)],
 			fee && [`Property manager, ${fee}% of rent`, share(fee)]
 		].filter(Boolean);
@@ -167,17 +221,28 @@ const expenses = {
 			notes: [
 				!number(values.rent) &&
 					`Uses ${money(rent)} rent, typical for 3 bedrooms in this ZIP code.`,
-				'Tax and insurance use state averages. HOA dues and utilities you pay are extra.'
+				guessed.length && `Uses ${guessed.join(', ')}.`,
+				local.taxNote,
+				local.insNote,
+				'Repairs are what owners spend on homes this size and age. Big replacements save up for the roof, heating, windows and other big items.',
+				'HOA dues and utilities you pay are extra.'
 			],
-			source: ['Tax Foundation 2024', 'Insurance.com 2026'],
+			source: [
+				local.taxSource,
+				local.insSource,
+				'Census housing survey 2023',
+				'Our Capex estimator'
+			],
 			actions: [
 				{
 					label: 'Use these in Cash flow',
 					href: link('/analyze/cash-flow', {
-						price: cost.price,
+						price,
 						rent,
 						tax,
 						ins,
+						maintenance: shareOfRent(upkeep),
+						capex: shareOfRent(big),
 						...(fee ? { management: fee } : {})
 					})
 				}
@@ -204,22 +269,22 @@ const closing = {
 			when: (values) => values.side === SIDES[0]
 		}
 	],
-	load: async () => ({}),
-	estimate({ values, state }) {
+	load: async ({ zip }) => ({ home: await fetchZipHome(zip) }),
+	estimate({ values, area, state }) {
 		const amount = number(values.price);
 		const buying = values.side === SIDES[0];
 		const deedTax = transferTax(state, amount, buying ? 'buyer' : 'seller');
-		const cost = { price: amount, taxState: state };
+		const local = taxAndInsurance(area.home, amount, state);
 		const loan = amount * (1 - DOWN_SHARE[DOWN.indexOf(values.down)]);
 		const rows = buying
 			? [
 					loan
 						? ['Loan, title and closing fees', Math.max(TITLE_FEES, (loan * LOAN_CLOSING) / 100)]
 						: ['Title and closing fees', TITLE_FEES],
-					['First year of insurance', insGuess(cost) * 12],
+					['First year of insurance', local.ins * 12],
 					loan && [
 						`Property tax set aside, ${TAX_MONTHS_AHEAD} months`,
-						taxGuess(cost) * TAX_MONTHS_AHEAD
+						local.tax * TAX_MONTHS_AHEAD
 					],
 					deedTax && ['Transfer tax, buyer’s share', deedTax]
 				]
@@ -242,11 +307,18 @@ const closing = {
 			],
 			notes: [
 				buying && loan ? 'Your down payment is extra.' : '',
+				buying && loan ? local.taxNote : '',
+				buying ? local.insNote : '',
 				NO_TRANSFER_TAX.includes(state)
 					? 'This state has no transfer tax.'
 					: 'Some cities and counties add their own transfer tax, and who pays it can be negotiated.'
 			],
-			source: ['LodeStar 2025', 'Insurance.com 2026', 'State transfer tax laws, December 2026'],
+			source: [
+				buying && 'LodeStar 2025',
+				buying && loan && local.taxSource,
+				buying && local.insSource,
+				'State transfer tax laws, December 2026'
+			].filter(Boolean),
 			actions: buying
 				? []
 				: [

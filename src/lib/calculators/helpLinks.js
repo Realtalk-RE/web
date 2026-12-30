@@ -1,4 +1,4 @@
-import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
+import { LENDING_NOTICE } from '#lib/companies.js';
 
 export const LOAN_KEYS = ['down', 'subDown', 'rate', 'term', 'ltv', 'amort'];
 
@@ -9,7 +9,7 @@ export const loanOfficer = {
 	logo: '/partners/one-brokerage.png',
 	logoAlt: 'The One Brokerage',
 	question: 'Want to speak with a loan officer?',
-	note: `Competitive rates. Licensed loan officers. Tons of products. ${COMPANY_NOTE} ${LENDING_NOTICE}`,
+	note: `Competitive rates. Licensed loan officers. Tons of products. ${LENDING_NOTICE}`,
 	label: 'Talk to The One Brokerage',
 	href: 'https://www.theonebrokerage.com'
 };
@@ -17,7 +17,7 @@ export const loanOfficer = {
 export const propertyManager = {
 	icon: 'key',
 	question: 'Want to speak with a PM?',
-	note: `Coast to Coast Getaways manages furnished short and mid-term rentals. ${COMPANY_NOTE}`,
+	note: 'Coast to Coast Getaways manages furnished short and mid-term rentals.',
 	label: 'Talk to Coast to Coast',
 	href: 'https://coasttocoastgetaways.com'
 };
