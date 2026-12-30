@@ -65,26 +65,20 @@ test('on a phone the Watchlist tab opens Track', async ({ page }) => {
 	await expect(page).toHaveURL(/\/track$/);
 });
 
-test('Menu slides in under the top bar with the profile first, and closes on Escape, outside clicks and links', async ({
-	page
-}) => {
+test('the desktop header has no Menu tab', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await open(page, '/deals');
-	const button = page
-		.getByRole('navigation', { name: 'Sections' })
-		.getByRole('button', { name: 'Menu' });
-	const drawer = page.getByRole('complementary', { name: 'Menu' });
-	await button.click();
+	const sections = page.getByRole('navigation', { name: 'Sections' });
+	await expect(sections.getByRole('button', { name: 'Track' })).toBeVisible();
+	await expect(sections.getByRole('button', { name: 'Menu' })).toHaveCount(0);
+});
+
+test('on a phone the menu button opens the drawer, and Escape closes it', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await open(page, '/deals');
+	const drawer = page.locator('.rail-drawer--open');
+	await page.getByRole('button', { name: 'Menu', exact: true }).click();
 	await expect(drawer).toBeVisible();
-	await expect(drawer.getByRole('button', { name: 'Log in' })).toBeVisible();
 	await page.keyboard.press('Escape');
-	await expect(drawer).toBeHidden();
-	await button.click();
-	await expect(drawer).toBeVisible();
-	await page.mouse.click(1000, 500);
-	await expect(drawer).toBeHidden();
-	await button.click();
-	await drawer.getByRole('link', { name: 'Track' }).click();
-	await expect(page).toHaveURL(/\/track$/);
-	await expect(drawer).toBeHidden();
+	await expect(drawer).toHaveCount(0);
 });

@@ -18,12 +18,12 @@
 
 <Seo title="Saved" noindex />
 
-<PageSheet title="Saved" intro="News stories you bookmarked.">
+<PageSheet title="Saved" intro="News stories and posts you bookmarked.">
 	{#if ready && !saved.items.length}
 		<EmptyState
 			icon="bookmark"
 			title="Nothing saved yet"
-			note="Open a news story and tap the bookmark to keep it here."
+			note="Tap the bookmark on a news story or a post to keep it here."
 		>
 			{#snippet action()}
 				<Button variant="outline" size="compact" href="/">Go to the Feed</Button>

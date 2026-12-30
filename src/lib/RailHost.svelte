@@ -13,7 +13,7 @@
 	import { onMemberPulled } from '#lib/memberApi.js';
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
 	import { activeSection, currentMenuHref, menuTiles, profilePath } from '#lib/nav.js';
-	import { rail, closeRail, closeSiteMenu, openRail, siteMenu } from '#lib/rail.svelte.js';
+	import { rail, closeRail, openRail } from '#lib/rail.svelte.js';
 	import MenuGrid from '#lib/components/MenuGrid/MenuGrid.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
@@ -42,7 +42,7 @@
 
 	$effect(() => {
 		const id = userId;
-		if (!id || editorId === id || !(rail.open || siteMenu.open)) return;
+		if (!id || editorId === id || !rail.open) return;
 		getToken()
 			.then(isEditor)
 			.then(
@@ -57,12 +57,6 @@
 
 	const canSubscribe = $derived(!(userId && subscribed.userId === userId && subscribed.value));
 	const subscribe = $derived(canSubscribe ? 'Subscribe' : null);
-
-	const drawerOpen = $derived(rail.open || siteMenu.open);
-	const closeDrawer = () => {
-		closeRail();
-		closeSiteMenu();
-	};
 
 	const subscribeNow = () => (BETA ? goto(userId ? '/beta' : signInHref()) : openPlans());
 
@@ -105,7 +99,7 @@
 
 	$effect(() => {
 		if (!page.url.pathname) return;
-		closeDrawer();
+		closeRail();
 	});
 
 	$effect(() => {
@@ -135,28 +129,23 @@
 	});
 
 	$effect(() => {
-		if (!drawerOpen) return;
+		if (!rail.open) return;
 		const onKey = (event) => {
 			if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-			closeDrawer();
+			closeRail();
 		};
 		window.addEventListener('keydown', onKey);
 		return () => window.removeEventListener('keydown', onKey);
 	});
 </script>
 
-<aside
-	class="rail-drawer"
-	class:rail-drawer--open={drawerOpen}
-	inert={!drawerOpen}
-	aria-label="Menu"
->
+<aside class="rail-drawer" class:rail-drawer--open={rail.open} inert={!rail.open} aria-label="Menu">
 	<SideRail
 		variant="drawer"
 		{subscribe}
 		{member}
 		markets={marketRows}
-		onnavigate={closeDrawer}
+		onnavigate={closeRail}
 		onsignin={() => goto(signInHref())}
 		onsubscribe={subscribeNow}
 	>
@@ -168,14 +157,14 @@
 					editor,
 					feedback: BETA ? feedbackHref(page.url.pathname) : ''
 				})}
-				onnavigate={closeDrawer}
+				onnavigate={closeRail}
 			/>
 		</nav>
 	</SideRail>
 </aside>
 
-{#if drawerOpen}
-	<button type="button" class="rail-scrim" aria-label="Close menu" onclick={closeDrawer}></button>
+{#if rail.open}
+	<button type="button" class="rail-scrim" aria-label="Close menu" onclick={closeRail}></button>
 {/if}
 
 <style>

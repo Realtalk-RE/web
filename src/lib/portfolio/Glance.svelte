@@ -123,6 +123,7 @@
 			{/if}
 			<SegmentedControl
 				fit
+				tone="underline"
 				label="Period"
 				size="small"
 				options={RANGES}
@@ -239,10 +240,6 @@
 		white-space: nowrap;
 	}
 	@media (max-width: 767px) {
-		.glance__chart :global(.rt-segmented .rt-segmented__option) {
-			flex: 1;
-			padding: 0 var(--rt-space-1);
-		}
 		.glance__stats :global(.rt-stat-strip) {
 			padding-block: 0;
 			border: 0;

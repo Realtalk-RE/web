@@ -12,6 +12,7 @@
 		attached = $bindable([]),
 		postLabel = 'Post',
 		inputLabel = 'Write a post',
+		floating = false,
 		onpost,
 		onopen
 	} = $props();
@@ -29,10 +30,15 @@
 </script>
 
 {#snippet postButton()}
-	<Button variant="primary" size="compact" onclick={onpost}>{postLabel}</Button>
+	<Button
+		variant="primary"
+		size={floating ? 'large' : 'compact'}
+		shape={floating ? 'pill' : 'rounded'}
+		onclick={onpost}
+	>{postLabel}</Button>
 {/snippet}
 
-<div class="rt-post-composer">
+<div class="rt-post-composer" class:rt-post-composer--floating={floating}>
 	<div
 		class="rt-post-composer__row"
 		class:rt-post-composer__row--opens={onopen}
@@ -80,6 +86,24 @@
 		padding-block: var(--rt-space-3);
 		padding-inline: var(--rt-container-inset, var(--rt-space-4));
 		border-bottom: 1px solid var(--rt-line);
+	}
+
+	.rt-post-composer--floating {
+		position: fixed;
+		inset-inline: 0;
+		bottom: calc(var(--rt-space-5) + env(safe-area-inset-bottom, 0px));
+		z-index: var(--rt-z-floating);
+		width: min(32.5rem, calc(100vw - 2 * var(--rt-gutter)));
+		margin-inline: auto;
+		padding: var(--rt-space-2);
+		box-sizing: border-box;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-paper);
+		box-shadow: var(--rt-shadow-lift);
+	}
+	.rt-post-composer--floating :global(.rt-button) {
+		padding-inline: var(--rt-space-5);
 	}
 
 	.rt-post-composer__row {

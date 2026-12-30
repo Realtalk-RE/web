@@ -746,8 +746,7 @@
 		box-sizing: border-box;
 		padding: 0 1rem 0 var(--rt-space-7);
 		border: 0;
-		border-radius: calc(var(--rt-radius-squircle-24) / 2);
-		corner-shape: var(--rt-corner-shape);
+		border-radius: var(--rt-radius-search);
 		outline: 0;
 		background: var(--rt-wash);
 		font: inherit;

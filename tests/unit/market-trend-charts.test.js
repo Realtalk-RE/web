@@ -27,7 +27,8 @@ test('home sales volume is the first chart and reads as a count', () => {
 	assert.equal(chart.id, 'sales');
 	assert.equal(chart.title, 'Homes selling a month');
 	assert.equal(chart.value, '2,300');
-	assert.equal(chart.change, '+109.1% in a year');
+	assert.equal(chart.change, '+109.1%');
+	assert.equal(chart.period, 'past year');
 	assert.equal(chart.up, true);
 	assert.equal(chart.points.length, 14);
 	assert.equal(chart.tips.length, 14);
