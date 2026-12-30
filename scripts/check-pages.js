@@ -29,6 +29,7 @@ const PAGES = [
 	'/estimators/rent',
 	'/feedback',
 	'/guides',
+	'/homes/not-a-home',
 	'/learn',
 	'/learn/construction',
 	'/live',

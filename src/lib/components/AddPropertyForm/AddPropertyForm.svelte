@@ -2,8 +2,9 @@
 	import Button from '../Button/Button.svelte';
 	import Input from '../Input/Input.svelte';
 	import Select from '../Select/Select.svelte';
+	import { zillowLink } from './zillowLink.js';
 
-	let { onlookup, onsave, oncancel, onuploadphoto, cancelLabel = 'Back to listings', plain = false } = $props();
+	let { onlookup, onsave, oncancel, onuploadphoto, cancelLabel = 'Back to listings', plain = false, requireZillow = false } = $props();
 
 	const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 	const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
@@ -20,6 +21,7 @@
 
 	let query = $state('');
 	let found = $state(null);
+	let link = $state('');
 	let fields = $state(emptyFields());
 	let step = $state('');
 	let error = $state('');
@@ -28,7 +30,17 @@
 
 	const busy = $derived(step !== '');
 	const canAddPhoto = $derived(photos.length < MAX_PHOTOS);
-	const canSave = $derived(!!found && !busy && Number(fields.price) > 0 && !!fields.propertyType);
+	const listingLink = $derived(zillowLink(link));
+	const linkProblem = $derived(
+		link.trim() && !listingLink ? 'Use the link to the home’s page on zillow.com.' : ''
+	);
+	const canSave = $derived(
+		!!found &&
+			!busy &&
+			Number(fields.price) > 0 &&
+			!!fields.propertyType &&
+			(!requireZillow || !!listingLink)
+	);
 
 	function emptyFields() {
 		return { price: '', rent: '', bedrooms: '', bathrooms: '', squareFeet: '', propertyType: '' };
@@ -53,6 +65,7 @@
 		try {
 			found = await onlookup?.(query.trim());
 			photos = found.imageUrl ? [found.imageUrl] : [];
+			link = zillowLink(found.listingUrl);
 			fields = {
 				price: asText(found.price),
 				rent: asText(found.rentEstimate),
@@ -115,6 +128,7 @@
 		try {
 			await onsave?.({
 				...found,
+				...(requireZillow ? { listingUrl: listingLink, listingSite: 'Zillow' } : {}),
 				price: wholeNumber(fields.price),
 				rentEstimate: wholeNumber(fields.rent),
 				bedrooms: wholeNumber(fields.bedrooms),
@@ -195,6 +209,12 @@
 			{/each}
 			<Select label="Property type" options={PROPERTY_TYPES} bind:value={fields.propertyType} />
 		</div>
+		{#if requireZillow}
+			<Input label="Zillow link" type="url" inputmode="url" error={linkProblem} bind:value={link} />
+			{#if !linkProblem}
+				<p class="rt-add-property__hint">Homes on RealTalk need a Zillow listing. Check that this link opens yours.</p>
+			{/if}
+		{/if}
 	{/if}
 
 	{#if error}<p class="rt-add-property__error" role="alert">{error}</p>{/if}

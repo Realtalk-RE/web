@@ -121,7 +121,7 @@ export function activeSection(path) {
 		return 'doors';
 	}
 	if (within(path, '/estimators') || within(path, '/analyze/rehab')) return 'estimators';
-	if (within(path, '/map')) return 'map';
+	if (within(path, '/map') || within(path, '/homes')) return 'map';
 	return SECTIONS.find((s) => s.href !== '/' && within(path, s.href))?.id ?? '';
 }
 
