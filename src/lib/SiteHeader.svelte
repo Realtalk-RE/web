@@ -11,7 +11,7 @@
 	import { clampScroll, nextScrollHide } from '#lib/scrollHide.js';
 	import { getProfile, adoptAccountPhoto, accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
-	import { MENU_TAB, SECTIONS, activeSection, profilePath, withInviteCount } from '#lib/nav.js';
+	import { MENU_TAB, SECTIONS, activeSection, withInviteCount } from '#lib/nav.js';
 	import { reminders, startReminders } from '#lib/vault/reminders.svelte.js';
 	import { onMount } from 'svelte';
 	import { squad } from '#lib/squad/squad.svelte.js';
@@ -194,7 +194,7 @@
 		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		onsignin={() => goto(signInHref())}
 		onsubscribe={() => (BETA ? goto(ctx.auth?.userId ? '/beta' : signInHref()) : openPlans())}
-		onprofile={() => goto(profilePath(me.handle))}
+		onprofile={() => goto('/me/profile')}
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
 		alerts={reminders.due.length + alerts.posts.length}

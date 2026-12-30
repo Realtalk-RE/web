@@ -1,7 +1,5 @@
 <script>
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
-	import ReminderList from '#lib/vault/ReminderList.svelte';
-	import { reminders } from '#lib/vault/reminders.svelte.js';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import YourMarket from '#lib/market/YourMarket.svelte';
 	import CityRent from '#lib/market/CityRent.svelte';
@@ -14,7 +12,6 @@
 	import { signInHref } from '#lib/auth';
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
-	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
 	import MixedStream from './MixedStream.svelte';
 	import LiveBar from '#lib/live/LiveBar.svelte';
@@ -76,14 +73,10 @@
 		setReaction,
 		withRepost,
 		setRepost,
-		share,
-		myAvatar,
-		myAvatarSeed
+		share
 	} from '#lib/forums/api.js';
 	import { withMockPosts } from '#lib/forums/mockFeed.js';
 	import NewPost from '#lib/forums/NewPost.svelte';
-	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
-	import FloatingAction from '#lib/components/FloatingAction/FloatingAction.svelte';
 	import { topics } from '#lib/topics.js';
 	import { storiesInMarket } from '#lib/market/feed.js';
 	import { markets, listProfiles } from '#lib/market/markets.js';
@@ -204,7 +197,6 @@
 	);
 	const showsDetail = (id) => prefs.details.includes(id);
 
-	const feedTopics = [{ id: 'all', label: 'For you', href: '/' }, ...topics];
 	const customizeOptions = FEEDS.flatMap((feed) =>
 		feed.options.map((option) => ({
 			id: `${feed.id}:${option.id}`,
@@ -224,21 +216,7 @@
 
 	const latestPost = (post) => changedPosts[post.id] ?? post;
 
-	const attachTools = [
-		{ id: 'calc', label: 'Calculation', icon: 'calculator' },
-		{ id: 'poll', label: 'Poll', icon: 'poll' },
-		{ id: 'listing', label: 'Property', icon: 'home' }
-	];
 	let newPost = $state();
-	let attached = $state([]);
-
-	$effect(() => {
-		if (!attached.length || !newPost) return;
-		const tools = [...attached];
-		attached = [];
-		newPost.start({ tools });
-	});
-
 	const sendLive = (text) => newPost.quickPost(text);
 
 	let opened = $state.raw({});
@@ -618,9 +596,6 @@
 					onsend={sendLive}
 					onopen={(post) => openPost(post, feedCount - 1)}
 				/>{/if}
-			{#if reminders.all.length}
-				<div class="feed__reminders"><ReminderList heading="Your reminders" limit={3} /></div>
-			{/if}
 		{/if}
 		{#if !topic && jumpItems.length}
 			<div class="feed__jump" class:feed__jump--leaving={leaving} ontransitionend={onRailHidden}>
@@ -637,7 +612,6 @@
 		{#if topic}
 			<header class="feed__head">
 				<SectionHead {title} level={1} size="display" />
-				<TopicRail variant="nav" topics={feedTopics} active={topic.id} label="" />
 			</header>
 		{/if}
 
@@ -648,22 +622,7 @@
 		{/if}
 
 		{#if !topic}
-			<PostComposer
-				avatarSrc={myAvatar(clerk.user)}
-				avatarSeed={myAvatarSeed(clerk.user)}
-				placeholder="Add a post"
-				attachments={attachTools}
-				bind:attached
-				onpost={() => newPost.start()}
-				onopen={() => newPost.start()}
-			/>
-		{/if}
-
-		{#if !topic}
 			<div class="feed__bar">
-				<div class="feed__topics">
-					<TopicRail variant="nav" topics={feedTopics} active="all" label="" />
-				</div>
 				<div class="feed__tools">
 					{#if canLink}{@render scrollTogether()}{/if}
 					<SortMenu
@@ -784,7 +743,6 @@
 
 {#if !topic}
 	<NewPost bind:this={newPost} onposted={addPosted} />
-	{#if !reading}<FloatingAction label="Add a post" onclick={() => newPost.start()} />{/if}
 {/if}
 
 <style>
@@ -808,9 +766,6 @@
 		flex-direction: column;
 		min-height: 0;
 		background: var(--rt-paper);
-	}
-	.feed__reminders {
-		padding: var(--rt-space-4) var(--rt-gutter) 0;
 	}
 	.feed__sr-title {
 		position: absolute;
@@ -879,12 +834,6 @@
 		gap: var(--rt-space-3);
 		padding: var(--rt-space-1) var(--rt-gutter);
 		border-bottom: 1px solid var(--rt-line);
-	}
-	.feed__topics {
-		flex: 1 1 auto;
-		min-width: 0;
-		overflow-x: auto;
-		scrollbar-width: none;
 	}
 	.feed__tools {
 		display: flex;
@@ -966,9 +915,6 @@
 	.feed__new > :global(*) {
 		margin-bottom: var(--rt-space-3);
 		pointer-events: auto;
-	}
-	.feed__frame > :global(.rt-post-composer) {
-		--rt-container-inset: var(--rt-gutter);
 	}
 	.feed__columns--apart {
 		--feed-view: calc(100dvh - var(--rail-top, 0px));

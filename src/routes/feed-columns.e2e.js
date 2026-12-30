@@ -53,19 +53,15 @@ for (const size of SIZES) {
 			await expect(first.locator(firstCols)).toHaveCount(size.feeds);
 		});
 
-		test('the feed bar links every topic feed and one Customize menu holds the toggles', async ({
+		test('the feed has no category row and one Customize menu holds the toggles', async ({
 			page
 		}) => {
 			await open(page, '/');
 			await storiesLoaded(page);
-			await expect(page.getByRole('link', { name: 'For you' })).toHaveAttribute(
-				'aria-current',
-				'page'
-			);
-			await expect(page.getByRole('link', { name: 'Market', exact: true })).toHaveAttribute(
-				'href',
-				'/topics/market'
-			);
+			const feed = page.locator('.feed__frame');
+			for (const name of ['For you', 'Market', 'Rates', 'Policy', 'Local', 'Investing']) {
+				await expect(feed.getByRole('link', { name, exact: true })).toHaveCount(0);
+			}
 			await page.getByRole('button', { name: /^Customize your feed/ }).click();
 			await expect(page.getByRole('option', { name: 'Market news' })).toBeVisible();
 			await expect(page.getByRole('option', { name: 'Forums' })).toBeVisible();

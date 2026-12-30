@@ -247,10 +247,6 @@ export function moreLinks({ feedback = null } = {}) {
 	];
 }
 
-export function profilePath(handle) {
-	return handle ? `/profile/${encodeURIComponent(handle)}` : '/me/profile';
-}
-
 export const MENU = SECTIONS.filter((s) => MENU_ITEMS[s.id]).map((s) => ({
 	...s,
 	items: MENU_ITEMS[s.id]
