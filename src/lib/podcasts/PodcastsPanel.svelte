@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import ShowsGrid from '#lib/podcasts/ShowsGrid.svelte';
 	import ShowLogos from '#lib/podcasts/ShowLogos.svelte';
 	import { SHOWS, episodesNamed, logoShow } from '#lib/podcasts/showLogos.js';
@@ -94,16 +95,18 @@
 
 <ShowLogos active={activeId} />
 
-<div class="podcasts__shows" bind:this={showsStrip} role="group" aria-label="Shows">
-	{#each options as option (option.id)}
-		<Button
-			variant={option.id === activeId ? 'secondary' : 'outline'}
-			size="small"
-			aria-pressed={option.id === activeId}
-			onclick={() => pickShow(option.id)}>{option.label}</Button
-		>
-	{/each}
-</div>
+<SubMenu items={options} active={activeId} label="Shows" onpick={pickShow}>
+	<div class="podcasts__shows" bind:this={showsStrip} role="group" aria-label="Shows">
+		{#each options as option (option.id)}
+			<Button
+				variant={option.id === activeId ? 'secondary' : 'outline'}
+				size="small"
+				aria-pressed={option.id === activeId}
+				onclick={() => pickShow(option.id)}>{option.label}</Button
+			>
+		{/each}
+	</div>
+</SubMenu>
 
 {#if activeId !== ALL_EPISODES && activeShow}
 	<div class="podcasts__show">
@@ -125,7 +128,6 @@
 	</div>
 {:else if failed}
 	<EmptyState
-		fill
 		icon="podcasts"
 		title="Episodes didn't load"
 		note="YouTube didn't answer. Try again in a minute."

@@ -68,7 +68,7 @@
 			{#if signedIn}
 				<PriceForm {zip} oncancel={() => (adding = false)} onsaved={saved} />
 			{:else}
-				<Card>
+				<Card padding="var(--rt-space-5)">
 					<div class="prices__signin">
 						<h2 class="prices__title">Sign in to add a price</h2>
 						<p class="prices__note">Only members can report, so every number here is real.</p>
@@ -130,8 +130,8 @@
 	}
 	.prices__note {
 		margin: 0;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
 	}
 	.prices__actions {

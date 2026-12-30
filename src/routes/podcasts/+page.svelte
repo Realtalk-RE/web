@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -35,16 +36,20 @@
 </script>
 
 <PageSheet>
-	<div class="media-tabs rt-bleed" bind:this={strip} use:dragScroll>
-		<div class="media-tabs__row">
-			<CategoryTabs
-				categories={tabs}
-				active={tab}
-				onchange={pickTab}
-				label="Media sections"
-				size="bar"
-			/>
-		</div>
+	<div class="media-menu">
+		<SubMenu items={MEDIA_TABS} active={tab} label="Podcasts and media" onpick={pickTab}>
+			<div class="media-tabs rt-bleed" bind:this={strip} use:dragScroll>
+				<div class="media-tabs__row">
+					<CategoryTabs
+						categories={tabs}
+						active={tab}
+						onchange={pickTab}
+						label="Media sections"
+						size="bar"
+					/>
+				</div>
+			</div>
+		</SubMenu>
 	</div>
 	{#if tab === 'podcasts'}
 		<PodcastsPanel />
@@ -74,6 +79,11 @@
 	@media (prefers-color-scheme: dark) {
 		:global(:root:not([data-theme='light'])) .media-tabs :global(img) {
 			filter: invert(1);
+		}
+	}
+	@media (max-width: 767px) {
+		.media-menu {
+			margin-top: calc(-1 * var(--rt-space-5));
 		}
 	}
 </style>

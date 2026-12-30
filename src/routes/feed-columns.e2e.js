@@ -66,9 +66,13 @@ for (const size of SIZES) {
 				'href',
 				'/topics/market'
 			);
-			await page.getByRole('button', { name: /^Customize your feed/ }).click();
-			await expect(page.getByRole('option', { name: 'Market news' })).toBeVisible();
-			await expect(page.getByRole('option', { name: 'Forums' })).toBeVisible();
+			const phone = size.width < 768;
+			const opener = phone ? 'All of Feed' : /^Customize your feed/;
+			const role = phone ? 'button' : 'option';
+			const list = phone ? page.getByRole('dialog', { name: 'Feed', exact: true }) : page;
+			await page.getByRole('button', { name: opener }).click();
+			await expect(list.getByRole(role, { name: 'Market news' })).toBeVisible();
+			await expect(list.getByRole(role, { name: 'Forums', exact: true })).toBeVisible();
 			await page.keyboard.press('Escape');
 		});
 

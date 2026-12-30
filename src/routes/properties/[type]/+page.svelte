@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import SponsoredSlot from '#lib/ads/SponsoredSlot.svelte';
 	import HomeCard from '#lib/components/HomeCard/HomeCard.svelte';
@@ -11,6 +12,8 @@
 	import { propertyTypes, propertyTypeFor, homesOfType } from '#lib/properties/types.js';
 
 	let { data } = $props();
+	const types = propertyTypes.map((t) => ({ id: t.id, label: t.name }));
+	const openType = (id) => goto(`/properties/${id}`, { reset: false });
 	const saves = homeSaves();
 	const type = $derived(propertyTypeFor(data.typeId));
 
@@ -33,13 +36,15 @@
 
 <PageSheet title={type.name} intro={type.intro}>
 	<div class="property__switch">
-		<SegmentedControl
-			size="small"
-			label="Property types"
-			options={propertyTypes.map((t) => ({ id: t.id, label: t.name }))}
-			active={type.id}
-			onchange={(id) => goto(`/properties/${id}`, { reset: false })}
-		/>
+		<SubMenu items={types} active={type.id} label="Property types" onpick={openType}>
+			<SegmentedControl
+				size="small"
+				label="Property types"
+				options={types}
+				active={type.id}
+				onchange={openType}
+			/>
+		</SubMenu>
 	</div>
 
 	<div class="property__actions">
@@ -66,7 +71,6 @@
 		</div>
 	{:else}
 		<EmptyState
-			fill
 			icon="home"
 			title="No {type.name.toLowerCase()} listed right now"
 			note={type.matches

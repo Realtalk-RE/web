@@ -3,6 +3,7 @@ import { termYears } from '#lib/components/Calculator/cashFlow.js';
 import { pmiOn, pmiRateFor } from './costs.js';
 
 export const LOAN_CLOSING = 3;
+export const SUB_TO_CLOSING = 1;
 
 const blank = (v) => v === '' || v == null;
 const num = (v) => Number(v) || 0;
@@ -49,7 +50,9 @@ export function loanFor(calculator, values = {}) {
 		: amount > 0
 			? mortgagePayment(amount, rate, termYears(values))
 			: 0;
-	const pmi = interestOnly || NO_PMI.includes(calculator.id) ? 0 : pmiOn(amount, down, values);
+	const noPmi =
+		interestOnly || NO_PMI.includes(calculator.id) || (calculator.subTo && blank(values.pmi));
+	const pmi = noPmi ? 0 : pmiOn(amount, down, values);
 	return { amount, down, rate, payment, interestOnly, pmi };
 }
 
@@ -67,8 +70,12 @@ export const pmiGuess = (calculator, values) => {
 export const pmiFor = (calculator, values) =>
 	takesPmi(calculator) ? (loanFor(calculator, values)?.pmi ?? 0) : 0;
 
+export const subToClosing = (values) => num(values.price) * (SUB_TO_CLOSING / 100);
+
 export const closingGuess = (calculator, values) =>
-	(loanFor(calculator, values)?.amount ?? 0) * (LOAN_CLOSING / 100);
+	calculator.subTo
+		? subToClosing(values)
+		: (loanFor(calculator, values)?.amount ?? 0) * (LOAN_CLOSING / 100);
 
 export const closingOn = (loan, values = {}) =>
 	blank(values.loanClosing) ? loan * (LOAN_CLOSING / 100) : num(values.loanClosing);
@@ -141,6 +148,7 @@ export function withPmiRows(calculator) {
 		const value = r.value - pmi;
 		return {
 			...r,
+			label: calculator.wordsFor?.(value).label ?? r.label,
 			value,
 			up: value >= 0,
 			rows:
@@ -156,6 +164,7 @@ export function withPmiRows(calculator) {
 		return {
 			...r,
 			yearly,
+			totalNote: calculator.wordsFor?.(yearly).totalNote ?? r.totalNote,
 			groups: r.groups.map((g) => ({
 				...g,
 				lines: afterMortgage(g.lines, {

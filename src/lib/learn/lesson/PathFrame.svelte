@@ -112,7 +112,7 @@
 	}
 	.subject__facts {
 		list-style: none;
-		margin: var(--rt-space-2) 0 0;
+		margin: var(--rt-space-2) 0;
 		padding: 0;
 		display: flex;
 		flex-wrap: wrap;
@@ -159,7 +159,7 @@
 		}
 		.subject__card {
 			position: sticky;
-			top: var(--rt-space-6);
+			top: calc(var(--header-bottom, 0px) + var(--rt-space-6));
 			align-self: start;
 		}
 	}

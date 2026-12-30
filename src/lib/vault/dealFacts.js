@@ -38,7 +38,7 @@ export function dealFacts(calculator, values = {}) {
 	} else {
 		const down = blank(values.down) ? num(f.downPercent ?? f.down ?? 25) : num(values.down);
 		const loan = price * (1 - down / 100);
-		capital = (price * down) / 100 + loanClosing(calculator, values) + rehab;
+		capital = (price * down) / 100 + loanClosing(calculator, values) + rehab + num(f.r?.furnish);
 		equity = price - loan;
 		const monthly = String(summary.per ?? '').includes('mo') ? summary.value : num(f.cashFlow);
 		roi = capital > 0 ? ((monthly * 12) / capital) * 100 : null;

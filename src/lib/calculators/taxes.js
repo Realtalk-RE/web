@@ -1,7 +1,8 @@
 import { formatValue } from '#lib/components/Calculator/calculators.js';
 import STATES from './stateTax2026.js';
 
-const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
+const num = (v, fallback = 0) =>
+	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
 const money = (v) => formatValue(v, 'money');
 const pct = (r) => `${Math.round(r * 1000) / 10}%`;
 

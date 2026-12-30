@@ -94,6 +94,8 @@
 
 <style>
 	.me {
+		box-sizing: border-box;
+		max-width: var(--rt-width-read);
 		margin: 0 auto;
 		padding: var(--rt-space-7) var(--rt-space-4);
 	}

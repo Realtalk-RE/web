@@ -1,4 +1,6 @@
 <script>
+	import { ESTIMATORS } from '#lib/nav.js';
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import { onMount } from 'svelte';
 	import Seo from '#lib/Seo.svelte';
 	import ActionTile from '#lib/components/ActionTile/ActionTile.svelte';
@@ -84,6 +86,7 @@
 {/snippet}
 
 <main class="estimates">
+	<SubMenu items={ESTIMATORS} active="estimates" label="Estimates" />
 	<header class="estimates__head">
 		<div>
 			<SectionHead title="Estimates" level={1} size="display" />
@@ -188,6 +191,8 @@
 	}
 	@media (max-width: 767px) {
 		.estimates {
+			--rt-bleed: var(--rt-gutter);
+			padding-top: var(--rt-space-2);
 			--rt-display-size: var(--rt-h4-size);
 			--rt-display-line: var(--rt-h4-line);
 			--rt-display-tracking: var(--rt-h4-tracking);

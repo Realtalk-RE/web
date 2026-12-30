@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Surface from '#lib/components/Surface/Surface.svelte';
@@ -802,7 +803,7 @@
 			{
 				key: 'lender',
 				title: 'Lender test',
-				detail: `Rent covers the loan ${dscr.toFixed(2)} times. Lenders want ${LENDER_MINIMUM} or more.`
+				detail: `Rent covers the payment ${dscr.toFixed(2)} times. Lenders want ${LENDER_MINIMUM} or more.`
 			},
 			{
 				key: 'return',
@@ -1082,6 +1083,12 @@
 	});
 
 	let methodsEl = $state();
+	const menuMethods = $derived(methods.map(({ id, name }) => ({ id, label: name })));
+
+	function chooseMethod(id) {
+		pingKey += 1;
+		openMethod(id);
+	}
 
 	$effect(() => {
 		if (!mobile || !working || !padOpen || !methodsEl || asList) return;
@@ -1633,10 +1640,7 @@
 				title={outcomes[m.id].state === 'idle' && outcomes[m.id].needs.length
 					? `Needs ${lowerLabel(outcomes[m.id].needs.join(', '))}`
 					: undefined}
-				onclick={() => {
-					pingKey += 1;
-					openMethod(m.id);
-				}}
+				onclick={() => chooseMethod(m.id)}
 			>
 				<span class="quick__chip-icon" aria-hidden="true"><Icon name={m.icon} size={18} /></span>
 				{m.name}
@@ -1654,9 +1658,11 @@
 	class:quick--ready={ready}
 	class:quick--sheet-open={working && padOpen && !asList}
 >
-	<nav class="quick__methods" aria-label="Calculators" bind:this={methodsEl}>
-		{@render methodChips()}
-	</nav>
+	<div class="quick__methods" bind:this={methodsEl}>
+		<SubMenu items={menuMethods} active={methodId} label="Calculators" onpick={chooseMethod}>
+			<nav aria-label="Calculators">{@render methodChips()}</nav>
+		</SubMenu>
+	</div>
 	<div class="quick__display">
 		<SegmentedControl
 			label="Display"
@@ -3463,8 +3469,12 @@
 		.quick--intro .quick__ideas {
 			display: none;
 		}
+		.quick--intro {
+			grid-template-areas: 'methods' 'display' 'pad';
+			gap: var(--rt-space-6);
+		}
 		.quick--intro .quick__pad {
-			min-height: calc(100dvh - 12rem);
+			min-height: min(calc(100dvh - 12rem), 36rem);
 			justify-content: center;
 		}
 		.quick {

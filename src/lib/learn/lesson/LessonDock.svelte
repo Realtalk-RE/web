@@ -103,7 +103,17 @@
 	}
 	@media (min-width: 768px) {
 		.dock {
+			flex-direction: row;
+			align-items: center;
+			gap: var(--rt-space-4);
 			bottom: var(--rt-space-4);
+		}
+		.dock__head {
+			flex: 1;
+			min-width: 0;
+		}
+		.shine {
+			flex: none;
 		}
 	}
 	@media (prefers-reduced-motion: no-preference) {

@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import BreakingBar from '#lib/home/BreakingBar.svelte';
 	import ReminderList from '#lib/vault/ReminderList.svelte';
 	import { reminders } from '#lib/vault/reminders.svelte.js';
@@ -220,6 +221,13 @@
 		const [feedId, optionId] = key.split(':');
 		togglePref(feedId, optionId);
 	}
+
+	const customizeMenu = $derived({
+		label: 'Customize your feed',
+		options: customizeOptions,
+		selected: customizeSelected,
+		onchange: toggleCustomize
+	});
 
 	const clerk = useClerkContext();
 	const signedIn = $derived(!!clerk.auth?.userId);
@@ -640,7 +648,11 @@
 		{#if topic}
 			<header class="feed__head">
 				<SectionHead {title} level={1} size="display" />
-				<TopicRail variant="nav" topics={feedTopics} active={topic.id} label="" />
+				<div class="feed__menu">
+					<SubMenu items={feedTopics} active={topic.id} label="Feed">
+						<TopicRail variant="nav" topics={feedTopics} active={topic.id} label="" />
+					</SubMenu>
+				</div>
 			</header>
 		{/if}
 
@@ -667,7 +679,9 @@
 		{#if !topic}
 			<div class="feed__bar">
 				<div class="feed__topics">
-					<TopicRail variant="nav" topics={feedTopics} active="all" label="" />
+					<SubMenu items={feedTopics} active="all" label="Feed" extra={customizeMenu}>
+						<TopicRail variant="nav" topics={feedTopics} active="all" label="" />
+					</SubMenu>
 				</div>
 				<div class="feed__tools">
 					{#if canLink}{@render scrollTogether()}{/if}
@@ -1139,8 +1153,18 @@
 		.feed__frame {
 			background: none;
 		}
-		.feed__start {
+		.feed__start,
+		.feed__tools {
 			display: none;
+		}
+		.feed__bar,
+		.feed__head {
+			--rt-bleed: var(--feed-edge);
+		}
+		.feed__head {
+			display: flex;
+			flex-direction: column-reverse;
+			padding-top: var(--rt-space-1);
 		}
 	}
 </style>

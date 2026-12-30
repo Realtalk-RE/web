@@ -86,7 +86,6 @@
 	</div>
 	{#if loaded && !polls.length}
 		<EmptyState
-			fill
 			icon="poll"
 			title="No deals up for a vote yet"
 			note="Members post real deals here. Check back soon and vote before you see the results."

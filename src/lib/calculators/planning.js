@@ -26,14 +26,21 @@ import {
 	permitTotal,
 	windowsFor
 } from './rehabCosts.js';
-import { pmiOn } from './costs.js';
+import {
+	PMI_ENDS_AT,
+	insGuess,
+	insRateFor,
+	pmiOn,
+	pmiRateFor,
+	taxGuess,
+	taxRateFor
+} from './costs.js';
 import { closingOn } from './loan.js';
 
 const UTILITIES_PER_UNIT = 75;
 
-const PMI_YEARS = 8;
-
-const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
+const num = (v, fallback = 0) =>
+	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
 const blank = (v) => v === '' || v == null;
 const money = (v) => formatValue(v, 'money');
 const pct = (v) => formatValue(v, 'percent');
@@ -76,13 +83,6 @@ const guessedNote = (list, fallback = 'No estimates') => {
 
 const RESERVES = 0.15;
 const unitCount = (values) => Math.max(2, Math.min(4, Math.round(Number(values?.units) || 2)));
-
-function loanFromPayment(payment, rate, years) {
-	const r = rate / 1200;
-	const n = years * 12;
-	if (payment <= 0) return 0;
-	return r ? (payment * (1 - Math.pow(1 + r, -n))) / r : payment * n;
-}
 
 function balanceAfter(loan, rate, years, months) {
 	const r = rate / 1200;
@@ -369,8 +369,18 @@ const maxOfferCalculator = {
 		),
 		downStep(25),
 		rateStep(),
-		taxStep,
-		insStep
+		{
+			...taxStep,
+			placeholder: '',
+			hint: 'We work it out from the offer price and the average property tax rate. Type the real bill to replace it.',
+			guess: (values) => maxOfferCalculator.figures({ ...values, tax: '' }).tax
+		},
+		{
+			...insStep,
+			placeholder: '',
+			hint: 'We work it out from the offer price and the average premium, plus 25% for a landlord policy. Type your quote to replace it.',
+			guess: (values) => maxOfferCalculator.figures({ ...values, ins: '' }).ins
+		}
 	],
 	fields: [
 		{ label: 'The loan', loan: true, keys: ['term', 'down', 'rate'] },
@@ -386,12 +396,28 @@ const maxOfferCalculator = {
 		const years = termYears(values);
 		const taxEstimated = blank(values.tax);
 		const insEstimated = blank(values.ins);
-		const tax = taxEstimated ? estimates.tax : num(values.tax);
-		const ins = insEstimated ? estimates.ins : num(values.ins);
+		const pmiEstimated = blank(values.pmi);
 		const reserves = rent * RESERVES;
-		const forMortgage = rent - tax - ins - reserves - target;
-		const loan = loanFromPayment(forMortgage, rate, years);
-		const price = down < 100 ? loan / (1 - down / 100) : 0;
+		const financed = Math.max(0, 1 - down / 100);
+		const left =
+			rent -
+			reserves -
+			target -
+			(taxEstimated ? 0 : num(values.tax)) -
+			(insEstimated ? 0 : num(values.ins)) -
+			(pmiEstimated ? 0 : num(values.pmi));
+		const monthlyPerDollar =
+			financed * mortgagePayment(1, rate, years) +
+			(taxEstimated ? taxRateFor(values.taxState) / 1200 : 0) +
+			(insEstimated ? insRateFor(values.taxState) / 12 : 0) +
+			(pmiEstimated ? (financed * pmiRateFor(down)) / 1200 : 0);
+		const price = monthlyPerDollar > 0 ? Math.max(0, left / monthlyPerDollar) : 0;
+		const loan = price * financed;
+		const atPrice = { price, taxState: values.taxState };
+		const tax = taxEstimated ? taxGuess(atPrice) : num(values.tax);
+		const ins = insEstimated ? insGuess(atPrice) : num(values.ins);
+		const pmi = pmiOn(loan, down, values);
+		const forMortgage = rent - tax - ins - reserves - target - pmi;
 		return {
 			rent,
 			target,
@@ -402,10 +428,12 @@ const maxOfferCalculator = {
 			ins,
 			insEstimated,
 			reserves,
+			pmi,
+			pmiEstimated,
 			forMortgage,
 			loan,
 			price,
-			cash: price * (down / 100)
+			cash: price * (down / 100) + (price > 0 ? closingOn(loan, values) : 0)
 		};
 	},
 	run(values) {
@@ -427,6 +455,7 @@ const maxOfferCalculator = {
 				{ label: 'Rent', amount: f.rent, lead: true },
 				{ label: 'Property tax', amount: f.tax, estimated: f.taxEstimated },
 				{ label: 'Insurance', amount: f.ins, estimated: f.insEstimated },
+				...(f.pmi > 0 ? [{ label: 'PMI', amount: f.pmi, estimated: f.pmiEstimated }] : []),
 				{ label: 'Repairs and vacancy', amount: f.reserves },
 				{ label: 'Your cash flow', amount: f.target },
 				{ label: 'Left for the mortgage', amount: Math.max(0, f.forMortgage) }
@@ -443,6 +472,9 @@ const maxOfferCalculator = {
 					lines: [
 						line('Property tax', f.tax, 'out', ['tax'], f.taxEstimated),
 						line('Insurance', f.ins, 'out', ['ins'], f.insEstimated),
+						...(f.pmi > 0
+							? [line('PMI · under 20% down', f.pmi, 'out', ['down'], f.pmiEstimated)]
+							: []),
 						line('Repairs and vacancy · 15%', f.reserves, 'out', ['rent']),
 						line('Cash flow you want', f.target, 'out', ['target'])
 					]
@@ -460,7 +492,12 @@ const maxOfferCalculator = {
 					format: 'money',
 					up: false
 				},
-				{ label: 'Cash to put down', value: Math.max(0, f.cash), format: 'money', up: false }
+				{
+					label: 'Down payment and closing',
+					value: Math.max(0, f.cash),
+					format: 'money',
+					up: false
+				}
 			]
 		};
 	},
@@ -476,7 +513,6 @@ const RVB = {
 	appreciation: 3.5,
 	rentGrowth: 3.5,
 	maintenance: 1,
-	buyCosts: 3,
 	sellCosts: 6,
 	invest: 6
 };
@@ -548,13 +584,17 @@ const rentVsBuyCalculator = {
 		const loan = price * (1 - down / 100);
 		const pmi = pmiOn(loan, down, values);
 		const payment = mortgagePayment(loan, rate, term);
-		const upfront = price * (down / 100) + price * (RVB.buyCosts / 100);
+		const owesPmi = (y) =>
+			Math.round(balanceAfter(loan, rate, term, y * 12)) > Math.round(price * PMI_ENDS_AT);
+		const pmiNow = owesPmi(0) ? pmi : 0;
+		const monthly = payment + tax + ins + pmiNow;
+		const upfront = price * (down / 100) + closingOn(loan, values);
 		let renting = 0;
 		let owning = 0;
 		for (let y = 0; y < years; y++) {
 			renting += 12 * rent0 * Math.pow(1 + RVB.rentGrowth / 100, y);
 			owning +=
-				12 * (Math.min(1, term - y > 0 ? 1 : 0) * payment + tax + ins + (y < PMI_YEARS ? pmi : 0)) +
+				12 * (Math.min(1, term - y > 0 ? 1 : 0) * payment + tax + ins + (owesPmi(y) ? pmi : 0)) +
 				price * Math.pow(1 + RVB.appreciation / 100, y) * (RVB.maintenance / 100);
 		}
 		const value = price * Math.pow(1 + RVB.appreciation / 100, years);
@@ -574,6 +614,8 @@ const rentVsBuyCalculator = {
 			ins,
 			insEstimated,
 			payment,
+			pmi: pmiNow,
+			monthly,
 			upfront,
 			renting,
 			owning,
@@ -605,7 +647,7 @@ const rentVsBuyCalculator = {
 			rows: [
 				{ label: 'Cost of renting', amount: Math.max(0, f.rentCost), lead: true },
 				{ label: 'Cost of buying', amount: Math.max(0, f.buyCost) },
-				{ label: 'Monthly payment to own', amount: f.payment + f.tax + f.ins }
+				{ label: 'Monthly payment to own', amount: f.monthly }
 			]
 		};
 	},
@@ -616,9 +658,11 @@ const rentVsBuyCalculator = {
 				{
 					label: `Buying · ${f.years} years`,
 					lines: [
-						line('Down payment and closing', f.upfront, 'out', ['price', 'down']),
+						line('Down payment and closing', f.upfront, 'out', ['price', 'down', 'loanClosing']),
 						line(
-							'Mortgage, tax, insurance and upkeep',
+							f.pmi > 0
+								? 'Mortgage, PMI, tax, insurance and upkeep'
+								: 'Mortgage, tax, insurance and upkeep',
 							f.owning,
 							'out',
 							['price', 'rate', 'tax', 'ins'],
@@ -651,9 +695,11 @@ const rentVsBuyCalculator = {
 	plain(values) {
 		const f = this.figures(values);
 		const winner = f.edge >= 0 ? 'Buying' : 'Renting';
-		return `${winner} comes out about ${money(Math.abs(f.edge))} ahead if you stay ${f.years} years. Owning costs about ${money(f.payment + f.tax + f.ins)} a month before upkeep, against ${money(f.rent0)} in rent today. The longer you stay, the better buying usually looks, because selling costs get spread over more years.`;
+		return `${winner} comes out about ${money(Math.abs(f.edge))} ahead if you stay ${f.years} years. Owning costs about ${money(f.monthly)} a month before upkeep, against ${money(f.rent0)} in rent today. The longer you stay, the better buying usually looks, because selling costs get spread over more years.`;
 	}
 };
+
+const AFFORD_ROUNDS = 60;
 
 const affordCalculator = {
 	id: 'afford',
@@ -708,9 +754,20 @@ const affordCalculator = {
 		const housing = Math.max(0, Math.min(income * 0.28, income * 0.43 - debts));
 		const factor = mortgagePayment(1, rate, years);
 		const ownCosts = 0.015 / 12;
-		const price = Math.max(0, (housing + factor * cash) / (factor + ownCosts));
-		const loan = Math.max(0, price - cash);
-		const payment = mortgagePayment(loan, rate, years);
+		const costOf = (price) => {
+			const loan = Math.max(0, price - cash);
+			const payment = factor * loan;
+			const pmi = price > 0 ? pmiOn(loan, (cash / price) * 100) : 0;
+			return { loan, payment, pmi, total: payment + pmi + price * ownCosts };
+		};
+		let price = 0;
+		let tooMuch = (housing + factor * cash) / (factor + ownCosts);
+		for (let i = 0; i < AFFORD_ROUNDS; i++) {
+			const middle = (price + tooMuch) / 2;
+			if (costOf(middle).total <= housing) price = middle;
+			else tooMuch = middle;
+		}
+		const { loan, payment, pmi, total } = costOf(price);
 		return {
 			income,
 			debts,
@@ -719,6 +776,8 @@ const affordCalculator = {
 			price,
 			loan,
 			payment,
+			pmi,
+			total,
 			taxIns: price * ownCosts,
 			limitedByDebt: income * 0.43 - debts < income * 0.28
 		};
@@ -733,8 +792,9 @@ const affordCalculator = {
 			up: f.price > 0,
 			note: `${money(f.housing)}/mo for housing · ${f.limitedByDebt ? 'your debts set the limit' : '28% of income sets the limit'} · tax and insurance estimated at 1.5% of price a year`,
 			rows: [
-				{ label: 'Housing payment', amount: f.housing, lead: true },
+				{ label: 'Housing payment', amount: f.total, lead: true },
 				{ label: 'Mortgage', amount: f.payment },
+				...(f.pmi > 0 ? [{ label: 'PMI', amount: f.pmi, estimated: true }] : []),
 				{ label: 'Tax and insurance', amount: f.taxIns, estimated: true }
 			]
 		};
@@ -764,7 +824,7 @@ const affordCalculator = {
 			],
 			totalNote: 'top of your price range',
 			ratios: [
-				{ label: 'Monthly payment', value: f.housing, format: 'money', up: false },
+				{ label: 'Monthly payment', value: f.total, format: 'money', up: false },
 				{
 					label: 'Down payment',
 					value: f.price ? (f.cash / f.price) * 100 : 0,
@@ -779,6 +839,8 @@ const affordCalculator = {
 		return `With ${money(f.income)} a month in income and ${money(f.debts)} in debts, lenders would likely approve a payment around ${money(f.housing)} a month. With ${money(f.cash)} down, that’s a home up to about ${money(f.price)}. A lender can tell you for sure; ask for a pre-approval.`;
 	}
 };
+
+const REFI_COSTS = 0.02;
 
 const refinanceCalculator = {
 	id: 'refinance',
@@ -876,8 +938,9 @@ const refinanceCalculator = {
 		const ltv = ltvEstimated ? 75 : num(values.ltv);
 		const maxLoan = value * (ltv / 100);
 		const wanted = num(values.cashOut);
-		const costs = (balance + wanted) * 0.02;
-		const cashOut = Math.max(0, Math.min(wanted, maxLoan - balance - costs));
+		const room = Math.max(0, maxLoan / (1 + REFI_COSTS) - balance);
+		const cashOut = Math.min(wanted, room);
+		const costs = (balance + cashOut) * REFI_COSTS;
 		const newLoan = balance + cashOut + costs;
 		const oldPayment = mortgagePayment(balance, num(values.currentRate), yearsLeft);
 		const newPayment = mortgagePayment(newLoan, num(values.rate, 6.25), termYears(values));
@@ -899,7 +962,8 @@ const refinanceCalculator = {
 			newPayment,
 			change,
 			breakEven,
-			room: Math.max(0, maxLoan - balance - costs)
+			room,
+			term: termYears(values)
 		};
 	},
 	run(values) {
@@ -980,7 +1044,13 @@ const refinanceCalculator = {
 			: f.breakEven > 120
 				? ' The closing costs would take over 10 years to pay for themselves.'
 				: ` The closing costs pay for themselves in about ${Math.round(f.breakEven)} months.`;
-		return `Refinancing would make your payment ${pay}.${cash}${back} A new 30-year loan restarts the clock, so you pay longer.`;
+		const clock =
+			f.term > f.yearsLeft
+				? ` A new ${f.term}-year loan restarts the clock, so you pay longer.`
+				: f.term < f.yearsLeft
+					? ` A new ${f.term}-year loan pays off sooner than the one you have.`
+					: '';
+		return `Refinancing would make your payment ${pay}.${cash}${back}${clock}`;
 	}
 };
 
@@ -1517,7 +1587,7 @@ const rehabCalculator = {
 				'10',
 				true
 			),
-			guess: (values) => windowsFor(num(values.sqft, REHAB_GUESS.sqft))
+			guess: (values) => windowsFor(num(values.sqft) || REHAB_GUESS.sqft)
 		},
 		step(
 			'sewerFeet',
@@ -1710,7 +1780,7 @@ const rehabCalculator = {
 		const size = (k) => (asked.has(k) ? num(values[k], REHAB_SIZES[k]) : 0);
 
 		const guess = (k) => asked.has(k) && blank(values[k]);
-		const houseSqft = num(values.sqft, REHAB_GUESS.sqft);
+		const houseSqft = num(values.sqft) || REHAB_GUESS.sqft;
 		const sqft = asked.has('sqft') ? houseSqft : 0;
 		const kitchenCount = count('kitchens');
 		const whole = (k, house) =>
@@ -1782,7 +1852,7 @@ const rehabCalculator = {
 		const cooling = hvacSize(houseSqft);
 
 		const laborEstimated = blank(values.labor);
-		const labor = laborEstimated ? 100 : num(values.labor, 100);
+		const labor = laborEstimated ? 100 : num(values.labor) || 100;
 		const pay = (cost, share) => (cost * share * labor) / 100;
 		const installed = (k, qty, mats) => ({
 			materials: mats,

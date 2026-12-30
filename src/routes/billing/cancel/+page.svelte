@@ -6,7 +6,7 @@
 <svelte:head><title>Checkout canceled · RealTalk</title></svelte:head>
 
 <main class="billing-result">
-	<Card>
+	<Card padding="var(--rt-space-5)">
 		<h1>Checkout canceled</h1>
 		<p>Nothing was charged. You can pick a plan again whenever you're ready.</p>
 		<Button variant="tertiary" onclick={() => (window.location.href = '/')}>Back to RealTalk</Button
