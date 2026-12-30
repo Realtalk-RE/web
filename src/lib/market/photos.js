@@ -1,3 +1,8 @@
+export function photoSrc(market, width = 1600) {
+	if (market.photo.url) return market.photo.url;
+	return `https://images.unsplash.com/photo-${market.photo.id}?auto=format&fit=crop&q=70&w=${width}`;
+}
+
 export const cityPhotos = {
 	BHM: {
 		url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Birmingham%2C_Alabama.jpg/1920px-Birmingham%2C_Alabama.jpg',

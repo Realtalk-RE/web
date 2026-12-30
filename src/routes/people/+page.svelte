@@ -12,6 +12,7 @@
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import Surface from '#lib/components/Surface/Surface.svelte';
+	import MembersNear from '#lib/connect/MembersNear.svelte';
 	import { setFollow } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
 	import PeopleNav from '#lib/people/PeopleNav.svelte';
@@ -22,6 +23,7 @@
 	import {
 		FOLLOWING,
 		FOR_YOU,
+		NEAR,
 		PROFESSIONS,
 		ROWS_PER_CARD,
 		inView,
@@ -35,7 +37,7 @@
 		suggestForDeals,
 		viewFrom
 	} from '#lib/people/people.js';
-	import { resolveCity } from '#lib/places/cities.js';
+	import { resolveCity } from '#lib/connect/cities.js';
 	import { roleLabel } from '#lib/squad/squad.js';
 	import { squad } from '#lib/squad/squad.svelte.js';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -60,7 +62,9 @@
 	let showAll = $state(false);
 	let latestLoad = 0;
 
-	const view = $derived(viewFrom(page.url.searchParams.get('show')));
+	const view = $derived(
+		page.url.searchParams.has('near') ? NEAR : viewFrom(page.url.searchParams.get('show'))
+	);
 	const city = $derived(resolveCity(page.url.searchParams.get('city')));
 	const cityName = $derived(city?.label.split(',')[0] ?? '');
 	const words = $derived(query.trim());
@@ -151,7 +155,7 @@
 
 	$effect(() => {
 		const request = { view, query: words, myHandle: me.handle };
-		if (status !== 'ready' || complete || (view === FOR_YOU && !words)) {
+		if (status !== 'ready' || complete || view === NEAR || (view === FOR_YOU && !words)) {
 			found = [];
 			searching = false;
 			return;
@@ -251,17 +255,21 @@
 					<SectionHead title="People" level={1} size="display" />
 					<p class="people__note">Who runs things, who shows up, and who can help.</p>
 				</div>
-				<PlacePicker {city} onpick={pickPlace} />
+				{#if view !== NEAR}<PlacePicker {city} onpick={pickPlace} />{/if}
 			</header>
 
-			<Input
-				kind="search"
-				label="Search people"
-				placeholder="Name, city or what they do"
-				bind:value={query}
-			/>
+			{#if view !== NEAR}
+				<Input
+					kind="search"
+					label="Search people"
+					placeholder="Name, city or what they do"
+					bind:value={query}
+				/>
+			{/if}
 
-			{#if status === 'error'}
+			{#if view === NEAR}
+				<MembersNear />
+			{:else if status === 'error'}
 				<EmptyState icon="refresh" title="People didn’t load" note="Try again in a moment.">
 					{#snippet action()}<Button onclick={load}>Try again</Button>{/snippet}
 				</EmptyState>

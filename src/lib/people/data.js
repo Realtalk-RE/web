@@ -1,6 +1,6 @@
 import { cached } from '#lib/cache.js';
 import { getPublicProfile, listFeed, listFollowing, searchPeople } from '#lib/forums/api.js';
-import { cityAt, resolveCity } from '#lib/places/cities.js';
+import { resolveCity } from '#lib/connect/cities.js';
 import { placeFor } from '#lib/places/places.js';
 import { FOLLOWING, FOR_YOU } from './people.js';
 
@@ -8,7 +8,6 @@ const PAGE = 50;
 const MAX_PEOPLE = 150;
 const LOOKUPS_AT_ONCE = 5;
 const LOCATION_TTL_MS = 10 * 60_000;
-const LOCATION_TIMEOUT_MS = 10_000;
 const RECENT_POSTS = 100;
 
 const withMarketCity = (person) => ({
@@ -65,17 +64,3 @@ export async function findCities(people) {
 }
 
 export const loadRecentPosts = () => listFeed({ limit: RECENT_POSTS });
-
-export function cityFromBrowser() {
-	return new Promise((resolve, reject) => {
-		if (typeof navigator === 'undefined' || !navigator.geolocation) {
-			reject(new Error('unsupported'));
-			return;
-		}
-		navigator.geolocation.getCurrentPosition(
-			({ coords }) => resolve(cityAt({ lat: coords.latitude, lon: coords.longitude })),
-			reject,
-			{ timeout: LOCATION_TIMEOUT_MS }
-		);
-	});
-}

@@ -1,13 +1,14 @@
 <script>
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { PAGES } from '#lib/nav.js';
-	import { FOLLOWING, FOR_YOU, PROFESSIONS, peopleHref } from './people.js';
+	import { FOLLOWING, FOR_YOU, NEAR, PROFESSIONS, peopleHref } from './people.js';
 
 	let { view, city = '', counts = null, signedIn = false } = $props();
 
 	const mine = $derived([
 		{ id: FOR_YOU, label: 'For you', icon: 'star' },
-		...(signedIn ? [{ id: FOLLOWING, label: 'Following', icon: 'bell' }] : [])
+		...(signedIn ? [{ id: FOLLOWING, label: 'Following', icon: 'bell' }] : []),
+		{ id: NEAR, label: 'Near you', icon: 'pin' }
 	]);
 </script>
 

@@ -5,9 +5,9 @@
 	import ListRow from '#lib/components/ListRow/ListRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
-	import { resolveCity, suggestCities } from '#lib/places/cities.js';
+	import { resolveCity, suggestCities } from '#lib/connect/cities.js';
 	import { notify } from '#lib/toast/toast.svelte.js';
-	import { cityFromBrowser } from './data.js';
+	import { cityFromBrowser } from '#lib/connect/data.js';
 
 	let { city = null, onpick } = $props();
 

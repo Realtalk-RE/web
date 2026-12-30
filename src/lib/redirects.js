@@ -13,7 +13,7 @@ export const REDIRECTS = {
 		'/podcasts',
 	'/blog': '/',
 	'/freebies': '/guides',
-	'/connect': '/people'
+	'/connect': '/events'
 };
 
 export function redirectFor(pathname) {

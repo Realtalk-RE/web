@@ -1,8 +1,9 @@
-import { NEAR_MILES, milesFrom, resolveCity } from '#lib/places/cities.js';
+import { NEAR_MILES, milesFrom, resolveCity } from '#lib/connect/cities.js';
 import { ROLES, roleLabel } from '#lib/squad/squad.js';
 
 export const FOR_YOU = 'for-you';
 export const FOLLOWING = 'following';
+export const NEAR = 'near';
 export const ROWS_PER_CARD = 4;
 export const SUGGESTED_PER_DEAL = 6;
 export const DEALS_SHOWN = 3;
@@ -23,7 +24,8 @@ export function viewFrom(value) {
 
 export function peopleHref({ view = FOR_YOU, city = '' } = {}) {
 	const params = new URLSearchParams();
-	if (view !== FOR_YOU) params.set('show', view);
+	if (view === NEAR) params.set('near', 'me');
+	else if (view !== FOR_YOU) params.set('show', view);
 	if (city) params.set('city', city);
 	const query = params.toString();
 	return query ? `/people?${query}` : '/people';

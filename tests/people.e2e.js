@@ -113,7 +113,17 @@ test('the lists, search and place narrow who shows', async ({ page }) => {
 	await expect(main.getByText('Noor')).toHaveCount(0);
 });
 
-test('the old Connect address opens People', async ({ page }) => {
-	await openPeople(page, SIZES[1], '/connect');
-	await expect(page).toHaveURL(/\/people$/);
+test('Near you keeps the members by city list inside People', async ({ page }) => {
+	await openPeople(page, SIZES[1], '/people?near=me&city=Austin%2C+TX');
+	const main = page.getByRole('main');
+	await expect(main.getByRole('heading', { name: 'Members near Austin' })).toBeVisible();
+	await expect(main.getByRole('region', { name: 'Members near you' })).toContainText('Beth');
+	await expect(main.getByRole('link', { name: 'Near you' })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
+	if (SHOTS) await page.screenshot({ path: `${SHOTS}/people-near.png` });
+	await main.getByRole('link', { name: 'For you' }).click();
+	await expect(page).toHaveURL(/\/people(\?city=Austin.*)?$/);
+	await expect(main.getByRole('searchbox', { name: 'Search people' })).toBeVisible();
 });

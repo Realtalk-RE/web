@@ -53,6 +53,9 @@ export async function handle({ event, resolve }) {
 	if (isResearch(event.url.pathname)) return serveResearch(event, apiOrigin());
 	if (event.url.pathname.startsWith(API_PREFIX)) return proxyToApi(event);
 	const moved = redirectFor(event.url.pathname);
-	if (moved) return new Response(null, { status: 301, headers: { location: moved } });
+	if (moved) {
+		const location = moved.includes('?') ? moved : moved + event.url.search;
+		return new Response(null, { status: 301, headers: { location } });
+	}
 	return resolve(event);
 }

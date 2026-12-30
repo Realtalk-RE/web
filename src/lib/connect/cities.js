@@ -1,6 +1,6 @@
 import { STATES } from '#lib/learn/markets/quiz.js';
-import { placeFor, places } from './places.js';
-import { mentionsWholeWord, placeLabelled } from './resolve.js';
+import { placeFor, places } from '#lib/places/places.js';
+import { mentionsWholeWord, placeLabelled } from '#lib/places/resolve.js';
 
 export const NEAR_MILES = 100;
 const EARTH_RADIUS_MILES = 3959;
@@ -78,4 +78,15 @@ export function cityAt(center) {
 		.map((place) => ({ place, miles: milesBetween(center, place.center) }))
 		.sort((a, b) => a.miles - b.miles)[0];
 	return nearest.miles <= NEAR_MILES ? { ...cityOf(nearest.place), center } : null;
+}
+
+export function splitByDistance(items, city) {
+	const placed = items
+		.map((item) => ({ ...item, miles: milesFrom(city, item.city) }))
+		.filter((item) => item.miles !== null)
+		.sort((a, b) => a.miles - b.miles);
+	return {
+		near: placed.filter((item) => item.miles <= NEAR_MILES),
+		far: placed.filter((item) => item.miles > NEAR_MILES)
+	};
 }

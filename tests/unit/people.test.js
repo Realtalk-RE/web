@@ -7,6 +7,7 @@ import {
 	matchesWords,
 	mergePeople,
 	mostActive,
+	NEAR,
 	mostFollowed,
 	needsLabel,
 	peopleHref,
@@ -14,7 +15,7 @@ import {
 	suggestForDeals,
 	viewFrom
 } from '../../src/lib/people/people.js';
-import { resolveCity } from '../../src/lib/places/cities.js';
+import { resolveCity } from '../../src/lib/connect/cities.js';
 import { redirectFor } from '../../src/lib/redirects.js';
 
 const person = (handle, over = {}) => ({
@@ -31,9 +32,9 @@ const inPhoenix = { city: resolveCity('Phoenix, AZ') };
 const NO_SQUAD = { members: [], sent: [] };
 const deal = { id: 'd1', address: '55 Pine St, Phoenix, AZ 85013' };
 
-test('the old Connect address opens People', () => {
-	assert.equal(redirectFor('/connect'), '/people');
-	assert.equal(redirectFor('/connect/'), '/people');
+test('Connect opens Events, and Near you keeps its place', () => {
+	assert.equal(redirectFor('/connect'), '/events');
+	assert.equal(peopleHref({ view: NEAR, city: 'Austin, TX' }), '/people?near=me&city=Austin%2C+TX');
 });
 
 test('an unknown list falls back to For you', () => {
