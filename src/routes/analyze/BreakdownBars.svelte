@@ -56,8 +56,8 @@
 		if (!chart || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		stage = 'waiting';
 		const watcher = new IntersectionObserver(
-			([entry]) => {
-				if (!entry.isIntersecting) return;
+			(entries) => {
+				if (!entries.at(-1).isIntersecting) return;
 				stage = 'playing';
 				watcher.disconnect();
 			},

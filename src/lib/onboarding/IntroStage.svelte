@@ -30,7 +30,9 @@
 	const playing = $derived(!still && !paused && inView && pageVisible);
 
 	$effect(() => {
-		const observer = new IntersectionObserver(([entry]) => (inView = entry.isIntersecting));
+		const observer = new IntersectionObserver(
+			(entries) => (inView = entries.at(-1).isIntersecting)
+		);
 		observer.observe(stage);
 		return () => observer.disconnect();
 	});

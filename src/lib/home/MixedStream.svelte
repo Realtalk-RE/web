@@ -114,7 +114,7 @@
 		loading;
 		const observer = new IntersectionObserver(
 			(entries) => {
-				if (entries[0].isIntersecting && started && !loading) next();
+				if (entries.at(-1).isIntersecting && started && !loading) next();
 			},
 			{ root: scrollParent(sentinel), rootMargin: PRELOAD_BELOW_AND_CATCH_UP_ABOVE }
 		);
