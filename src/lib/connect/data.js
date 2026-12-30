@@ -11,7 +11,7 @@ import {
 import { findNearMe } from '#lib/learn/markets/data.js';
 import { placeFor } from '#lib/places/places.js';
 import { cityAt, resolveCity } from './cities.js';
-import { meetupBody, toMeetup, upcomingMeetups } from './meetups.js';
+import { meetupBody, toMeetup } from './meetups.js';
 
 const PAGE = 50;
 const MAX_MEMBERS = 150;
@@ -59,7 +59,8 @@ export async function loadMembers() {
 	return placed.sort((a, b) => a.handle.localeCompare(b.handle));
 }
 
-export const loadMeetups = async () => upcomingMeetups(await listFeed({ limit: MEETUP_POSTS }));
+export const loadMeetups = async () =>
+	(await listFeed({ limit: MEETUP_POSTS })).map(toMeetup).filter(Boolean);
 
 export async function startMeetup(draft) {
 	await ensureProfile();
@@ -74,7 +75,7 @@ export async function startMeetup(draft) {
 	return toMeetup(post);
 }
 
-export async function setInterested(meetup, on) {
+export async function setGoing(meetup, on) {
 	return toMeetup(await setReaction(meetup.id, on ? 'like' : ''));
 }
 

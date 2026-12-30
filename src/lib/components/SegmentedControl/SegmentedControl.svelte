@@ -1,4 +1,6 @@
 <script>
+	import Icon from '../Icon/Icon.svelte';
+
 	let {
 		options = [],
 		active = '',
@@ -61,9 +63,11 @@
 			aria-pressed={option.id === active}
 			class="rt-segmented__option"
 			class:rt-segmented__option--active={option.id === active}
+			aria-label={option.icon ? option.label : undefined}
+			title={option.icon ? option.label : undefined}
 			onclick={() => onchange?.(option.id)}
 		>
-			{option.label}
+			{#if option.icon}<Icon name={option.icon} size={20} />{:else}{option.label}{/if}
 		</button>
 	{/each}
 </div>
@@ -114,6 +118,9 @@
 
 	.rt-segmented__option {
 		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 		flex: 1 0 0;
 		min-width: max-content;
 		height: 2.5rem;

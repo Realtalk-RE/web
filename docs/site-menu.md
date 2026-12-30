@@ -131,3 +131,18 @@ David, The One Brokerage and Coast to Coast Getaways (marked as David Greene com
   posted deal, with a count of how many are posted.
 - After posting, the member sees a Feedback process complete button under their post and on their profile. It ticks the Offer step (its pop-up reads "Let’s get ready to write an offer!") and moves the deal to Offer.
 - The profile shows What you're working on: the watchlist, deals in the forums, comments on their posts, deals in Offer, Escrow and Post closing, and upcoming webinars.
+
+## Events
+
+The Events tab (`/events`) replaced Connect. Old `/connect` links redirect to it, and its members-by-city
+search moved to People, under Near you (`/people?near=me`).
+
+- Events are still forum posts that start with `Meetup:` (`src/lib/connect/meetups.js`). A property tour or
+  coffee adds a `Type:` line; a post without one is a meetup.
+- The page shows a timeline by day, filters with counts, Cards and List views, a calendar and a map of the
+  cities. The filtering lives in `src/lib/connect/events.js`.
+- "Going" is a like on the post, so the API gives a count but not names. A card shows only the member's own
+  avatar beside it.
+- Posts carry no event photo, so a card shows the city's photo, credited in the event pop-up. A city without
+  one shows an icon.
+- Past reaches back only as far as the latest 100 forum posts the page loads.

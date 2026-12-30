@@ -337,6 +337,7 @@
 							</ul>
 						{:else if panel === 'add-property'}
 							<AddPropertyForm
+								requireZillow
 								onlookup={lookupProperty}
 								onsave={addProperty}
 								onuploadphoto={uploadPropertyPhoto}
