@@ -79,6 +79,7 @@ const PAGES = [
 	'/services',
 	'/site-map',
 	'/terms',
+	'/testing',
 	'/topics/local',
 	'/topics/rates',
 	'/trust',

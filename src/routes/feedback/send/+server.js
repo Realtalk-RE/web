@@ -1,8 +1,11 @@
 import { json } from '@sveltejs/kit';
 import { FEEDBACK_WEBHOOK_URL } from '$app/env/private';
+import { TESTING } from '#lib/testing/mode.js';
+import { cleanDetails, noteText } from '#lib/testing/note.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_MESSAGE = 2000;
+const MAX_MESSAGE = TESTING ? 6000 : 2000;
+const MAX_TRIES = TESTING ? 300 : 5;
 const tries = new Map();
 
 function tooMany(ip) {
@@ -11,7 +14,7 @@ function tooMany(ip) {
 	recent.push(now);
 	if (tries.size > 5000) tries.clear();
 	tries.set(ip, recent);
-	return recent.length > 5;
+	return recent.length > MAX_TRIES;
 }
 
 export async function POST({ request, getClientAddress }) {
@@ -32,13 +35,16 @@ export async function POST({ request, getClientAddress }) {
 	const email = String(body?.email ?? '')
 		.trim()
 		.toLowerCase();
-	const page = String(body?.page ?? '').slice(0, 200);
+	const details = cleanDetails(body);
 	if (message.length < 3) {
 		return json({ error: 'Tell us what happened.', field: 'message' }, { status: 400 });
 	}
 	if (message.length > MAX_MESSAGE) {
 		return json(
-			{ error: 'That is too long. Keep it under 2,000 characters.', field: 'message' },
+			{
+				error: `That is too long. Keep it under ${MAX_MESSAGE.toLocaleString('en-US')} characters.`,
+				field: 'message'
+			},
 			{ status: 400 }
 		);
 	}
@@ -54,10 +60,10 @@ export async function POST({ request, getClientAddress }) {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
-				text: `RealTalk feedback\n${message}\n\nFrom: ${email || 'not given'}\nPage: ${page || 'not given'}`,
+				text: noteText({ message, email, ...details }),
 				message,
 				email,
-				page
+				...details
 			})
 		});
 		if (!res.ok) throw new Error(`webhook ${res.status}`);

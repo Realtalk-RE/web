@@ -4,6 +4,7 @@
 	import { alerts, watchAlerts } from '#lib/forums/alerts.svelte.js';
 	import { signInHref } from '#lib/auth';
 	import { BETA, feedbackHref } from '#lib/beta.js';
+	import { TESTING } from '#lib/testing/mode.js';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -23,6 +24,8 @@
 	import { brief, setLive } from '#lib/brief/player.svelte.js';
 	import { calcFocus, quietBrief } from '#lib/calcFocus.svelte.js';
 	import { openRail } from '#lib/rail.svelte.js';
+
+	const TESTING_LINK = { label: 'See what to test', href: '/testing' };
 
 	const ctx = useClerkContext();
 
@@ -176,8 +179,16 @@
 >
 	<Masthead
 		variant="desktop"
-		banner={BETA ? 'Every feature is free while we test.' : ''}
-		bannerLink={BETA ? { label: 'Send feedback', href: feedbackHref(page.url.pathname) } : null}
+		banner={TESTING
+			? 'Testing is on. Right-click anything to comment.'
+			: BETA
+				? 'Every feature is free while we test.'
+				: ''}
+		bannerLink={TESTING
+			? TESTING_LINK
+			: BETA
+				? { label: 'Send feedback', href: feedbackHref(page.url.pathname) }
+				: null}
 		{sections}
 		{active}
 		{account}
@@ -211,7 +222,8 @@
 	<div class="site-header__bar">
 		<Masthead
 			variant="mobile"
-			banner={BETA ? 'Beta: every feature is free while we test.' : ''}
+			banner={TESTING ? 'Testing is on.' : BETA ? 'Beta: every feature is free while we test.' : ''}
+			bannerLink={TESTING ? TESTING_LINK : null}
 			search={{ href: '/search', current: page.url.pathname === '/search' }}
 			profile={{
 				href: '/me/profile',

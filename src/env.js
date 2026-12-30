@@ -16,6 +16,12 @@ export const variables = defineEnvVars({
 		public: true,
 		...optional('Stripe Price ID for the yearly membership. Read at runtime, not at build.')
 	},
+	PUBLIC_TESTING: {
+		public: true,
+		...optional(
+			'Set to "on" to open beta testing: the /testing list, the right-click comment box and the testing banner. Remove it or set "off" to close it. Read at runtime, not at build.'
+		)
+	},
 	KIT_API_KEY: optional(
 		'Kit v4 API key. The Behind the Shine signup (/behind-the-shine/subscribe) saves subscribers to Kit with it.'
 	),
