@@ -1,6 +1,7 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
 	import { featureOn } from '#lib/features.js';
+	import AlertsPanel from '#lib/AlertsPanel.svelte';
 	import { alerts, watchAlerts } from '#lib/forums/alerts.svelte.js';
 	import { signInHref } from '#lib/auth';
 	import { BETA, feedbackHref } from '#lib/beta.js';
@@ -43,6 +44,7 @@
 		return () => clearTimeout(timer);
 	});
 
+	let mounted = $state(false);
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
 
@@ -76,6 +78,9 @@
 		window.addEventListener('scroll', trackScroll, { passive: true });
 		return () => window.removeEventListener('scroll', trackScroll);
 	});
+
+	const waiting = $derived(reminders.due.length + alerts.posts.length);
+	const showBell = $derived(!!ctx.auth?.userId || (mounted && reminders.all.length > 0));
 
 	const account = $derived(ctx.auth?.userId ? 'metered' : 'signedOut');
 	const userId = $derived(ctx.auth?.userId);
@@ -160,12 +165,19 @@
 		goto('/');
 	}
 
-	onMount(startReminders);
+	onMount(() => {
+		startReminders();
+		mounted = true;
+	});
 
 	$effect(() => {
 		if (userId && featureOn('notifications')) return watchAlerts();
 	});
 </script>
+
+{#snippet alertsPanel(close, sheet)}
+	<AlertsPanel signedIn={!!userId} {sheet} onclose={close} />
+{/snippet}
 
 <div
 	class="site-header site-header--desktop"
@@ -194,11 +206,8 @@
 		onprofile={() => goto(profilePath(me.handle))}
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
-		alerts={reminders.due.length + alerts.posts.length}
-		onalerts={() =>
-			goto(
-				!alerts.posts.length && reminders.due.length ? '/me/profile#reminders' : '/me/notifications'
-			)}
+		alerts={waiting}
+		alertsPanel={showBell ? alertsPanel : undefined}
 	>
 		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>
@@ -223,6 +232,8 @@
 			{sections}
 			{active}
 			{live}
+			alerts={waiting}
+			alertsPanel={showBell ? alertsPanel : undefined}
 			onrail={openRail}
 			onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		/>

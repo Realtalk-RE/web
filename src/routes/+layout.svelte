@@ -14,6 +14,7 @@
 	import { rail } from '#lib/rail.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import DealsSync from '#lib/vault/DealsSync.svelte';
+	import RemindersSync from '#lib/vault/RemindersSync.svelte';
 	import MemberSync from '#lib/MemberSync.svelte';
 	import { load as loadBrief } from '#lib/brief/player.svelte.js';
 	import FloatingBrief from '#lib/brief/FloatingBrief.svelte';
@@ -146,6 +147,7 @@
 <ClerkProvider>
 	<GuestDoorsSync />
 	<DealsSync />
+	<RemindersSync />
 	<MemberSync />
 	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<GuestGate />

@@ -25,7 +25,7 @@
 	}
 </script>
 
-<div class="toast-host">
+<div class="toast-host" class:toast-host--top={toast?.icon === 'bell'}>
 	<Toast
 		message={toast?.message ?? ''}
 		duration={0}
@@ -50,6 +50,13 @@
 	}
 	.toast-host > :global(*) {
 		pointer-events: auto;
+	}
+	@media (min-width: 768px) {
+		.toast-host--top {
+			top: calc(var(--header-bottom, 0px) + var(--rt-space-4));
+			bottom: auto;
+			justify-content: flex-end;
+		}
 	}
 	@media (max-width: 767px) {
 		.toast-host {

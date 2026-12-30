@@ -5,6 +5,7 @@
 	import LiveRoom from '../LiveRoom/LiveRoom.svelte';
 	import Ticker from '../Ticker/Ticker.svelte';
 	import Pager from '../Pager/Pager.svelte';
+	import AlertsBell from './AlertsBell.svelte';
 	import MastheadAccount from './MastheadAccount.svelte';
 	import { measureTabs, slideTabs } from './tabMotion.js';
 	import { untrack } from 'svelte';
@@ -20,6 +21,7 @@
 		avatar = '',
 		avatarSeed = '',
 		alerts = 0,
+		alertsPanel,
 		squadInvites = 0,
 		market = '',
 		live = null,
@@ -184,6 +186,7 @@
 						<Icon name="search" size={20} />
 					</a>
 				{/if}
+				{#if alertsPanel}<AlertsBell compact {alerts} panel={alertsPanel} />{/if}
 				{#if profile}
 					<a
 						class="rt-masthead__maction"
@@ -258,6 +261,7 @@
 				{avatar}
 				{avatarSeed}
 				{alerts}
+				{alertsPanel}
 				{squadInvites}
 				{onsignin}
 				{onsubscribe}

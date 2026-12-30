@@ -250,9 +250,9 @@
 		<div class="board__start board__start--end">
 			<span class="board__start-text">
 				<b>Ready to start?</b>
-				<span>Add your first property to Track.</span>
+				<span>Add your first property to your Watchlist.</span>
 			</span>
-			<Button variant="primary" size="large" href="/track"
+			<Button variant="primary" size="large" href="/watchlist"
 				>Start my pipeline <Icon name="arrow-right" size={20} /></Button
 			>
 		</div>
