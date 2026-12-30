@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findCalculator } from '#lib/calculators/index.js';
 import { loanFor } from '#lib/calculators/loan.js';
-import { profitByYear, profitView } from '../../src/routes/analyze/profitModel.js';
+import { flowSteps, profitByYear, profitView } from '../../src/routes/analyze/profitModel.js';
 
 const values = {
 	taxState: 'OH',
@@ -97,4 +97,21 @@ test('the profit line adds the loan paid down on top of the cash kept', () => {
 	const line = profitByYear({ monthly: 100, loan: 135000, rate: 6.75, payment: 875.61 });
 	assert.equal(line.kept[10], 12000);
 	near(line.owned[10] - line.kept[10], 19844);
+});
+
+test('each cost in the money flow starts where the last one ended', () => {
+	const steps = flowSteps(viewOf('cash-flow'));
+	assert.deepEqual([steps[0].key, steps[0].start, steps[0].end], ['income', 0, 100]);
+	assert.equal(steps[1].start, 0);
+	for (let i = 2; i < steps.length; i++) near(steps[i].start, steps[i - 1].end);
+	near(steps.at(-1).end, 100);
+});
+
+test('a loss in the money flow covers what the income could not pay', () => {
+	const steps = flowSteps(viewOf('cash-flow', { ...values, rent: '900' }));
+	const loss = steps.at(-1);
+	assert.equal(loss.key, 'loss');
+	near(loss.start, steps[0].end);
+	near(loss.end, 100);
+	near(steps.at(-2).end, 100);
 });

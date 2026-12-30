@@ -765,8 +765,10 @@ result, so the profit, the parts and the ring always add up.
   **Profit on paper**: the value after rehab minus everything it cost, before any sale, with the
   cash left in the deal under Important numbers. Better Than Cash Flow shows the total over the
   years held. A loss says Loss, in red.
-- **Where the money goes** splits the income into Loan, Bills, Set aside and Profit, or
-  Purchase, Rehab, Fees and Profit on Flip and BRRRR.
+- **Money flow** starts with the whole income, then each bar starts where the last one ended:
+  Loan, Bills, Set aside and Profit, or Purchase, Rehab, Fees and Profit on Flip and BRRRR. A
+  loss is a red bar over the part the income couldn't pay. Better Than Cash Flow uses the same
+  bars for the parts that make up its total.
 - **The ring** is money in against money out.
 - **Profit over 10 years** holds rent and bills at today's numbers. Solid is the cash kept,
   dotted adds the loan paid down. Flip and Better Than Cash Flow have no line.

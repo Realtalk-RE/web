@@ -53,6 +53,25 @@ function withProfit(parts, lead, profit) {
 		.map((part) => ({ ...part, share: lead > 0 ? (part.amount / lead) * 100 : 0 }));
 }
 
+export function flowSteps({ income, parts }) {
+	let spent = 0;
+	const steps = parts.map((part) => {
+		const from = part.key === 'loss' ? income.amount : spent;
+		spent = from + part.amount;
+		return { ...part, from, to: spent };
+	});
+	const most = Math.max(income.amount, ...steps.map((step) => step.to)) || 1;
+	const at = (amount) => (amount / most) * 100;
+	return [{ key: 'income', ...income, share: 100, from: 0, to: income.amount }, ...steps].map(
+		({ from, to, ...step }, i, all) => ({
+			...step,
+			start: at(from),
+			end: at(to),
+			drop: at(all[i + 1]?.from ?? to)
+		})
+	);
+}
+
 export function profitByYear({ monthly, loan = 0, rate = 0, payment = 0, years = PROFIT_YEARS }) {
 	const at = Array.from({ length: years + 1 }, (_, year) => year * MONTHS);
 	const kept = at.map((months) => monthly * months);

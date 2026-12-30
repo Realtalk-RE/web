@@ -1,11 +1,11 @@
 <script>
 	import { money } from '#lib/components/Calculator/cashFlow.js';
+	import { flowSteps } from './profitModel.js';
 
 	let { view, units = [], mode = 'rent', facts = null } = $props();
 
 	const LEVEL = 1.25;
 	const out = $derived(view.flow?.out ?? 0);
-	const lead = $derived(view.income);
 	const source = $derived.by(() => {
 		if (mode === 'short-term' && facts?.nightly)
 			return `${money(facts.nightly)} a night × ${Math.round(facts.occ)}% booked, about ${Math.round((365 / 12) * (facts.occ / 100))} nights a month`;
@@ -43,9 +43,8 @@
 	const unitSum = $derived(
 		units.length > 1 ? units.map((unit) => `${unit.label} ${money(unit.amount)}`).join(' + ') : ''
 	);
-	const tracks = $derived(
-		view.parts.map((part) => `minmax(var(--stack-least), ${Math.max(part.share, 1)}fr)`).join(' ')
-	);
+	const detail = $derived([unitSum, source].filter(Boolean).join(' · '));
+	const steps = $derived(flowSteps(view));
 	const percent = (share) => `${share >= 10 ? Math.round(share) : share.toFixed(1)}%`;
 	const amountOf = (part) => `${part.key === 'loss' ? '−' : ''}${money(part.amount)}`;
 </script>
@@ -53,14 +52,9 @@
 <div class="stack">
 	<div>
 		<p class="stack__title">
-			{#if view.flow}Where the {money(lead.amount)}{view.per} goes{:else}Where it comes from{/if}
+			{view.flow ? 'Money flow' : 'Where it comes from'}
 		</p>
-		{#if view.flow}
-			<p class="stack__source">
-				{[mode === 'brrrr' ? lead.label : '', unitSum, source].filter(Boolean).join(' · ') ||
-					lead.label}
-			</p>
-		{/if}
+		{#if detail}<p class="stack__source">{detail}</p>{/if}
 	</div>
 	{#if coverage}
 		<div
@@ -84,17 +78,22 @@
 			</p>
 		</div>
 	{/if}
-	<dl class="stack__bar" style:--stack-tracks={tracks}>
-		{#each view.parts as part, i (part.key)}
-			<div class="stack__item stack__item--{part.key}" style:--i={i}>
-				<dt>{part.label}</dt>
-				<dd class="stack__amount" class:stack__amount--loss={part.key === 'loss'}>
-					{amountOf(part)}
-				</dd>
-				<dd class="stack__share">{percent(part.share)}</dd>
+	<dl class="stack__bar">
+		{#each steps as step, i (step.key)}
+			<div class="stack__item stack__item--{step.key}" style:--i={i}>
+				<dt>{step.label}</dt>
 				<dd class="stack__track" aria-hidden="true">
-					<span class="stack__segment" style:--share="{Math.min(part.share, 100)}%"></span>
+					<span
+						class="stack__segment"
+						style:left="{step.start}%"
+						style:width="{step.end - step.start}%"
+					></span>
+					{#if i > 0 && i < steps.length - 1}
+						<span class="stack__drop" style:left="{step.drop}%"></span>
+					{/if}
 				</dd>
+				<dd class="stack__amount">{amountOf(step)}</dd>
+				<dd class="stack__share">{percent(step.share)}</dd>
 			</div>
 		{/each}
 	</dl>
@@ -126,53 +125,47 @@
 		color: var(--rt-ink-2);
 	}
 	.stack__bar {
-		--stack-least: 6rem;
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--rt-space-4) var(--rt-space-2);
+		grid-template-columns: fit-content(7rem) minmax(0, 1fr) auto auto;
+		grid-auto-rows: minmax(var(--rt-space-6), 1fr);
+		align-items: center;
+		column-gap: var(--rt-space-3);
 	}
 	.stack__item {
 		--tone: var(--rt-ink-2);
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		column-gap: var(--rt-space-2);
-		min-width: 0;
+		display: contents;
 	}
 	.stack__item dt {
-		order: 1;
-		grid-column: 1 / -1;
 		color: var(--rt-ink-2);
 	}
 	.stack__track {
-		order: 2;
-		grid-column: 1 / -1;
-		height: var(--rt-space-1);
-		margin-block: var(--rt-space-1);
-		background: repeating-linear-gradient(
-			90deg,
-			color-mix(in srgb, var(--tone) 40%, transparent) 0 1px,
-			transparent 1px 3px
-		);
+		position: relative;
+		align-self: stretch;
 	}
 	.stack__segment {
-		display: block;
-		width: var(--share);
-		height: 100%;
+		position: absolute;
+		top: calc(50% - var(--rt-space-1));
+		min-width: 2px;
+		height: var(--rt-space-2);
+		border-radius: var(--rt-radius-pill);
 		background: var(--tone);
 		transform-origin: left;
 	}
+	.stack__drop {
+		position: absolute;
+		top: calc(50% + var(--rt-space-1));
+		height: calc(100% - var(--rt-space-2));
+		border-left: 1px dotted var(--rt-ink-2);
+	}
 	.stack__amount {
-		order: 3;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
+		text-align: right;
 		font-weight: var(--rt-weight-semibold);
 	}
 	.stack__share {
-		order: 4;
-		align-self: center;
+		text-align: right;
 	}
-	.stack .stack__amount--loss {
-		color: var(--rt-error);
+	.stack__item--income {
+		--tone: var(--rt-ink);
 	}
 	.stack__item:is(.stack__item--loan, .stack__item--buy, .stack__item--pillar-1) {
 		--tone: var(--rt-blue);
@@ -192,42 +185,18 @@
 	.stack__item--loss {
 		--tone: var(--rt-error);
 	}
-	@container (min-width: 28rem) {
-		.stack__bar:not(:has(> :nth-child(5))) {
-			grid-template-columns: var(--stack-tracks);
+	.stack__item--profit .stack__amount {
+		color: var(--rt-up);
+	}
+	.stack__item--loss .stack__amount {
+		color: var(--rt-error);
+	}
+	@container (max-width: 24rem) {
+		.stack__bar {
+			grid-template-columns: fit-content(6rem) minmax(0, 1fr) auto;
 		}
-		.stack__bar:has(> :nth-child(5)) {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-		.stack__bar:not(:has(> :nth-child(5))) .stack__item {
-			grid-template-rows: auto auto 1fr auto;
-			min-height: calc(var(--rt-space-8) * 2);
-			border-left: 1px solid var(--tone);
-		}
-		.stack__bar:not(:has(> :nth-child(5))) :is(.stack__amount, .stack__share, dt) {
-			padding-inline: var(--rt-space-2);
-		}
-		.stack__bar:not(:has(> :nth-child(5))) .stack__amount {
-			order: 0;
-			grid-column: 1 / -1;
-		}
-		.stack__bar:not(:has(> :nth-child(5))) dt {
-			order: 2;
-			align-self: end;
-			white-space: nowrap;
-		}
-		.stack__bar:not(:has(> :nth-child(5))) .stack__share {
-			order: 1;
-			grid-column: 1 / -1;
-			align-self: start;
-		}
-		.stack__bar:not(:has(> :nth-child(5))) .stack__track {
-			order: 3;
-			height: var(--rt-space-2);
-			margin-bottom: 0;
-		}
-		.stack__bar:not(:has(> :nth-child(5))) .stack__segment {
-			width: 100%;
+		.stack__share {
+			display: none;
 		}
 	}
 	.stack__gauge {
