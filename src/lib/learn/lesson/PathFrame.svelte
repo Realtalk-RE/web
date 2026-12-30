@@ -16,7 +16,6 @@
 		total = 0,
 		loading = false,
 		pinned = false,
-		invite = false,
 		back,
 		action,
 		children,
@@ -57,17 +56,13 @@
 		</aside>
 
 		<div class="subject__path">
-			{#if invite}<div class="subject__invite">{@render action?.()}</div>{/if}
 			{#if pinned}
 				<div class="subject__pin">
 					<UnitHead eyebrow="{done} of {total} lessons" title={name} />
 				</div>
 			{/if}
 			{@render children?.()}
-			<div class="subject__end">
-				{#if disclaimer}<p class="subject__note">{disclaimer}</p>{/if}
-				{#if !loading && !invite}{@render action?.()}{/if}
-			</div>
+			{#if disclaimer}<p class="subject__note subject__end">{disclaimer}</p>{/if}
 		</div>
 	</div>
 	{@render after?.()}
@@ -147,7 +142,6 @@
 		gap: var(--rt-space-7);
 		min-width: 0;
 	}
-	.subject__invite,
 	.subject__pin,
 	.subject__end {
 		display: none;
@@ -176,21 +170,12 @@
 		.subject__path {
 			gap: var(--rt-space-5);
 		}
-		.subject__invite {
-			display: grid;
-		}
 		.subject__pin {
 			display: contents;
 		}
 		.subject__end {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			gap: var(--rt-space-3);
+			display: block;
 			text-align: center;
-		}
-		.subject__end:empty {
-			display: none;
 		}
 	}
 	@media (min-width: 768px) {
