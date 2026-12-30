@@ -484,4 +484,24 @@
 		height: var(--rt-space-6);
 		background: var(--rt-paper);
 	}
+	.onboarding {
+		--picked: color-mix(in srgb, var(--rt-blue) 10%, var(--rt-paper));
+	}
+	.onboarding :global(.rt-calc-progress .rt-calc-progress__bar--on) {
+		background: var(--rt-blue);
+	}
+	.onboarding :global(.rt-choices__option[aria-pressed='true']) {
+		background: var(--picked);
+		box-shadow: inset 0 0 0 2px var(--rt-blue);
+		color: var(--rt-blue-text);
+	}
+	.onboarding :global(.rt-radio-card--selected) {
+		border-color: var(--rt-blue);
+		background: var(--picked);
+		box-shadow: inset 0 0 0 1px var(--rt-blue);
+	}
+	.onboarding :global(.rt-radio-card--selected :is(.rt-radio-card__icon, .rt-radio-card__title)),
+	.onboarding :global(.rt-radio-card--selected .rt-radio-card__subtitle) {
+		color: var(--rt-blue-text);
+	}
 </style>
