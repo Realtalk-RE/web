@@ -1,6 +1,8 @@
 import { formatValue, mortgagePayment } from '#lib/components/Calculator/calculators.js';
+import { LOAN_CLOSING, closingOn } from './loan.js';
 
-const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
+const num = (v, fallback = 0) =>
+	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
 const blank = (v) => v === '' || v == null;
 const money = (v) => formatValue(v, 'money');
 const pct = (v) => formatValue(v, 'percent');
@@ -194,8 +196,8 @@ export const brrrrScaleCalculator = {
 	run(values) {
 		const f = this.figures(values);
 		return {
-			label: 'Each house must appraise for at least',
-			value: f.arv,
+			label: f.loan > 0 ? 'Each house must appraise for at least' : 'You can pay cash, all in, for',
+			value: f.loan > 0 ? f.arv : f.allIn,
 			format: 'money',
 			per: '',
 			up: false,
@@ -244,9 +246,18 @@ export const brrrrScaleCalculator = {
 					]
 				}
 			],
-			totalNote: 'the appraisal each house needs',
+			totalNote: f.loan > 0 ? 'the appraisal each house needs' : 'per deal, with no refinance',
 			ratios: [
-				{ label: 'Buy and rehab for at most', value: f.buyShare, format: 'percent', up: false },
+				...(f.loan > 0
+					? [
+							{
+								label: 'Buy and rehab for at most',
+								value: f.buyShare,
+								format: 'percent',
+								up: false
+							}
+						]
+					: []),
 				{ label: 'Rent each door needs', value: f.rent, format: 'money', up: false },
 				{ label: 'Rent to all-in cost', value: f.rentShare, format: 'percent', up: false }
 			]
@@ -255,6 +266,8 @@ export const brrrrScaleCalculator = {
 	plain(values) {
 		const f = this.figures(values);
 		const pace = `${f.goal} doors in ${f.years} years is about ${f.perYear.toFixed(1)} deals a year, one every ${Math.round(f.monthsApart)} months.`;
+		if (!(f.loan > 0))
+			return `${pace} With ${money(f.cash)} to start, you can pay cash for ${f.goal === 1 ? 'it' : 'every one'} at about ${money(f.allIn)} all in, so you don’t need a refinance. For ${money(f.cashflow)} a month per door, each one needs to rent for about ${money(f.rent)}.`;
 		const start = f.coversFirst
 			? `With ${money(f.cash)} to start, you can leave about ${money(f.leaveIn)} in each deal and still have enough to buy the next one.`
 			: `${money(f.cash)} won’t cover a ${money(f.allIn)} purchase and rehab, so this assumes a hard-money or private lender funds it and you leave about ${money(f.leaveIn)} in each deal.`;
@@ -268,7 +281,6 @@ const COMMERCIAL = {
 	down: 25,
 	rate: 7,
 	amort: 25,
-	closing: 0.03,
 	dscr: 1.25
 };
 
@@ -280,7 +292,7 @@ export const commercialCalculator = {
 		'Retail, office, industrial or 5+ unit apartments: run the numbers the way a commercial lender and buyer will.',
 	icon: 'perspective',
 	title: 'Your commercial deal',
-	source: `Vacancy ${COMMERCIAL.vacancy}% and expenses ${COMMERCIAL.expenses}% of collected rent if skipped, ${COMMERCIAL.down}% down, ${COMMERCIAL.amort}-year amortization, closing ${COMMERCIAL.closing * 100}% of price, and lenders’ usual 1.25 DSCR minimum`,
+	source: `Vacancy ${COMMERCIAL.vacancy}% and expenses ${COMMERCIAL.expenses}% of collected rent if skipped, ${COMMERCIAL.down}% down, ${COMMERCIAL.amort}-year amortization, closing ${LOAN_CLOSING}% of the loan, and lenders’ usual 1.25 DSCR minimum`,
 	steps: [
 		step(
 			'price',
@@ -374,7 +386,7 @@ export const commercialCalculator = {
 		const amort = amortEstimated ? COMMERCIAL.amort : Math.max(1, num(values.amort));
 		const loan = price * (1 - down / 100);
 		const debt = mortgagePayment(loan, rate, amort) * 12;
-		const cashIn = price * (down / 100) + price * COMMERCIAL.closing;
+		const cashIn = price * (down / 100) + closingOn(loan, values);
 		const cashFlow = noi - debt;
 		const maxLoan = loanFromPayment(noi / COMMERCIAL.dscr / 12, rate, amort);
 		return {

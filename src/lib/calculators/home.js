@@ -1,9 +1,10 @@
 import { formatValue, mortgagePayment } from '#lib/components/Calculator/calculators.js';
 import { termStep, termYears, estimates } from '#lib/components/Calculator/cashFlow.js';
 import { LOAN_CLOSING, closingOn } from './loan.js';
-import { pmiOn } from './costs.js';
+import { PMI_BANDS, pmiOn } from './costs.js';
 
-const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
+const num = (v, fallback = 0) =>
+	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
 const blank = (v) => v === '' || v == null;
 const money = (v) => formatValue(v, 'money');
 
@@ -36,7 +37,7 @@ export const homeCostCalculator = {
 		'Found a home you love? See what it really costs each month: the mortgage, property tax, insurance, mortgage insurance and HOA, plus the cash to close.',
 	icon: 'heart',
 	title: 'Your home',
-	source: `Mortgage insurance from 0.3% to 0.9% of the loan a year, by down payment, when you put down less than 20%, and closing costs about ${LOAN_CLOSING}% of the loan`,
+	source: `Mortgage insurance from ${PMI_BANDS.at(-1).rate}% to ${PMI_BANDS[0].rate}% of the loan a year, by down payment, when you put down less than 20%, and closing costs about ${LOAN_CLOSING}% of the loan`,
 	steps: [
 		termStep,
 		step(
