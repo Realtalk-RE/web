@@ -278,3 +278,27 @@ test('the return picked on the price bar becomes the Make it work goal', async (
 	await expect(card.locator('dd s').first()).toHaveText('$500,000');
 	await expect(card).toContainText(`To earn ${goal}% on price alone`);
 });
+
+for (const [name, query, changed] of [
+	['cash flow', 'price=330000&rent=2600', 'Purchase price'],
+	['flip', 'method=flip&price=500000&rehab=40000&arv=480000', 'Purchase price']
+])
+	test(`Make it work fixes a ${name} deal and can be undone`, async ({ page }) => {
+		await open(
+			page,
+			`/analyze/cash-flow?address=12+Elm+St&sqft=1600&beds=3&homeBaths=2&down=20&rate=7&term=30&picked=1&${query}`
+		);
+		const button = page.locator('.quick__run').getByRole('button', { name: 'Make it work' });
+		const price = page.locator('.quick__row').filter({ hasText: changed }).first();
+		const before = await price.innerText();
+		await button.click();
+		const sheet = page.getByRole('dialog', { name: 'Make it work' });
+		await expect(sheet.getByRole('heading', { name: 'Now it works.' })).toBeVisible();
+		await sheet.getByRole('button', { name: 'Use these numbers' }).click();
+		await expect(price).not.toHaveText(before, { useInnerText: true });
+		const run = page.locator('.quick__run');
+		await expect(run.getByRole('button', { name: 'Run the numbers' })).toBeVisible();
+		await run.getByRole('button', { name: 'Put my numbers back' }).click();
+		await expect(price).toHaveText(before, { useInnerText: true });
+		await expect(button).toBeVisible();
+	});

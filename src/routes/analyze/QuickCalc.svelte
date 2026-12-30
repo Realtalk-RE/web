@@ -5,7 +5,7 @@
 	import Surface from '#lib/components/Surface/Surface.svelte';
 	import CalculatorShare from '#lib/components/Calculator/CalculatorShare.svelte';
 	import { estimates, money } from '#lib/components/Calculator/cashFlow.js';
-	import { evaluateDeal, fixNumbers, MIN_CASH_FLOW } from './fixNumbers.js';
+	import { evaluateDeal, MIN_CASH_FLOW } from './fixNumbers.js';
 	import { GROWTH_RATE, LENDER_MINIMUM } from '#lib/calculators/dealScore.js';
 	import { moneyRain } from '#lib/components/Confetti/Confetti.svelte';
 	import { goto } from '$app/navigation';
@@ -51,6 +51,8 @@
 	import DealNext from './DealNext.svelte';
 	import FixDeal from './FixDeal.svelte';
 	import { canMakeItWork } from '#lib/calculators/makeItWork.js';
+	import { dealWorks } from '#lib/calculators/priceSlider.js';
+	import { workingDeal } from '#lib/calculators/workingDeal.js';
 	import { addedSpaceValue } from '#lib/calculators/addedSpace.js';
 	import { loanFor } from '#lib/calculators/loan.js';
 	import { takesRentGuess, withRentGuess } from '#lib/calculators/rentGuess.js';
@@ -172,6 +174,7 @@
 	let sheetId = $state('');
 	let pingKey = $state(0);
 	let fix = $state(null);
+	let applied = $state(null);
 	let addressSet = $state(
 		untrack(
 			() => page.url.searchParams.has('picked') || FIELDS.some((f) => !f.options && has(f.key))
@@ -838,33 +841,79 @@
 	);
 
 	const fixLabel = (key) => FIELDS.find((f) => f.key === key)?.name ?? key;
-	const fixFormat = (key, n) => (key === 'price' || key === 'rent' ? money(n) : `${n}%`);
-	const fixHeadline = $derived(
-		fix?.fixed ? 'Here’s a version that works.' : 'Even with fixes, this one is tight.'
-	);
+	const fixFormat = (key, n) => (key === 'rate' || key === 'down' ? `${n}%` : money(n));
+	const fixHeadline = $derived(fix?.fixed ? 'Now it works.' : 'We couldn’t make this one work.');
 	const fixLead = $derived.by(() => {
 		if (!fix) return '';
+		if (!fix.fixed) return 'Even a much lower price falls short. Your numbers haven’t changed.';
 		const names = fix.changes.map((c) => lowerLabel(fixLabel(c.key)));
-		if (!names.length) return 'None of the numbers could move to make this work.';
 		const list =
 			names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
-		return fix.fixed
-			? `Moving ${list} is enough to turn it around.`
-			: `We moved ${list} as far as is realistic and it still falls short.`;
+		return fix.steep
+			? `We changed the ${list}. It takes a price ${Math.round(fix.priceCut * 100)}% under yours, so this one is a long shot.`
+			: `We changed the ${list}. Check that you can really get ${names.length > 1 ? 'these' : 'this'}.`;
 	});
+	const canUndo = $derived(
+		!!applied && Object.entries(applied.patch).every(([key, value]) => values[key] === value)
+	);
 
 	function resetFromSheet() {
 		keyClick();
 		clearEverything();
 	}
 
-	function fixMine() {
-		fix = fixNumbers(values);
-		sheetId = '';
+	function resultRows(next) {
+		if (isCash) {
+			const d = evaluateDeal(next);
+			return [
+				{
+					label: 'Cash flow',
+					text: `${d.r.cashFlow < 0 ? '−' : ''}${money(Math.abs(d.r.cashFlow))}/mo`
+				},
+				{ label: 'Deal score', text: String(d.score.total) }
+			];
+		}
+		const summary = current.run(next);
+		return [
+			{
+				label: summary.label,
+				text: `${formatValue(summary.value, summary.format)}${summary.per ?? ''}`
+			}
+		];
 	}
 
-	function useFixed() {
-		values = { ...values, ...fix.patch };
+	function makeDealWork() {
+		keyClick();
+		sheetId = '';
+		const before = { ...values };
+		const calc = current;
+		const found = workingDeal(calc, before, (next) =>
+			isCash ? evaluateDeal(next).good : dealWorks(calc, next)
+		);
+		const after = resultRows({ ...before, ...found.patch });
+		fix = {
+			...found,
+			results: resultRows(before).map((row, i) => ({
+				label: row.label,
+				before: row.text,
+				after: after[i].text
+			}))
+		};
+		if (!found.fixed) {
+			warning();
+			return;
+		}
+		values = { ...before, ...found.patch };
+		applied = { patch: found.patch, undo: found.undo };
+		runs += 1;
+		finished = true;
+		padOpen = false;
+		success();
+	}
+
+	function undoFix() {
+		if (canUndo) values = { ...values, ...applied.undo };
+		applied = null;
 		fix = null;
 	}
 
@@ -1034,12 +1083,12 @@
 			return [];
 		}
 	});
-	const NO_FIGURE = '–';
 	const listStats = $derived.by(() => {
-		const stat = (label, value, format, bad = value < 0) =>
-			listSummary && Number.isFinite(value)
-				? { label, value: formatValue(value, format), tone: bad ? 'down' : 'up' }
-				: { label, value: NO_FIGURE };
+		const stat = (label, value, format, more = {}) => ({
+			label,
+			value: formatValue(listSummary && Number.isFinite(value) ? value : 0, format ?? 'money'),
+			...more
+		});
 		if (isCash) {
 			const total = totalReturn({
 				cashFlow: r.cashFlow,
@@ -1049,28 +1098,24 @@
 				payment: r.mortgage
 			});
 			return [
-				stat('Cash flow a month', r.cashFlow, 'money'),
 				stat('Cash on cash', cashOnCash, 'percent'),
-				stat('Cap rate', capRate, 'percent'),
-				stat('Total ROI', total, 'percent')
+				stat(
+					`Cash flow (${money(listSummary ? r.cashFlow * 12 : 0).replace('−', '−\u2060')}/yr)`,
+					r.cashFlow,
+					'money'
+				),
+				stat('Total ROI', total, 'percent', { small: true }),
+				stat('Cap rate', capRate, 'percent', { small: true })
 			];
 		}
 		const back = listSummary ? returnOf(methodId) : null;
 		const others = listRatios
 			.filter((row) => !/^cash.on.cash/i.test(row.label))
 			.slice(0, 2)
-			.map((row) => ({
-				...stat(row.label, row.value, row.format),
-				tone: row.value < 0 ? 'down' : ''
-			}));
+			.map((row) => stat(row.label, row.value, row.format, { small: true }));
 		return [
-			stat(
-				listSummary?.label ?? 'Result',
-				listSummary?.value,
-				listSummary?.format,
-				!listSummary?.up
-			),
 			stat(back?.label ?? (methodId === 'flip' ? 'ROI' : 'Cash on cash'), back?.value, 'percent'),
+			stat(listSummary?.label ?? 'Result', listSummary?.value, listSummary?.format),
 			...others
 		];
 	});
@@ -1290,6 +1335,7 @@
 		values = Object.fromEntries(calculator.steps.map((st) => [st.key, st.default ?? '']));
 		sheetId = '';
 		fix = null;
+		applied = null;
 		dealId = '';
 		dealAddress = '';
 		title = '';
@@ -1862,7 +1908,14 @@
 		<TodaysRate calculator={current} bind:values />
 		{#if addressSet || asList}
 			<div class="quick__run">
-				<Button variant="primary" onclick={runNumbers}>Run the numbers</Button>
+				{#if ready && !resultGood}
+					<Button variant="primary" onclick={makeDealWork}>Make it work</Button>
+				{:else}
+					<Button variant="primary" onclick={runNumbers}>Run the numbers</Button>
+				{/if}
+				{#if canUndo}
+					<Button variant="tint" onclick={undoFix}>Put my numbers back</Button>
+				{/if}
 				{#if saved}
 					<Button variant="tint" href={savedHref()}
 						><Icon name="arrow-right" size={18} /> See your deal card</Button
@@ -2154,7 +2207,7 @@
 					aria-label="Reset"
 					onclick={resetFromSheet}><Icon name="back-10" size={24} /></Button
 				>
-				{#if view.good || !view.current}
+				{#if view.good}
 					<Button variant="primary" size="large" onclick={saved ? seeSaved : save}
 						>{saved ? 'See it in Deal funnel' : saveLabel}</Button
 					>
@@ -2165,8 +2218,8 @@
 						aria-label="Share"
 						onclick={shareFromSheet}><Icon name="share" size={24} /></Button
 					>
-				{:else if view.current}
-					<Button variant="primary" size="large" onclick={fixMine}>Fix my numbers</Button>
+				{:else}
+					<Button variant="primary" size="large" onclick={makeDealWork}>Make it work</Button>
 					<Button
 						variant="outline"
 						size="large"
@@ -2183,7 +2236,7 @@
 </Sheet>
 
 <Sheet
-	label="Fix my numbers"
+	label="Make it work"
 	bind:open={
 		() => !!fix,
 		(next) => {
@@ -2198,11 +2251,11 @@
 			</span>
 			<h2 id="quick-fix-title">{fixHeadline}</h2>
 			<p class="quick__sheet-lead">{fixLead}</p>
-			<div class="quick__compare" role="table" aria-label="What you entered and the fixed numbers">
+			<div class="quick__compare" role="table" aria-label="What you entered and what works">
 				<div class="quick__compare-row quick__compare-row--head" role="row">
 					<span role="columnheader"></span>
 					<span role="columnheader">You entered</span>
-					<span role="columnheader">Fixed</span>
+					<span role="columnheader">{fix.fixed ? 'Now' : 'Lowest we tried'}</span>
 				</div>
 				{#each fix.changes as change (change.key)}
 					<div class="quick__compare-row" role="row">
@@ -2211,25 +2264,20 @@
 						<span role="cell" class="quick__compare-new">{fixFormat(change.key, change.to)}</span>
 					</div>
 				{/each}
-				<div class="quick__compare-row quick__compare-row--result" role="row">
-					<span role="rowheader">Cash flow</span>
-					<span role="cell"
-						>{fix.before.r.cashFlow < 0 ? '−' : ''}{money(Math.abs(fix.before.r.cashFlow))}/mo</span
-					>
-					<span role="cell" class="quick__compare-new"
-						>{fix.after.r.cashFlow < 0 ? '−' : ''}{money(Math.abs(fix.after.r.cashFlow))}/mo</span
-					>
-				</div>
-				<div class="quick__compare-row quick__compare-row--result" role="row">
-					<span role="rowheader">Deal score</span>
-					<span role="cell">{fix.before.score.total}</span>
-					<span role="cell" class="quick__compare-new">{fix.after.score.total}</span>
-				</div>
+				{#each fix.results as row (row.label)}
+					<div class="quick__compare-row quick__compare-row--result" role="row">
+						<span role="rowheader">{row.label}</span>
+						<span role="cell">{row.before}</span>
+						<span role="cell" class="quick__compare-new">{row.after}</span>
+					</div>
+				{/each}
 			</div>
 			<div class="quick__sheet-actions quick__sheet-actions--stack">
-				<Button variant="outline" onclick={() => (fix = null)}>Keep mine</Button>
-				<Button variant="primary" disabled={!fix.changes.length} onclick={useFixed}
-					>Use these numbers</Button
+				{#if fix.fixed}
+					<Button variant="outline" onclick={undoFix}>Put my numbers back</Button>
+				{/if}
+				<Button variant="primary" onclick={() => (fix = null)}
+					>{fix.fixed ? 'Use these numbers' : 'Close'}</Button
 				>
 			</div>
 		</div>

@@ -2,8 +2,7 @@ import { cleanNumber, money } from '#lib/components/Calculator/cashFlow.js';
 import { loanBalance } from '#lib/calculators/dealScore.js';
 import { NIGHTS_A_MONTH, STRATEGIES } from '#lib/calculators/more.js';
 
-const TOTALED = ['Income', 'Expenses', 'Set aside'];
-const PURCHASE_KEYS = ['price', 'rate', 'flipRate'];
+const MONTHLY_GROUPS = ['Income', 'Expenses', 'Set aside'];
 const HOUSE_GROUP = 'The house';
 const OF_RENT = ['vacancy', 'maintenance', 'capex', 'management'];
 const DOWN_KEYS = ['down', 'flipDown'];
@@ -110,94 +109,44 @@ export function onceAmount(f, fields, values) {
 	return f.prefix === '$' && !isMonthly(f) ? valueOf(f, values) : 0;
 }
 
-const dash = (amount) => (amount > 0 ? money(amount) : '–');
-const percentOf = (amount, whole) =>
-	amount > 0 && whole > 0 ? `${((amount / whole) * 100).toFixed(1)}%` : '–';
-
-export function cells(kind, f, fields, values) {
-	if (kind === 'monthly') {
-		const amount = monthlyAmount(f, fields, values);
-		return [dash(amount), dash(amount * 12)];
-	}
-	if (f.key === 'pmi') {
-		const monthly = valueOf(f, values);
-		return [monthly > 0 ? `${money(monthly)}/mo` : '–', '–'];
-	}
-	const amount = onceAmount(f, fields, values);
-	return [dash(amount), percentOf(amount, num(values.price))];
+export function sideAmount(f, fields, values) {
+	const amount = OF_RENT.includes(f.key) ? monthlyAmount(f, fields, values) : 0;
+	return amount > 0 ? money(amount) : '';
 }
 
-function kindOf(rows) {
-	if (rows.some((f) => PURCHASE_KEYS.includes(f.key))) return 'once';
-	if (rows.some((f) => isMonthly(f) || f.key === 'adr' || OF_RENT.includes(f.key)))
-		return 'monthly';
-	return rows.some((f) => f.prefix === '$') ? 'once' : 'plain';
+export function subline(f, fields, values) {
+	if (f.key === 'pmi' || OF_RENT.includes(f.key)) return '';
+	const monthly = monthlyAmount(f, fields, values);
+	if (monthly > 0)
+		return isMonthly(f) && f.prefix === '$' ? `${money(monthly * 12)}/yr` : `${money(monthly)}/mo`;
+	const once = isPercent(f) ? onceAmount(f, fields, values) : 0;
+	return once > 0 ? money(once) : '';
 }
 
-export function totals(section, fields, values, loan = null) {
-	if (section.kind === 'monthly' && TOTALED.includes(section.title) && section.rows.length > 1) {
-		const sum = section.rows.reduce((all, f) => all + monthlyAmount(f, fields, values), 0);
-		return [{ label: `Total ${section.title.toLowerCase()}`, cells: [dash(sum), dash(sum * 12)] }];
-	}
-	if (!loan || !section.rows.some((f) => f.key === 'loanClosing')) return [];
-	const price = num(values.price);
-	const cash = section.rows
-		.filter((f) => [...DOWN_KEYS, 'loanClosing', 'points'].includes(f.key))
-		.reduce((all, f) => all + onceAmount(f, fields, values), 0);
-	const payment = price > 0 ? loan.payment + (loan.pmi || 0) : 0;
-	return [
-		{ label: 'Loan amount', cells: [dash(loan.amount), percentOf(loan.amount, price)] },
-		{ label: 'Cash to close', cells: [dash(cash), percentOf(cash, price)] },
-		{
-			label: loan.interestOnly ? 'Interest-only payment' : 'Loan payment',
-			cells: [payment > 0 ? `${money(payment)}/mo` : '–', '–']
-		}
-	];
-}
-
-export function headline(section, fields, values, loan = null) {
-	if (section.kind === 'monthly') {
-		const sum = section.rows.reduce((all, f) => all + monthlyAmount(f, fields, values), 0);
-		return sum > 0 ? `${money(sum)}/mo` : '';
-	}
-	const last = totals(section, fields, values, loan).at(-1);
-	return last && last.cells[0] !== '–' ? last.cells[0] : '';
-}
-
-export function detail(kind, f, fields, values) {
-	if (f.key === 'price' || f.key === 'pmi' || f.options) return '';
-	if (kind === 'monthly') {
-		const amount = monthlyAmount(f, fields, values);
-		if (!(amount > 0)) return '';
-		return isMonthly(f) ? `${money(amount * 12)} a year` : `${money(amount)} a month`;
-	}
-	const amount = onceAmount(f, fields, values);
-	if (!(amount > 0)) return '';
-	if (isPercent(f)) return money(amount);
-	return num(values.price) > 0 ? `${percentOf(amount, num(values.price))} of price` : '';
-}
-
-function inOrder(rows) {
-	const term = rows.find((f) => f.key === 'term');
-	const rest = rows
-		.filter((f) => f !== term)
-		.toSorted((a, b) => (b.key === 'price') - (a.key === 'price'));
-	if (!term) return rest;
-	const after = rest.findIndex((f) => f.key === 'rate') + 1;
-	return rest.toSpliced(after, 0, term);
-}
-
-export function sections(fields, groups = []) {
+export function sections(fields, groups = [], loan = false) {
 	const named = new Map();
 	for (const f of fields) {
-		const title = groups.find((g) => g.keys.includes(f.key))?.label ?? 'Your numbers';
+		if (f.key === 'term' && loan) continue;
+		const group = groups.find((g) => g.keys.includes(f.key))?.label ?? '';
+		const title = MONTHLY_GROUPS.includes(group) ? 'Monthly' : group;
 		if (!named.has(title)) named.set(title, []);
 		named.get(title).push(f);
 	}
 	const house = named.get(HOUSE_GROUP);
 	named.delete(HOUSE_GROUP);
-	if (house) named.set(HOUSE_GROUP, house);
-	return [...named].map(([title, rows]) => ({ title, kind: kindOf(rows), rows: inOrder(rows) }));
+	const list = [...named].map(([title, rows]) => ({
+		title,
+		rows: rows.toSorted((a, b) => (b.key === 'price') - (a.key === 'price'))
+	}));
+	if (house) list.push({ title: HOUSE_GROUP, rows: house });
+	if (!loan || !list.length) return list;
+	const monthly = list.find((s) => s.title === 'Monthly');
+	const home = monthly ?? list.find((s) => s.rows.some((f) => f.key === 'loanClosing')) ?? list[0];
+	const income = groups.find((g) => g.label === 'Income')?.keys ?? [];
+	home.mortgageAfter = monthly
+		? (home.rows.findLast((f) => income.includes(f.key))?.key ?? '')
+		: home.rows.at(-1).key;
+	return list;
 }
 
 export const needsNow = (missing, groups = []) => {

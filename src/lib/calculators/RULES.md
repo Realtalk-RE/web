@@ -30,7 +30,7 @@ expenses is always typed.
 - Every deal type (cash flow, BRRRR, flip, house hack, 2–4 units, short-term, mid-term, Section 8, Better Than Cash Flow) is one calculator at `/analyze/cash-flow`. The type picked, or `?method=` in the address, decides which fields show. Old addresses such as `/analyze/short-term` redirect there with their numbers.
 - The rehab estimator is the only other calculator page. The rest (taxes, max offer, afford, refinance, sell or keep, rent vs. buy, commercial and so on) were removed; their addresses open the one calculator. Their math stays in this folder because saved results and old forum posts read it, so rules below about those pages no longer describe a page.
 - On phones the Cash flow page opens with Keypad and List as full-width tabs right under the site bar, and the calculator types sit under them.
-- List shows one collapsible group per part of the deal, with its monthly total in the header. Groups with a number you must type start open; estimated ones start closed. Each row is a label, its math in gray and one input. A box’s help text and step buttons float at the top only while you’re in it. Every summary (the stats, then the total with a bar per cost) sits under the last group. David chose the bottom; don’t move it up.
+- List opens with a blue summary that stays on screen while you scroll (cash on cash, cash flow with the yearly amount, total ROI, cap rate), then the address, then one row per number with its minus and plus buttons on either side of the box. The loan comes first, then **Monthly** (income, the mortgage with its term, expenses, set aside), then the house. The total with a bar per cost sits under the last row.
 - After a run the page scrolls to the receipt, and the boxes stay open under it: changing a number updates the receipt as you type.
 - Results that feed another calculator get a button that carries the number over (Rehab → BRRRR and Flip).
 - Money shows with commas. On phones each box gets its own row so labels aren't cut off, and "Press Enter for next" is hidden.
@@ -380,6 +380,12 @@ it’s given one.
 - A **Run the numbers** button sits under the last box on the Cash flow page
   (every tab). It opens the result for the numbers in the boxes and refreshes
   Make it work; with a box still empty it jumps to that box instead.
+- When every box is filled and the deal doesn't work, that same button says **Make it
+  work**, and so does the one in the verdict window. Tapping it changes the numbers right
+  away (`workingDeal.js`), then shows what changed. It moves price, rent, rate and down
+  payment a little at a time (up to 15%, 15%, 1 point and 10 points), and only cuts the
+  price further when that isn't enough, saying so. Flip and BRRRR move the price only.
+  **Put my numbers back** undoes it. It is free; the Elite panel in section 13 is separate.
 - BRRRR: **Going in**, **The loan**, **The refi** (value after rehab, months to the
   refi, refi loan, **Refi rate** at 7.25% on a 30-year loan, **Refi closing costs**
   at 2% of the refi loan, live until typed), then the rental questions shared with
@@ -648,8 +654,8 @@ box to change it. Switching tabs answers again at that tab's suggestion.
     cash flow becomes.
   - **A mix** (cash flow only): a lower offer plus a 2% seller credit spent on
     points.
-- On the Cash flow page the button shows as soon as there is a result. **Fix my numbers** in
-  the verdict window is separate.
+- On the Cash flow page the button shows as soon as there is a result. **Make it work** at
+  the bottom of the boxes and in the verdict window is separate (see “Run the numbers”).
 - **The combined plan** (`makeItWorkPlan.js`, Cash Flow calculator with the
   Cash flow goal). Instead of separate changes it builds one plan, in this
   order, and stops as soon as the goal is met:
@@ -744,21 +750,18 @@ question card would be cleaner.
 
 The Calculators page has a **Keypad / List** switch under the calculator buttons, and the
 browser remembers the pick. **Keypad** is Jason's page: one box at a time with the number pad.
-**List** (`QuickList.svelte`, `quickList.js`) is a spreadsheet: the results and the field
-being edited stay in a band at the top, and each group of questions is a bordered table with
-the input next to what it comes to. The two share the same answers, sums, Run the numbers and
+**List** (`QuickList.svelte`, `quickList.js`) is David's row layout: a blue summary that
+stays at the top, then one row per number. The two share the same answers, sums, Run the numbers and
 deal card.
 
-- Money that repeats shows Monthly and Yearly. One-time money shows Amount and % of price.
-  Each table ends in its totals, and **The result** at the bottom lists the whole sum.
-- Typed numbers are blue. Estimates are gray and stay live until typed over.
-- Enter or ↓ goes to the next cell, Shift+Enter or ↑ goes back.
-- The minus and plus buttons in the band move the field being edited: price by $10K, down
+- Under a label: the dollars behind a percent, or the year's total of a monthly amount.
+  Percents of the rent show their monthly dollars on the right.
+- Estimates are gray and stay live until typed over.
+- The minus and plus buttons move their own row: price by $10K, down
   payment by 5%, rates by ¼%, closing costs by $1K, rehab by $5K, monthly amounts by $50.
-- On a phone the last column is hidden.
 - **Total ROI** is a year of cash flow plus the loan paid down in the first year, over the cash
   put in. It leaves out appreciation.
-- The band fills in without the house details, which sit at the bottom.
+- The summary fills in without the house details, which sit at the bottom.
 
 ## The result card (`profitModel.js`)
 

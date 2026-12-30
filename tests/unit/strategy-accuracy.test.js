@@ -11,7 +11,7 @@ registerHooks({
 
 const { findCalculator } = await import('#lib/calculators/index.js');
 const { EXAMPLE_ONLY } = await import('#lib/calculators/keepSuggestion.js');
-const { suggested, cells } = await import('#lib/calculators/quickList.js');
+const { suggested, sideAmount } = await import('#lib/calculators/quickList.js');
 const { rentalPick } = await import('../../src/routes/analyze/chartModel.js');
 
 const STRATEGIES = [
@@ -119,7 +119,7 @@ test('the best way to rent it matches each strategy’s own cash flow', () => {
 test('repairs on a short-term rental are a share of the bookings', () => {
 	const { fields, values } = setup('short-term');
 	const maintenance = fields.find((f) => f.key === 'maintenance');
-	assert.equal(cells('monthly', maintenance, fields, values)[0], '$198');
+	assert.equal(sideAmount(maintenance, fields, values), '$198');
 });
 
 test('Better Than Cash Flow names the growth and tax numbers it used', () => {

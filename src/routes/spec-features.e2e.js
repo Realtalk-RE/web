@@ -229,16 +229,11 @@ test('the calculator switches between Keypad and List and remembers it', async (
 	await numbers.getByLabel('Purchase price', { exact: true }).fill('155000');
 	await numbers.getByLabel('Interest rate', { exact: true }).fill('7.125');
 	await numbers.getByLabel('Rent', { exact: true }).fill('1850');
-	await numbers.getByLabel('Purchase price', { exact: true }).focus();
 	await numbers.getByRole('button', { name: 'Purchase price +$10K' }).click();
-	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('165000');
-	await numbers.getByLabel('Purchase price', { exact: true }).press('Enter');
 	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('$165,000');
 	await expect(numbers.getByText('Total ROI')).toBeVisible();
 	await page.reload();
 	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('$165,000');
-	await expect(numbers.getByLabel('Vacancy', { exact: true })).toBeHidden();
-	await numbers.getByRole('heading', { name: 'Set aside' }).click();
 	await expect(numbers.getByLabel('Vacancy', { exact: true })).toBeVisible();
 	await display.getByRole('button', { name: 'Keypad' }).click();
 	await expect(numbers).toHaveCount(0);
@@ -274,15 +269,22 @@ test('every deal type opens in the one calculator with its own fields', async ({
 	}
 });
 
-test('the list keeps every summary under the numbers', async ({ page }) => {
+test('the list opens with the blue summary and keeps the breakdown at the bottom', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
 	await page.addInitScript(() => localStorage.setItem('rt-calc-display', 'list'));
 	await open(page, '/analyze/cash-flow?price=280000&down=20&rate=7&term=30&rent=2800');
 	const numbers = page.getByRole('region', { name: 'Your numbers' });
-	const last = await numbers.getByRole('heading', { name: 'The house' }).boundingBox();
-	for (const label of ['Total ROI', 'Mortgage']) {
-		const box = await numbers.getByText(label, { exact: true }).boundingBox();
-		expect(box.y).toBeGreaterThan(last.y);
-	}
+	const top = (locator) => locator.boundingBox().then((box) => box.y);
+	const address = await top(numbers.getByLabel('Address', { exact: true }));
+	for (const label of ['Cash on cash', /^Cash flow \(.*\/yr\)$/, 'Total ROI', 'Cap rate'])
+		expect(await top(numbers.getByText(label, { exact: true }).first())).toBeLessThan(address);
+	const house = await top(numbers.getByRole('heading', { name: 'The house' }));
+	expect(await top(numbers.locator('.list__sum'))).toBeGreaterThan(house);
+	for (const key of ['loanClosing', 'pmi', 'rent', 'tax'])
+		await expect(numbers.locator(`#quick-list-${key}`)).toBeVisible();
+	await expect(numbers.getByText('P&I', { exact: true })).toBeVisible();
 });
 
 test('Learn tab opens Construction and its topics', async ({ page }) => {
