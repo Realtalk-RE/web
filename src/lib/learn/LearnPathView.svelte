@@ -29,8 +29,9 @@
 	$effect(() => {
 		if (!path || !climb || landed) return;
 		landed = true;
+		const block = matchMedia('(max-width: 767px)').matches ? 'end' : 'center';
 		requestAnimationFrame(() =>
-			climb.querySelector('.node--next')?.scrollIntoView({ block: 'center', behavior: 'instant' })
+			climb?.querySelector('.node--next')?.scrollIntoView({ block, behavior: 'instant' })
 		);
 	});
 
@@ -70,7 +71,6 @@
 	{done}
 	total={lessons.length}
 	loading={!path}
-	invite={path ? !path.personal : false}
 >
 	{#snippet action()}
 		{#if path?.personal}
@@ -177,9 +177,11 @@
 		}
 	}
 	@media (max-width: 767px) {
-		.climb,
 		.unit {
 			flex-direction: column;
+		}
+		.climb :global(.node--next) {
+			scroll-margin-bottom: calc(var(--app-bottom-space, 0px) + 11rem);
 		}
 		.climb {
 			gap: var(--rt-space-5);
