@@ -73,18 +73,35 @@ test('the desktop header has no Menu tab', async ({ page }) => {
 	await expect(sections.getByRole('button', { name: 'Menu' })).toHaveCount(0);
 });
 
-test('on a computer a guest gets a sign in button next to the search field', async ({ page }) => {
+for (const [who, visit] of [
+	['guest', visitAsGuest],
+	['member', visitAsMember]
+]) {
+	for (const width of [768, 1024, 1440]) {
+		test(`the search field sits in the center of the top bar for a ${who} at ${width}px`, async ({
+			page
+		}) => {
+			await page.setViewportSize({ width, height: 900 });
+			await visit(page);
+			await open(page, '/deals');
+			const header = page.getByRole('banner');
+			const field = await header.getByPlaceholder('Search RealTalk').boundingBox();
+			const bar = await header.boundingBox();
+			expect(Math.abs(field.x + field.width / 2 - (bar.x + bar.width / 2))).toBeLessThan(1);
+			const account = header.getByRole('button', {
+				name: who === 'guest' ? 'Sign in' : 'Your account'
+			});
+			expect((await account.boundingBox()).x).toBeGreaterThan(field.x + field.width);
+		});
+	}
+}
+
+test('on a computer a guest sees sign in and no account picture', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await open(page, '/deals');
-	const field = await page.getByPlaceholder('Search RealTalk').boundingBox();
-	await expect(page.getByRole('button', { name: 'Your account' })).toHaveCount(0);
-	const signIn = await page
-		.getByRole('banner')
-		.getByRole('button', { name: 'Sign in' })
-		.boundingBox();
-	const space = signIn.x - (field.x + field.width);
-	expect(space).toBeGreaterThan(0);
-	expect(space).toBeLessThan(32);
+	const header = page.getByRole('banner');
+	await expect(header.getByRole('button', { name: 'Sign in' })).toBeVisible();
+	await expect(header.getByRole('button', { name: 'Your account' })).toHaveCount(0);
 });
 
 test('on a phone there is no side menu, and search opens over the whole screen', async ({

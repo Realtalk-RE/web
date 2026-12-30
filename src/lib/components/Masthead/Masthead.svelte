@@ -247,6 +247,7 @@
 					onfocus={openSearch}
 				/>
 			</form>
+			<div class="rt-masthead__end">
 			{#if searchEnd}<div class="rt-masthead__search-end">{@render searchEnd()}</div>{/if}
 			<MastheadAccount
 				{account}
@@ -304,6 +305,7 @@
 					{/if}
 				</div>
 			{/if}
+			</div>
 		</div>
 		</div>
 
@@ -409,7 +411,20 @@
 	}
 
 	.rt-masthead__top {
+		display: grid;
+		grid-template-columns: 1fr clamp(11rem, 100% - 34rem, 33rem) 1fr;
 		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
+		gap: var(--rt-space-5);
+	}
+
+	.rt-masthead__top .rt-masthead__lockup {
+		justify-self: start;
+	}
+
+	.rt-masthead__end {
+		justify-self: end;
+		display: flex;
+		align-items: center;
 		gap: var(--rt-space-5);
 	}
 
@@ -429,9 +444,6 @@
 
 	.rt-masthead__search {
 		position: relative;
-		flex: 1;
-		max-width: 33rem;
-		margin-left: auto;
 	}
 
 	.rt-masthead__search-end {
@@ -861,13 +873,6 @@
 		overflow: hidden;
 		clip: rect(0 0 0 0);
 		white-space: nowrap;
-	}
-
-	@media (min-width: 768px) and (max-width: 1199px) {
-		.rt-masthead__search {
-			margin: 0;
-			max-width: none;
-		}
 	}
 
 	@media (max-width: 767px) {
