@@ -2,17 +2,39 @@
 	import Button from '#lib/components/Button/Button.svelte';
 
 	let { onstart } = $props();
+
+	let lean = $state({ x: 0, y: 0 });
+
+	function follow(event) {
+		if (event.pointerType === 'touch') return;
+		const box = event.currentTarget.getBoundingClientRect();
+		lean = {
+			x: ((event.clientX - box.left) / box.width) * 2 - 1,
+			y: ((event.clientY - box.top) / box.height) * 2 - 1
+		};
+	}
+
+	const settle = () => (lean = { x: 0, y: 0 });
 </script>
 
-<div class="deal-promo">
-	<img
-		class="deal-promo__art"
-		src="/promo/deal-calculator.webp"
-		width="900"
-		height="900"
-		alt=""
-		loading="lazy"
-	/>
+<div
+	class="deal-promo"
+	role="presentation"
+	style:--lean-x={lean.x}
+	style:--lean-y={lean.y}
+	onpointermove={follow}
+	onpointerleave={settle}
+>
+	{#each ['calculator', 'coins'] as layer (layer)}
+		<img
+			class="deal-promo__art deal-promo__art--{layer}"
+			src="/promo/deal-{layer}.webp"
+			width="800"
+			height="800"
+			alt=""
+			loading="lazy"
+		/>
+	{/each}
 	<div class="deal-promo__front">
 		<h2 class="deal-promo__title">Have a deal? See which way it works.</h2>
 		<p class="deal-promo__text">
@@ -41,14 +63,14 @@
 	}
 	.deal-promo__art {
 		position: absolute;
-		top: -1rem;
+		z-index: -1;
+		top: 0;
 		left: 50%;
-		width: 23rem;
+		width: 19rem;
 		height: auto;
 		translate: -50% 0;
 	}
 	.deal-promo__front {
-		position: relative;
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-1);
@@ -78,6 +100,15 @@
 	.deal-promo__action :global(.rt-button) {
 		background: var(--rt-on-cta);
 		color: var(--rt-cta);
+		position: static;
+	}
+	.deal-promo__action :global(.rt-button:active:not(:disabled)) {
+		transform: none;
+	}
+	.deal-promo__action :global(.rt-button::after) {
+		content: '';
+		position: absolute;
+		inset: 0;
 	}
 	.deal-promo__action :global(.rt-button:focus-visible) {
 		outline-color: var(--rt-on-cta);
@@ -86,12 +117,18 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.deal-promo__art {
 			transition:
-				rotate var(--rt-motion-slow) var(--rt-motion-ease),
-				scale var(--rt-motion-slow) var(--rt-motion-ease);
+				transform var(--rt-motion-slow) var(--rt-motion-ease-out),
+				translate var(--rt-motion-slow) var(--rt-motion-ease-out);
 		}
-		.deal-promo:has(:global(.rt-button:is(:hover, :focus-visible))) .deal-promo__art {
-			rotate: -5deg;
-			scale: 1.05;
+		.deal-promo:is(:hover, :has(:global(.rt-button:focus-visible))) {
+			.deal-promo__art--calculator {
+				transform: perspective(40rem) rotateX(calc(var(--lean-y) * -14deg))
+					rotateY(calc(var(--lean-x) * 18deg)) rotate(-4deg) scale(1.08);
+			}
+			.deal-promo__art--coins {
+				translate: calc(-50% + var(--lean-x) * 0.75rem) calc(var(--lean-y) * 0.5rem - 0.5rem);
+				transform: scale(1.12);
+			}
 		}
 	}
 </style>
