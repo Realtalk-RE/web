@@ -18,8 +18,6 @@ export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' }
 
 export const ADMIN_MAP = { label: 'Admin site map', href: '/admin' };
 
-export const MENU_TAB = { id: 'menu', label: 'Menu', icon: 'menu', menu: true };
-
 export const DEAL_STAGES = [
 	{ id: 'analyze', label: 'Analyze' },
 	{ id: 'offer', label: 'Offer' },

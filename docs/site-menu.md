@@ -1,20 +1,10 @@
 # Site menu and site map
 
-On computers and tablets (768px and wider) the first tab in the header is **Menu**. Clicking it opens
-a column down the left side, under the header, and the page moves over to make room; clicking Menu
-again (or pressing Escape) closes it. It stays open while you move between pages. The column lists
-Map, Calculators, Deal funnel, Learn and Podcasts/Media as headings that open to show the specific
-features under each, then a **More** group (Today's rates, Free guides, Ask David, Mentorship,
-People, What did you pay?, Manager reviews, How we check, RealTalk Plus, Send feedback), then a link
-to the whole site map. Feed is left out on purpose. Deal funnel holds the Deal
-pipeline with its five stages (Watchlist, Analyze, Offer, Escrow, Post closing, each linking to its
-stage on `/deals#<stage>`), My doors, Support services and Wishlist. The tab for the page you are on starts open; the rest start closed.
+The header tabs are the broad sections of the site. There is no Menu tab: on computers and tablets
+(768px and wider) each page carries its own submenu for the places inside that section, and the
+site map, linked from the footer, lists every page.
 
-The tabs give the broad sections; the menu gives the specific places inside them. For example, Map
-opens to Markets, Compare cities on the map, Discover markets, Compare markets and RealTalk
-Recommends.
-
-On phones the menu button opens the slide-out drawer as before.
+On phones the menu button opens a slide-out drawer with a tile for each section.
 
 **Site map** (`/site-map`) is a link to the right of the search bar, not a tab. It opens a page that
 shows the same lists all at once, one column per tab, with the pages that fit no tab along the
@@ -22,9 +12,8 @@ bottom. The spot beside the search bar is a `searchEnd` slot added to the header
 (`src/lib/components/Masthead/Masthead.svelte`); that change also has to be made in
 `systems/design` or the next `pnpm design:sync` will undo it.
 
-Code: the lists are `MENU` and `MENU_EXTRAS` in `src/lib/nav.js`. The column is
-`src/lib/SiteMenu.svelte`, placed by `src/lib/RailHost.svelte`; whether it is open lives in
-`siteMenu` in `src/lib/rail.svelte.js`.
+Code: the lists are `MENU` and `MENU_EXTRAS` in `src/lib/nav.js`. The phone drawer is
+`src/lib/RailHost.svelte`; whether it is open lives in `rail` in `src/lib/rail.svelte.js`.
 The site map page is `src/routes/site-map/+page.svelte`, drawn by `src/lib/SiteMap.svelte`.
 
 "My doors" is now called **Deal funnel** everywhere on the site. Its address is still `/portfolio`.
