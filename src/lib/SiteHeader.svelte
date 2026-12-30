@@ -306,10 +306,7 @@
 		transform: translateY(-100%);
 	}
 
-	.site-header--plan-unknown :global(.rt-masthead-account .rt-button--primary) {
-		visibility: hidden;
-	}
-
+	.site-header--plan-unknown :global(.rt-masthead-account .rt-button--primary),
 	.site-header--member :global(.rt-masthead-account .rt-button--primary) {
 		display: none;
 	}

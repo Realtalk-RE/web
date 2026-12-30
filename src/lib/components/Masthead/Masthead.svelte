@@ -411,18 +411,21 @@
 	}
 
 	.rt-masthead__top {
-		display: grid;
-		grid-template-columns: 1fr clamp(11rem, 100% - 34rem, 33rem) 1fr;
+		position: relative;
+		justify-content: space-between;
+		min-height: 2.75rem;
+		box-sizing: content-box;
+		width: auto;
 		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
-		gap: var(--rt-space-5);
 	}
 
-	.rt-masthead__top .rt-masthead__lockup {
-		justify-self: start;
+	.rt-masthead__top,
+	.rt-masthead__sections {
+		max-width: none;
 	}
 
 	.rt-masthead__end {
-		justify-self: end;
+		flex: none;
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-5);
@@ -443,7 +446,10 @@
 	}
 
 	.rt-masthead__search {
-		position: relative;
+		position: absolute;
+		left: 50%;
+		width: clamp(12rem, 100% - 37rem, 33rem);
+		transform: translateX(-50%);
 	}
 
 	.rt-masthead__search-end {

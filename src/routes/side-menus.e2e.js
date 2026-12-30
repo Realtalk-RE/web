@@ -73,6 +73,8 @@ test('the desktop header has no Menu tab', async ({ page }) => {
 	await expect(sections.getByRole('button', { name: 'Menu' })).toHaveCount(0);
 });
 
+const LAST_BUTTON = { guest: 'Subscribe', member: 'Your squad' };
+
 for (const [who, visit] of [
 	['guest', visitAsGuest],
 	['member', visitAsMember]
@@ -92,6 +94,13 @@ for (const [who, visit] of [
 				name: who === 'guest' ? 'Sign in' : 'Your account'
 			});
 			expect((await account.boundingBox()).x).toBeGreaterThan(field.x + field.width);
+
+			const logo = await header.getByRole('link', { name: 'realtalk home' }).boundingBox();
+			const last = await header.getByRole('button', { name: LAST_BUTTON[who] }).boundingBox();
+			const left = logo.x - bar.x;
+			const right = bar.x + bar.width - (last.x + last.width);
+			expect(left).toBeLessThan(33);
+			expect(Math.abs(left - right)).toBeLessThan(1);
 		});
 	}
 }
