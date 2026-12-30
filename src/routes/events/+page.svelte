@@ -206,10 +206,6 @@
 	path="/events"
 />
 
-{#snippet startButton()}
-	<Button onclick={start}><Icon name="plus" size={20} /> Start a meetup</Button>
-{/snippet}
-
 <PageSheet>
 	<div class="events">
 		<div class="events__top">
@@ -226,6 +222,7 @@
 							/>
 							<Button
 								variant="tertiary"
+								size="compact"
 								shape="circle"
 								aria-label={searching ? 'Close search' : 'Search events'}
 								aria-expanded={searching}
@@ -234,7 +231,15 @@
 								<Icon name={searching ? 'x' : 'search'} size={20} />
 							</Button>
 						</div>
-						<div class="events__start-top">{@render startButton()}</div>
+						<Button
+							size="compact"
+							shape="circle"
+							aria-label="Start a meetup"
+							title="Start a meetup"
+							onclick={start}
+						>
+							<Icon name="plus" size={20} />
+						</Button>
 					</div>
 				{/snippet}
 			</SectionHead>
@@ -313,8 +318,6 @@
 			{/if}
 		</div>
 
-		<div class="events__start">{@render startButton()}</div>
-
 		<div class="events__side">
 			<EventCalendar
 				{month}
@@ -386,9 +389,6 @@
 	.events__where {
 		min-width: 0;
 	}
-	.events__start {
-		display: none;
-	}
 	.events__side {
 		display: flex;
 		flex-direction: column;
@@ -426,25 +426,18 @@
 	@media (min-width: 1024px) {
 		.events {
 			grid-template-columns: minmax(0, 1fr) 21rem;
-			grid-template-rows: auto auto 1fr;
+			grid-template-rows: auto 1fr;
 			gap: var(--rt-space-4) var(--rt-space-7);
 		}
 		.events__top {
-			grid-area: 1 / 1 / 3 / 2;
+			grid-area: 1 / 1;
 			padding-bottom: var(--rt-space-3);
 		}
 		.events__list {
-			grid-area: 3 / 1;
-		}
-		.events__start-top {
-			display: none;
-		}
-		.events__start {
-			display: grid;
-			grid-area: 1 / 2;
+			grid-area: 2 / 1;
 		}
 		.events__side {
-			grid-area: 2 / 2 / 4 / 3;
+			grid-area: 1 / 2 / 3 / 3;
 		}
 		.events__filters {
 			flex-wrap: wrap;
