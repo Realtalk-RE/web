@@ -3,6 +3,7 @@
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Icon from '../Icon/Icon.svelte';
 	import Meter from '../Meter/Meter.svelte';
+	import AlertsBell from './AlertsBell.svelte';
 
 	let {
 		account = 'signedOut',
@@ -10,6 +11,7 @@
 		avatar = '',
 		avatarSeed = '',
 		alerts = 0,
+		alertsPanel,
 		squadInvites = 0,
 		onsignin,
 		onsubscribe,
@@ -82,16 +84,8 @@
 		</button>
 	{/if}
 
-	{#if onalerts && account !== 'signedOut'}
-		<button
-			type="button"
-			class="rt-masthead-account__icon"
-			aria-label={alerts ? `Alerts, ${alerts} new` : 'Alerts'}
-			onclick={() => onalerts()}
-		>
-			<Icon name="bell" size={20} />
-			{#if alerts}<span class="rt-masthead-account__dot" aria-hidden="true"></span>{/if}
-		</button>
+	{#if alertsPanel || (onalerts && account !== 'signedOut')}
+		<AlertsBell {alerts} {onalerts} panel={alertsPanel} />
 	{/if}
 
 	{#if onsquad && account !== 'signedOut'}

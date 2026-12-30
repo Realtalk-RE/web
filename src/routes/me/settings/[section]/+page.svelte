@@ -192,7 +192,7 @@
 
 	let saving = $state(false);
 	let notifyError = $state('');
-	let articleEmails = $state(false);
+	let emails = $state({ article_emails: false, reminder_emails: false });
 
 	$effect(() => {
 		if (!ctx.auth.userId) return;
@@ -203,28 +203,32 @@
 					headers: { Authorization: `Bearer ${token}` }
 				});
 				if (!res.ok) throw new Error();
-				articleEmails = (await res.json()).article_emails === true;
+				const { article_emails, reminder_emails } = await res.json();
+				emails = {
+					article_emails: article_emails === true,
+					reminder_emails: reminder_emails === true
+				};
 			} catch {
 				notifyError = 'We couldn’t load your notification settings. Try again soon.';
 			}
 		})();
 	});
 
-	async function setArticleEmails(on) {
+	async function setEmails(name, on) {
 		if (!ctx.user || saving) return;
 		saving = true;
 		notifyError = '';
-		articleEmails = on;
+		emails[name] = on;
 		try {
 			const token = await getToken();
 			const res = await fetch('/api/v1/me/notification-preferences', {
 				method: 'PUT',
 				headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-				body: JSON.stringify({ article_emails: on })
+				body: JSON.stringify({ [name]: on })
 			});
 			if (!res.ok) throw new Error();
 		} catch {
-			articleEmails = !on;
+			emails[name] = !on;
 			notifyError = 'We couldn’t save that. Try again.';
 		} finally {
 			saving = false;
@@ -337,8 +341,17 @@
 					icon: 'mail',
 					label: 'Article emails',
 					sub: 'Each new RealTalk article, the day it’s published',
-					checked: articleEmails,
-					onchange: setArticleEmails
+					checked: emails.article_emails,
+					onchange: (on) => setEmails('article_emails', on)
+				},
+				{
+					id: 'reminder-emails',
+					kind: 'toggle',
+					icon: 'bell',
+					label: 'Reminder emails',
+					sub: 'When a follow-up you set on a home comes due',
+					checked: emails.reminder_emails,
+					onchange: (on) => setEmails('reminder_emails', on)
 				},
 				{
 					id: 'sounds',

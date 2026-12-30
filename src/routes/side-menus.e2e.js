@@ -55,21 +55,21 @@ test('the preview card moves a home into Analyze', async ({ page }) => {
 	await expect(rail.getByText('Add a home you’re keeping an eye on.')).toBeVisible();
 });
 
-test('on a phone the Watchlist tab opens Track', async ({ page }) => {
+test('on a phone the Watchlist tab opens the Watchlist', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await open(page, '/deals');
 	await page
 		.getByRole('navigation', { name: 'Deal funnel', exact: true })
 		.getByRole('link', { name: 'Watchlist' })
 		.click();
-	await expect(page).toHaveURL(/\/track$/);
+	await expect(page).toHaveURL(/\/watchlist$/);
 });
 
 test('the desktop header has no Menu tab', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await open(page, '/deals');
 	const sections = page.getByRole('navigation', { name: 'Sections' });
-	await expect(sections.getByRole('button', { name: 'Track' })).toBeVisible();
+	await expect(sections.getByRole('button', { name: 'Watchlist' })).toBeVisible();
 	await expect(sections.getByRole('button', { name: 'Menu' })).toHaveCount(0);
 });
 
