@@ -1,4 +1,5 @@
 import { featureOn } from '#lib/features.js';
+import { MACRO_PAGES } from '#lib/macro/macro.js';
 import { SOCIALS } from '#lib/podcasts/media.js';
 
 export const SECTIONS = [
@@ -11,7 +12,8 @@ export const SECTIONS = [
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'mic' },
-	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' }
+	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' },
+	{ id: 'macro', label: 'Macro', href: '/macro', icon: 'globe' }
 ];
 
 export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' };
@@ -98,6 +100,7 @@ const MENU_ITEMS = {
 		{ label: 'Members near you', href: '/connect' },
 		{ label: 'Meetups', href: '/connect#meetups' }
 	],
+	macro: MACRO_PAGES.map(({ label, href }) => ({ label, href })),
 	podcasts: [
 		{ label: 'All episodes', href: '/podcasts' },
 		{ label: 'Books', href: '/podcasts?tab=books' },
@@ -162,6 +165,7 @@ export function footerColumns({ beta = false } = {}) {
 				section('doors'),
 				section('track'),
 				section('learn'),
+				section('macro'),
 				PAGES.guides,
 				PAGES.ask,
 				PAGES.prices
@@ -253,7 +257,8 @@ const TILE_ART = {
 	map: 'map',
 	learn: 'learn',
 	podcasts: 'podcasts',
-	connect: 'connect'
+	connect: 'connect',
+	macro: 'macro'
 };
 
 export function menuTiles({ feedback = '', editor = false, current = '', active = '' } = {}) {

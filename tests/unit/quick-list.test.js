@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findCalculator } from '#lib/calculators/index.js';
 import {
+	cells,
 	needsNow,
 	pretty,
 	sections,
-	sideAmount,
 	stepLabel,
 	stepped,
-	subline,
-	totalReturn
+	totalReturn,
+	totals
 } from '#lib/calculators/quickList.js';
 
 const calculator = findCalculator('cash-flow');
@@ -37,22 +37,41 @@ test('a step from a blank box starts at the suggestion in it', () => {
 	assert.equal(stepped(field('down'), { price: '155000' }, 1), '30');
 });
 
-test('rows show the dollars behind a percent and the yearly total', () => {
-	assert.equal(subline(field('down'), values), '$31,000');
-	assert.equal(subline(field('rent'), values), '$22,200/yr');
-	assert.equal(sideAmount(field('vacancy'), fields, values), '$93');
+test('each row works out its dollars beside the input', () => {
+	assert.deepEqual(cells('once', field('down'), fields, values), ['$31,000', '20.0%']);
+	assert.deepEqual(cells('monthly', field('rent'), fields, values), ['$1,850', '$22,200']);
+	assert.deepEqual(cells('monthly', field('vacancy'), fields, values), ['$93', '$1,110']);
 	assert.equal(pretty(field('price'), '155000'), '155,000');
 });
 
-test('price comes first, the mortgage follows the rent and the house is last', () => {
-	const list = sections(fields, calculator.fields, true);
+test('price comes first, the term follows the rate and the house is last', () => {
+	const list = sections(fields, calculator.fields);
 	assert.deepEqual(
 		list.map((s) => s.title),
-		['The loan', 'Monthly', 'The house']
+		['The loan', 'Income', 'Expenses', 'Set aside', 'The house']
 	);
-	assert.equal(list[0].rows[0].key, 'price');
-	assert.equal(list[1].mortgageAfter, 'rent');
-	assert.ok(!list.some((s) => s.rows.some((f) => f.key === 'term')));
+	assert.deepEqual(
+		list[0].rows.map((f) => f.key),
+		['price', 'down', 'rate', 'term', 'loanClosing', 'pmi']
+	);
+	assert.deepEqual(
+		list.map((s) => s.kind),
+		['once', 'monthly', 'monthly', 'monthly', 'plain']
+	);
+});
+
+test('the loan totals show the loan, the cash to close and the payment', () => {
+	const loan = { amount: 124000, payment: 835.41, pmi: 0 };
+	const list = sections(fields, calculator.fields);
+	assert.deepEqual(
+		totals(list[0], fields, values, loan).map((t) => [t.label, t.cells[0]]),
+		[
+			['Loan amount', '$124,000'],
+			['Cash to close', '$34,720'],
+			['Loan payment', '$835/mo']
+		]
+	);
+	assert.deepEqual(totals(list[3], fields, values)[0].cells, ['$278', '$3,330']);
 });
 
 test('house details are not needed to see the results', () => {
