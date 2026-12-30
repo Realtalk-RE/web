@@ -8,6 +8,8 @@
 	import SneakyRentalPopup from '#lib/SneakyRentalPopup.svelte';
 	import SiteDisclosure from '#lib/SiteDisclosure.svelte';
 	import { BETA } from '#lib/beta.js';
+	import { TESTING } from '#lib/testing/mode.js';
+	import QuickComment from '#lib/testing/QuickComment.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import SiteTicker from '#lib/ticker/SiteTicker.svelte';
 	import RailHost from '#lib/RailHost.svelte';
@@ -182,6 +184,7 @@
 			<FloatingBrief />
 		</div>
 	{/if}
+	{#if TESTING}<QuickComment />{/if}
 	<ToastHost />
 	<MembershipPlans overlay open={plans.open} onclose={closePlans} />
 </ClerkProvider>

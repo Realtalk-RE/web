@@ -33,7 +33,7 @@ const WEB = {
 		'5200',
 		'--strictPort'
 	],
-	env: { API_ORIGIN: API.origin }
+	env: { API_ORIGIN: API.origin, PUBLIC_TESTING: 'on' }
 };
 
 export const SITE = WEB.origin;

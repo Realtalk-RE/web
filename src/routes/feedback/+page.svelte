@@ -6,10 +6,14 @@
 	import Input from '#lib/components/Input/Input.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import { feedbackMailto } from '#lib/beta.js';
+	import NoteTips from '#lib/testing/NoteTips.svelte';
+	import { TESTING } from '#lib/testing/mode.js';
+	import { testing } from '#lib/testing/testing.svelte.js';
 
 	const from = $derived(page.url.searchParams.get('from') ?? '');
 
 	let message = $state('');
+	let fix = $state('');
 	let email = $state('');
 	let busy = $state(false);
 	let done = $state(false);
@@ -25,7 +29,7 @@
 			const res = await fetch('/feedback/send', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ message, email, page: from })
+				body: JSON.stringify({ message, fix, email, page: from, tester: testing.tester })
 			});
 			const data = await res.json().catch(() => ({}));
 			if (res.ok) {
@@ -33,7 +37,10 @@
 				return;
 			}
 			if (data.fallback) {
-				window.location.href = feedbackMailto({ page: from, message });
+				window.location.href = feedbackMailto({
+					page: from,
+					message: fix ? `${message}\n\nHow to fix it: ${fix}` : message
+				});
 				return;
 			}
 			const text = data.error ?? 'We couldn’t send that. Try again.';
@@ -71,6 +78,16 @@
 					bind:value={message}
 					error={messageError}
 				/>
+				{#if TESTING}
+					<Input
+						kind="multiline"
+						rows={2}
+						label="How would you fix it? (optional)"
+						placeholder="Change X to Y"
+						bind:value={fix}
+					/>
+					<NoteTips />
+				{/if}
 				<Input
 					label="Email (optional, if you want a reply)"
 					type="email"

@@ -86,10 +86,22 @@ Service variables (runtime):
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `API_ORIGIN`                                                      | the Rust API's private address, e.g. `http://${{Server \| realtalk.RAILWAY_PRIVATE_DOMAIN}}:8080` |
 | `PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`                | the production Clerk keys                                                                         |
+| `PUBLIC_TESTING`                                                  | `on` while beta testing is open, see Beta testing switch                                          |
+| `FEEDBACK_WEBHOOK_URL`                                            | where feedback and testing comments go, e.g. a Slack incoming webhook                             |
 | `PUBLIC_STRIPE_PRICE_ID_MONTHLY`, `PUBLIC_STRIPE_PRICE_ID_YEARLY` | the Stripe price IDs                                                                              |
 
 The browser calls `/api/*` on the web's own domain. `src/hooks.server.js` forwards those
 requests to `API_ORIGIN`; in `pnpm dev`, Vite forwards them to `localhost:8080`.
+
+## Beta testing switch
+
+`PUBLIC_TESTING` on the web service opens and closes testing with no code change. Set it to `on` and Railway restarts the service with testing open for every visitor; set it to `off` or remove it to close. While it is on:
+
+- `/testing` lists every feature with something to try and a Works or Broken mark, kept in the tester's browser. It is a 404 while testing is off.
+- Right-clicking anywhere opens a quick comment box with tips on how to describe a fix. Shift and right-click, or right-clicking a text box, gives the browser's own menu. Phones use the menu's Send feedback tile.
+- The top banner says testing is on and links to the list.
+
+Comments and results go through `/feedback/send` to `FEEDBACK_WEBHOOK_URL`, for example a Slack channel. Without that variable each one opens the tester's email app instead. The list is built from `MENU`, `MENU_EXTRAS` and `SECTIONS` in `src/lib/nav.js`, so a new menu page joins it by itself; give it its own task in `src/lib/testing/features.js`.
 
 ## Branch rule
 
