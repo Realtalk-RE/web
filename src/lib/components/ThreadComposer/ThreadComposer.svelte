@@ -10,6 +10,7 @@
 	import BeforeAfter from '../BeforeAfter/BeforeAfter.svelte';
 	import AttachCard from './AttachCard.svelte';
 	import AttachPicker from './AttachPicker.svelte';
+	import BeforeAfterPhotos from './BeforeAfterPhotos.svelte';
 	import MentionMenu from './MentionMenu.svelte';
 	import AddPropertyForm from '../AddPropertyForm/AddPropertyForm.svelte';
 	import { cashFlow, cashFlowRows, estimateNote, money } from '../Calculator/cashFlow.js';
@@ -188,6 +189,11 @@
 			'calc',
 			draft.calc ? null : { price: '', down: '25', rate: '6.75', rent: '', tax: '', ins: '' }
 		);
+	}
+
+	function togglePhotos() {
+		if (draft.photos) attach('photos', null);
+		else panel = panel === 'photos' ? '' : 'photos';
 	}
 
 	function changeView(next) {
@@ -420,6 +426,14 @@
 									</li>
 								{/if}
 							</ul>
+						{:else if panel === 'photos'}
+							<div class="rt-thread-composer__photos">
+								<BeforeAfterPhotos
+									upload={uploadPropertyPhoto}
+									onsignin={() => onsignin?.(draft.body)}
+									ondone={(photos) => attach('photos', photos)}
+								/>
+							</div>
 						{:else if panel === 'add-property'}
 							<AddPropertyForm
 								requireZillow
@@ -520,6 +534,9 @@
 					</button>
 					<button type="button" aria-pressed={!!draft.calc} onclick={toggleCalc}>
 						<Icon name="calculator" size={20} />Calculation
+					</button>
+					<button type="button" aria-pressed={!!draft.photos || panel === 'photos'} onclick={togglePhotos}>
+						<Icon name="photo" size={20} />Before and after
 					</button>
 					<button type="button" aria-pressed={!!draft.poll} onclick={togglePoll}>
 						<Icon name="thumbs-up" size={20} />Vote
@@ -833,6 +850,12 @@
 	.rt-thread-composer__panel {
 		margin: 0;
 		padding: 0;
+	}
+	.rt-thread-composer__photos {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+		max-width: 25rem;
 	}
 	.rt-thread-composer__listings {
 		list-style: none;
