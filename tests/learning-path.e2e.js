@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { lessonFor } from '../src/lib/learn/lesson/build.js';
 import { buildPath } from '../src/lib/learn/path.js';
+import { SUBJECTS } from '../src/lib/learn/subjects.js';
 
 const SIZES = [
 	{ name: 'phone', width: 390, height: 844 },
@@ -124,11 +125,66 @@ test('closing a lesson goes back to where it was opened', async ({ page }) => {
 	await expect(close).toHaveAttribute('href', '/learn/deal-analysis');
 });
 
-test('the training page stays, and old Learn tab links open Learn', async ({ page }) => {
-	await page.goto('/learn/training');
-	await expect(page).toHaveURL(/\/learn\/training$/);
-	await expect(page.getByRole('heading', { level: 1, name: 'Training' })).toBeVisible();
+test('the library is one plain list of subjects', async ({ page }) => {
+	await page.goto('/learn');
+	await page.getByRole('button', { name: 'Library' }).click();
+	for (const subject of SUBJECTS) {
+		await expect(page.locator(`.paths a[href="${subject.href}"]`)).toHaveCount(1);
+	}
+	await expect(page.getByText(/ATLAS|Training|Learning mode/i)).toHaveCount(0);
+	await expectNoSidewaysScroll(page);
+});
+
+test('every subject row fits its list on a phone', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/learn');
+	const spill = (list) =>
+		page.locator(list).evaluateAll((lists) =>
+			lists.flatMap((el) => {
+				const edge = el.getBoundingClientRect().right + 1;
+				return [...el.querySelectorAll('.rt-course-row__link')]
+					.filter((row) => row.getBoundingClientRect().right > edge)
+					.map((row) => row.textContent);
+			})
+		);
+	await expect(page.locator('.subjects__list a').first()).toBeVisible();
+	expect(await spill('.subjects__list')).toEqual([]);
+	await page.getByRole('button', { name: 'Library' }).click();
+	await expect(page.locator('.paths a').first()).toBeVisible();
+	expect(await spill('.rt-course-group__rows')).toEqual([]);
+});
+
+test('old training and Learn tab links open Learn', async ({ page }) => {
+	await page.goto('/learn/training?tab=strategies');
+	await expect(page).toHaveURL(/\/learn$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Your learning path' })).toBeVisible();
 	await page.goto('/learn?tab=strategies');
 	await expect(page).toHaveURL(/\/learn(\?.*)?$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Your learning path' })).toBeVisible();
 });
+
+for (const { name, width, height } of SIZES) {
+	test(`the top bar stays put on Learn at ${name} size`, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		for (const path of ['/learn', '/learn/construction']) {
+			await page.goto(path);
+			await expect(page.locator('.node').first()).toBeVisible();
+			await page.waitForTimeout(500);
+			await page.evaluate(() => window.scrollTo(0, 0));
+			await page.mouse.move(width / 2, height / 2);
+			await page.mouse.wheel(0, 300);
+			await page.waitForTimeout(100);
+			await page.mouse.wheel(0, 300);
+			await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+			await page.waitForTimeout(500);
+			const header = page.locator('.site-header:visible');
+			await expect(header).not.toHaveClass(/site-header--hidden/);
+			const bar = await header.boundingBox();
+			expect(Math.round(bar.y)).toBe(0);
+			if (width >= 1024) {
+				const card = await page.locator('.subject__card').boundingBox();
+				expect(card.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+			}
+		}
+	});
+}

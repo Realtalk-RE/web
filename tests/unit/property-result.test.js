@@ -18,8 +18,8 @@ test('a property with no price or rent has no result', () => {
 	assert.equal(propertyResult({ price: '', rent: '1600' }), null);
 });
 
-test('cash invested is the down payment', () => {
-	assert.equal(propertyResult(sample).invested, 45000);
+test('cash invested is the down payment plus closing costs', () => {
+	assert.equal(propertyResult(sample).invested, 45000 + 4050);
 });
 
 test('monthly cash flow is rent minus mortgage, tax, insurance and set-asides', () => {
@@ -29,11 +29,11 @@ test('monthly cash flow is rent minus mortgage, tax, insurance and set-asides', 
 	assert.ok(Math.abs(r.yearly - expected * 12) < 1e-9);
 });
 
-test('cap rate ignores the mortgage and cash on cash divides by the down payment', () => {
+test('cap rate ignores the mortgage and cash on cash divides by the cash invested', () => {
 	const r = propertyResult(sample);
 	const operating = (r.rent - r.tax - r.ins - r.hoa - r.reserves) * 12;
 	assert.ok(Math.abs(r.capRate - (operating / 180000) * 100) < 1e-9);
-	assert.ok(Math.abs(r.cashOnCash - (r.yearly / 45000) * 100) < 1e-9);
+	assert.ok(Math.abs(r.cashOnCash - (r.yearly / 49050) * 100) < 1e-9);
 });
 
 test('blank tax and insurance are estimated and a blank down payment is 25%', () => {
@@ -45,7 +45,7 @@ test('blank tax and insurance are estimated and a blank down payment is 25%', ()
 		tax: '',
 		ins: ''
 	});
-	assert.equal(r.invested, 50000);
+	assert.equal(r.invested, 54500);
 	assert.equal(r.taxEstimated, true);
 	assert.equal(r.insEstimated, true);
 });

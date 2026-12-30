@@ -112,7 +112,7 @@ export function explain(calculator, kind, now) {
 	if (isBrrrr(calculator))
 		return `Cash flow return is a year of cash flow after the refi ÷ the cash you first put in. Right now: ${pct(now.cash)} on ${money(now.cashIn)}.`;
 	if (kind === 'cash')
-		return `Cash flow return is a year of cash flow ÷ the cash you put in (down payment, closing costs and any points). Right now: ${pct(now.cash)} on ${money(now.cashIn)}.`;
+		return `Cash flow return is a year of cash flow ÷ the cash you put in (down payment, closing costs, and any furniture or points). Right now: ${pct(now.cash)} on ${money(now.cashIn)}.`;
 	return `Equity return is a year of appreciation plus the loan you pay down ÷ the cash you put in. Right now: ${pct(now.equity)}, about ${money(now.equityGain)} on ${money(now.cashIn)}.`;
 }
 
@@ -153,6 +153,11 @@ function paydownYearOne(loan, rate, years) {
 	return loan - (loan * grown - (pmt * (grown - 1)) / i);
 }
 
+function furnitureCost(calculator, values) {
+	const f = calculator.figures?.(values);
+	return (f?.r ?? f?.best)?.furnish ?? 0;
+}
+
 export function returns(calculator, values, { value, growth, points = 0, credit = 0 } = {}) {
 	const cfg = SOLVABLE[calculator.id] ?? {};
 	const price = numberFor(calculator, values, 'price');
@@ -161,7 +166,14 @@ export function returns(calculator, values, { value, growth, points = 0, credit 
 	const years = cfg.term ? numberFor(calculator, values, cfg.term) || 25 : termYears(values);
 	const loan = price * (1 - down / 100);
 	const pointsCost = loan * points * 0.01;
-	const cashIn = Math.max(1, price * (down / 100) + closingOn(loan, values) + pointsCost - credit);
+	const cashIn = Math.max(
+		1,
+		price * (down / 100) +
+			closingOn(loan, values) +
+			furnitureCost(calculator, values) +
+			pointsCost -
+			credit
+	);
 	const flow = monthlyCashFlow(calculator, values);
 	const worth = value ?? price;
 	const equityGain =

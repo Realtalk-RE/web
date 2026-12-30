@@ -9,7 +9,8 @@ export const BRRRR = { months: 6, ltv: 75, upkeep: 0.25, refiRate: 7.25, refiClo
 const RENTAL_KEYS = ['rent', 'tax', 'ins', 'hoa', 'vacancy', 'maintenance', 'capex', 'management'];
 const rentalSteps = RENTAL_KEYS.map((key) => cashFlowSteps.find((s) => s.key === key));
 
-const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
+const num = (v, fallback = 0) =>
+	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
 const blank = (v) => v === '' || v == null;
 
 const step = (key, label, hint, question, prefix, suffix, placeholder, extra = {}) => ({

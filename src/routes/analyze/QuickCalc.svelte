@@ -803,7 +803,7 @@
 			{
 				key: 'lender',
 				title: 'Lender test',
-				detail: `Rent covers the loan ${dscr.toFixed(2)} times. Lenders want ${LENDER_MINIMUM} or more.`
+				detail: `Rent covers the payment ${dscr.toFixed(2)} times. Lenders want ${LENDER_MINIMUM} or more.`
 			},
 			{
 				key: 'return',
