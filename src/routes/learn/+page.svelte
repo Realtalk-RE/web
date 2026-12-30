@@ -1,35 +1,22 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import LearnLibrary from '#lib/learn/LearnLibrary.svelte';
 	import LearnPathView from '#lib/learn/LearnPathView.svelte';
-
-	const VIEW_KEY = 'rt-learn-view';
-	const VIEWS = [
-		{ id: 'path', label: 'Learning path' },
-		{ id: 'library', label: 'Library' }
-	];
+	import { VIEWS, keepView, readView } from '#lib/learn/view.js';
 
 	let view = $state('');
 
 	onMount(() => {
-		let kept = '';
-		try {
-			kept = localStorage.getItem(VIEW_KEY) ?? '';
-		} catch {
-			kept = '';
-		}
-		if (VIEWS.some((v) => v.id === kept)) view = kept;
-		else view = 'path';
+		view = readView();
 	});
 
-	function choose(next) {
+	async function choose(next) {
+		if (next === view) return;
 		view = next;
-		try {
-			localStorage.setItem(VIEW_KEY, next);
-		} catch {
-			return;
-		}
+		keepView(next);
+		await tick();
+		if (next === 'library') window.scrollTo({ top: 0, behavior: 'instant' });
 	}
 </script>
 
@@ -38,25 +25,29 @@
 {/snippet}
 
 <div class="learn">
+	<div class="learn__bar">
+		<SegmentedControl
+			options={VIEWS}
+			active={view}
+			onchange={choose}
+			label="How to learn"
+			tone="underline"
+		/>
+	</div>
 	{#if view === 'path'}
 		<LearnPathView {switcher} />
 	{:else if view === 'library'}
 		<LearnLibrary {switcher} />
 	{/if}
-	{#if view}
-		<div class="learn__switch">
-			<SegmentedControl options={VIEWS} active={view} onchange={choose} label="How to learn" />
-		</div>
-	{/if}
 </div>
 
 <style>
-	.learn__switch {
+	.learn__bar {
 		display: none;
 	}
 	@media (max-width: 767px) {
 		.learn {
-			--learn-switch-space: 3.5rem;
+			--learn-bar-height: calc(2.5rem + 1px);
 		}
 		.learn :global(.subject__back),
 		.learn :global(.page__toolbar) {
@@ -65,15 +56,13 @@
 		.learn :global(.subject--back) {
 			grid-template-areas: 'path';
 		}
-		.learn__switch {
+		.learn__bar {
 			position: sticky;
-			bottom: calc(var(--app-bottom-space, 0px) + var(--rt-space-2));
+			top: var(--header-bottom, 0px);
 			z-index: calc(var(--rt-z-raised) + 3);
-			display: grid;
-			margin: 0 var(--rt-gutter) var(--rt-space-4);
-			border-radius: var(--rt-radius-squircle-24);
-			corner-shape: var(--rt-corner-shape);
-			box-shadow: var(--rt-shadow-lift);
+			display: block;
+			border-bottom: 1px solid var(--rt-line);
+			background: var(--rt-screen);
 		}
 	}
 </style>

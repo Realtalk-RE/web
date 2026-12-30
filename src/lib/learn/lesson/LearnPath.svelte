@@ -451,7 +451,6 @@
 		.node {
 			left: calc(var(--lane) - var(--disc) / 2);
 			right: 0;
-			top: calc((var(--i) + 0.5) * var(--row));
 			translate: 0 -50%;
 			flex-direction: row;
 			gap: var(--rt-space-4);

@@ -18,6 +18,12 @@ const FLIPPER = {
 	timeline: 'now'
 };
 
+const openLibrary = (page) =>
+	page
+		.getByRole('group', { name: 'How to learn' })
+		.getByRole('button', { name: 'Library' })
+		.click();
+
 const remember = (page, entries) =>
 	page.addInitScript((saved) => {
 		for (const [key, value] of Object.entries(saved)) {
@@ -75,14 +81,17 @@ for (const size of SIZES) {
 			await expect(page.getByText(path.headline)).toBeVisible({ visible: !phone });
 			await expect(page.locator('.unit h2')).toHaveText(path.units.map((unit) => unit.title));
 			await expect(page.getByText('You want to flip homes')).toBeVisible({ visible: !phone });
-			await expect(page.getByRole('link', { name: 'Change my answers' })).toBeVisible();
 			await expect(page.getByText(/Training mode|Learning mode|SYSTEM ONLINE/)).toHaveCount(0);
 			await expectNoSidewaysScroll(page);
+			await openLibrary(page);
+			await expect(page.getByRole('link', { name: 'Change my answers' })).toBeVisible();
+			await expect(page.getByText(path.headline)).toBeVisible();
 		});
 
 		test('someone without answers gets the beginner path and an invite', async ({ page }) => {
 			await page.goto('/learn');
 			await expect(page.locator('.unit h2').first()).toHaveText('First steps');
+			await openLibrary(page);
 			await expect(page.getByRole('link', { name: 'Personalize for me' })).toHaveAttribute(
 				'href',
 				'/welcome?for=learn'
@@ -130,6 +139,7 @@ for (const { name, width, height } of SIZES) {
 
 		test('someone new answers four questions and sees the path they get', async ({ page }) => {
 			await page.goto('/learn');
+			await openLibrary(page);
 			await page.getByRole('link', { name: 'Personalize for me' }).click();
 			await ask(page, 'How much have you done in real estate?');
 			await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
@@ -161,6 +171,7 @@ for (const { name, width, height } of SIZES) {
 			await page.getByRole('button', { name: 'Start my path' }).click();
 			await expect(page).toHaveURL(/\/learn$/);
 			await expect(page.locator('.unit h2')).toHaveText(titles);
+			await openLibrary(page);
 			await expect(page.getByRole('link', { name: 'Personalize for me' })).toHaveCount(0);
 			await expect(page.getByRole('link', { name: 'Change my answers' })).toBeVisible();
 		});
@@ -170,6 +181,7 @@ for (const { name, width, height } of SIZES) {
 				'rt-member-journey': JSON.stringify({ ...FLIPPER, location: 'Phoenix, AZ' })
 			});
 			await page.goto('/learn');
+			await openLibrary(page);
 			await page.getByRole('link', { name: 'Change my answers' }).click();
 			await expect(page.getByRole('radio', { name: /I’ve done a deal or two/ })).toBeChecked();
 			await go(page);
@@ -203,7 +215,7 @@ test('closing a lesson goes back to where it was opened', async ({ page }) => {
 
 test('the library is one plain list of subjects', async ({ page }) => {
 	await page.goto('/learn');
-	await page.getByRole('button', { name: 'Library' }).click();
+	await openLibrary(page);
 	for (const subject of SUBJECTS) {
 		await expect(page.locator(`.paths a[href="${subject.href}"]`)).toHaveCount(1);
 	}
@@ -224,36 +236,50 @@ test.describe('Learn on a phone', () => {
 		const label = await unit.locator('.node__label').first().boundingBox();
 		expect(label.x).toBeGreaterThanOrEqual(disc.x + disc.width);
 		const second = await unit.locator('.node__button').nth(1).boundingBox();
-		expect(second.y).toBeGreaterThan(disc.y + disc.height);
+		expect(second.y + second.height).toBeLessThan(disc.y);
+		await expect(page.getByRole('link', { name: 'Personalize for me' })).toHaveCount(1);
+		await expect(page.getByRole('link', { name: 'Personalize for me' })).toBeHidden();
 
 		await page.waitForTimeout(600);
-		await page.mouse.move(195, 420);
-		await page.mouse.wheel(0, 120);
-		await page.waitForTimeout(400);
 		const head = await unit.locator('.unit-head').boundingBox();
-		const bar = await page.locator('.site-header:visible').boundingBox();
+		const bar = await page.locator('.learn__bar').boundingBox();
 		expect(Math.round(head.y - (bar.y + bar.height))).toBe(8);
 	});
 
-	test('the path and library switch sits under the start card', async ({ page }) => {
+	test('the path opens on the first step, at the bottom, and climbs', async ({ page }) => {
+		await page.goto('/learn');
+		await expect(page.locator('.dock')).toBeVisible();
+		await page.waitForTimeout(900);
+		const step = await page.locator('.node--next .node__button').boundingBox();
+		const dock = await page.locator('.dock').boundingBox();
+		expect(step.y).toBeGreaterThan(844 / 2);
+		expect(step.y + step.height).toBeLessThanOrEqual(dock.y);
+		expect(dock.y + dock.height).toBeLessThanOrEqual(844);
+	});
+
+	test('the path and library tabs stay under the top bar', async ({ page }) => {
 		await page.goto('/learn');
 		const control = page.getByRole('group', { name: 'How to learn' });
 		await expect(control).toHaveCount(1);
 		await page.waitForTimeout(900);
-		const dock = await page.locator('.dock').boundingBox();
-		const under = await control.boundingBox();
-		expect(under.y).toBeGreaterThanOrEqual(dock.y + dock.height);
-		expect(under.y + under.height).toBeLessThanOrEqual(844);
+		const underHeader = async () => {
+			const bar = await page.locator('.site-header:visible').boundingBox();
+			const tabs = await control.boundingBox();
+			expect(Math.abs(tabs.y - (bar.y + bar.height))).toBeLessThanOrEqual(1);
+			expect(Math.round(tabs.width)).toBe(390);
+		};
+		await underHeader();
 		await control.getByRole('button', { name: 'Library' }).click();
-		await expect(page.locator('.tiles')).toBeVisible();
-		expect(Math.abs((await control.boundingBox()).y - under.y)).toBeLessThanOrEqual(1);
+		await expect(page.locator('.tiles')).toBeInViewport();
+		await underHeader();
 		await control.getByRole('button', { name: 'Learning path' }).click();
-		await expect(page.locator('.dock')).toBeVisible();
+		await expect(page.locator('.node--next')).toBeInViewport();
+		await underHeader();
 	});
 
 	test('the library shows one section at a time with every row in line', async ({ page }) => {
 		await page.goto('/learn');
-		await page.getByRole('button', { name: 'Library' }).click();
+		await openLibrary(page);
 		const tiles = page.getByRole('navigation', { name: 'Library sections' }).getByRole('link');
 		const groups = page.locator('.group');
 		await expect(tiles).toHaveCount(await groups.count());
