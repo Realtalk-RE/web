@@ -51,66 +51,24 @@ const shoot = async (page, name) => {
 	await page.screenshot({ path: `${SHOTS}/${name}.png` });
 };
 
-const boxOf = (locator) => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
-
-test('phone keeps the toggle on top and search at the bottom while scrolling', async ({ page }) => {
+test('phone leaves search to the top bar and always shows cards', async ({ page }) => {
 	await visitEvents(page, PHONE);
+	await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Search events' })).toBeHidden();
 	await expect(page.getByRole('group', { name: 'View' })).toBeHidden();
-	const search = page.getByRole('button', { name: 'Search events' });
-	await expect(search).toBeInViewport({ ratio: 1 });
+	await expect(page.getByRole('button', { name: 'Start a meetup' })).toBeVisible();
 	expect(await page.evaluate(pageFaults)).toEqual([]);
-	await shoot(page, 'phone-top');
-
-	await page.mouse.move(195, 500);
-	await page.mouse.wheel(0, 600);
-	const bar = page.locator('.events__bar');
-	await expect.poll(async () => (await boxOf(bar)).top).toBe(0);
-	await expect(search).toBeInViewport({ ratio: 1 });
-	await shoot(page, 'phone-scrolled');
-
-	await page.mouse.wheel(0, -120);
-	const header = page.locator('.site-header');
-	await expect.poll(async () => (await boxOf(header)).top).toBe(0);
-	await expect
-		.poll(async () => Math.abs((await boxOf(bar)).top - (await boxOf(header)).bottom))
-		.toBeLessThan(1);
-	await shoot(page, 'phone-scrolled-back');
-});
-
-test('phone switching to Past shows the first past event', async ({ page }) => {
-	await visitEvents(page, PHONE);
-	await page.mouse.move(195, 500);
-	await page.mouse.wheel(0, 700);
-	await expect.poll(async () => (await boxOf(page.locator('.events__bar'))).top).toBe(0);
-	await page.locator('.events__bar').getByRole('button', { name: 'Past' }).click();
-	await expect(eventLink(page, 'Last month in Phoenix')).toBeInViewport({ ratio: 1 });
-});
-
-test('phone search opens a sheet that finds events only', async ({ page }) => {
-	await visitEvents(page, PHONE);
-	await page.getByRole('button', { name: 'Search events' }).click();
-	const sheet = page.getByRole('dialog', { name: 'Search events' });
-	const field = sheet.getByRole('searchbox');
-	await expect(field).toBeFocused();
-	await shoot(page, 'phone-sheet');
-	await field.fill('phoenix');
-	await expect(eventLink(sheet, 'Fourplex walk-through')).toBeVisible();
-	await expect(eventLink(sheet, 'Dallas house hackers')).toHaveCount(0);
-	await shoot(page, 'phone-sheet-results');
-	await sheet.getByRole('button', { name: 'Past' }).click();
-	await expect(eventLink(sheet, 'Last month in Phoenix')).toBeVisible();
-	await field.fill('zzz');
-	await expect(sheet.getByText('No events match')).toBeVisible();
-	await page.keyboard.press('Escape');
-	await page.keyboard.press('Escape');
-	await expect(sheet).toBeHidden();
+	await shoot(page, 'phone');
+	await page.locator('.events__period').getByRole('button', { name: 'Past' }).click();
+	await expect(eventLink(page, 'Last month in Phoenix')).toBeVisible();
+	await page.getByRole('button', { name: 'Search', exact: true }).click();
+	await expect(page.getByPlaceholder(/search/i).last()).toBeVisible();
+	await shoot(page, 'phone-search');
 });
 
 test('desktop keeps the view toggle and searches in place', async ({ page }) => {
 	await visitEvents(page, DESKTOP);
 	await expect(page.getByRole('group', { name: 'View' })).toBeVisible();
-	await expect(page.locator('.events__dock')).toBeHidden();
-	await expect(page.locator('.events__bar')).toBeHidden();
 	expect(await page.evaluate(pageFaults)).toEqual([]);
 	await shoot(page, 'desktop');
 	await page.getByRole('button', { name: 'Search events' }).click();
