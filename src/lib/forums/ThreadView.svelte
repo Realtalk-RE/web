@@ -11,6 +11,7 @@
 	import SignInPrompt from '#lib/forums/SignInPrompt.svelte';
 	import PostPoll from '#lib/components/PostPoll/PostPoll.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
+	import BeforeAfterPost from '#lib/forums/BeforeAfterPost.svelte';
 	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
 	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
@@ -292,6 +293,8 @@
 		{/if}
 		{#if p.embed?.kind === 'property'}
 			<PropertyCard {...propertyEmbed(p)} />
+		{:else if p.embed?.kind === 'before_after'}
+			<BeforeAfterPost photos={p.embed.photos} />
 		{:else if p.embed?.kind === 'calculation'}
 			{#if p.embed.calculation?.deal_address}
 				<SharedDealCard calculation={p.embed.calculation} createdAt={p.createdAt} />

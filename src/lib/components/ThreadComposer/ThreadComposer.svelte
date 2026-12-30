@@ -1,4 +1,5 @@
 <script>
+	import { MediaQuery } from 'svelte/reactivity';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import Button from '../Button/Button.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -6,6 +7,9 @@
 	import Tag from '../Tag/Tag.svelte';
 	import CalcBars from '../CalcBars/CalcBars.svelte';
 	import PropertyCard from '../PropertyCard/PropertyCard.svelte';
+	import BeforeAfter from '../BeforeAfter/BeforeAfter.svelte';
+	import AttachCard from './AttachCard.svelte';
+	import AttachPicker from './AttachPicker.svelte';
 	import AddPropertyForm from '../AddPropertyForm/AddPropertyForm.svelte';
 	import { cashFlow, cashFlowRows, estimateNote, money } from '../Calculator/cashFlow.js';
 
@@ -18,6 +22,8 @@
 		cityLabel = '',
 		body = '',
 		listings = [],
+		calculationPicks = [],
+		propertyPicks = [],
 		tools = [],
 		lookupProperty = undefined,
 		createProperty = undefined,
@@ -26,8 +32,11 @@
 		error = '',
 		maxLength = 2000,
 		onsubmit,
-		oncancel
+		oncancel,
+		onsignin
 	} = $props();
+
+	const phone = new MediaQuery('max-width: 40rem');
 
 	const POLL_DURATIONS = [1, 6, 24, 72, 168];
 	const MIN_OPTIONS = 2;
@@ -47,6 +56,8 @@
 	let textField = $state();
 	let draft = $state(freshDraft());
 	let panel = $state('');
+	let view = $state('');
+	let keyboard = $state(0);
 
 	function freshDraft() {
 		return {
@@ -55,6 +66,8 @@
 			poll: null,
 			listing: null,
 			calc: null,
+			result: null,
+			photos: null,
 			thread: []
 		};
 	}
@@ -71,21 +84,40 @@
 		if (open && !dialog.open) {
 			draft = freshDraft();
 			panel = '';
+			view = '';
 			if (mode === 'new') {
 				const firstUsableTool = tools.find(
 					(t) => t !== 'listing' || listings.length || canAddProperty
 				);
 				if (firstUsableTool === 'poll') togglePoll();
+				else if (phone.current) view = firstUsableTool ?? '';
 				else if (firstUsableTool === 'calc') toggleCalc();
 				else if (firstUsableTool === 'listing') panel = 'listing';
 			}
 			dialog.showModal();
-			moveFocusFromCancelToWords();
+			if (phone.current && mode === 'new' && !body) dialog.focus();
+			else moveFocusFromCancelToWords();
 		} else if (!open && dialog.open) {
 			dialog.close();
 		}
 	});
 
+	$effect(() => {
+		const screen = window.visualViewport;
+		if (!open || !phone.current || !screen) return;
+		const measure = () => (keyboard = Math.max(0, window.innerHeight - screen.height));
+		measure();
+		screen.addEventListener('resize', measure);
+		return () => {
+			screen.removeEventListener('resize', measure);
+			keyboard = 0;
+		};
+	});
+
+	const attached = $derived(
+		!!(draft.poll || draft.listing || draft.calc || draft.result || draft.photos)
+	);
+	const shownView = $derived(view || (draft.poll ? 'poll' : attached ? '' : 'all'));
 	const calcResult = $derived(draft.calc ? cashFlow(draft.calc) : null);
 	const filledThread = $derived(draft.thread.filter((t) => t.trim()));
 	const tooLong = $derived(
@@ -99,6 +131,8 @@
 				: draft.body.trim().length > 0 ||
 					!!draft.poll ||
 					!!draft.listing ||
+					!!draft.result ||
+					!!draft.photos ||
 					(!!draft.calc && !!Number(draft.calc.price) && !!Number(draft.calc.rent)))
 	);
 	const pollReady = $derived(
@@ -125,13 +159,15 @@
 		return { destroy: () => node.removeEventListener('input', fit) };
 	}
 
+	function attach(kind, value) {
+		for (const other of ['poll', 'listing', 'calc', 'result', 'photos']) draft[other] = null;
+		draft[kind] = value;
+		panel = '';
+		view = '';
+	}
+
 	function togglePoll() {
-		draft.poll = draft.poll ? null : { options: ['Yes', 'No'], hours: 24 };
-		if (draft.poll) {
-			draft.listing = null;
-			draft.calc = null;
-			if (panel === 'listing') panel = '';
-		}
+		attach('poll', draft.poll ? null : { options: ['Yes', 'No'], hours: 24 });
 	}
 	function cycleDuration() {
 		const next = POLL_DURATIONS.indexOf(draft.poll.hours) + 1;
@@ -142,12 +178,20 @@
 	}
 
 	function toggleCalc() {
-		draft.calc = draft.calc ? null : { price: '', down: '25', rate: '6.75', rent: '', tax: '', ins: '' };
-		if (draft.calc) {
-			draft.listing = null;
-			draft.poll = null;
-			if (panel === 'listing') panel = '';
-		}
+		attach(
+			'calc',
+			draft.calc ? null : { price: '', down: '25', rate: '6.75', rent: '', tax: '', ins: '' }
+		);
+	}
+
+	function changeView(next) {
+		if (next !== 'poll') view = next;
+		else if (!draft.poll) togglePoll();
+	}
+
+	function pick(item) {
+		if (item.kind === 'property') chooseListing(item.listing);
+		else attach('result', item);
 	}
 	const canAddProperty = $derived(!!lookupProperty && !!createProperty);
 
@@ -156,10 +200,7 @@
 	}
 
 	function chooseListing(listing) {
-		draft.listing = listing;
-		draft.calc = null;
-		draft.poll = null;
-		panel = '';
+		attach('listing', listing);
 	}
 
 	function submit() {
@@ -168,7 +209,11 @@
 			? { kind: 'property', listing: draft.listing }
 			: draft.calc
 				? { kind: 'calculation', calculation: { ...draft.calc } }
-				: null;
+				: draft.result
+					? { kind: 'calculation', calculation: { ...draft.result.calculation } }
+					: draft.photos
+						? { kind: 'before_after', ...draft.photos }
+						: null;
 		onsubmit?.({
 			cityLabel: draft.cityLabel.trim(),
 			body: draft.body.trim(),
@@ -185,9 +230,24 @@
 	}
 </script>
 
+{#snippet postButton()}
+	<div class="rt-thread-composer__post-button">
+		<Button
+			variant={canPost && pollReady ? 'primary' : 'tertiary'}
+			shape="pill"
+			disabled={!canPost || !pollReady}
+			onclick={submit}
+		>
+			{busy ? 'Posting…' : mode === 'edit' ? 'Save' : 'Post'}
+		</Button>
+	</div>
+{/snippet}
+
 <dialog
 	bind:this={dialog}
 	class="rt-thread-composer"
+	tabindex="-1"
+	style:--keyboard="{keyboard}px"
 	aria-labelledby="rt-thread-composer-title-{uid}"
 	oncancel={handleCancelEvent}
 	onclick={(event) => event.target === dialog && cancel()}
@@ -205,6 +265,7 @@
 				<Icon name="x" size={20} />
 			</button>
 			<h2 id="rt-thread-composer-title-{uid}" class="rt-thread-composer__hidden">{title}</h2>
+			{#if phone.current}{@render postButton()}{/if}
 		</header>
 
 		<div class="rt-thread-composer__body">
@@ -308,6 +369,24 @@
 						</div>
 					{/if}
 
+					{#if draft.result}
+						<div class="rt-thread-composer__attached rt-thread-composer__attached--small">
+							<AttachCard item={draft.result} />
+							<button type="button" class="rt-thread-composer__remove" aria-label="Remove calculation" onclick={() => (draft.result = null)}>
+								<Icon name="x" size={16} />
+							</button>
+						</div>
+					{/if}
+
+					{#if draft.photos}
+						<div class="rt-thread-composer__attached">
+							<BeforeAfter before={draft.photos.before} after={draft.photos.after} />
+							<button type="button" class="rt-thread-composer__remove rt-thread-composer__remove--low" aria-label="Remove photos" onclick={() => (draft.photos = null)}>
+								<Icon name="x" size={16} />
+							</button>
+						</div>
+					{/if}
+
 					{#if mode === 'new'}
 						{#if panel === 'listing'}
 							<ul class="rt-thread-composer__panel rt-thread-composer__listings" aria-label="Your listings">
@@ -336,7 +415,8 @@
 								onlookup={lookupProperty}
 								onsave={addProperty}
 								onuploadphoto={uploadPropertyPhoto}
-								oncancel={() => (panel = 'listing')}
+								cancelLabel={phone.current ? 'Back' : undefined}
+								oncancel={() => (panel = phone.current ? '' : 'listing')}
 							/>
 						{/if}
 					{/if}
@@ -391,11 +471,27 @@
 						Add to thread
 					</button>
 				{/if}
+
+				{#if phone.current && panel !== 'add-property'}
+					<AttachPicker
+						view={shownView}
+						calculations={calculationPicks}
+						properties={propertyPicks}
+						uploadPhoto={uploadPropertyPhoto}
+						onview={changeView}
+						onpick={pick}
+						onphotos={(photos) => attach('photos', photos)}
+						onnewcalculation={toggleCalc}
+						onnewproperty={canAddProperty ? () => (panel = 'add-property') : undefined}
+						onsignin={() => onsignin?.(draft.body)}
+					/>
+				{/if}
 			{/if}
 		</div>
 
 		{#if error}<p class="rt-thread-composer__error" role="alert">{error}</p>{/if}
 
+		{#if !phone.current}
 		<footer class="rt-thread-composer__footer">
 			{#if mode === 'new'}
 				<div class="rt-thread-composer__tools" role="toolbar" aria-label="Add to post">
@@ -415,17 +511,9 @@
 					</button>
 				</div>
 			{/if}
-			<div class="rt-thread-composer__post-button">
-				<Button
-					variant={canPost && pollReady ? 'primary' : 'tertiary'}
-					shape="pill"
-					disabled={!canPost || !pollReady}
-					onclick={submit}
-				>
-					{busy ? 'Posting…' : mode === 'edit' ? 'Save' : 'Post'}
-				</Button>
-			</div>
+			{@render postButton()}
 		</footer>
+		{/if}
 	</div>
 </dialog>
 
@@ -654,6 +742,13 @@
 		box-shadow: var(--rt-shadow-raise);
 		cursor: pointer;
 	}
+	.rt-thread-composer__attached--small {
+		max-width: 14rem;
+	}
+	.rt-thread-composer__remove--low {
+		top: auto;
+		bottom: 0.5rem;
+	}
 	.rt-thread-composer__remove--inline {
 		position: static;
 		margin-left: auto;
@@ -827,6 +922,59 @@
 		}
 		.rt-thread-composer__calc-fields {
 			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 40rem) {
+		dialog.rt-thread-composer {
+			width: 100%;
+			max-width: none;
+			height: calc(100dvh - var(--rt-space-3));
+			max-height: none;
+			margin: var(--rt-space-3) 0 0;
+			outline: none;
+		}
+		dialog.rt-thread-composer .rt-thread-composer__sheet {
+			height: 100%;
+			max-height: none;
+			border-radius: var(--rt-radius-squircle-40) var(--rt-radius-squircle-40) 0 0;
+		}
+		:global(html:has(dialog.rt-thread-composer[open])) {
+			overflow-y: hidden;
+		}
+		.rt-thread-composer__header {
+			align-items: center;
+			padding-block: var(--rt-space-3) var(--rt-space-2);
+		}
+		.rt-thread-composer__body {
+			overscroll-behavior: contain;
+			padding-bottom: calc(var(--keyboard, 0px) + env(safe-area-inset-bottom));
+		}
+		.rt-thread-composer__text--lead {
+			min-height: 4.5rem;
+		}
+		dialog.rt-thread-composer[open],
+		dialog.rt-thread-composer[open] .rt-thread-composer__sheet {
+			animation: none;
+		}
+	}
+	@media (max-width: 40rem) and (prefers-reduced-motion: no-preference) {
+		dialog.rt-thread-composer {
+			translate: 0 100%;
+			transition:
+				translate var(--rt-motion) ease-in,
+				overlay var(--rt-motion) allow-discrete,
+				display var(--rt-motion) allow-discrete;
+		}
+		dialog.rt-thread-composer[open] {
+			translate: 0 0;
+			transition-duration: var(--rt-motion-slow);
+			transition-timing-function: var(--rt-motion-ease-out);
+		}
+		@starting-style {
+			dialog.rt-thread-composer[open] {
+				translate: 0 100%;
+			}
 		}
 	}
 </style>

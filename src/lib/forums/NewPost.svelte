@@ -14,6 +14,9 @@
 	import { getDeal } from '#lib/vault/deals.js';
 	import { dealCalculation, withoutDeal } from '#lib/forums/dealEmbed.js';
 	import { sortPost } from '#lib/forums/sortPost.js';
+	import { calculationPicks, propertyPicks } from '#lib/forums/composerPicks.js';
+	import { listResults } from '#lib/calculators/pastResults.js';
+	import { listSaved } from '#lib/calculators/savedProperties.js';
 	import * as api from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
 
@@ -36,6 +39,10 @@
 	let error = $state('');
 	let profileError = '';
 	let listings = $state([]);
+	let results = $state([]);
+	let saved = $state([]);
+
+	const REHAB_CALCULATOR = 'rehab';
 
 	const category = $derived(forum || FORUMS[0]?.id || 'general');
 	const listingsById = $derived(Object.fromEntries(listings.map((l) => [l.id, l])));
@@ -89,6 +96,16 @@
 		}
 	}
 
+	function calculatorOf(embed) {
+		if (embed?.kind === 'before_after') return REHAB_CALCULATOR;
+		return embed?.calculation?.calculator;
+	}
+
+	function signInFirst(text) {
+		stashPending(text);
+		goto(signInHref());
+	}
+
 	export function start({ body: startBody = '', tools: startTools = [], dealId = '' } = {}) {
 		mode = 'new';
 		body = startBody;
@@ -97,6 +114,8 @@
 		sentiment = '';
 		error = '';
 		editing = null;
+		results = listResults();
+		saved = listSaved();
 		open = true;
 	}
 
@@ -153,8 +172,7 @@
 				);
 			} else {
 				if (!signedIn) {
-					stashPending(draft.body);
-					goto(signInHref());
+					signInFirst(draft.body);
 					return;
 				}
 				if (!(await ensureProfile())) throw new Error(profileError);
@@ -168,7 +186,7 @@
 						sortPost({
 							...draft,
 							listing: listingsById[attached?.id] ?? attached,
-							calculator: deal?.calc?.id
+							calculator: deal?.calc?.id ?? calculatorOf(draft.embed)
 						})
 					)
 				};
@@ -208,6 +226,8 @@
 	{body}
 	{sentiment}
 	listings={composerListings}
+	calculationPicks={calculationPicks(results)}
+	propertyPicks={propertyPicks(saved, listings)}
 	lookupProperty={signedIn ? lookupProperty : undefined}
 	createProperty={signedIn ? createProperty : undefined}
 	uploadPropertyPhoto={signedIn ? uploadListingPhoto : undefined}
@@ -216,4 +236,5 @@
 	{error}
 	onsubmit={submit}
 	{oncancel}
+	onsignin={signInFirst}
 />
