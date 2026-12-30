@@ -162,6 +162,22 @@ test.describe('Learn on a phone', () => {
 		expect(Math.round(head.y - (bar.y + bar.height))).toBe(8);
 	});
 
+	test('the path and library switch sits under the start card', async ({ page }) => {
+		await page.goto('/learn');
+		const control = page.getByRole('group', { name: 'How to learn' });
+		await expect(control).toHaveCount(1);
+		await page.waitForTimeout(900);
+		const dock = await page.locator('.dock').boundingBox();
+		const under = await control.boundingBox();
+		expect(under.y).toBeGreaterThanOrEqual(dock.y + dock.height);
+		expect(under.y + under.height).toBeLessThanOrEqual(844);
+		await control.getByRole('button', { name: 'Library' }).click();
+		await expect(page.locator('.tiles')).toBeVisible();
+		expect(Math.abs((await control.boundingBox()).y - under.y)).toBeLessThanOrEqual(1);
+		await control.getByRole('button', { name: 'Learning path' }).click();
+		await expect(page.locator('.dock')).toBeVisible();
+	});
+
 	test('the library shows one section at a time with every row in line', async ({ page }) => {
 		await page.goto('/learn');
 		await page.getByRole('button', { name: 'Library' }).click();

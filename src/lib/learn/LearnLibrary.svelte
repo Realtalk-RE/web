@@ -120,10 +120,6 @@
 			overflow: hidden;
 			clip-path: inset(50%);
 		}
-		.library :global(.page__toolbar) {
-			justify-content: center;
-			margin-top: 0;
-		}
 		.library :global(.page__body) {
 			gap: 0;
 			padding-top: var(--rt-space-2);
