@@ -2,6 +2,7 @@ import { listVideos } from '#lib/videos/data.js';
 import { videoIdFromLink } from '#lib/podcasts/youtube.js';
 
 const API_SRC = 'https://www.youtube.com/iframe_api';
+const PHONE = '(max-width: 767px)';
 const TICK_MS = 250;
 const VIDEOS_TO_SCAN = 10;
 const thumbnailUrl = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
@@ -112,6 +113,7 @@ export function stage(node, item) {
 			cancelAnimationFrame(stageFrame);
 			if (stageNode === node) stageNode = null;
 			placePreview(null);
+			if (window.matchMedia(PHONE).matches) pause();
 		}
 	};
 }
