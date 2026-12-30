@@ -159,7 +159,7 @@
 				: 'Move a deal here from its stage menu, or drag it on the board.'}
 		>
 			{#snippet action()}
-				{#if stage === 'watch'}<Button href="/track">Add a home</Button>
+				{#if stage === 'watch'}<Button href="/watchlist">Add a home</Button>
 				{:else}<Button href="/deals" data-sveltekit-reset="false">Open the board</Button>{/if}
 			{/snippet}
 		</EmptyState>

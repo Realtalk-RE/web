@@ -9,7 +9,7 @@ export const SECTIONS = [
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
 	{ id: 'estimators', label: 'Estimates', href: '/estimators', icon: 'chart' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
-	{ id: 'track', label: 'Track', href: '/track', icon: 'bookmark' },
+	{ id: 'watchlist', label: 'Watchlist', href: '/watchlist', icon: 'bookmark' },
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'mic' },
@@ -45,7 +45,7 @@ export const FUNNEL_TABS = [
 	{ id: 'pipeline', label: 'Deal pipeline', href: '/deals', icon: 'grid' },
 	{ id: 'my-doors', label: 'My doors', href: '/me/profile?tab=doors', icon: 'home' },
 	{ id: 'services', label: 'Support services', href: '/services', icon: 'briefcase' },
-	{ id: 'watchlist', label: 'Watchlist', href: '/track', icon: 'eye' }
+	{ id: 'watchlist', label: 'Watchlist', href: '/watchlist', icon: 'eye' }
 ];
 
 const calc = (id, label) => ({ label, href: `/analyze/${id}` });
@@ -178,7 +178,7 @@ export function footerColumns({ beta = false } = {}) {
 				section('analyze'),
 				section('estimators'),
 				section('doors'),
-				section('track'),
+				section('watchlist'),
 				section('learn'),
 				section('macro'),
 				PAGES.guides,
@@ -266,7 +266,7 @@ const TILE_ART = {
 	analyze: 'calculators',
 	estimators: 'estimators',
 	doors: 'deals',
-	track: 'track',
+	watchlist: 'track',
 	map: 'map',
 	learn: 'learn',
 	podcasts: 'podcasts',

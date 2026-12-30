@@ -147,11 +147,15 @@ test('people you follow show in the feed and light up the bell', async ({ page }
 	await expect(page.getByText('You follow ·')).toBeVisible();
 	await expect(page.getByText('Closed on five acres')).toBeVisible();
 	await expect(page.getByRole('button', { name: '1 new post from friend_fay' })).toBeVisible();
-	await page.getByRole('button', { name: 'Alerts, 1 new' }).click();
+	await page.getByRole('button', { name: 'Notifications, 1 new' }).click();
+	await page
+		.getByRole('dialog', { name: 'Notifications' })
+		.getByRole('link', { name: 'See all' })
+		.click();
 	await expect(page).toHaveURL(/\/me\/notifications$/);
 	await expect(page.getByText('posted: Closed on five acres')).toBeVisible();
 	await expect.poll(() => reads.length).toBeGreaterThan(0);
-	await expect(page.getByRole('button', { name: 'Alerts', exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible();
 });
 
 test('on a phone the trending post is above the rent tools and shows once', async ({ page }) => {

@@ -48,14 +48,14 @@ test('Deal funnel holds the pipeline, its stages, My doors and Support services'
 	);
 });
 
-test('the Deal funnel pages share their tabs, My doors opens the profile and Watchlist opens Track', () => {
+test('the Deal funnel pages share their tabs, My doors opens the profile and Watchlist opens its page', () => {
 	assert.deepEqual(
 		FUNNEL_TABS.map((tab) => [tab.label, tab.href]),
 		[
 			['Deal pipeline', '/deals'],
 			['My doors', '/me/profile?tab=doors'],
 			['Support services', '/services'],
-			['Watchlist', '/track']
+			['Watchlist', '/watchlist']
 		]
 	);
 	for (const tab of FUNNEL_TABS) {

@@ -68,7 +68,7 @@ const PAGES = [
 	'/portfolio?import=file',
 	'/portfolio/optimize',
 	'/prices',
-	'/track',
+	'/watchlist',
 	'/card?calculator=cash-flow&price=280000&down=20&rate=7&term=30&rent=2800&sqft=1850&beds=4&homeBaths=2&deal_address=55+Pine+St%2C+Phoenix%2C+AZ+85013',
 	'/privacy',
 	'/promise',
