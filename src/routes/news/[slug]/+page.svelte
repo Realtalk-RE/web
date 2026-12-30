@@ -25,6 +25,7 @@
 	import Story from '#lib/components/Story/Story.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Paywall from '#lib/components/Paywall/Paywall.svelte';
+	import DealPromo from '#lib/DealPromo.svelte';
 	import AdCard from '#lib/components/AdCard/AdCard.svelte';
 	import DealCheck from '#lib/components/Calculator/DealCheck.svelte';
 	import { getToken, useClerkContext } from 'svelte-clerk';
@@ -451,16 +452,7 @@
 				oncheckout={checkout}
 			/>
 		{:else}
-			<AdCard
-				tiles={[
-					{ icon: 'calculator', tone: 'ink' },
-					{ icon: 'house-split', tone: 'up' }
-				]}
-				title="Have a deal? See which way it works."
-				body="Describe it in your own words. We’ll check it as a rental, by the room, a BRRRR and a flip."
-				actionLabel="Check my deal"
-				onaction={() => (dealOpen = true)}
-			/>
+			<DealPromo onstart={() => (dealOpen = true)} />
 		{/if}
 	</aside>
 {/snippet}
