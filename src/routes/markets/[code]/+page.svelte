@@ -7,13 +7,14 @@
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import StoryRow from '#lib/components/StoryRow/StoryRow.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
-	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
+	import HomeCard from '#lib/components/HomeCard/HomeCard.svelte';
 	import RelatedLinks from '#lib/components/RelatedLinks/RelatedLinks.svelte';
 	import { relatedLinks } from '#lib/related.js';
 	import MarketHero from '#lib/components/MarketHero/MarketHero.svelte';
 	import Landmark from '#lib/components/Landmark/Landmark.svelte';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import MapPin from '#lib/components/ImmersiveMap/MapPin.svelte';
+	import { homeSaves } from '#lib/wishlist/homeSaves.svelte.js';
 	import ListingVote from '#lib/listings/ListingVote.svelte';
 	import { zoomToFit } from '#lib/components/ImmersiveMap/overlays.js';
 	import { keyFigures, figuresSource } from '#lib/market/figures.js';
@@ -30,6 +31,7 @@
 	const CLOCK_TICK_MS = 15000;
 
 	let { data } = $props();
+	const saves = homeSaves();
 	const market = $derived(data.market);
 
 	let profile = $state(null);
@@ -146,9 +148,9 @@
 						</article>
 						{#each { length: 2 }, i (i)}<StoryRow loading />{/each}
 						<div class="market__cell">
-							<PropertyCard size="compact" loading>
+							<HomeCard loading>
 								{#snippet vote()}<ListingVote market={market.code} listing={{ id: '' }} />{/snippet}
-							</PropertyCard>
+							</HomeCard>
 						</div>
 					</div>
 				</SkeletonGroup>
@@ -207,17 +209,16 @@
 							/>
 						{:else}
 							<div class="market__cell">
-								<PropertyCard
-									size="compact"
+								<HomeCard
 									{...item.card}
-									cityLabel={market.code}
-									cityHref="/markets/{market.code}"
+									saved={saves.has(item.card.id)}
+									onsave={(saved) => saves.set(market.code, item.listing, saved)}
 								>
 									{#snippet vote()}<ListingVote
 											market={market.code}
 											listing={item.listing}
 										/>{/snippet}
-								</PropertyCard>
+								</HomeCard>
 							</div>
 						{/if}
 					{/each}

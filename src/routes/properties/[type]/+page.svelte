@@ -1,15 +1,17 @@
 <script>
 	import PageSheet from '#lib/PageSheet.svelte';
 	import SponsoredSlot from '#lib/ads/SponsoredSlot.svelte';
-	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
+	import HomeCard from '#lib/components/HomeCard/HomeCard.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import { goto } from '$app/navigation';
+	import { homeSaves } from '#lib/wishlist/homeSaves.svelte.js';
 	import { propertyTypes, propertyTypeFor, homesOfType } from '#lib/properties/types.js';
 
 	let { data } = $props();
+	const saves = homeSaves();
 	const type = $derived(propertyTypeFor(data.typeId));
 
 	let homes = $state([]);
@@ -49,14 +51,16 @@
 	<h2 class="property__head">For sale in our markets</h2>
 	{#if loading}
 		<div class="property__homes">
-			<SkeletonGroup label="Loading homes" count={6}
-				><PropertyCard size="compact" loading /></SkeletonGroup
-			>
+			<SkeletonGroup label="Loading homes" count={6}><HomeCard loading /></SkeletonGroup>
 		</div>
 	{:else if homes.length}
 		<div class="property__homes">
-			{#each homes as home, index (home.id)}
-				<PropertyCard size="compact" {...home} />
+			{#each homes as home, index (home.card.id)}
+				<HomeCard
+					{...home.card}
+					saved={saves.has(home.card.id)}
+					onsave={(saved) => saves.set(home.market, home.listing, saved)}
+				/>
 				{#if index === 2}<SponsoredSlot topic="listings" />{/if}
 			{/each}
 		</div>
@@ -99,6 +103,6 @@
 	.property__homes {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-		gap: var(--rt-space-5);
+		gap: var(--rt-space-6) var(--rt-space-5);
 	}
 </style>
