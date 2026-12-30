@@ -61,9 +61,7 @@
 	import { readMemberAnswers, readMemberCities } from '#lib/member.js';
 	import { onMemberPulled } from '#lib/memberApi.js';
 	import { readIntent } from '#lib/intent.js';
-	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
-	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
-	import { subjectFor } from '#lib/learn/library.js';
+	import { recent, loadRecent, clearRecent } from './recent.svelte.js';
 	import { dealToFeeds, feedCountFor } from './feedLayout.js';
 	import { mixFeed } from './feedMix.js';
 	import { toolCardsFor } from './toolCards.js';
@@ -159,27 +157,13 @@
 	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	let dismissed = $state([]);
-	const lessonProgress = (href) => {
-		const lesson = lessonOf(href);
-		if (!lesson) return undefined;
-		if (lesson.topicId) return lessonShare(lesson.subjectId, lesson.topicId);
-		const topics = subjectFor(lesson.subjectId)?.topics ?? [];
-		if (!topics.length) return undefined;
-		return topics.filter((t) => isDone(lesson.subjectId, t.id)).length / topics.length;
-	};
 	const starting = $derived(!recent.items.length && recent.firstVisit);
-	const jumpItems = $derived(
-		(starting ? starters : recent.items)
-			.filter((i) => !dismissed.includes(i.href))
-			.map((i) => ({ ...i, progress: lessonProgress(i.href) }))
-	);
+	const jumpItems = $derived((starting ? starters : []).filter((i) => !dismissed.includes(i.href)));
 	let jumpShown = $state([]);
-	let jumpTitle = $state('Jump back in');
 
 	$effect(() => {
 		if (!jumpItems.length) return;
 		jumpShown = jumpItems;
-		jumpTitle = starting ? 'Start here' : 'Jump back in';
 	});
 
 	let leaving = $state(false);
@@ -531,7 +515,6 @@
 	}
 
 	$effect(() => {
-		hydrateProgress();
 		loadRecent();
 		loadPrefs();
 		loadFeedLinks();
@@ -643,7 +626,7 @@
 			<div class="feed__jump" class:feed__jump--leaving={leaving} ontransitionend={onRailHidden}>
 				<div class="feed__jump-body">
 					<JumpBack
-						title={jumpTitle}
+						title="Start here"
 						items={jumpShown}
 						ondismiss={dismissJump}
 						onclear={() => hideRail(clearRecent)}

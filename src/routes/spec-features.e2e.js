@@ -694,6 +694,16 @@ test('home offers starting points to a first-time visitor', async ({ page }) => 
 	await expect(page.getByRole('region', { name: 'Jump back in' })).toHaveCount(0);
 });
 
+test('a returning visitor gets no Jump back in strip on the feed', async ({ page }) => {
+	await open(page, '/learn');
+	await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+	await open(page, '/analyze');
+	await open(page, '/');
+	await expect(page.getByRole('heading', { level: 1 }).first()).toBeAttached();
+	await expect(page.getByText('Jump back in')).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Start here' })).toHaveCount(0);
+});
+
 test('home feeds mix stories, new members and posts from David', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	const iso = (hoursAgo) => new Date(Date.now() - hoursAgo * 3600000).toISOString();
