@@ -52,12 +52,14 @@
 	});
 
 	const onCalculator = $derived(/^\/analyze\/[^/]+/.test(page.url.pathname));
+	const onLearn = $derived(active === 'learn');
+	const deskHidden = $derived(hidden && !onCalculator && !onLearn);
+	const phoneHidden = $derived((hidden && !onLearn) || calcFocus.active);
 
 	$effect(() => {
-		const hiding = hidden && !onCalculator;
-		const top = hiding || !deskHeaderHeight ? 0 : deskHeaderHeight;
+		const top = deskHidden || !deskHeaderHeight ? 0 : deskHeaderHeight;
 		document.documentElement.style.setProperty('--rail-top', `${top}px`);
-		const bottom = hiding ? 0 : deskHeaderHeight || phoneHeaderHeight;
+		const bottom = deskHidden ? 0 : deskHeaderHeight || phoneHeaderHeight;
 		document.documentElement.style.setProperty('--header-bottom', `${bottom}px`);
 	});
 
@@ -174,8 +176,8 @@
 
 <div
 	class="site-header"
-	class:site-header--hidden={hidden && !onCalculator}
-	class:site-header--phone-hidden={hidden || calcFocus.active}
+	class:site-header--hidden={deskHidden}
+	class:site-header--phone-hidden={phoneHidden}
 	bind:offsetHeight={headerHeight}
 >
 	<SiteTicker />

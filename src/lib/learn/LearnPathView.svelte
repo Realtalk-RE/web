@@ -201,6 +201,12 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--rt-space-3);
 	}
+	.subjects__list :global(.rt-course-row__link) {
+		min-width: 0;
+	}
+	.subjects__list :global(.rt-course-row__name) {
+		white-space: normal;
+	}
 	@media (min-width: 1024px) {
 		.subjects__list {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
