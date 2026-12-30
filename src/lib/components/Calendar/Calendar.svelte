@@ -292,7 +292,7 @@
 	.rt-calendar .rt-calendar__slack {
 		height: 2.75rem;
 		padding: 0 var(--rt-space-4);
-		border-radius: var(--rt-radius-pill);
+		border-radius: var(--rt-radius-button);
 		background: var(--rt-paper);
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 	}

@@ -67,6 +67,7 @@
 					title={chart.title}
 					value={chart.value}
 					change={chart.change}
+					period={chart.period}
 					up={chart.up}
 					points={chart.points}
 					xTicks={chart.xTicks}

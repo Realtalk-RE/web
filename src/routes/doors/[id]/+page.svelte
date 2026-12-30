@@ -236,7 +236,14 @@
 					</div>
 					<div class="door__card door__chart">
 						<TrendChart bleed loading />
-						<SegmentedControl fit label="Period" size="small" options={RANGES} active={range} />
+						<SegmentedControl
+							fit
+							tone="underline"
+							label="Period"
+							size="small"
+							options={RANGES}
+							active={range}
+						/>
 					</div>
 					<div class="door__cards">
 						{#each DOOR_GROUPS as card (card.title)}
@@ -337,6 +344,7 @@
 						/>
 						<SegmentedControl
 							fit
+							tone="underline"
 							label="Period"
 							size="small"
 							options={RANGES}
@@ -502,10 +510,6 @@
 		}
 		.door__stats :global(.rt-stat-strip .rt-stat-strip__stat) {
 			padding-inline: 0.5rem;
-		}
-		.door__chart :global(.rt-segmented .rt-segmented__option) {
-			flex: 1;
-			padding-inline: 0.25rem;
 		}
 	}
 	@media (max-width: 22.5rem) {

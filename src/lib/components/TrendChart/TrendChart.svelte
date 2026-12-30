@@ -1,11 +1,11 @@
 <script>
 	import Skeleton from '../Skeleton/Skeleton.svelte';
 	import { Spring } from 'svelte/motion';
-	import Icon from '../Icon/Icon.svelte';
 	let {
 		title = '',
 		value = '',
 		change = '',
+		period = '',
 		up = true,
 		points = [],
 		min,
@@ -19,9 +19,6 @@
 		legend = [],
 		loading = false
 	} = $props();
-
-	const uid = $props.id();
-	const gradientId = `rt-trend-fill-${uid}`;
 
 	const W = 400;
 	const H = 196;
@@ -51,9 +48,10 @@
 		return d;
 	}
 
-	const path = $derived(smooth(project(points)));
+	const plotted = $derived(project(points));
+	const path = $derived(smooth(plotted));
+	const endY = $derived(plotted.length ? plotted[plotted.length - 1][1] / H : 0);
 	const versusPath = $derived(versus ? smooth(project(versus.points)) : '');
-	const area = $derived(path && !versus ? `${path} L${W} ${H} L0 ${H} Z` : '');
 
 	const interactive = $derived(tips.length === points.length && points.length > 1);
 	const last = $derived(points.length - 1);
@@ -120,9 +118,10 @@
 	style:--rt-chart-tone={tone || undefined}
 >
 	<div class="rt-trend-chart__head">
-		<b>{#if loading && !title}<Skeleton width="10rem" />{:else}{title}{/if}</b>
+		<b class="rt-trend-chart__title">{#if loading && !title}<Skeleton width="10rem" />{:else}{title}{/if}</b>
 		{#if loading}
-			<span class="rt-trend-chart__value"><Skeleton width="9rem" /></span>
+			<span class="rt-trend-chart__value"><Skeleton width="6rem" /></span>
+			<span class="rt-trend-chart__change"><Skeleton width="9rem" /></span>
 		{:else if legend.length}
 			<span class="rt-trend-chart__legend">
 				{#each legend as item (item.label)}
@@ -130,16 +129,16 @@
 				{/each}
 			</span>
 		{:else}
-			<span class="rt-trend-chart__value">
-				{value}
-				<span class="rt-trend-chart__chg" class:rt-trend-chart__chg--up={up}>
-					<Icon name={up ? 'trend-up' : 'trend-down'} size={14} stroke={2.5} />{change}
+			<span class="rt-trend-chart__value">{value}</span>
+			{#if change}
+				<span class="rt-trend-chart__change">
+					<strong class:rt-trend-chart__move--up={up}>{change}</strong>
+					{period}
 				</span>
-			</span>
+			{/if}
 		{/if}
 	</div>
 	<div class="rt-trend-chart__plot">
-		<div class="rt-trend-chart__dots" aria-hidden="true"></div>
 		{#if loading}
 			<span class="rt-trend-chart__line rt-trend-chart__pending"><Skeleton kind="block" /></span>
 		{:else}
@@ -152,16 +151,7 @@
 				role="img"
 				aria-label={label}
 			>
-				{#if !versus}
-					<defs>
-						<linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0" stop-color="var(--rt-chart-ink)" stop-opacity="0.32" />
-							<stop offset="0.6" stop-color="var(--rt-chart-ink)" stop-opacity="0.1" />
-							<stop offset="1" stop-color="var(--rt-chart-ink)" stop-opacity="0" />
-						</linearGradient>
-					</defs>
-					<path class="rt-trend-chart__area" d={area} fill="url(#{gradientId})" />
-				{:else}
+				{#if versus}
 					<path
 						class="rt-trend-chart__stroke"
 						style:--rt-chart-ink={versus.tone}
@@ -177,6 +167,9 @@
 					bind:this={stroke}
 				/>
 			</svg>
+			{#if path && !versus}
+				<span class="rt-trend-chart__end" aria-hidden="true"><i style:top="{endY * 100}%"></i></span>
+			{/if}
 		{/key}
 		{/if}
 		{#if interactive}
@@ -240,7 +233,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		margin-inline: calc(-1 * var(--rt-bleed, 0rem));
 		color: var(--rt-ink);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
@@ -261,28 +253,51 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.125rem;
-		padding-inline: var(--rt-bleed, 0rem);
 	}
 
-	.rt-trend-chart__head b {
+	.rt-trend-chart__title {
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		letter-spacing: var(--rt-paragraph-small-tracking);
+		font-weight: 400;
+		color: var(--rt-ink-2);
+	}
+
+	.rt-trend-chart__value {
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		letter-spacing: var(--rt-title-tracking);
 		font-weight: 600;
 	}
 
-	.rt-trend-chart__value,
-	.rt-trend-chart__chg {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--rt-space-2);
+	.rt-trend-chart__change {
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		letter-spacing: var(--rt-paragraph-small-tracking);
+		color: var(--rt-ink-2);
 	}
 
-	.rt-trend-chart__chg {
-		gap: var(--rt-space-1);
+	.rt-trend-chart__change strong {
 		font-weight: 600;
 		color: var(--rt-error);
 	}
 
-	.rt-trend-chart__chg--up {
+	.rt-trend-chart__change strong::before {
+		content: '';
+		display: inline-block;
+		width: 0.625rem;
+		height: 0.5rem;
+		margin-right: var(--rt-space-1);
+		background: currentColor;
+		clip-path: polygon(0 0, 100% 0, 50% 100%);
+	}
+
+	.rt-trend-chart__change .rt-trend-chart__move--up {
 		color: var(--rt-up);
+	}
+
+	.rt-trend-chart__change .rt-trend-chart__move--up::before {
+		clip-path: polygon(50% 0, 100% 100%, 0 100%);
 	}
 
 	.rt-trend-chart__legend {
@@ -312,25 +327,14 @@
 		height: var(--rt-chart-height);
 	}
 
-	.rt-trend-chart__dots {
-		position: absolute;
-		inset: 0 0 1.5rem 0;
-		background-image: radial-gradient(
-			circle at center,
-			color-mix(in srgb, var(--rt-ink) 22%, transparent) 1px,
-			transparent 1.5px
-		);
-		background-size: 14px 14px;
-		mask-image: radial-gradient(ellipse at center, #000 0%, transparent 100%);
-	}
-
 	.rt-trend-chart__line,
+	.rt-trend-chart__end,
 	.rt-trend-chart__hit {
 		position: absolute;
 		left: 0;
 		top: 0;
 		width: 100%;
-		height: calc(var(--rt-chart-height) - 1.5rem);
+		height: calc(var(--rt-chart-height) - 3rem);
 	}
 
 	.rt-trend-chart__line {
@@ -340,18 +344,28 @@
 	.rt-trend-chart__stroke {
 		fill: none;
 		stroke: var(--rt-chart-ink);
-		stroke-width: 3;
+		stroke-width: 2;
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
 
-	.rt-trend-chart__area {
-		stroke: none;
+	.rt-trend-chart__end i {
+		position: absolute;
+		left: 100%;
+		width: 0.625rem;
+		height: 0.625rem;
+		transform: translate(-50%, -50%);
+		border-radius: 50%;
+		background: var(--rt-chart-ink);
+		box-shadow: 0 0 0 0.5625rem color-mix(in srgb, var(--rt-chart-ink) 12%, transparent);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
 		.rt-trend-chart__line:not(.rt-trend-chart__pending) {
 			animation: rt-trend-chart-draw var(--rt-motion-slow) var(--rt-motion-ease) var(--rt-motion-press) both;
+		}
+		.rt-trend-chart__end {
+			animation: rt-trend-chart-end var(--rt-motion) ease-out var(--rt-motion-slow) both;
 		}
 	}
 
@@ -360,7 +374,13 @@
 			clip-path: inset(-10% 100% -10% 0);
 		}
 		to {
-			clip-path: inset(-10% -2% -10% 0);
+			clip-path: inset(-10% -10% -10% 0);
+		}
+	}
+
+	@keyframes rt-trend-chart-end {
+		from {
+			opacity: 0;
 		}
 	}
 
@@ -424,10 +444,12 @@
 
 	.rt-trend-chart__x {
 		position: absolute;
-		left: var(--rt-bleed, 0rem);
-		right: var(--rt-bleed, 0rem);
+		left: 0;
+		right: 0;
 		bottom: 0;
-		height: 1.5rem;
+		height: 1.75rem;
+		box-sizing: border-box;
+		border-top: 1px solid var(--rt-line);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
@@ -435,7 +457,7 @@
 
 	.rt-trend-chart__x span {
 		position: absolute;
-		top: 0.25rem;
+		top: var(--rt-space-2);
 		white-space: nowrap;
 		transform: translateX(-50%);
 	}

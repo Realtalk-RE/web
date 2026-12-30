@@ -131,8 +131,12 @@
 
 	.rt-input--search .rt-input__field {
 		height: 2.75rem;
-		border-radius: var(--rt-radius-pill);
+		border-radius: var(--rt-radius-search);
 		corner-shape: round;
+		background: var(--rt-wash);
+	}
+	.rt-input--search:not(.rt-input--error) .rt-input__field:not(:focus-within) {
+		border-color: transparent;
 	}
 
 	.rt-input__field:focus-within {

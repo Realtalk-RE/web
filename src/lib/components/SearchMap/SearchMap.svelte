@@ -614,6 +614,7 @@
 		width: 22rem;
 	}
 	.rt-search-map__input :global(.rt-input__field) {
+		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-lift);
 	}
 

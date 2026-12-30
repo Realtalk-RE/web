@@ -482,7 +482,7 @@
 		box-sizing: border-box;
 		padding: 0 4rem 0 var(--rt-space-7);
 		border: 0;
-		border-radius: var(--rt-radius-pill);
+		border-radius: var(--rt-radius-search);
 		background: var(--rt-wash);
 		font: inherit;
 		color: var(--rt-ink);
@@ -507,7 +507,7 @@
 		transform: translateY(-50%);
 		height: 1.5rem;
 		padding: 0 0.5rem;
-		border-radius: var(--rt-radius-pill);
+		border-radius: var(--rt-radius-control);
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 		font: inherit;
 		font-size: var(--rt-meta-size);

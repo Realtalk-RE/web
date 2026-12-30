@@ -2,7 +2,7 @@
 	let {
 		variant = 'primary',
 		size = 'default',
-		shape = 'pill',
+		shape = 'rounded',
 		disabled = false,
 		type = 'button',
 		href = undefined,
@@ -52,7 +52,7 @@
 		padding: 0 var(--rt-space-5);
 		border: 0;
 		text-decoration: none;
-		border-radius: var(--rt-radius-pill);
+		border-radius: var(--rt-radius-button);
 		font-family: var(--rt-font-family);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -178,6 +178,9 @@
 		inset: -0.75rem;
 	}
 
+	.rt-button--pill {
+		border-radius: var(--rt-radius-pill);
+	}
 	.rt-button--squircle {
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);

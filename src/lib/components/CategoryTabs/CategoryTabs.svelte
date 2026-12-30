@@ -26,11 +26,7 @@
 	} = $props();
 </script>
 
-<nav
-	class="rt-category-tabs rt-category-tabs--{size}"
-	aria-label={label}
-	style:--rt-category-count={categories.length}
->
+<nav class="rt-category-tabs rt-category-tabs--{size}" aria-label={label}>
 	{#each categories as category (category.id)}
 		<a
 			href="#{category.id}"
@@ -42,8 +38,15 @@
 				onchange(category.id);
 			}}
 		>
-			<img src={category.icon} alt="" width="40" height="40" />
-			<span class="rt-category-tabs__label">{category.label}</span>
+			{#if category.icon && category.id === active}
+				<img src={category.icon} alt="" width="18" height="18" />
+			{/if}
+			{category.label}
+			{#if category.count}
+				<span class="rt-category-tabs__badge">{category.count}</span>
+			{:else if category.tag}
+				<span class="rt-category-tabs__badge rt-category-tabs__badge--tag">{category.tag}</span>
+			{/if}
 		</a>
 	{/each}
 </nav>
@@ -51,152 +54,78 @@
 <style>
 	.rt-category-tabs {
 		display: flex;
-		gap: var(--rt-space-7);
 		border-bottom: 1px solid var(--rt-line);
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
-
-	.rt-category-tabs__tab {
-		display: flex;
-		flex: none;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0 0.75rem;
-		color: var(--rt-ink-2);
-		font-family: var(--rt-font-family);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		letter-spacing: var(--rt-meta-tracking);
-		font-weight: 400;
-		text-decoration: none;
-	}
-
-	.rt-category-tabs__tab img {
-		width: 2.5rem;
-		height: 2.5rem;
-		opacity: 0.72;
-	}
-
-	.rt-category-tabs--compact {
-		justify-content: center;
-		gap: 2rem;
-		border-bottom: 0;
-	}
-	.rt-category-tabs--compact .rt-category-tabs__tab {
-		gap: var(--rt-space-2);
-	}
-	.rt-category-tabs--compact .rt-category-tabs__tab img {
-		width: 2rem;
-		height: 2rem;
-	}
-
-	.rt-category-tabs--grid {
-		display: grid;
-		grid-template-columns: repeat(var(--rt-category-count), minmax(0, 1fr));
-		gap: 0;
-		padding: 1rem 1.5rem 0;
-	}
-	.rt-category-tabs--grid .rt-category-tabs__tab {
-		justify-self: center;
-		gap: var(--rt-space-2);
-	}
-	.rt-category-tabs--grid .rt-category-tabs__tab img {
-		width: 2rem;
-		height: 2rem;
-	}
-
-	.rt-category-tabs--bar,
-	.rt-category-tabs--strip {
+	.rt-category-tabs--bar {
 		display: grid;
 		grid-auto-flow: column;
 		grid-auto-columns: minmax(max-content, 1fr);
-		gap: 0;
 	}
-	.rt-category-tabs--bar .rt-category-tabs__tab,
-	.rt-category-tabs--strip .rt-category-tabs__tab {
-		justify-content: flex-end;
+
+	.rt-category-tabs__tab {
+		position: relative;
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
 		gap: var(--rt-space-2);
-		padding: var(--rt-space-3) 1rem 0;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		letter-spacing: var(--rt-body-tracking);
+		height: 3rem;
+		padding: 0 var(--rt-space-3);
+		color: var(--rt-ink-2);
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		letter-spacing: var(--rt-paragraph-small-tracking);
 		font-weight: 600;
-		transition: background-color var(--rt-motion) ease;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.rt-category-tabs__tab[aria-current='page'] {
+		color: var(--rt-ink);
+	}
+	.rt-category-tabs__tab[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		height: 2px;
+		border-radius: var(--rt-radius-pill) var(--rt-radius-pill) 0 0;
+		background: var(--rt-ink);
 	}
 	@media (hover: hover) {
-		.rt-category-tabs--bar .rt-category-tabs__tab:hover,
-		.rt-category-tabs--strip .rt-category-tabs__tab:hover {
-			background: color-mix(in srgb, var(--rt-ink) 6%, transparent);
+		.rt-category-tabs__tab:hover {
+			color: var(--rt-ink);
 		}
 	}
-	.rt-category-tabs--bar .rt-category-tabs__tab img,
-	.rt-category-tabs--strip .rt-category-tabs__tab img {
-		width: 1.75rem;
-		height: 1.75rem;
+	.rt-category-tabs__tab:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: -2px;
 	}
-	.rt-category-tabs--bar .rt-category-tabs__label,
-	.rt-category-tabs--strip .rt-category-tabs__label {
-		position: relative;
-		padding-bottom: 0.75rem;
+
+	.rt-category-tabs__tab img {
+		width: 1.125rem;
+		height: 1.125rem;
 	}
-	.rt-category-tabs--strip {
-		grid-auto-columns: minmax(5rem, 1fr);
-	}
-	.rt-category-tabs--strip .rt-category-tabs__tab {
-		gap: 0.25rem;
-		min-width: 0;
-		padding: 0.5rem 0 0;
-		white-space: nowrap;
+
+	.rt-category-tabs__badge {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		min-width: 1.25rem;
+		height: 1.25rem;
+		padding: 0 var(--rt-space-1);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-error);
+		color: var(--rt-paper);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		letter-spacing: var(--rt-meta-tracking);
 	}
-	.rt-category-tabs--strip .rt-category-tabs__tab img {
-		width: 1.5rem;
-		height: 1.5rem;
-	}
-	.rt-category-tabs--strip .rt-category-tabs__label {
-		padding-bottom: var(--rt-space-3);
-	}
-
-	.rt-category-tabs--bar .rt-category-tabs__tab[aria-current='page'],
-	.rt-category-tabs--strip .rt-category-tabs__tab[aria-current='page'] {
-		box-shadow: none;
-	}
-	.rt-category-tabs--bar
-		.rt-category-tabs__tab[aria-current='page']
-		.rt-category-tabs__label::after,
-	.rt-category-tabs--strip
-		.rt-category-tabs__tab[aria-current='page']
-		.rt-category-tabs__label::after {
-		content: '';
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		height: 0.25rem;
-		border-radius: var(--rt-radius-pill);
-		background: var(--rt-ink);
-	}
-
-	.rt-category-tabs__tab[aria-current='page'] {
-		color: var(--rt-ink);
-		font-weight: 600;
-		box-shadow: inset 0 -2px 0 var(--rt-ink);
-	}
-
-	.rt-category-tabs__tab[aria-current='page'] img {
-		opacity: 1;
-	}
-
-	.rt-category-tabs__tab:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
-	}
-	.rt-category-tabs--bar .rt-category-tabs__tab:focus-visible,
-	.rt-category-tabs--strip .rt-category-tabs__tab:focus-visible {
-		outline-offset: -2px;
+	.rt-category-tabs__badge--tag {
+		padding: 0 var(--rt-space-2);
+		background: var(--rt-cta);
+		color: var(--rt-on-cta);
 	}
 </style>
