@@ -6,6 +6,11 @@ site map, linked from the footer, lists every page.
 
 On phones the menu button opens a slide-out drawer with a tile for each section.
 
+**People** (`/people`) is the second tab. `?near=me` is Near you, the members-by-city list.
+`?show=` picks a list (`following`, `agent`, `lender`, `contractor`, `manager`) and `?city=` keeps
+people within 100 miles of a city. Suggested for you matches the member's deals to nearby people in
+the roles their squad is missing. The rules are in `src/lib/people/people.js`.
+
 **Site map** (`/site-map`) is a link to the right of the search bar, not a tab. It opens a page that
 shows the same lists all at once, one column per tab, with the pages that fit no tab along the
 bottom. The spot beside the search bar is a `searchEnd` slot added to the header component

@@ -53,6 +53,7 @@ const PAGES = [
 	'/membership',
 	'/mentorship',
 	'/people',
+	'/people?show=agent&city=Phoenix%2C+AZ',
 	'/people?near=me',
 	'/podcasts',
 	'/podcasts?tab=books',
