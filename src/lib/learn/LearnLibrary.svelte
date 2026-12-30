@@ -3,11 +3,28 @@
 	import { onMount } from 'svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
+	import Button from '#lib/components/Button/Button.svelte';
+	import Surface from '#lib/components/Surface/Surface.svelte';
 	import CourseGroup from '#lib/components/CourseGroup/CourseGroup.svelte';
 	import CourseRow from '#lib/components/CourseRow/CourseRow.svelte';
 	import LessonArt from '#lib/learn/lesson/iso/LessonArt.svelte';
 	import { hydrateProgress, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
+	import { buildPath } from '#lib/learn/path.js';
 	import { PATHS } from '#lib/learn/subjects.js';
+	import { readJourney } from '#lib/member.js';
+
+	const path = buildPath(readJourney());
+	const pitch = path.personal
+		? {
+				title: path.headline,
+				note: 'Goals changed? Update your path.',
+				action: 'Change my answers'
+			}
+		: {
+				title: 'Not sure where to start?',
+				note: 'Answer a few questions and get your own path.',
+				action: 'Personalize for me'
+			};
 
 	let ready = $state(false);
 	let shown = $state(PATHS[0].id);
@@ -45,6 +62,20 @@
 		toolbar={switcher}
 		intro="Pick a path: David’s books, investing strategies, financing, negotiating, how houses are built, or where to invest."
 	>
+		<Surface as="aside" tone="well" aria-label="Your learning path">
+			<div class="pitch">
+				<div class="pitch__words">
+					<b>{pitch.title}</b>
+					<span>{pitch.note}</span>
+				</div>
+				<Button
+					variant={path.personal ? 'outline' : 'secondary'}
+					size="small"
+					href="/welcome?for=learn">{pitch.action}</Button
+				>
+			</div>
+		</Surface>
+
 		<nav class="tiles" aria-label="Library sections">
 			{#each PATHS as path (path.id)}
 				<a
@@ -84,6 +115,25 @@
 </div>
 
 <style>
+	.pitch {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-3);
+	}
+	.pitch__words {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 12rem;
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+	}
+	.pitch__words span {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+	}
 	.paths {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -124,7 +174,11 @@
 			gap: 0;
 			padding-top: var(--rt-space-2);
 		}
+		.pitch > :global(.rt-button) {
+			flex: 1 0 auto;
+		}
 		.tiles {
+			margin-top: var(--rt-space-4);
 			display: grid;
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 			gap: var(--rt-space-3);
