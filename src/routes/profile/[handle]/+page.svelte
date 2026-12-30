@@ -6,7 +6,13 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ProfileHeader from '#lib/components/ProfileHeader/ProfileHeader.svelte';
-	import ProfileTabs, { profileTabIcons } from '#lib/components/ProfileHeader/ProfileTabs.svelte';
+	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
+	import CertifiedCard from '#lib/components/CertifiedCard/CertifiedCard.svelte';
+	import ReviewsCard from '#lib/components/ReviewsCard/ReviewsCard.svelte';
+	import StarRating from '#lib/components/StarRating/StarRating.svelte';
+	import Tag from '#lib/components/Tag/Tag.svelte';
+	import Input from '#lib/components/Input/Input.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
 	import TownView from '#lib/portfolio/TownView.svelte';
 	import ReportButton from '#lib/forums/ReportButton.svelte';
 	import { me } from '#lib/forums/me.svelte.js';
@@ -23,6 +29,8 @@
 	import FollowList from '#lib/forums/FollowList.svelte';
 	import * as api from '#lib/forums/api.js';
 	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
+	import { postsMatching, profileTabsFor, reviewSources } from '#lib/forums/profileView.js';
+	import { MARKETS, ROLES } from '#lib/squad/squad.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
 	import StoryCircles from '#lib/home/StoryCircles.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
@@ -48,29 +56,57 @@
 	let listOpen = $state(false);
 	let listKind = $state('followers');
 	let doors = $state([]);
-	const profileTabs = [
-		...api.PROFILE_TABS,
-		{ id: 'town', label: 'Town', icon: profileTabIcons.doors }
-	];
+	let searching = $state(false);
+	let words = $state('');
+
+	const ROLE_ICONS = { agent: 'handshake' };
+	const LOCAL_TABS = ['helps', 'business', 'about', 'town'];
+
+	const profileTabs = $derived(profileTabsFor(profile));
+	const role = $derived(ROLES.find((r) => r.id === profile?.role));
+	const market = $derived(MARKETS.find((m) => m.id === profile?.market));
+	const place = $derived(profile?.location || market?.label || '');
+	const [city, region] = $derived(place.split(',').map((part) => part.trim()));
+	const reviewsFrom = $derived(profile ? reviewSources(profile) : []);
+	const hasProof = $derived(!!profile?.certifiedSince || reviewsFrom.length > 0);
+	const shownPosts = $derived(postsMatching(posts, searching ? words : ''));
 
 	async function load(h) {
 		status = 'loading';
 		tab = 'posts';
 		doors = [];
+		profile = null;
+		searching = false;
+		words = '';
 		try {
-			const result = await api.getPublicProfile(h);
+			const [result, member] = await Promise.all([
+				api.getPublicProfile(h),
+				api.findMember(h).catch(() => null)
+			]);
+			if (h !== handle) return;
 			if (!result) {
 				status = 'missing';
 				return;
 			}
-			profile = result.profile;
+			profile = {
+				...result.profile,
+				role: result.profile.role || member?.role || '',
+				market: result.profile.market || member?.market || ''
+			};
+			tab = profileTabsFor(profile)[0].id;
 			posts = result.posts;
 			storyPosts = result.posts;
 			mine = result.posts.some((p) => p.mine);
 			status = 'ready';
 		} catch {
-			status = 'error';
+			if (h === handle) status = 'error';
 		}
+	}
+
+	async function toggleSearch() {
+		searching = !searching;
+		words = '';
+		if (searching) await selectTab('posts');
 	}
 
 	$effect(() => {
@@ -117,8 +153,9 @@
 	async function selectTab(id) {
 		if (id === tab) return;
 		tab = id;
-		if (id === 'town') {
-			posts = [];
+		if (id !== 'posts') searching = false;
+		if (LOCAL_TABS.includes(id)) {
+			tabLoading = false;
 			return;
 		}
 		if (id === 'doors') {
@@ -164,6 +201,12 @@
 			note: (h) => `When @${h} weighs in on a story, it shows up here.`
 		},
 		doors: { icon: 'home', title: 'No public doors', note: (h) => `@${h} hasn’t shared any.` }
+	};
+
+	const noMatch = {
+		icon: 'search',
+		title: 'No posts match',
+		note: (h) => `Nothing recent from @${h} has those words.`
 	};
 
 	function flash(message) {
@@ -253,7 +296,7 @@
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
 		mine: p.mine,
-		divider: i < posts.length - 1,
+		divider: i < shownPosts.length - 1,
 		onlike: () => toggleLike(p),
 		onreply: () => goto(`/forums/${p.id}`),
 		onrepost: () => toggleRepost(p),
@@ -295,6 +338,25 @@
 	</div>
 {/snippet}
 
+{#snippet proof()}
+	<div class="profile__proof">
+		{#if profile.certifiedSince}
+			<CertifiedCard
+				name={profile.displayName || profile.handle}
+				avatarSrc={profile.avatarSrc}
+				seed={profile.handle}
+				role={role?.label}
+				{city}
+				{region}
+				since={profile.certifiedSince}
+			/>
+		{/if}
+		{#if reviewsFrom.length}
+			{#key profile.handle}<ReviewsCard sources={reviewsFrom} />{/key}
+		{/if}
+	</div>
+{/snippet}
+
 <main class="profile">
 	{#if status === 'missing'}
 		<EmptyState
@@ -315,6 +377,7 @@
 			{/snippet}
 		</EmptyState>
 	{:else}
+		<a class="profile__back" href="/people"><Icon name="chevron-left" size={16} />People</a>
 		{#if mine && status === 'ready'}
 			<div class="profile__own">
 				<Button variant="ghost" size="compact" onclick={() => goto('/me/profile')}>
@@ -326,12 +389,7 @@
 			<div class="profile__page">
 				{#if status === 'loading'}
 					<SkeletonGroup label="Loading profile">
-						<ProfileHeader loading handle="@{handle}" actions messageable={false} />
-						{#if me.handle !== handle}
-							<div class="profile__report">
-								<ReportButton kind="profile" id={handle} label="Report profile" />
-							</div>
-						{/if}
+						<ProfileHeader loading handle="@{handle}" messageable={false} />
 						<div class="profile__tabs"><ProfileTabs tabs={profileTabs} active={tab} /></div>
 						<div class="profile__feed">
 							<FeedColumn title="">
@@ -347,15 +405,20 @@
 						name={profile.displayName || profile.handle}
 						handle="@{profile.handle}"
 						bio={profile.bio}
-						meta={[
-							...(profile.location ? [{ icon: 'pin', label: profile.location }] : []),
-							{ icon: 'calendar', label: api.joinedLabel(profile.joinedAt) },
-							{ icon: 'chat', label: postsLabel(profile.posts) }
-						]}
+						verified={!!profile.certifiedSince}
+						role={role?.label}
+						roleIcon={ROLE_ICONS[role?.id] ?? role?.icon}
+						{place}
+						business={profile.business && {
+							name: profile.business.name,
+							rating: profile.business.rating,
+							reviews: profile.business.reviewCount,
+							onopen: () => selectTab('business')
+						}}
+						onsearch={toggleSearch}
 						followers={profile.followers}
 						following={profile.following}
 						isFollowing={profile.isFollowing}
-						actions
 						messageable={false}
 						followable={!mine}
 						onfollow={toggleFollow}
@@ -369,61 +432,108 @@
 						{signedIn}
 						onchange={refreshCounts}
 					/>
-					<SocialLinks {profile} />
-					<StoryCircles posts={storyPosts} only={profile.handle} />
-					{#if me.handle !== profile.handle}
-						<div class="profile__report">
-							<ReportButton
-								kind="profile"
-								id={profile.handle}
-								label="Report profile"
-								ondone={flash}
-							/>
-						</div>
-					{/if}
 					<div class="profile__tabs">
 						<ProfileTabs tabs={profileTabs} active={tab} onchange={selectTab} />
 					</div>
-					<div class="profile__feed">
-						<FeedColumn title="">
-							{#if tabLoading}
-								<SkeletonGroup label="Loading {tab}" count={tab === 'doors' ? 1 : LOADING_POSTS}>
-									{#snippet children(i)}
-										{#if tab === 'doors'}
-											<PortfolioList loading addLabel="" />
-										{:else}
-											<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
-										{/if}
-									{/snippet}
-								</SkeletonGroup>
-							{:else if tab === 'town'}
-								<TownView {handle} />
-							{:else if tab === 'doors' && doors.length}
-								<PortfolioList properties={doors} addLabel="" />
-							{:else}
-								{#each posts as p, i (p.id)}
-									{#if p.poll || p.embed}
-										<PostCard {...cardProps(p, i)}>
-											{#snippet embed()}{@render embedFor(p)}{/snippet}
-										</PostCard>
-									{:else}
-										<PostCard {...cardProps(p, i)} />
-									{/if}
-								{:else}
-									{@const empty = emptyTabs[tab]}
-									<EmptyState
-										icon={empty.icon}
-										title={empty.title}
-										note={empty.note(profile.handle)}
-									></EmptyState>
-								{/each}
+					{#if tab === 'helps'}
+						<ul class="profile__panel profile__helps">
+							{#each profile.helpsWith as help (help)}
+								<li><Tag kind="accent" size="large" label={help} /></li>
+							{/each}
+						</ul>
+					{:else if tab === 'business'}
+						<section class="profile__panel" aria-label="Business">
+							<h2>{profile.business.name}</h2>
+							{#if profile.business.reviewCount}
+								<div>
+									<StarRating
+										value={profile.business.rating}
+										reviews={profile.business.reviewCount}
+									/>
+								</div>
 							{/if}
-						</FeedColumn>
-					</div>
+							{#if profile.business.about}<p>{profile.business.about}</p>{/if}
+						</section>
+					{:else if tab === 'about'}
+						<section class="profile__panel" aria-label="About">
+							<ul class="profile__facts">
+								<li>
+									<Icon name="calendar" size={16} />{api.joinedLabel(profile.joinedAt)}
+								</li>
+								<li><Icon name="chat" size={16} />{postsLabel(profile.posts)}</li>
+							</ul>
+							<SocialLinks {profile} />
+							{#if hasProof && wide.variant !== 'desktop'}{@render proof()}{/if}
+							{#if me.handle !== profile.handle}
+								<div>
+									<ReportButton
+										kind="profile"
+										id={profile.handle}
+										label="Report profile"
+										ondone={flash}
+									/>
+								</div>
+							{/if}
+						</section>
+					{:else}
+						{#if searching}
+							<div class="profile__search">
+								<Input
+									kind="search"
+									label="Search recent posts by @{profile.handle}"
+									bind:value={words}
+								/>
+							</div>
+						{:else if tab === 'posts'}
+							<StoryCircles posts={storyPosts} only={profile.handle} />
+						{/if}
+						<div class="profile__feed">
+							<FeedColumn title="">
+								{#if tabLoading}
+									<SkeletonGroup label="Loading {tab}" count={tab === 'doors' ? 1 : LOADING_POSTS}>
+										{#snippet children(i)}
+											{#if tab === 'doors'}
+												<PortfolioList loading addLabel="" />
+											{:else}
+												<PostCard loading shares={0} views={0} divider={i < LOADING_POSTS - 1} />
+											{/if}
+										{/snippet}
+									</SkeletonGroup>
+								{:else if tab === 'town'}
+									<TownView {handle} />
+								{:else if tab === 'doors' && doors.length}
+									<PortfolioList properties={doors} addLabel="" />
+								{:else}
+									{#each shownPosts as p, i (p.id)}
+										{#if p.poll || p.embed}
+											<PostCard {...cardProps(p, i)}>
+												{#snippet embed()}{@render embedFor(p)}{/snippet}
+											</PostCard>
+										{:else}
+											<PostCard {...cardProps(p, i)} />
+										{/if}
+									{:else}
+										{@const empty = searching && words.trim() ? noMatch : emptyTabs[tab]}
+										<EmptyState
+											icon={empty.icon}
+											title={empty.title}
+											note={empty.note(profile.handle)}
+										></EmptyState>
+									{/each}
+								{/if}
+							</FeedColumn>
+						</div>
+					{/if}
 				{/if}
 			</div>
 			{#if wide.variant === 'desktop'}
-				<div class="profile__rail"><ProfileRail exclude={handle} /></div>
+				<div class="profile__rail">
+					{#if hasProof}
+						{@render proof()}
+					{:else if status === 'ready'}
+						<ProfileRail exclude={handle} />
+					{/if}
+				</div>
 			{/if}
 		</div>
 	{/if}
@@ -468,20 +578,78 @@
 	.profile__rail {
 		padding-top: var(--rt-space-4);
 	}
-	@media (min-width: 768px) {
-		.profile__page {
-			border-inline: 1px solid var(--rt-line);
-		}
+	.profile__back {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-1);
+		margin: var(--rt-space-4) var(--rt-gutter) 0;
+		padding: var(--rt-space-2) 0;
+		color: var(--rt-blue-text);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.profile__back:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+	.profile__tabs {
+		padding: var(--rt-space-4) var(--rt-gutter) 0;
+	}
+	.profile__panel,
+	.profile__search {
+		padding: var(--rt-space-5) var(--rt-gutter) 0;
+	}
+	.profile__panel {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+	}
+	.profile__panel h2,
+	.profile__panel p {
+		margin: 0;
+	}
+	.profile__panel h2 {
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-title-weight);
+		letter-spacing: var(--rt-title-tracking);
+	}
+	.profile__helps,
+	.profile__facts {
+		display: flex;
+		flex-flow: row wrap;
+		gap: var(--rt-space-2);
+		margin: 0;
+		list-style: none;
+	}
+	.profile__facts {
+		gap: var(--rt-space-2) var(--rt-space-5);
+		padding: 0;
+		color: var(--rt-ink-2);
+	}
+	.profile__facts li {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+	}
+	.profile__panel :global(.social-links) {
+		padding: 0;
+	}
+	.profile__proof {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--rt-space-7);
+	}
+	.profile__proof > :global(.rt-surface) {
+		width: 100%;
 	}
 	@media (min-width: 1024px) {
 		.profile__layout {
-			grid-template-columns: minmax(0, 1fr) 22rem;
+			grid-template-columns: minmax(0, 44rem) 19.25rem;
+			justify-content: space-between;
 			gap: var(--rt-space-6);
-			padding: 0 var(--rt-gutter);
+			padding-right: var(--rt-gutter);
 		}
-	}
-	.profile__report {
-		display: flex;
-		justify-content: flex-end;
 	}
 </style>

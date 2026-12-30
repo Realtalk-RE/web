@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findCalculator } from '#lib/calculators/index.js';
 import { loanFor } from '#lib/calculators/loan.js';
-import { flowSteps, profitView } from '../../src/routes/analyze/profitModel.js';
+import { barParts, profitView } from '../../src/routes/analyze/profitModel.js';
 
 const values = {
 	taxState: 'OH',
@@ -98,26 +98,24 @@ test('the first year of loan paydown is listed', () => {
 	near(row.value, 1439);
 });
 
-test('each cost starts where the last one stopped, and profit stands on the floor', () => {
-	const { zero, steps } = flowSteps(viewOf('cash-flow'));
-	near(zero, 100);
-	assert.deepEqual([steps[0].start, steps[0].height], [0, 100]);
-	near(steps[1].start, 0);
-	for (let i = 2; i < steps.length; i++)
-		near(steps[i].start, steps[i - 1].start + steps[i - 1].height);
-	near(steps.at(-1).start + steps.at(-1).height, zero);
+test('the bar is the whole income, split by dollars', () => {
+	for (const id of ['cash-flow', 'flip']) {
+		const view = viewOf(id);
+		const { segments, uncovered } = barParts(view);
+		near(
+			segments.reduce((sum, part) => sum + part.width, 0),
+			100
+		);
+		for (const part of segments) near(part.width, (part.amount / view.income.amount) * 100);
+		assert.equal(segments.at(-1).key, 'profit');
+		assert.equal(uncovered, 0);
+	}
 });
 
-test('bar heights match the dollars', () => {
-	const { steps } = flowSteps(viewOf('flip'));
-	for (const step of steps) near(step.height, (step.amount / 290000) * 100);
-});
-
-test('a loss hangs below the floor by exactly what the income could not pay', () => {
-	const { zero, steps } = flowSteps(viewOf('cash-flow', { ...values, rent: '900' }));
-	const loss = steps.at(-1);
-	assert.equal(loss.key, 'loss');
-	near(loss.start, zero);
-	near(loss.start + loss.height, 100);
-	near(steps.at(-2).start + steps.at(-2).height, 100);
+test('a loss marks the part of the costs the income could not pay', () => {
+	const view = viewOf('cash-flow', { ...values, rent: '900' });
+	const { segments, uncovered } = barParts(view);
+	const costs = segments.reduce((sum, part) => sum + part.amount, 0);
+	assert.ok(segments.every((part) => part.key !== 'loss'));
+	near(uncovered, ((costs - 900) / costs) * 100);
 });

@@ -177,9 +177,9 @@
 	},
 	"src/routes/analyze/QuickCalc.svelte": {
 		"raw-element": 11,
-		"letter-spacing": 3,
 		"radius": 1,
 		"line-height": 1,
+		"letter-spacing": 2,
 		"overlay": 1
 	},
 	"src/routes/analyze/ResultChart.svelte": {

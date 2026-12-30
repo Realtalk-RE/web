@@ -53,24 +53,14 @@ function withProfit(parts, lead, profit) {
 		.map((part) => ({ ...part, share: lead > 0 ? (part.amount / lead) * 100 : 0 }));
 }
 
-export function flowSteps({ income, parts }) {
-	let left = income.amount;
-	const spans = [{ key: 'income', ...income, share: 100, top: income.amount, bottom: 0 }];
-	for (const part of parts) {
-		if (part.key === 'loss') spans.push({ ...part, top: 0, bottom: -part.amount });
-		else spans.push({ ...part, top: left, bottom: left - part.amount });
-		left -= part.amount;
-	}
-	const high = Math.max(...spans.map((span) => span.top));
-	const low = Math.min(...spans.map((span) => span.bottom));
-	const share = (amount) => (amount / (high - low || 1)) * 100;
+export function barParts({ parts }) {
+	const segments = parts.filter((part) => part.key !== 'loss');
+	const loss = parts.find((part) => part.key === 'loss');
+	const total = segments.reduce((sum, part) => sum + part.amount, 0) || 1;
+	const width = (part) => (part.amount / total) * 100;
 	return {
-		zero: share(high),
-		steps: spans.map(({ top, bottom, ...span }) => ({
-			...span,
-			start: share(high - top),
-			height: share(top - bottom)
-		}))
+		segments: segments.map((part) => ({ ...part, width: width(part) })),
+		uncovered: loss ? width(loss) : 0
 	};
 }
 
@@ -120,7 +110,7 @@ function pillars(summary) {
 		.filter((row) => !row.lead && row.amount !== 0)
 		.map((row, i) => ({
 			key: `pillar-${i + 1}`,
-			label: row.label.replace('Appreciation', 'Appre\u00adciation'),
+			label: row.label,
 			amount: row.amount
 		}));
 	if (!(summary.value > 0) || parts.some((part) => part.amount < 0)) return [];

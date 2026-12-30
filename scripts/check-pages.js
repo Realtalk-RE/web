@@ -23,6 +23,7 @@ const PAGES = [
 	'/deals/stage/analyze',
 	'/deals/steps',
 	'/analyze/rehab',
+	'/estimators',
 	'/estimators/rent',
 	'/events',
 	'/events?city=Phoenix%2C+AZ',
