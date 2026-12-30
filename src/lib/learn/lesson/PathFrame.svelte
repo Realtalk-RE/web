@@ -159,7 +159,7 @@
 		}
 		.subject__card {
 			position: sticky;
-			top: var(--rt-space-6);
+			top: calc(var(--header-bottom, 0px) + var(--rt-space-6));
 			align-self: start;
 		}
 	}

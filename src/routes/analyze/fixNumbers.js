@@ -8,7 +8,7 @@ export const MIN_CASH_FLOW = 200;
 export function evaluateDeal(values) {
 	const price = Number(values.price) || 0;
 	const downPercent = values.down === '' || values.down == null ? 25 : Number(values.down) || 0;
-	const rate = Number(values.rate) || 6.75;
+	const rate = values.rate === '' || values.rate == null ? 6.75 : Number(values.rate) || 0;
 	const loan = price * (1 - downPercent / 100);
 	const base = cashFlow(withCostsFilled(values));
 	const pmi = pmiOn(loan, downPercent, values);
@@ -21,7 +21,8 @@ export function evaluateDeal(values) {
 	};
 	const cashIn = price * (downPercent / 100) + closingOn(loan, values);
 	const noi = r.rent - r.tax - r.ins - r.hoa - r.reserves;
-	const dscr = r.mortgage + pmi > 0 ? noi / (r.mortgage + pmi) : 0;
+	const payment = r.mortgage + pmi + r.tax + r.ins + r.hoa;
+	const dscr = payment > 0 ? r.rent / payment : 0;
 	const cashOnCash = cashIn > 0 ? ((r.cashFlow * 12) / cashIn) * 100 : 0;
 	const capRate = price > 0 ? ((noi * 12) / price) * 100 : 0;
 	const equity10 = equityByYear({
