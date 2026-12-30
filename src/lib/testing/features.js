@@ -55,6 +55,11 @@ const ACCOUNT = [
 		task: 'Answer them all. Tell us which question you wanted to skip.'
 	},
 	{
+		label: 'Personalize Learn',
+		href: '/welcome?for=learn',
+		task: 'Answer the questions. Does the path at the end fit you?'
+	},
+	{
 		label: 'Your profile',
 		href: '/me/profile',
 		task: 'Change your photo, name and bio. Reload to check it saved.'

@@ -22,6 +22,7 @@
 	import { goalFor, seedFeedPrefs } from './feedSeed.js';
 	import { marketForCityId } from '#lib/market/findMarket.js';
 	import { readIntent, saveIntent } from '#lib/intent.js';
+	import { buildPath, goalShapesPath, typeShapesPath } from '#lib/learn/path.js';
 	import {
 		BUDGETS,
 		EXPERIENCE,
@@ -33,9 +34,9 @@
 		whyFor
 	} from './why.js';
 
-	let { onfinish, onskip } = $props();
+	let { learn = false, onfinish, onskip } = $props();
 
-	const STEPS = [
+	const SITE_STEPS = [
 		'location',
 		'markets',
 		'type',
@@ -51,7 +52,7 @@
 		sub: 'News, maps, deal calculators and real owners, in one place.'
 	};
 	const saved = readJourney();
-	const firstVisit = !saved.experience;
+	const firstVisit = !learn && !saved.experience;
 
 	let intro = $state(firstVisit);
 	let step = $state(0);
@@ -66,11 +67,52 @@
 	let timeline = $state(saved.timeline);
 	let heading = $state();
 
+	const STEPS = $derived(
+		learn
+			? [
+					'experience',
+					'goals',
+					'type',
+					...(experience === 'new' ? [] : ['doors']),
+					'timeline',
+					'path'
+				]
+			: SITE_STEPS
+	);
 	const id = $derived(STEPS[step]);
+	const path = $derived(id === 'path' ? buildPath(readJourney()) : null);
 	const why = $derived(whyFor(experience));
-	const options = $derived(goalsFor(experience));
+	const options = $derived(
+		goalsFor(experience).filter((goal) => !learn || goalShapesPath(goal.id))
+	);
 	const budgetLabels = BUDGETS.map((option) => option.label);
 	const typeLabels = INVEST_TYPES.map((type) => type.label);
+	const pathTypes = [
+		...INVEST_TYPES.filter((type) => typeShapesPath(type.id)),
+		{ id: '', label: 'Not sure yet' }
+	];
+	const learnQuestions = {
+		experience: {
+			title: 'How much have you done in real estate?',
+			sub: 'This sets where your lessons start.'
+		},
+		goals: {
+			title: 'What do you want help with?',
+			sub: 'Pick as many as you like. These lessons move up.'
+		},
+		type: {
+			title: 'What do you want to invest in?',
+			sub: 'You’ll get lessons made for it.'
+		},
+		doors: {
+			title: 'How many doors do you own?',
+			sub: 'The loan lessons change once you own a rental.'
+		},
+		timeline: {
+			title: 'When do you want to buy?',
+			sub: 'If you’re ready now, we add loans and offers.'
+		}
+	};
 	const questions = {
 		location: { title: 'Where are you located?', sub: 'Your town or city.' },
 		markets: {
@@ -89,7 +131,9 @@
 	};
 	const copy = $derived.by(() => {
 		if (intro) return INTRO;
-		return id === 'why' ? { title: why.headline, sub: why.lede } : questions[id];
+		if (id === 'path') return { title: 'Your path is ready', sub: path.headline };
+		if (id === 'why') return { title: why.headline, sub: why.lede };
+		return learn ? learnQuestions[id] : questions[id];
 	});
 	const { title, sub } = $derived(copy);
 	const canGoBack = $derived(!intro && (step > 0 || firstVisit));
@@ -141,7 +185,7 @@
 
 	function next() {
 		if (id === 'experience' && !experience) return;
-		if (id === 'goals') remember();
+		if (id === (learn ? 'timeline' : 'goals')) remember();
 		step += 1;
 	}
 
@@ -195,6 +239,14 @@
 			/>
 		{:else if id === 'markets'}
 			<CityPicker bind:ids={cities} />
+		{:else if id === 'type' && learn}
+			<ChoiceList
+				label={title}
+				layout="column"
+				options={pathTypes}
+				selected={[typeShapesPath(investType) ? investType : '']}
+				onpick={(value) => (investType = value)}
+			/>
 		{:else if id === 'type'}
 			<Select
 				label="Type of investing"
@@ -247,6 +299,21 @@
 				selected={goals}
 				onpick={toggleGoal}
 			/>
+		{:else if id === 'path'}
+			<ol class="onboarding__points">
+				{#each path.units as unit, i (unit.id)}
+					<li class="onboarding__point">
+						<span class="onboarding__icon onboarding__icon--number" aria-hidden="true">{i + 1}</span
+						>
+						<span class="onboarding__text">
+							<span class="onboarding__point-title">{unit.title}</span>
+							<span class="onboarding__point-body"
+								>{unit.reason} · {unit.lessons.length} lessons</span
+							>
+						</span>
+					</li>
+				{/each}
+			</ol>
 		{:else}
 			<ul class="onboarding__points">
 				{#each why.points as point (point.title)}
@@ -264,10 +331,14 @@
 		{/if}
 	</div>
 
-	<footer class="onboarding__foot" class:onboarding__foot--pinned={intro}>
+	<footer class="onboarding__foot" class:onboarding__foot--pinned={intro || learn}>
 		{#if intro}
 			<Button variant="primary" size="large" style="width: 100%" onclick={() => (intro = false)}>
 				Get started
+			</Button>
+		{:else if id === 'path'}
+			<Button variant="primary" size="large" style="width: 100%" onclick={() => finish('/learn')}>
+				Start my path
 			</Button>
 		{:else if id === 'why'}
 			<Button
@@ -287,9 +358,9 @@
 				disabled={id === 'experience' && !experience}
 				onclick={next}
 			>
-				Continue
+				{learn && id === 'timeline' ? 'See my path' : 'Continue'}
 			</Button>
-			{#if id !== 'experience'}
+			{#if !learn && id !== 'experience'}
 				<Button variant="ghost" onclick={next}>Skip this one</Button>
 			{/if}
 		{/if}
@@ -378,6 +449,9 @@
 		corner-shape: var(--rt-corner-shape);
 		background: var(--rt-wash);
 		color: var(--rt-blue-text);
+	}
+	.onboarding__icon--number {
+		font-weight: 600;
 	}
 	.onboarding__text {
 		display: flex;

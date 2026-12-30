@@ -284,6 +284,10 @@ const GOAL_UNITS = {
 	vendors: { unit: 'run', reason: 'You want to vet managers and contractors' }
 };
 
+export const goalShapesPath = (goalId) => Object.hasOwn(GOAL_UNITS, goalId);
+
+export const typeShapesPath = (typeId) => Object.hasOwn(STRATEGIES, typeId);
+
 const LEVEL_REASONS = {
 	new: { 'first-steps': 'You said you’re new to this' },
 	some: { numbers: 'You’ve done a deal or two' },
@@ -388,7 +392,7 @@ function lessonAt(key) {
 
 function headlineFor(journey) {
 	const { experience, investType } = journey;
-	if (!experience) return 'A good start for anyone. Answer a few questions to make it yours.';
+	if (!experience) return 'A good start for anyone. Answer a few questions to fit it to you.';
 	const deal = STRATEGIES[investType]?.deal ?? 'deal';
 	if (experience === 'expert') return `Built for the portfolio you run and your next ${deal}.`;
 	const isFirst = experience === 'new' && !ownsDoors(journey);

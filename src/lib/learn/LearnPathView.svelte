@@ -20,7 +20,7 @@
 	import { SUBJECTS } from '#lib/learn/subjects.js';
 	import { readJourney } from '#lib/member.js';
 
-	const ANSWERS_HREF = '/welcome?next=/learn';
+	const ANSWERS_HREF = '/welcome?for=learn';
 
 	let path = $state.raw(null);
 	let climb = $state();
@@ -70,12 +70,13 @@
 	{done}
 	total={lessons.length}
 	loading={!path}
+	invite={path ? !path.personal : false}
 >
 	{#snippet action()}
 		{#if path?.personal}
 			<Button variant="outline" size="small" href={ANSWERS_HREF}>Change my answers</Button>
 		{:else if path}
-			<Button variant="secondary" size="small" href={ANSWERS_HREF}>Make it mine</Button>
+			<Button variant="secondary" size="small" href={ANSWERS_HREF}>Personalize for me</Button>
 		{/if}
 	{/snippet}
 

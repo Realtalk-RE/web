@@ -33,6 +33,7 @@ const PAGES = [
 	'/homes/not-a-home',
 	'/learn',
 	'/learn/construction',
+	'/welcome?for=learn',
 	'/live',
 	'/macro',
 	'/macro/activity',

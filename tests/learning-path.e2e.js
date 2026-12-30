@@ -83,9 +83,9 @@ for (const size of SIZES) {
 		test('someone without answers gets the beginner path and an invite', async ({ page }) => {
 			await page.goto('/learn');
 			await expect(page.locator('.unit h2').first()).toHaveText('First steps');
-			await expect(page.getByRole('link', { name: 'Make it mine' })).toHaveAttribute(
+			await expect(page.getByRole('link', { name: 'Personalize for me' })).toHaveAttribute(
 				'href',
-				'/welcome?next=/learn'
+				'/welcome?for=learn'
 			);
 			await expectNoSidewaysScroll(page);
 		});
@@ -116,6 +116,79 @@ for (const size of SIZES) {
 			await expect(page.getByText(/\b1 of \d+ lessons/)).toBeVisible({
 				visible: size.width >= 768
 			});
+		});
+	});
+}
+
+for (const { name, width, height } of SIZES) {
+	test.describe(`Personalize for me at ${name} size`, () => {
+		test.use({ viewport: { width, height } });
+
+		const ask = (page, title) =>
+			expect(page.getByRole('heading', { level: 1, name: title })).toBeFocused();
+		const go = (page) => page.getByRole('button', { name: 'Continue' }).click();
+
+		test('someone new answers four questions and sees the path they get', async ({ page }) => {
+			await page.goto('/learn');
+			await page.getByRole('link', { name: 'Personalize for me' }).click();
+			await ask(page, 'How much have you done in real estate?');
+			await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+			await page.getByRole('radio', { name: /I’m new/ }).click();
+			await go(page);
+			await ask(page, 'What do you want help with?');
+			await expect(page.getByRole('button', { name: 'Hear from real owners' })).toHaveCount(0);
+			await page.getByRole('button', { name: 'Avoid a bad market' }).click();
+			await go(page);
+			await ask(page, 'What do you want to invest in?');
+			await page.getByRole('button', { name: 'Fixing and flipping' }).click();
+			await go(page);
+			await ask(page, 'When do you want to buy?');
+			await page.getByRole('button', { name: 'Ready to buy now' }).click();
+			await expectNoSidewaysScroll(page);
+			await page.getByRole('button', { name: 'See my path' }).click();
+			await ask(page, 'Your path is ready');
+			const journey = await page.evaluate(() =>
+				JSON.parse(localStorage.getItem('rt-member-journey'))
+			);
+			expect(journey).toMatchObject({
+				experience: 'new',
+				goals: ['market'],
+				investType: 'flipping',
+				timeline: 'now'
+			});
+			const titles = buildPath(journey).units.map((unit) => unit.title);
+			await expect(page.locator('.onboarding__point-title')).toHaveText(titles);
+			await page.getByRole('button', { name: 'Start my path' }).click();
+			await expect(page).toHaveURL(/\/learn$/);
+			await expect(page.locator('.unit h2')).toHaveText(titles);
+			await expect(page.getByRole('link', { name: 'Personalize for me' })).toHaveCount(0);
+			await expect(page.getByRole('link', { name: 'Change my answers' })).toBeVisible();
+		});
+
+		test('owners are asked about their doors, and other answers are kept', async ({ page }) => {
+			await remember(page, {
+				'rt-member-journey': JSON.stringify({ ...FLIPPER, location: 'Phoenix, AZ' })
+			});
+			await page.goto('/learn');
+			await page.getByRole('link', { name: 'Change my answers' }).click();
+			await expect(page.getByRole('radio', { name: /I’ve done a deal or two/ })).toBeChecked();
+			await go(page);
+			await go(page);
+			await go(page);
+			await ask(page, 'How many doors do you own?');
+			await page.getByRole('button', { name: '1 door' }).click();
+			await go(page);
+			await page.getByRole('button', { name: 'See my path' }).click();
+			const journey = await page.evaluate(() =>
+				JSON.parse(localStorage.getItem('rt-member-journey'))
+			);
+			expect(journey).toMatchObject({ ...FLIPPER, doors: 'one', location: 'Phoenix, AZ' });
+		});
+
+		test('skipping goes back to Learn', async ({ page }) => {
+			await page.goto('/welcome?for=learn');
+			await page.getByRole('button', { name: 'Skip' }).click();
+			await expect(page).toHaveURL(/\/learn$/);
 		});
 	});
 }

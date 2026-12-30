@@ -30,6 +30,7 @@
 	const only = page.url.searchParams.get('step');
 	const questions = allQuestions.filter((q) => q.id === only);
 	const detail = questions.length > 0;
+	const learn = page.url.searchParams.get('for') === 'learn';
 
 	const back = $derived(safeNext(page.url.searchParams.get('next') ?? '') || '/');
 
@@ -130,6 +131,10 @@
 			</Button>
 			<Button variant="link" onclick={skip}>Skip this one</Button>
 		</footer>
+	</main>
+{:else if learn}
+	<main class="welcome welcome--flow">
+		<OnboardingFlow learn onfinish={(href) => goto(href)} onskip={() => goto('/learn')} />
 	</main>
 {:else}
 	<main class="welcome welcome--flow">
