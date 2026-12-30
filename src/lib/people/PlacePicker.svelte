@@ -9,7 +9,7 @@
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import { cityFromBrowser } from '#lib/connect/data.js';
 
-	let { city = null, onpick } = $props();
+	let { city = null, inTitle = false, onpick } = $props();
 
 	let open = $state(false);
 	let query = $state('');
@@ -50,16 +50,31 @@
 	}
 </script>
 
-<Button
-	variant="tertiary"
-	aria-label="Place: {city?.label ?? 'Everywhere'}"
-	aria-haspopup="dialog"
-	onclick={() => (open = true)}
->
-	<Icon name="pin" size={20} />
-	{city?.label ?? 'Everywhere'}
-	<Icon name="chevron-right" size={16} />
-</Button>
+{#if inTitle}
+	<span class="place-in-title">
+		<Button
+			variant="ghost-quiet"
+			size="glyph"
+			title="Change place"
+			aria-haspopup="dialog"
+			onclick={() => (open = true)}
+		>
+			{city ? `near ${city.label.split(',')[0]}` : 'everywhere'}
+			<Icon name="chevron-down" size={20} weight="bold" />
+		</Button>
+	</span>
+{:else}
+	<Button
+		variant="tertiary"
+		aria-label="Place: {city?.label ?? 'Everywhere'}"
+		aria-haspopup="dialog"
+		onclick={() => (open = true)}
+	>
+		<Icon name="pin" size={20} />
+		{city?.label ?? 'Everywhere'}
+		<Icon name="chevron-right" size={16} />
+	</Button>
+{/if}
 
 <Sheet bind:open label="Choose a place" placement="center">
 	<form class="place-picker" onsubmit={submit}>
@@ -98,6 +113,14 @@
 </Sheet>
 
 <style>
+	.place-in-title :global(.rt-button) {
+		max-width: 100%;
+		height: auto;
+		font: inherit;
+		letter-spacing: inherit;
+		text-align: left;
+		white-space: normal;
+	}
 	.place-picker {
 		display: flex;
 		flex-direction: column;

@@ -1,6 +1,7 @@
 <script>
 	import Logo from '../Logo/Logo.svelte';
 	import Icon from '../Icon/Icon.svelte';
+	import Button from '../Button/Button.svelte';
 	import Avatar from '../Avatar/Avatar.svelte';
 	import LiveRoom from '../LiveRoom/LiveRoom.svelte';
 	import Ticker from '../Ticker/Ticker.svelte';
@@ -163,21 +164,23 @@
 		{@render bannerRow()}
 		<div class="rt-masthead__mbar">
 			{@render lockup('mobile')}
-			{#if onsearchopen}
-				<button
-					type="button"
-					id="rt-masthead-search"
-					class="rt-masthead__maction rt-masthead__msearch"
-					aria-label="Search"
-					aria-haspopup="dialog"
-					onclick={() => onsearchopen()}
-				>
-					<Icon name="search" size={20} />
-				</button>
-			{/if}
 			<div class="rt-masthead__mactions">
 				{#if alertsPanel}<AlertsBell compact {alerts} panel={alertsPanel} />{/if}
-				{#if profile}
+				{#if onsearchopen}
+					<button
+						type="button"
+						id="rt-masthead-search"
+						class="rt-masthead__maction"
+						aria-label="Search"
+						aria-haspopup="dialog"
+						onclick={() => onsearchopen()}
+					>
+						<Icon name="search" size={20} />
+					</button>
+				{/if}
+				{#if profile?.signedIn === false}
+					<Button variant="tertiary" size="small" shape="pill" onclick={() => onsignin?.()}>Sign in</Button>
+				{:else if profile}
 					<a
 						class="rt-masthead__maction"
 						href={profile.href}
@@ -725,8 +728,8 @@
 	}
 
 	.rt-masthead__mbar {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
+		display: flex;
+		justify-content: space-between;
 		align-items: center;
 		min-height: 2rem;
 		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-3);
@@ -735,19 +738,10 @@
 		color: var(--rt-ink);
 	}
 
-	.rt-masthead__mbar .rt-masthead__lockup {
-		justify-self: start;
-	}
-
-	.rt-masthead__msearch {
-		grid-column: 2;
-		cursor: pointer;
-	}
-
 	.rt-masthead__mactions {
-		grid-column: 3;
-		justify-self: end;
+		flex: none;
 		display: flex;
+		align-items: center;
 		gap: var(--rt-space-3);
 	}
 
@@ -765,6 +759,7 @@
 		background: var(--rt-wash);
 		color: var(--rt-ink);
 		text-decoration: none;
+		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 	}
 

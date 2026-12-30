@@ -247,9 +247,10 @@
 			<Masthead
 				variant="mobile"
 				onsearchopen={openPhoneSearch}
+				onsignin={() => goto(signInHref())}
 				profile={{
 					href: '/me/profile',
-					signedIn: !!userId,
+					signedIn: ctx.isLoaded ? !!userId : undefined,
 					avatar,
 					seed: avatarSeed,
 					current: /^\/me(\/|$)/.test(page.url.pathname)

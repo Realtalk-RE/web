@@ -101,15 +101,6 @@
 				</ul>
 			{/if}
 		</div>
-	{:else}
-		<button
-			type="button"
-			class="rt-masthead-account__avatar"
-			aria-label="Your account"
-			onclick={() => onsignin?.()}
-		>
-			<Avatar src={avatar} seed={avatarSeed} alt="" size={32} />
-		</button>
 	{/if}
 
 	{#if account === 'signedOut'}

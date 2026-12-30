@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { open, visitAsGuest } from '../../tests/support/visitor.js';
+import { open, visitAsGuest, visitAsMember } from '../../tests/support/visitor.js';
 
 test.beforeEach(async ({ page }) => {
 	await visitAsGuest(page);
@@ -73,12 +73,16 @@ test('the desktop header has no Menu tab', async ({ page }) => {
 	await expect(sections.getByRole('button', { name: 'Menu' })).toHaveCount(0);
 });
 
-test('on a computer the search field sits next to the account picture', async ({ page }) => {
+test('on a computer a guest gets a sign in button next to the search field', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await open(page, '/deals');
 	const field = await page.getByPlaceholder('Search RealTalk').boundingBox();
-	const picture = await page.getByRole('button', { name: 'Your account' }).boundingBox();
-	const space = picture.x - (field.x + field.width);
+	await expect(page.getByRole('button', { name: 'Your account' })).toHaveCount(0);
+	const signIn = await page
+		.getByRole('banner')
+		.getByRole('button', { name: 'Sign in' })
+		.boundingBox();
+	const space = signIn.x - (field.x + field.width);
 	expect(space).toBeGreaterThan(0);
 	expect(space).toBeLessThan(32);
 });
@@ -90,8 +94,11 @@ test('on a phone there is no side menu, and search opens over the whole screen',
 	await open(page, '/deals');
 	await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveCount(0);
 	const button = page.getByRole('button', { name: 'Search', exact: true });
+	const signIn = page.getByRole('banner').getByRole('button', { name: 'Sign in' });
 	const spot = await button.boundingBox();
-	expect(Math.abs(spot.x + spot.width / 2 - 195)).toBeLessThan(1);
+	const space = (await signIn.boundingBox()).x - (spot.x + spot.width);
+	expect(space).toBeGreaterThan(0);
+	expect(space).toBeLessThan(16);
 	await button.click();
 	const search = page.getByRole('dialog', { name: 'Search', exact: true });
 	await expect(search.getByRole('combobox', { name: 'Search' })).toBeFocused();
@@ -99,6 +106,31 @@ test('on a phone there is no side menu, and search opens over the whole screen',
 	await search.getByRole('button', { name: 'Close search' }).click();
 	await expect(search).toHaveCount(0);
 	await expect(page).toHaveURL(/\/deals$/);
+});
+
+test('on a phone the header sends a guest to sign in and shows a member their picture', async ({
+	page,
+	context
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await open(page, '/deals');
+	const header = page.getByRole('banner');
+	await expect(header.getByRole('link', { name: 'Your profile' })).toHaveCount(0);
+	await header.getByRole('button', { name: 'Sign in' }).click();
+	await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
+
+	const member = await context.newPage();
+	await member.setViewportSize({ width: 390, height: 844 });
+	await visitAsMember(member);
+	await open(member, '/deals');
+	const picture = member.getByRole('banner').getByRole('link', { name: 'Your profile' });
+	await expect(picture.getByRole('img').or(picture.locator('img')).first()).toBeVisible();
+	await expect(member.getByRole('banner').getByRole('button', { name: 'Sign in' })).toHaveCount(0);
+	const search = member.getByRole('button', { name: 'Search', exact: true });
+	const spot = await search.boundingBox();
+	const space = (await picture.boundingBox()).x - (spot.x + spot.width);
+	expect(space).toBeGreaterThan(0);
+	expect(space).toBeLessThan(16);
 });
 
 test('on a phone the picked pill fill slides over from the last one', async ({ page }) => {
