@@ -15,7 +15,7 @@
 	import { me } from '#lib/forums/me.svelte.js';
 	import { SECTIONS, activeSection, profilePath, withInviteCount } from '#lib/nav.js';
 	import { reminders, startReminders } from '#lib/vault/reminders.svelte.js';
-	import { onMount } from 'svelte';
+	import { flushSync, onMount } from 'svelte';
 	import { squad } from '#lib/squad/squad.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
@@ -25,7 +25,6 @@
 	import { registerSlot } from '#lib/brief/dock.svelte.js';
 	import { setLive } from '#lib/brief/player.svelte.js';
 	import { calcFocus } from '#lib/calcFocus.svelte.js';
-	import { openRail } from '#lib/rail.svelte.js';
 
 	const notice = $derived.by(() => {
 		if (TESTING)
@@ -177,6 +176,14 @@
 		return () => clearInterval(timer);
 	});
 
+	function openPhoneSearch() {
+		if (page.url.pathname === '/search') {
+			document.querySelector('.rt-search__field input')?.focus();
+			return;
+		}
+		flushSync(() => (searchOpen = true));
+	}
+
 	async function signOut() {
 		await ctx.clerk?.signOut();
 		goto('/');
@@ -239,7 +246,7 @@
 		<div class="site-header__bar">
 			<Masthead
 				variant="mobile"
-				search={{ href: '/search', current: page.url.pathname === '/search' }}
+				onsearchopen={openPhoneSearch}
 				profile={{
 					href: '/me/profile',
 					signedIn: !!userId,
@@ -252,7 +259,6 @@
 				{live}
 				alerts={waiting}
 				alertsPanel={showBell ? alertsPanel : undefined}
-				onrail={openRail}
 				onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 			/>
 		</div>

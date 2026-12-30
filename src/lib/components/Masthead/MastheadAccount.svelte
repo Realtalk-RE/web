@@ -69,6 +69,49 @@
 />
 
 <div class="rt-masthead-account" class:rt-masthead-account--out={account === 'signedOut'}>
+	{#if account !== 'signedOut'}
+		<div class="rt-masthead-account__menu" bind:this={root} {onfocusout}>
+			<button
+				bind:this={trigger}
+				type="button"
+				class="rt-masthead-account__avatar"
+				aria-label="Your account"
+				aria-haspopup="menu"
+				aria-expanded={menuOpen}
+				{onkeydown}
+				onclick={() => (menuOpen = !menuOpen)}
+			>
+				<Avatar src={avatar} seed={avatarSeed} alt="" size={32} />
+			</button>
+			{#if menuOpen}
+				<ul class="rt-masthead-account__list" role="menu" aria-label="Your account" {onkeydown}>
+					{#each items as item (item.id)}
+						<li role="none">
+							<button
+								type="button"
+								role="menuitem"
+								class="rt-masthead-account__item"
+								onclick={() => choose(item)}
+							>
+								<Icon name={item.icon} size={20} />
+								{item.label}
+							</button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</div>
+	{:else}
+		<button
+			type="button"
+			class="rt-masthead-account__avatar"
+			aria-label="Your account"
+			onclick={() => onsignin?.()}
+		>
+			<Avatar src={avatar} seed={avatarSeed} alt="" size={32} />
+		</button>
+	{/if}
+
 	{#if account === 'signedOut'}
 		<Button variant="ghost" size="small" onclick={() => onsignin?.()}>Sign in</Button>
 	{:else if account === 'metered' && freeLeft != null}
@@ -103,40 +146,6 @@
 	{#if account !== 'subscriber'}
 		<Button variant="primary" size="small" onclick={() => onsubscribe?.()}>Subscribe</Button>
 	{/if}
-
-	{#if account !== 'signedOut'}
-		<div class="rt-masthead-account__menu" bind:this={root} {onfocusout}>
-			<button
-				bind:this={trigger}
-				type="button"
-				class="rt-masthead-account__avatar"
-				aria-label="Your account"
-				aria-haspopup="menu"
-				aria-expanded={menuOpen}
-				{onkeydown}
-				onclick={() => (menuOpen = !menuOpen)}
-			>
-				<Avatar src={avatar} seed={avatarSeed} alt="" size={32} />
-			</button>
-			{#if menuOpen}
-				<ul class="rt-masthead-account__list" role="menu" aria-label="Your account" {onkeydown}>
-					{#each items as item (item.id)}
-						<li role="none">
-							<button
-								type="button"
-								role="menuitem"
-								class="rt-masthead-account__item"
-								onclick={() => choose(item)}
-							>
-								<Icon name={item.icon} size={20} />
-								{item.label}
-							</button>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</div>
-	{/if}
 </div>
 
 <style>
@@ -152,7 +161,7 @@
 	}
 
 	.rt-masthead-account--out {
-		gap: 0.25rem;
+		gap: var(--rt-space-2);
 	}
 
 	.rt-masthead-account__icon,

@@ -11,8 +11,6 @@
 	import { TESTING } from '#lib/testing/mode.js';
 	import QuickComment from '#lib/testing/QuickComment.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
-	import RailHost from '#lib/RailHost.svelte';
-	import { rail } from '#lib/rail.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import DealsSync from '#lib/vault/DealsSync.svelte';
 	import RemindersSync from '#lib/vault/RemindersSync.svelte';
@@ -96,9 +94,7 @@
 	const chromeless = $derived(
 		/^\/(auth|share|start|welcome|learn\/play)(\/|$)/.test(page.url.pathname)
 	);
-	const swipeable = $derived(
-		!chromeless && !rail.open && !/^\/membership(\/|$)/.test(page.url.pathname)
-	);
+	const swipeable = $derived(!chromeless && !/^\/membership(\/|$)/.test(page.url.pathname));
 	const showFooter = $derived(
 		!chromeless && !/^\/(map|topics)(\/|$)/.test(page.url.pathname) && page.url.pathname !== '/'
 	);
@@ -157,8 +153,7 @@
 	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<GuestGate />
 	<div class="app-frame" inert={behindAuth}>
-		<div class="app-shell" class:app-shell--rail-open={rail.open}>
-			{#if !chromeless}<RailHost />{/if}
+		<div class="app-shell">
 			<div class="app-shell__main">
 				{#if !chromeless}<SiteHeader />{/if}
 				<div
@@ -252,7 +247,6 @@
 		overflow-x: clip;
 	}
 	.app-shell {
-		--rail-drawer-width: calc(100% - var(--rt-space-6));
 		display: flex;
 		flex-direction: row;
 		flex: 1 0 auto;
@@ -266,22 +260,6 @@
 		flex-direction: column;
 		min-width: 0;
 		background: var(--rt-screen);
-		transition: transform 260ms var(--rt-motion-ease-out);
-	}
-	@media (max-width: 767px) {
-		.app-shell--rail-open .app-shell__main {
-			height: 100dvh;
-			overflow: hidden;
-			transform: translateX(var(--rail-drawer-width));
-			border-start-start-radius: var(--rt-radius-squircle-40);
-			border-end-start-radius: var(--rt-radius-squircle-40);
-			box-shadow: var(--rt-shadow-lift);
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.app-shell__main {
-			transition: none;
-		}
 	}
 	.app-shell__content {
 		flex: 1;
@@ -299,11 +277,6 @@
 	.app-frame__footer {
 		background: var(--rt-screen);
 		padding-bottom: var(--app-bottom-space);
-	}
-	@media (max-width: 767px) {
-		.app-frame:has(.app-shell--rail-open) .app-frame__footer {
-			display: none;
-		}
 	}
 	@media (min-width: 768px) {
 		.app-shell__content--tabbed,
