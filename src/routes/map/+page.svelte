@@ -40,7 +40,7 @@
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import { userPlace } from '#lib/place.svelte.js';
-	import { describeVisit } from '#lib/home/recent.svelte.js';
+	import { describePlace } from '#lib/home/lastPlace.js';
 	import { useClerkContext } from 'svelte-clerk';
 	import { wishlist } from '#lib/wishlist/wishlist.svelte.js';
 
@@ -340,9 +340,7 @@
 	let mapMarket = $state(requestedMarket ?? markets.find((m) => m.code === home));
 
 	$effect(() => {
-		const market = mapMarket;
-		const title = selectedListing?.title ?? `Near ${market.place}`;
-		describeVisit('/map', { title, href: `/map?market=${market.code}` });
+		describePlace('/map', `/map?market=${mapMarket.code}`);
 	});
 
 	function onAreaChange(bounds) {
