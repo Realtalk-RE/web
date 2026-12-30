@@ -4,12 +4,8 @@ import { metros } from '#lib/market/metros.js';
 import { coveredPlaces } from '#lib/places/places.js';
 import { withLandmark } from '#lib/market/landmarks.js';
 
+export { photoSrc } from '#lib/market/photos.js';
 export const markets = coveredPlaces;
-
-export function photoSrc(market, width = 1600) {
-	if (market.photo.url) return market.photo.url;
-	return `https://images.unsplash.com/photo-${market.photo.id}?auto=format&fit=crop&q=70&w=${width}`;
-}
 
 export const allMarkets = [...markets, ...metros].map(withLandmark);
 

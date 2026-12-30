@@ -12,7 +12,7 @@ export const SECTIONS = [
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'mic' },
-	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' },
+	{ id: 'events', label: 'Events', href: '/events', icon: 'calendar' },
 	{ id: 'macro', label: 'Macro', href: '/macro', icon: 'globe' }
 ];
 
@@ -99,9 +99,10 @@ const MENU_ITEMS = {
 		{ label: 'Property management', href: '/learn/property-management' }
 	],
 	forums: [{ label: 'All forums', href: '/forums' }],
-	connect: [
-		{ label: 'Members near you', href: '/connect' },
-		{ label: 'Meetups', href: '/connect#meetups' }
+	events: [
+		{ label: 'All events', href: '/events' },
+		{ label: 'Events near you', href: '/events?show=near' },
+		{ label: 'Members near you', href: '/people?near=me' }
 	],
 	macro: MACRO_PAGES.map(({ label, href }) => ({ label, href })),
 	podcasts: [
@@ -156,7 +157,7 @@ export function footerColumns({ beta = false } = {}) {
 	return [
 		{
 			title: 'Read',
-			links: [section('feed'), section('forums'), section('podcasts'), section('connect')]
+			links: [section('feed'), section('forums'), section('podcasts'), section('events')]
 		},
 		{
 			title: 'Tools',
@@ -260,7 +261,7 @@ const TILE_ART = {
 	map: 'map',
 	learn: 'learn',
 	podcasts: 'podcasts',
-	connect: 'connect',
+	events: 'events',
 	macro: 'macro'
 };
 

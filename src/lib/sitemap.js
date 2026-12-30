@@ -7,7 +7,7 @@ import { LIBRARY } from '#lib/learn/library.js';
 export const STATIC_PATHS = [
 	'/',
 	'/analyze',
-	'/connect',
+	'/events',
 	'/podcasts',
 	'/map',
 	'/markets',
