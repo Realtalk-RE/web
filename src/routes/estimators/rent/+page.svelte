@@ -220,6 +220,7 @@
 	}
 	@media (max-width: 767px) {
 		.rent-page {
+			--rt-bleed: var(--rt-gutter);
 			--rt-display-size: var(--rt-h4-size);
 			--rt-display-line: var(--rt-h4-line);
 			--rt-display-tracking: var(--rt-h4-tracking);
@@ -229,7 +230,7 @@
 			--rt-body-size: var(--rt-paragraph-small-size);
 			--rt-body-line: var(--rt-paragraph-small-line);
 			--rt-body-tracking: var(--rt-paragraph-small-tracking);
-			padding-top: var(--rt-space-4);
+			padding-top: var(--rt-space-2);
 		}
 		.rent-page .rent {
 			gap: var(--rt-space-5);

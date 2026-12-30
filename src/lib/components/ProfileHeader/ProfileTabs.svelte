@@ -9,25 +9,29 @@
 </script>
 
 <script>
+	import SubMenu from '../SubMenu/SubMenu.svelte';
+
 	let { tabs = [], active = '', onchange } = $props();
 </script>
 
-<div class="rt-profile-tabs" role="tablist" aria-label="Profile">
-	{#each tabs as tab (tab.id)}
-		<button
-			type="button"
-			role="tab"
-			aria-selected={tab.id === active}
-			class="rt-profile-tabs__tab"
-			onclick={() => onchange?.(tab.id)}
-		>
-			{#if tab.icon ?? profileTabIcons[tab.id]}
-				<img src={tab.icon ?? profileTabIcons[tab.id]} alt="" width="36" height="36" />
-			{/if}
-			{tab.label}
-		</button>
-	{/each}
-</div>
+<SubMenu items={tabs} {active} label="Profile" onpick={onchange}>
+	<div class="rt-profile-tabs" role="tablist" aria-label="Profile">
+		{#each tabs as tab (tab.id)}
+			<button
+				type="button"
+				role="tab"
+				aria-selected={tab.id === active}
+				class="rt-profile-tabs__tab"
+				onclick={() => onchange?.(tab.id)}
+			>
+				{#if tab.icon ?? profileTabIcons[tab.id]}
+					<img src={tab.icon ?? profileTabIcons[tab.id]} alt="" width="36" height="36" />
+				{/if}
+				{tab.label}
+			</button>
+		{/each}
+	</div>
+</SubMenu>
 
 <style>
 	.rt-profile-tabs {
@@ -69,16 +73,5 @@
 	.rt-profile-tabs__tab:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: calc(var(--rt-focus-offset) * -1);
-	}
-
-	@media (max-width: 767px) {
-		.rt-profile-tabs__tab {
-			gap: var(--rt-space-2);
-			padding: 0 0.5rem;
-		}
-		.rt-profile-tabs__tab img {
-			width: 1.5rem;
-			height: 1.5rem;
-		}
 	}
 </style>

@@ -257,7 +257,7 @@
 	}
 	@media (max-width: 767px) {
 		.app-shell:has(:global(.site-header__brief--open)) {
-			--app-brief-space: 4.5rem;
+			--app-brief-space: 2.75rem;
 		}
 	}
 	.app-shell__main {

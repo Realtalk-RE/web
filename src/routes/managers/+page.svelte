@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import Seo from '#lib/Seo.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
@@ -40,12 +41,14 @@
 	intro="Before you hand someone your rent, see how they treat the owners they already have."
 >
 	<div class="managers__filter">
-		<SegmentedControl
-			label="Market"
-			options={markets}
-			active={market}
-			onchange={(id) => (market = id)}
-		/>
+		<SubMenu items={markets} active={market} label="Market" onpick={(id) => (market = id)}>
+			<SegmentedControl
+				label="Market"
+				options={markets}
+				active={market}
+				onchange={(id) => (market = id)}
+			/>
+		</SubMenu>
 	</div>
 
 	<div class="managers__list">

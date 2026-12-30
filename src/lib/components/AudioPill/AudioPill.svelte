@@ -14,6 +14,7 @@
 		onnext,
 		onopen,
 		previewOpen = false,
+		slim = false,
 		onseek,
 		ondismiss
 	} = $props();
@@ -158,6 +159,7 @@
 	<div
 		class="rt-audio-pill rt-audio-pill--bar"
 		data-theme="light"
+		class:rt-audio-pill--slim={slim}
 		class:rt-audio-pill--playing={playing}
 		class:rt-audio-pill--loading={loading}
 	>
@@ -222,6 +224,15 @@
 		padding: var(--rt-space-2);
 		border-radius: var(--rt-radius-squircle-24);
 		corner-shape: var(--rt-corner-shape);
+	}
+
+	.rt-audio-pill--slim {
+		height: 2.25rem;
+		padding-block: 0;
+	}
+	.rt-audio-pill--slim .rt-audio-pill__show {
+		width: 1.5rem;
+		height: 1.5rem;
 	}
 
 	.rt-audio-pill__open {
@@ -347,6 +358,12 @@
 	.rt-audio-pill--bar:hover .rt-audio-pill__close,
 	.rt-audio-pill__close:focus-visible {
 		opacity: 1;
+	}
+
+	@media (hover: none) {
+		.rt-audio-pill__close {
+			opacity: 1;
+		}
 	}
 
 	.rt-audio-pill__next-icon {

@@ -740,6 +740,7 @@
 
 <style>
 	.map-tabs-row {
+		--rt-bleed: var(--rt-gutter);
 		padding: var(--rt-space-2) var(--rt-gutter) 0;
 	}
 	:global(.app-shell__content:has(> .map)) {

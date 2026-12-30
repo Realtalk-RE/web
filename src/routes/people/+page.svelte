@@ -434,4 +434,10 @@
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
+	@media (max-width: 767px) {
+		.people {
+			gap: var(--rt-space-4);
+			margin-top: calc(-1 * var(--rt-space-5));
+		}
+	}
 </style>

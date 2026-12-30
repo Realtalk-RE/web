@@ -749,4 +749,10 @@
 		justify-content: center;
 		padding: var(--rt-space-5) 0;
 	}
+	@media (max-width: 767px) {
+		.me-profile__tabs {
+			--rt-bleed: var(--rt-gutter);
+			padding: var(--rt-space-2) var(--rt-gutter) 0;
+		}
+	}
 </style>

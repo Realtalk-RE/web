@@ -195,4 +195,10 @@
 			padding: 0 var(--rt-space-4);
 		}
 	}
+	@media (max-width: 767px) {
+		.staff__tabs {
+			--rt-bleed: var(--rt-gutter);
+			padding: var(--rt-space-2) var(--rt-gutter) 0;
+		}
+	}
 </style>

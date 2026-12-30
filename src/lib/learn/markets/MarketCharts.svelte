@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
@@ -41,7 +42,9 @@
 	<section class="charts" aria-label="{place} trends">
 		<SectionHead title="Market trends" level={2} size="title" />
 		<SkeletonGroup label="Loading {place} trends">
-			<TopicRail variant="chips" topics={CHART_TABS} active={CHART_TABS[0].id} />
+			<SubMenu items={CHART_TABS} active={CHART_TABS[0].id} label="Market trends">
+				<TopicRail variant="chips" topics={CHART_TABS} active={CHART_TABS[0].id} />
+			</SubMenu>
 			<div class="charts__panel">
 				<TrendChart size="large" title={CHART_TABS[0].label} loading />
 			</div>
@@ -52,13 +55,20 @@
 	<section class="charts" aria-label="{place} trends">
 		<SectionHead title="Market trends" level={2} size="title" />
 		{#if tabs.length > 1}
-			<TopicRail
-				variant="chips"
-				topics={tabs}
+			<SubMenu
+				items={tabs}
 				active={chart.id}
-				onchange={(next) => (picked = next)}
-				label="{place} trend to show"
-			/>
+				label="Market trends"
+				onpick={(next) => (picked = next)}
+			>
+				<TopicRail
+					variant="chips"
+					topics={tabs}
+					active={chart.id}
+					onchange={(next) => (picked = next)}
+					label="{place} trend to show"
+				/>
+			</SubMenu>
 		{/if}
 		<div class="charts__panel" role="tabpanel" aria-label={chart.title}>
 			{#key chart.id}

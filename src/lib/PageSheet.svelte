@@ -180,6 +180,15 @@
 		.page__head--bare {
 			padding-top: 0;
 		}
+		.page__head:has(.page__toolbar :global(.rt-sub-menu)) {
+			display: flex;
+			flex-direction: column;
+			padding-top: var(--rt-space-1);
+		}
+		.page__toolbar:has(:global(.rt-sub-menu)) {
+			order: -1;
+			margin: 0 0 var(--rt-space-2);
+		}
 		.page__sheet--compact .page__head {
 			padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);
 		}

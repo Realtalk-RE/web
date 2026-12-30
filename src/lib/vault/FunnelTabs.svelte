@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import { FUNNEL_TABS } from '#lib/nav.js';
@@ -25,7 +26,9 @@
 </script>
 
 <div class="funnel-tabs">
-	<TopicRail variant="pills" {topics} {active} label="Deal funnel" onfollow={follow} />
+	<SubMenu items={FUNNEL_TABS} {active} label="Deal funnel">
+		<TopicRail variant="pills" {topics} {active} label="Deal funnel" onfollow={follow} />
+	</SubMenu>
 </div>
 
 <style>

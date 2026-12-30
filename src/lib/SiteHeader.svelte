@@ -34,11 +34,11 @@
 	const active = $derived(activeSection(page.url.pathname));
 
 	const hasBrief = $derived(brief.available && !brief.dismissed && !quietBrief(page.url.pathname));
-	const showBriefRow = $derived(hasBrief);
+	const showBriefRow = $derived(hasBrief && (brief.started || brief.playing || brief.loading));
 	let briefRowMounted = $state(false);
 
 	$effect(() => {
-		if (hasBrief) {
+		if (showBriefRow) {
 			briefRowMounted = true;
 			return;
 		}
@@ -239,14 +239,14 @@
 			onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
 		/>
 	</div>
-	{#if briefRowMounted || hasBrief}
+	{#if briefRowMounted || showBriefRow}
 		<div
 			class="site-header__brief"
 			class:site-header__brief--open={showBriefRow}
 			inert={!showBriefRow}
 		>
 			<div class="site-header__brief-clip">
-				<div class="site-header__brief-pad"><BriefPill /></div>
+				<div class="site-header__brief-pad"><BriefPill slim /></div>
 			</div>
 		</div>
 	{/if}
@@ -307,7 +307,7 @@
 	}
 	.site-header__brief-pad {
 		box-sizing: border-box;
-		padding: var(--rt-space-2) var(--rt-gutter);
+		padding: var(--rt-space-1) var(--rt-gutter);
 	}
 	.site-header__slot {
 		width: 100%;

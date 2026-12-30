@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { PAGES } from '#lib/nav.js';
 	import { FOLLOWING, FOR_YOU, NEAR, PROFESSIONS, peopleHref } from './people.js';
@@ -9,6 +10,15 @@
 		{ id: FOR_YOU, label: 'For you', icon: 'star' },
 		...(signedIn ? [{ id: FOLLOWING, label: 'Following', icon: 'bell' }] : []),
 		{ id: NEAR, label: 'Near you', icon: 'pin' }
+	]);
+	const items = $derived([
+		...[...mine, ...PROFESSIONS].map(({ id, label }) => ({
+			id,
+			label,
+			count: counts?.[id],
+			href: peopleHref({ view: id, city })
+		})),
+		{ id: 'vetting', label: 'How we vet people', href: PAGES.trust.href }
 	]);
 </script>
 
@@ -26,19 +36,21 @@
 	</li>
 {/snippet}
 
-<nav class="people-nav rt-bleed" aria-label="People">
-	<ul class="people-nav__list">
-		{#each mine as item (item.id)}{@render row(item)}{/each}
-	</ul>
-	<h2 class="people-nav__title">Professionals</h2>
-	<ul class="people-nav__list">
-		{#each PROFESSIONS as item (item.id)}{@render row(item)}{/each}
-	</ul>
-	<a class="people-nav__link people-nav__link--vet" href={PAGES.trust.href}>
-		<Icon name="verify" size={20} />
-		<span class="people-nav__label">How we vet people</span>
-	</a>
-</nav>
+<SubMenu {items} active={view} label="People">
+	<nav class="people-nav rt-bleed" aria-label="People">
+		<ul class="people-nav__list">
+			{#each mine as item (item.id)}{@render row(item)}{/each}
+		</ul>
+		<h2 class="people-nav__title">Professionals</h2>
+		<ul class="people-nav__list">
+			{#each PROFESSIONS as item (item.id)}{@render row(item)}{/each}
+		</ul>
+		<a class="people-nav__link people-nav__link--vet" href={PAGES.trust.href}>
+			<Icon name="verify" size={20} />
+			<span class="people-nav__label">How we vet people</span>
+		</a>
+	</nav>
+</SubMenu>
 
 <style>
 	.people-nav {

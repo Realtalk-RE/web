@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -84,6 +85,8 @@
 			brief(briefing(active, activeIndex, PATHS.length), active.id)
 		);
 	}
+
+	const sections = PATHS.map((p) => ({ id: p.id, label: p.name }));
 </script>
 
 <Seo
@@ -113,12 +116,9 @@
 	</Card>
 
 	<div class="tabs">
-		<FeedTabs
-			tabs={PATHS.map((p) => ({ id: p.id, label: p.name }))}
-			active={active.id}
-			onchange={pickTab}
-			label="Training sections"
-		/>
+		<SubMenu items={sections} active={active.id} label="Training sections" onpick={pickTab}>
+			<FeedTabs tabs={sections} active={active.id} onchange={pickTab} label="Training sections" />
+		</SubMenu>
 	</div>
 
 	<ul class="subjects">
