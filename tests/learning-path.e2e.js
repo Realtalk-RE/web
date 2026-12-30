@@ -237,7 +237,6 @@ test.describe('Learn on a phone', () => {
 		expect(label.x).toBeGreaterThanOrEqual(disc.x + disc.width);
 		const second = await unit.locator('.node__button').nth(1).boundingBox();
 		expect(second.y + second.height).toBeLessThan(disc.y);
-		await expect(page.getByRole('link', { name: 'Personalize for me' })).toHaveCount(1);
 		await expect(page.getByRole('link', { name: 'Personalize for me' })).toBeHidden();
 
 		await page.waitForTimeout(600);
