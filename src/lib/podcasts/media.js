@@ -10,35 +10,72 @@ export const MEDIA_TABS = [
 
 export const mediaTab = (id) => (MEDIA_TABS.some((tab) => tab.id === id) ? id : MEDIA_TABS[0].id);
 
+const SCENES = { niagara: '/books/scene-niagara.webp', sunrise: '/books/scene-sunrise.webp' };
+
 const book = (id, name, note, more = {}) => ({
 	id,
 	name,
 	note,
+	author: 'David Greene',
 	href: `/learn/books/${id}`,
 	cover: `/books/${id}.webp`,
+	scene: SCENES.niagara,
 	...more
 });
 
+const TABLET_COVER = { ratio: 3 / 4, scale: 0.94 };
+
 export const BOOKS = [
+	book(
+		'long-distance-real-estate-investing',
+		'Long-Distance Real Estate Investing',
+		'Buy where the numbers work, not where you live',
+		{ spineTitle: 'Long-Distance Investing', spine: '#3c82c0', ink: '#ffffff' }
+	),
+	book('brrrr', 'BRRRR', 'Buy, rehab, rent, refinance, repeat', {
+		spine: '#33424f',
+		ink: '#6cb8ee',
+		scene: SCENES.sunrise
+	}),
+	book('pillars-of-wealth', 'Pillars of Wealth', 'Defense, offense and investing', {
+		spine: '#ece7da',
+		ink: '#7a5a12',
+		...TABLET_COVER
+	}),
+	book('better-than-cash-flow', 'Better Than Cash Flow', 'Every way real estate makes you money', {
+		spine: '#1f4f82',
+		ink: '#ffffff',
+		scene: SCENES.sunrise,
+		buy: { label: 'Buy on Amazon', href: 'https://www.amazon.com/dp/B0F244Q32L' }
+	}),
 	book(
 		'the-sneaky-rental-strategy',
 		'The Sneaky Rental Strategy',
 		'House hack your way to a portfolio',
-		{ cover: '', buy: { label: 'SneakyRental.com', href: 'https://sneakyrental.com' } }
+		{
+			cover: '',
+			spine: '#0f1f4d',
+			ink: '#f6d565',
+			buy: { label: 'SneakyRental.com', href: 'https://sneakyrental.com' }
+		}
 	),
-	book('better-than-cash-flow', 'Better Than Cash Flow', 'Every way real estate makes you money', {
-		buy: { label: 'Buy on Amazon', href: 'https://www.amazon.com/dp/B0F244Q32L' }
+	book('sold', 'Sold', 'Top Producer Series: how agents win clients', {
+		spine: '#d40000',
+		ink: '#ffffff',
+		scene: SCENES.sunrise,
+		...TABLET_COVER
 	}),
-	book(
-		'long-distance-real-estate-investing',
-		'Long-Distance Real Estate Investing',
-		'Buy where the numbers work, not where you live'
-	),
-	book('brrrr', 'BRRRR', 'Buy, rehab, rent, refinance, repeat'),
-	book('pillars-of-wealth', 'Pillars of Wealth', 'Defense, offense and investing'),
-	book('sold', 'Sold', 'Top Producer Series: how agents win clients'),
-	book('skill', 'Skill', 'Top Producer Series: the skills of a great agent'),
-	book('scale', 'Scale', 'Top Producer Series: grow past yourself')
+	book('skill', 'Skill', 'Top Producer Series: the skills of a great agent', {
+		spine: '#2f74b3',
+		ink: '#ffffff',
+		...TABLET_COVER
+	}),
+	book('scale', 'Scale', 'Top Producer Series: grow past yourself', {
+		spine: '#17803a',
+		ink: '#ffffff',
+		scene: SCENES.sunrise,
+		...TABLET_COVER
+	})
 ];
 
 export const SOCIALS = [
