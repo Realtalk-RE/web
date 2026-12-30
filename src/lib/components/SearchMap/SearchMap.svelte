@@ -1,7 +1,7 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 	import Input from '../Input/Input.svelte';
-	import SearchMapListingCard from './SearchMapListingCard.svelte';
+	import HomeCard from '../HomeCard/HomeCard.svelte';
 	import ImmersiveMap from '../ImmersiveMap/ImmersiveMap.svelte';
 	import MapPin from '../ImmersiveMap/MapPin.svelte';
 	import MapControls from '../MapComparison/MapControls.svelte';
@@ -18,16 +18,17 @@
 		homesCount = 0,
 		listings = [],
 		center = { lat: 33.4152, lon: -111.8315 },
+		startAt = null,
 		selectedPin = $bindable(null),
 		onpinclick,
-		onlistingclick,
+		savedHome,
+		onsavehome,
 		metros = [],
 		onmetroclick,
 		onareachange,
 		variant = 'mobile',
 		infoViews = [],
 		activeInfoView = $bindable(null),
-		detail,
 		listFooter,
 		tools,
 		toolsOpen = $bindable(false),
@@ -191,13 +192,21 @@
 	}
 
 	const areaMeters = 9000;
-	const startCamera = $derived({ ...center, zoom: zoomToFit(center.lat, areaMeters, variant === 'desktop' ? 760 : 380), bearing: 0, pitch: 0 });
+	const startCamera = $derived(startAt ?? { ...center, zoom: zoomToFit(center.lat, areaMeters, variant === 'desktop' ? 760 : 380), bearing: 0, pitch: 0 });
 
 	const overlayViewportPx = $derived(variant === 'desktop' ? 760 : 380);
 
 	export function cameraCenter() {
 		const here = map?.currentCameraPosition();
 		return here ? { lat: here.lat, lon: here.lon } : null;
+	}
+
+	export function camera() {
+		return map?.currentCameraPosition() ?? null;
+	}
+
+	export function showCamera(position) {
+		map?.jump(position);
 	}
 
 	export function flyTo(place, spanMeters) {
@@ -243,7 +252,28 @@
 	]);
 </script>
 
-<div class="rt-search-map rt-search-map--{variant}" bind:clientHeight={stageHeight}>
+{#snippet homes()}
+	{#each listings as listing, i (listing.id ?? i)}
+		<div class="rt-search-map__home">
+			<HomeCard
+				href={listing.href}
+				price={listing.price}
+				originalPrice={listing.originalPrice}
+				badge={listing.badge}
+				facts={listing.facts ?? listing.specs}
+				place={listing.place}
+				rent={listing.rent}
+				image={listing.image}
+				imageAlt={listing.imageAlt}
+				selected={selectedPin === i}
+				saved={savedHome?.(listing) ?? false}
+				onsave={onsavehome && ((saved) => onsavehome(listing, saved))}
+			/>
+		</div>
+	{/each}
+{/snippet}
+
+<div class="rt-search-map rt-search-map--{variant}" class:rt-search-map--tools={toolsOpen} bind:clientHeight={stageHeight}>
 	<div class="rt-search-map__canvas">
 		<ImmersiveMap
 			bind:this={map}
@@ -430,33 +460,15 @@
 				/>
 			</div>
 		{/if}
-		{#if detail}
-			<section class="rt-search-map__panel rt-search-map__panel--detail" aria-label="Home details">
-				{@render detail()}
-			</section>
-		{:else}
-			<section class="rt-search-map__panel" aria-label="Homes in this area">
-				<p class="rt-search-map__panel-title">{homesCount.toLocaleString()} homes in this area</p>
-				{#if listings.length}
-					<div class="rt-search-map__list">
-						{#each listings as listing, i (i)}
-							<SearchMapListingCard
-								{...listing}
-								layout="row"
-								selected={selectedPin === i}
-								onclick={() => {
-									selectedPin = i;
-									onlistingclick?.(i);
-								}}
-							/>
-						{/each}
-					</div>
-				{/if}
-				{#if listFooter}
-					<div class="rt-search-map__list-footer">{@render listFooter()}</div>
-				{/if}
-			</section>
-		{/if}
+		<section class="rt-search-map__panel" aria-label="Homes in this area">
+			<p class="rt-search-map__panel-title">{homesCount.toLocaleString()} homes in this area</p>
+			{#if listings.length}
+				<div class="rt-search-map__list">{@render homes()}</div>
+			{/if}
+			{#if listFooter}
+				<div class="rt-search-map__list-footer">{@render listFooter()}</div>
+			{/if}
+		</section>
 	{:else}
 		{@render legend()}
 		{#if target && targetPanel}
@@ -486,13 +498,7 @@
 				<p class="rt-search-map__count">{homesCount.toLocaleString()} homes in this area</p>
 			</div>
 			<div class="rt-search-map__carousel" class:rt-search-map__carousel--list={full} bind:this={carouselEl}>
-				{#each listings as listing, i (i)}
-					<SearchMapListingCard
-						{...listing}
-						layout={full ? 'row' : 'card'}
-						onclick={() => onlistingclick?.(i)}
-					/>
-				{/each}
+				{@render homes()}
 			</div>
 		</div>
 		{#if full}
@@ -538,7 +544,7 @@
 	}
 	.rt-search-map--desktop .rt-search-map__notice {
 		bottom: 1.5rem;
-		left: calc(1.5rem + 22rem + 1rem);
+		left: calc(1.5rem + var(--rt-search-map-panel) + 1rem);
 		right: calc(1.5rem + 22rem + 1rem);
 	}
 
@@ -730,10 +736,16 @@
 		gap: 0.75rem;
 		overflow-x: auto;
 	}
+	.rt-search-map__carousel .rt-search-map__home {
+		flex: 0 0 13rem;
+	}
+	.rt-search-map__carousel--list .rt-search-map__home {
+		flex: none;
+	}
 	.rt-search-map__carousel--list {
 		flex: 1;
 		flex-direction: column;
-		gap: 0.25rem;
+		gap: var(--rt-space-5);
 		min-height: 0;
 		overflow-x: hidden;
 		overflow-y: auto;
@@ -808,6 +820,7 @@
 	}
 
 	.rt-search-map--desktop {
+		--rt-search-map-panel: 22rem;
 		border-radius: 0;
 		min-height: 0;
 	}
@@ -821,7 +834,7 @@
 	.rt-search-map__legend-slot {
 		position: absolute;
 		top: 1.5rem;
-		left: calc(1.5rem + 22rem + 1rem);
+		left: calc(1.5rem + var(--rt-search-map-panel) + 1rem);
 		right: calc(1.5rem + 22rem + 1rem);
 		z-index: calc(var(--rt-z-raised) + 2);
 		display: flex;
@@ -866,7 +879,7 @@
 		top: 5.5rem;
 		left: 1.5rem;
 		z-index: calc(var(--rt-z-raised) + 2);
-		width: 22rem;
+		width: var(--rt-search-map-panel);
 		max-height: calc(100% - 7rem);
 		display: flex;
 		flex-direction: column;
@@ -876,9 +889,13 @@
 		box-shadow: var(--rt-shadow-lift);
 		overflow: hidden;
 	}
-	.rt-search-map__panel--detail {
-		width: 26rem;
-		height: calc(100% - 7rem);
+	@media (min-width: 1280px) {
+		.rt-search-map--desktop:not(.rt-search-map--tools) {
+			--rt-search-map-panel: 38rem;
+		}
+		.rt-search-map--desktop:not(.rt-search-map--tools) .rt-search-map__canvas {
+			left: calc(1.5rem + var(--rt-search-map-panel) + 1.5rem);
+		}
 	}
 
 	.rt-search-map__panel-title {
@@ -892,11 +909,11 @@
 		border-bottom: 1px solid var(--rt-line);
 	}
 	.rt-search-map__list {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+		gap: var(--rt-space-5) var(--rt-space-4);
 		min-height: 0;
-		padding: 0.5rem;
+		padding: var(--rt-space-4);
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		overscroll-behavior-x: none;

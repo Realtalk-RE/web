@@ -8,6 +8,7 @@
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { relativeTime } from '#lib/forums/api.js';
+	import { homeHref } from '#lib/listings/data.js';
 	import { wishlist } from '#lib/wishlist/wishlist.svelte.js';
 
 	const ctx = useClerkContext();
@@ -47,7 +48,7 @@
 									<p class="wish__meta"><Skeleton width="50%" /></p>
 								</div>
 								<div class="wish__actions">
-									<Button variant="secondary" size="compact">View on map</Button>
+									<Button variant="secondary" size="compact">See the home</Button>
 									<Button variant="ghost" size="compact">Remove</Button>
 								</div>
 							</div>
@@ -99,8 +100,8 @@
 								<p class="wish__meta">{item.market} · saved {relativeTime(item.savedAt)}</p>
 							</div>
 							<div class="wish__actions">
-								<Button variant="secondary" size="compact" href="/map?market={item.market}">
-									View on map
+								<Button variant="secondary" size="compact" href={homeHref(item.id)}>
+									See the home
 								</Button>
 								<Button
 									variant="ghost"

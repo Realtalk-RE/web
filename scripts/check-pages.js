@@ -29,6 +29,7 @@ const PAGES = [
 	'/events?city=Phoenix%2C+AZ',
 	'/feedback',
 	'/guides',
+	'/homes/not-a-home',
 	'/learn',
 	'/learn/construction',
 	'/live',

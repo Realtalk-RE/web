@@ -3,8 +3,6 @@
 	import MapTabs from '#lib/MapTabs.svelte';
 	import MapTools from '#lib/components/MapTools/MapTools.svelte';
 	import FilterSheet from '#lib/components/FilterSheet/FilterSheet.svelte';
-	import ListingDetail from '#lib/components/ListingDetail/ListingDetail.svelte';
-	import DealCalc from '#lib/calculators/DealCalc.svelte';
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import MapTarget from '#lib/components/MapTarget/MapTarget.svelte';
@@ -20,7 +18,6 @@
 	import { pinPrice } from '#lib/listings/pinPrice.js';
 	import {
 		createListing,
-		getListing,
 		lookupProperty,
 		uploadListingPhoto,
 		listInfoViews,
@@ -37,12 +34,12 @@
 	} from '#lib/market/markets.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { goto, snapshot } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import { userPlace } from '#lib/place.svelte.js';
 	import { describePlace } from '#lib/home/lastPlace.js';
 	import { useClerkContext } from 'svelte-clerk';
-	import { wishlist } from '#lib/wishlist/wishlist.svelte.js';
+	import { homeSaves } from '#lib/wishlist/homeSaves.svelte.js';
 
 	import CityPosts from '#lib/live/CityPosts.svelte';
 	import { postCount, postsByCity } from '#lib/live/live.js';
@@ -356,7 +353,9 @@
 	});
 
 	$effect(() => {
-		listListings(home).then((loaded) => (listings = loaded));
+		listListings(home).then((loaded) => {
+			if (!areaSearch) listings = loaded;
+		});
 		loadField({ center: START_CENTER, span: START_SPAN }, { fallbackToMarket: true });
 		return () => {
 			clearTimeout(areaTimer);
@@ -377,26 +376,23 @@
 	let selectedListing = $derived(selectedIndex === null ? null : listings[selectedIndex]);
 	let isDesktop = $derived(viewport.variant === 'desktop');
 
-	$effect(() => {
-		if (!ctx.isLoaded) return;
-		if (ctx.auth?.userId) wishlist.load();
-		else wishlist.reset();
+	const saves = homeSaves();
+
+	let startAt = $state(null);
+	snapshot({
+		id: 'map-camera',
+		capture: () => ({ camera: searchMap?.camera() ?? null, bounds: lastBounds }),
+		restore: ({ camera, bounds }) => {
+			if (!camera || !bounds) return;
+			startAt = camera;
+			searchMap?.showCamera(camera);
+			onAreaChange(bounds);
+		}
 	});
 
-	async function setSaved(listing, saved) {
-		if (!ctx.auth?.userId) {
-			goto('/auth');
-			return;
-		}
-		await wishlist.set(mapMarket.code, listing, saved);
-		notice = wishlist.error;
-	}
-
-	async function runNumbers(listing) {
-		const rent = listing.rent ?? (await getListing(listing.id))?.rent;
-		const params = new URLSearchParams({ price: String(listing.price) });
-		if (rent) params.set('rent', String(rent));
-		goto(`/analyze/cash-flow?${params}`);
+	function openPin(index) {
+		const pickingForCompare = toolsShown && toolsStage === 'compare' && compareLevel === 'property';
+		if (!pickingForCompare) goto(listings[index].href);
 	}
 
 	const others = markets.filter((m) => m.code !== home);
@@ -583,35 +579,6 @@
 
 <svelte:head><title>Map · RealTalk</title></svelte:head>
 
-{#snippet listingDetail(listing, detailVariant)}
-	<ListingDetail
-		variant={detailVariant}
-		bind:isFavorite={() => wishlist.has(listing.id), (saved) => setSaved(listing, saved)}
-		images={listing.photos ?? []}
-		title={listing.title}
-		specs={listing.specs}
-		stats={listing.stats}
-		postedByName={listing.postedByName}
-		postedByMeta={listing.postedByMeta}
-		postedByAvatarSrc={listing.postedByAvatarSrc}
-		postedByVerified={listing.postedByVerified}
-		verifiedCaption={listing.verifiedCaption}
-		originalPrice={listing.originalPrice}
-		price={listing.price}
-		cutLabel={listing.cutLabel ?? ''}
-		onback={() => (selectedIndex = null)}
-		oncta={() => runNumbers(listing)}
-	>
-		{#snippet extra()}
-			<DealCalc property={listing} />
-		{/snippet}
-	</ListingDetail>
-{/snippet}
-
-{#snippet desktopDetail()}
-	{@render listingDetail(selectedListing, 'desktop')}
-{/snippet}
-
 {#snippet listHomeButton()}
 	<Button variant="primary" onclick={startListing}><Icon name="plus" size={18} />List a home</Button
 	>
@@ -687,6 +654,7 @@
 <Sheet bind:open={listOpen} label="List a home" closeLabel="Close">
 	{#if listOpen}
 		<AddPropertyForm
+			requireZillow
 			onlookup={lookupProperty}
 			onuploadphoto={uploadListingPhoto}
 			onsave={saveListing}
@@ -706,71 +674,68 @@
 
 <div class="map-tabs-row"><MapTabs active="map" /></div>
 
-<main class="map" bind:this={mapEl} class:map--full={isDesktop || !selectedListing}>
-	{#if selectedListing && !isDesktop}
-		{@render listingDetail(selectedListing, 'mobile')}
-	{:else}
-		<div class="map__stage">
-			<div class="map__canvas">
-				<SearchMap
-					bind:this={searchMap}
-					center={START_CENTER}
-					{notice}
-					onnoticeclose={() => (notice = '')}
-					bind:searchValue
-					results={searchResults}
-					onselectresult={selectSearchResult}
-					placeholder="Search Phoenix, Mesa, Gilbert…"
-					{pins}
-					homesCount={listings.length}
-					{listings}
-					onfilter={() => (filterOpen = true)}
-					bind:selectedPin={selectedIndex}
-					onpinclick={(i) => (selectedIndex = i)}
-					onlistingclick={(i) => (selectedIndex = i)}
-					metros={metrosWithPosts}
-					onmetroclick={openMetro}
-					onareachange={onAreaChange}
-					variant={viewport.variant}
-					{infoViews}
-					bind:activeInfoView
-					detail={selectedListing ? desktopDetail : undefined}
-					listFooter={isDesktop ? listHomeButton : undefined}
-					tools={mapTools}
-					{target}
-					{targetPanel}
-					onmapclick={placeTarget}
-					bind:toolsOpen
-				/>
-				{#if postsIn(mapMarket).length}
-					<span class="map__posts">
-						<Button variant="outline" size="compact" onclick={() => (openCity = mapMarket)}>
-							<Icon name="chat" size={18} />
-							{postCount(postsIn(mapMarket).length)} near {mapMarket.name}
-						</Button>
-					</span>
-				{/if}
-				<span class="map__target-toggle">
-					<Button variant="tint" size="compact" onclick={toggleTarget}>
-						<Icon name="pin" size={18} />
-						{targetCenter ? 'Remove target' : 'Set target'}
+<main class="map" bind:this={mapEl}>
+	<div class="map__stage">
+		<div class="map__canvas">
+			<SearchMap
+				bind:this={searchMap}
+				center={START_CENTER}
+				{startAt}
+				{notice}
+				onnoticeclose={() => (notice = '')}
+				bind:searchValue
+				results={searchResults}
+				onselectresult={selectSearchResult}
+				placeholder="Search Phoenix, Mesa, Gilbert…"
+				{pins}
+				homesCount={listings.length}
+				{listings}
+				onfilter={() => (filterOpen = true)}
+				bind:selectedPin={selectedIndex}
+				onpinclick={openPin}
+				savedHome={(listing) => saves.has(listing.id)}
+				onsavehome={(listing, saved) => saves.set(mapMarket.code, listing, saved)}
+				metros={metrosWithPosts}
+				onmetroclick={openMetro}
+				onareachange={onAreaChange}
+				variant={viewport.variant}
+				{infoViews}
+				bind:activeInfoView
+				listFooter={isDesktop ? listHomeButton : undefined}
+				tools={mapTools}
+				{target}
+				{targetPanel}
+				onmapclick={placeTarget}
+				bind:toolsOpen
+			/>
+			{#if postsIn(mapMarket).length}
+				<span class="map__posts">
+					<Button variant="outline" size="compact" onclick={() => (openCity = mapMarket)}>
+						<Icon name="chat" size={18} />
+						{postCount(postsIn(mapMarket).length)} near {mapMarket.name}
 					</Button>
 				</span>
-			</div>
+			{/if}
+			<span class="map__target-toggle" class:map__target-toggle--right={isDesktop && !toolsShown}>
+				<Button variant="tint" size="compact" onclick={toggleTarget}>
+					<Icon name="pin" size={18} />
+					{targetCenter ? 'Remove target' : 'Set target'}
+				</Button>
+			</span>
 		</div>
-		{#if !isDesktop}
-			<div class="map__list">
-				{@render listHomeButton()}
-			</div>
-		{/if}
-		{#if filterOpen}
-			<div class="map__scrim"></div>
-			<div class="map__filter-overlay">
-				{@render filterSheet()}
-			</div>
-		{/if}
-		<div class="map__peek-placeholder" aria-hidden="true"></div>
+	</div>
+	{#if !isDesktop}
+		<div class="map__list">
+			{@render listHomeButton()}
+		</div>
 	{/if}
+	{#if filterOpen}
+		<div class="map__scrim"></div>
+		<div class="map__filter-overlay">
+			{@render filterSheet()}
+		</div>
+	{/if}
+	<div class="map__peek-placeholder" aria-hidden="true"></div>
 </main>
 
 <style>
@@ -816,16 +781,20 @@
 		bottom: var(--rt-space-4);
 		z-index: var(--rt-z-raised);
 	}
+	.map__target-toggle--right {
+		right: 5rem;
+		left: auto;
+	}
 
 	.map__peek-placeholder {
 		height: var(--map-peek-height);
 	}
 
 	@media (min-width: 768px) {
-		.map--full .map__peek-placeholder {
+		.map .map__peek-placeholder {
 			display: none;
 		}
-		.map--full .map__canvas {
+		.map .map__canvas {
 			height: calc(100dvh - var(--map-top, var(--map-masthead-height)));
 			min-height: 30rem;
 		}
@@ -833,7 +802,7 @@
 	.map__list {
 		position: absolute;
 		left: 50%;
-		bottom: calc(var(--app-bottom-space, 0px) + var(--map-peek-height) + var(--rt-space-4));
+		bottom: calc(var(--app-bottom-space, 0px) + var(--rt-space-2));
 		transform: translateX(-50%);
 		z-index: calc(var(--rt-z-raised) + 4);
 	}
@@ -859,14 +828,14 @@
 	}
 
 	@media (min-width: 768px) {
-		.map--full .map__scrim,
-		.map--full .map__filter-overlay {
+		.map .map__scrim,
+		.map .map__filter-overlay {
 			position: absolute;
 		}
-		.map--full .map__scrim {
+		.map .map__scrim {
 			z-index: calc(var(--rt-z-raised) + 8);
 		}
-		.map--full .map__filter-overlay {
+		.map .map__filter-overlay {
 			z-index: calc(var(--rt-z-raised) + 9);
 			align-items: center;
 			padding: var(--rt-space-6);

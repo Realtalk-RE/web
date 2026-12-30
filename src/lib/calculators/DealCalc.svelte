@@ -10,7 +10,7 @@
 	let { property } = $props();
 
 	const tiles = [
-		{ id: 'cash-flow', name: 'Cash flow', icon: 'house' },
+		{ id: 'cash-flow', name: 'Cash flow', icon: 'home' },
 		{ id: 'brrrr', name: 'BRRRR', icon: 'refresh' },
 		{ id: 'flip', name: 'Flip', icon: 'wrench' },
 		{ id: 'max-offer', name: 'Max offer', icon: 'tag' },

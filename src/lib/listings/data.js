@@ -28,6 +28,58 @@ function specsOf(l) {
 	return [...rooms, place].filter(Boolean).join(' · ');
 }
 
+const NEW_LISTING_DAYS = 7;
+const SQUARE_FEET_PER_ACRE = 43560;
+const TYPE_LABELS = { 'Single Family': 'House', 'Multi-Family': 'Multifamily' };
+
+export const homeHref = (id) => `/homes/${encodeURIComponent(id)}`;
+
+function factsOf(l) {
+	const size = l.square_feet ? `${l.square_feet.toLocaleString('en-US')} sq ft` : '';
+	if (l.property_type === 'Land') return ['Land', lotLabel(l.lot_square_feet)];
+	if (l.property_type === 'Multi-Family') {
+		return [l.units ? `${l.units} units` : 'Multifamily', size];
+	}
+	return [l.bedrooms ? `${l.bedrooms} bd` : '', l.bathrooms ? `${l.bathrooms} ba` : '', size];
+}
+
+function lotLabel(squareFeet) {
+	if (!squareFeet) return '';
+	const acres = squareFeet / SQUARE_FEET_PER_ACRE;
+	if (acres < 0.01) return `${squareFeet.toLocaleString('en-US')} sq ft lot`;
+	return `${acres.toLocaleString('en-US', { maximumFractionDigits: 2 })} acre lot`;
+}
+
+function badgeOf(l, cut) {
+	if (cut) return 'Price cut';
+	return typeof l.days_listed === 'number' && l.days_listed <= NEW_LISTING_DAYS
+		? 'Just listed'
+		: '';
+}
+
+export function homeFigures(l) {
+	return [
+		{ label: l.bedrooms === 1 ? 'bed' : 'beds', value: l.bedrooms },
+		{ label: l.bathrooms === 1 ? 'bath' : 'baths', value: l.bathrooms },
+		{ label: 'sq ft', value: l.squareFeet?.toLocaleString('en-US') }
+	].filter((figure) => figure.value);
+}
+
+export function homeFacts(l) {
+	const type = TYPE_LABELS[l.propertyType] ?? l.propertyType;
+	return [
+		{ id: 'type', icon: 'home', label: type },
+		{ id: 'units', icon: 'layers', label: l.units > 1 ? `${l.units} units` : '' },
+		{ id: 'lot', icon: 'tree', label: lotLabel(l.lotSquareFeet) },
+		{
+			id: 'per-foot',
+			icon: 'tag',
+			label: l.squareFeet ? `${money(l.price / l.squareFeet)} a sq ft` : ''
+		},
+		{ id: 'rent', icon: 'key', label: l.rent ? `Rents for ${money(l.rent)}` : '' }
+	].filter((fact) => fact.label);
+}
+
 function statsOf(l) {
 	const stats = [];
 	if (l.rent_estimate) stats.push({ label: 'Est. rent', value: money(l.rent_estimate) });
@@ -43,6 +95,8 @@ export function toListing(l, center) {
 	const cut = l.original_price > l.price;
 	return {
 		id: l.id,
+		href: homeHref(l.id),
+		market: l.market ?? '',
 		source: l.source,
 		x: at.x,
 		y: at.y,
@@ -52,7 +106,15 @@ export function toListing(l, center) {
 		rent: l.rent_estimate || undefined,
 		originalPrice: cut ? l.original_price : undefined,
 		priceCut: cut,
+		badge: badgeOf(l, cut),
 		specs: specsOf(l),
+		facts: factsOf(l).filter(Boolean).join(' · '),
+		place: l.city || '',
+		city: l.city || '',
+		state: l.state || '',
+		bedrooms: l.bedrooms || undefined,
+		bathrooms: l.bathrooms || undefined,
+		lotSquareFeet: l.lot_square_feet || undefined,
 		propertyType: l.property_type ?? '',
 		units: l.units ?? 0,
 		title: l.title,
