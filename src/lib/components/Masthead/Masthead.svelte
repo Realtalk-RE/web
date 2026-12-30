@@ -121,7 +121,7 @@
 
 {#snippet lockup(size)}
 	<a href="/" class="rt-masthead__lockup rt-masthead__lockup--{size}" aria-label="realtalk home">
-		<Logo kind="lockup" tone="ink" size={24} animated />
+		<Logo kind="lockup" tone="paper" size={24} animated />
 	</a>
 {/snippet}
 
@@ -243,14 +243,13 @@
 				}}
 			>
 				<label for="rt-masthead-q" class="rt-masthead__sr">Search</label>
-				<span class="rt-masthead__search-icon"><Icon name="search" size={18} /></span>
+				<span class="rt-masthead__search-icon"><Icon name="search" size={20} weight="bold" /></span>
 				<input
 					id="rt-masthead-q"
-					placeholder="Search markets, deals, articles, people"
+					placeholder="Search RealTalk"
 					autocomplete="off"
 					onfocus={openSearch}
 				/>
-				<kbd aria-hidden="true">⌘K</kbd>
 			</form>
 			{#if searchEnd}<div class="rt-masthead__search-end">{@render searchEnd()}</div>{/if}
 			<MastheadAccount
@@ -434,7 +433,7 @@
 	.rt-masthead__search {
 		position: relative;
 		flex: 1;
-		max-width: 35rem;
+		max-width: 33rem;
 		margin: 0 auto;
 	}
 
@@ -450,14 +449,15 @@
 		top: 50%;
 		display: flex;
 		transform: translateY(-50%);
-		color: var(--rt-ink-2);
+		color: var(--rt-ink);
+		pointer-events: none;
 	}
 
 	.rt-masthead__search input {
 		width: 100%;
 		height: 2.75rem;
 		box-sizing: border-box;
-		padding: 0 4rem 0 var(--rt-space-7);
+		padding: 0 var(--rt-space-4) 0 var(--rt-space-7);
 		border: 0;
 		border-radius: var(--rt-radius-search);
 		background: var(--rt-wash);
@@ -475,21 +475,6 @@
 	.rt-masthead__search input:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
-	}
-
-	.rt-masthead__search kbd {
-		position: absolute;
-		right: 0.625rem;
-		top: 50%;
-		transform: translateY(-50%);
-		height: 1.5rem;
-		padding: 0 0.5rem;
-		border-radius: var(--rt-radius-control);
-		box-shadow: inset 0 0 0 1px var(--rt-line);
-		font: inherit;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-body-line);
-		color: var(--rt-ink-2);
 	}
 
 	.rt-masthead__more {
@@ -891,7 +876,6 @@
 			height: 2.5rem;
 		}
 
-		.rt-masthead__search kbd,
 		.rt-masthead__top :global(.rt-meter) {
 			display: none;
 		}

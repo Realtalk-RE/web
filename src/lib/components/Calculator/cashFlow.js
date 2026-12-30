@@ -180,7 +180,7 @@ export function monthlyPayment(loan, annualRatePercent, years = DEFAULT_TERM) {
 export function cashFlow(values, price) {
 	const cost = price || Number(values.price) || 0;
 	const down = (values.down === '' || values.down == null ? 25 : Number(values.down) || 0) / 100;
-	const rate = Number(values.rate) || 6.75;
+	const rate = blankOr(values.rate, 6.75);
 	const rent = Number(values.rent) || 0;
 	const loan = cost * (1 - down);
 	const mortgage = monthlyPayment(loan, rate, termYears(values));

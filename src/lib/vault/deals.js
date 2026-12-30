@@ -189,6 +189,7 @@ export function listDeals() {
 				...deal,
 				stage: stageIds.has(stage) ? stage : 'watch',
 				checks: { ...(rec.pursue ?? {}), ...(rec.checks ?? {}) },
+				checkedAt: rec.checkedAt && typeof rec.checkedAt === 'object' ? rec.checkedAt : {},
 				subs: Array.isArray(rec.subs) ? rec.subs : [],
 				notes: typeof rec.notes === 'string' ? rec.notes : '',
 				contact: cleanContact(rec.contact),
@@ -196,6 +197,7 @@ export function listDeals() {
 				links: Array.isArray(rec.links) ? rec.links : [],
 				forumPost: typeof rec.forumPost?.id === 'string' ? rec.forumPost : null,
 				records: rec.records && typeof rec.records === 'object' ? rec.records : {},
+				asks: Array.isArray(rec.asks) ? rec.asks : [],
 				hidden: !!rec.hidden,
 				updatedAt: rec.updatedAt ?? deal.addedAt
 			};
@@ -225,7 +227,8 @@ export function saveAnalysis(result, { dealId = '', address = '' } = {}) {
 	update(id, {
 		result: { ...result, address: address || existing?.address || '' },
 		stage: !existing || existing.stage === 'watch' ? 'analyze' : existing.stage,
-		checks: { ...existing?.checks, numbers: true }
+		checks: { ...existing?.checks, numbers: true },
+		checkedAt: { ...existing?.checkedAt, numbers: new Date().toISOString() }
 	});
 	return id;
 }
@@ -235,12 +238,20 @@ export const setStage = (id, stage) => stageIds.has(stage) && update(id, { stage
 export function setCheck(id, item, done) {
 	const rec = readRecords()[id] ?? {};
 	const current = { ...(rec.pursue ?? {}), ...(rec.checks ?? {}) };
-	return update(id, { checks: { ...current, [item]: done } });
+	return update(id, {
+		checks: { ...current, [item]: done },
+		checkedAt: { ...rec.checkedAt, [item]: done ? new Date().toISOString() : '' }
+	});
 }
 
 export function setForumPost(id, postId) {
 	update(id, { forumPost: { id: String(postId), at: new Date().toISOString() } });
 	return setCheck(id, 'second-opinion', true);
+}
+
+export function addAsk(id, stepId, postId, name = '') {
+	const ask = { stepId, postId: String(postId), name, at: new Date().toISOString() };
+	return update(id, { asks: [...(own(id).asks ?? []), ask].slice(-LIMITS.asks) });
 }
 
 export function setRecord(id, stepId, record) {
@@ -290,6 +301,7 @@ export const LIMITS = {
 	label: 200,
 	href: HREF_LIMIT,
 	notes: 10000,
+	asks: 50,
 	contact: 200
 };
 
@@ -302,7 +314,9 @@ export function addSub(id, stage, title) {
 }
 
 export function setSubDone(id, subId, done) {
-	const subs = (own(id).subs ?? []).map((sub) => (sub.id === subId ? { ...sub, done } : sub));
+	const subs = (own(id).subs ?? []).map((sub) =>
+		sub.id === subId ? { ...sub, done, doneAt: done ? new Date().toISOString() : '' } : sub
+	);
 	return update(id, { subs });
 }
 

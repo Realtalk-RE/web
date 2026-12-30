@@ -10,12 +10,16 @@
 		scope = $bindable('all'),
 		variant = 'desktop',
 		phoneField = false,
-		placeholder = 'Search markets, deals, articles, people',
+		placeholder = 'Search RealTalk',
 		recents = [],
 		markets = [],
 		marketsTitle = 'Markets',
 		marketsPage = 8,
 		topics = [],
+		topicsTitle = 'Explore topics',
+		people = [],
+		peopleTitle = 'People',
+		peopleHref = '',
 		popular = [],
 		popularTitle = 'Most read today',
 		results = [],
@@ -62,11 +66,11 @@
 		const rect = origin?.()?.getBoundingClientRect();
 		if (!rect) return null;
 		const room = document.documentElement.clientWidth - VIEWPORT_MARGIN_PX * 2;
-		const width = Math.min(Math.max(rect.width + BAR_INSET_X_PX * 2, DESKTOP_WIDTH_PX), room);
+		const width = Math.min(Math.max(rect.width, DESKTOP_MIN_WIDTH_PX), room);
 		const centered = rect.left + rect.width / 2 - width / 2;
 		return {
 			left: Math.min(Math.max(centered, VIEWPORT_MARGIN_PX), VIEWPORT_MARGIN_PX + room - width),
-			top: rect.top + (rect.height - FIELD_HEIGHT_PX) / 2 - BAR_INSET_Y_PX,
+			top: rect.top,
 			width
 		};
 	});
@@ -119,18 +123,15 @@
 		document.getElementById(`rt-search-hit-${active}`)?.scrollIntoView({ block: 'nearest' });
 	});
 
-	const BACKDROP_BLUR_PX = 8;
 	const VEIL_MS = 240;
 	const RISE_MS = 320;
 	const DESKTOP_START_SCALE = 0.97;
 	const DESKTOP_START_SHIFT_PX = -8;
 	const MORPH_BLEED_PX = 48;
-	const BAR_INSET_X_PX = 12;
-	const BAR_INSET_Y_PX = 8;
-	const FIELD_HEIGHT_PX = 40;
 	const VIEWPORT_MARGIN_PX = 8;
-	const DESKTOP_WIDTH_PX = 768;
-	const DIALOG_RADIUS_PX = 24;
+	const DESKTOP_MIN_WIDTH_PX = 480;
+	const FIELD_RADIUS_PX = 12;
+	const DIALOG_RADIUS_PX = 20;
 
 	function prefersReducedMotion() {
 		return (
@@ -142,8 +143,7 @@
 		return {
 			duration: prefersReducedMotion() ? 0 : VEIL_MS,
 			easing: cubicOut,
-			css: (t) =>
-				`opacity: ${t}; backdrop-filter: blur(${t * BACKDROP_BLUR_PX}px); -webkit-backdrop-filter: blur(${t * BACKDROP_BLUR_PX}px);`
+			css: (t) => `opacity: ${t};`
 		};
 	}
 
@@ -171,7 +171,7 @@
 		const startTop = from.top - box.top - shiftY;
 		const startRight = box.width - startLeft - from.width;
 		const startBottom = box.height - startTop - from.height;
-		const startRadius = from.height / 2;
+		const startRadius = FIELD_RADIUS_PX;
 		return {
 			duration,
 			easing: cubicOut,
@@ -212,7 +212,7 @@
 
 {#snippet searchField()}
 	<div class="rt-search__field">
-		<span class="rt-search__glass"><Icon name="search" size={20} /></span>
+		<span class="rt-search__glass"><Icon name="search" size={20} weight="bold" /></span>
 		<input
 			bind:this={field}
 			bind:value={query}
@@ -315,22 +315,30 @@
 {/snippet}
 
 {#snippet popularRows()}
-	{#each popular as story, i (story.href ?? story.title)}
+	{#each popular as story (story.href ?? story.title)}
 		<a
 			class="rt-search__story"
-			class:rt-search__story--first={i === 0}
 			href={story.href ?? '#'}
 			onclick={(event) => {
 				event.preventDefault();
 				onselect?.({ ...story, kind: 'Article' });
 			}}
 		>
-			<span class="rt-search__story-n">{i + 1}</span>
+			{#if story.img}
+				<img src={story.img} alt="" />
+			{:else}
+				<span class="rt-search__story-tile"><Icon name={story.icon ?? 'today'} size={22} /></span>
+			{/if}
 			<span class="rt-search__story-words">
 				<b>{story.title}</b>
 				<span>{story.meta}</span>
 			</span>
-			{#if story.img}<img src={story.img} alt="" />{/if}
+			{#if story.value}
+				<span class="rt-search__story-value">
+					<b>{story.value}</b>
+					<span>{story.caption}</span>
+				</span>
+			{/if}
 		</a>
 	{/each}
 {/snippet}
@@ -359,7 +367,12 @@
 			transition:rise
 		>
 			{#if desktop}
-				<div class="rt-search__bar">{@render searchField()}</div>
+				<div class="rt-search__bar">
+					{@render searchField()}
+					<button type="button" class="rt-search__close" aria-label="Close search" onclick={onclose}>
+						<Icon name="x" size={18} />
+					</button>
+				</div>
 			{/if}
 			{#if !desktop && phoneField}
 				<div class="rt-search__bar rt-search__bar--phone">{@render searchField()}</div>
@@ -406,8 +419,65 @@
 			{/if}
 
 			{#if !hasQuery}
+				{#if topics.length}
+					<section class="rt-search__section">
+						<h2>{topicsTitle}</h2>
+						<div class="rt-search__topics">
+							{#each topics as topic (topic.label)}
+								<a
+									class="rt-search__topic"
+									href={topic.href ?? '#'}
+									onclick={(event) => {
+										event.preventDefault();
+										onselect?.({ ...topic, kind: 'Topic', title: topic.label });
+									}}
+								>
+									{#if topic.icon}<Icon name={topic.icon} size={18} />{/if}{topic.label}
+								</a>
+							{/each}
+						</div>
+					</section>
+				{/if}
+				{#if people.length}
+					<section class="rt-search__section rt-search__section--rail">
+						<div class="rt-search__section-head">
+							<h2>{peopleTitle}</h2>
+							{#if peopleHref}
+								<a
+									href={peopleHref}
+									onclick={(event) => {
+										event.preventDefault();
+										onselect?.({ href: peopleHref, kind: 'Topic', title: peopleTitle });
+									}}>See everyone</a
+								>
+							{/if}
+						</div>
+						<div class="rt-search__people">
+							{#each people as person (person.href)}
+								<a
+									class="rt-search__person"
+									href={person.href}
+									onclick={(event) => {
+										event.preventDefault();
+										onselect?.({ ...person, kind: 'Person', title: person.name });
+									}}
+								>
+									<Avatar src={person.img} seed={person.seed ?? person.name} alt="" size={52} />
+									<b>{person.name}</b>
+									{#if person.note}<span>{person.note}</span>{/if}
+								</a>
+							{/each}
+						</div>
+					</section>
+				{/if}
+				{#if popular.length}
+					<section class="rt-search__section">
+						<h2>{popularTitle}</h2>
+						<div class="rt-search__stories">{@render popularRows()}</div>
+					</section>
+				{/if}
 				{#if markets.length}
-					<section class="rt-search__section rt-search__section--markets">
+					<section class="rt-search__section rt-search__section--rail">
 						<h2>{marketsTitle}</h2>
 						<div class="rt-search__markets" bind:this={rail}>
 							{#each visibleMarkets as market (market.code)}{@render marketCard(market)}{/each}
@@ -417,41 +487,9 @@
 						</div>
 					</section>
 				{/if}
-				{#if topics.length}
-					<section class="rt-search__section">
-						<h2>Explore topics</h2>
-						<div class="rt-search__topics">
-							{#each topics as topic (topic.label)}
-								<a
-									class="rt-search__topic"
-									href={topic.href ?? '#'}
-									style:--tone={topic.tone}
-									onclick={(event) => {
-										event.preventDefault();
-										onselect?.({ ...topic, kind: 'Topic', title: topic.label });
-									}}
-								>
-									{topic.label}
-								</a>
-							{/each}
-						</div>
-					</section>
-				{/if}
-				{#if popular.length}
-					<section class="rt-search__section rt-search__section--stories">
-						<h2>{popularTitle}</h2>
-						<div class="rt-search__stories">{@render popularRows()}</div>
-					</section>
-				{/if}
 			{/if}
 
 			</div>
-
-			{#if desktop}
-				<div class="rt-search__foot" aria-hidden="true">
-					<span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span>
-				</div>
-			{/if}
 		</div>
 	</div>
 {/if}
@@ -470,7 +508,7 @@
 	}
 
 	.rt-search--desktop {
-		--rt-search-bar-block: 3.5rem;
+		--rt-search-bar-block: 2.75rem;
 		display: flex;
 		justify-content: center;
 		align-items: flex-start;
@@ -482,7 +520,7 @@
 		inset: 0;
 		padding: 0;
 		border: 0;
-		background: color-mix(in srgb, var(--rt-ink) 20%, transparent);
+		background: color-mix(in srgb, var(--rt-ink) 40%, transparent);
 		cursor: default;
 	}
 	:global([data-theme='dark']) .rt-search__scrim {
@@ -508,7 +546,7 @@
 		left: var(--rt-search-anchor-left);
 		top: var(--rt-search-anchor-top);
 		width: var(--rt-search-anchor-width);
-		max-height: calc(100vh - var(--rt-search-anchor-top) - 1rem);
+		max-height: min(44rem, calc(100dvh - var(--rt-search-anchor-top) - 1rem));
 	}
 
 	.rt-search__scroll {
@@ -522,9 +560,9 @@
 	}
 
 	.rt-search--desktop .rt-search__dialog {
-		width: min(48rem, calc(100% - 2rem));
+		width: min(33rem, calc(100% - 2rem));
 		max-height: calc(100vh - 2rem);
-		border-radius: var(--rt-radius-squircle-24);
+		border-radius: var(--rt-radius-well);
 		corner-shape: var(--rt-corner-shape);
 		box-shadow: var(--rt-shadow-lift);
 	}
@@ -559,9 +597,51 @@
 		z-index: var(--rt-z-raised);
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 0.75rem;
 		background: inherit;
+	}
+
+	.rt-search--desktop .rt-search__bar {
+		border-bottom: 1px solid var(--rt-line);
+	}
+
+	.rt-search--desktop .rt-search__field input {
+		height: 2.75rem;
+		padding-left: var(--rt-space-7);
+		border-radius: 0;
+		background: none;
+	}
+
+	.rt-search--desktop .rt-search__glass {
+		left: 1rem;
+	}
+
+	.rt-search__close {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		margin-right: var(--rt-space-2);
+		padding: 0;
+		border: 0;
+		border-radius: var(--rt-radius-pill);
+		background: none;
+		color: var(--rt-ink);
+		cursor: pointer;
+	}
+
+	.rt-search__close:hover {
+		background: var(--rt-wash);
+	}
+
+	.rt-search__close:focus-visible,
+	.rt-search__topic:focus-visible,
+	.rt-search__person:focus-visible,
+	.rt-search__story:focus-visible,
+	.rt-search__section-head a:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
 	}
 
 	.rt-search__bar--phone {
@@ -576,17 +656,73 @@
 	.rt-search__top {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0 0.75rem 0.75rem;
+		gap: 0.75rem;
+		padding: var(--rt-space-4) var(--rt-space-5) 0;
 	}
 
-
+	.rt-search__section:last-child {
+		padding-bottom: var(--rt-space-5);
+	}
 
 	.rt-search__section h2 {
 		margin: 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		font-weight: var(--rt-weight-semibold);
+		color: var(--rt-ink-2);
+	}
+
+	.rt-search__section-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--rt-space-3);
+	}
+
+	.rt-search__section-head a {
+		color: var(--rt-blue-text);
+		font-weight: var(--rt-weight-semibold);
+		text-decoration: none;
+	}
+
+	.rt-search__people {
+		display: flex;
+		gap: var(--rt-space-2);
+		margin-inline: calc(-1 * var(--rt-space-5));
+		padding-inline: var(--rt-space-4);
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+	}
+
+	.rt-search__person {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		align-items: center;
+		width: 5.25rem;
+		color: var(--rt-ink);
+		text-align: center;
+		text-decoration: none;
+	}
+
+	.rt-search__person b,
+	.rt-search__person span:last-child {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.rt-search__person b {
+		margin-top: var(--rt-space-2);
+		font-weight: var(--rt-weight-semibold);
+	}
+
+	.rt-search__person > b + span {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 	}
 
 	.rt-search__field {
@@ -600,7 +736,8 @@
 		bottom: 0;
 		display: flex;
 		align-items: center;
-		color: var(--rt-ink-2);
+		color: var(--rt-ink);
+		pointer-events: none;
 	}
 
 	.rt-search__field input {
@@ -693,7 +830,8 @@
 	.rt-search__hits {
 		display: flex;
 		flex-direction: column;
-		margin: 0 -0.75rem;
+		margin: 0 calc(-1 * var(--rt-space-5));
+		padding-bottom: var(--rt-space-3);
 	}
 
 	.rt-search__hit {
@@ -701,7 +839,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-3);
-		padding: 0.5rem 0.75rem;
+		padding: 0.5rem var(--rt-space-5);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);
@@ -783,18 +921,16 @@
 	.rt-search__section {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0.75rem;
-		border-top: 1px solid var(--rt-line);
-	}
-
-	.rt-search__section--markets {
-		padding-right: 0;
+		gap: var(--rt-space-3);
+		padding: var(--rt-space-5) var(--rt-space-5) 0;
 	}
 
 	.rt-search__markets {
 		display: flex;
 		gap: 0.75rem;
+		margin-inline: calc(-1 * var(--rt-space-5));
+		padding-inline: var(--rt-space-5);
+		scroll-padding-inline: var(--rt-space-5);
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
 		scroll-snap-type: x proximity;
@@ -932,13 +1068,13 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--rt-space-2);
-		height: 2rem;
-		padding: 0 0.75rem;
+		height: 2.25rem;
+		padding: 0 var(--rt-space-4) 0 var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		color: var(--rt-ink);
 		font-size: var(--rt-body-size);
-		font-weight: 400;
+		font-weight: var(--rt-weight-semibold);
 		text-decoration: none;
 		transition:
 			background var(--rt-motion-press) var(--rt-motion-ease),
@@ -946,57 +1082,69 @@
 			transform var(--rt-motion-press) var(--rt-motion-ease);
 	}
 
-	.rt-search__topic::before {
-		content: '';
-		flex: none;
-		width: 10px;
-		height: 10px;
-		border-radius: var(--rt-radius-pill);
-		background: var(--tone);
-	}
-
 	.rt-search__stories {
 		display: flex;
 		flex-direction: column;
-		margin-top: -0.5rem;
+		gap: var(--rt-space-1);
+		margin-inline: calc(-1 * var(--rt-space-2));
 	}
 
 	.rt-search__story {
 		display: flex;
-		gap: 0.75rem;
-		padding: var(--rt-space-3) 0;
-		border-top: 1px solid var(--rt-line);
+		align-items: center;
+		gap: var(--rt-space-3);
+		padding: var(--rt-space-2);
+		border-radius: var(--rt-radius-well);
+		corner-shape: var(--rt-corner-shape);
 		color: var(--rt-ink);
 		text-decoration: none;
-	}
-
-	.rt-search__story--first {
-		border-top: 0;
-	}
-
-	.rt-search__story-n {
-		flex: none;
-		width: 1.5rem;
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-weight-semibold);
-		color: var(--rt-ink-2);
+		transition: background var(--rt-motion-press) var(--rt-motion-ease);
 	}
 
 	.rt-search__story-words {
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: 0.25rem;
 		min-width: 0;
 	}
 
 	.rt-search__story-words b {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
+		overflow: hidden;
+		font-weight: var(--rt-weight-semibold);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	@media (hover: hover) {
+		.rt-search__story:hover {
+			background: var(--rt-wash);
+		}
+	}
+
+	.rt-search__story-tile {
+		flex: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		border-radius: calc(var(--rt-radius-squircle-24) / 2);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+	}
+
+	.rt-search__story-value {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		align-items: flex-end;
+	}
+
+	.rt-search__story-value b {
 		font-weight: var(--rt-weight-semibold);
 	}
 
+	.rt-search__story-value span,
 	.rt-search__story-words span {
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
@@ -1005,29 +1153,12 @@
 
 	.rt-search__story img {
 		flex: none;
-		width: 4.5rem;
-		height: 3.5rem;
-		border-radius: 10px;
+		width: 2.75rem;
+		height: 2.75rem;
+		border-radius: calc(var(--rt-radius-squircle-24) / 2);
 		corner-shape: var(--rt-corner-shape);
 		object-fit: cover;
 	}
-
-	.rt-search__foot {
-		display: flex;
-		gap: 1rem;
-		margin-top: auto;
-		padding: 0.5rem 0.75rem;
-		border-top: 1px solid var(--rt-line);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-	}
-
-
-
-
-
-
 
 	.rt-search--mobile .rt-search__scopes {
 		flex-wrap: nowrap;
@@ -1070,45 +1201,13 @@
 	}
 
 	.rt-search--mobile .rt-search__section {
-		padding: var(--rt-space-5) 0;
-		gap: var(--rt-space-4);
-	}
-
-	.rt-search--mobile .rt-search__section:first-child {
-		border-top: 0;
-	}
-
-	.rt-search--mobile .rt-search__section--stories {
-		padding-bottom: 0;
-	}
-
-	.rt-search--mobile .rt-search__section h2,
-	.rt-search--mobile .rt-search__topics,
-	.rt-search--mobile .rt-search__story {
 		padding-inline: var(--rt-gutter);
 	}
 
+	.rt-search--mobile .rt-search__people,
 	.rt-search--mobile .rt-search__markets {
-		gap: var(--rt-space-3);
+		margin-inline: calc(-1 * var(--rt-gutter));
 		padding-inline: var(--rt-gutter);
 		scroll-padding-inline: var(--rt-gutter);
-	}
-
-	.rt-search--mobile .rt-search__market {
-		width: 10.5rem;
-	}
-
-	.rt-search--mobile .rt-search__story-words b {
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-	}
-
-	.rt-search--mobile .rt-search__story img {
-		width: 5.5rem;
-		height: 4.125rem;
-	}
-
-	.rt-search--mobile .rt-search__stories {
-		margin-top: -0.75rem;
 	}
 </style>

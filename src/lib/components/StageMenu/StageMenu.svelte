@@ -1,8 +1,8 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
-	import StageMark from './StageMark.svelte';
+	import StageDial from './StageDial.svelte';
 
-	let { stages = [], value = '', onchange, removeLabel = '', onremove, quiet = false } = $props();
+	let { stages = [], value = '', onchange, removeLabel = '', onremove } = $props();
 
 	const id = $props.id();
 	let button = $state();
@@ -68,7 +68,7 @@
 	aria-label="Stage: {current}"
 	title={current}
 >
-	<StageMark stage={value} {quiet} />
+	<StageDial stage={value} />
 </button>
 
 <div
@@ -91,7 +91,7 @@
 			class="rt-stage-menu__item"
 			onclick={() => pick(stage.id)}
 		>
-			<StageMark stage={stage.id} />
+			<StageDial stage={stage.id} />
 			<span>{stage.label}</span>
 			{#if stage.id === value}<Icon name="check" size={16} />{/if}
 		</button>

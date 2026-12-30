@@ -146,7 +146,7 @@
 				</button>
 			{/if}
 			{#if sheet && !onboarding}
-				<div class="auth__logo"><Logo kind="lockup" tone="ink" size={28} /></div>
+				<div class="auth__logo"><Logo kind="lockup" tone="paper" size={28} /></div>
 			{/if}
 			{#if onboarding}
 				<div class="auth__onboarding">

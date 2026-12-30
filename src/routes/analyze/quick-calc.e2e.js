@@ -201,23 +201,27 @@ test('a deal goes to Analyze in Deal funnel and reopens with its own numbers', a
 	await open(page, filled);
 	await page.locator('.add-funnel').getByRole('button', { name: 'Create deal card' }).click();
 	await page.locator('.add-funnel').getByRole('link', { name: 'See your deal card' }).click();
+	await expect(page).toHaveURL(/\/deals\/result/);
 	const analyze = page.locator('[data-stage="analyze"]');
-	await expect(analyze).toContainText('12 Elm St');
-	await analyze.getByRole('button', { name: 'Deal card' }).click();
+	const deal = page.getByRole('dialog', { name: 'Your deals' });
+	await expect(deal.getByRole('heading', { level: 1 })).toContainText('12 Elm St');
+	await deal.getByRole('button', { name: 'Deal card' }).click();
 	await expect(page.getByRole('dialog', { name: 'Deal card' })).toContainText('12 Elm St');
 	await page
 		.getByRole('dialog', { name: 'Deal card' })
 		.getByRole('button', { name: 'Close' })
 		.click();
+	await deal.getByRole('link', { name: 'Close' }).click();
 	await analyze.getByRole('link', { name: '12 Elm St' }).click();
 	await expect(page).toHaveURL(/\/deals\/result/);
-	await page.getByRole('link', { name: 'Run the numbers', exact: true }).first().click();
-	await page.locator('a[href^="/analyze/cash-flow"][href*="deal=result"]').click();
+	await deal.getByRole('button', { name: /Run the numbers/ }).click();
+	await page.locator('a[href^="/analyze/cash-flow"][href*="deal=result"]').first().click();
 	await expect(page).toHaveURL(/deal=result/);
 	await page.locator('.quick__row').filter({ hasText: 'Purchase price' }).click();
 	await page.keyboard.type('120000');
 	await page.locator('.add-funnel').getByRole('button', { name: 'Update my deal' }).click();
 	await page.locator('.add-funnel').getByRole('link', { name: 'See your deal card' }).click();
+	await deal.getByRole('link', { name: 'Close' }).click();
 	await expect(analyze.getByRole('link', { name: '12 Elm St' })).toHaveCount(1);
 });
 

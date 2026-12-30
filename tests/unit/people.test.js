@@ -9,6 +9,7 @@ import {
 	mostActive,
 	NEAR,
 	mostFollowed,
+	nearFirst,
 	needsLabel,
 	peopleHref,
 	suggestAnyone,
@@ -144,5 +145,24 @@ test('without a deal, suggestions skip me, people I follow and blank profiles', 
 	assert.deepEqual(
 		suggestAnyone({ people, myHandle: 'me' }).map(({ handle }) => handle),
 		['dana']
+	);
+});
+
+test('people near the deal come first, then the rest, most followed on top and never yourself', () => {
+	const cleveland = resolveCity('Cleveland, OH');
+	const people = [
+		person('far', { city: resolveCity('Phoenix, AZ'), followers: 90 }),
+		person('small', { city: cleveland, followers: 1 }),
+		person('big', { city: cleveland, followers: 8 }),
+		person('me', { city: cleveland, followers: 20 })
+	];
+	const { near, elsewhere } = nearFirst(people, cleveland, 'me');
+	assert.deepEqual(
+		near.map(({ handle }) => handle),
+		['big', 'small']
+	);
+	assert.deepEqual(
+		elsewhere.map(({ handle }) => handle),
+		['far']
 	);
 });
