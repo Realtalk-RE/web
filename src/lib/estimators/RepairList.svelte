@@ -8,10 +8,27 @@
 
 	let { jobs = $bindable([]), sqft } = $props();
 
+	const FIRST_CHOICES = 5;
+	const MORE = 'more';
+
+	let showAll = $state(false);
 	let typed = $state('');
 	let unknown = $state.raw([]);
 
 	const unused = $derived(REPAIRS.filter(({ id }) => !jobs.some((job) => job.id === id)));
+	const choices = $derived(
+		showAll || unused.length <= FIRST_CHOICES + 1
+			? unused
+			: [
+					...unused.slice(0, FIRST_CHOICES),
+					{ id: MORE, label: `${unused.length - FIRST_CHOICES} more` }
+				]
+	);
+
+	function pick(id) {
+		if (id === MORE) showAll = true;
+		else jobs = addJobs(jobs, [{ id }]);
+	}
 
 	function add(event) {
 		event.preventDefault();
@@ -35,7 +52,7 @@
 				bind:value={typed}
 			/>
 		</div>
-		<Button type="submit" disabled={!typed.trim()}>Add</Button>
+		<Button type="submit" size="compact" disabled={!typed.trim()}>Add</Button>
 	</form>
 	{#if unknown.length}
 		<p class="repairs__note" role="status">
@@ -50,6 +67,7 @@
 				<li>
 					<div class="repairs__job">
 						<Stepper
+							size="small"
 							label={repair.label}
 							value={quantityOf(job, sqft)}
 							min={repair.by}
@@ -62,11 +80,11 @@
 					<Button
 						variant="ghost"
 						shape="circle"
-						size="compact"
+						size="small"
 						aria-label="Remove {repair.label}"
 						onclick={() => remove(job.id)}
 					>
-						<Icon name="x" size={16} />
+						<Icon name="x" size={12} />
 					</Button>
 				</li>
 			{/each}
@@ -74,11 +92,7 @@
 	{/if}
 	{#if unused.length}
 		<p class="repairs__note">Tap to add</p>
-		<ChoiceList
-			label="Tap to add"
-			options={unused}
-			onpick={(id) => (jobs = addJobs(jobs, [{ id }]))}
-		/>
+		<ChoiceList label="Tap to add" size="small" options={choices} onpick={pick} />
 	{/if}
 </div>
 

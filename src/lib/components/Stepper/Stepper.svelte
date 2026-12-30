@@ -8,6 +8,7 @@
 		min = 0,
 		max = 8,
 		by = 1,
+		size = 'default',
 		format = (shown) => shown
 	} = $props();
 
@@ -22,7 +23,7 @@
 	}
 </script>
 
-<div class="rt-stepper" role="group" aria-label={label}>
+<div class="rt-stepper rt-stepper--{size}" role="group" aria-label={label}>
 	<span class="rt-stepper__label">{label}</span>
 	<div class="rt-stepper__controls">
 		<button
@@ -91,6 +92,23 @@
 	.rt-stepper__button:focus-visible {
 		outline: var(--rt-focus-ring);
 		outline-offset: var(--rt-focus-offset);
+	}
+
+	.rt-stepper--small {
+		padding: var(--rt-space-1) 0;
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		letter-spacing: var(--rt-paragraph-small-tracking);
+	}
+	.rt-stepper--small .rt-stepper__controls {
+		gap: 0.5rem;
+	}
+	.rt-stepper--small .rt-stepper__button {
+		width: 1.75rem;
+		height: 1.75rem;
+	}
+	.rt-stepper--small .rt-stepper__button::after {
+		inset: -0.5rem -0.25rem;
 	}
 
 	.rt-stepper__value {

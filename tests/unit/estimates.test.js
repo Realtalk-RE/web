@@ -108,6 +108,10 @@ test('a second estimate lands on the same home, and a redo replaces the first', 
 	assert.deepEqual(withoutHome(homes, 'one'), []);
 });
 
+test('a multi-family home is named in full', () => {
+	assert.equal(homeName({ beds: 4, kind: 'multi' }), '4-bedroom multi-family home');
+});
+
 test('two homes without addresses stay two homes', () => {
 	const entry = { facts: { ...home, address: '' }, type: 'rent', estimate: { amount: 1 }, at: '' };
 	const homes = withEstimate(withEstimate([], { ...entry, id: 'a' }), { ...entry, id: 'b' });

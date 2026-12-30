@@ -37,7 +37,10 @@ export function withEstimate(homes, { homeId = '', facts, type, estimate, id, at
 
 export const withoutHome = (homes, id) => homes.filter((home) => home.id !== id);
 
-const kindName = (id) => (KINDS.find((kind) => kind.id === id)?.label ?? 'Home').toLowerCase();
+const kindName = (id) => {
+	const kind = KINDS.find((choice) => choice.id === id);
+	return kind?.name ?? (kind?.label ?? 'Home').toLowerCase();
+};
 
 export const homeName = (home) =>
 	home.address ? home.address.split(',')[0].trim() : `${home.beds}-bedroom ${kindName(home.kind)}`;

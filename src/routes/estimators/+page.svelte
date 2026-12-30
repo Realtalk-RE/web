@@ -78,8 +78,8 @@
 />
 
 {#snippet newEstimate()}
-	<Button shape="squircle" onclick={() => show('choose')}>
-		<Icon name="plus" size={20} /> New estimate
+	<Button size="small" onclick={() => show('choose')}>
+		<Icon name="plus" size={16} /> New estimate
 	</Button>
 {/snippet}
 
@@ -150,36 +150,47 @@
 
 <style>
 	.estimates {
+		--rt-body-size: var(--rt-paragraph-small-size);
+		--rt-body-line: var(--rt-paragraph-small-line);
+		--rt-body-tracking: var(--rt-paragraph-small-tracking);
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-5);
+		gap: var(--rt-space-4);
 		width: 100%;
 		max-width: 76rem;
 		margin: 0 auto;
-		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
+		padding: var(--rt-space-5) var(--rt-gutter) var(--rt-space-8);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
 	.estimates__head {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--rt-space-3);
 	}
 	.estimates__head p {
 		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 	.estimates__homes {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
-		gap: var(--rt-space-4);
+		gap: var(--rt-space-3);
 	}
 	.estimates__types {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--rt-space-2);
+	}
+	@media (max-width: 767px) {
+		.estimates {
+			--rt-display-size: var(--rt-h4-size);
+			--rt-display-line: var(--rt-h4-line);
+			--rt-display-tracking: var(--rt-h4-tracking);
+		}
 	}
 </style>

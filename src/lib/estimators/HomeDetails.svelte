@@ -41,15 +41,17 @@
 	</div>
 	<div class="details__foot">
 		{#if cashFlowHref}
-			<Button variant="tint" href={cashFlowHref}>Run cash flow</Button>
+			<Button variant="tint" size="small" href={cashFlowHref}>Run cash flow</Button>
 		{/if}
-		<Button variant="outline" onclick={onremove}>Remove home</Button>
+		<Button variant="outline" size="small" onclick={onremove}>Remove home</Button>
 	</div>
 </SheetFrame>
 
 <style>
 	.details__facts {
 		margin: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 	.details__action {

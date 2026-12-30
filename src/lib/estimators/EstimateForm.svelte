@@ -168,7 +168,7 @@
 </script>
 
 <SheetFrame title={kind.title} {onback} {onclose}>
-	{#if homes.length}
+	{#if homes.length && !homeId}
 		<Select
 			label="Which home?"
 			options={[NEW_HOME, ...homeChoices.map(({ label }) => label)]}
@@ -180,7 +180,9 @@
 		<form class="estimate__address" onsubmit={useAddress}>
 			<div class="estimate__box"><Input label="Enter an address" bind:value={address} /></div>
 			{#if address.trim() && address.trim() !== foundAddress}
-				<Button type="submit" disabled={looking}>{looking ? 'Looking…' : 'Find'}</Button>
+				<Button type="submit" size="compact" disabled={looking}
+					>{looking ? 'Looking…' : 'Find'}</Button
+				>
 			{/if}
 		</form>
 		{#if addressNote}<p class="estimate__note" role="status">{addressNote}</p>{/if}
@@ -213,7 +215,6 @@
 	{/if}
 
 	<div class="estimate__group">
-		<span class="estimate__label">City</span>
 		<CityField city={area?.label ?? ''} note={cityNote} onpick={goTo} />
 	</div>
 	{#if usesHome}
@@ -221,6 +222,7 @@
 			<span class="estimate__label">Kind of home</span>
 			<ChoiceList
 				label="Kind of home"
+				size="small"
 				options={KINDS}
 				selected={[home.kind]}
 				onpick={(id) => (home.kind = id)}
@@ -230,6 +232,7 @@
 			<span class="estimate__label">Bedrooms</span>
 			<ChoiceList
 				label="Bedrooms"
+				size="small"
 				options={BEDROOMS}
 				selected={[home.beds]}
 				onpick={(id) => (home.beds = id)}
@@ -295,7 +298,7 @@
 					unit={estimate ? kind.unit : ''}
 				/>
 			{/if}
-			<Button disabled={!estimate} onclick={save}>Save estimate</Button>
+			<Button size="compact" disabled={!estimate} onclick={save}>Save estimate</Button>
 		</div>
 	{/snippet}
 </SheetFrame>

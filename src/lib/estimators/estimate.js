@@ -47,7 +47,7 @@ export const KINDS = [
 	{ id: 'house', label: 'House' },
 	{ id: 'townhome', label: 'Townhome' },
 	{ id: 'condo', label: 'Condo' },
-	{ id: 'multi', label: 'Multi-family' }
+	{ id: 'multi', label: 'Multi', name: 'multi-family home' }
 ];
 export const BEDROOMS = [1, 2, 3, 4, 5, 6].map((beds) => ({ id: beds, label: String(beds) }));
 export const SIZE = { min: 400, max: 5000, step: 50 };

@@ -9,11 +9,12 @@
 <nav class="estimators" aria-label="Estimators">
 	{#each ESTIMATORS as { id, label, short = label, href, icon } (id)}
 		<Button
+			size="small"
 			variant={id === active ? 'primary' : 'outline'}
 			{href}
 			aria-current={id === active ? 'page' : undefined}
 		>
-			<span class="estimators__icon"><Icon name={icon} size={18} /></span>
+			<span class="estimators__icon"><Icon name={icon} size={16} /></span>
 			<span class="estimators__long">{label}</span>
 			<span class="estimators__short">{short}</span>
 		</Button>
@@ -22,6 +23,9 @@
 
 <style>
 	.estimators {
+		--rt-body-size: var(--rt-paragraph-small-size);
+		--rt-body-line: var(--rt-paragraph-small-line);
+		--rt-body-tracking: var(--rt-paragraph-small-tracking);
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--rt-space-2);

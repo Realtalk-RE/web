@@ -71,19 +71,20 @@
 </script>
 
 <div class="city" bind:this={field}>
-	<form class="city__row" onsubmit={submit}>
-		<div class="city__box">
-			<Input
-				kind="search"
-				label="City"
-				placeholder="Search for a city"
-				bind:value={() => typed ?? city, (text) => (typed = text)}
-			/>
-		</div>
-		<Button variant="outline" disabled={locating} onclick={locate}>
-			<Icon name="navigation" size={16} />
+	<div class="city__head">
+		<span>City</span>
+		<Button variant="link" size="small" disabled={locating} onclick={locate}>
+			<Icon name="navigation" size={12} />
 			{locating ? 'Finding you…' : 'My location'}
 		</Button>
+	</div>
+	<form onsubmit={submit}>
+		<Input
+			kind="search"
+			label="City"
+			placeholder="Search for a city"
+			bind:value={() => typed ?? city, (text) => (typed = text)}
+		/>
 	</form>
 	{#if matches.length}
 		<div role="group" aria-label="Matching cities">
@@ -105,17 +106,16 @@
 	.city {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-2);
+		gap: var(--rt-space-1);
 	}
-	.city__row {
+	.city__head {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--rt-space-2);
-	}
-	.city__box {
-		flex: 1 1 14rem;
-		min-width: 0;
+		justify-content: space-between;
+		margin-right: calc(-1 * var(--rt-space-2));
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
 	}
 	.city__note {
 		margin: 0;

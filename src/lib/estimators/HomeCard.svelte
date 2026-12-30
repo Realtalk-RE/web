@@ -17,7 +17,7 @@
 		<ListRow title={name} sub={homeFacts(home)} divider={false} onclick={onopen}>
 			{#snippet leading()}
 				<span class="home__photo">
-					{#if home.image}<img src={home.image} alt="" />{:else}<Icon name="home" size={24} />{/if}
+					{#if home.image}<img src={home.image} alt="" />{:else}<Icon name="home" size={20} />{/if}
 				</span>
 			{/snippet}
 			{#snippet trailing()}<Icon name="chevron-right" size={16} />{/snippet}
@@ -28,8 +28,8 @@
 				<ActionTile
 					{label}
 					value={estimate ? money(estimate.amount) : ''}
-					note={estimate ? unit : ''}
-					action={estimate ? 'Redo' : '+ Add'}
+					action={estimate ? '' : '+ Add'}
+					actionIcon={estimate ? 'refresh' : ''}
 					actionLabel={estimate
 						? `Redo ${label} for ${name}, now ${money(estimate.amount)} ${unit}`
 						: `Add ${label} for ${name}`}
@@ -46,13 +46,13 @@
 	.home {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-3);
+		gap: var(--rt-space-2);
 	}
 	.home__photo {
 		display: grid;
 		place-items: center;
-		width: 3rem;
-		height: 3rem;
+		width: 2.5rem;
+		height: 2.5rem;
 		overflow: hidden;
 		border-radius: var(--rt-radius-well);
 		background: var(--rt-wash);

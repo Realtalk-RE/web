@@ -7,6 +7,7 @@
 		value = '',
 		note = '',
 		action = '',
+		actionIcon = '',
 		actionLabel = '',
 		filled = false,
 		onclick
@@ -20,15 +21,19 @@
 	aria-label={actionLabel || undefined}
 	{onclick}
 >
-	{#if icon}<span class="rt-action-tile__icon"><Icon name={icon} size={20} /></span>{/if}
+	{#if icon}<span class="rt-action-tile__icon"><Icon name={icon} size={16} /></span>{/if}
 	{#if label}<span class="rt-action-tile__label">{label}</span>{/if}
 	{#if value}<span class="rt-action-tile__value">{value}</span>{/if}
 	{#if note}<span class="rt-action-tile__note">{note}</span>{/if}
+	{#if actionIcon}
+		<span class="rt-action-tile__corner"><Icon name={actionIcon} size={12} /></span>
+	{/if}
 	{#if action}<span class="rt-action-tile__action">{action}</span>{/if}
 </button>
 
 <style>
 	.rt-action-tile {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
@@ -36,7 +41,6 @@
 		width: 100%;
 		min-width: 0;
 		height: 100%;
-		min-height: 6.5rem;
 		padding: var(--rt-space-3);
 		border: 1px solid var(--rt-line);
 		border-radius: var(--rt-radius-well);
@@ -51,9 +55,16 @@
 		border-color: transparent;
 		background: var(--rt-wash);
 	}
+	.rt-action-tile__corner {
+		position: absolute;
+		top: var(--rt-space-3);
+		right: var(--rt-space-3);
+		display: inline-flex;
+		color: var(--rt-ink-2);
+	}
 	.rt-action-tile__icon {
 		display: inline-flex;
-		margin-bottom: var(--rt-space-3);
+		margin-bottom: var(--rt-space-2);
 		color: var(--rt-blue-text);
 	}
 	.rt-action-tile__label,
@@ -64,17 +75,15 @@
 		color: var(--rt-ink-2);
 	}
 	.rt-action-tile__value {
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		letter-spacing: var(--rt-title-tracking);
-		font-weight: var(--rt-title-weight);
+		font-size: var(--rt-h6-size);
+		line-height: var(--rt-h6-line);
+		letter-spacing: var(--rt-h6-tracking);
+		font-weight: var(--rt-h6-weight);
 		font-variant-numeric: tabular-nums;
 	}
 	.rt-action-tile__action {
-		margin-top: auto;
-		padding-top: var(--rt-space-2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-h6-line);
 		font-weight: 600;
 		color: var(--rt-blue-text);
 	}

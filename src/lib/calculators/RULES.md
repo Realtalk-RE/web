@@ -953,7 +953,7 @@ The bar under the questions can only say a deal makes money or loses money, so `
 
 ## Estimates tab
 
-- **Estimates** (`/estimators`) sits right after Calculators in the menu. It lists the homes a member has estimated, each with four tiles: Rent, Expenses, Home value and Repairs. An empty tile says **+ Add** and a filled one says **Redo**; both open the form filled in for that home. **New estimate** asks what to estimate, then which home.
+- **Estimates** (`/estimators`) sits right after Calculators in the menu. It lists the homes a member has estimated, each with four tiles: Rent, Expenses, Home value and Repairs. An empty tile says **+ Add** and a filled one shows a redo arrow; both open the form filled in for that home. **New estimate** asks what to estimate, then which home.
 - Homes are kept on the member's device (`rt_estimates` in local storage, `homes.js`). The same address is always the same home, and a redo replaces the old number.
 - The city is picked by typing it or with **My location**. There are no city chips.
 - **Where the numbers come from** (`estimate.js`, `src/lib/server/estimates/areas.js`): rent is HUD's fair market rent by bedrooms. Home value is the middle of price per square foot times size and the typical value for that many bedrooms. Expenses are property tax, insurance, and shares of the rent for upkeep, using the home's own saved rent and value when it has them. For a signed-in member, an exact address fills in the house's details and uses RentCast's rent. Kind of home only names the home and doesn't change a number.
@@ -963,6 +963,7 @@ The bar under the questions can only say a deal makes money or loses money, so `
 - **Rent estimator:** a ZIP and bedrooms show HUD's fair market rent, labeled as a starting point because it includes utilities. A full address also asks our server for RentCast's estimate; that needs the member signed in and `RENTCAST_API_KEY` on the server. Three or more rents the member types give the median as the estimate, plus the average and the middle half (25th to 75th percentile).
 - **Gray rent suggestion** (`rentGuess.js`): once a signed-in member enters a full address with a ZIP, RentCast's estimate shows in gray in the rent box of Cash flow, BRRRR and Better Than Cash Flow, in each unit's box of Small multifamily, and as Section 8's market rent. Next keeps it. A building with more than one unit gets no whole-house suggestion, because RentCast prices one unit. House hack, short-term and mid-term get none.
 - **Use in Cash flow** sends the best one we have: the member's own rentals first, then RentCast, then HUD.
+- These pages use the small sizes: small buttons, small choices and steppers, 14px body text in the sheets, and a 24px page title on phones. Repairs shows five jobs to add, then a button for the rest.
 
 ## Rehab estimator: Add a space
 
