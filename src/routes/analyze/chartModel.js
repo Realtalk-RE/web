@@ -6,39 +6,6 @@ import { MIN_CASH_FLOW } from './fixNumbers.js';
 const blank = (value) => value === '' || value == null;
 const num = (value) => (blank(value) ? 0 : Number(value) || 0);
 
-const SHORT_LABELS = {
-	'Repairs and vacancy': 'Repairs',
-	Maintenance: 'Repairs',
-	'Capital expenditures': 'CapEx',
-	'Property management': 'Manager'
-};
-const DEBT_LABELS = new Set(['Mortgage', 'Loan payments']);
-
-export function breakdownBars(summary, { skipDisplay = false } = {}) {
-	const all = summary?.rows ?? [];
-	const rows = skipDisplay ? all.filter((row) => !row.display) : all;
-	const lead = rows.find((row) => row.lead);
-	if (!lead || rows.some((row) => row.display)) return [];
-	const costs = rows.filter(
-		(row) => !row.lead && !row.total && row.label !== 'Net operating income'
-	);
-	if (!costs.length) return [];
-	const left = lead.amount - costs.reduce((sum, row) => sum + row.amount, 0);
-	return [
-		{ label: lead.label, amount: lead.amount, kind: 'income' },
-		...costs.map((row) => ({
-			label: SHORT_LABELS[row.label] ?? row.label,
-			amount: row.amount,
-			kind: DEBT_LABELS.has(row.label) ? 'debt' : 'cost'
-		})),
-		{
-			label: left >= 0 ? 'Left over' : 'Short',
-			amount: Math.abs(left),
-			kind: left >= 0 ? 'profit' : 'loss'
-		}
-	];
-}
-
 function longTermExpenses(values) {
 	if (!blank(values.ltrOpex)) return num(values.ltrOpex);
 	const tax = blank(values.tax) ? defaults.tax : num(values.tax);
@@ -55,7 +22,9 @@ export function rentalPick(values = {}) {
 		ltrRent: blank(values.ltrRent) ? values.rent : values.ltrRent,
 		ltrOpex: longTermExpenses(values)
 	});
+	const own = { mtr: 'mid-term', str: 'short-term' };
 	const rows = f.rows
+		.map((row) => (own[row.key] ? findCalculator(own[row.key]).figures(values).r : row))
 		.filter((row) => row.gross > 0)
 		.map((row) => ({ key: row.key, name: row.name, cashFlow: row.cf, cashOnCash: row.coc }))
 		.sort((a, b) => b.cashFlow - a.cashFlow);

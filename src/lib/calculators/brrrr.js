@@ -1,5 +1,6 @@
 import { mortgagePayment } from '#lib/components/Calculator/calculators.js';
 import { cashFlowSteps, hoaDues, setAsideShare } from '#lib/components/Calculator/cashFlow.js';
+import { LENDER_MINIMUM } from './dealScore.js';
 import { FLIP } from './flip.js';
 import { LOAN_CLOSING, loanClosing } from './loan.js';
 
@@ -359,7 +360,12 @@ export const BRRRR_FIX = {
 					format: 'money',
 					up: f.cashFlow >= 0
 				},
-				{ label: 'DSCR after the refi', value: f.dscr, format: 'ratio', up: f.dscr >= 1.2 },
+				{
+					label: 'DSCR after the refi',
+					value: f.dscr,
+					format: 'ratio',
+					up: f.dscr >= LENDER_MINIMUM
+				},
 				{ label: 'Cash you put in', value: f.cashIn, format: 'money', up: false }
 			]
 		};

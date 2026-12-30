@@ -9,7 +9,7 @@
 	let {
 		ready = false,
 		missing = [],
-		bars = [],
+		profit = null,
 		mode = 'rent',
 		facts = null,
 		pick = null,
@@ -33,7 +33,7 @@
 
 	let view = $state('bars');
 
-	const hasBars = $derived(bars.length > 0);
+	const hasBars = $derived((profit?.parts.length ?? 0) > 0);
 	const hasLines = $derived(series.some((s) => s.works !== null) || loading || !!error);
 	const shown = $derived(
 		!ready
@@ -61,7 +61,7 @@
 	{#if ready && banner}
 		<div class="result-chart__banner" class:result-chart__banner--bad={!banner.good} role="status">
 			<span class="result-chart__banner-mark" aria-hidden="true">
-				<Icon name={banner.good ? 'check' : 'x'} size={24} stroke={2.6} />
+				<Icon name={banner.good ? 'check' : 'x'} size={16} stroke={2.6} />
 			</span>
 			<span class="result-chart__banner-text">
 				<b>{banner.headline}</b>
@@ -70,31 +70,49 @@
 		</div>
 	{/if}
 
-	{#if ready}<div class="result-chart__figure">{@render figure?.()}</div>{/if}
-
-	<div class="result-chart__stage">
-		{#if shown === 'empty'}
-			<div class="result-chart__empty" role="status">
-				<Icon name="chart" size={20} />
-				<span>
-					{waitingFor ? `Add ${waitingFor} to see the chart` : 'Add your numbers to see the chart'}
-				</span>
-			</div>
-		{:else if shown === 'bars'}
-			<BreakdownBars {bars} {units} {mode} {facts} />
-		{:else}
-			<StrategyChart
-				{series}
-				{years}
-				{horizons}
-				{onhorizon}
-				bind:selected
-				{loading}
-				{error}
-				{focus}
-			/>
-		{/if}
-	</div>
+	{#if shown === 'empty'}
+		<div class="result-chart__empty" role="status">
+			<Icon name="chart" size={20} />
+			<span>
+				{waitingFor ? `Add ${waitingFor} to see the chart` : 'Add your numbers to see the chart'}
+			</span>
+		</div>
+	{:else}
+		<div class="result-chart__card">
+			<div class="result-chart__figure">{@render figure?.()}</div>
+			{#if shown === 'bars'}
+				{#key focus}
+					<BreakdownBars view={profit} {units} {mode} {facts} />
+				{/key}
+			{:else}
+				<StrategyChart
+					{series}
+					{years}
+					{horizons}
+					{onhorizon}
+					bind:selected
+					{loading}
+					{error}
+					{focus}
+				/>
+			{/if}
+			{#if profit?.numbers.length}
+				<div>
+					<h3 class="result-chart__numbers-title">Important numbers</h3>
+					<dl class="result-chart__numbers">
+						{#each profit.numbers as row (row.label)}
+							<div>
+								<dt>{row.label}</dt>
+								<dd class:result-chart__down={row.value < 0}>
+									{formatValue(row.value, row.format)}
+								</dd>
+							</div>
+						{/each}
+					</dl>
+				</div>
+			{/if}
+		</div>
+	{/if}
 
 	{#if ready && tools}
 		<div class="result-chart__tools">{@render tools()}</div>
@@ -172,30 +190,62 @@
 		gap: var(--rt-space-5);
 		font-variant-numeric: tabular-nums;
 	}
-	.result-chart__figure {
+	.result-chart__card {
+		container-type: inline-size;
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-1);
+		gap: var(--rt-space-5);
+		padding: var(--rt-space-5);
+		border: 1px solid var(--rt-line);
+		border-radius: var(--rt-radius-well);
+		background: var(--rt-paper);
+	}
+	.result-chart__card > :global(* + *) {
+		padding-top: var(--rt-space-5);
+		border-top: 1px solid var(--rt-line);
+	}
+	.result-chart__numbers-title {
+		margin: 0;
+		padding-bottom: var(--rt-space-2);
+		color: var(--rt-ink-2);
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		font-weight: var(--rt-weight-regular);
+	}
+	.result-chart__numbers {
+		margin: 0;
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+	}
+	.result-chart__numbers > div {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--rt-space-4);
+		padding-block: var(--rt-space-2);
+		border-top: 1px solid var(--rt-line);
+	}
+	.result-chart__numbers dt {
+		color: var(--rt-ink-2);
+	}
+	.result-chart__numbers dd {
+		margin: 0;
+		font-weight: var(--rt-weight-semibold);
+	}
+	.result-chart__numbers .result-chart__down {
+		color: var(--rt-error);
 	}
 	.result-chart__banner {
 		display: flex;
-		align-items: center;
-		gap: var(--rt-space-4);
-		padding: var(--rt-space-4);
-		border-radius: var(--rt-radius-squircle-24);
-		corner-shape: var(--rt-corner-shape);
-		background: color-mix(in srgb, var(--rt-up) 14%, transparent);
+		align-items: flex-start;
+		gap: var(--rt-space-3);
 		color: var(--rt-ink);
-	}
-	.result-chart__banner--bad {
-		background: color-mix(in srgb, var(--rt-error) 14%, transparent);
 	}
 	.result-chart__banner-mark {
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 3rem;
-		height: 3rem;
+		width: 1.75rem;
+		height: 1.75rem;
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-up);
 		color: var(--rt-on-cta);
