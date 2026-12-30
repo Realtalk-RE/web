@@ -17,7 +17,9 @@ for (const width of [390, 1440])
 		});
 		await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
 		await page.route('**/api/v1/articles**', (route) => route.fulfill({ json: { articles: [] } }));
+		const started = page.waitForResponse('**/api/v1/research/snapshot**');
 		await page.goto('/');
+		await started;
 		await expect(page.locator('.rt-post-card').first()).toBeVisible();
 		const pill = page.getByRole('button', { name: /^Show \d+ posts?$/ });
 		await expect(pill).toHaveCount(0);
@@ -42,3 +44,20 @@ for (const width of [390, 1440])
 		await expect(page.locator('.rt-post-card').first()).toContainText('now');
 		await expect(page.locator('.rt-post-card').first()).toBeInViewport();
 	});
+
+test('Fed Watch opens Macro, and its own links still work', async ({ page }) => {
+	await page.goto('/');
+	const fed = page.getByRole('region', { name: 'Fed Watch' }).first();
+	await expect(fed.getByRole('link', { name: 'Learn how the Fed works' })).toHaveAttribute(
+		'href',
+		'/learn/the-fed'
+	);
+	await fed.getByRole('link', { name: 'Learn how the Fed works' }).click({ trial: true });
+	await page
+		.getByRole('link', { name: 'Fed Watch: open Macro' })
+		.first()
+		.click({
+			position: { x: 40, y: 30 }
+		});
+	await expect(page).toHaveURL(/\/macro$/);
+});
