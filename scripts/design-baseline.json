@@ -4,10 +4,6 @@
 		"overlay": 2,
 		"color": 2
 	},
-	"src/lib/RailHost.svelte": {
-		"raw-element": 1,
-		"overlay": 2
-	},
 	"src/lib/brief/FloatingBrief.svelte": {
 		"overlay": 3
 	},

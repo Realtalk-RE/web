@@ -4,9 +4,13 @@ The header tabs are the broad sections of the site. There is no Menu tab: on com
 (768px and wider) each page carries its own submenu for the places inside that section, and the
 site map, linked from the footer, lists every page.
 
-On phones the menu button opens a slide-out drawer with a tile for each section.
+On phones there is no side menu. The tabs scroll sideways, and a small search button sits in the
+middle of the header. Tapping it grows search from the button over the whole screen.
 
-**Search** opens in place: the panel takes the exact spot of the header's search field and grows down.
+On computers the search field sits next to the member's account photo, or a placeholder image that
+opens sign in for guests.
+
+**Search** opens in place on computers: the panel takes the exact spot of the header's search field and grows down.
 Before anyone types it shows forum topics, people (`/people`), the busiest forum posts with their
 reply counts, the newest articles, and markets to follow. Cmd+K or Ctrl+K also opens it. Code:
 `src/lib/SiteSearch.svelte`. Scrollbars across the site are thin with no track, set once in
@@ -23,8 +27,7 @@ bottom. The spot beside the search bar is a `searchEnd` slot added to the header
 (`src/lib/components/Masthead/Masthead.svelte`); that change also has to be made in
 `systems/design` or the next `pnpm design:sync` will undo it.
 
-Code: the lists are `MENU` and `MENU_EXTRAS` in `src/lib/nav.js`. The phone drawer is
-`src/lib/RailHost.svelte`; whether it is open lives in `rail` in `src/lib/rail.svelte.js`.
+Code: the lists are `MENU` and `MENU_EXTRAS` in `src/lib/nav.js`.
 The site map page is `src/routes/site-map/+page.svelte`, drawn by `src/lib/SiteMap.svelte`.
 
 "My doors" is now called **Deal funnel** everywhere on the site. Its address is still `/portfolio`.
