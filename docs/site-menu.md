@@ -69,19 +69,22 @@ David, The One Brokerage and Coast to Coast Getaways (marked as David Greene com
 - `/deals` is the overview: five stage tiles (Watchlist, Analyze, Offer, Escrow, Post closing) with
   each stage's number, note and deal count, then a "Tell me more" button, then "Saved properties"
   (each result the member ran without saving a property, with an Add to Watchlist button).
-- The Watchlist tile opens `/deals/watchlist`, laid out like My doors: Homes, Average price and
-  Average rent stats, then a "Homes you're watching" table (photo, price, rent, date saved and
-  Contact details; on phones only the home and its contact show). The Contact details button opens a
-  pop-up with the house photo and address and the real estate agent's or owner's name, email and
-  phone (email and phone are links). The member types them in and can edit them; they're saved on
-  the device with the deal for now.
-- The contact pop-up has Set reminder (when, and what to do; it starts at tomorrow 9 AM and "Follow
-  up with" the contact). Reminders live in `src/lib/vault/reminders.svelte.js` on the device and
-  show on the member's profile ("Your reminders", above the work windows), at the top of the home
-  feed when there are any, and in the home's pop-up. When one comes due the site shows an in-app
-  alert, adds it to Activity, puts a dot on the header bell (which opens the profile's reminders)
-  and, if the member allowed it, sends a browser notification. Each has a Done button. It has Back to your deal funnel and Add a property buttons, and Saved properties
-  (calculator results not yet on the Watchlist) underneath.
+- The Watchlist lives at `/watchlist` (`/track` and `/deals/watchlist` redirect there). Homes are
+  collapsed rows with the asking price, payoff and next follow-up, in groups: Follow up now (homes
+  with a reminder that is due), Watching, Offers and Escrow. A home shows in one group only. One row
+  opens at a time and sums up its follow-up, contact, numbers, offer and stage. The first four open
+  in a sheet, from the bottom on phones. Done and Call stay on the home itself.
+  `/watchlist?home=<deal id>` opens that home, which is where reminder links go. Calculator results
+  not yet saved sit underneath with an Add to Watchlist button.
+- Reminders live in `src/lib/vault/reminders.svelte.js`. They save on the device first, and
+  `RemindersSync.svelte` keeps them in step with the member's account through `/api/v1/reminders`.
+  When one comes due the site shows an alert at the top right, adds it to Activity, puts a dot on
+  the header bell and, if the member allowed it, sends a browser notification. The server also
+  emails it to signed-in members, unless they turn off Reminder emails in Settings. Marking one Done
+  or taking its home off the Watchlist removes it everywhere. Setting a new reminder on a home
+  finishes its overdue one.
+- The header bell, on phones too, opens a panel, a bottom sheet on phones (`src/lib/AlertsPanel.svelte`), with due reminders,
+  new forum activity and the next three reminders. Guests see the bell once they set a reminder.
 - "Tell me more" opens `/deals/steps`, "Your deal pipeline": a full page with a card per stage after
   Watchlist, left to right, each listing its steps (a sideways scroll on phones). Clicking a step
   pops up what happens in it (`STEP_ABOUT` in `src/lib/vault/steps.js`), its tip, its tools and an

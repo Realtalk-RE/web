@@ -35,7 +35,7 @@
 			<ul class="reminders__list">
 				{#each shown as r (r.id)}
 					<li class="reminders__item" class:reminders__item--due={dueIds.has(r.id)}>
-						<a class="reminders__words" href={r.href || '/track'}>
+						<a class="reminders__words" href={r.href || '/watchlist'}>
 							<b>{r.title}</b>
 							<span
 								>{dueIds.has(r.id) ? 'Due · ' : ''}{whenText(r.at)}{r.place

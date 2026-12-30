@@ -49,7 +49,7 @@
 					rel={item.external ? 'noopener noreferrer' : undefined}
 				>
 					<span class="ticker__emoji" aria-hidden="true">{item.emoji}</span>
-					<b class="ticker__label ticker__label--{item.tone}">{item.label}</b>
+					<b class="ticker__label">{item.label}</b>
 					<span class="ticker__text">{item.text}</span>
 				</svelte:element>
 			</li>
@@ -93,11 +93,10 @@
 		width: 100%;
 		min-width: 0;
 		overflow: hidden;
-		background: var(--rt-wash);
-		border-bottom: 1px solid var(--rt-line);
+		background: var(--rt-cta);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
-		color: var(--rt-ink);
+		color: var(--rt-on-cta);
 	}
 	.ticker__window {
 		flex: 1;
@@ -132,7 +131,7 @@
 		height: var(--rt-space-1);
 		margin-inline: var(--rt-space-3);
 		border-radius: var(--rt-radius-pill);
-		background: var(--rt-line);
+		background: color-mix(in srgb, var(--rt-on-cta) 40%, transparent);
 	}
 	.ticker__link {
 		display: inline-flex;
@@ -147,22 +146,11 @@
 	}
 	a.ticker__link:focus-visible {
 		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
+		outline-color: var(--rt-on-cta);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
 	}
 	.ticker__label {
 		font-weight: var(--rt-weight-semibold);
-	}
-	.ticker__label--blue {
-		color: var(--rt-blue-text);
-	}
-	.ticker__label--up {
-		color: var(--rt-up);
-	}
-	.ticker__label--gold {
-		color: var(--rt-gold-5);
-	}
-	.ticker__label--ink {
-		color: var(--rt-ink-2);
 	}
 	.ticker__pause {
 		position: absolute;
@@ -171,8 +159,16 @@
 		display: grid;
 		place-items: center;
 		padding-inline: var(--rt-space-1);
-		background: var(--rt-wash);
-		box-shadow: calc(var(--rt-space-4) * -1) 0 var(--rt-space-4) var(--rt-wash);
+		background: var(--rt-cta);
+		box-shadow: calc(var(--rt-space-4) * -1) 0 var(--rt-space-4) var(--rt-cta);
+	}
+	.ticker__pause :global(.rt-button),
+	.ticker__pause :global(.rt-button:hover:not(:disabled)) {
+		color: var(--rt-on-cta);
+	}
+	.ticker__pause :global(.rt-button:focus-visible) {
+		outline-color: var(--rt-on-cta);
+		outline-offset: calc(var(--rt-focus-offset) * -2);
 	}
 	@keyframes ticker-run {
 		from {

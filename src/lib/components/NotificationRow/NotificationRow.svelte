@@ -1,7 +1,7 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 
-	let { icon = 'check', message = '', time = '', href = '', onremove } = $props();
+	let { icon = 'check', message = '', time = '', href = '', onclick, action, onremove } = $props();
 </script>
 
 {#snippet body()}
@@ -14,10 +14,11 @@
 
 <div class="rt-notification">
 	{#if href}
-		<a class="rt-notification__main" {href}>{@render body()}</a>
+		<a class="rt-notification__main" {href} {onclick}>{@render body()}</a>
 	{:else}
 		<div class="rt-notification__main">{@render body()}</div>
 	{/if}
+	{#if action}{@render action()}{/if}
 	{#if onremove}
 		<button
 			type="button"

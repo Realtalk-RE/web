@@ -11,11 +11,11 @@
 	import { TESTING } from '#lib/testing/mode.js';
 	import QuickComment from '#lib/testing/QuickComment.svelte';
 	import SiteHeader from '#lib/SiteHeader.svelte';
-	import SiteTicker from '#lib/ticker/SiteTicker.svelte';
 	import RailHost from '#lib/RailHost.svelte';
 	import { rail } from '#lib/rail.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
 	import DealsSync from '#lib/vault/DealsSync.svelte';
+	import RemindersSync from '#lib/vault/RemindersSync.svelte';
 	import MemberSync from '#lib/MemberSync.svelte';
 	import { load as loadBrief } from '#lib/brief/player.svelte.js';
 	import FloatingBrief from '#lib/brief/FloatingBrief.svelte';
@@ -148,6 +148,7 @@
 <ClerkProvider>
 	<GuestDoorsSync />
 	<DealsSync />
+	<RemindersSync />
 	<MemberSync />
 	{#if page.state.auth}<AuthPanel sheet />{/if}
 	<GuestGate />
@@ -155,7 +156,7 @@
 		<div class="app-shell" class:app-shell--rail-open={rail.open}>
 			{#if !chromeless}<RailHost />{/if}
 			<div class="app-shell__main">
-				{#if !chromeless}<SiteHeader /><SiteTicker />{/if}
+				{#if !chromeless}<SiteHeader />{/if}
 				<div
 					class="app-shell__content"
 					class:app-shell__content--tabbed={!chromeless && !showFooter}
@@ -255,11 +256,6 @@
 		max-width: 100%;
 		overflow-x: clip;
 	}
-	@media (max-width: 767px) {
-		.app-shell:has(:global(.site-header__brief--open)) {
-			--app-brief-space: 2.75rem;
-		}
-	}
 	.app-shell__main {
 		flex: 1;
 		display: flex;
@@ -315,7 +311,7 @@
 		z-index: calc(var(--rt-z-sticky) - 1);
 	}
 	.app-shell__content :global(.rt-paywall--sheet:not(.rt-paywall--contained)) {
-		--app-chrome-top: calc(8rem + var(--app-brief-space, 0px));
+		--app-chrome-top: 10.25rem;
 		--app-chrome-bottom: 0px;
 		bottom: var(--app-chrome-bottom);
 		max-height: calc(100dvh - var(--app-chrome-top) - var(--app-chrome-bottom));
@@ -326,14 +322,14 @@
 	.app-shell:has(:global(.rt-masthead__live))
 		.app-shell__content
 		:global(.rt-paywall--sheet:not(.rt-paywall--contained)) {
-		--app-chrome-top: calc(11.75rem + var(--app-brief-space, 0px));
+		--app-chrome-top: 14rem;
 	}
 	@media (max-width: 767px) {
 		.app-shell__content :global(.rt-paywall--sheet:not(.rt-paywall--contained)),
 		.app-shell:has(:global(.rt-masthead__live))
 			.app-shell__content
 			:global(.rt-paywall--sheet:not(.rt-paywall--contained)) {
-			--app-chrome-top: calc(3.75rem + var(--app-brief-space, 0px));
+			--app-chrome-top: 6rem;
 			--app-chrome-bottom: var(--app-bottom-space);
 		}
 	}

@@ -1,6 +1,7 @@
 <script>
 	import { useClerkContext } from 'svelte-clerk';
 	import { featureOn } from '#lib/features.js';
+	import AlertsPanel from '#lib/AlertsPanel.svelte';
 	import { alerts, watchAlerts } from '#lib/forums/alerts.svelte.js';
 	import { signInHref } from '#lib/auth';
 	import { BETA, feedbackHref } from '#lib/beta.js';
@@ -19,10 +20,10 @@
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
 	import SquadSheet from '#lib/squad/SquadSheet.svelte';
-	import BriefPill from '#lib/brief/BriefPill.svelte';
+	import SiteTicker from '#lib/ticker/SiteTicker.svelte';
 	import { registerSlot } from '#lib/brief/dock.svelte.js';
-	import { brief, setLive } from '#lib/brief/player.svelte.js';
-	import { calcFocus, quietBrief } from '#lib/calcFocus.svelte.js';
+	import { setLive } from '#lib/brief/player.svelte.js';
+	import { calcFocus } from '#lib/calcFocus.svelte.js';
 	import { openRail } from '#lib/rail.svelte.js';
 
 	const TESTING_LINK = { label: 'See what to test', href: '/testing' };
@@ -33,26 +34,17 @@
 
 	const active = $derived(activeSection(page.url.pathname));
 
-	const hasBrief = $derived(brief.available && !brief.dismissed && !quietBrief(page.url.pathname));
-	const showBriefRow = $derived(hasBrief && (brief.started || brief.playing || brief.loading));
-	let briefRowMounted = $state(false);
-
-	$effect(() => {
-		if (showBriefRow) {
-			briefRowMounted = true;
-			return;
-		}
-		const timer = setTimeout(() => (briefRowMounted = false), 340);
-		return () => clearTimeout(timer);
-	});
-
+	let mounted = $state(false);
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
 
 	let hidden = $state(false);
 	let scrollAnchor = 0;
-	let phoneHeaderHeight = $state(0);
-	let deskHeaderHeight = $state(0);
+	let headerHeight = $state(0);
+	let phoneBarHeight = $state(0);
+	let deskBarHeight = $state(0);
+	const phoneHeaderHeight = $derived(phoneBarHeight ? headerHeight : 0);
+	const deskHeaderHeight = $derived(deskBarHeight ? headerHeight : 0);
 
 	$effect(() => {
 		if (!phoneHeaderHeight) return;
@@ -79,6 +71,9 @@
 		window.addEventListener('scroll', trackScroll, { passive: true });
 		return () => window.removeEventListener('scroll', trackScroll);
 	});
+
+	const waiting = $derived(reminders.due.length + alerts.posts.length);
+	const showBell = $derived(!!ctx.auth?.userId || (mounted && reminders.all.length > 0));
 
 	const account = $derived(ctx.auth?.userId ? 'metered' : 'signedOut');
 	const userId = $derived(ctx.auth?.userId);
@@ -163,93 +158,95 @@
 		goto('/');
 	}
 
-	onMount(startReminders);
+	onMount(() => {
+		startReminders();
+		mounted = true;
+	});
 
 	$effect(() => {
 		if (userId && featureOn('notifications')) return watchAlerts();
 	});
 </script>
 
+{#snippet alertsPanel(close, sheet)}
+	<AlertsPanel signedIn={!!userId} {sheet} onclose={close} />
+{/snippet}
+
 <div
-	class="site-header site-header--desktop"
-	bind:offsetHeight={deskHeaderHeight}
+	class="site-header"
 	class:site-header--hidden={hidden && !onCalculator}
-	class:site-header--member={subscribeState === 'member'}
-	class:site-header--plan-unknown={subscribeState === 'unknown'}
+	class:site-header--phone-hidden={hidden || calcFocus.active}
+	bind:offsetHeight={headerHeight}
 >
-	<Masthead
-		variant="desktop"
-		banner={TESTING
-			? 'Testing is on. Right-click anything to comment.'
-			: BETA
-				? 'Every feature is free while we test.'
-				: ''}
-		bannerLink={TESTING
-			? TESTING_LINK
-			: BETA
-				? { label: 'Send feedback', href: feedbackHref(page.url.pathname) }
-				: null}
-		{sections}
-		{active}
-		{account}
-		freeLeft={null}
-		{avatar}
-		{avatarSeed}
-		{live}
-		squadInvites={squad.received.length}
-		onsquad={() => squad.openSheet()}
-		onsearchopen={() => (searchOpen = true)}
-		onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
-		onsignin={() => goto(signInHref())}
-		onsubscribe={() => (BETA ? goto(ctx.auth?.userId ? '/beta' : signInHref()) : openPlans())}
-		onprofile={() => goto(profilePath(me.handle))}
-		onsettings={() => goto('/me/settings/account')}
-		onsignout={signOut}
-		alerts={reminders.due.length + alerts.posts.length}
-		onalerts={() =>
-			goto(
-				!alerts.posts.length && reminders.due.length ? '/me/profile#reminders' : '/me/notifications'
-			)}
+	<SiteTicker />
+	<div
+		class="site-header--desktop"
+		bind:offsetHeight={deskBarHeight}
+		class:site-header--member={subscribeState === 'member'}
+		class:site-header--plan-unknown={subscribeState === 'unknown'}
 	>
-		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
-	</Masthead>
-</div>
-<div
-	class="site-header site-header--mobile"
-	class:site-header--hidden={hidden || calcFocus.active}
-	bind:offsetHeight={phoneHeaderHeight}
->
-	<div class="site-header__bar">
 		<Masthead
-			variant="mobile"
-			banner={TESTING ? 'Testing is on.' : BETA ? 'Beta: every feature is free while we test.' : ''}
-			bannerLink={TESTING ? TESTING_LINK : null}
-			search={{ href: '/search', current: page.url.pathname === '/search' }}
-			profile={{
-				href: '/me/profile',
-				signedIn: !!userId,
-				avatar,
-				seed: avatarSeed,
-				current: /^\/me(\/|$)/.test(page.url.pathname)
-			}}
+			variant="desktop"
+			banner={TESTING
+				? 'Testing is on. Right-click anything to comment.'
+				: BETA
+					? 'Every feature is free while we test.'
+					: ''}
+			bannerLink={TESTING
+				? TESTING_LINK
+				: BETA
+					? { label: 'Send feedback', href: feedbackHref(page.url.pathname) }
+					: null}
 			{sections}
 			{active}
+			{account}
+			freeLeft={null}
+			{avatar}
+			{avatarSeed}
 			{live}
-			onrail={openRail}
+			squadInvites={squad.received.length}
+			onsquad={() => squad.openSheet()}
+			onsearchopen={() => (searchOpen = true)}
 			onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
-		/>
-	</div>
-	{#if briefRowMounted || showBriefRow}
-		<div
-			class="site-header__brief"
-			class:site-header__brief--open={showBriefRow}
-			inert={!showBriefRow}
+			onsignin={() => goto(signInHref())}
+			onsubscribe={() => (BETA ? goto(ctx.auth?.userId ? '/beta' : signInHref()) : openPlans())}
+			onprofile={() => goto(profilePath(me.handle))}
+			onsettings={() => goto('/me/settings/account')}
+			onsignout={signOut}
+			alerts={waiting}
+			alertsPanel={showBell ? alertsPanel : undefined}
 		>
-			<div class="site-header__brief-clip">
-				<div class="site-header__brief-pad"><BriefPill slim /></div>
-			</div>
+			{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
+		</Masthead>
+	</div>
+	<div class="site-header--mobile" bind:offsetHeight={phoneBarHeight}>
+		<div class="site-header__bar">
+			<Masthead
+				variant="mobile"
+				banner={TESTING
+					? 'Testing is on.'
+					: BETA
+						? 'Beta: every feature is free while we test.'
+						: ''}
+				bannerLink={TESTING ? TESTING_LINK : null}
+				search={{ href: '/search', current: page.url.pathname === '/search' }}
+				profile={{
+					href: '/me/profile',
+					signedIn: !!userId,
+					avatar,
+					seed: avatarSeed,
+					current: /^\/me(\/|$)/.test(page.url.pathname)
+				}}
+				{sections}
+				{active}
+				{live}
+				alerts={waiting}
+				alertsPanel={showBell ? alertsPanel : undefined}
+				onrail={openRail}
+				onsection={(id) => goto(sections.find((s) => s.id === id)?.href ?? '/')}
+			/>
 		</div>
-	{/if}
+	</div>
 </div>
 
 <SiteSearch bind:open={searchOpen} bind:query={searchQuery} />
@@ -291,24 +288,6 @@
 		display: none;
 	}
 
-	.site-header__brief {
-		display: grid;
-		grid-template-rows: 0fr;
-		background: var(--rt-paper);
-		transition: grid-template-rows var(--rt-motion-slow) var(--rt-motion-ease-out);
-	}
-	.site-header__brief--open {
-		grid-template-rows: 1fr;
-		animation: site-header-expand var(--rt-motion-slow) var(--rt-motion-ease-out);
-	}
-	.site-header__brief-clip {
-		min-height: 0;
-		overflow: hidden;
-	}
-	.site-header__brief-pad {
-		box-sizing: border-box;
-		padding: var(--rt-space-1) var(--rt-gutter);
-	}
 	.site-header__slot {
 		width: 100%;
 		height: 3rem;
@@ -324,29 +303,13 @@
 	}
 
 	@media (max-width: 767px) {
-		.site-header--mobile {
-			position: sticky;
-			top: 0;
-			z-index: var(--rt-z-header);
+		.site-header--phone-hidden {
+			transform: translateY(-100%);
 		}
 
 		:global(.rt-search--mobile) {
 			--rt-search-top: var(--site-header-height, 7.5rem);
 			--rt-search-bottom: env(safe-area-inset-bottom, 0px);
-		}
-	}
-
-	@keyframes site-header-expand {
-		from {
-			grid-template-rows: 0fr;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.site-header__brief,
-		.site-header__brief--open {
-			transition: none;
-			animation: none;
 		}
 	}
 </style>

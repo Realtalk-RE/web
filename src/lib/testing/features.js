@@ -2,7 +2,8 @@ import { MENU, MENU_EXTRAS, SECTIONS } from '#lib/nav.js';
 
 const SECTION_TASKS = {
 	feed: 'Open three stories, save one, then come back. You should land where you left off.',
-	track: 'Save a market and a home. Reload the page. Both should still be there.',
+	watchlist:
+		'Add a home and set a reminder on it. Mark it done from the bell. Reload to check it stuck.',
 	people: 'Find someone you’d want to meet. Open their profile and follow them.',
 	forums: 'Post a question, reply to someone and like a post.',
 	analyze: 'Run a deal you know by heart. Check our answer against yours.',
