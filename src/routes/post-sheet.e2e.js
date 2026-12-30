@@ -95,6 +95,9 @@ test.describe('the posting sheet on a phone', () => {
 		await dialog.getByRole('tab', { name: 'Calculations' }).click();
 		await dialog.getByRole('button', { name: /Flip.*\$42,000/ }).click();
 		await expect(dialog.getByRole('group', { name: 'Flip' })).toBeVisible();
+		await dialog.getByRole('textbox', { name: 'Write a post' }).fill('Is this flip worth it?');
+		const words = await dialog.getByRole('textbox', { name: 'Write a post' }).boundingBox();
+		expect(words.height).toBeGreaterThanOrEqual(40);
 		await dialog.getByRole('button', { name: 'Post', exact: true }).click();
 		await expect(dialog).toBeHidden();
 		expect(sent[0].category).toBe('fixers');

@@ -16,6 +16,7 @@ const flip = {
 test('a past result becomes a card that posts its inputs as text and never its address', () => {
 	const [pick] = calculationPicks([flip, { ...flip, id: 'gone' }]);
 	assert.equal(pick.value, '$42,000');
+	assert.equal(pick.date, 'Dec 20');
 	assert.deepEqual(pick.calculation, { calculator: 'flip', price: '180000', arv: '310000' });
 	assert.deepEqual(pick.rows, [
 		{ label: 'Price', value: '$180,000' },

@@ -27,10 +27,10 @@
 	{:else}
 		<span class="rt-attach-card__head">
 			<span class="rt-attach-card__icon"><Icon name={item.icon} size={16} /></span>
-			<span class="rt-attach-card__line">{item.title}</span>
+			<span class="rt-attach-card__name">{item.title}</span>
+			{#if item.date}<span class="rt-attach-card__date">{item.date}</span>{/if}
 		</span>
 		<span class="rt-attach-card__value" class:rt-attach-card__value--up={item.up}>{item.value}</span>
-		<span class="rt-attach-card__line rt-attach-card__line--quiet">{item.note}</span>
 		{#each item.rows ?? [] as row (row.label)}
 			<span class="rt-attach-card__row">
 				<span>{row.label}</span>
@@ -132,7 +132,21 @@
 	.rt-attach-card__line--quiet {
 		color: var(--rt-ink-2);
 	}
-	.rt-attach-card__line--quiet + .rt-attach-card__row {
+	.rt-attach-card__name {
+		display: -webkit-box;
+		overflow: hidden;
+		min-width: 0;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+	.rt-attach-card__date {
+		flex: none;
+		margin-left: auto;
+		color: var(--rt-ink-2);
+		font-weight: var(--rt-weight-regular);
+	}
+	.rt-attach-card__value + .rt-attach-card__row {
 		margin-top: var(--rt-space-2);
 	}
 	.rt-attach-card__row {

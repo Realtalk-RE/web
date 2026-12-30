@@ -37,11 +37,11 @@ export function calculationPicks(results) {
 			title: r.name,
 			value: r.value,
 			up: r.up === true,
-			note: [r.label, day(r.at)].filter(Boolean).join(' · '),
+			date: day(r.at),
 			rows: KEY_NUMBERS.filter(([key]) => Number(r.values?.[key]))
 				.slice(0, ROWS)
 				.map(([key, label]) => ({ label, value: money(Number(r.values[key])) })),
-			search: r.title ?? '',
+			search: [r.title, r.label].filter(Boolean).join(' '),
 			calculation: calculationFor(calculator, asText(r.values))
 		};
 	});

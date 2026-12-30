@@ -246,6 +246,7 @@
 <dialog
 	bind:this={dialog}
 	class="rt-thread-composer"
+	class:rt-thread-composer--attached={attached}
 	tabindex="-1"
 	style:--keyboard="{keyboard}px"
 	aria-labelledby="rt-thread-composer-title-{uid}"
@@ -745,6 +746,9 @@
 	.rt-thread-composer__attached--small {
 		max-width: 14rem;
 	}
+	.rt-thread-composer__attached--small :global(.rt-attach-card__head) {
+		padding-right: var(--rt-space-6);
+	}
 	.rt-thread-composer__remove--low {
 		top: auto;
 		bottom: 0.5rem;
@@ -952,6 +956,13 @@
 		}
 		.rt-thread-composer__text--lead {
 			min-height: 4.5rem;
+		}
+		.rt-thread-composer--attached .rt-thread-composer__text--lead {
+			flex: none;
+			min-height: 2.5rem;
+		}
+		.rt-thread-composer--attached .rt-thread-composer__post:last-of-type .rt-thread-composer__main {
+			padding-bottom: var(--rt-space-6);
 		}
 		dialog.rt-thread-composer[open],
 		dialog.rt-thread-composer[open] .rt-thread-composer__sheet {

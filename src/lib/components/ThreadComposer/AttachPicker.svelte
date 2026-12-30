@@ -36,7 +36,7 @@
 
 	const words = $derived(query.toLowerCase().split(/\s+/).filter(Boolean));
 	const textOf = (item) =>
-		[item.title, item.value, item.note, item.search, ...(item.rows ?? []).flatMap((r) => [r.label, r.value])]
+		[item.title, item.value, item.note, item.date, item.search, ...(item.rows ?? []).flatMap((r) => [r.label, r.value])]
 			.join(' ')
 			.toLowerCase();
 	const matching = (items) =>
