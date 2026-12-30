@@ -48,6 +48,7 @@
 
 <style>
 	.rt-toggle {
+		--rt-toggle-line: var(--rt-body-line);
 		display: flex;
 		align-items: flex-start;
 		gap: 1rem;
@@ -55,6 +56,10 @@
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink);
+	}
+
+	.rt-toggle--prominent {
+		--rt-toggle-line: var(--rt-title-line);
 	}
 
 	.rt-toggle--trailing {
@@ -78,7 +83,7 @@
 		flex: none;
 		width: 2.75rem;
 		height: 2.75rem;
-		margin-top: -0.6875rem;
+		margin-top: calc((var(--rt-toggle-line) - 2.75rem) / 2);
 		padding: 0;
 		border: 0;
 		background: none;
@@ -86,23 +91,23 @@
 		align-items: center;
 		cursor: pointer;
 	}
-	.rt-toggle--prominent .rt-toggle__hit {
-		margin-top: -0.5rem;
-	}
 	.rt-toggle__hit:disabled {
 		cursor: default;
 	}
 	.rt-toggle__hit:focus-visible {
+		outline: none;
+	}
+	.rt-toggle__hit:focus-visible .rt-toggle__switch {
 		outline: var(--rt-focus-ring);
-		outline-offset: calc(var(--rt-focus-offset) * -1);
-		border-radius: var(--rt-radius-pill);
+		outline-offset: var(--rt-focus-offset);
 	}
 
 	.rt-toggle__switch {
 		position: relative;
 		width: 2.75rem;
 		height: 1.5rem;
-		border-radius: var(--rt-radius-pill);
+		overflow: hidden;
+		border-radius: var(--rt-radius-control);
 		background: var(--rt-line);
 		transition: background-color var(--rt-motion-press) ease-out;
 	}
@@ -113,15 +118,15 @@
 		position: absolute;
 		top: 0.125rem;
 		left: 0.125rem;
-		width: 1.375rem;
-		height: 1.375rem;
-		border-radius: 50%;
+		width: 1.25rem;
+		height: 1.25rem;
+		border-radius: calc(var(--rt-radius-control) - 0.125rem);
 		background: var(--rt-paper);
 		box-shadow: var(--rt-shadow-raise);
 		transition: left var(--rt-motion-press) ease-out;
 	}
 	.rt-toggle__switch--on .rt-toggle__thumb {
-		left: 1.25rem;
+		left: 1.375rem;
 	}
 
 	.rt-toggle__text {
