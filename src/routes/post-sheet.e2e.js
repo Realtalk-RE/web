@@ -183,6 +183,33 @@ test('a wide screen keeps the pop-up window', async ({ page }) => {
 	await expect(dialog.getByRole('searchbox')).toHaveCount(0);
 });
 
+test('two photos post as a before and after on a wide screen', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const { dialog, sent } = await openSheet(page);
+	const tool = dialog.getByRole('button', { name: 'Before and after' });
+	const file = { name: 'a.png', mimeType: 'image/png', buffer: PIXEL };
+	await tool.click();
+	await dialog.getByLabel('Before photo').setInputFiles(file);
+	await expect(dialog.locator('.rt-photo-pair img')).toHaveCount(1);
+	await dialog.getByLabel('After photo').setInputFiles(file);
+	await expect(dialog.getByRole('slider')).toBeVisible();
+	await expect(dialog.locator('.rt-photo-pair')).toHaveCount(0);
+	await tool.click();
+	await expect(dialog.getByRole('slider')).toHaveCount(0);
+
+	await tool.click();
+	await dialog.getByLabel('Before photo').setInputFiles(file);
+	await expect(dialog.locator('.rt-photo-pair img')).toHaveCount(1);
+	await dialog.getByLabel('After photo').setInputFiles(file);
+	await expect(dialog.getByRole('slider')).toBeVisible();
+	await dialog.getByRole('button', { name: 'Post', exact: true }).click();
+	await expect(dialog).toBeHidden();
+	expect(sent[0].embed).toEqual({
+		kind: 'before_after',
+		before_after: { before: 'https://photos.test/3.png', after: 'https://photos.test/4.png' }
+	});
+});
+
 for (const { width, height } of [
 	{ width: 390, height: 844 },
 	{ width: 1440, height: 900 }
