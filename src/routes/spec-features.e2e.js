@@ -605,7 +605,6 @@ test('home offers starting points to a first-time visitor', async ({ page }) => 
 	await open(page, '/');
 	const start = page.getByRole('region', { name: 'Start here' });
 	await expect(start.getByRole('link', { name: /Get started/ })).toHaveAttribute('href', '/start');
-	await expect(page.getByRole('region', { name: 'Jump back in' })).toHaveCount(0);
 });
 
 test('home feeds mix stories, new members and posts from David', async ({ page }) => {

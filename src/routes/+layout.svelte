@@ -23,7 +23,7 @@
 	import { page } from '$app/state';
 	import { afterNavigate, beforeNavigate, goto, onNavigate, pushState } from '$app/navigation';
 	import { tick } from 'svelte';
-	import { recordVisit } from '#lib/home/recent.svelte.js';
+	import { forgetPlace, returnToPlace, savePlace } from '#lib/home/lastPlace.js';
 	import { trackVisit } from '#lib/traffic.js';
 	import AuthPanel from '#lib/AuthPanel.svelte';
 	import GuestGate from '#lib/GuestGate.svelte';
@@ -58,12 +58,30 @@
 		pushState('', { auth: true, next: navigation.to.url.searchParams.get('next') ?? '' });
 	});
 
+	let stopReturning = () => {};
+
+	const keepPlace = () => (page.error ? forgetPlace() : savePlace());
+
 	afterNavigate(async (navigation) => {
 		if (!navigation.to) return;
 		const url = navigation.to.url;
 		await tick();
-		recordVisit(url, document.title);
+		stopReturning();
+		if (navigation.type === 'enter') stopReturning = returnToPlace();
+		keepPlace();
 		trackVisit(url.pathname);
+	});
+
+	$effect(() => {
+		const keepWhenHidden = () => {
+			if (document.visibilityState === 'hidden') keepPlace();
+		};
+		document.addEventListener('visibilitychange', keepWhenHidden);
+		window.addEventListener('pagehide', keepPlace);
+		return () => {
+			document.removeEventListener('visibilitychange', keepWhenHidden);
+			window.removeEventListener('pagehide', keepPlace);
+		};
 	});
 
 	onNavigate(() => {

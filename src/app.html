@@ -4,6 +4,23 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<script>
+			(() => {
+				try {
+					if (sessionStorage.getItem('rt-visit')) return;
+					sessionStorage.setItem('rt-visit', 'ongoing');
+					const { pathname, search, hash, origin } = window.location;
+					if (pathname !== '/' || search || hash) return;
+					if (document.referrer.startsWith(`${origin}/`)) return;
+					const { href } = JSON.parse(localStorage.getItem('rt-last-place'));
+					if (!/^\/(?!\/)/.test(href)) return;
+					sessionStorage.setItem('rt-visit', 'resumed');
+					if (href !== '/') window.location.replace(href);
+				} catch {
+					return;
+				}
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

@@ -61,9 +61,7 @@
 	import { readMemberAnswers, readMemberCities } from '#lib/member.js';
 	import { onMemberPulled } from '#lib/memberApi.js';
 	import { readIntent } from '#lib/intent.js';
-	import { recent, loadRecent, lessonOf, clearRecent } from './recent.svelte.js';
-	import { hydrateProgress, isDone, lessonShare } from '#lib/learn/lesson/progress.svelte.js';
-	import { subjectFor } from '#lib/learn/library.js';
+	import { isNewVisitor, markExplored } from './lastPlace.js';
 	import { dealToFeeds, feedCountFor } from './feedLayout.js';
 	import { mixFeed } from './feedMix.js';
 	import { loadSaved } from './saved.svelte.js';
@@ -160,28 +158,10 @@
 	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	let dismissed = $state([]);
-	const lessonProgress = (href) => {
-		const lesson = lessonOf(href);
-		if (!lesson) return undefined;
-		if (lesson.topicId) return lessonShare(lesson.subjectId, lesson.topicId);
-		const topics = subjectFor(lesson.subjectId)?.topics ?? [];
-		if (!topics.length) return undefined;
-		return topics.filter((t) => isDone(lesson.subjectId, t.id)).length / topics.length;
-	};
-	const starting = $derived(!recent.items.length && recent.firstVisit);
-	const jumpItems = $derived(
-		(starting ? starters : recent.items)
-			.filter((i) => !dismissed.includes(i.href))
-			.map((i) => ({ ...i, progress: lessonProgress(i.href) }))
+	let newVisitor = $state(false);
+	const startItems = $derived(
+		newVisitor ? starters.filter((i) => !dismissed.includes(i.href)) : []
 	);
-	let jumpShown = $state([]);
-	let jumpTitle = $state('Jump back in');
-
-	$effect(() => {
-		if (!jumpItems.length) return;
-		jumpShown = jumpItems;
-		jumpTitle = starting ? 'Start here' : 'Jump back in';
-	});
 
 	let leaving = $state(false);
 	let afterLeave = null;
@@ -203,9 +183,14 @@
 		afterLeave = null;
 	}
 
-	function dismissJump(item) {
+	function clearStarters() {
+		newVisitor = false;
+		markExplored();
+	}
+
+	function dismissStarter(item) {
 		const drop = () => (dismissed = [...dismissed, item.href]);
-		if (jumpItems.some((i) => i.href !== item.href)) drop();
+		if (startItems.some((i) => i.href !== item.href)) drop();
 		else hideRail(drop);
 	}
 
@@ -532,8 +517,7 @@
 	}
 
 	$effect(() => {
-		hydrateProgress();
-		loadRecent();
+		newVisitor = isNewVisitor();
 		loadPrefs();
 		loadSaved();
 		loadFeedLinks();
@@ -641,14 +625,14 @@
 				<div class="feed__reminders"><ReminderList heading="Your reminders" limit={3} /></div>
 			{/if}
 		{/if}
-		{#if !topic && jumpItems.length}
-			<div class="feed__jump" class:feed__jump--leaving={leaving} ontransitionend={onRailHidden}>
-				<div class="feed__jump-body">
+		{#if !topic && startItems.length}
+			<div class="feed__start" class:feed__start--leaving={leaving} ontransitionend={onRailHidden}>
+				<div class="feed__start-body">
 					<JumpBack
-						title={jumpTitle}
-						items={jumpShown}
-						ondismiss={dismissJump}
-						onclear={() => hideRail(clearRecent)}
+						title="Start here"
+						items={startItems}
+						ondismiss={dismissStarter}
+						onclear={() => hideRail(clearStarters)}
 					/>
 				</div>
 			</div>
@@ -867,7 +851,7 @@
 	.feed__head :global(.rt-section-head) {
 		padding-bottom: var(--rt-space-2);
 	}
-	.feed__jump {
+	.feed__start {
 		display: grid;
 		grid-template-rows: 1fr;
 		padding: var(--rt-space-3) 0 var(--rt-space-2) var(--feed-edge);
@@ -876,16 +860,16 @@
 			padding var(--rt-motion-slow) var(--rt-motion-ease),
 			opacity var(--rt-motion) var(--rt-motion-ease-out);
 	}
-	.feed__jump-body {
+	.feed__start-body {
 		min-width: 0;
 		min-height: 0;
 	}
-	.feed__jump.feed__jump--leaving {
+	.feed__start.feed__start--leaving {
 		grid-template-rows: 0fr;
 		padding-block: 0;
 		opacity: 0;
 	}
-	.feed__jump--leaving .feed__jump-body {
+	.feed__start--leaving .feed__start-body {
 		overflow: hidden;
 	}
 	.feed__market {
@@ -1155,7 +1139,7 @@
 		.feed__frame {
 			background: none;
 		}
-		.feed__jump {
+		.feed__start {
 			display: none;
 		}
 	}
