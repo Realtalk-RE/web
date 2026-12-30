@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import { page } from '$app/state';
 	import SectionNav from '#lib/components/SectionNav/SectionNav.svelte';
 	import { MACRO_PAGES, activeMacroPage } from '#lib/macro/macro.js';
@@ -12,9 +13,11 @@
 <svelte:head><title>{title} · RealTalk</title></svelte:head>
 
 <div class="macro">
-	<div class="macro__nav rt-bleed rt-bleed--flush">
-		<SectionNav items={MACRO_PAGES} {active} label="Macro" />
-	</div>
+	<SubMenu items={MACRO_PAGES} {active} label="Macro">
+		<div class="macro__nav rt-bleed rt-bleed--flush">
+			<SectionNav items={MACRO_PAGES} {active} label="Macro" />
+		</div>
+	</SubMenu>
 	<main class="macro__main">{@render children()}</main>
 </div>
 
@@ -37,6 +40,12 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-7);
+	}
+	@media (max-width: 767px) {
+		.macro {
+			gap: var(--rt-space-4);
+			padding-top: var(--rt-space-1);
+		}
 	}
 	@media (min-width: 1024px) {
 		.macro {

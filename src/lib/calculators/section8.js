@@ -4,7 +4,8 @@ import { zipStep, bedsStep } from './hudRent.js';
 import { closingOn } from './loan.js';
 import { pmiOn } from './costs.js';
 
-const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
+const num = (v, fallback = 0) =>
+	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
 const blank = (v) => v === '' || v == null;
 const money = (v) => formatValue(v, 'money');
 

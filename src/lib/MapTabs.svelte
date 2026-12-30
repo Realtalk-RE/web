@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import { MAP_TABS } from '#lib/nav.js';
 
@@ -6,10 +7,16 @@
 </script>
 
 <div class="map-tabs">
-	<TopicRail variant="nav" topics={MAP_TABS} {active} label="Map" />
+	<SubMenu items={MAP_TABS} {active} label="Map">
+		<TopicRail variant="nav" topics={MAP_TABS} {active} label="Map" />
+	</SubMenu>
 </div>
 
 <style>
+	.map-tabs {
+		flex: 1;
+		min-width: 0;
+	}
 	.map-tabs :global(.rt-topic-rail__lead) {
 		position: absolute;
 		width: 1px;

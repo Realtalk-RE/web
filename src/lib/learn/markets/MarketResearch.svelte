@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import FactRows from '#lib/FactRows.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
@@ -149,13 +150,20 @@
 		<section aria-label="Markets" class="mk__list">
 			<div class="mk__controls">
 				<div class="mk__tabs">
-					<SegmentedControl
-						options={tierOptions}
+					<SubMenu
+						items={tierOptions}
 						active={tier}
-						onchange={(id) => (tier = id)}
 						label="Market size"
-						size="small"
-					/>
+						onpick={(id) => (tier = id)}
+					>
+						<SegmentedControl
+							options={tierOptions}
+							active={tier}
+							onchange={(id) => (tier = id)}
+							label="Market size"
+							size="small"
+						/>
+					</SubMenu>
 				</div>
 				<div class="mk__actions">
 					<SortMenu

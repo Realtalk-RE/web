@@ -1,4 +1,5 @@
 <script>
+	import SubMenu from '#lib/components/SubMenu/SubMenu.svelte';
 	import { afterNavigate } from '$app/navigation';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
@@ -6,6 +7,7 @@
 
 	let { stages = [], active = '', label, back = '', backLabel = '', onfollow, children } = $props();
 	let frame = $state();
+	const menuStages = $derived(stages.map((stage) => ({ ...stage, reset: false })));
 
 	afterNavigate(() => frame?.closest('dialog')?.scrollTo(0, 0));
 </script>
@@ -24,7 +26,9 @@
 				<Icon name="arrow-left" size={20} />
 			</Button>
 		{/if}
-		<StageTabs {stages} {active} {label} {onfollow} />
+		<SubMenu items={menuStages} {active} {label} {onfollow}>
+			<StageTabs {stages} {active} {label} {onfollow} />
+		</SubMenu>
 		<Button
 			variant="ghost"
 			shape="circle"

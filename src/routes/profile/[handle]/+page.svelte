@@ -598,6 +598,7 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 	.profile__tabs {
+		--rt-bleed: var(--rt-gutter);
 		padding: var(--rt-space-4) var(--rt-gutter) 0;
 	}
 	.profile__panel,
