@@ -1,10 +1,9 @@
 <script>
 	import Button from '#lib/components/Button/Button.svelte';
-	import DealCard from '#lib/components/DealCard/DealCard.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Select from '#lib/components/Select/Select.svelte';
 	import { setRecord } from './deals.js';
-	import { cleanRecord, recordFor, recordHref, recordSummary } from './records.js';
+	import { cleanRecord, recordFor } from './records.js';
 
 	let { deal, stepId, onchange } = $props();
 
@@ -68,22 +67,11 @@
 					{/if}
 				</div>
 			</form>
-		{:else if record}
-			<DealCard
-				title={deal.title}
-				href={recordHref(stepId, record)}
-				sub={recordSummary(stepId, record, deal)}
-				value=""
-				showImage={deal.kind === 'property'}
-				image={deal.image}
-				imageAlt="Photo of {deal.title}"
-			/>
-			<div class="step-record__actions">
-				<Button variant="ghost" size="compact" onclick={start}>Edit</Button>
-			</div>
 		{:else}
 			<div class="step-record__actions">
-				<Button variant="tint" size="compact" onclick={start}>Add the details</Button>
+				<Button variant="outline" size="compact" shape="squircle" onclick={start}
+					>{record ? 'Edit the details' : 'Add the details'}</Button
+				>
 			</div>
 		{/if}
 	</div>
@@ -94,8 +82,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-2);
-		max-width: 24rem;
-		padding-top: var(--rt-space-2);
 	}
 	.step-record__form {
 		display: flex;

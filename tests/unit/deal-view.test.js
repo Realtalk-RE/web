@@ -9,8 +9,10 @@ registerHooks({
 			: next(specifier, context)
 });
 
-const { factsOf, nextDateOf, payoffLine, payoffOf, streetOf, subOf, trackOf } =
+const { factsOf, nextDateOf, payoffLine, payoffOf, stepFactsOf, streetOf, subOf, trackOf } =
 	await import('../../src/lib/vault/dealView.js');
+
+const { CHECKLISTS } = await import('../../src/lib/vault/deals.js');
 
 const NOW = new Date(2026, 11, 30, 9);
 const deal = (more = {}) => ({
@@ -94,4 +96,21 @@ test('the track dates finished steps and marks where the deal is', () => {
 	);
 	assert.equal(track.next.id, 'repairs');
 	assert.ok(trackOf(moving, 'offer').steps.every((step) => step.status === 'Not started'));
+});
+
+test('every step says what is known about this deal and what is still missing', () => {
+	const known = deal({
+		numbers: { price: '175000', down: '25' },
+		records: { appraisal: { amount: '180000' }, agent: { name: 'Sam', email: 'sam@example.com' } }
+	});
+	assert.deepEqual(stepFactsOf(known, 'appraisal'), [
+		{ label: 'Appraised value', value: '$180,000' },
+		{ label: 'Asking price', value: '$175,000' },
+		{ label: 'Difference', value: '$5,000 over price' }
+	]);
+	const agent = stepFactsOf(known, 'agent');
+	assert.equal(agent[1].value, 'Not added');
+	assert.equal(agent[2].href, 'mailto:sam%40example.com');
+	for (const id of Object.values(CHECKLISTS).flat())
+		assert.ok(stepFactsOf(known, id).length, `${id} has no facts`);
 });

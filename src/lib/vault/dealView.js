@@ -1,5 +1,7 @@
 import { findCalculator } from '#lib/calculators/index.js';
+import { dealFacts } from './dealFacts.js';
 import { BOARD } from './deals.js';
+import { recordFields } from './records.js';
 import { stepGroups } from './steps.js';
 
 const money = (n) => `$${Math.round(Math.abs(Number(n))).toLocaleString('en-US')}`;
@@ -114,6 +116,90 @@ export function factsOf(deal, reminders, now) {
 		nextDateOf(deal, reminders, now)
 	];
 }
+
+const amount = (label, value, { per = '', empty = 'Not set' } = {}) =>
+	Number(value) ? { label, value: `${money(value)}${per}` } : { label, value: empty, empty: true };
+
+const percent = (label, value) =>
+	Number(value) ? { label, value: `${value}%` } : { label, value: 'Not set', empty: true };
+
+const priceOf = (deal) => amount('Asking price', deal.numbers.price);
+const rentOf = (deal) => amount('Rent in your numbers', deal.numbers.rent, { per: '/mo' });
+const rehabOf = (deal) =>
+	amount('Rehab budget', deal.calc?.values?.rehab, { empty: 'Not priced yet' });
+
+const digits = (value) => Number(String(value ?? '').replace(/[^0-9.]/g, '')) || 0;
+
+function appraisalGapOf(deal) {
+	const value = digits(deal.records?.appraisal?.amount);
+	const price = digits(deal.numbers.price);
+	if (!value || !price) return [];
+	const gap = value - price;
+	const words = gap ? `${money(gap)} ${gap > 0 ? 'over' : 'under'} price` : 'Same as the price';
+	return [{ label: 'Difference', value: words }];
+}
+
+const postedOf = ({ forumPost }) => {
+	const posted = new Date(forumPost?.at ?? '');
+	if (!forumPost) return { label: 'Posted', value: 'Not yet', empty: true };
+	return { label: 'Posted', value: Number.isNaN(posted.getTime()) ? 'Yes' : shortDay(posted) };
+};
+
+function resultsOf(deal) {
+	const calculator = deal.calc && findCalculator(deal.calc.id);
+	const found = calculator && dealFacts(calculator, deal.calc.values);
+	return [
+		calculator
+			? { label: 'Strategy', value: STRATEGIES[calculator.id] ?? calculator.name }
+			: { label: 'Strategy', value: 'Not picked yet', empty: true },
+		payoffOf(deal),
+		...(found?.capital > 0 ? [amount('Cash you need', found.capital)] : []),
+		...(Number.isFinite(found?.roi)
+			? [{ label: found.roiLabel, value: `${found.roi.toFixed(1)}%` }]
+			: [])
+	];
+}
+
+const STEP_FACTS = {
+	numbers: (deal) => [
+		priceOf(deal),
+		percent('Down payment', deal.numbers.down),
+		percent('Interest rate', deal.numbers.rate),
+		amount('Expected rent', deal.numbers.rent, { per: '/mo' }),
+		...resultsOf(deal)
+	],
+	repairs: (deal) => [
+		rehabOf(deal),
+		amount('Value after repairs', deal.calc?.values?.arv),
+		priceOf(deal)
+	],
+	'second-opinion': (deal) => [postedOf(deal), priceOf(deal), rehabOf(deal), payoffOf(deal)],
+	'forum-test': (deal) =>
+		stepGroups(deal, [{ id: 'analyze' }])[0]
+			.rows.filter((row) => !row.custom && row.id !== 'forum-test')
+			.map((row) => ({
+				label: row.title,
+				value: row.done ? 'Done' : 'Not done yet',
+				empty: !row.done
+			})),
+	preapproval: (deal) => [priceOf(deal), percent('Down payment', deal.numbers.down)],
+	offer: (deal) => [priceOf(deal), payoffOf(deal)],
+	inspection: (deal) => [rehabOf(deal)],
+	appraisal: (deal) => [priceOf(deal), ...appraisalGapOf(deal)],
+	loan: (deal) => [
+		percent('Down payment', deal.numbers.down),
+		percent('Interest rate', deal.numbers.rate)
+	],
+	'rehab-done': (deal) => [rehabOf(deal)],
+	advertised: (deal) => [rentOf(deal)],
+	tenant: (deal) => [rentOf(deal)],
+	vault: (deal) => [priceOf(deal), rentOf(deal), payoffOf(deal)]
+};
+
+export const stepFactsOf = (deal, stepId) => [
+	...recordFields(stepId, deal.records?.[stepId]),
+	...(STEP_FACTS[stepId]?.(deal) ?? [])
+];
 
 export function trackOf(deal, stageId) {
 	const [{ rows }] = stepGroups(deal, [{ id: stageId }]);

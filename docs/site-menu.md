@@ -96,6 +96,9 @@ David, The One Brokerage and Coast to Coast Getaways (marked as David Greene com
 - A board card shows the street, city and strategy, what the deal pays, and its next step. Clicking
   it opens that deal, `/deals/<id>`, as a full-height sheet over the board. The bar across the top
   shows the five stages with how many of that deal's steps are done; X goes back to the board.
+  Under the step track every step of that stage has its own numbered card: what happens, what to do,
+  this deal's own figures and details (missing ones say so), its tools and a Mark step done button.
+  The step to do now has the blue outline. Clicking a step in the track scrolls to its card.
 - "Steps" on a column opens that stage's list, `/deals/stage/<stage>` (`watch`, `analyze`, `offer`,
   `escrow` or `prep`), in the same sheet. Each deal is a row with its asking price, payoff and next
   date (the soonest reminder or dated step). Opening a row shows its steps with the day each was

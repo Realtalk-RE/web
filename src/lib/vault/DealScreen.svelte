@@ -1,9 +1,9 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
 	import Button from '#lib/components/Button/Button.svelte';
-	import DealCard from '#lib/components/DealCard/DealCard.svelte';
 	import DealRow from '#lib/components/DealRow/DealRow.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
@@ -14,13 +14,14 @@
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
 	import StageMenu from '#lib/components/StageMenu/StageMenu.svelte';
+	import StepCard from '#lib/components/StepCard/StepCard.svelte';
 	import StepTrack from '#lib/components/StepTrack/StepTrack.svelte';
 	import { lookupProperty } from '#lib/listings/data.js';
 	import DealFrame from './DealFrame.svelte';
 	import NextPanel from './NextPanel.svelte';
 	import SharedDealCard from './SharedDealCard.svelte';
 	import { dealCardCalculation } from './dealCard.js';
-	import { factsOf, streetOf, subOf, trackOf } from './dealView.js';
+	import { factsOf, stepFactsOf, streetOf, subOf, trackOf } from './dealView.js';
 	import { reminders } from './reminders.svelte.js';
 	import {
 		BOARD,
@@ -42,6 +43,7 @@
 	} from './deals.js';
 	import { closeDeal } from './closeDeal.js';
 	import { recordFor } from './records.js';
+	import { STEP_ABOUT } from './steps.js';
 	import StepRecord from './StepRecord.svelte';
 	import { syncStatus } from './syncStatus.svelte.js';
 
@@ -78,8 +80,6 @@
 			: []
 	);
 
-	const postedOn = (at) =>
-		new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 	const rowsOf = (stageId) => trackOf(deal, stageId).steps;
 	const firstOpen = (stageId) =>
 		rowsOf(stageId).find((row) => !row.done)?.id ?? rowsOf(stageId)[0]?.id ?? '';
@@ -107,7 +107,15 @@
 	let message = $state('');
 	const track = $derived(deal && open ? trackOf(deal, open) : null);
 	const openRows = $derived(track?.steps ?? []);
-	const step = $derived(openRows.find((row) => row.id === picked) ?? openRows[0] ?? null);
+
+	async function goToStep(stepId) {
+		picked = stepId;
+		await tick();
+		document.getElementById(`step-${stepId}`)?.scrollIntoView({
+			block: 'start',
+			behavior: prefersReducedMotion.current ? 'instant' : 'smooth'
+		});
+	}
 
 	function show(stageId) {
 		open = stageId;
@@ -148,7 +156,7 @@
 		if (!on) return;
 		const left = rowsOf(open).find((r) => !r.done);
 		if (left && !row.check) {
-			picked = left.id;
+			goToStep(left.id);
 			return;
 		}
 		const next = NEXT_STAGE[open];
@@ -317,61 +325,69 @@
 						{/snippet}
 					</NextPanel>
 				{:else}
-					<StepTrack
-						steps={openRows}
-						picked={step?.id}
-						label="Steps in {labelOf(open)}"
-						onpick={(id) => (picked = id)}
-					/>
-					{#if step}
-						<NextPanel title={step.title} note={step.note} fine={step.fine}>
-							{#snippet actions()}
-								{#each step.actions as action (action.label)}
-									<Button variant="outline" size="compact" shape="squircle" href={action.href}
-										>{action.label}</Button
-									>
-								{/each}
-								{#if step.custom}
-									<Button variant="ghost-quiet" size="compact" onclick={() => dropSub(step)}
-										>Remove</Button
-									>
+					<StepTrack steps={openRows} {picked} label="Steps in {labelOf(open)}" onpick={goToStep} />
+					<div class="deal__steps">
+						{#each openRows as step, i (step.id)}
+							<StepCard
+								id="step-{step.id}"
+								num={i + 1}
+								total={openRows.length}
+								title={step.title}
+								state={step.state}
+								status={step.status}
+								about={STEP_ABOUT[step.id] ?? (step.custom ? 'A step you added.' : '')}
+								todo={step.note}
+								fine={step.fine}
+								facts={stepFactsOf(deal, step.id)}
+								children={step.post || recordFor(step.id) ? details : undefined}
+							>
+								{#snippet tools()}
+									{#each step.actions as action (action.label)}
+										<Button variant="outline" size="compact" shape="squircle" href={action.href}
+											>{action.label}</Button
+										>
+									{/each}
+									{#if step.custom}
+										<Button variant="ghost-quiet" size="compact" onclick={() => dropSub(step)}
+											>Remove</Button
+										>
+									{/if}
+								{/snippet}
+								{#snippet action()}
+									{#if step.close && deal.stage === 'prep'}
+										<Button size="compact" shape="squircle" disabled={closing} onclick={close}
+											>Add it to your vault</Button
+										>
+									{:else if step.done}
+										<Button variant="ghost" size="compact" onclick={() => mark(step, false)}
+											>Mark not done</Button
+										>
+									{:else}
+										<Button
+											variant={step.state === 'now' ? 'primary' : 'outline'}
+											size="compact"
+											shape="squircle"
+											onclick={() => mark(step, true)}>Mark step done</Button
+										>
+									{/if}
+								{/snippet}
+							</StepCard>
+							{#snippet details()}
+								{#if step.post}
+									<div>
+										<Button variant="outline" size="compact" shape="squircle" href={step.post}
+											>Open your post</Button
+										>
+									</div>
 								{/if}
-								{#if step.close && deal.stage === 'prep'}
-									<Button size="compact" shape="squircle" disabled={closing} onclick={close}
-										>Add it to your vault</Button
-									>
-								{:else if step.done}
-									<Button variant="ghost" size="compact" onclick={() => mark(step, false)}
-										>Mark not done</Button
-									>
-								{:else}
-									<Button size="compact" shape="squircle" onclick={() => mark(step, true)}
-										>Mark step done</Button
-									>
+								{#if recordFor(step.id)}
+									{#key deal.id}
+										<StepRecord {deal} stepId={step.id} onchange={() => recorded(step)} />
+									{/key}
 								{/if}
 							{/snippet}
-							{#if step.post}
-								<div class="deal__post">
-									<DealCard
-										title={deal.title}
-										href={step.post}
-										sub="Posted in Review my deal{deal.forumPost?.at
-											? ` · ${postedOn(deal.forumPost.at)}`
-											: ''}"
-										value=""
-										showImage={deal.kind === 'property'}
-										image={deal.image}
-										imageAlt="Photo of {deal.title}"
-									/>
-								</div>
-							{/if}
-							{#if recordFor(step.id)}
-								{#key `${deal.id}:${step.id}`}
-									<StepRecord {deal} stepId={step.id} onchange={() => recorded(step)} />
-								{/key}
-							{/if}
-						</NextPanel>
-					{/if}
+						{/each}
+					</div>
 					<form class="deal__inline" onsubmit={(e) => addSubIssue(e, open)}>
 						<Input label="Add your own step to {labelOf(open)}" bind:value={drafts[open]} />
 						<Button type="submit" variant="tertiary" disabled={!drafts[open].trim()}>Add</Button>
@@ -489,8 +505,11 @@
 		margin: 0;
 		font-weight: var(--rt-weight-semibold);
 	}
-	.deal__post {
-		max-width: 24rem;
+	.deal__steps {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-4);
+		padding-top: var(--rt-space-3);
 	}
 	.deal__inline {
 		display: flex;

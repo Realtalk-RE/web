@@ -98,9 +98,16 @@ test('a home goes from the Watchlist tab through the board into My doors', async
 	const ownStep = page.getByRole('textbox', { name: 'Add your own step to Offer' });
 	await ownStep.fill('Ask about the roof');
 	await ownStep.press('Enter');
-	await expect(sheet.getByRole('button', { name: /Ask about the roof/ })).toBeVisible();
-	await page.getByRole('button', { name: 'Mark step done' }).click();
-	await expect(page.getByRole('heading', { name: 'Get an agent', level: 3 })).toBeVisible();
+	await expect(sheet.getByRole('region', { name: 'Ask about the roof' })).toBeVisible();
+	await expect(sheet.getByText('What happens')).toHaveCount(4);
+	const approval = sheet.getByRole('region', { name: 'Get pre-approved' });
+	await approval.getByRole('button', { name: 'Add the details' }).click();
+	await approval.getByLabel('Lender').fill('Acme');
+	await approval.getByLabel('Approved amount').fill('350000');
+	await approval.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(approval).toContainText('$350,000');
+	await expect(approval).toContainText('Done');
+	await expect(sheet.getByRole('region', { name: 'Get an agent' })).toContainText('You’re here');
 	await expect(
 		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /^Offer/ })
 	).toContainText('1 of 4');
