@@ -206,28 +206,35 @@
 	path="/events"
 />
 
+{#snippet startButton()}
+	<Button onclick={start}><Icon name="plus" size={20} /> Start a meetup</Button>
+{/snippet}
+
 <PageSheet>
 	<div class="events">
 		<div class="events__top">
 			<SectionHead title="Events" level={1} size="display">
 				{#snippet action()}
 					<div class="events__tools">
-						<SegmentedControl
-							label="View"
-							fit
-							options={VIEWS}
-							active={view}
-							onchange={(id) => (view = id)}
-						/>
-						<Button
-							variant="tertiary"
-							shape="circle"
-							aria-label={searching ? 'Close search' : 'Search events'}
-							aria-expanded={searching}
-							onclick={toggleSearch}
-						>
-							<Icon name={searching ? 'x' : 'search'} size={20} />
-						</Button>
+						<div class="events__view">
+							<SegmentedControl
+								label="View"
+								fit
+								options={VIEWS}
+								active={view}
+								onchange={(id) => (view = id)}
+							/>
+							<Button
+								variant="tertiary"
+								shape="circle"
+								aria-label={searching ? 'Close search' : 'Search events'}
+								aria-expanded={searching}
+								onclick={toggleSearch}
+							>
+								<Icon name={searching ? 'x' : 'search'} size={20} />
+							</Button>
+						</div>
+						<div class="events__start-top">{@render startButton()}</div>
 					</div>
 				{/snippet}
 			</SectionHead>
@@ -306,11 +313,7 @@
 			{/if}
 		</div>
 
-		<div class="events__start">
-			<Button variant="tertiary" onclick={start}
-				><Icon name="plus" size={20} /> Start a meetup</Button
-			>
-		</div>
+		<div class="events__start">{@render startButton()}</div>
 
 		<div class="events__side">
 			<EventCalendar
@@ -359,7 +362,8 @@
 		gap: var(--rt-space-4);
 		min-width: 0;
 	}
-	.events__tools {
+	.events__tools,
+	.events__view {
 		display: flex;
 		align-items: center;
 		gap: var(--rt-space-2);
@@ -383,7 +387,7 @@
 		min-width: 0;
 	}
 	.events__start {
-		display: grid;
+		display: none;
 	}
 	.events__side {
 		display: flex;
@@ -415,18 +419,8 @@
 	}
 
 	@media (max-width: 767px) {
-		.events__tools {
+		.events__view {
 			display: none;
-		}
-	}
-	@media (min-width: 768px) and (max-width: 1023px) {
-		.events__start {
-			justify-content: start;
-		}
-	}
-	@media (max-width: 1023px) {
-		.events__start {
-			grid-row: 2;
 		}
 	}
 	@media (min-width: 1024px) {
@@ -442,7 +436,11 @@
 		.events__list {
 			grid-area: 3 / 1;
 		}
+		.events__start-top {
+			display: none;
+		}
 		.events__start {
+			display: grid;
 			grid-area: 1 / 2;
 		}
 		.events__side {

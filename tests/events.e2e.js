@@ -56,7 +56,11 @@ test('phone leaves search to the top bar and always shows cards', async ({ page 
 	await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Search events' })).toBeHidden();
 	await expect(page.getByRole('group', { name: 'View' })).toBeHidden();
-	await expect(page.getByRole('button', { name: 'Start a meetup' })).toBeVisible();
+	const start = await page.getByRole('button', { name: 'Start a meetup' }).boundingBox();
+	const heading = await page.getByRole('heading', { name: 'Events', level: 1 }).boundingBox();
+	const middle = (box) => box.y + box.height / 2;
+	expect(Math.abs(middle(start) - middle(heading))).toBeLessThan(2);
+	expect(start.x).toBeGreaterThan(heading.x + heading.width);
 	expect(await page.evaluate(pageFaults)).toEqual([]);
 	await shoot(page, 'phone');
 	await page.locator('.events__period').getByRole('button', { name: 'Past' }).click();
@@ -64,6 +68,13 @@ test('phone leaves search to the top bar and always shows cards', async ({ page 
 	await page.getByRole('button', { name: 'Search', exact: true }).click();
 	await expect(page.getByPlaceholder(/search/i).last()).toBeVisible();
 	await shoot(page, 'phone-search');
+});
+
+test('tablet fits the toggle, search and start button beside the heading', async ({ page }) => {
+	await visitEvents(page, { width: 768, height: 1024 });
+	await expect(page.getByRole('button', { name: 'Start a meetup' })).toHaveCount(1);
+	expect(await page.evaluate(pageFaults)).toEqual([]);
+	await shoot(page, 'tablet');
 });
 
 test('desktop keeps the view toggle and searches in place', async ({ page }) => {
