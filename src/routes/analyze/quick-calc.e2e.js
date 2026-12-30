@@ -50,9 +50,11 @@ test('estimated expenses fill in and complete the flow', async ({ page }) => {
 	}
 	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
 	await expect(page.locator('.stack__item dt')).toHaveText([
-		'Debt service',
-		'Other expenses',
-		'Cash flow'
+		'Rent',
+		'Loan',
+		'Bills',
+		'Set aside',
+		'Profit'
 	]);
 	await expect(page.locator('.stack__segment').first()).toBeVisible();
 });

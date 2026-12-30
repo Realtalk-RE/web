@@ -99,7 +99,10 @@ export function withLoan(calculator) {
 	const pmiStep = takesPmi(calculator) && {
 		key: 'pmi',
 		label: 'PMI',
-		hint: 'Private mortgage insurance. Lenders add it when you put down less than 20%. We work it out from your down payment, and it drops to $0 at 20% down; type your own quote to replace it.',
+		hint:
+			calculator.id === 'house-hack'
+				? 'Mortgage insurance on less than 20% down. We estimate a regular loan’s PMI. An FHA loan instead charges about 0.55% of the loan a year plus 1.75% once at closing; type that monthly number if you’re using FHA.'
+				: 'Private mortgage insurance. Lenders add it when you put down less than 20%. We work it out from your down payment, and it drops to $0 at 20% down; type your own quote to replace it.',
 		question: 'What’s the PMI each month?',
 		prefix: '$',
 		suffix: '/mo',

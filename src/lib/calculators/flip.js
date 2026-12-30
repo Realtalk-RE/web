@@ -154,7 +154,7 @@ export const FLIP_FIX = {
 		const closing = buyClosing + sellClosing;
 		const holding = pointsCost + interest + upkeep;
 		const profit = arv - price - rehab - closing - holding;
-		const cashIn = price * (down / 100) + rehab + buyClosing + pointsCost;
+		const cashIn = price * (down / 100) + rehab + buyClosing + holding;
 		return {
 			price,
 			rehab,

@@ -5,6 +5,7 @@ export const EXAMPLE_ONLY = {
 	'max-offer': ['target', 'tax'],
 	refinance: ['cashOut'],
 	rehab: ['homeBaths', 'baths'],
+	'section-8-cash-flow': ['marketRent'],
 	taxes: ['wages']
 };
 
