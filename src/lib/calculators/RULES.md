@@ -765,13 +765,13 @@ result, so the profit and the bars always add up.
   **Profit on paper**: the value after rehab minus everything it cost, before any sale, with the
   cash left in the deal under Important numbers. Better Than Cash Flow shows the total over the
   years held. A loss says Loss, in red.
-- **One bar chart** shows what comes out and what's left. The income stands full height, each
-  cost starts where the last one stopped, and the profit stands on the floor: Loan, Bills, Set
-  aside and Profit, or Purchase, Rehab, Fees and Profit on Flip and BRRRR. A loss hangs below
-  the floor in red. Better Than Cash Flow uses the same bars for the parts of its total.
-- The first time the chart is seen, and on a change of calculator, each cost slides off the
-  income bar into its place and the profit lands last. Typing doesn't replay it, and reduced
-  motion shows the finished chart.
+- **One bar** is the whole income, split by dollars into shades of blue: Loan, Bills, Set aside
+  and Profit, or Purchase, Rehab, Fees and Profit on Flip and BRRRR. The legend under it gives
+  each amount and its share of the income. On a loss the bar is the costs, and a red line under
+  its end marks what the income could not pay. Better Than Cash Flow splits its total.
+- The first time the bar is seen, and on a change of calculator, it sweeps in as one piece, then
+  splits, and the profit lands last. Typing doesn't replay it, and reduced motion shows the
+  finished bar.
 - **Over time** still compares strategies against market history.
 
 ## Drag the price (after the result)
@@ -951,12 +951,19 @@ The bar under the questions can only say a deal makes money or loses money, so `
 - Every source and date is in `REHAB_SOURCES` and shows on the page under **Where these numbers come from**, and parts priced as a finished job get their own receipt group instead of sitting under Home Depot. The list also says which ones are our own estimates. Update it with the prices.
 - The result bar is off here. It covered the question, counted answers differently from the receipt, and called a repair cost a deal that makes money. The receipt shows the total and the Share button.
 
-## Estimators tab
+## Estimates tab
 
-- **Estimators** sits right after Calculators in the menu and holds the Rent estimator (`/estimators/rent`) and the Rehab estimator, which keeps its `/analyze/rehab` address so saved links work. They are two separate tools: the same two option buttons sit at the very top of both pages (`EstimatorTabs.svelte`), and each page has its own title.
+- **Estimates** (`/estimators`) sits right after Calculators in the menu. It lists the homes a member has estimated, each with four tiles: Rent, Expenses, Home value and Repairs. An empty tile says **+ Add** and a filled one shows a redo arrow; both open the form filled in for that home. **New estimate** asks what to estimate, then which home.
+- Homes are kept on the member's device (`rt_estimates` in local storage, `homes.js`). The same address is always the same home, and a redo replaces the old number.
+- The city is picked by typing it or with **My location**. There are no city chips.
+- **Where the numbers come from** (`estimate.js`, `src/lib/server/estimates/areas.js`): rent is HUD's fair market rent by bedrooms. Home value is the middle of price per square foot times size and the typical value for that many bedrooms. Expenses are property tax, insurance, and shares of the rent for upkeep, using the home's own saved rent and value when it has them. For a signed-in member, an exact address fills in the house's details and uses RentCast's rent. Kind of home only names the home and doesn't change a number.
+- Rent and home value show the two-year change. Expenses and repairs show only a likely range, because we have no history for them.
+- **Repairs** (`repairs.js`) uses the Rehab estimator's prices, labor share and permits. `OWN_PRICES` holds the figures that are our own estimates: doors, patched walls, wiring, pipes and decks.
+- The Rent estimator (`/estimators/rent`) and the Rehab estimator (`/analyze/rehab`) are the longer versions, linked from **See how we got this**. The same option buttons (Estimates, Rent, Rehab) sit at the top of both (`EstimatorTabs.svelte`), and each page has its own title.
 - **Rent estimator:** a ZIP and bedrooms show HUD's fair market rent, labeled as a starting point because it includes utilities. A full address also asks our server for RentCast's estimate; that needs the member signed in and `RENTCAST_API_KEY` on the server. Three or more rents the member types give the median as the estimate, plus the average and the middle half (25th to 75th percentile).
 - **Gray rent suggestion** (`rentGuess.js`): once a signed-in member enters a full address with a ZIP, RentCast's estimate shows in gray in the rent box of Cash flow, BRRRR and Better Than Cash Flow, in each unit's box of Small multifamily, and as Section 8's market rent. Next keeps it. A building with more than one unit gets no whole-house suggestion, because RentCast prices one unit. House hack, short-term and mid-term get none.
 - **Use in Cash flow** sends the best one we have: the member's own rentals first, then RentCast, then HUD.
+- These pages use the small sizes: small buttons, small choices and steppers, 14px body text in the sheets, and a 24px page title on phones. Repairs shows five jobs to add, then a button for the rest.
 
 ## Rehab estimator: Add a space
 

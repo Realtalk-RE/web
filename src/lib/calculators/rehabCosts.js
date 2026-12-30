@@ -38,7 +38,10 @@ export const PERMITS = {
 	waterHeater: 100,
 	panel: 200,
 	sewer: 300,
-	foundation: 300
+	foundation: 300,
+	wiring: 200,
+	pipes: 200,
+	deck: 300
 };
 export const FULL_GUT_PERMITS = 2000;
 export const NO_PERMIT_WHEN_COSMETIC = ['kitchen', 'baths', 'basement'];

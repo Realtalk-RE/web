@@ -1,3 +1,4 @@
+import { toTrade } from './profileView.js';
 import { getToken } from 'svelte-clerk';
 import { me } from './me.svelte.js';
 import { engagement, relevance } from './relevance.js';
@@ -415,7 +416,8 @@ export async function getPublicProfile(handle, { limit = 30, tab = 'posts' } = {
 				posts: data.profile.posts,
 				followers: data.profile.followers ?? 0,
 				following: data.profile.following ?? 0,
-				isFollowing: !!data.profile.is_following
+				isFollowing: !!data.profile.is_following,
+				...toTrade(data.profile)
 			},
 			posts: (data.posts ?? []).map(toPost)
 		};
@@ -501,6 +503,11 @@ export const listFollowers = (handle, options) =>
 
 export const listFollowing = (handle, options) =>
 	listPeople(`/profiles/${encodeURIComponent(handle)}/following`, options);
+
+export async function findMember(handle) {
+	const { people } = await searchPeople(handle);
+	return people.find((person) => person.handle === handle) ?? null;
+}
 
 export async function setFollow(handle, on) {
 	const data = await request(

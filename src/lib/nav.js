@@ -6,7 +6,7 @@ export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
 	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
-	{ id: 'estimators', label: 'Estimators', href: '/estimators/rent', icon: 'chart' },
+	{ id: 'estimators', label: 'Estimates', href: '/estimators', icon: 'chart' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
 	{ id: 'track', label: 'Track', href: '/track', icon: 'bookmark' },
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
@@ -35,8 +35,9 @@ export const MAP_TABS = [
 ];
 
 export const ESTIMATORS = [
-	{ id: 'rent', label: 'Rent estimator', href: '/estimators/rent', icon: 'home' },
-	{ id: 'rehab', label: 'Rehab estimator', href: '/analyze/rehab', icon: 'receipt' }
+	{ id: 'estimates', label: 'Estimates', href: '/estimators', icon: 'chart' },
+	{ id: 'rent', label: 'Rent estimator', short: 'Rent', href: '/estimators/rent', icon: 'home' },
+	{ id: 'rehab', label: 'Rehab estimator', short: 'Rehab', href: '/analyze/rehab', icon: 'receipt' }
 ];
 
 export const FUNNEL_TABS = [

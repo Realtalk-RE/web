@@ -1,5 +1,8 @@
 import { devUnlocked } from './devAccess.js';
 import { BETA } from '#lib/beta.js';
+import { addressKey } from './addressKey.js';
+
+export { addressKey };
 
 const STORE = 'rt_analyze_properties';
 
@@ -25,12 +28,6 @@ export const toSavedProperty = (property) =>
 			property?.[key] ?? (key === 'details' || key === 'bid' ? null : '')
 		])
 	);
-
-export const addressKey = (address) =>
-	String(address ?? '')
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, ' ')
-		.trim();
 
 const REPEATED_PLACE =
 	/^(.+?),\s*([^,]+),\s*([a-z]{2})(?:,?\s+(\d{5})(?:-\d{4})?)?,\s*(\2),\s*(\3(?:\s+\d{5}(?:-\d{4})?)?)$/i;
