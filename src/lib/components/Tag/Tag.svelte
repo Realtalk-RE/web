@@ -45,7 +45,7 @@
 		{label}{@render children?.()}
 	</svelte:element>
 {:else}
-	<span class="rt-tag rt-tag--plain" class:rt-tag--accent={kind === 'accent'} class:rt-tag--large={size === 'large'}>
+	<span class="rt-tag rt-tag--plain" class:rt-tag--accent={kind === 'accent'}>
 		{#if children}{@render children()}{:else}{label}{/if}
 	</span>
 {/if}
@@ -149,13 +149,6 @@
 		border-radius: var(--rt-radius-pill);
 		background: var(--rt-wash);
 		color: var(--rt-ink);
-	}
-	.rt-tag--large {
-		height: 2.5rem;
-		padding: 0 var(--rt-space-4);
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		letter-spacing: var(--rt-body-tracking);
 	}
 	.rt-tag--accent {
 		background: color-mix(in srgb, var(--rt-blue) 12%, transparent);

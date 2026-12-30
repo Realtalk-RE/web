@@ -1,19 +1,17 @@
 import { featureOn } from '#lib/features.js';
-import { MACRO_PAGES } from '#lib/macro/macro.js';
 import { SOCIALS } from '#lib/podcasts/media.js';
 
 export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
 	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
-	{ id: 'estimators', label: 'Estimates', href: '/estimators', icon: 'chart' },
+	{ id: 'estimators', label: 'Estimators', href: '/estimators/rent', icon: 'chart' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
 	{ id: 'track', label: 'Track', href: '/track', icon: 'bookmark' },
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'mic' },
-	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' },
-	{ id: 'macro', label: 'Macro', href: '/macro', icon: 'globe' }
+	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' }
 ];
 
 export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' };
@@ -37,9 +35,8 @@ export const MAP_TABS = [
 ];
 
 export const ESTIMATORS = [
-	{ id: 'estimates', label: 'Estimates', href: '/estimators', icon: 'chart' },
-	{ id: 'rent', label: 'Rent estimator', short: 'Rent', href: '/estimators/rent', icon: 'home' },
-	{ id: 'rehab', label: 'Rehab estimator', short: 'Rehab', href: '/analyze/rehab', icon: 'receipt' }
+	{ id: 'rent', label: 'Rent estimator', href: '/estimators/rent', icon: 'home' },
+	{ id: 'rehab', label: 'Rehab estimator', href: '/analyze/rehab', icon: 'receipt' }
 ];
 
 export const FUNNEL_TABS = [
@@ -103,7 +100,6 @@ const MENU_ITEMS = {
 		{ label: 'Members near you', href: '/connect' },
 		{ label: 'Meetups', href: '/connect#meetups' }
 	],
-	macro: MACRO_PAGES.map(({ label, href }) => ({ label, href })),
 	podcasts: [
 		{ label: 'All episodes', href: '/podcasts' },
 		{ label: 'Books', href: '/podcasts?tab=books' },
@@ -168,7 +164,6 @@ export function footerColumns({ beta = false } = {}) {
 				section('doors'),
 				section('track'),
 				section('learn'),
-				section('macro'),
 				PAGES.guides,
 				PAGES.ask,
 				PAGES.prices
@@ -260,8 +255,7 @@ const TILE_ART = {
 	map: 'map',
 	learn: 'learn',
 	podcasts: 'podcasts',
-	connect: 'connect',
-	macro: 'macro'
+	connect: 'connect'
 };
 
 export function menuTiles({ feedback = '', editor = false, current = '', active = '' } = {}) {

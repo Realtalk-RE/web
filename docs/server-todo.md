@@ -803,21 +803,6 @@ Everything runs in the browser from the member's own numbers, plus `GET /portfol
 
 Set `CONSULT_WEBHOOK_URL` on Railway to where requests should go, then set `consult: true`. Without the URL the form says it was not sent. Add `/portfolio/consult` to `PAGES` in `scripts/check-pages.js`.
 
-## 20. Professional profiles (2026-12-30)
-
-The profile page reads these optional fields from `GET /api/v1/profiles/{handle}`. The server sends none of them yet, so the certified card, verified mark, business row, reviews and the Helps with and Business tabs stay hidden.
-
-| Field             | Shape                                                                                         |
-| ----------------- | --------------------------------------------------------------------------------------------- |
-| `role`, `market`  | The same values `GET /api/v1/people` returns. Until they arrive the page looks them up there. |
-| `certified_since` | Date. RealTalk sets it, never the member.                                                     |
-| `helps_with`      | List of short labels                                                                          |
-| `rating`          | Number from 0 to 5                                                                            |
-| `reviews`         | List of `id`, `name`, `avatar_url`, `body`, `created_at`                                      |
-| `business`        | `name`, `about`, `rating`, `review_count`, `reviews`                                          |
-
-Direct messages also need a server before the Message button can show.
-
 ## Design system changes (Jason's `systems/design`)
 
 The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:

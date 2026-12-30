@@ -7,25 +7,19 @@
 </script>
 
 <nav class="estimators" aria-label="Estimators">
-	{#each ESTIMATORS as { id, label, short = label, href, icon } (id)}
+	{#each ESTIMATORS as { id, label, href, icon } (id)}
 		<Button
-			size="small"
 			variant={id === active ? 'primary' : 'outline'}
 			{href}
 			aria-current={id === active ? 'page' : undefined}
 		>
-			<span class="estimators__icon"><Icon name={icon} size={16} /></span>
-			<span class="estimators__long">{label}</span>
-			<span class="estimators__short">{short}</span>
+			<span class="estimators__icon"><Icon name={icon} size={18} /></span>{label}
 		</Button>
 	{/each}
 </nav>
 
 <style>
 	.estimators {
-		--rt-body-size: var(--rt-paragraph-small-size);
-		--rt-body-line: var(--rt-paragraph-small-line);
-		--rt-body-tracking: var(--rt-paragraph-small-tracking);
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--rt-space-2);
@@ -36,9 +30,6 @@
 	.estimators__icon {
 		display: contents;
 	}
-	.estimators__short {
-		display: none;
-	}
 	@media (max-width: 479px) {
 		.estimators {
 			flex-wrap: nowrap;
@@ -46,12 +37,8 @@
 		.estimators > :global(.rt-button) {
 			flex: 1;
 		}
-		.estimators__icon,
-		.estimators__long {
+		.estimators__icon {
 			display: none;
-		}
-		.estimators__short {
-			display: inline;
 		}
 	}
 </style>

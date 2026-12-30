@@ -84,6 +84,7 @@
 		.rt-pricing__cta,
 		.rt-spouse-link__cta,
 		.rt-price-report__action,
+		.rt-profile-header__follow,
 		.rt-profile-header__message,
 		.rt-map-comparison__save
 	):hover:not(:disabled) {
@@ -194,6 +195,7 @@
 			.rt-pricing__cta,
 			.rt-spouse-link__cta,
 			.rt-price-report__action,
+			.rt-profile-header__follow,
 			.rt-profile-header__message,
 			.rt-map-comparison__save
 		):hover:not(:disabled) {
@@ -240,6 +242,7 @@
 			.rt-pricing__cta,
 			.rt-spouse-link__cta,
 			.rt-price-report__action,
+			.rt-profile-header__follow,
 			.rt-profile-header__message,
 			.rt-map-comparison__save
 		):active:not(:disabled) {

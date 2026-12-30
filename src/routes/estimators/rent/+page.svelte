@@ -83,9 +83,7 @@
 					<Input label="Address with ZIP, or just a ZIP code" bind:value={place} />
 				</div>
 				<div class="rent__beds"><Select label="Bedrooms" options={BEDS} bind:value={beds} /></div>
-				<Button type="submit" size="compact" disabled={looking}
-					>{looking ? 'Looking…' : 'Estimate rent'}</Button
-				>
+				<Button type="submit" disabled={looking}>{looking ? 'Looking…' : 'Estimate rent'}</Button>
 			</form>
 			{#if note}<p class="rent__note" role="status">{note}</p>{/if}
 			{#if nearby || hudRent}
@@ -153,9 +151,7 @@
 		</section>
 
 		{#if best}
-			<div>
-				<Button variant="tint" size="small" href={dealHref}>Use {money(best)} in Cash flow</Button>
-			</div>
+			<div><Button variant="tint" href={dealHref}>Use {money(best)} in Cash flow</Button></div>
 		{/if}
 	</div>
 </main>
@@ -171,8 +167,6 @@
 	}
 	.rent__head p {
 		margin: 0;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
 		max-width: var(--rt-width-read);
 		color: var(--rt-ink-2);
 	}
@@ -217,23 +211,5 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
-	}
-	@media (max-width: 767px) {
-		.rent-page {
-			--rt-display-size: var(--rt-h4-size);
-			--rt-display-line: var(--rt-h4-line);
-			--rt-display-tracking: var(--rt-h4-tracking);
-			--rt-title-size: var(--rt-h6-size);
-			--rt-title-line: var(--rt-h6-line);
-			--rt-title-tracking: var(--rt-h6-tracking);
-			--rt-body-size: var(--rt-paragraph-small-size);
-			--rt-body-line: var(--rt-paragraph-small-line);
-			--rt-body-tracking: var(--rt-paragraph-small-tracking);
-			padding-top: var(--rt-space-4);
-		}
-		.rent-page .rent {
-			gap: var(--rt-space-5);
-			margin-top: var(--rt-space-5);
-		}
 	}
 </style>

@@ -50,15 +50,6 @@ quiz, city and zip search, our picks, and the primary, secondary and tertiary ma
 scores, sort and Compare. It replaces the Research markets pop-up that used to float over the map.
 Old `/map#research`, `/learn/markets` and `/map/markets/find` links open it.
 
-The Macro tab (`/macro`) covers four pages, listed down the left side on computers and in a row that
-scrolls sideways on phones: The big picture (`/macro`), Fed rates (`/macro/fed-rates`), Leaderboard
-(`/macro/leaderboard`) and Activity (`/macro/activity`). The list is `MACRO_PAGES` in
-`src/lib/macro/macro.js`. The numbers, people and activity are samples kept in
-`src/lib/macro/sample.js`, and every page says so, because the API has none of this yet. The Fed
-meeting dates are real (`src/lib/news/fed.js`). A member's Yes or No answers stay in their own
-browser. The pages are left out of the search engine sitemap (`src/lib/sitemap.js`) until the numbers
-are real.
-
 ## Deal pipeline steps
 
 The pipeline has five stages: Watchlist, Analyze, Offer, Escrow and Post closing. Every stage

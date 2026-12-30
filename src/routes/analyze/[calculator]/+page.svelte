@@ -721,8 +721,8 @@
 		{#key calculator.id}
 			<Calculator
 				{calculator}
-				section={data.id === 'rehab' ? 'Estimates' : 'Calculators'}
-				sectionHref={data.id === 'rehab' ? '/estimators' : '/analyze'}
+				section={data.id === 'rehab' ? 'Estimators' : 'Calculators'}
+				sectionHref={data.id === 'rehab' ? '/estimators/rent' : '/analyze'}
 				name={calculator.name}
 				title={calculator.title}
 				source={calculator.source}

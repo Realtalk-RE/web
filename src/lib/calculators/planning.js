@@ -27,9 +27,6 @@ import {
 	windowsFor
 } from './rehabCosts.js';
 import { pmiOn } from './costs.js';
-import { closingOn } from './loan.js';
-
-const UTILITIES_PER_UNIT = 75;
 
 const PMI_YEARS = 8;
 
@@ -182,19 +179,16 @@ const smallMultifamilyCalculator = {
 			),
 			showIf: (values) => unitCount(values) >= n
 		})),
-		{
-			...step(
-				'utilities',
-				'Owner-paid utilities',
-				'Water, sewer and trash are often on the owner in multifamily. Leave blank and we use $75 a unit.',
-				'What utilities will you pay each month?',
-				'$',
-				'/mo',
-				'150',
-				true
-			),
-			guess: (values) => UTILITIES_PER_UNIT * unitCount(values)
-		},
+		step(
+			'utilities',
+			'Owner-paid utilities',
+			'Water, sewer and trash are often on the owner in multifamily. Leave blank and we use $75 a unit.',
+			'What utilities will you pay each month?',
+			'$',
+			'/mo',
+			'150',
+			true
+		),
 		taxStep,
 		insStep,
 		...['hoa', 'management', 'vacancy', 'maintenance', 'capex'].map((key) =>
@@ -233,7 +227,7 @@ const smallMultifamilyCalculator = {
 			? unitRents.reduce((a, b) => a + b, 0)
 			: num(values.rent);
 		const utilitiesEstimated = blank(values.utilities);
-		const utilities = utilitiesEstimated ? UTILITIES_PER_UNIT * units : num(values.utilities);
+		const utilities = utilitiesEstimated ? 75 * units : num(values.utilities);
 		const taxEstimated = blank(values.tax);
 		const insEstimated = blank(values.ins);
 		const tax = taxEstimated ? (price * 0.01) / 12 : num(values.tax);
@@ -242,7 +236,7 @@ const smallMultifamilyCalculator = {
 		const reserves = rent * setAsideShare(values);
 		const operating = rent - utilities - tax - ins - hoa - reserves;
 		const cashFlow = operating - mortgage;
-		const cash = price * (down / 100) + closingOn(price * (1 - down / 100), values);
+		const cash = price * (down / 100) + price * 0.03;
 		return {
 			units,
 			price,
@@ -1149,7 +1143,7 @@ const sellOrKeepCalculator = {
 	}
 };
 
-export const REHAB_LABOR_SHARE = {
+const REHAB_LABOR_SHARE = {
 	rooms: 0.55,
 	kitchen: 0.35,
 	bath: 0.45,
@@ -1163,7 +1157,7 @@ export const REHAB_LABOR_SHARE = {
 	exteriorPaint: 0.8
 };
 
-export const REHAB_LEVELS = {
+const REHAB_LEVELS = {
 	cosmetic: { label: 'Cosmetic', perSqft: 4, kitchen: 12000, bath: 6000 },
 	moderate: { label: 'Moderate', perSqft: 16, kitchen: 25000, bath: 12000 },
 	full: { label: 'Full gut', perSqft: 40, kitchen: 45000, bath: 22000 }
@@ -1188,14 +1182,14 @@ const levelStep = (key, label, question) =>
 		'moderate'
 	);
 
-export const REHAB_FLOORS = {
+const REHAB_FLOORS = {
 	vinyl: { label: 'Vinyl plank', installed: 5, share: 0.5 },
 	thickVinyl: { label: 'Thick vinyl plank', installed: 6, share: 0.45 },
 	tile: { label: 'Tile', installed: 12, share: 0.7 },
 	carpet: { label: 'Carpet', installed: 4, share: 0.5 }
 };
 
-export const REHAB_INSTALLED = {
+const REHAB_INSTALLED = {
 	interiorPaint: 3,
 	fence: 35,
 	patio: 20,

@@ -26,8 +26,7 @@
 	import FlipNumber from './FlipNumber.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import ResultChart from './ResultChart.svelte';
-	import { profitView } from './profitModel.js';
-	import { rentalPick, verdictBanner } from './chartModel.js';
+	import { breakdownBars, rentalPick, verdictBanner } from './chartModel.js';
 	import { compareStrategies, horizons, loadHistory } from './projections.js';
 	import { onMount, tick, untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -44,7 +43,6 @@
 	import DealPrompt from './DealPrompt.svelte';
 	import SalePriceHelp from './SalePriceHelp.svelte';
 	import QuickList from './QuickList.svelte';
-	import { EXAMPLE_ONLY } from '#lib/calculators/keepSuggestion.js';
 	import { inputId, needsNow, totalReturn } from '#lib/calculators/quickList.js';
 	import { dragScroll } from '#lib/dragScroll.js';
 	import DealNext from './DealNext.svelte';
@@ -124,7 +122,6 @@
 					!!s.options || s.key === 'down' || (s.canSkip && (!ZERO_OK.includes(s.key) || !!s.guess)),
 				zeroOk: !!s.canSkip || !!s.zeroOk,
 				guess: s.guess,
-				example: !s.guess && !!EXAMPLE_ONLY[current.id]?.includes(s.key),
 				breakdown: s.breakdown
 			}))
 	);
@@ -422,9 +419,7 @@
 	const index = $derived(order.findIndex((f) => f.key === field.key));
 	const missing = $derived(FIELDS.filter((f) => !f.optional && !filled(f)));
 	const suggests = (f) => !!f.guess || (ZERO_OK.includes(f.key) && estimates[f.key] != null);
-	const canMove = $derived(
-		filled(field) || ((suggests(field) || field.example) && !has(field.key))
-	);
+	const canMove = $derived(filled(field) || (suggests(field) && !has(field.key)));
 	const zeroBlocked = $derived(has(field.key) && !canMove);
 	let assumed = $state('');
 
@@ -620,9 +615,8 @@
 	const capRateText = $derived.by(() => {
 		const price = Number(values.price) || 0;
 		if (price <= 0 || !(Number(values.rent) > 0)) return '';
-		if (methodId !== 'brrrr') return `${capRate.toFixed(1)}% cap rate`;
-		const allIn = price + (Number(values.rehab) || 0);
-		return `${(((current.figures(values).noi * 12) / allIn) * 100).toFixed(1)}% cap rate`;
+		const allIn = price + (methodId === 'brrrr' ? Number(values.rehab) || 0 : 0);
+		return `${((capRate * price) / allIn).toFixed(1)}% cap rate`;
 	});
 	const addedSpace = $derived(addedSpaceValue(values));
 	function cashOnCashOf(calc) {
@@ -760,20 +754,7 @@
 			};
 		return null;
 	});
-	const profit = $derived.by(() => {
-		if (!chartSummary) return null;
-		try {
-			return profitView({
-				id: methodId,
-				summary: chartSummary,
-				figures: current.figures?.(values),
-				ratios: current.receipt?.(values)?.ratios ?? [],
-				loan: loanFor(current, values)
-			});
-		} catch {
-			return null;
-		}
-	});
+	const chartBars = $derived(breakdownBars(chartSummary, { skipDisplay: barMode === 'brrrr' }));
 	const unitRents = $derived(
 		Object.keys(values)
 			.filter((key) => /^unitRent\d+$/.test(key) && Number(values[key]) > 0)
@@ -871,14 +852,7 @@
 		const calc = method.calc;
 		if (!calc) return { state: 'idle', needs: [] };
 		const needs = calc.steps
-			.filter(
-				(s) =>
-					(!s.showIf || s.showIf(values)) &&
-					!s.canSkip &&
-					!s.options &&
-					s.key !== 'down' &&
-					!has(s.key)
-			)
+			.filter((s) => !s.canSkip && !s.options && s.key !== 'down' && !has(s.key))
 			.map((s) => s.label);
 		if (needs.length) return { state: 'idle', needs };
 		if (method.id === calculator.id) return { state: good ? 'works' : 'fails', needs: [] };
@@ -962,11 +936,10 @@
 		pickOpen = member || useLook(key);
 	});
 
-	function investedText(calc, row) {
+	function investedText(calc) {
 		let base = cashIn;
 		try {
-			const f = row.cash ? null : calc?.figures?.(values);
-			const own = row.cash ?? f?.cashIn ?? f?.cash ?? f?.r?.cash;
+			const own = calc?.figures?.(values)?.cashIn;
 			if (Number.isFinite(own) && own > 0) base = own;
 		} catch {
 			base = cashIn;
@@ -1006,7 +979,7 @@
 			return {
 				label: 'Cash-on-Cash return',
 				value: row.value,
-				detail: investedText(calc, row)
+				detail: investedText(calc)
 			};
 		if (summary?.per?.includes('mo') && cashIn > 0)
 			return {
@@ -1016,29 +989,9 @@
 			};
 		return null;
 	}
-	const listOpen = $derived(!needsNow(missing, current.fields).length);
-	const listSummary = $derived.by(() => {
-		if (!asList || !listOpen) return null;
-		try {
-			return current.run(values);
-		} catch {
-			return null;
-		}
-	});
-	const listRatios = $derived.by(() => {
-		if (!listSummary) return [];
-		try {
-			return current.receipt?.(values)?.ratios ?? [];
-		} catch {
-			return [];
-		}
-	});
-	const NO_FIGURE = '–';
 	const listStats = $derived.by(() => {
-		const stat = (label, value, format, bad = value < 0) =>
-			listSummary && Number.isFinite(value)
-				? { label, value: formatValue(value, format), tone: bad ? 'down' : 'up' }
-				: { label, value: NO_FIGURE };
+		const open = !needsNow(missing, current.fields).length;
+		const rows = [];
 		if (isCash) {
 			const total = totalReturn({
 				cashFlow: r.cashFlow,
@@ -1047,32 +1000,46 @@
 				rate: deal.rate,
 				payment: r.mortgage
 			});
-			return [
-				stat('Cash flow a month', r.cashFlow, 'money'),
-				stat('Cash on cash', cashOnCash, 'percent'),
-				stat('Cap rate', capRate, 'percent'),
-				stat('Total ROI', total, 'percent')
-			];
+			rows.push(
+				{ label: 'Cash on cash', value: open ? formatValue(cashOnCash, 'percent') : '0%' },
+				{
+					label: `Cash flow (${money(open ? r.cashFlow * 12 : 0)}/yr)`,
+					value: money(open ? r.cashFlow : 0)
+				},
+				{ label: 'Total ROI', value: open ? formatValue(total, 'percent') : '0%', small: true },
+				{ label: 'Cap rate', value: open ? formatValue(capRate, 'percent') : '0%', small: true }
+			);
+			return rows;
 		}
-		const back = listSummary ? returnOf(methodId) : null;
-		const others = listRatios
-			.filter((row) => !/^cash.on.cash/i.test(row.label))
-			.slice(0, 2)
-			.map((row) => ({
-				...stat(row.label, row.value, row.format),
-				tone: row.value < 0 ? 'down' : ''
-			}));
-		return [
-			stat(
-				listSummary?.label ?? 'Result',
-				listSummary?.value,
-				listSummary?.format,
-				!listSummary?.up
-			),
-			stat(back?.label ?? (methodId === 'flip' ? 'ROI' : 'Cash on cash'), back?.value, 'percent'),
-			...others
-		];
+		const summary = (() => {
+			try {
+				return open ? current.run(values) : null;
+			} catch {
+				return null;
+			}
+		})();
+		const back = open ? returnOf(methodId) : null;
+		rows.push(
+			{
+				label: back?.label ?? (methodId === 'flip' ? 'ROI' : 'Cash on cash'),
+				value: back ? formatValue(back.value, 'percent') : '0%'
+			},
+			{
+				label: summary?.label ?? 'Result',
+				value: summary ? `${formatValue(summary.value, summary.format)}${summary.per ?? ''}` : '$0'
+			}
+		);
+		if (open && FIELDS.some((f) => f.key === 'rent') && capRateText)
+			rows.push({
+				label: 'Cap rate',
+				value: capRateText.replace(' cap rate', ''),
+				small: true
+			});
+		return rows;
 	});
+	const summaryFigure = $derived(
+		summaryNow ? formatValue(summaryNow.value, summaryNow.format) : ''
+	);
 
 	const nextField = $derived(missing[0] ?? null);
 
@@ -1208,7 +1175,6 @@
 				? `${money(g)}${f.suffix}`
 				: `${Math.round(g * 100) / 100}${f.suffix}`;
 		}
-		if ((raw === '' || raw == null) && f.example) return 'Optional';
 		if ((raw === '' || raw == null) && f.optional && f.placeholder)
 			return `${f.prefix === '$' ? '$' : ''}${f.placeholder}${f.suffix}`;
 		if (f.prefix === '$') return `${money(Number(raw) || 0)}${f.suffix}`;
@@ -1368,7 +1334,7 @@
 
 	function guessFor(f) {
 		if (f.options) return '';
-		if (f.guess || f.example) return '';
+		if (f.guess) return '';
 		if (f.key === 'tax') return String(Math.round(r.tax));
 		if (f.key === 'ins') return String(Math.round(r.ins));
 		return f.optional && f.placeholder ? String(f.placeholder) : '';
@@ -1439,12 +1405,14 @@
 	</span>
 {/snippet}
 
-{#snippet returnLine()}
+{#snippet returnBox()}
 	{#if returnStat}
 		<span class="quick__return" class:quick__return--down={returnStat.value < 0}>
 			<b>{formatValue(returnStat.value, 'percent')}</b>
-			{returnStat.label}
-			{returnStat.detail}
+			<span class="quick__return-words">
+				<span class="quick__return-label">{returnStat.label}</span>
+				<span class="quick__return-detail">{returnStat.detail}</span>
+			</span>
 		</span>
 	{/if}
 {/snippet}
@@ -1470,23 +1438,46 @@
 {/snippet}
 
 {#snippet resultFigure()}
-	{#if profit}
-		<div class="quick__profit">
-			<div class="quick__profit-main">
-				<span class="quick__profit-label">{profit.label}</span>
-				<span class="quick__big" class:quick__big--down={profit.value < 0}
-					><FlipNumber text={formatValue(profit.value, 'money')} />{#if profit.per}<span
-							class="quick__per">{profit.per}</span
-						>{/if}</span
-				>
-				{@render returnLine()}
-				{#if profit.sub}<span class="quick__meta">{profit.sub}</span>{/if}
-			</div>
-			<div class="quick__profit-side">
-				{@render david(resultGood)}
-				{@render seeResult()}
-			</div>
-		</div>
+	{#if ready && !isCash && summaryNow}
+		<span class="quick__headline">
+			<span class="quick__big" class:quick__big--down={summaryNow.value < 0}
+				><FlipNumber text={summaryFigure} /><span class="quick__per">
+					{summaryNow.per ?? ''}</span
+				></span
+			>
+			{@render david(summaryNow.value >= 0)}
+			{@render seeResult()}
+		</span>
+		{@render returnBox()}
+		{#if !chartBanner}
+			<span class="quick__change" class:quick__up={summaryNow.up}>
+				<FlipNumber
+					text={[summaryNow.label, summaryNow.note, capRateText].filter(Boolean).join(' · ')}
+				/>
+			</span>
+		{/if}
+	{:else if ready}
+		<span class="quick__headline">
+			<span class="quick__big" class:quick__big--down={!up}
+				><FlipNumber text="{up ? '' : '−'}{money(Math.abs(r.cashFlow))}" /><span class="quick__per">
+					/mo</span
+				></span
+			>
+			{@render david(up)}
+			{@render seeResult()}
+		</span>
+		{@render returnBox()}
+		{#if !chartBanner}
+			<span class="quick__change" class:quick__up={up}>
+				<FlipNumber
+					text={[`${up ? '+' : '−'}${money(Math.abs(r.cashFlow * 12))} a year`, capRateText]
+						.filter(Boolean)
+						.join(' · ')}
+				/>
+			</span>
+		{/if}
+	{:else}
+		<span class="quick__big"><FlipNumber text="$0" /><span class="quick__per"> /mo</span></span>
 	{/if}
 {/snippet}
 
@@ -1669,11 +1660,6 @@
 	<section class="quick__numbers" aria-label="Calculator">
 		{#if asList}
 			<QuickList
-				name={current.name}
-				pitch={current.pitch}
-				summary={listSummary}
-				ratios={listRatios}
-				missing={needsNow(missing, current.fields).map((f) => f.name)}
 				fields={FIELDS}
 				groups={current.fields ?? []}
 				loan={loanNow}
@@ -1878,7 +1864,7 @@
 		<ResultChart
 			{ready}
 			missing={missing.map((f) => f.name)}
-			{profit}
+			bars={chartBars}
 			mode={barMode}
 			facts={barFacts}
 			pick={rentalBest}
@@ -2342,35 +2328,15 @@
 		font-weight: 600;
 	}
 	.quick__big {
-		color: var(--rt-ink);
-		font-size: var(--rt-value-size);
-		line-height: var(--rt-value-line);
-		letter-spacing: var(--rt-value-tracking);
-		font-weight: var(--rt-weight-semibold);
-	}
-	.quick__profit {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--rt-space-4);
-		font-variant-numeric: tabular-nums;
-	}
-	.quick__profit-main {
-		flex: 1 1 14rem;
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-	}
-	.quick__profit-label {
-		color: var(--rt-ink-2);
-		font-size: var(--rt-paragraph-small-size);
-		line-height: var(--rt-paragraph-small-line);
-	}
-	.quick__profit-side {
-		display: flex;
-		align-items: center;
-		gap: var(--rt-space-3);
+		color: color-mix(
+			in oklch,
+			color-mix(in oklch, var(--rt-blue) 70%, var(--rt-up)) 85%,
+			var(--rt-ink)
+		);
+		font-size: calc(var(--rt-display-size) * 1.5);
+		line-height: calc(var(--rt-display-line) * 1.4);
+		font-weight: 600;
+		letter-spacing: -0.035em;
 	}
 	.quick__card-sample {
 		display: flex;
@@ -2380,6 +2346,12 @@
 		border-radius: var(--rt-space-4);
 		border: 2px dashed var(--rt-line);
 		align-items: center;
+	}
+	.quick__headline {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--rt-space-4);
 	}
 	.quick__david {
 		flex: none;
@@ -2394,6 +2366,15 @@
 		font-size: var(--rt-title-size);
 		letter-spacing: 0;
 		color: var(--rt-ink-2);
+	}
+	.quick__change {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--rt-space-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
+		font-weight: 600;
 	}
 	.quick__numbers :global(.today-rate) {
 		margin-top: var(--rt-space-4);
@@ -2855,16 +2836,45 @@
 		color: var(--rt-error);
 	}
 	.quick__return {
-		color: var(--rt-ink-2);
-		font-size: var(--rt-paragraph-small-size);
-		line-height: var(--rt-paragraph-small-line);
+		display: flex;
+		align-items: center;
+		align-self: stretch;
+		gap: var(--rt-space-3);
+		padding: var(--rt-space-3) var(--rt-space-4);
+		border: 2px solid var(--rt-up);
+		border-radius: var(--rt-radius-well);
+		background: color-mix(in srgb, var(--rt-up) 10%, var(--rt-paper));
+		box-shadow: var(--rt-shadow-lift);
+		color: var(--rt-ink);
+	}
+	.quick__return--down {
+		border-color: var(--rt-error);
+		background: color-mix(in srgb, var(--rt-error) 10%, var(--rt-paper));
 	}
 	.quick__return b {
 		color: var(--rt-up);
+		font-size: var(--rt-value-size);
+		line-height: var(--rt-value-line);
+		letter-spacing: var(--rt-value-tracking);
 		font-weight: var(--rt-weight-semibold);
+		font-variant-numeric: tabular-nums;
 	}
 	.quick__return--down b {
 		color: var(--rt-error);
+	}
+	.quick__return-words {
+		display: flex;
+		flex-direction: column;
+	}
+	.quick__return-label {
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-weight-semibold);
+	}
+	.quick__return-detail {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 	}
 	.quick__methods {
 		grid-area: methods;
@@ -3011,6 +3021,9 @@
 		color: var(--rt-ink-2);
 		font-weight: 400;
 		letter-spacing: 0;
+	}
+	.quick__up {
+		color: var(--rt-up);
 	}
 	.quick__pad {
 		grid-area: pad;
@@ -3631,7 +3644,7 @@
 	}
 	@media (min-width: 1024px) {
 		.quick--list {
-			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
 			grid-template-areas: 'methods methods' 'display display' 'numbers top' 'numbers ideas';
 			grid-template-rows: auto auto auto 1fr;
 		}

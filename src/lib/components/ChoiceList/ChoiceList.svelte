@@ -7,7 +7,6 @@
 		selected = [],
 		multiple = false,
 		layout = 'wrap',
-		size = 'default',
 		loading = false,
 		label,
 		onpick
@@ -16,7 +15,7 @@
 	const LOADING_OPTIONS = 3;
 </script>
 
-<div class="rt-choices rt-choices--{layout} rt-choices--{size}" role="group" aria-label={label}>
+<div class="rt-choices rt-choices--{layout}" role="group" aria-label={label}>
 	{#if loading}
 		{#each { length: LOADING_OPTIONS }, i (i)}
 			<span class="rt-choices__option"><Skeleton width="3rem" /></span>
@@ -31,7 +30,7 @@
 			onclick={() => onpick?.(option.id)}
 		>
 			<span>{option.label}</span>
-			{#if on && size !== 'small'}
+			{#if on}
 				<Icon name="check" size={16} stroke={2.4} />
 			{:else if multiple}
 				<Icon name="plus" size={16} />
@@ -72,19 +71,6 @@
 		transition:
 			background-color var(--rt-motion-press) ease-out,
 			color 120ms ease-out;
-	}
-	.rt-choices--small .rt-choices__option {
-		position: relative;
-		min-height: 2rem;
-		padding: var(--rt-space-1) var(--rt-space-3);
-		font-size: var(--rt-paragraph-small-size);
-		line-height: var(--rt-paragraph-small-line);
-		letter-spacing: var(--rt-paragraph-small-tracking);
-	}
-	.rt-choices--small .rt-choices__option::after {
-		content: '';
-		position: absolute;
-		inset: -0.25rem 0;
 	}
 	.rt-choices__option[aria-pressed='true'] {
 		background: var(--rt-ink);

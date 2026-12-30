@@ -104,19 +104,16 @@ export const section8CashFlowCalculator = {
 				{ value: 'owner', label: 'I do' }
 			]
 		},
-		{
-			...step(
-				'ua',
-				'Utility allowance',
-				`On your housing authority’s website. Skip it and we estimate about ${S8.uaShare * 100}% of fair market rent.`,
-				'What’s the utility allowance?',
-				'$',
-				'/mo',
-				'200',
-				true
-			),
-			guess: (values) => num(values.fmr) * S8.uaShare
-		},
+		step(
+			'ua',
+			'Utility allowance',
+			`On your housing authority’s website. Skip it and we estimate about ${S8.uaShare * 100}% of fair market rent.`,
+			'What’s the utility allowance?',
+			'$',
+			'/mo',
+			'200',
+			true
+		),
 		step(
 			'tax',
 			'Property tax',

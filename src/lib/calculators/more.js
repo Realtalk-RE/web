@@ -64,13 +64,12 @@ function irr(flows) {
 	return (lo + hi) / 2;
 }
 
-export const STRATEGIES = [
+const STRATEGIES = [
 	{ key: 'ltr', name: 'Long-term', fee: 0.08, hours: 2 },
 	{ key: 'mtr', name: 'Mid-term', fee: 0.15, hours: 8 },
 	{ key: 'str', name: 'Short-term', fee: 0.2, hours: 20 }
 ];
 const DEFAULT_OCCUPANCY = 65;
-export const NIGHTS_A_MONTH = 30.4;
 
 const strategyCalculator = {
 	id: 'rental-strategy',
@@ -231,7 +230,7 @@ const strategyCalculator = {
 				furnish: num(values.mtrFurnish)
 			},
 			str: {
-				gross: num(values.adr) * NIGHTS_A_MONTH * (occ / 100),
+				gross: num(values.adr) * 30.4 * (occ / 100),
 				opex: num(values.strOpex),
 				furnish: num(values.strFurnish)
 			}
@@ -346,7 +345,6 @@ const stepFor = (key) => strategyCalculator.steps.find((s) => s.key === key);
 function singleStrategy({ id, key, name, note, pitch, icon, money: moneyKeys, extra }) {
 	const s = STRATEGIES.find((x) => x.key === key);
 	const lower = s.name.toLowerCase();
-	const opexHint = `Property tax, insurance, utilities, internet and supplies${key === 'str' ? ', plus cleaning and booking fees' : ''}. Leave out the mortgage, management, HOA and repairs: those have their own boxes.`;
 	return {
 		id,
 		name,
@@ -360,9 +358,7 @@ function singleStrategy({ id, key, name, note, pitch, icon, money: moneyKeys, ex
 			stepFor('price'),
 			stepFor('down'),
 			stepFor('rate'),
-			...moneyKeys.map((k) =>
-				k === extra.out[0] ? { ...stepFor(k), hint: opexHint } : stepFor(k)
-			),
+			...moneyKeys.map(stepFor),
 			{
 				...stepFor('manage'),
 				hint: `Managers charge about ${Math.round(s.fee * 100)}% of the ${key === 'str' ? 'bookings' : 'rent'}. Self-managing also shows your hours.`
@@ -792,7 +788,6 @@ const btcfCalculator = {
 			appRate,
 			usesMarket: marketRate > BTCF.appreciation,
 			rentRate,
-			bracket: tr * 100,
 			bracketEstimated,
 			asIsEstimated,
 			downEstimated,
@@ -874,7 +869,7 @@ const btcfCalculator = {
 			cf > 0
 				? `Cash flow is only ${share}% of that; the rest comes from equity, appreciation, tax savings and the tenants paying down the loan.`
 				: `Cash flow alone comes to ${money(cf)} over the hold, so the wealth comes from equity, appreciation, tax savings and the tenants paying down the loan.`;
-		return `Held for ${f.t} years, this rental would build about ${money(f.total)} in wealth on ${money(f.cash)} of your cash. ${flowLine} We assumed ${f.appRate}% yearly appreciation (${f.usesMarket ? 'your market' : 'the national average'}), ${f.rentRate}% rent growth, ${BTCF.expenseGrowth}% expense growth and a ${f.bracket}% tax bracket. Not tax advice; ask your CPA how depreciation applies to you.`;
+		return `Held for ${f.t} years, this rental would build about ${money(f.total)} in wealth on ${money(f.cash)} of your cash. ${flowLine} We assumed ${f.appRate}% yearly appreciation (${f.usesMarket ? 'your market' : 'the national average'}), 3.5% rent growth, 3% expense growth and a 24% tax bracket. Not tax advice; ask your CPA how depreciation applies to you.`;
 	}
 };
 

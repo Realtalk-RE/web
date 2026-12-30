@@ -105,12 +105,8 @@ const card = (page, text) => page.locator('.rt-post-card').filter({ hasText: tex
 
 async function expectPostCount(page, path, count) {
 	const noun = count === 1 ? 'post' : 'posts';
-	if (path !== '/me/profile') {
-		const tab = (name) => page.getByRole('tab', { name, exact: true });
-		await tab('About').click();
-		await expect(page.getByText(`${count} ${noun}`, { exact: true })).toBeVisible();
-		return tab('Posts').click();
-	}
+	if (path !== '/me/profile')
+		return expect(page.getByText(`${count} ${noun}`, { exact: true })).toBeVisible();
 	const stat = page
 		.locator('.rt-profile-header__stat')
 		.filter({ has: page.getByRole('term').filter({ hasText: new RegExp(`^${noun}$`, 'i') }) });
