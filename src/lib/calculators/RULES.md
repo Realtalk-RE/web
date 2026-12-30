@@ -765,13 +765,13 @@ result, so the profit and the bars always add up.
   **Profit on paper**: the value after rehab minus everything it cost, before any sale, with the
   cash left in the deal under Important numbers. Better Than Cash Flow shows the total over the
   years held. A loss says Loss, in red.
-- **One bar chart** shows what comes out and what's left. The income stands full height, each
-  cost starts where the last one stopped, and the profit stands on the floor: Loan, Bills, Set
-  aside and Profit, or Purchase, Rehab, Fees and Profit on Flip and BRRRR. A loss hangs below
-  the floor in red. Better Than Cash Flow uses the same bars for the parts of its total.
-- The first time the chart is seen, and on a change of calculator, each cost slides off the
-  income bar into its place and the profit lands last. Typing doesn't replay it, and reduced
-  motion shows the finished chart.
+- **One bar** is the whole income, split by dollars into shades of blue: Loan, Bills, Set aside
+  and Profit, or Purchase, Rehab, Fees and Profit on Flip and BRRRR. The legend under it gives
+  each amount and its share of the income. On a loss the bar is the costs, and a red line under
+  its end marks what the income could not pay. Better Than Cash Flow splits its total.
+- The first time the bar is seen, and on a change of calculator, it sweeps in as one piece, then
+  splits, and the profit lands last. Typing doesn't replay it, and reduced motion shows the
+  finished bar.
 - **Over time** still compares strategies against market history.
 
 ## Drag the price (after the result)

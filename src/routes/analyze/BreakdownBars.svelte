@@ -1,7 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { money } from '#lib/components/Calculator/cashFlow.js';
-	import { flowSteps } from './profitModel.js';
+	import { barParts } from './profitModel.js';
 
 	let { view, units = [], mode = 'rent', facts = null } = $props();
 
@@ -45,16 +45,15 @@
 		units.length > 1 ? units.map((unit) => `${unit.label} ${money(unit.amount)}`).join(' + ') : ''
 	);
 	const detail = $derived([unitSum, source].filter(Boolean).join(' · '));
-	const chart = $derived(flowSteps(view));
+	const bar = $derived(barParts(view));
 	const percent = (share) => `${share >= 10 ? Math.round(share) : share.toFixed(1)}%`;
-	const TAKES = new Set(['income', 'profit']);
-	const amountOf = (step) => `${view.adds || TAKES.has(step.key) ? '' : '−'}${money(step.amount)}`;
+	const amountOf = (part) => `${part.key === 'loss' ? '−' : ''}${money(part.amount)}`;
 
-	let bars = $state();
+	let chart = $state();
 	let stage = $state('still');
 
 	onMount(() => {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (!chart || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		stage = 'waiting';
 		const watcher = new IntersectionObserver(
 			([entry]) => {
@@ -64,15 +63,16 @@
 			},
 			{ threshold: 0.5 }
 		);
-		watcher.observe(bars);
+		watcher.observe(chart);
 		return () => watcher.disconnect();
 	});
 </script>
 
 <div class="stack">
 	<div>
-		<p class="stack__title">
-			{view.adds ? 'What adds up to it' : 'What comes out, and what’s left'}
+		<p class="stack__income">
+			<span>{view.income.label}</span>
+			<b>{money(view.income.amount)}<span class="stack__per">{view.per}</span></b>
 		</p>
 		{#if detail}<p class="stack__source">{detail}</p>{/if}
 	</div>
@@ -98,28 +98,40 @@
 			</p>
 		</div>
 	{/if}
-	<dl
-		class="stack__bar stack__bar--{stage}"
-		style:--zero="{chart.zero}%"
-		style:--count={chart.steps.length}
-		bind:this={bars}
-	>
-		{#each chart.steps as step, i (step.key)}
-			<div class="stack__item stack__item--{step.key}" style:--i={i}>
-				<dt>{step.label}</dt>
-				<dd class="stack__track">
-					<span
-						class="stack__segment"
-						style:top="{step.start}%"
-						style:height="{step.height}%"
-						aria-hidden="true"
-					></span>
-					<b class="stack__amount" style:top="{step.start}%">{amountOf(step)}</b>
-				</dd>
-				<dd class="stack__share">{percent(step.share)}</dd>
+	{#if bar.segments.length}
+		<div
+			class="stack__chart stack__chart--{stage}"
+			style:--count={bar.segments.length}
+			bind:this={chart}
+		>
+			<div aria-hidden="true">
+				<div class="stack__bar">
+					{#each bar.segments as part, i (part.key)}
+						<span
+							class="stack__segment stack__tone--{part.key}"
+							style:flex-grow={part.width}
+							style:--i={i}
+						></span>
+					{/each}
+				</div>
+				{#if bar.uncovered}
+					<span class="stack__uncovered" style:width="{bar.uncovered}%"></span>
+				{/if}
 			</div>
-		{/each}
-	</dl>
+			<dl class="stack__legend">
+				{#each view.parts as part, i (part.key)}
+					<div class="stack__item" style:--i={i}>
+						<span class="stack__dot stack__tone--{part.key}" aria-hidden="true"></span>
+						<dt>{part.label}</dt>
+						<dd class="stack__amount" class:stack__amount--loss={part.key === 'loss'}>
+							{amountOf(part)}
+						</dd>
+						<dd class="stack__share">{percent(part.share)}</dd>
+					</div>
+				{/each}
+			</dl>
+		</div>
+	{/if}
 	{#if notes.length}
 		<ul class="stack__notes">
 			{#each notes as note (note)}<li>{note}</li>{/each}
@@ -140,94 +152,117 @@
 	.stack :is(p, dl, dd) {
 		margin: 0;
 	}
-	.stack__title {
+	.stack__income {
+		display: flex;
+		align-items: baseline;
+		gap: var(--rt-space-2);
+		color: var(--rt-ink-2);
+	}
+	.stack__income b {
+		color: var(--rt-ink);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
 		font-weight: var(--rt-weight-semibold);
+	}
+	.stack__per {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		font-weight: var(--rt-weight-regular);
 	}
 	.stack__source,
 	.stack__share {
 		color: var(--rt-ink-2);
 	}
-	.stack__bar {
-		--gap: var(--rt-space-2);
-		--step: 240ms;
-		--lead: 520ms;
-		display: grid;
-		grid-template-columns: repeat(var(--count), minmax(3.25rem, 1fr));
-		gap: var(--gap);
-		padding-top: var(--rt-space-5);
-		overflow-x: auto;
-		overflow-y: hidden;
-	}
-	.stack__item {
-		--tone: var(--rt-ink-2);
+	.stack__chart {
+		--sweep: 520ms;
+		--step: 180ms;
 		display: flex;
 		flex-direction: column;
-		min-width: 0;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		text-align: center;
+		gap: var(--rt-space-4);
 	}
-	.stack__item dt {
-		order: 1;
-		padding-top: var(--rt-space-2);
-	}
-	.stack__share {
-		order: 2;
-	}
-	.stack__track {
+	.stack__bar {
 		position: relative;
-		height: calc(var(--rt-space-8) * 3);
-	}
-	.stack__track::before {
-		content: '';
-		position: absolute;
-		inset: var(--zero) calc(var(--gap) * -1) auto 0;
-		border-top: 1px solid var(--rt-line);
-	}
-	.stack__item:last-child .stack__track::before {
-		right: 0;
+		display: flex;
+		gap: 2px;
+		height: var(--rt-space-7);
 	}
 	.stack__segment {
-		position: absolute;
-		inset-inline: 0;
-		min-height: 2px;
+		flex: 1 1 0;
+		min-width: 2px;
 		border-radius: var(--rt-space-1);
 		background: var(--tone);
 	}
-	.stack__amount {
-		position: absolute;
-		inset-inline: 0;
-		translate: 0 calc(-100% - var(--rt-space-1));
-		background: var(--rt-paper);
+	.stack__segment:first-child {
+		border-start-start-radius: var(--rt-space-3);
+		border-end-start-radius: var(--rt-space-3);
+	}
+	.stack__segment:last-child {
+		border-start-end-radius: var(--rt-space-3);
+		border-end-end-radius: var(--rt-space-3);
+	}
+	.stack__uncovered {
+		display: block;
+		height: var(--rt-space-1);
+		margin: var(--rt-space-1) 0 0 auto;
+		border-radius: var(--rt-space-1);
+		background: var(--rt-error);
+	}
+	.stack__legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--rt-space-2) var(--rt-space-5);
+	}
+	.stack__item {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-2);
 		white-space: nowrap;
+	}
+	.stack__item dt,
+	.stack__share {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+	}
+	.stack__dot {
+		width: var(--rt-space-3);
+		height: var(--rt-space-3);
+		border-radius: var(--rt-radius-pill);
+		background: var(--tone);
+	}
+	.stack__amount {
 		font-weight: var(--rt-weight-semibold);
 	}
-	.stack__item--income {
-		--tone: var(--rt-ink);
+	.stack__amount--loss {
+		color: var(--rt-error);
 	}
-	.stack__item:is(.stack__item--loan, .stack__item--buy, .stack__item--pillar-1) {
-		--tone: var(--rt-blue);
+	.stack__tone--loan,
+	.stack__tone--buy,
+	.stack__tone--pillar-1 {
+		--tone: var(--rt-map-ramp-end);
 	}
-	.stack__item:is(.stack__item--bills, .stack__item--rehab, .stack__item--pillar-2) {
-		--tone: var(--rt-gold-3);
-	}
-	.stack__item:is(.stack__item--profit, .stack__item--pillar-3) {
-		--tone: var(--rt-up);
-	}
-	.stack__item--pillar-4 {
+	.stack__tone--bills,
+	.stack__tone--rehab,
+	.stack__tone--pillar-3 {
 		--tone: var(--rt-map-ramp-3);
 	}
-	.stack__item--pillar-5 {
-		--tone: var(--rt-gold-4);
+	.stack__tone--reserve,
+	.stack__tone--fees,
+	.stack__tone--pillar-4 {
+		--tone: var(--rt-map-ramp-2);
 	}
-	.stack__item--loss {
+	.stack__tone--profit,
+	.stack__tone--pillar-2 {
+		--tone: var(--rt-cta);
+	}
+	.stack__tone--pillar-5 {
+		--tone: color-mix(in srgb, var(--rt-map-ramp-2) 50%, var(--rt-map-ramp-start));
+	}
+	.stack__tone--pillar-6 {
+		--tone: color-mix(in srgb, var(--rt-map-ramp-end) 55%, var(--rt-map-ramp-3));
+	}
+	.stack__tone--loss {
 		--tone: var(--rt-error);
-	}
-	.stack__item--profit .stack__amount {
-		color: var(--rt-up);
-	}
-	.stack__item--loss .stack__amount {
-		color: var(--rt-error);
 	}
 	.stack__gauge {
 		display: flex;
@@ -283,54 +318,58 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}
-	.stack__bar--waiting :is(.stack__segment, .stack__amount) {
+	.stack__chart--waiting {
 		opacity: 0;
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.stack__bar--playing .stack__segment {
-			animation: stack-peel 760ms var(--rt-motion-ease) both;
-			animation-delay: calc(var(--lead) + (var(--i) - 1) * var(--step));
-		}
-		.stack__bar--playing .stack__item--income .stack__segment {
-			transform-origin: bottom;
-			animation: stack-rise var(--lead) var(--rt-motion-ease) both;
-		}
-		.stack__bar--playing .stack__item--profit .stack__segment {
-			transform-origin: bottom;
+		.stack__chart--playing .stack__bar::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: var(--rt-space-3);
+			background: var(--rt-cta);
+			transform-origin: left;
 			animation:
-				stack-peel 760ms var(--rt-motion-ease) both,
-				stack-land 520ms ease-out;
-			animation-delay:
-				calc(var(--lead) + (var(--i) - 1) * var(--step)),
-				calc(var(--lead) + (var(--i) - 1) * var(--step) + 420ms);
+				stack-sweep var(--sweep) var(--rt-motion-ease-out) both,
+				stack-leave var(--rt-motion) ease-out forwards;
+			animation-delay: 0ms, calc(var(--sweep) + (var(--count) - 1) * var(--step));
 		}
-		.stack__bar--playing .stack__item--loss .stack__segment {
-			transform-origin: top;
-			animation-name: stack-rise;
+		.stack__chart--playing .stack__segment {
+			position: relative;
+			transform-origin: left;
+			animation: stack-sweep var(--rt-motion-slow) var(--rt-motion-ease-out) both;
+			animation-delay: calc(var(--sweep) + var(--i) * var(--step));
 		}
-		.stack__bar--playing .stack__amount {
-			animation: stack-tell var(--rt-motion) ease-out both;
-			animation-delay: calc(var(--lead) + (var(--i) - 1) * var(--step) + 420ms);
+		.stack__chart--playing .stack__tone--profit.stack__segment {
+			transform-origin: center;
+			animation:
+				stack-land 560ms ease-out both,
+				stack-show 1ms both;
+			animation-delay: calc(var(--sweep) + var(--i) * var(--step));
+		}
+		.stack__chart--playing .stack__item {
+			animation: stack-tell var(--rt-motion-slow) var(--rt-motion-ease) both;
+			animation-delay: calc(var(--sweep) + var(--i) * var(--step));
+		}
+		.stack__chart--playing .stack__uncovered {
+			transform-origin: right;
+			animation: stack-sweep var(--rt-motion-slow) var(--rt-motion-ease-out) both;
+			animation-delay: calc(var(--sweep) + var(--count) * var(--step));
 		}
 	}
-	@keyframes stack-rise {
+	@keyframes stack-sweep {
 		from {
-			transform: scaleY(0);
+			transform: scaleX(0);
 		}
 	}
-	@keyframes stack-peel {
-		0% {
+	@keyframes stack-show {
+		from {
 			opacity: 0;
-			translate: calc(var(--i) * (-100% - var(--gap)));
 		}
-		18% {
-			opacity: 1;
-			translate: calc(var(--i) * (-100% - var(--gap)));
-			animation-timing-function: var(--rt-motion-ease);
-		}
-		100% {
-			opacity: 1;
-			translate: 0;
+	}
+	@keyframes stack-leave {
+		to {
+			opacity: 0;
 		}
 	}
 	@keyframes stack-land {
@@ -339,15 +378,16 @@
 			scale: 1;
 		}
 		35% {
-			scale: 1.05 0.92;
+			scale: 1 1.25;
 		}
 		65% {
-			scale: 0.98 1.04;
+			scale: 1 0.92;
 		}
 	}
 	@keyframes stack-tell {
 		from {
 			opacity: 0;
+			translate: 0 var(--rt-space-2);
 		}
 	}
 </style>
