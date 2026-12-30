@@ -17,10 +17,10 @@ test('the feed gets a Greene Pill, loan consult, Mastermind, Spartan League and 
 		'guide',
 		'askDavid',
 		'btcf',
-		'books',
 		'management'
 	])
 		assert.equal(tiles[key]?.kind, 'promo', key);
+	assert.equal(tiles.books.kind, 'books');
 	assert.match(tiles.greenePill.data.cta.label, /Follow/);
 	assert.equal(tiles.greenePill.data.image, '/brand/greene-pill.jpg');
 });
@@ -51,8 +51,8 @@ test('every tile lands somewhere in the feed columns', () => {
 		'getaway',
 		'ask-david',
 		'better-than-cash-flow',
-		'davids-books',
 		'getaway-management'
 	])
 		assert.ok(keys.includes(`promo:${id}`), id);
+	assert.ok(keys.includes('books:davids-books'));
 });

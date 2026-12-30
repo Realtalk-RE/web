@@ -8,19 +8,18 @@
 	import CityRent from '#lib/market/CityRent.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import Toggle from '#lib/components/Toggle/Toggle.svelte';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { useClerkContext } from 'svelte-clerk';
 	import { signInHref } from '#lib/auth';
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
-	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import JumpBack from '#lib/components/JumpBack/JumpBack.svelte';
 	import MixedStream from './MixedStream.svelte';
 	import LiveBar from '#lib/live/LiveBar.svelte';
 	import LiveFeed from '#lib/live/LiveFeed.svelte';
-	import { addLive, dropLive, LIVE_MS, watchLive } from '#lib/live/live.svelte.js';
+	import { addLive, dropLive, live, LIVE_MS, watchLive } from '#lib/live/live.svelte.js';
 	import FeedCard from './FeedCard.svelte';
 	import FeedThread from './FeedThread.svelte';
 	import NewPostsPill from '#lib/components/NewPostsPill/NewPostsPill.svelte';
@@ -83,6 +82,8 @@
 		myAvatarSeed
 	} from '#lib/forums/api.js';
 	import { withMockPosts } from '#lib/forums/mockFeed.js';
+	import { arrivals, watchArrivals } from './arrivals.svelte.js';
+	import { CITIES_A_REQUEST, citiesToday, marketCards } from './marketCards.js';
 	import NewPost from '#lib/forums/NewPost.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
 	import FloatingAction from '#lib/components/FloatingAction/FloatingAction.svelte';
@@ -106,6 +107,8 @@
 	const FORUM_POSTS_LOADED = 40;
 	const RENT_ROWS = 6;
 	const MOST_NEW_ON_TOP = 5;
+	const TOP_WAIT_MS = 1500;
+	const openedAt = Date.now();
 	const YOUR_MARKET_HEIGHT = 520;
 	const LIVE_HEIGHT = 560;
 
@@ -141,6 +144,8 @@
 		betterGuests: null,
 		getaway: null,
 		makeover: null,
+		cities: [],
+		employers: [],
 		members: []
 	});
 
@@ -404,6 +409,7 @@
 			wins: server.wins.map((w) => card('win', w)),
 			property: propertyCard(server.betterGuests, server.getaway) ?? getawayTile(),
 			...promoTiles(now),
+			...marketCards(server.cities, server.employers),
 			makeover: makeoverCard(server.makeover),
 			fact: factCard(server.facts, interests.strategies, now),
 			deal: server.deal ? card('deal', server.deal) : null,
@@ -439,33 +445,78 @@
 			: leadWith(newCards, balanceEnds(foldColumns(columns, feedCount)))
 	);
 
-	const newPosters = $derived(
-		[...new Map(alerts.posts.map((n) => [n.actorHandle, n])).values()].map((n) => ({
-			handle: n.actorHandle,
-			avatarSrc: n.actorAvatar
-		}))
+	const showsPosts = $derived(!topic && showsDetail('forums'));
+	const justPosted = $derived.by(() => {
+		if (!showsPosts) return [];
+		const known = new Set(forumPosts.map((post) => post.id));
+		return live.posts.filter(
+			(post) =>
+				!post.mock && !post.mine && !known.has(post.id) && Date.parse(post.createdAt) > openedAt
+		);
+	});
+	const arrived = $derived(showsPosts ? [...justPosted, ...arrivals.posts] : []);
+	const waitingIds = $derived([
+		...new Set([...alerts.posts.map((n) => n.id), ...arrived.map((post) => post.id)])
+	]);
+	const newPosters = $derived([
+		...new Map(
+			[
+				...arrived.map((post) => ({ handle: post.handle, avatarSrc: post.avatarSrc })),
+				...alerts.posts.map((n) => ({ handle: n.actorHandle, avatarSrc: n.actorAvatar }))
+			]
+				.reverse()
+				.map((person) => [person.handle, person])
+		).values()
+	]);
+	const pillText = $derived(
+		waitingIds.length === 1 ? 'Show 1 post' : `Show ${waitingIds.length} posts`
 	);
 	const newPostsLabel = $derived(
-		alerts.posts.length === 1
-			? `1 new post from ${newPosters[0].handle}`
-			: `${alerts.posts.length} new posts from people you follow`
+		!alerts.posts.length
+			? pillText
+			: alerts.posts.length === 1
+				? `${pillText}, 1 new post from ${alerts.posts[0].actorHandle}`
+				: `${pillText}, ${alerts.posts.length} new posts from people you follow`
 	);
+	let revealing = $state(false);
+
+	async function scrollFeedsToTop() {
+		const feedsInside = [...document.querySelectorAll('[data-feeds-inside]')];
+		const behavior = reducedMotion() ? 'auto' : 'smooth';
+		for (const el of [window, ...feedsInside]) el.scrollTo({ top: 0, behavior });
+		const giveUpAt = performance.now() + TOP_WAIT_MS;
+		const atTop = () => window.scrollY < 1 && feedsInside.every((el) => el.scrollTop < 1);
+		while (!atTop() && performance.now() < giveUpAt)
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+	}
 
 	async function showNewPosts() {
-		const ids = alerts.posts.slice(0, MOST_NEW_ON_TOP).map((n) => n.id);
-		if (showsDetail('forums')) {
-			await loadFollowed();
-			newIds = ids.filter((id) => forumPosts.some((post) => post.id === id));
+		if (revealing) return;
+		revealing = true;
+		try {
+			const fromFollowed = alerts.posts.slice(0, MOST_NEW_ON_TOP).map((n) => n.id);
+			const fresh = arrived;
+			await Promise.all([
+				scrollFeedsToTop(),
+				fromFollowed.length && showsPosts ? loadFollowed() : null
+			]);
+			const freshIds = new Set(fresh.map((post) => post.id));
+			latestPosts = [...fresh, ...latestPosts.filter((post) => !freshIds.has(post.id))];
+			arrivals.posts = arrivals.posts.filter((post) => !freshIds.has(post.id));
+			const found = [...fromFollowed, ...freshIds].filter((id) =>
+				forumPosts.some((post) => post.id === id)
+			);
+			if (!showsPosts || !found.length) {
+				goto('/me/notifications');
+				return;
+			}
+			newIds = [...new Set([...found, ...newIds])];
+			if (fromFollowed.length) clearAlerts().catch(() => {});
+			await tick();
+			await scrollFeedsToTop();
+		} finally {
+			revealing = false;
 		}
-		if (!newIds.length) {
-			goto('/me/notifications');
-			return;
-		}
-		clearAlerts().catch(() => {});
-		await tick();
-		const behavior = reducedMotion() ? 'auto' : 'smooth';
-		for (const el of [window, ...document.querySelectorAll('[data-feeds-inside]')])
-			el.scrollTo({ top: 0, behavior });
 	}
 
 	function loadArticles() {
@@ -508,6 +559,10 @@
 		sources.loadBetterGuests().then(set('betterGuests'));
 		sources.loadGetawayPick().then(set('getaway'));
 		sources.loadMakeover().then(set('makeover'));
+		sources
+			.loadMarketSnapshots(citiesToday(untrack(() => interests)), CITIES_A_REQUEST)
+			.then(set('cities'));
+		sources.loadEmployers().then(set('employers'));
 		sources.listNewMembers().then(set('members'));
 	}
 
@@ -550,6 +605,7 @@
 
 	$effect(() => onMemberPulled(loadInterests));
 	$effect(() => (topic ? undefined : watchLive(LIVE_MS)));
+	$effect(() => (topic ? undefined : watchArrivals()));
 </script>
 
 <svelte:window bind:innerWidth={viewWidth} />
@@ -649,9 +705,7 @@
 			<header class="feed__head">
 				<SectionHead {title} level={1} size="display" />
 				<div class="feed__menu">
-					<SubMenu items={feedTopics} active={topic.id} label="Feed">
-						<TopicRail variant="nav" topics={feedTopics} active={topic.id} label="" />
-					</SubMenu>
+					<SubMenu items={feedTopics} active={topic.id} label="Feed" />
 				</div>
 			</header>
 		{/if}
@@ -679,9 +733,7 @@
 		{#if !topic}
 			<div class="feed__bar">
 				<div class="feed__topics">
-					<SubMenu items={feedTopics} active="all" label="Feed" extra={customizeMenu}>
-						<TopicRail variant="nav" topics={feedTopics} active="all" label="" />
-					</SubMenu>
+					<SubMenu items={feedTopics} active="all" label="Feed" extra={customizeMenu} />
 				</div>
 				<div class="feed__tools">
 					{#if canLink}{@render scrollTogether()}{/if}
@@ -702,9 +754,14 @@
 			</div>
 		{/if}
 
-		{#if !topic && !thread && alerts.posts.length}
+		{#if !topic && !thread && !revealing && waitingIds.length}
 			<div class="feed__new">
-				<NewPostsPill people={newPosters} label={newPostsLabel} onclick={showNewPosts} />
+				<NewPostsPill
+					people={newPosters}
+					label={newPostsLabel}
+					text={pillText}
+					onclick={showNewPosts}
+				/>
 			</div>
 		{/if}
 
@@ -1002,6 +1059,20 @@
 	.feed__new > :global(*) {
 		margin-bottom: var(--rt-space-3);
 		pointer-events: auto;
+	}
+	.feed__topics :global(.rt-sub-menu),
+	.feed__menu :global(.rt-sub-menu) {
+		display: flex;
+	}
+	@media (min-width: 768px) {
+		.feed__topics :global(.rt-sub-menu__filter),
+		.feed__menu :global(.rt-sub-menu__filter) {
+			display: none;
+		}
+	}
+	.feed__new :global(.rt-button) {
+		border-radius: var(--rt-radius-pill);
+		corner-shape: round;
 	}
 	.feed__compose > :global(.rt-post-composer) {
 		--rt-container-inset: var(--rt-gutter);

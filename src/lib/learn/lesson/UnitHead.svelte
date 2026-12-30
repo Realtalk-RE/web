@@ -48,7 +48,7 @@
 	@media (max-width: 767px) {
 		.unit-head {
 			position: sticky;
-			top: calc(var(--header-bottom, 0px) + var(--rt-space-2));
+			top: calc(var(--header-bottom, 0px) + var(--learn-bar-height, 0px) + var(--rt-space-2));
 			z-index: calc(var(--rt-z-raised) + 2);
 			align-items: center;
 			gap: 0;
