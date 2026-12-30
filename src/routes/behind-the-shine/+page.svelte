@@ -117,7 +117,7 @@
 	.shine {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: var(--rt-space-6);
 		max-width: var(--rt-width-read);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
@@ -139,7 +139,7 @@
 	.shine__form {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--rt-space-4);
 	}
 	.shine__head {
 		margin: 0 0 0.5rem;
@@ -158,5 +158,10 @@
 	}
 	.shine__list b {
 		font-weight: var(--rt-title-weight);
+	}
+	@media (min-width: 768px) {
+		.shine__form > :global(.rt-button) {
+			align-self: flex-start;
+		}
 	}
 </style>

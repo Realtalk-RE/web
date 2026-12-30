@@ -37,7 +37,7 @@
 	}
 </script>
 
-<Card>
+<Card padding="var(--rt-space-5)">
 	<form class="price-form" onsubmit={submit} novalidate>
 		<h2 class="price-form__title">Add what you paid</h2>
 		<p class="price-form__note">

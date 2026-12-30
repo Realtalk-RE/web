@@ -252,7 +252,7 @@
 				<b>Ready to start?</b>
 				<span>Add your first property to your Watchlist.</span>
 			</span>
-			<Button variant="primary" size="large" href="/watchlist"
+			<Button variant="primary" href="/watchlist"
 				>Start my pipeline <Icon name="arrow-right" size={20} /></Button
 			>
 		</div>
@@ -459,17 +459,21 @@
 	.board__guide-steps li {
 		display: flex;
 		align-items: center;
-		gap: var(--rt-space-2);
-		padding: var(--rt-space-1) var(--rt-space-2);
 		border-radius: var(--rt-radius-pill);
 		background: color-mix(in srgb, var(--stage-ink) 12%, transparent);
 	}
 	.board__guide-steps li :global(.rt-list-row) {
-		min-height: 0;
-		padding: 0;
+		min-height: 2.75rem;
+		padding: var(--rt-space-1) var(--rt-space-2);
+		border-radius: inherit;
 		font-size: inherit;
 		line-height: inherit;
 		color: var(--rt-ink);
+	}
+	@media (min-width: 1024px) {
+		.board__guide-steps li :global(.rt-list-row) {
+			min-height: 2rem;
+		}
 	}
 	.board__guide-steps li:hover {
 		background: color-mix(in srgb, var(--stage-ink) 22%, transparent);
