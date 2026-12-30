@@ -1,10 +1,11 @@
 <script>
 	import { page } from '$app/state';
+	import { onSite } from '#lib/seo/site.js';
 
 	let { title, description = '', path = undefined, noindex = false, jsonLd = null } = $props();
 
 	const fullTitle = $derived(title ? `${title} · RealTalk` : 'RealTalk');
-	const canonical = $derived(`${page.url.origin}${path ?? page.url.pathname}`);
+	const canonical = $derived(onSite(path ?? page.url.pathname));
 	const ld = $derived(
 		jsonLd
 			? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</` +
@@ -22,6 +23,7 @@
 	{/if}
 	<meta property="og:title" content={fullTitle} />
 	<meta name="twitter:title" content={fullTitle} />
+	<meta property="og:url" content={canonical} />
 	<link rel="canonical" href={canonical} />
 	{#if noindex}<meta name="robots" content="noindex" />{/if}
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->

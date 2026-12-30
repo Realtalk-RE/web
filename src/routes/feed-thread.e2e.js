@@ -137,7 +137,7 @@ test('a reply opens as its own post and back returns to the thread', async ({ pa
 	await expect(page).toHaveURL(new RegExp(`/forums/${REPLY}$`));
 	await page.goBack();
 	await expect(page).toHaveURL(new RegExp(`/forums/${HOT}$`));
-	await expect(page.getByText('Waiting for March')).toBeVisible();
+	await expect(page.getByText('Waiting for March', { exact: true })).toBeVisible();
 });
 
 test('people you follow show in the feed and light up the bell', async ({ page }) => {

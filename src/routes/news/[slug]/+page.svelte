@@ -1,9 +1,13 @@
 <script>
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import { signInHref } from '#lib/auth';
+	import Seo from '#lib/Seo.svelte';
+	import { BETA } from '#lib/beta.js';
+	import { articleData } from '#lib/seo/structuredData.js';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
 	import { untrack } from 'svelte';
+	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import { goto, beforeNavigate } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -49,9 +53,11 @@
 	import { loadMembershipPrices, planChart, plusBenefits } from '#lib/membershipPrices.js';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 
-	let article = $state(null);
+	let { data } = $props();
+
+	let article = $state(untrack(() => data.article));
 	let more = $state([]);
-	let loaded = $state(false);
+	let loaded = $state(untrack(() => !!data.article));
 	let error = $state('');
 	let shared = $state(false);
 	let gate = $state(null);
@@ -267,6 +273,10 @@
 			})
 			.catch((err) => (error = err instanceof Error ? err.message : 'Could not load this story.'))
 			.finally(() => (loaded = true));
+	});
+
+	$effect(() => {
+		void page.params.slug;
 		listArticles()
 			.then((list) => (more = list))
 			.catch(() => (more = []));
@@ -333,7 +343,7 @@
 	}
 
 	const viewport = viewportVariant();
-	const phone = $derived(viewport.variant === 'mobile');
+	const phone = $derived(browser ? viewport.variant === 'mobile' : data.phone);
 
 	const storyText = () =>
 		[
@@ -390,10 +400,13 @@
 	const confirmer = createConfirm();
 </script>
 
-<svelte:head>
-	<title>{article ? `${article.headline} — RealTalk` : 'RealTalk'}</title>
-	{#if article?.dek}<meta name="description" content={article.dek} />{/if}
-</svelte:head>
+<Seo
+	title={article?.headline ?? ''}
+	description={article?.dek ?? ''}
+	path={article?.href}
+	noindex={loaded && !article && !error}
+	jsonLd={article ? articleData(article, { free: BETA }) : null}
+/>
 
 {#snippet sponsorCard()}
 	{#if sponsor}

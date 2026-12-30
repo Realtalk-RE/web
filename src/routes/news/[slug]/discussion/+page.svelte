@@ -1,6 +1,7 @@
 <script>
 	import { page } from '$app/state';
 	import { signInHref } from '#lib/auth';
+	import Seo from '#lib/Seo.svelte';
 	import { goto } from '$app/navigation';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import ArticleDiscussion from '../ArticleDiscussion.svelte';
@@ -77,9 +78,10 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{article ? `Discussion: ${article.headline} — RealTalk` : 'RealTalk'}</title>
-</svelte:head>
+<Seo
+	title={article ? `Discussion: ${article.headline}` : ''}
+	path={article?.href ?? `/news/${page.params.slug}`}
+/>
 
 <div class="layout" class:layout--gated={gate}>
 	<main class="thread">

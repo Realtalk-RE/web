@@ -36,6 +36,9 @@
 
 	let { children } = $props();
 
+	const shareImage = $derived(page.data?.shareImage || '');
+	const shareType = $derived(page.data?.shareType || 'website');
+
 	const behindAuth = $derived(authLock.open > 0);
 
 	$effect(() => {
@@ -126,14 +129,15 @@
 	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 	<link rel="manifest" href="/site.webmanifest" />
 	<meta property="og:site_name" content="RealTalk" />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content={page.url.href} />
-	<meta property="og:image" content="{page.url.origin}/og-image.png" />
-	<meta property="og:image:width" content="1200" />
-	<meta property="og:image:height" content="630" />
-	<meta property="og:image:alt" content="Real deals. Real people. Real talk. — realtalk" />
+	<meta property="og:type" content={shareType} />
+	<meta property="og:image" content={shareImage || `${page.url.origin}/og-image.png`} />
+	{#if !shareImage}
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Real deals. Real people. Real talk. — realtalk" />
+	{/if}
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:image" content="{page.url.origin}/og-image.png" />
+	<meta name="twitter:image" content={shareImage || `${page.url.origin}/og-image.png`} />
 	<script async src="https://www.googletagmanager.com/gtag/js?id=G-GZN6WQEXPS"></script>
 	<script>
 		window.dataLayer = window.dataLayer || [];

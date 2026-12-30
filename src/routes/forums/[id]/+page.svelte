@@ -9,15 +9,37 @@
 	import FeedbackDone from '#lib/vault/FeedbackDone.svelte';
 	import { dealForPost } from '#lib/vault/deals.js';
 	import { browser } from '$app/environment';
+	import Seo from '#lib/Seo.svelte';
+	import { threadData } from '#lib/seo/structuredData.js';
+	import { threadDescription, threadTitle, worthIndexing } from '#lib/seo/thread.js';
+
+	let { data } = $props();
+
+	let latest = $state(null);
+	const post = $derived([latest, data.post].find((p) => p?.id === page.params.id) ?? null);
+	const replies = $derived(data.post?.id === page.params.id ? data.replies : []);
 
 	const deal = $derived(browser ? dealForPost(page.params.id) : null);
 
 	const home = () => goto(resolve('/'));
 </script>
 
+<Seo
+	title={post ? threadTitle(post) : 'Thread'}
+	description={post ? threadDescription(post) : ''}
+	noindex={!!post && !worthIndexing(post)}
+	jsonLd={post ? threadData(post, replies) : null}
+/>
+
 <main class="thread">
 	<FeedColumn title="Post" framed onback={home} backLabel="Back to the feed">
-		<ThreadView id={page.params.id} onback={home} />
+		<ThreadView
+			id={page.params.id}
+			seed={data.post}
+			seedReplies={data.replies}
+			onback={home}
+			onchange={(fresh) => (latest = fresh)}
+		/>
 		{#if deal}
 			<div class="thread__deal">
 				{#key deal.id}<FeedbackDone {deal} />{/key}

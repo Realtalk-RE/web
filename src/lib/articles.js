@@ -31,18 +31,18 @@ export function pictureOnThisSite(link, origin = globalThis.location?.origin) {
 	}
 }
 
-const withSitePicture = (part) =>
+const withSitePicture = (part, origin) =>
 	part?.image?.url
-		? { ...part, image: { ...part.image, url: pictureOnThisSite(part.image.url) } }
+		? { ...part, image: { ...part.image, url: pictureOnThisSite(part.image.url, origin) } }
 		: part;
 
-function toSections(body) {
+function toSections(body, origin) {
 	if (!Array.isArray(body)) return [];
 	return body
 		.filter((section) => Array.isArray(section?.parts))
 		.map((section) => ({
 			layout: section.layout ?? 'stack',
-			parts: section.parts.map(withSitePicture)
+			parts: section.parts.map((part) => withSitePicture(part, origin))
 		}));
 }
 
@@ -54,9 +54,9 @@ function coverImage(sections) {
 	return null;
 }
 
-function toArticle(a) {
+export function toArticle(a, origin) {
 	const slug = a.slug || slugFor(a.headline, a.id);
-	const body = toSections(a.body);
+	const body = toSections(a.body, origin);
 	const cover = coverImage(body);
 	return {
 		id: a.id,
@@ -111,7 +111,7 @@ export async function listArticles() {
 		if (!res.ok) throw new Error('Could not load articles.');
 		return res.json();
 	});
-	return (body.articles ?? []).map(toArticle);
+	return (body.articles ?? []).map((a) => toArticle(a));
 }
 
 const OUR_OWN_404 = 'article not found';

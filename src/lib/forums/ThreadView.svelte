@@ -23,17 +23,18 @@
 	import ReportButton from '#lib/forums/ReportButton.svelte';
 	import { COUNTER_PROMPT, isVerdict } from '#lib/calculators/reviewDeal.js';
 	import * as api from '#lib/forums/api.js';
+	import { threadTitle } from '#lib/seo/thread.js';
 	import { forumContext } from '#lib/forums/wall.js';
 	import { untrack } from 'svelte';
 
-	let { id, seed = null, onopen, onback, onchange, ondeleted } = $props();
+	let { id, seed = null, seedReplies = [], onopen, onback, onchange, ondeleted } = $props();
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
 
-	let post = $state(null);
-	let replies = $state([]);
-	let loading = $state(true);
+	let post = $state(untrack(() => (seed?.id === id ? seed : null)));
+	let replies = $state(untrack(() => (seed?.id === id ? seedReplies : [])));
+	let loading = $state(untrack(() => seed?.id !== id));
 	let repliesLoading = $state(false);
 	let error = $state('');
 	let notFound = $state(false);
@@ -262,7 +263,7 @@
 </script>
 
 <svelte:head>
-	<title>{post ? `${post.handle} on RealTalk` : 'Thread'} · RealTalk</title>
+	<title>{post ? threadTitle(post) : 'Thread'} · RealTalk</title>
 </svelte:head>
 
 {#snippet reportFor(p)}

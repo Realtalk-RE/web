@@ -29,6 +29,10 @@ The checks cannot see these, so check them yourself before any UI change:
 
 Every empty box a member fills in shows a suggested value in gray whenever we can work one out accurately (an estimate from their other answers, a typical figure for their market). They can keep the gray suggestion without typing, and Next works on it, or type their own. A suggestion never counts as their answer until they keep it, and a box with no accurate suggestion stays empty rather than showing a guess. This covers calculators, onboarding, forms and settings.
 
+## Search rule
+
+Stories and forum threads reach search engines and AI answers only if the first HTML holds the whole page. A page made from member or newsroom content loads it in `+page.server.js`, answers a missing item with a real 404, and passes a title, description and `jsonLd` to `src/lib/Seo.svelte`. Add its addresses to `src/routes/sitemap.xml/+server.js` and a check to `tests/first-html.e2e.js`, which reads pages without running scripts. Threads nobody has answered stay `noindex`.
+
 ## Page check
 
 `pnpm pages:check` opens every page at 390px and 1440px on the mock site, starting server-mock and web-mock itself if they are off. No UI change is done until it passes. Add new pages to the list in `scripts/check-pages.js`. When the owner reports a visual fault it missed, teach `scripts/page-faults.js` to catch it, with a planted example, in the same change as the fix.

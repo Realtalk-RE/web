@@ -49,6 +49,13 @@ async function proxyToApi({ request, url }) {
 	}
 }
 
+export function handleFetch({ event, request, fetch }) {
+	const visitor = event.request.headers.get('x-forwarded-for');
+	if (visitor && new URL(request.url).origin === event.url.origin)
+		request.headers.set('x-forwarded-for', visitor);
+	return fetch(request);
+}
+
 export async function handle({ event, resolve }) {
 	if (isResearch(event.url.pathname)) return serveResearch(event, apiOrigin());
 	if (event.url.pathname.startsWith(API_PREFIX)) return proxyToApi(event);
