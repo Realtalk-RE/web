@@ -246,7 +246,7 @@
 	}
 
 	.rt-trend-chart--large {
-		--rt-chart-height: 16rem;
+		--rt-chart-height: 17.5rem;
 	}
 
 	.rt-trend-chart__head {

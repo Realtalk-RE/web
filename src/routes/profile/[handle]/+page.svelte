@@ -11,6 +11,8 @@
 	import ReportButton from '#lib/forums/ReportButton.svelte';
 	import { me } from '#lib/forums/me.svelte.js';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
+	import { savedPost } from '#lib/forums/savedPost.js';
+	import { loadSaved } from '#lib/home/saved.svelte.js';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
 	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
@@ -72,6 +74,8 @@
 			status = 'error';
 		}
 	}
+
+	$effect(loadSaved);
 
 	$effect(() => {
 		const h = handle;
@@ -252,6 +256,7 @@
 		onview: () => api.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
+		...savedPost(p),
 		mine: p.mine,
 		divider: i < posts.length - 1,
 		onlike: () => toggleLike(p),

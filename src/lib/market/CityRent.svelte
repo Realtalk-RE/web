@@ -186,11 +186,12 @@
 
 <style>
 	.city-rent {
-		--city-rent-height: 20.125rem;
+		--city-rent-height: 23rem;
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		min-width: 0;
+		container-type: inline-size;
 	}
 	.city-rent__pick {
 		display: grid;
@@ -212,10 +213,7 @@
 	.city-rent__note a {
 		color: inherit;
 	}
-	@media (min-width: 768px) {
-		.city-rent {
-			--city-rent-height: 30.125rem;
-		}
+	@container (min-width: 40rem) {
 		.city-rent__pick {
 			grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
 			align-items: center;

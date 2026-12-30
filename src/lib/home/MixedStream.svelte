@@ -17,6 +17,7 @@
 	import { forumContext } from '#lib/forums/wall.js';
 	import { relativeTime, recordView } from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
+	import { savedPost } from '#lib/forums/savedPost.js';
 	import { pageAt, hasMoreAt } from './feedPaging.js';
 
 	const PRELOAD_BELOW_AND_CATCH_UP_ABOVE = '1000000px 0px 800px 0px';
@@ -138,6 +139,7 @@
 		shares: post.shares,
 		liked: post.myReaction === 'like',
 		reposted: post.reposted,
+		...savedPost(post),
 		divider: false,
 		onview: post.mock ? undefined : () => recordView(post.id),
 		onlike: () => onlike?.(post),

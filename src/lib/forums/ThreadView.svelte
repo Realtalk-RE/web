@@ -4,6 +4,8 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
+	import { savedPost } from '#lib/forums/savedPost.js';
+	import { loadSaved } from '#lib/home/saved.svelte.js';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
 	import SignInPrompt from '#lib/forums/SignInPrompt.svelte';
@@ -69,6 +71,8 @@
 			}
 		}
 	}
+
+	$effect(loadSaved);
 
 	$effect(() => {
 		void signedIn;
@@ -231,6 +235,7 @@
 		onview: p.mock ? undefined : () => api.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
+		...savedPost(p),
 		mine: p.mine,
 		onlike: () => toggleLike(p),
 		onrepost: () => toggleRepost(p),

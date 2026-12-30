@@ -390,6 +390,9 @@
 	}
 
 	.rt-masthead__row {
+		width: 100%;
+		max-width: var(--rt-width-max);
+		margin-inline: auto;
 		padding: 0 var(--rt-gutter);
 		box-sizing: border-box;
 		display: flex;

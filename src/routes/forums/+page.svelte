@@ -16,6 +16,8 @@
 	import SponsoredSlot from '#lib/ads/SponsoredSlot.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
+	import { savedPost } from '#lib/forums/savedPost.js';
+	import { loadSaved } from '#lib/home/saved.svelte.js';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
 	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
@@ -66,6 +68,8 @@
 	let notice = $state('');
 
 	let linkedDeal = $state('');
+	$effect(loadSaved);
+
 	$effect(() => {
 		const id = page.url.searchParams.get('deal');
 		if (!signedIn || !id || untrack(() => linkedDeal)) return;
@@ -348,6 +352,7 @@
 		onview: () => api.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
+		...savedPost(p),
 		mine: p.mine,
 		onlike: () => toggleLike(p),
 		onreply: () => toggleReplies(feed, p),
