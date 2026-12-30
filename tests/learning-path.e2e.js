@@ -71,9 +71,10 @@ for (const size of SIZES) {
 			await remember(page, { 'rt-member-journey': JSON.stringify(FLIPPER) });
 			await page.goto('/learn');
 			const path = buildPath(FLIPPER);
-			await expect(page.getByText(path.headline)).toBeVisible();
+			const phone = size.width < 768;
+			await expect(page.getByText(path.headline)).toBeVisible({ visible: !phone });
 			await expect(page.locator('.unit h2')).toHaveText(path.units.map((unit) => unit.title));
-			await expect(page.getByText('You want to flip homes')).toBeVisible();
+			await expect(page.getByText('You want to flip homes')).toBeVisible({ visible: !phone });
 			await expect(page.getByRole('link', { name: 'Change my answers' })).toBeVisible();
 			await expect(page.getByText(/Training mode|Learning mode|SYSTEM ONLINE/)).toHaveCount(0);
 			await expectNoSidewaysScroll(page);
@@ -112,7 +113,9 @@ for (const size of SIZES) {
 			await expect(page).toHaveURL(/\/learn$/);
 			await expect(page.getByRole('link', { name: `${first.name}, done` })).toBeVisible();
 			await expect(dock).toContainText(second.name);
-			await expect(page.getByText(/\b1 of \d+ lessons/)).toBeVisible();
+			await expect(page.getByText(/\b1 of \d+ lessons/)).toBeVisible({
+				visible: size.width >= 768
+			});
 		});
 	});
 }
@@ -135,23 +138,48 @@ test('the library is one plain list of subjects', async ({ page }) => {
 	await expectNoSidewaysScroll(page);
 });
 
-test('every subject row fits its list on a phone', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto('/learn');
-	const spill = (list) =>
-		page.locator(list).evaluateAll((lists) =>
-			lists.flatMap((el) => {
-				const edge = el.getBoundingClientRect().right + 1;
-				return [...el.querySelectorAll('.rt-course-row__link')]
-					.filter((row) => row.getBoundingClientRect().right > edge)
-					.map((row) => row.textContent);
-			})
-		);
-	await expect(page.locator('.subjects__list a').first()).toBeVisible();
-	expect(await spill('.subjects__list')).toEqual([]);
-	await page.getByRole('button', { name: 'Library' }).click();
-	await expect(page.locator('.paths a').first()).toBeVisible();
-	expect(await spill('.rt-course-group__rows')).toEqual([]);
+test.describe('Learn on a phone', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+
+	test('the path is only the unit, the steps and the start card', async ({ page }) => {
+		await page.goto('/learn');
+		const unit = page.locator('.unit').first();
+		await expect(unit.locator('.node').first()).toBeVisible();
+		await expect(page.locator('.subjects')).toBeHidden();
+		await expect(page.locator('.path__line').first()).toBeHidden();
+		const disc = await unit.locator('.node__button').first().boundingBox();
+		const label = await unit.locator('.node__label').first().boundingBox();
+		expect(label.x).toBeGreaterThanOrEqual(disc.x + disc.width);
+		const second = await unit.locator('.node__button').nth(1).boundingBox();
+		expect(second.y).toBeGreaterThan(disc.y + disc.height);
+
+		await page.waitForTimeout(600);
+		await page.mouse.move(195, 420);
+		await page.mouse.wheel(0, 120);
+		await page.waitForTimeout(400);
+		const head = await unit.locator('.unit-head').boundingBox();
+		const bar = await page.locator('.site-header:visible').boundingBox();
+		expect(Math.round(head.y - (bar.y + bar.height))).toBe(8);
+	});
+
+	test('the library shows one section at a time with every row in line', async ({ page }) => {
+		await page.goto('/learn');
+		await page.getByRole('button', { name: 'Library' }).click();
+		const tiles = page.getByRole('navigation', { name: 'Library sections' }).getByRole('link');
+		const groups = page.locator('.group');
+		await expect(tiles).toHaveCount(await groups.count());
+		for (let i = 0; i < (await tiles.count()); i += 1) {
+			await tiles.nth(i).click();
+			await expect(groups.locator('visible=true').locator('h2')).toHaveCount(1);
+			await expect(groups.nth(i)).toBeVisible();
+			for (const row of await groups.nth(i).locator('.rt-course-row__link').all()) {
+				const box = await row.boundingBox();
+				expect(Math.round(box.x)).toBe(16);
+				expect(Math.round(box.x + box.width)).toBe(374);
+			}
+		}
+		await expectNoSidewaysScroll(page);
+	});
 });
 
 test('old training and Learn tab links open Learn', async ({ page }) => {

@@ -18,6 +18,7 @@
 	{disclaimer}
 	done={doneCount(subjectId, topics)}
 	total={topics.length}
+	pinned
 >
 	{#snippet back()}
 		<Button variant="ghost" size="compact" href="/learn">

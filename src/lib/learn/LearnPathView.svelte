@@ -5,9 +5,9 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import CourseRow from '#lib/components/CourseRow/CourseRow.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
-	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import LearnPath from '#lib/learn/lesson/LearnPath.svelte';
 	import LessonDock from '#lib/learn/lesson/LessonDock.svelte';
+	import UnitHead from '#lib/learn/lesson/UnitHead.svelte';
 	import PathFrame from '#lib/learn/lesson/PathFrame.svelte';
 	import LessonArt from '#lib/learn/lesson/iso/LessonArt.svelte';
 	import {
@@ -61,14 +61,6 @@
 	description="Your real estate learning path: short interactive lessons picked from your goals, your experience and what you want to invest in."
 />
 
-{#snippet unitHead(number, title, reason)}
-	<header class="unit__head">
-		<p class="unit__number">Unit {number}</p>
-		<SectionHead {title} level={2} />
-		<p class="unit__reason">{reason}</p>
-	</header>
-{/snippet}
-
 <PathFrame
 	back={switcher}
 	name="Your learning path"
@@ -91,7 +83,7 @@
 		<div class="climb" bind:this={climb}>
 			{#each path.units as unit, i (unit.id)}
 				<section class="unit" aria-label={unit.title}>
-					{@render unitHead(i + 1, unit.title, unit.reason)}
+					<UnitHead eyebrow="Unit {i + 1}" title={unit.title} reason={unit.reason} />
 					<LearnPath
 						topics={unit.lessons}
 						label="{unit.title} lessons"
@@ -111,15 +103,11 @@
 				started={done > 0}
 			/>
 		{:else}
-			<p class="finished" role="status">You finished your path. Pick any subject below.</p>
+			<p class="finished" role="status">You finished your path. Pick any subject in the Library.</p>
 		{/if}
 	{:else}
 		<div class="unit" role="status" aria-label="Loading your path" aria-busy="true">
-			<header class="unit__head">
-				<p class="unit__number">Unit 1</p>
-				<div class="unit__title"><Skeleton width="12rem" /></div>
-				<div class="unit__reason"><Skeleton width="16rem" /></div>
-			</header>
+			<UnitHead eyebrow="Unit 1" loading />
 			<LearnPath loading={MAX_LESSONS} dock={false} rise />
 		</div>
 	{/if}
@@ -156,33 +144,8 @@
 		flex-direction: column-reverse;
 		gap: var(--rt-space-3);
 	}
-	.unit__head {
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-1);
-	}
-	.unit__number,
-	.unit__title,
-	.unit__reason,
 	.finished {
 		margin: 0;
-	}
-	.unit__number {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: 600;
-		color: var(--rt-blue-text);
-	}
-	.unit__title,
-	.unit__reason {
-		min-height: 1lh;
-	}
-	.unit__title {
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-	}
-	.unit__reason,
-	.finished {
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		color: var(--rt-ink-2);
@@ -210,6 +173,18 @@
 	@media (min-width: 1024px) {
 		.subjects__list {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 767px) {
+		.climb,
+		.unit {
+			flex-direction: column;
+		}
+		.climb {
+			gap: var(--rt-space-5);
+		}
+		.subjects {
+			display: none;
 		}
 	}
 </style>

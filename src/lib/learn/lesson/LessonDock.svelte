@@ -101,6 +101,29 @@
 		);
 		translate: -110% 0;
 	}
+	@media (max-width: 767px) {
+		.dock {
+			z-index: calc(var(--rt-z-raised) + 3);
+			gap: var(--rt-space-4);
+			border: 2px solid var(--rt-line);
+			background: var(--rt-paper);
+		}
+		.dock__art,
+		.dock__eyebrow {
+			display: none;
+		}
+		.dock__title {
+			font-size: var(--rt-title-size);
+			line-height: var(--rt-title-line);
+			text-align: center;
+			white-space: normal;
+		}
+		.shine :global(.rt-button) {
+			height: 3rem;
+			font-size: var(--rt-body-size);
+			line-height: var(--rt-body-line);
+		}
+	}
 	@media (min-width: 768px) {
 		.dock {
 			flex-direction: row;

@@ -21,6 +21,8 @@
 
 	const SWAY = [0, 1, 1.4, 1, 0, -1, -1.4, -1];
 	const ROW = 10;
+	const LANE = [40, 32, 24, 32];
+	const laneOf = (i) => `${LANE[i % LANE.length]}%`;
 	let ready = $state(false);
 
 	onMount(() => {
@@ -80,7 +82,13 @@
 		</svg>
 
 		{#each { length: loading }, i (i)}
-			<li class="node" style:--x="{xOf(i)}%" style:--y={slotOf(i)} style:--i={i}>
+			<li
+				class="node"
+				style:--x="{xOf(i)}%"
+				style:--lane={laneOf(i)}
+				style:--y={slotOf(i)}
+				style:--i={i}
+			>
 				<span class="node__button"><Skeleton kind="block" width="7.5rem" height="4.75rem" /></span>
 				<span class="node__label"><Skeleton width="7rem" /></span>
 			</li>
@@ -90,6 +98,7 @@
 			<li
 				class="node node--{state}"
 				style:--x="{xOf(i)}%"
+				style:--lane={laneOf(i)}
 				style:--y={slotOf(i)}
 				style:--i={i}
 				style:--room="{roomOf(i)}cqi"
@@ -107,6 +116,13 @@
 								cy="44"
 								rx="58"
 								ry="26"
+							/>{/if}
+						{#if state === 'next'}<ellipse
+								class="plat__halo"
+								cx="60"
+								cy="40"
+								rx="68"
+								ry="36"
 							/>{/if}
 						<path class="plat__side" d="M6,32 v12 a54,24 0 0 0 108,0 v-12 z" />
 						<ellipse class="plat__top" cx="60" cy="32" rx="54" ry="24" />
@@ -246,6 +262,12 @@
 	.plat__glow {
 		fill: color-mix(in srgb, var(--rt-blue) 55%, transparent);
 		filter: blur(0.75rem);
+	}
+	.plat__halo {
+		display: none;
+		fill: none;
+		stroke: color-mix(in srgb, var(--rt-blue) 70%, var(--rt-paper));
+		stroke-width: 6;
 	}
 	.plat__pulse {
 		fill: none;
@@ -408,6 +430,102 @@
 	@keyframes bob {
 		50% {
 			translate: 0 -2.875rem;
+		}
+	}
+	@media (max-width: 767px) {
+		.path {
+			--row: 9.5rem;
+			--disc: 5rem;
+		}
+		.path__line,
+		.node__start,
+		.node--next::before,
+		.node--done .node__art,
+		.node--later .node__art,
+		.plat__glow {
+			display: none;
+		}
+		.plat__halo {
+			display: block;
+		}
+		.node {
+			left: calc(var(--lane) - var(--disc) / 2);
+			right: 0;
+			top: calc((var(--i) + 0.5) * var(--row));
+			translate: 0 -50%;
+			flex-direction: row;
+			gap: var(--rt-space-4);
+			width: auto;
+		}
+		.node__button {
+			flex: none;
+			width: var(--disc);
+			height: calc(var(--disc) * 0.63);
+		}
+		.node__button :global(.rt-skeleton) {
+			max-width: 100%;
+			max-height: 100%;
+		}
+		.node--later .node__button {
+			--top: var(--rt-line);
+			--side: color-mix(in srgb, var(--rt-ink-2) 55%, var(--rt-paper));
+			--ring: var(--rt-bar-muted);
+			--well: var(--rt-line);
+		}
+		.node--done .node__button {
+			--top: color-mix(in srgb, var(--rt-blue) 55%, var(--rt-on-cta));
+			--side: var(--rt-map-ramp-end);
+			--ring: color-mix(in srgb, var(--rt-blue) 35%, var(--rt-on-cta));
+			--well: color-mix(in srgb, var(--rt-blue) 75%, var(--rt-on-cta));
+		}
+		.node--next .node__button {
+			--side: var(--rt-map-ramp-end);
+		}
+		.node--next .node__label {
+			margin-left: var(--rt-space-2);
+		}
+		.node__art {
+			bottom: 1.5rem;
+		}
+		.node__art :global(svg) {
+			width: 3.5rem;
+			height: 3.5rem;
+		}
+		.node__check {
+			right: auto;
+			left: 50%;
+			bottom: auto;
+			top: 42%;
+			translate: -50% -50%;
+			background: none;
+			color: var(--rt-on-cta);
+			box-shadow: none;
+		}
+		.node__label {
+			flex: 1;
+			width: auto;
+			min-width: 0;
+			max-width: none;
+			padding: 0;
+			background: none;
+			white-space: normal;
+			align-items: flex-start;
+			text-align: left;
+			font-size: var(--rt-body-size);
+			line-height: var(--rt-body-line);
+		}
+		.node__label b {
+			font-weight: 400;
+			color: var(--rt-ink-2);
+		}
+		.node--next .node__label b {
+			color: var(--rt-ink);
+			font-weight: 600;
+		}
+		.node__read {
+			font-size: var(--rt-meta-size);
+			line-height: var(--rt-meta-line);
+			padding-block: var(--rt-space-1);
 		}
 	}
 </style>

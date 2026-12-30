@@ -32,6 +32,7 @@ export const PATHS = [
 	{
 		id: 'foundations',
 		name: 'Investing foundations',
+		short: 'Basics',
 		note: 'The words, the money and the economy behind every deal',
 		icon: 'growth',
 		subjects: [
@@ -46,6 +47,7 @@ export const PATHS = [
 	{
 		id: 'strategy',
 		name: 'Strategy and growth',
+		short: 'Strategy',
 		note: 'Pick a way to invest, then build a portfolio around it',
 		icon: 'layers',
 		subjects: [
@@ -60,6 +62,7 @@ export const PATHS = [
 	{
 		id: 'buying',
 		name: 'Find and buy',
+		short: 'Buying',
 		note: 'From picking a market to getting the keys',
 		icon: 'key',
 		subjects: [
@@ -76,6 +79,7 @@ export const PATHS = [
 	{
 		id: 'owning',
 		name: 'Own and protect',
+		short: 'Owning',
 		note: 'Build it, run it, insure it and keep what you earn',
 		icon: 'home',
 		subjects: ['construction', 'property-management', 'insurance', 'taxes', 'legal-and-protection']

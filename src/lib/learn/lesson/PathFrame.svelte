@@ -3,6 +3,7 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import LessonArt from './iso/LessonArt.svelte';
+	import UnitHead from './UnitHead.svelte';
 	import { progress } from './progress.svelte.js';
 
 	let {
@@ -14,6 +15,7 @@
 		done = 0,
 		total = 0,
 		loading = false,
+		pinned = false,
 		back,
 		action,
 		children,
@@ -54,7 +56,16 @@
 		</aside>
 
 		<div class="subject__path">
+			{#if pinned}
+				<div class="subject__pin">
+					<UnitHead eyebrow="{done} of {total} lessons" title={name} />
+				</div>
+			{/if}
 			{@render children?.()}
+			<div class="subject__end">
+				{#if disclaimer}<p class="subject__note">{disclaimer}</p>{/if}
+				{#if !loading}{@render action?.()}{/if}
+			</div>
 		</div>
 	</div>
 	{@render after?.()}
@@ -133,6 +144,48 @@
 		flex-direction: column;
 		gap: var(--rt-space-7);
 		min-width: 0;
+	}
+	.subject__pin,
+	.subject__end {
+		display: none;
+	}
+	@media (max-width: 767px) {
+		.subject {
+			gap: var(--rt-space-3);
+		}
+		.subject--back {
+			grid-template-areas: 'back' 'path';
+		}
+		.subject__back {
+			justify-content: center;
+		}
+		.subject__card {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		.subject__card > :global(:not(h1)) {
+			display: none;
+		}
+		.subject__path {
+			gap: var(--rt-space-5);
+		}
+		.subject__pin {
+			display: contents;
+		}
+		.subject__end {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: var(--rt-space-3);
+			text-align: center;
+		}
+		.subject__end:empty {
+			display: none;
+		}
 	}
 	@media (min-width: 768px) {
 		.subject__card {
