@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findCalculator } from '#lib/calculators/index.js';
 import { loanFor } from '#lib/calculators/loan.js';
-import { flowSteps, profitByYear, profitView } from '../../src/routes/analyze/profitModel.js';
+import { barParts, profitView } from '../../src/routes/analyze/profitModel.js';
 
 const values = {
 	taxState: 'OH',
@@ -59,7 +59,7 @@ for (const id of [
 			view.parts.reduce((sum, part) => sum + signed(part), 0),
 			view.income.amount
 		);
-		near(view.flow.in - view.flow.out, view.value);
+		near(view.income.amount - view.out, view.value);
 	});
 
 test('a losing rental shows a loss, and costs plus the loss still equal the rent', () => {
@@ -78,10 +78,10 @@ test('BRRRR profit is the value after rehab minus everything it cost', () => {
 	assert.equal(view.numbers[0].label, 'Cash left in the deal');
 });
 
-test('BRRRR without a rent has no profit line', () => {
+test('BRRRR without a rent still shows its profit on paper', () => {
 	const view = viewOf('brrrr', { ...values, rent: '' });
 	near(view.value, 45940);
-	assert.equal(view.line, null);
+	assert.ok(!view.numbers.some((row) => /a year$/.test(row.label)));
 });
 
 test('better than cash flow splits its total into its parts', () => {
@@ -90,28 +90,32 @@ test('better than cash flow splits its total into its parts', () => {
 		view.parts.reduce((sum, part) => sum + part.amount, 0),
 		view.value
 	);
-	assert.equal(view.flow, null);
+	assert.equal(view.adds, true);
 });
 
-test('the profit line adds the loan paid down on top of the cash kept', () => {
-	const line = profitByYear({ monthly: 100, loan: 135000, rate: 6.75, payment: 875.61 });
-	assert.equal(line.kept[10], 12000);
-	near(line.owned[10] - line.kept[10], 19844);
+test('the first year of loan paydown is listed', () => {
+	const row = viewOf('cash-flow').numbers.find((n) => /^Loan paid down/.test(n.label));
+	near(row.value, 1439);
 });
 
-test('each cost in the money flow starts where the last one ended', () => {
-	const steps = flowSteps(viewOf('cash-flow'));
-	assert.deepEqual([steps[0].key, steps[0].start, steps[0].end], ['income', 0, 100]);
-	assert.equal(steps[1].start, 0);
-	for (let i = 2; i < steps.length; i++) near(steps[i].start, steps[i - 1].end);
-	near(steps.at(-1).end, 100);
+test('the bar is the whole income, split by dollars', () => {
+	for (const id of ['cash-flow', 'flip']) {
+		const view = viewOf(id);
+		const { segments, uncovered } = barParts(view);
+		near(
+			segments.reduce((sum, part) => sum + part.width, 0),
+			100
+		);
+		for (const part of segments) near(part.width, (part.amount / view.income.amount) * 100);
+		assert.equal(segments.at(-1).key, 'profit');
+		assert.equal(uncovered, 0);
+	}
 });
 
-test('a loss in the money flow covers what the income could not pay', () => {
-	const steps = flowSteps(viewOf('cash-flow', { ...values, rent: '900' }));
-	const loss = steps.at(-1);
-	assert.equal(loss.key, 'loss');
-	near(loss.start, steps[0].end);
-	near(loss.end, 100);
-	near(steps.at(-2).end, 100);
+test('a loss marks the part of the costs the income could not pay', () => {
+	const view = viewOf('cash-flow', { ...values, rent: '900' });
+	const { segments, uncovered } = barParts(view);
+	const costs = segments.reduce((sum, part) => sum + part.amount, 0);
+	assert.ok(segments.every((part) => part.key !== 'loss'));
+	near(uncovered, ((costs - 900) / costs) * 100);
 });

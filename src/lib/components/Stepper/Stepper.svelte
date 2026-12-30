@@ -1,20 +1,29 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 
-	let { label = '', value = 'Any', onchange, min = 0, max = 8 } = $props();
+	let {
+		label = '',
+		value = 'Any',
+		onchange,
+		min = 0,
+		max = 8,
+		by = 1,
+		size = 'default',
+		format = (shown) => shown
+	} = $props();
 
 	const current = $derived(typeof value === 'number' ? value : 0);
 	const atMin = $derived(current <= min);
 	const atMax = $derived(current >= max);
 
 	function step(delta) {
-		const next = Math.min(max, Math.max(min, current + delta));
+		const next = Math.min(max, Math.max(min, current + delta * by));
 		if (next === current) return;
 		onchange?.(next);
 	}
 </script>
 
-<div class="rt-stepper" role="group" aria-label={label}>
+<div class="rt-stepper rt-stepper--{size}" role="group" aria-label={label}>
 	<span class="rt-stepper__label">{label}</span>
 	<div class="rt-stepper__controls">
 		<button
@@ -26,7 +35,7 @@
 		>
 			<Icon name="minus" size={16} />
 		</button>
-		<span class="rt-stepper__value" aria-live="polite">{value}</span>
+		<span class="rt-stepper__value" aria-live="polite">{format(value)}</span>
 		<button
 			type="button"
 			class="rt-stepper__button"
@@ -85,8 +94,27 @@
 		outline-offset: var(--rt-focus-offset);
 	}
 
+	.rt-stepper--small {
+		padding: var(--rt-space-1) 0;
+		font-size: var(--rt-paragraph-small-size);
+		line-height: var(--rt-paragraph-small-line);
+		letter-spacing: var(--rt-paragraph-small-tracking);
+	}
+	.rt-stepper--small .rt-stepper__controls {
+		gap: 0.5rem;
+	}
+	.rt-stepper--small .rt-stepper__button {
+		width: 1.75rem;
+		height: 1.75rem;
+	}
+	.rt-stepper--small .rt-stepper__button::after {
+		inset: -0.5rem -0.25rem;
+	}
+
 	.rt-stepper__value {
-		width: 2.5rem;
+		min-width: 2.5rem;
 		text-align: center;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 </style>
