@@ -47,7 +47,7 @@
 	let sentinel = $state(null);
 	let cursor = $state(0);
 	let run = 0;
-	let appliedKey = null;
+	let applied = null;
 	const finished = $derived(!hasMoreAt(items, cursor));
 	const coming = $derived.by(() => {
 		if (pending) return expected;
@@ -95,10 +95,19 @@
 
 	$effect(() => {
 		if (pending) return;
-		const key = items.map((item) => item.key).join('|');
+		const keys = items.map((item) => item.key);
 		untrack(() => {
-			if (key === appliedKey) return;
-			appliedKey = key;
+			const before = applied;
+			applied = keys;
+			const added = keys.length - (before?.length ?? 0);
+			if (before && added >= 0 && before.every((key, i) => key === keys[i + added])) {
+				if (!added) return;
+				if (before.length && started) {
+					shown = [...items.slice(0, added), ...shown];
+					cursor += added;
+					return;
+				}
+			}
 			run += 1;
 			cursor = 0;
 			shown = [];
