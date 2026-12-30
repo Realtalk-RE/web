@@ -1,4 +1,4 @@
-import { resolveCity } from '#lib/connect/cities.js';
+import { resolveCity } from '#lib/places/cities.js';
 
 export const LIVE_LIMIT = 40;
 const SNIPPET = 90;

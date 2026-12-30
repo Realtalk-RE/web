@@ -12,7 +12,8 @@ export const REDIRECTS = {
 	'/biggerpockets-business-podcast-20-the-questions-you-must-ask-every-potential-hire-with-david-greene':
 		'/podcasts',
 	'/blog': '/',
-	'/freebies': '/guides'
+	'/freebies': '/guides',
+	'/connect': '/people'
 };
 
 export function redirectFor(pathname) {

@@ -3,9 +3,9 @@
 On computers and tablets (768px and wider) the first tab in the header is **Menu**. Clicking it opens
 a column down the left side, under the header, and the page moves over to make room; clicking Menu
 again (or pressing Escape) closes it. It stays open while you move between pages. The column lists
-Map, Calculators, Deal funnel, Learn and Podcasts/Media as headings that open to show the specific
+People, Map, Calculators, Deal funnel, Learn and Podcasts/Media as headings that open to show the specific
 features under each, then a **More** group (Today's rates, Free guides, Ask David, Mentorship,
-People, What did you pay?, Manager reviews, How we check, RealTalk Plus, Send feedback), then a link
+What did you pay?, Manager reviews, How we check, RealTalk Plus, Send feedback), then a link
 to the whole site map. Feed is left out on purpose. Deal funnel holds the Deal
 pipeline with its five stages (Watchlist, Analyze, Offer, Escrow, Post closing, each linking to its
 stage on `/deals#<stage>`), My doors, Support services and Wishlist. The tab for the page you are on starts open; the rest start closed.
@@ -15,6 +15,11 @@ opens to Markets, Compare cities on the map, Discover markets, Compare markets a
 Recommends.
 
 On phones the menu button opens the slide-out drawer as before.
+
+**People** (`/people`) is the second tab. It replaced Connect, and `/connect` forwards to it.
+`?show=` picks a list (`following`, `agent`, `lender`, `contractor`, `manager`) and `?city=` keeps
+people within 100 miles of a city. Suggested for you matches the member's deals to nearby people in
+the roles their squad is missing. The rules are in `src/lib/people/people.js`.
 
 **Site map** (`/site-map`) is a link to the right of the search bar, not a tab. It opens a page that
 shows the same lists all at once, one column per tab, with the pages that fit no tab along the
