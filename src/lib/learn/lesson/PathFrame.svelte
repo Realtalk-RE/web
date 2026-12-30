@@ -112,7 +112,7 @@
 	}
 	.subject__facts {
 		list-style: none;
-		margin: var(--rt-space-2) 0 0;
+		margin: var(--rt-space-2) 0;
 		padding: 0;
 		display: flex;
 		flex-wrap: wrap;

@@ -353,7 +353,7 @@
 	.events__top {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-3);
+		gap: var(--rt-space-4);
 		min-width: 0;
 	}
 	.events__tools {
@@ -411,6 +411,11 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	@media (min-width: 768px) and (max-width: 1023px) {
+		.events__start {
+			justify-content: start;
+		}
+	}
 	@media (max-width: 1023px) {
 		.events__start {
 			grid-row: 2;

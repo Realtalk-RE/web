@@ -125,7 +125,6 @@
 	</div>
 {:else if failed}
 	<EmptyState
-		fill
 		icon="podcasts"
 		title="Episodes didn't load"
 		note="YouTube didn't answer. Try again in a minute."

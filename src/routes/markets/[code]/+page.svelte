@@ -227,20 +227,22 @@
 		</div>
 
 		<aside class="market__side" aria-label="About {market.name}">
-			<span class="market__avatar">
-				<Landmark name={market.landmark} size={18} />
-			</span>
-			<h2 class="market__title">{market.name}</h2>
-			<p class="market__blurb">
-				Stories, homes for sale and charts for {market.place}.
-				{#if feedLoaded}{feed.homeCount} homes for sale, {feed.priceCuts} with a price cut.{/if}
-			</p>
-			<Button
-				variant={subscribed ? 'outline' : 'primary'}
-				onclick={() => toggleSubscription(market.code)}
-			>
-				{subscribed ? 'Subscribed' : 'Subscribe'}
-			</Button>
+			<div class="market__about">
+				<span class="market__avatar">
+					<Landmark name={market.landmark} size={18} />
+				</span>
+				<h2 class="market__title">{market.name}</h2>
+				<p class="market__blurb">
+					Stories, homes for sale and charts for {market.place}.
+					{#if feedLoaded}{feed.homeCount} homes for sale, {feed.priceCuts} with a price cut.{/if}
+				</p>
+				<Button
+					variant={subscribed ? 'outline' : 'primary'}
+					onclick={() => toggleSubscription(market.code)}
+				>
+					{subscribed ? 'Subscribed' : 'Subscribe'}
+				</Button>
+			</div>
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 			<div
 				class="market__map"
@@ -312,6 +314,7 @@
 	}
 	.market__feed,
 	.market__side,
+	.market__about,
 	.market__chart {
 		display: flex;
 		flex-direction: column;
@@ -401,6 +404,12 @@
 		}
 		.market__side {
 			position: static;
+		}
+		.market__about {
+			display: none;
+		}
+		.market__side > :global(.rt-button) {
+			align-self: flex-start;
 		}
 	}
 	@media (max-width: 767px) {

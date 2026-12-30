@@ -3463,8 +3463,12 @@
 		.quick--intro .quick__ideas {
 			display: none;
 		}
+		.quick--intro {
+			grid-template-areas: 'methods' 'display' 'pad';
+			gap: var(--rt-space-6);
+		}
 		.quick--intro .quick__pad {
-			min-height: calc(100dvh - 12rem);
+			min-height: min(calc(100dvh - 12rem), 36rem);
 			justify-content: center;
 		}
 		.quick {

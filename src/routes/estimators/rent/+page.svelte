@@ -170,7 +170,7 @@
 		margin: var(--rt-space-6) auto 0;
 	}
 	.rent__head p {
-		margin: 0;
+		margin: var(--rt-space-2) 0 0;
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		max-width: var(--rt-width-read);

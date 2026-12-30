@@ -215,6 +215,7 @@
 		gap: var(--rt-space-4);
 		min-width: 0;
 	}
+	.plan,
 	.plan__main {
 		gap: var(--rt-space-6);
 	}
@@ -258,7 +259,7 @@
 	.plan__goal {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-2);
+		gap: var(--rt-space-4);
 	}
 	.plan__columns {
 		display: grid;

@@ -10,7 +10,7 @@
 <svelte:head><title>Welcome to RealTalk Plus · RealTalk</title></svelte:head>
 
 <main class="billing-result">
-	<Card>
+	<Card padding="var(--rt-space-5)">
 		<Confetti fire={true} />
 		<h1>Payment received</h1>
 		<p>Your checkout went through. A receipt is on its way to your inbox.</p>

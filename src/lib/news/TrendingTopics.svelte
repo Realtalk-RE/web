@@ -22,7 +22,7 @@
 		<ul class="trending__list">
 			{#each topics as topic, i (topic.id)}
 				<li>
-					<Card>
+					<Card padding="var(--rt-space-4)">
 						<div class="topic">
 							<span class="topic__rank">#{i + 1}</span>
 							<h3 class="topic__label">{topic.label}</h3>

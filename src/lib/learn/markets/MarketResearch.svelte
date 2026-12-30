@@ -106,7 +106,7 @@
 					/>
 				</div>
 				<div class="mk__finder">
-					<Card>
+					<Card padding="var(--rt-space-5)">
 						{#if finderReady}
 							<MarketFinder
 								markets={result?.markets}
@@ -125,7 +125,7 @@
 		<SectionHead title="Or search a city or zip code" level={2} size="title" />
 		<PlaceSearch />
 		<div class="mk__start">
-			<Card>
+			<Card padding="var(--rt-space-5)">
 				<div class="mk__tier">
 					<h2>RealTalk Recommends</h2>
 					<p>

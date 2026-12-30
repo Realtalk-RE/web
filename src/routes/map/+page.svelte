@@ -579,6 +579,10 @@
 
 <svelte:head><title>Map · RealTalk</title></svelte:head>
 
+{#snippet listFooter()}
+	<div>{@render listHomeButton()}</div>
+{/snippet}
+
 {#snippet listHomeButton()}
 	<Button variant="primary" onclick={startListing}><Icon name="plus" size={18} />List a home</Button
 	>
@@ -701,7 +705,7 @@
 				variant={viewport.variant}
 				{infoViews}
 				bind:activeInfoView
-				listFooter={isDesktop ? listHomeButton : undefined}
+				listFooter={isDesktop ? listFooter : undefined}
 				tools={mapTools}
 				{target}
 				{targetPanel}

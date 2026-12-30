@@ -18,7 +18,7 @@
 
 <div class="chart">
 	<div class="chart__owner">
-		<Card flat>
+		<Card flat padding="var(--rt-space-4)">
 			<span class="chart__row">
 				<Avatar size={36} src={owner.avatar} seed={owner.seed} alt="" />
 				<span class="chart__words">
@@ -38,7 +38,7 @@
 				</span>
 				<div class="chart__lead">
 					{#if loading}
-						<Card flat>
+						<Card flat padding="var(--rt-space-4)">
 							<span class="chart__row">
 								<Skeleton kind="circle" height="2.25rem" />
 								<span class="chart__words">
@@ -50,7 +50,7 @@
 					{:else if lead}
 						{@render person(lead)}
 					{:else}
-						<Card flat>
+						<Card flat padding="var(--rt-space-4)">
 							<span class="chart__words">
 								<b>Open seat</b>
 								<span class="chart__job">{role.job}</span>
@@ -80,7 +80,7 @@
 
 {#snippet person(invite)}
 	{@const action = invite.status === 'pending' ? 'Cancel invite to' : 'Remove'}
-	<Card flat>
+	<Card flat padding="var(--rt-space-4)">
 		<span class="chart__row">
 			<Avatar size={36} stock={false} src={invite.person.avatar} seed={invite.person.name} alt="" />
 			<span class="chart__words">
