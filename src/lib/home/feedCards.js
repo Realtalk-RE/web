@@ -120,10 +120,11 @@ export function propertyCard(betterGuests, getaway) {
 
 export const SAMPLE_MAKEOVER = {
 	id: 'sample',
-	title: 'Drag to see what a full renovation changes',
-	meta: 'Example drawing, not a real sale',
-	before: '/design/homes/makeover-before.webp',
-	after: '/design/homes/makeover-after.webp',
+	title: '6 Logan Circle, Washington, D.C.',
+	meta: 'The same house before and after its restoration. Photos: National Park Service',
+	before: '/homes/logan-circle-before.webp',
+	after: '/homes/logan-circle-after.webp',
+	ratio: '4 / 5',
 	href: ''
 };
 

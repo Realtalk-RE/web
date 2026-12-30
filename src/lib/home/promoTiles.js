@@ -4,16 +4,6 @@ import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
 import { loanOfficer } from '#lib/calculators/helpLinks.js';
 import { PROGRAMS } from '#lib/mentorship.js';
 
-const BOOKS = [
-	'Long-Distance Real Estate Investing',
-	'BRRRR',
-	'Better Than Cash Flow',
-	'Pillars of Wealth',
-	'Sold',
-	'Skill',
-	'Scale'
-];
-
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const program = (id) => PROGRAMS.find((p) => p.id === id);
@@ -109,13 +99,7 @@ export function promoTiles(now = Date.now()) {
 			body: 'Count the equity, paydown, tax savings and growth too, at your market’s real rates.',
 			cta: { label: 'Run Better Than Cash Flow', href: '/analyze/better-than-cash-flow' }
 		}),
-		books: card('promo', {
-			id: 'davids-books',
-			label: 'David’s books',
-			title: 'The big ideas from David’s books',
-			body: BOOKS.join(' · '),
-			cta: { label: 'Read the summaries', href: '/learn/books' }
-		}),
+		books: card('books', { id: 'davids-books', start: 'better-than-cash-flow' }),
 		management: card('promo', {
 			id: 'getaway-management',
 			label: 'Coast to Coast Getaways',

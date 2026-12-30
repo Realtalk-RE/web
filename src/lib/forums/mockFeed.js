@@ -1,5 +1,16 @@
+import { forumFor } from '#lib/calculators/reviewDeal.js';
+import {
+	SAMPLE_CARDS,
+	SAMPLE_DEALS,
+	SAMPLE_HOMES,
+	sampleDealCard,
+	sampleHome,
+	sampleReceipt
+} from './sampleDeals.js';
+
+export const SAMPLES_ON = true;
 const HOUR_MS = 3600000;
-const HOURS_BETWEEN_POSTS = 2.7;
+const BETWEEN_POSTS_MS = 2.7 * HOUR_MS;
 export const MOCK_POST_COUNT = 160;
 
 const CITIES = [
@@ -97,16 +108,11 @@ const TOPICS = {
 	]
 };
 
-const DEAL_BODIES = [
-	'Sharing a deal in {city}. Would you buy this?',
-	'Under contract in {city}. Numbers are on the card, tear them apart.',
-	'New listing I am watching in {city}. Thoughts on the rent?',
-	'Ran this one through the calculator. {city} is close but not there yet.'
-];
-
-const CALC_BODIES = [
-	'Ran the numbers on a rental in {city}. Here is the receipt.',
-	'Cash flow on a {city} duplex after taxes and insurance. Does this look right?'
+const HOME_BODIES = [
+	'Example home in {city}. Would you buy this?',
+	'Example home in {city}. Numbers are on the card, tear them apart.',
+	'Example home in {city}. Thoughts on the rent?',
+	'Example home in {city}. What would you offer?'
 ];
 
 const POLL_BODIES = [
@@ -119,13 +125,9 @@ const POLL_OPTIONS = [
 	['Refinance', 'Wait', 'Pay it down']
 ];
 
-const SPECS = [
-	'3 bd · 2 ba · 1,450 sqft',
-	'2 bd · 1 ba · 980 sqft',
-	'4 bd · 3 ba · 2,100 sqft',
-	'3 bd · 2 ba · 1,620 sqft'
-];
-const HOME_IMAGES = ['/design/homes/indy-duplex.svg', '/design/homes/mesa-ranch.svg'];
+const SAMPLE_CYCLE = 12;
+const SAMPLE_SLOTS = { 1: 'home', 5: 'card', 7: 'receipt', 9: 'home' };
+const RECEIPT_OFFSET = 4;
 
 const CATEGORIES = Object.keys(TOPICS);
 const SENTIMENTS = ['', '', 'up', '', 'down', '', 'up'];
@@ -145,41 +147,29 @@ function fill(template, i) {
 		.replaceAll('{rate}', rate);
 }
 
-function embedFor(i, city, now) {
-	const price = 120 + ((i * 37) % 380);
-	const rent = 1100 + ((i * 53) % 1800);
-	if (i % 4 === 1) {
-		const costs = Math.round(price * 1000 * 0.0058);
+function sampleFor(i, city, now) {
+	const slot = SAMPLE_SLOTS[i % SAMPLE_CYCLE];
+	const round = Math.floor(i / SAMPLE_CYCLE);
+	if (slot === 'home') {
+		const turn = round * 2 + (i % SAMPLE_CYCLE > SAMPLE_CYCLE / 2 ? 1 : 0);
+		const date = new Date(now).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 		return {
-			kind: 'property',
-			property: {
-				image: pick(HOME_IMAGES, i),
-				imageAlt: '',
-				near: `${5 + (i % 12)} min to downtown`,
-				price: price * 1000,
-				specs: pick(SPECS, i),
-				rent,
-				costs,
-				cashFlow: rent - costs,
-				date: new Date(now).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-			}
+			category: 'single-family',
+			body: pick(HOME_BODIES, turn),
+			embed: { kind: 'property', property: sampleHome(pick(SAMPLE_HOMES, turn), date) }
 		};
 	}
-	if (i % 12 === 7) {
-		return {
+	if (!slot) return null;
+	const deal =
+		slot === 'card' ? pick(SAMPLE_CARDS, round) : pick(SAMPLE_DEALS, round + RECEIPT_OFFSET);
+	return {
+		category: forumFor(deal.calculator),
+		body: deal.body,
+		embed: {
 			kind: 'calculation',
-			calculation: {
-				calculator: 'cash-flow',
-				price: String(price * 1000),
-				down: '25',
-				rate: (6.2 + ((i * 7) % 18) / 10).toFixed(1),
-				rent: String(rent),
-				tax: String(150 + ((i * 17) % 220)),
-				ins: String(80 + ((i * 13) % 90))
-			}
-		};
-	}
-	return null;
+			calculation: slot === 'card' ? sampleDealCard(deal, city) : sampleReceipt(deal)
+		}
+	};
 }
 
 function pollFor(i) {
@@ -198,19 +188,17 @@ function pollFor(i) {
 	};
 }
 
-export function mockPost(i, now = Date.now()) {
-	const category = pick(CATEGORIES, i);
-	const templates = TOPICS[category];
+const slotAt = (now) => Math.floor(now / BETWEEN_POSTS_MS);
+
+function postInSlot(i, now) {
+	const topic = pick(CATEGORIES, i);
 	const city = pick(CITIES, i * 5 + Math.floor(i / CATEGORIES.length));
-	const embed = embedFor(i, city, now);
-	const poll = embed ? null : pollFor(i);
-	const source = poll
-		? pick(POLL_BODIES, i)
-		: embed?.kind === 'property'
-			? pick(DEAL_BODIES, i)
-			: embed?.kind === 'calculation'
-				? pick(CALC_BODIES, i)
-				: pick(templates, Math.floor(i / CATEGORIES.length) + i * 3);
+	const sample = sampleFor(i, city, now);
+	const poll = sample ? null : pollFor(i);
+	const category = sample?.category ?? topic;
+	const source =
+		sample?.body ??
+		(poll ? pick(POLL_BODIES, i) : pick(TOPICS[topic], Math.floor(i / CATEGORIES.length) + i * 3));
 	const body = fill(source.replaceAll('{city}', city.split(',')[0]), i);
 	const sentiment = pick(SENTIMENTS, i * 3);
 	const comments = (i * 7) % 24;
@@ -225,7 +213,7 @@ export function mockPost(i, now = Date.now()) {
 		sentiment,
 		sentimentLabel: SENTIMENT_LABELS[sentiment] ?? '',
 		body,
-		createdAt: new Date(now - i * HOURS_BETWEEN_POSTS * HOUR_MS).toISOString(),
+		createdAt: new Date(i * BETWEEN_POSTS_MS).toISOString(),
 		edited: false,
 		likes: (i * 13) % 61,
 		bulls: sentiment === 'up' ? (i * 3) % 11 : 0,
@@ -237,9 +225,27 @@ export function mockPost(i, now = Date.now()) {
 		shares: (i * 3) % 6,
 		views: 40 + ((i * 29) % 900),
 		mine: false,
-		embed,
+		embed: sample?.embed ?? null,
 		poll,
 		mock: true
+	};
+}
+
+export const mockPost = (back, now = Date.now()) => postInSlot(slotAt(now) - back, now);
+
+export function sampleArrival(ahead, now = Date.now()) {
+	const slot = slotAt(now) + ahead;
+	return {
+		...postInSlot(slot, now),
+		id: `mock-new-${slot}-${now}`,
+		createdAt: new Date(now).toISOString(),
+		likes: 0,
+		bulls: 0,
+		bears: 0,
+		comments: 0,
+		reposts: 0,
+		shares: 0,
+		views: 0
 	};
 }
 
@@ -249,6 +255,7 @@ export function mockPosts(count = MOCK_POST_COUNT, now = Date.now()) {
 
 export function withMockPosts(posts, count = MOCK_POST_COUNT, now = Date.now()) {
 	const real = posts.filter((p) => !p.parentId && !p.articleId && p.body);
+	if (!SAMPLES_ON) return real;
 	const seen = new Set(real.map((p) => p.id));
 	const filler = mockPosts(count, now).filter((p) => !seen.has(p.id));
 	return [...real, ...filler].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));

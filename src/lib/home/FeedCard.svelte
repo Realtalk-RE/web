@@ -10,11 +10,16 @@
 	import BeforeAfter from '#lib/components/BeforeAfter/BeforeAfter.svelte';
 	import FedWatch from '#lib/components/FedWatch/FedWatch.svelte';
 	import TextletterBreak from './TextletterBreak.svelte';
+	import CompareCard from './CompareCard.svelte';
+	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
+	import SourceLine from '#lib/learn/markets/SourceLine.svelte';
 	import PromoTile from './PromoTile.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { relativeTime } from '#lib/forums/api.js';
 	import { COMPANY_NOTE } from '#lib/companies.js';
 	import { ROLES } from '#lib/member.js';
+	import BookShelf from '#lib/components/BookShelf/BookShelf.svelte';
+	import { BOOKS } from '#lib/podcasts/media.js';
 	import { FED_SCHEDULE_SOURCE } from '#lib/news/fed.js';
 	import { countdown } from './feedCards.js';
 
@@ -28,6 +33,8 @@
 		new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 	let picked = $state('');
+
+	const pagesFor = async (book) => (await import('#lib/podcasts/bookPages.js')).bookPages(book.id);
 </script>
 
 {#if item.kind === 'trending'}
@@ -116,14 +123,35 @@
 		</ul>
 		{#if d.mine}<p class="fc__meta">Your cities first.</p>{/if}
 	</section>
+{:else if item.kind === 'compare'}
+	<CompareCard data={d} />
+{:else if item.kind === 'chart'}
+	<section class="fc" aria-label={d.title}>
+		<SectionHead title={d.title} level={3} size="title" href={d.href} />
+		<TrendChart
+			title="Past two years"
+			value={d.chart.value}
+			change={d.chart.change}
+			period={d.chart.period}
+			up={d.chart.up}
+			points={d.chart.points}
+			xTicks={d.chart.xTicks}
+			tips={d.chart.tips}
+			label={d.chart.label}
+		/>
+		<SourceLine sources={[d.chart.source]} asOf={d.chart.asOf} />
+	</section>
 {:else if item.kind === 'fed'}
-	<FedWatch
-		rate={d.rate}
-		decision={d.decision}
-		days={d.days}
-		calendarHref={FED_SCHEDULE_SOURCE}
-		learnHref="/learn/the-fed"
-	/>
+	<div class="fed">
+		<FedWatch
+			rate={d.rate}
+			decision={d.decision}
+			days={d.days}
+			calendarHref={FED_SCHEDULE_SOURCE}
+			learnHref="/learn/the-fed"
+		/>
+		<a class="fed__open" href="/macro" aria-label="Fed Watch: open Macro"></a>
+	</div>
 {:else if item.kind === 'promo'}
 	<PromoTile tile={d} />
 {:else if item.kind === 'textletter'}
@@ -154,6 +182,21 @@
 				>{/if}
 		</div>
 	</div>
+{:else if item.kind === 'books'}
+	<section class="fc" aria-label="David’s books">
+		<SectionHead title="David’s books" level={3} size="title" href="/learn/books" />
+		<div class="fc__shelf">
+			<BookShelf books={BOOKS} start={d.start} label="David Greene’s books" {pagesFor}>
+				{#snippet details(book, look)}
+					<p class="fc__fact">{book.note}</p>
+					<div class="fc__actions">
+						<Button variant="outline" size="compact" onclick={look}>Open the book</Button>
+						<Button variant="outline" size="compact" href={book.href}>Read the summary</Button>
+					</div>
+				{/snippet}
+			</BookShelf>
+		</div>
+	</section>
 {:else if item.kind === 'fact'}
 	<aside class="fc" aria-label="Did you know?">
 		<SectionHead title="Did you know?" level={3} size="title" />
@@ -192,6 +235,7 @@
 		<BeforeAfter
 			before={d.before}
 			after={d.after}
+			ratio={d.ratio}
 			beforeAlt="The house before the work"
 			afterAlt="The house after the work"
 		/>
@@ -329,6 +373,36 @@
 {/if}
 
 <style>
+	.fc__shelf :global(.rt-book-shelf) {
+		--rt-book-shelf-h: min(18rem, 72cqw);
+		--rt-book-spine-author: none;
+		--rt-book-spine-size: var(--rt-meta-size);
+	}
+	.fc__shelf :global(.rt-book-shelf__title) {
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+	}
+	.fed {
+		position: relative;
+		isolation: isolate;
+	}
+	.fed__open {
+		position: absolute;
+		inset: 0;
+		border-radius: var(--rt-radius-card);
+	}
+	.fed__open:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: var(--rt-focus-offset);
+	}
+	.fed :global(.rt-feed-banner) {
+		position: relative;
+		z-index: calc(var(--rt-z-raised) + 1);
+		pointer-events: none;
+	}
+	.fed :global(.rt-feed-banner__actions > *) {
+		pointer-events: auto;
+	}
 	.fc {
 		display: flex;
 		flex-direction: column;

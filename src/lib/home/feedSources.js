@@ -243,6 +243,22 @@ export async function loadMakeover() {
 	};
 }
 
+export async function loadMarketSnapshots(ids, size) {
+	const groups = Array.from({ length: Math.ceil(ids.length / size) }, (_, n) =>
+		ids.slice(n * size, (n + 1) * size)
+	);
+	const found = await Promise.all(
+		groups.map((group) =>
+			getJson(`/api/v1/research/snapshot?ids=${group.map(encodeURIComponent).join(',')}`)
+		)
+	);
+	return found.flatMap((body) => list(body?.markets));
+}
+
+export async function loadEmployers() {
+	return list((await getJson('/api/v1/research/employers'))?.employers);
+}
+
 export async function listNewMembers(limit = 6) {
 	const body = await getJson(`/api/v1/members/recent?limit=${limit}`);
 	return list(body?.members)

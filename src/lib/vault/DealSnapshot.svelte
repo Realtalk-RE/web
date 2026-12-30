@@ -111,9 +111,7 @@
 		max-width: 22rem;
 		border-radius: var(--rt-radius-well);
 		background: var(--rt-paper);
-		box-shadow:
-			inset 0 0 0 1px var(--rt-line),
-			var(--rt-shadow-lift);
+		box-shadow: inset 0 0 0 1px var(--rt-line);
 		color: var(--rt-ink);
 	}
 	.snap__head {
