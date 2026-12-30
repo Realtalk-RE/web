@@ -164,7 +164,7 @@
 		{/if}
 		<div class="onboarding__progress">
 			{#if intro}
-				<Logo kind="lockup" tone="ink" size={24} />
+				<Logo kind="lockup" tone="paper" size={24} />
 			{:else}
 				<CalculatorProgress
 					total={STEPS.length}

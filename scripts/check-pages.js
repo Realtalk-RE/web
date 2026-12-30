@@ -20,6 +20,7 @@ const PAGES = [
 	'/ask',
 	'/behind-the-shine',
 	'/deals',
+	'/deals/stage/watch',
 	'/deals/stage/analyze',
 	'/deals/steps',
 	'/analyze/rehab',

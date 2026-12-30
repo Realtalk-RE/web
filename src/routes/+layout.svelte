@@ -204,9 +204,9 @@
 		background: transparent;
 	}
 	:global(::-webkit-scrollbar-thumb) {
-		border: 3px solid transparent;
+		border: 2px solid transparent;
 		border-radius: var(--rt-radius-pill);
-		background: var(--rt-line);
+		background: var(--rt-bar-muted);
 		background-clip: padding-box;
 	}
 	:global(::-webkit-scrollbar-thumb:hover),
@@ -224,9 +224,9 @@
 		}
 	}
 	@supports not selector(::-webkit-scrollbar) {
-		:global(html) {
+		:global(*) {
 			scrollbar-width: thin;
-			scrollbar-color: var(--rt-line) transparent;
+			scrollbar-color: var(--rt-bar-muted) transparent;
 		}
 	}
 

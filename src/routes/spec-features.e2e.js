@@ -81,16 +81,15 @@ test('a home goes from the Watchlist tab through the board into My doors', async
 		await page.getByRole('menuitemradio', { name: to }).click();
 	};
 	const openDeal = async (name) => {
-		await column(name).getByRole('link', { name: '12 Elm St, Phoenix, AZ 85001' }).click();
+		await column(name).getByRole('link', { name: '12 Elm St' }).click();
 	};
-	await expect(column('Analyze, 1 deal').getByText('1', { exact: true })).toHaveCount(2);
+	await expect(column('Analyze, 1 deal').getByText('1', { exact: true })).toHaveCount(1);
 	await moveTo('Analyze, 1 deal', 'Offer');
 	await expect(page).toHaveURL(/\/deals$/);
 	await openDeal('Offer, 1 deal');
 	await expect(page).toHaveURL(/\/deals\/property/);
-	await expect(
-		page.getByRole('heading', { name: '12 Elm St, Phoenix, AZ 85001', level: 1 })
-	).toBeVisible();
+	const sheet = page.getByRole('dialog', { name: 'Your deals' });
+	await expect(sheet.getByRole('heading', { name: '12 Elm St', level: 1 })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Email The One Brokerage' }).first()).toHaveAttribute(
 		'href',
 		/^mailto:Intake@TheOneBrokerage\.com/
@@ -99,14 +98,27 @@ test('a home goes from the Watchlist tab through the board into My doors', async
 	const ownStep = page.getByRole('textbox', { name: 'Add your own step to Offer' });
 	await ownStep.fill('Ask about the roof');
 	await ownStep.press('Enter');
-	await expect(page.getByRole('link', { name: '4 Ask about the roof', exact: true })).toBeVisible();
-	await page.getByRole('button', { name: 'Mark done' }).click();
-	await expect(page.getByRole('heading', { name: 'Get an agent', level: 3 })).toBeVisible();
+	await expect(sheet.getByRole('region', { name: 'Ask about the roof' })).toBeVisible();
+	await expect(sheet.getByText('What happens')).toHaveCount(4);
+	const approval = sheet.getByRole('region', { name: 'Get pre-approved' });
+	await approval.getByRole('button', { name: 'Add the details' }).click();
+	await approval.getByRole('textbox', { name: 'Lender' }).fill('Acme');
+	await approval.getByLabel('Approved amount').fill('350000');
+	await approval.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(approval).toContainText('$350,000');
+	await expect(approval).toContainText('Done');
+	await expect(sheet.getByRole('region', { name: 'Get an agent' })).toContainText('You’re here');
 	await expect(
-		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /^2\. Offer/ })
-	).toContainText('1 of 4 done');
+		page.getByRole('navigation', { name: 'Stages' }).getByRole('link', { name: /^Offer/ })
+	).toContainText('1 of 4');
 
-	await page.goto('/deals');
+	await page.keyboard.press('Escape');
+	await expect(page).toHaveURL(/\/deals$/);
+	await expect(sheet).toHaveCount(0);
+	await page.getByRole('link', { name: 'Offer steps' }).click();
+	await expect(sheet.getByRole('button', { name: /12 Elm St/ })).toBeVisible();
+	await sheet.getByRole('link', { name: 'Close' }).click();
+	await expect(page).toHaveURL(/\/deals$/);
 	await moveTo('Offer, 1 deal', 'Escrow');
 	await expect(page).toHaveURL(/\/deals$/);
 	await openDeal('Escrow, 1 deal');

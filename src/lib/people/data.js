@@ -63,4 +63,18 @@ export async function findCities(people) {
 	return cities;
 }
 
+export const loadRole = (role) =>
+	cached(
+		`people:role:${role}`,
+		async () => {
+			const people = await findPeople({ view: role, query: '' });
+			const cities = await findCities(people);
+			return people.map((person) => ({
+				...person,
+				city: cities.get(person.handle) ?? person.city
+			}));
+		},
+		{ ttlMs: LOCATION_TTL_MS }
+	);
+
 export const loadRecentPosts = () => listFeed({ limit: RECENT_POSTS });
