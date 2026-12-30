@@ -10,8 +10,7 @@ import {
 	SECTIONS,
 	SITE_MAP,
 	MAP_TABS,
-	activeSection,
-	currentMenuHref
+	activeSection
 } from '../../src/lib/nav.js';
 
 test('the menu skips Feed, and keeps the other tabs in tab order', () => {
@@ -121,24 +120,4 @@ test('Map has its own tabs, with Markets first and Map second', () => {
 	assert.equal(MAP_TABS[0].href, '/map/markets');
 	assert.equal(SECTIONS.find((section) => section.id === 'map').href, '/map/markets');
 	for (const tab of MAP_TABS) assert.equal(activeSection(tab.href), 'map');
-});
-
-test('the menu selects the one link that best matches the address', () => {
-	const selected = (path) => currentMenuHref(new URL(path, 'https://example.test'));
-	assert.equal(selected('/analyze/cash-flow'), '/analyze/cash-flow');
-	assert.equal(selected('/analyze/cash-flow?method=brrrr'), '/analyze/cash-flow?method=brrrr');
-	assert.equal(selected('/deals'), '/deals');
-	assert.equal(selected('/people?city=Austin%2C+TX'), '/people');
-	assert.equal(selected('/people?show=lender'), '/people?show=lender');
-	assert.equal(selected('/events?city=Austin%2C+TX'), '/events');
-	assert.equal(selected('/events?show=near'), '/events?show=near');
-	assert.equal(selected('/people?near=me'), '/people?near=me');
-	assert.equal(selected('/deals/stage/offer'), '/deals/stage/offer');
-	assert.equal(selected('/map/markets/compare'), '/map/markets/compare');
-	assert.equal(selected('/markets/AUS'), '/markets');
-	assert.equal(selected('/guides'), '/guides');
-	assert.equal(selected('/site-map'), '/site-map');
-	assert.equal(selected('/admin'), '/admin');
-	assert.equal(selected('/map'), '/map');
-	assert.equal(selected('/'), '');
 });

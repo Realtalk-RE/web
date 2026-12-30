@@ -1,4 +1,10 @@
+<script module>
+	const lastPlaces = new Map();
+</script>
+
 <script>
+	import { untrack } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import Button from '../Button/Button.svelte';
 	import EmptyState from '../EmptyState/EmptyState.svelte';
 	import Icon from '../Icon/Icon.svelte';
@@ -8,6 +14,7 @@
 	const SEARCH_FROM = 7;
 	const FILTER_FROM = 3;
 	const EDGE_SLACK = 2;
+	const GLIDE_MS = 320;
 
 	let {
 		items = [],
@@ -30,23 +37,70 @@
 	const hasFilter = $derived(items.length >= FILTER_FROM || Boolean(extra));
 	const hasSearch = $derived(items.length >= SEARCH_FROM);
 
+	function rememberThumb() {
+		const thumb = rail?.querySelector('[data-thumb]');
+		if (!thumb || !rail.clientWidth) return;
+		const box = thumb.getBoundingClientRect();
+		lastPlaces.set(label, {
+			left: box.left - rail.getBoundingClientRect().left + rail.scrollLeft,
+			width: box.width,
+			scroll: rail.scrollLeft
+		});
+	}
+
+	function onScroll() {
+		const place = lastPlaces.get(label);
+		if (place) place.scroll = rail.scrollLeft;
+		trackEdges();
+	}
+
+	function glideThumb(thumb, from) {
+		const pill = thumb.parentElement;
+		const distance = from.left - pill.offsetLeft;
+		if (Math.abs(distance) < 0.5 && Math.abs(from.width - pill.offsetWidth) < 0.5) return;
+		const easing =
+			getComputedStyle(rail).getPropertyValue('--rt-motion-ease-out').trim() || 'ease-out';
+		thumb.animate(
+			[
+				{ transform: `translateX(${distance}px)`, width: `${from.width}px` },
+				{ transform: 'none', width: `${pill.offsetWidth}px` }
+			],
+			{ duration: GLIDE_MS, easing }
+		);
+	}
+
 	function trackEdges() {
 		if (!rail) return;
 		fadeStart = rail.scrollLeft > EDGE_SLACK;
 		fadeEnd = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - EDGE_SLACK;
 	}
 
+	$effect.pre(() => {
+		void active;
+		untrack(rememberThumb);
+	});
+
 	$effect(() => {
 		void active;
 		void items;
-		const pill = rail?.querySelector('[data-current]');
-		if (pill) {
-			const railBox = rail.getBoundingClientRect();
-			const pillBox = pill.getBoundingClientRect();
-			const offset = pillBox.left - railBox.left - (railBox.width - pillBox.width) / 2;
-			rail.scrollTo({ left: rail.scrollLeft + offset });
+		const thumb = rail?.querySelector('[data-thumb]');
+		if (thumb && rail.clientWidth) {
+			const pill = thumb.parentElement;
+			const from = lastPlaces.get(label);
+			const still = prefersReducedMotion.current;
+			if (from) rail.scrollTo({ left: from.scroll, behavior: 'instant' });
+			if (from && !still) glideThumb(thumb, from);
+			rail.scrollTo({
+				left: pill.offsetLeft - (rail.clientWidth - pill.offsetWidth) / 2,
+				behavior: from && !still ? 'smooth' : 'instant'
+			});
+			lastPlaces.set(label, {
+				left: pill.offsetLeft,
+				width: pill.offsetWidth,
+				scroll: rail.scrollLeft
+			});
 		}
-		trackEdges();
+		untrack(trackEdges);
 	});
 
 	$effect(() => {
@@ -73,6 +127,10 @@
 	{#if item.count !== undefined}<span class="rt-sub-menu__count">{item.count}</span>{/if}
 {/snippet}
 
+{#snippet pillThumb(kind, current)}
+	{#if current && kind === 'pill'}<span class="rt-sub-menu__thumb" data-thumb></span>{/if}
+{/snippet}
+
 {#snippet option(item, kind)}
 	{@const current = item.id === active}
 	{#if item.href}
@@ -84,6 +142,7 @@
 			data-sveltekit-reset={item.reset === false ? 'false' : undefined}
 			onclick={(event) => choose(event, item)}
 		>
+			{@render pillThumb(kind, current)}
 			{@render face(item)}
 		</a>
 	{:else}
@@ -94,6 +153,7 @@
 			data-current={current || undefined}
 			onclick={(event) => choose(event, item)}
 		>
+			{@render pillThumb(kind, current)}
 			{@render face(item)}
 		</button>
 	{/if}
@@ -107,7 +167,7 @@
 		class="rt-sub-menu__rail"
 		class:rt-sub-menu__rail--fade-start={fadeStart}
 		class:rt-sub-menu__rail--fade-end={fadeEnd}
-		onscroll={trackEdges}
+		onscroll={onScroll}
 	>
 		{#each items as item (item.id)}{@render option(item, 'pill')}{/each}
 	</div>
@@ -201,6 +261,8 @@
 	.rt-sub-menu__rail {
 		--fade-start: 0rem;
 		--fade-end: 0rem;
+		position: relative;
+		isolation: isolate;
 		display: flex;
 		flex: 1;
 		gap: var(--rt-space-3);
@@ -254,8 +316,21 @@
 		inset: calc(-1 * var(--rt-space-1)) 0;
 	}
 	.rt-sub-menu__pill[data-current] {
-		background: var(--rt-paper);
 		color: var(--rt-ink);
+	}
+	.rt-sub-menu__pill > span:not(.rt-sub-menu__thumb) {
+		position: relative;
+		z-index: calc(var(--rt-z-raised) + 1);
+	}
+	.rt-sub-menu__thumb {
+		position: absolute;
+		inset-block: 0;
+		left: 0;
+		z-index: var(--rt-z-raised);
+		width: 100%;
+		border-radius: inherit;
+		background: var(--rt-paper);
+		pointer-events: none;
 		box-shadow:
 			inset 0 0 0 1.5px var(--rt-line),
 			0 0 0 1.5px var(--rt-paper),

@@ -10,6 +10,7 @@
 		scope = $bindable('all'),
 		variant = 'desktop',
 		phoneField = false,
+		cover = false,
 		placeholder = 'Search RealTalk',
 		recents = [],
 		markets = [],
@@ -56,6 +57,7 @@
 	let rail = $state();
 
 	const desktop = $derived(variant === 'desktop');
+	const covering = $derived(cover && !desktop);
 	const hasQuery = $derived(query.trim().length > 0);
 	const scopeKind = $derived(SCOPES.find((s) => s.id === scope)?.kind ?? '');
 	const scopeLabel = $derived(SCOPES.find((s) => s.id === scope)?.label ?? 'All');
@@ -104,7 +106,11 @@
 	});
 
 	$effect(() => {
-		if (!open || !(desktop || phoneField)) return;
+		if (!open || !(desktop || phoneField || covering)) return;
+		if (covering) {
+			field?.focus({ preventScroll: true });
+			return;
+		}
 		const frame = requestAnimationFrame(() => field?.focus({ preventScroll: true }));
 		return () => cancelAnimationFrame(frame);
 	});
@@ -147,9 +153,27 @@
 		};
 	}
 
+	function grow(node, duration) {
+		const from = origin?.()?.getBoundingClientRect();
+		if (!from?.width) return { duration, easing: cubicOut, css: (t) => `opacity: ${t};` };
+		const box = node.getBoundingClientRect();
+		const top = from.top - box.top;
+		const left = from.left - box.left;
+		const right = box.right - from.right;
+		const bottom = box.bottom - from.bottom;
+		const radius = Math.min(from.width, from.height) / 2;
+		return {
+			duration,
+			easing: cubicOut,
+			css: (t, u) =>
+				`opacity: ${Math.min(1, t * 4)}; clip-path: inset(${top * u}px ${right * u}px ${bottom * u}px ${left * u}px round ${radius * u}px);`
+		};
+	}
+
 	function rise(node) {
 		const fromDesktop = variant === 'desktop';
 		const duration = prefersReducedMotion() ? 0 : RISE_MS;
+		if (covering) return grow(node, duration);
 		const source = fromDesktop ? origin?.() : null;
 		const bar = node.querySelector('.rt-search__field');
 		if (!source || !bar) {
@@ -206,6 +230,7 @@
 		} else if (event.key === 'Escape') {
 			event.preventDefault();
 			onclose?.();
+			if (covering) origin?.()?.focus({ preventScroll: true });
 		}
 	}
 </script>
@@ -344,7 +369,7 @@
 {/snippet}
 
 {#if open}
-	<div class="rt-search rt-search--{variant}">
+	<div class="rt-search rt-search--{variant}" class:rt-search--cover={covering}>
 		{#if desktop}
 			<button
 				type="button"
@@ -361,20 +386,20 @@
 			style:--rt-search-anchor-left={anchor ? `${anchor.left}px` : null}
 			style:--rt-search-anchor-top={anchor ? `${anchor.top}px` : null}
 			style:--rt-search-anchor-width={anchor ? `${anchor.width}px` : null}
-			role={desktop ? 'dialog' : 'region'}
-			aria-modal={desktop ? 'true' : undefined}
+			role={desktop || covering ? 'dialog' : 'region'}
+			aria-modal={desktop || covering ? 'true' : undefined}
 			aria-label="Search"
 			transition:rise
 		>
-			{#if desktop}
-				<div class="rt-search__bar">
+			{#if desktop || covering}
+				<div class="rt-search__bar" class:rt-search__bar--cover={covering}>
 					{@render searchField()}
 					<button type="button" class="rt-search__close" aria-label="Close search" onclick={onclose}>
 						<Icon name="x" size={18} />
 					</button>
 				</div>
 			{/if}
-			{#if !desktop && phoneField}
+			{#if !desktop && !covering && phoneField}
 				<div class="rt-search__bar rt-search__bar--phone">{@render searchField()}</div>
 			{/if}
 			<div class="rt-search__scroll">
@@ -579,7 +604,16 @@
 		background: var(--rt-screen);
 	}
 
-	.rt-search--mobile .rt-search__scroll {
+	.rt-search--mobile.rt-search--cover {
+		inset: 0;
+		background: none;
+	}
+
+	.rt-search--cover .rt-search__scroll {
+		padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--rt-space-5));
+	}
+
+	.rt-search--mobile:not(.rt-search--cover) .rt-search__scroll {
 		padding-bottom: 1.5rem;
 	}
 
@@ -646,6 +680,22 @@
 
 	.rt-search__bar--phone {
 		padding: var(--rt-space-3) var(--rt-gutter);
+	}
+
+	.rt-search__bar--cover {
+		gap: var(--rt-space-2);
+		padding: calc(env(safe-area-inset-top, 0px) + var(--rt-space-3)) var(--rt-space-2)
+			var(--rt-space-3) var(--rt-gutter);
+	}
+
+	.rt-search__bar--cover .rt-search__field input {
+		height: 2.75rem;
+	}
+
+	.rt-search__bar--cover .rt-search__close {
+		width: 2.75rem;
+		height: 2.75rem;
+		margin-right: 0;
 	}
 
 	.rt-search__bar .rt-search__field {

@@ -29,14 +29,12 @@
 		paged = false,
 		banner = '',
 		bannerLink = null,
-		search = null,
 		profile = null,
 		moreLinks = [],
 		audio,
 		sectionsEnd,
 		searchEnd,
 		onsection,
-		onrail,
 		onsearchopen,
 		onsignin,
 		onsubscribe,
@@ -165,27 +163,19 @@
 		{@render bannerRow()}
 		<div class="rt-masthead__mbar">
 			{@render lockup('mobile')}
+			{#if onsearchopen}
+				<button
+					type="button"
+					id="rt-masthead-search"
+					class="rt-masthead__maction rt-masthead__msearch"
+					aria-label="Search"
+					aria-haspopup="dialog"
+					onclick={() => onsearchopen()}
+				>
+					<Icon name="search" size={20} />
+				</button>
+			{/if}
 			<div class="rt-masthead__mactions">
-				{#if onrail}
-					<button
-						type="button"
-						class="rt-masthead__maction"
-						aria-label="Menu"
-						onclick={() => onrail()}
-					>
-						<Icon name="menu" size={20} />
-					</button>
-				{/if}
-				{#if search}
-					<a
-						class="rt-masthead__maction"
-						href={search.href}
-						aria-label="Search"
-						aria-current={search.current ? 'page' : undefined}
-					>
-						<Icon name="search" size={20} />
-					</a>
-				{/if}
 				{#if alertsPanel}<AlertsBell compact {alerts} panel={alertsPanel} />{/if}
 				{#if profile}
 					<a
@@ -438,7 +428,7 @@
 		position: relative;
 		flex: 1;
 		max-width: 33rem;
-		margin: 0 auto;
+		margin-left: auto;
 	}
 
 	.rt-masthead__search-end {
@@ -735,9 +725,9 @@
 	}
 
 	.rt-masthead__mbar {
-		display: flex;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
-		justify-content: space-between;
 		min-height: 2rem;
 		padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-3);
 		border-radius: var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0 0;
@@ -745,8 +735,18 @@
 		color: var(--rt-ink);
 	}
 
+	.rt-masthead__mbar .rt-masthead__lockup {
+		justify-self: start;
+	}
+
+	.rt-masthead__msearch {
+		grid-column: 2;
+		cursor: pointer;
+	}
+
 	.rt-masthead__mactions {
-		flex: none;
+		grid-column: 3;
+		justify-self: end;
 		display: flex;
 		gap: var(--rt-space-3);
 	}

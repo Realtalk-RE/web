@@ -73,12 +73,48 @@ test('the desktop header has no Menu tab', async ({ page }) => {
 	await expect(sections.getByRole('button', { name: 'Menu' })).toHaveCount(0);
 });
 
-test('on a phone the menu button opens the drawer, and Escape closes it', async ({ page }) => {
+test('on a computer the search field sits next to the account picture', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await open(page, '/deals');
+	const field = await page.getByPlaceholder('Search RealTalk').boundingBox();
+	const picture = await page.getByRole('button', { name: 'Your account' }).boundingBox();
+	const space = picture.x - (field.x + field.width);
+	expect(space).toBeGreaterThan(0);
+	expect(space).toBeLessThan(32);
+});
+
+test('on a phone there is no side menu, and search opens over the whole screen', async ({
+	page
+}) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await open(page, '/deals');
-	const drawer = page.locator('.rail-drawer--open');
-	await page.getByRole('button', { name: 'Menu', exact: true }).click();
-	await expect(drawer).toBeVisible();
-	await page.keyboard.press('Escape');
-	await expect(drawer).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveCount(0);
+	const button = page.getByRole('button', { name: 'Search', exact: true });
+	const spot = await button.boundingBox();
+	expect(Math.abs(spot.x + spot.width / 2 - 195)).toBeLessThan(1);
+	await button.click();
+	const search = page.getByRole('dialog', { name: 'Search', exact: true });
+	await expect(search.getByRole('combobox', { name: 'Search' })).toBeFocused();
+	await expect.poll(() => search.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+	await search.getByRole('button', { name: 'Close search' }).click();
+	await expect(search).toHaveCount(0);
+	await expect(page).toHaveURL(/\/deals$/);
+});
+
+test('on a phone the picked pill fill slides over from the last one', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await open(page, '/');
+	const pills = page.locator('.rt-sub-menu__rail').first();
+	await page.evaluate(() => {
+		window.glides = [];
+		const animate = Element.prototype.animate;
+		Element.prototype.animate = function (frames, options) {
+			if (this.matches('[data-thumb]')) window.glides.push(frames[0].transform);
+			return animate.call(this, frames, options);
+		};
+	});
+	await pills.getByRole('link', { name: 'Rates' }).click();
+	await expect(page).toHaveURL(/\/topics\/rates$/);
+	await expect.poll(() => page.evaluate(() => window.glides.length)).toBe(1);
+	expect(await page.evaluate(() => window.glides[0])).toMatch(/^translateX\(-\d/);
 });
