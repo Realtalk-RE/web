@@ -1149,7 +1149,7 @@ const sellOrKeepCalculator = {
 	}
 };
 
-const REHAB_LABOR_SHARE = {
+export const REHAB_LABOR_SHARE = {
 	rooms: 0.55,
 	kitchen: 0.35,
 	bath: 0.45,
@@ -1163,7 +1163,7 @@ const REHAB_LABOR_SHARE = {
 	exteriorPaint: 0.8
 };
 
-const REHAB_LEVELS = {
+export const REHAB_LEVELS = {
 	cosmetic: { label: 'Cosmetic', perSqft: 4, kitchen: 12000, bath: 6000 },
 	moderate: { label: 'Moderate', perSqft: 16, kitchen: 25000, bath: 12000 },
 	full: { label: 'Full gut', perSqft: 40, kitchen: 45000, bath: 22000 }
@@ -1188,14 +1188,14 @@ const levelStep = (key, label, question) =>
 		'moderate'
 	);
 
-const REHAB_FLOORS = {
+export const REHAB_FLOORS = {
 	vinyl: { label: 'Vinyl plank', installed: 5, share: 0.5 },
 	thickVinyl: { label: 'Thick vinyl plank', installed: 6, share: 0.45 },
 	tile: { label: 'Tile', installed: 12, share: 0.7 },
 	carpet: { label: 'Carpet', installed: 4, share: 0.5 }
 };
 
-const REHAB_INSTALLED = {
+export const REHAB_INSTALLED = {
 	interiorPaint: 3,
 	fence: 35,
 	patio: 20,

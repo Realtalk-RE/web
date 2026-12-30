@@ -1,14 +1,22 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 
-	let { label = '', value = 'Any', onchange, min = 0, max = 8 } = $props();
+	let {
+		label = '',
+		value = 'Any',
+		onchange,
+		min = 0,
+		max = 8,
+		by = 1,
+		format = (shown) => shown
+	} = $props();
 
 	const current = $derived(typeof value === 'number' ? value : 0);
 	const atMin = $derived(current <= min);
 	const atMax = $derived(current >= max);
 
 	function step(delta) {
-		const next = Math.min(max, Math.max(min, current + delta));
+		const next = Math.min(max, Math.max(min, current + delta * by));
 		if (next === current) return;
 		onchange?.(next);
 	}
@@ -26,7 +34,7 @@
 		>
 			<Icon name="minus" size={16} />
 		</button>
-		<span class="rt-stepper__value" aria-live="polite">{value}</span>
+		<span class="rt-stepper__value" aria-live="polite">{format(value)}</span>
 		<button
 			type="button"
 			class="rt-stepper__button"
@@ -86,7 +94,9 @@
 	}
 
 	.rt-stepper__value {
-		width: 2.5rem;
+		min-width: 2.5rem;
 		text-align: center;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 </style>
