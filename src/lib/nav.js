@@ -4,6 +4,7 @@ import { SOCIALS } from '#lib/podcasts/media.js';
 
 export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
+	{ id: 'people', label: 'People', href: '/people', icon: 'people' },
 	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
 	{ id: 'estimators', label: 'Estimates', href: '/estimators', icon: 'chart' },
@@ -12,7 +13,7 @@ export const SECTIONS = [
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'mic' },
-	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' },
+	{ id: 'events', label: 'Events', href: '/events', icon: 'calendar' },
 	{ id: 'macro', label: 'Macro', href: '/macro', icon: 'globe' }
 ];
 
@@ -99,9 +100,17 @@ const MENU_ITEMS = {
 		{ label: 'Property management', href: '/learn/property-management' }
 	],
 	forums: [{ label: 'All forums', href: '/forums' }],
-	connect: [
-		{ label: 'Members near you', href: '/connect' },
-		{ label: 'Meetups', href: '/connect#meetups' }
+	people: [
+		{ label: 'All people', href: '/people' },
+		{ label: 'Members near you', href: '/people?near=me' },
+		{ label: 'Agents', href: '/people?show=agent' },
+		{ label: 'Lenders', href: '/people?show=lender' },
+		{ label: 'Contractors', href: '/people?show=contractor' },
+		{ label: 'Property managers', href: '/people?show=manager' }
+	],
+	events: [
+		{ label: 'All events', href: '/events' },
+		{ label: 'Events near you', href: '/events?show=near' }
 	],
 	macro: MACRO_PAGES.map(({ label, href }) => ({ label, href })),
 	podcasts: [
@@ -121,7 +130,7 @@ export function activeSection(path) {
 		return 'doors';
 	}
 	if (within(path, '/estimators') || within(path, '/analyze/rehab')) return 'estimators';
-	if (within(path, '/map')) return 'map';
+	if (within(path, '/map') || within(path, '/homes')) return 'map';
 	return SECTIONS.find((s) => s.href !== '/' && within(path, s.href))?.id ?? '';
 }
 
@@ -130,7 +139,6 @@ export const PAGES = {
 	research: { label: 'Research markets', href: '/map/markets' },
 	doors: { label: 'My doors', href: '/me/profile?tab=doors' },
 	guides: { label: 'Free guides', href: '/guides' },
-	people: { label: 'People', href: '/people' },
 	ask: { label: 'Ask David', href: '/ask' },
 	prices: { label: 'What did you pay?', href: '/prices' },
 	trust: { label: 'How we check', href: '/trust' },
@@ -156,7 +164,13 @@ export function footerColumns({ beta = false } = {}) {
 	return [
 		{
 			title: 'Read',
-			links: [section('feed'), section('forums'), section('podcasts'), section('connect')]
+			links: [
+				section('feed'),
+				section('forums'),
+				section('podcasts'),
+				section('people'),
+				section('events')
+			]
 		},
 		{
 			title: 'Tools',
@@ -203,7 +217,6 @@ export const LEGAL_LINKS = [
 export function moreLinks({ feedback = null } = {}) {
 	return [
 		PAGES.guides,
-		PAGES.people,
 		PAGES.mentorship,
 		PAGES.trust,
 		...(feedback ? [{ label: 'Send feedback', href: feedback }] : []),
@@ -226,7 +239,6 @@ export const MENU_EXTRAS = [
 	PAGES.guides,
 	PAGES.ask,
 	PAGES.mentorship,
-	PAGES.people,
 	PAGES.prices,
 	PAGES.managers,
 	PAGES.trust,
@@ -260,7 +272,8 @@ const TILE_ART = {
 	map: 'map',
 	learn: 'learn',
 	podcasts: 'podcasts',
-	connect: 'connect',
+	people: 'people',
+	events: 'events',
 	macro: 'macro'
 };
 
@@ -278,7 +291,6 @@ export function menuTiles({ feedback = '', editor = false, current = '', active 
 		tile(PAGES.guides, 'guides'),
 		tile(PAGES.ask, 'ask'),
 		tile(PAGES.mentorship, 'mentorship'),
-		tile(PAGES.people, 'people'),
 		tile(PAGES.prices, 'prices'),
 		tile(PAGES.managers, 'managers'),
 		tile(PAGES.trust, 'trust'),

@@ -67,7 +67,7 @@ export async function homesOfType(type) {
 		markets.map(async (m) =>
 			(await listListings(m.code))
 				.filter(type.matches)
-				.map((l) => ({ ...toHomeCard(l), cityLabel: m.code, cityHref: `/markets/${m.code}` }))
+				.map((l) => ({ listing: l, market: m.code, card: toHomeCard(l) }))
 		)
 	);
 	return perMarket.flat().slice(0, HOMES_PER_TYPE);

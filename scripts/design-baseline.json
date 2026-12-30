@@ -49,9 +49,6 @@
 	"src/lib/components/JumpBack/JumpBack.svelte": {
 		"radius": 2
 	},
-	"src/lib/components/ListingDetail/ListingDetail.svelte": {
-		"color": 1
-	},
 	"src/lib/components/LiveRoom/LiveRoom.svelte": {
 		"spacing": 1,
 		"letter-spacing": 1

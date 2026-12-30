@@ -6,7 +6,9 @@
 	import { resolveCity } from './cities.js';
 	import { startMeetup } from './data.js';
 	import {
+		DEFAULT_KIND,
 		DEFAULT_TIME,
+		EVENT_KINDS,
 		MEETUP_LIMITS,
 		TIME_OPTIONS,
 		dayOptions,
@@ -18,6 +20,9 @@
 
 	const viewport = viewportVariant();
 
+	const KIND_OPTIONS = EVENT_KINDS.map(({ id, label }) => ({ value: id, label }));
+
+	let kind = $state(DEFAULT_KIND);
 	let title = $state('');
 	let cityText = $state('');
 	let date = $state('');
@@ -34,7 +39,7 @@
 	const trimTo = (limit) => (text) => text.slice(0, limit);
 
 	async function save() {
-		const draft = { title, city: place, date, time, spot, notes };
+		const draft = { title, kind, city: place, date, time, spot, notes };
 		problem = meetupProblem(draft);
 		failure = '';
 		if (problem) return;
@@ -43,6 +48,7 @@
 			onstarted?.(await startMeetup(draft));
 			title = cityText = date = spot = notes = '';
 			time = DEFAULT_TIME;
+			kind = DEFAULT_KIND;
 			open = false;
 		} catch (err) {
 			failure = err.message;
@@ -62,10 +68,11 @@
 	onclose={() => (open = false)}
 	onsave={save}
 >
+	<Field label="Type" options={KIND_OPTIONS} bind:value={kind} />
 	<Field
 		label="Name"
 		inputmode="text"
-		placeholder={suggestedTitle(place)}
+		placeholder={suggestedTitle(place, kind)}
 		format={trimTo(MEETUP_LIMITS.title)}
 		bind:value={title}
 	/>

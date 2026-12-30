@@ -4,12 +4,8 @@ import { metros } from '#lib/market/metros.js';
 import { coveredPlaces } from '#lib/places/places.js';
 import { withLandmark } from '#lib/market/landmarks.js';
 
+export { photoSrc } from '#lib/market/photos.js';
 export const markets = coveredPlaces;
-
-export function photoSrc(market, width = 1600) {
-	if (market.photo.url) return market.photo.url;
-	return `https://images.unsplash.com/photo-${market.photo.id}?auto=format&fit=crop&q=70&w=${width}`;
-}
 
 export const allMarkets = [...markets, ...metros].map(withLandmark);
 
@@ -78,19 +74,18 @@ export async function homesIn(code) {
 }
 
 export function toHomeCard(l) {
-	const daysListed = l.stats.find((s) => s.label === 'Days listed')?.value;
 	return {
 		id: l.id,
+		href: l.href,
 		location:
 			Number.isFinite(l.lat) && Number.isFinite(l.lon) ? { lat: l.lat, lon: l.lon } : undefined,
 		image: l.image ?? '',
 		imageAlt: l.imageAlt || l.title,
 		price: l.price,
 		originalPrice: l.originalPrice,
-		specs: [l.specs, l.address].filter(Boolean).join(' · '),
-		rent: l.rent,
-		caption: l.listingSite ? `Listed on ${l.listingSite}` : '',
-		sourcesHref: l.listingUrl ?? '',
-		date: daysListed ? `${daysListed} ${Number(daysListed) === 1 ? 'day' : 'days'} listed` : ''
+		badge: l.badge,
+		facts: l.facts,
+		place: l.place,
+		rent: l.rent
 	};
 }

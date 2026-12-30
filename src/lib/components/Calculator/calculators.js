@@ -412,15 +412,19 @@ const houseHackCalculator = {
 		{ label: 'Money in', note: 'Per month', keys: ['rent'] },
 		{ label: 'Money out', note: 'Per month', keys: ['tax', 'ins'] }
 	],
+	wordsFor(cashFlow) {
+		return cashFlow < 0
+			? { label: 'What living there costs you', totalNote: 'per month, to live there' }
+			: { label: 'You live there free, plus', totalNote: 'per month, on top of living free' };
+	},
 	run(values) {
 		const r = cashFlow({ ...values, down: values.down || '3.5' });
-		const cost = -r.cashFlow;
 		return {
-			label: cost > 0 ? 'What living there costs you' : 'You live there free, plus',
-			value: Math.abs(cost),
+			label: this.wordsFor(r.cashFlow).label,
+			value: r.cashFlow,
 			format: 'money',
 			per: '/mo',
-			up: cost <= 0,
+			up: r.cashFlow >= 0,
 			note: estimateNote(r),
 			rows: cashFlowRows(r).map((row) =>
 				row.lead ? { ...row, label: 'Rent from the other units' } : row
@@ -430,7 +434,14 @@ const houseHackCalculator = {
 	receipt(values) {
 		const r = cashFlow({ ...values, down: values.down || '3.5' });
 		const base = rentalReceipt(values, r, 'Rent from the other units', 3.5);
-		return { ...base, totalNote: r.cashFlow < 0 ? 'per month, to live there' : 'per month, on top of living free' };
+		return { ...base, totalNote: this.wordsFor(r.cashFlow).totalNote };
+	},
+	plain(values, subject) {
+		const { value } = this.run(values);
+		const amount = formatValue(Math.abs(value), 'money');
+		return value < 0
+			? `${subject || 'This house'} costs you about ${amount} a month to live in, after the other units’ rent.`
+			: `${subject || 'This house'} lets you live there free, plus about ${amount} a month.`;
 	}
 };
 
