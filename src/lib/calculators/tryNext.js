@@ -1,34 +1,11 @@
 import { ALIASES, findCalculator, pages } from './index.js';
 
 export const TRY_NEXT = {
-	'cash-flow': { to: ['rental-strategy', 'freedom-number'] },
-	'cap-rate': { to: ['cash-flow', 'commercial', 'max-offer'] },
-	brrrr: { to: ['brrrr-scale', 'refinance', 'cash-flow'] },
-	dscr: { to: ['cash-flow', 'max-offer', 'refinance'] },
-	'house-hack': { to: ['small-multifamily', 'home-cost', 'build-a-portfolio'] },
-	flip: { to: ['brrrr', 'rehab', 'taxes'] },
-	'mid-term': { to: ['short-term', 'rental-strategy', 'cash-flow'] },
-	'short-term': { to: ['mid-term', 'rental-strategy', 'cash-flow'] },
-	'rental-strategy': { to: ['section-8-cash-flow', 'better-than-cash-flow', 'max-offer'] },
-	'better-than-cash-flow': { to: ['sell-or-keep', 'taxes', 'brrrr-scale'] },
-	'small-multifamily': { to: ['house-hack', 'commercial', 'cash-flow'] },
-	'max-offer': { to: ['cash-flow', 'rehab', 'dscr'] },
-	'rent-vs-buy': { to: ['afford', 'home-cost', 'house-hack'] },
-	afford: { to: ['when-can-i-buy', 'home-cost', 'house-hack'] },
-	refinance: { to: ['sell-or-keep', 'brrrr', 'cash-flow'] },
-	'sell-or-keep': { to: ['refinance', 'better-than-cash-flow', 'taxes'] },
 	rehab: {
 		label: 'Use this rehab budget',
 		to: ['brrrr', 'flip', 'better-than-cash-flow'],
 		carry: (c, v) => ({ rehab: String(Math.round(c.figures(v).total)) })
-	},
-	'brrrr-scale': { to: ['freedom-number', 'brrrr', 'refinance'] },
-	commercial: { to: ['cap-rate', 'small-multifamily', 'dscr'] },
-	'home-cost': { to: ['afford', 'rent-vs-buy', 'house-hack'] },
-	'section-8-cash-flow': { to: ['cash-flow', 'rental-strategy', 'small-multifamily'] },
-	'freedom-number': { to: ['cash-flow', 'brrrr-scale', 'build-a-portfolio'] },
-	'when-can-i-buy': { to: ['afford', 'house-hack', 'cash-flow'] },
-	taxes: { to: ['better-than-cash-flow', 'sell-or-keep', 'cash-flow'] }
+	}
 };
 
 const SAME_AS = {

@@ -184,7 +184,7 @@ export const LIBRARY = [
 				'Every good plan starts with a number. Decide how much income you want from real estate, by when, and how much time you can give it.',
 				[
 					s('Do this week', [
-						'Run the Freedom number calculator to find the monthly income that would cover your life.',
+						'Add up your monthly bills to find the monthly income that would cover your life.',
 						'Write down your timeline: five years, ten years, or longer.',
 						'Be honest about what you have most of right now: time, money, income or skills.'
 					]),
@@ -206,7 +206,7 @@ export const LIBRARY = [
 						'Pull your credit report and fix any errors. See Credit scores under Financing.',
 						'Add up what you can put toward a down payment, closing costs and reserves.',
 						'Talk to two or three lenders and get pre-approved. See Choosing a lender under Financing.',
-						'Use the Afford and When can I buy calculators to set a realistic price range.'
+						'Ask a lender what payment you qualify for, then use it to set a realistic price range.'
 					]),
 					s('Keep in mind', [
 						'Living in the property first can cut your down payment to 3.5% or less. See House hacking.',
@@ -3186,7 +3186,7 @@ export const LIBRARY = [
 				[
 					s('When to hold', [
 						'The property cash flows or is close, the market is growing and you don’t need the equity.',
-						'Re-check it every year with the Sell or Keep calculator.'
+						'Run the numbers on it again every year.'
 					])
 				],
 				['sell-or-keep', 'better-than-cash-flow']
@@ -3632,7 +3632,7 @@ export const LIBRARY = [
 					s('What rates do to real estate', [
 						'Lower rates raise buying power and push prices up; higher rates do the reverse.',
 						'Owners with low rates often don’t sell, which keeps inventory tight. This is called the lock-in effect.',
-						'Run the Afford calculator at different rates to see how much buying power changes.'
+						'Change the interest rate in the cash flow calculator to see how much the payment moves.'
 					])
 				],
 				['afford', 'refinance']

@@ -22,7 +22,6 @@ const PAGE_TASKS = {
 	'/map?compare=AUS': 'Pick two cities. Is it easy to tell which one wins?',
 	'/map/markets/compare': 'Compare your city with one you’re curious about.',
 	'/map/markets/recommended': 'Do you agree with the picks? Tell us which one is wrong.',
-	'/analyze/taxes': 'Use round numbers. Is the tax close to what you paid?',
 	'/analyze/look-it-up': 'Look up your own address. Check beds, baths and size.',
 	'/analyze/build-a-portfolio': 'Add two homes and change one. Do the totals follow?',
 	'/analyze/saved': 'Save a result in any calculator. Find it here and open it again.',

@@ -27,7 +27,7 @@ export const EXITS = {
 				['It loses money every month', 1],
 				['A far better deal needs the cash', 1]
 			],
-			'Re-check every year with the Sell or Keep calculator.'
+			'Run the numbers on it again every year.'
 		),
 		Q(
 			'How often should you re-check a hold?',

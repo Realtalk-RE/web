@@ -415,7 +415,6 @@
 	const showLoanHelp = $derived(calculator.steps.some((s) => LOAN_KEYS.includes(s.key)));
 	const showPmHelp = $derived(PM_CALCULATORS.has(base?.id));
 	const showCpaHelp = $derived(CPA_CALCULATORS.has(base?.id) && !!cpa.href);
-	const showHouseAd = $derived(HOUSE_AD_CALCULATORS.has(base?.id));
 	const podcast = $derived(base ? podcastFor(base.id) : null);
 
 	$effect(() => {
@@ -528,12 +527,7 @@
 
 	let stepping = $state(true);
 	const quick = $derived(calculator.id === 'cash-flow' && !gate);
-	const DEAL_CALCS = new Set([
-		'section-8-cash-flow',
-		'small-multifamily',
-		'commercial',
-		'rental-strategy'
-	]);
+	const DEAL_CALCS = new Set(['commercial', 'rental-strategy']);
 	const dealResult = $derived.by(() => {
 		if (stepping || gate || !DEAL_CALCS.has(calculator.id)) return null;
 		try {
@@ -714,6 +708,9 @@
 			onpost={postReceipt}
 			{tabs}
 		/>
+		{#if HOUSE_AD_CALCULATORS.has(method)}
+			<div class="calculator__help"><HouseAd placement={SHORT_TERM_CALCULATOR} /></div>
+		{/if}
 		<div class="calculator__form-link">
 			<Button variant="link" href="/analyze/property">Use the full property form</Button>
 		</div>
@@ -965,11 +962,10 @@
 			<LoanOfficerAd {values} />
 		</div>
 	{/if}
-	{#if !quick && (showPmHelp || showCpaHelp || showHouseAd || podcast)}
+	{#if !quick && (showPmHelp || showCpaHelp || podcast)}
 		<div class="calculator__help">
 			{#if showCpaHelp}<HelpPrompt {...cpa} />{/if}
 			{#if showPmHelp}<HelpPrompt {...propertyManager} />{/if}
-			{#if showHouseAd}<HouseAd placement={SHORT_TERM_CALCULATOR} />{/if}
 			{#if podcast}<HelpPrompt {...podcast} />{/if}
 		</div>
 	{/if}
@@ -1127,7 +1123,8 @@
 		margin: 1rem auto 0;
 	}
 	.calculator {
-		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
+		--calculator-top: var(--rt-space-6);
+		padding: var(--calculator-top) var(--rt-gutter) var(--rt-space-8);
 	}
 	.calculator__estimators {
 		margin: 0 auto;
@@ -1192,7 +1189,8 @@
 	}
 	@media (max-width: 40rem) {
 		.calculator {
-			padding: var(--rt-space-5) var(--rt-space-4) var(--rt-space-7);
+			--calculator-top: var(--rt-space-5);
+			padding: var(--calculator-top) var(--rt-space-4) var(--rt-space-7);
 		}
 	}
 </style>

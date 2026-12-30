@@ -1,3 +1,4 @@
+import { foldsIntoCashFlow } from '../routes/analyze/cashFlowHref.js';
 import { calculators } from '#lib/calculators/index.js';
 import { markets } from '#lib/market/markets.js';
 import { topics } from '#lib/topics.js';
@@ -34,7 +35,7 @@ export const STATIC_PATHS = [
 export function sitePaths() {
 	const paths = [
 		...STATIC_PATHS,
-		...calculators.map((c) => `/analyze/${c.id}`),
+		...calculators.filter((c) => !foldsIntoCashFlow(c.id)).map((c) => `/analyze/${c.id}`),
 		...markets.map((m) => `/markets/${m.code}`),
 		...topics.map((t) => `/topics/${t.id}`),
 		...constructionTopics.map((t) => `/learn/construction/${t.id}`),

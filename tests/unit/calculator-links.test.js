@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { calculators, findCalculator } from '../../src/lib/calculators/index.js';
 import {
 	CASH_FLOW_METHODS,
-	FOLDED_INTO_CASH_FLOW,
-	cashFlowHref
+	cashFlowHref,
+	foldsIntoCashFlow,
+	isOffered
 } from '../../src/routes/analyze/cashFlowHref.js';
 
 test('every calculator in the rail opens a calculator that exists', () => {
@@ -18,6 +19,8 @@ test('folded calculators open their own method inside cash flow', () => {
 	assert.equal(cashFlowHref('dscr'), '/analyze/cash-flow?method=dscr');
 	assert.equal(cashFlowHref('house-hack'), '/analyze/cash-flow?method=house-hack');
 	assert.equal(cashFlowHref('flip'), '/analyze/cash-flow?method=flip');
+	assert.equal(cashFlowHref('short-term'), '/analyze/cash-flow?method=short-term');
+	assert.equal(cashFlowHref('mid-term'), '/analyze/cash-flow?method=mid-term');
 	assert.equal(cashFlowHref('cap-rate'), '/analyze/cash-flow');
 });
 
@@ -28,6 +31,9 @@ test('a folded link keeps the deal numbers it was given', () => {
 	);
 });
 
-test('every cash flow method is a folded calculator', () => {
-	for (const id of CASH_FLOW_METHODS) assert.ok(FOLDED_INTO_CASH_FLOW.has(id), id);
+test('only cash flow and rehab keep a page; the rest open in the one calculator', () => {
+	for (const id of CASH_FLOW_METHODS) assert.ok(foldsIntoCashFlow(id) && isOffered(id), id);
+	for (const id of ['cash-flow', 'rehab']) assert.ok(!foldsIntoCashFlow(id) && isOffered(id), id);
+	for (const id of ['taxes', 'max-offer', 'commercial'])
+		assert.ok(foldsIntoCashFlow(id) && !isOffered(id), id);
 });

@@ -27,6 +27,10 @@ expenses is always typed.
 - Skip buttons say what skipping does when "estimate it" doesn't fit (the ZIP code says "Skip, use national pay").
 - Coming from the property form with every needed number filled in runs the calculator right away.
 - On the Cash flow page (Cash flow, Flip, BRRRR and the other deal tabs) the answers come first and the result (profit or cash flow, with its chart) sits under them, then **What you could do**.
+- Every deal type (cash flow, BRRRR, flip, house hack, 2–4 units, short-term, mid-term, Section 8, Better Than Cash Flow) is one calculator at `/analyze/cash-flow`. The type picked, or `?method=` in the address, decides which fields show. Old addresses such as `/analyze/short-term` redirect there with their numbers.
+- The rehab estimator is the only other calculator page. The rest (taxes, max offer, afford, refinance, sell or keep, rent vs. buy, commercial and so on) were removed; their addresses open the one calculator. Their math stays in this folder because saved results and old forum posts read it, so rules below about those pages no longer describe a page.
+- On phones the Cash flow page opens with Keypad and List as full-width tabs right under the site bar, and the calculator types sit under them.
+- List shows one collapsible group per part of the deal, with its monthly total in the header. Groups with a number you must type start open; estimated ones start closed. Each row is a label, its math in gray and one input. A box’s help text and step buttons float at the top only while you’re in it. Every summary (the stats, then the total with a bar per cost) sits under the last group. David chose the bottom; don’t move it up.
 - After a run the page scrolls to the receipt, and the boxes stay open under it: changing a number updates the receipt as you type.
 - Results that feed another calculator get a button that carries the number over (Rehab → BRRRR and Flip).
 - Money shows with commas. On phones each box gets its own row so labels aren't cut off, and "Press Enter for next" is hidden.

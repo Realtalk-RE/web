@@ -185,11 +185,11 @@ test('a calculator result can be saved as a deal card image', async ({ page }) =
 	await page.addInitScript(() => {
 		Object.defineProperty(navigator, 'canShare', { value: undefined });
 	});
-	await open(page, '/analyze/max-offer?rent=2400&down=25&rate=7&from=result');
+	await open(page, '/analyze/rehab?sections=kitchen&level=mixed&kitchenLevel=full&from=result');
 	const button = page.getByRole('button', { name: 'Share as image' });
 	await expect(button).toBeVisible();
 	const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
-	expect(download.suggestedFilename()).toBe('max-offer-deal.png');
+	expect(download.suggestedFilename()).toBe('rehab-deal.png');
 	const path = await download.path();
 	const fs = await import('node:fs');
 	const bytes = fs.readFileSync(path);
@@ -237,20 +237,52 @@ test('the calculator switches between Keypad and List and remembers it', async (
 	await expect(numbers.getByText('Total ROI')).toBeVisible();
 	await page.reload();
 	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('$165,000');
-	await numbers.getByLabel('Vacancy', { exact: true }).scrollIntoViewIfNeeded();
-	await page.mouse.wheel(0, 300);
-	const covered = () =>
-		numbers.getByText('Total ROI').evaluate((el) => {
-			const box = el.getBoundingClientRect();
-			const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-			return !el.contains(top) && !top?.contains(el);
-		});
-	await expect.poll(covered).toBe(false);
+	await expect(numbers.getByLabel('Vacancy', { exact: true })).toBeHidden();
+	await numbers.getByRole('heading', { name: 'Set aside' }).click();
+	await expect(numbers.getByLabel('Vacancy', { exact: true })).toBeVisible();
 	await display.getByRole('button', { name: 'Keypad' }).click();
 	await expect(numbers).toHaveCount(0);
 	await expect(page.getByRole('button', { name: /Purchase price/ }).first()).toContainText(
 		'$165,000'
 	);
+});
+
+test('on phones Keypad and List fill the row above the calculator types', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await open(page, '/analyze/cash-flow');
+	const display = await page.getByRole('group', { name: 'Display' }).boundingBox();
+	const types = await page.getByRole('navigation', { name: 'Calculators' }).boundingBox();
+	expect(display.x).toBe(0);
+	expect(display.width).toBe(390);
+	expect(display.y + display.height).toBeLessThanOrEqual(types.y);
+});
+
+test('every deal type opens in the one calculator with its own fields', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('rt-calc-display', 'list'));
+	const fields = {
+		'short-term': 'adr',
+		'mid-term': 'mtrRent',
+		'small-multifamily': 'unitRent1',
+		'section-8-cash-flow': 'fmr',
+		'better-than-cash-flow': 'rent'
+	};
+	for (const [id, key] of Object.entries(fields)) {
+		await open(page, `/analyze/${id}?price=280000`);
+		await expect(page).toHaveURL(new RegExp(`/analyze/cash-flow\\?.*method=${id}`));
+		await expect(page.locator('#quick-list-price')).toHaveValue('$280,000');
+		await expect(page.locator(`#quick-list-${key}`)).toBeVisible();
+	}
+});
+
+test('the list keeps every summary under the numbers', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('rt-calc-display', 'list'));
+	await open(page, '/analyze/cash-flow?price=280000&down=20&rate=7&term=30&rent=2800');
+	const numbers = page.getByRole('region', { name: 'Your numbers' });
+	const last = await numbers.getByRole('heading', { name: 'The house' }).boundingBox();
+	for (const label of ['Total ROI', 'Mortgage']) {
+		const box = await numbers.getByText(label, { exact: true }).boundingBox();
+		expect(box.y).toBeGreaterThan(last.y);
+	}
 });
 
 test('Learn tab opens Construction and its topics', async ({ page }) => {

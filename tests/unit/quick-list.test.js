@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { findCalculator } from '#lib/calculators/index.js';
 import {
 	cells,
+	detail,
+	headline,
 	needsNow,
 	pretty,
 	sections,
@@ -92,4 +94,17 @@ test('total ROI adds the loan paid down in year one to the cash flow', () => {
 	});
 	assert.equal(roi.toFixed(1), '22.9');
 	assert.equal(totalReturn({ cashFlow: 100, cashIn: 0 }), 0);
+});
+
+test('each group shows its total and each box shows its math', () => {
+	const loan = { amount: 124000, payment: 835.41, pmi: 0 };
+	const list = sections(fields, calculator.fields);
+	assert.equal(headline(list[0], fields, values, loan), '$835/mo');
+	assert.equal(headline(list[1], fields, values), '$1,850/mo');
+	assert.equal(headline(list[1], fields, {}), '');
+	assert.equal(headline(list[4], fields, values), '');
+	assert.equal(detail('once', field('price'), fields, values), '');
+	assert.equal(detail('once', field('down'), fields, values), '$31,000');
+	assert.equal(detail('monthly', field('rent'), fields, values), '$22,200 a year');
+	assert.equal(detail('monthly', field('vacancy'), fields, values), '$93 a month');
 });

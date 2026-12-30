@@ -61,7 +61,10 @@ export const DEAL_METHODS = [
 	'house-hack',
 	'flip',
 	'short-term',
-	'mid-term'
+	'mid-term',
+	'small-multifamily',
+	'section-8-cash-flow',
+	'better-than-cash-flow'
 ];
 
 export function resultHref(r, { address = '', dealId = '' } = {}) {

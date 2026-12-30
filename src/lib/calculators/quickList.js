@@ -155,6 +155,28 @@ export function totals(section, fields, values, loan = null) {
 	];
 }
 
+export function headline(section, fields, values, loan = null) {
+	if (section.kind === 'monthly') {
+		const sum = section.rows.reduce((all, f) => all + monthlyAmount(f, fields, values), 0);
+		return sum > 0 ? `${money(sum)}/mo` : '';
+	}
+	const last = totals(section, fields, values, loan).at(-1);
+	return last && last.cells[0] !== '–' ? last.cells[0] : '';
+}
+
+export function detail(kind, f, fields, values) {
+	if (f.key === 'price' || f.key === 'pmi' || f.options) return '';
+	if (kind === 'monthly') {
+		const amount = monthlyAmount(f, fields, values);
+		if (!(amount > 0)) return '';
+		return isMonthly(f) ? `${money(amount * 12)} a year` : `${money(amount)} a month`;
+	}
+	const amount = onceAmount(f, fields, values);
+	if (!(amount > 0)) return '';
+	if (isPercent(f)) return money(amount);
+	return num(values.price) > 0 ? `${percentOf(amount, num(values.price))} of price` : '';
+}
+
 function inOrder(rows) {
 	const term = rows.find((f) => f.key === 'term');
 	const rest = rows

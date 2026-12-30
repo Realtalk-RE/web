@@ -1,10 +1,13 @@
 <script>
 	import Button from '#lib/components/Button/Button.svelte';
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import { tick } from 'svelte';
 	import SheetCell from '#lib/components/SheetCell/SheetCell.svelte';
 	import { cleanNumber } from '#lib/components/Calculator/cashFlow.js';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
 	import {
-		cells,
+		detail,
+		headline,
 		inputId,
 		pretty,
 		sections,
@@ -20,8 +23,6 @@
 		groups = [],
 		loan = null,
 		stats = [],
-		name = '',
-		pitch = '',
 		summary = null,
 		ratios = [],
 		missing = [],
@@ -29,35 +30,40 @@
 		address = $bindable('')
 	} = $props();
 
-	const COLUMNS = {
-		monthly: ['Monthly', 'Yearly'],
-		once: ['Amount', '% of price'],
-		plain: []
-	};
-	const ABOUT = {
-		'The loan': 'What you borrow and the cash you bring to closing.',
-		Income: 'What it brings in each month.',
-		Expenses: 'Bills you pay each month, before the loan.',
-		'Set aside': 'A share of the income saved for empty months and repairs.',
-		'The house': 'Used for rent ideas. The result doesn’t wait for these.'
-	};
+	const OPTIONAL = 'The house';
 
+	let toggled = $state({});
 	let focusKey = $state('');
-	let activeKey = $state('');
 	let sheet = $state();
 
 	const shownSections = $derived(sections(fields, groups));
-	const active = $derived(
-		fields.find((f) => f.key === activeKey) ??
-			fields.find((f) => f.name === missing[0]) ??
-			fields.find((f) => f.key === 'price') ??
-			fields[0]
+	const active = $derived(fields.find((f) => f.key === focusKey));
+	const needed = (section) =>
+		section.rows.some((f) => !f.optional && !f.guess && section.title !== OPTIONAL);
+	const isOpen = (section) => toggled[section.title] ?? needed(section);
+	const sums = (section) =>
+		section.kind === 'once'
+			? totals(section, fields, values, loan)
+					.slice(0, -1)
+					.filter((row) => row.cells[0] !== '–')
+			: [];
+
+	const widest = $derived(
+		Math.max(0, ...(summary?.rows ?? []).filter((row) => !row.display).map((row) => row.amount))
+	);
+	const plain = (label) => label.toLowerCase().replace(/[^a-z]/g, '');
+	const extras = $derived(
+		ratios.filter((row) => !stats.some((stat) => plain(stat.label).startsWith(plain(row.label))))
 	);
 
+	export async function reveal(key) {
+		const section = shownSections.find((s) => s.rows.some((f) => f.key === key));
+		if (section) toggled = { ...toggled, [section.title]: true };
+		await tick();
+		document.getElementById(inputId(key))?.focus();
+	}
+
 	const set = (key, value) => (values = { ...values, [key]: value });
-	const about = (title) =>
-		ABOUT[title] ?? groups.find((g) => g.label === title)?.help ?? noteOf(title);
-	const noteOf = (title) => groups.find((g) => g.label === title)?.note ?? '';
 	const dollars = (f, value) => {
 		const text = pretty(f, value);
 		return text && f.prefix === '$' ? `$${text}` : text;
@@ -73,7 +79,9 @@
 		const on = event.key === 'ArrowDown' || (event.key === 'Enter' && !event.shiftKey);
 		if ((!back && !on) || event.currentTarget.tagName === 'SELECT' || event.isComposing) return;
 		event.preventDefault();
-		const all = [...sheet.querySelectorAll('.rt-sheet-cell :is(input, select)')];
+		const all = [...sheet.querySelectorAll('.rt-sheet-cell :is(input, select)')].filter((cell) =>
+			cell.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })
+		);
 		const next = all[all.indexOf(event.currentTarget) + (back ? -1 : 1)];
 		if (next) next.focus();
 		else if (on) event.currentTarget.blur();
@@ -81,149 +89,138 @@
 </script>
 
 <section class="list" aria-label="Your numbers" bind:this={sheet}>
-	<div class="list__head">
-		<dl class="list__stats" aria-live="polite">
-			{#each stats as stat (stat.label)}
-				<div class="list__stat">
-					<dt>{stat.label}</dt>
-					<dd class:list__up={stat.tone === 'up'} class:list__down={stat.tone === 'down'}>
-						{stat.value}
-					</dd>
-				</div>
-			{/each}
-		</dl>
-		<div class="list__bar">
-			<p class="list__hint"><b>{active.name}</b> <span>{active.hint}</span></p>
-			{#if stepOf(active)}
-				<div class="list__steps">
-					{#each [-1, 1] as sign (sign)}
-						<Button
-							variant="outline"
-							size="small"
-							aria-label="{active.name} {stepLabel(active, sign)}"
-							onmousedown={(event) => event.preventDefault()}
-							onclick={() => set(active.key, stepped(active, values, sign))}
-							>{stepLabel(active, sign)}</Button
-						>
-					{/each}
-				</div>
-			{/if}
-		</div>
+	<div class="list__help">
+		{#if active}
+			<div class="list__bar">
+				<p class="list__hint"><b>{active.name}</b> <span>{active.hint}</span></p>
+				{#if stepOf(active)}
+					<div class="list__steps">
+						{#each [-1, 1] as sign (sign)}
+							<Button
+								variant="outline"
+								size="small"
+								aria-label="{active.name} {stepLabel(active, sign)}"
+								onmousedown={(event) => event.preventDefault()}
+								onclick={() => set(active.key, stepped(active, values, sign))}
+								>{stepLabel(active, sign)}</Button
+							>
+						{/each}
+					</div>
+				{/if}
+			</div>
+		{/if}
 	</div>
 
-	<div class="list__group">
-		<div class="list__title">
-			<h3>{name}</h3>
-			<p>{pitch}</p>
+	<div class="list__place">
+		<div class="list__address">
+			<label for={inputId('address')}>Address</label>
+			<SheetCell
+				id={inputId('address')}
+				align="start"
+				inputmode="text"
+				placeholder="123 Main St, Cleveland, OH 44102"
+				value={address}
+				oninput={(text) => (address = text)}
+				onkeydown={move}
+			/>
 		</div>
-		<div class="list__box">
-			<div class="list__address">
-				<label for={inputId('address')}>Address</label>
-				<SheetCell
-					id={inputId('address')}
-					align="start"
-					inputmode="text"
-					placeholder="123 Main St, Cleveland, OH 44102"
-					value={address}
-					oninput={(text) => (address = text)}
-					onkeydown={move}
-				/>
-			</div>
-		</div>
-		<p class="list__key">
-			<span><b class="list__mine">Blue</b> is what you typed</span>
-			<span>Gray is our estimate until you type over it</span>
-		</p>
 	</div>
 
 	{#each shownSections as section (section.title)}
-		{@const columns = COLUMNS[section.kind]}
-		<div class="list__group">
-			<div class="list__title">
-				<h3 id="list-{section.title}">{section.title}</h3>
-				<p>{about(section.title)}</p>
+		<details
+			class="list__group"
+			open={isOpen(section)}
+			ontoggle={(event) => (toggled = { ...toggled, [section.title]: event.currentTarget.open })}
+		>
+			<summary class="list__toggle">
+				<span class="list__chevron" aria-hidden="true"><Icon name="chevron-right" size={16} /></span
+				>
+				<h3 class="list__name">{section.title}</h3>
+				<span class="list__total" class:list__total--quiet={section.title === OPTIONAL}
+					>{headline(section, fields, values, loan) ||
+						(section.title === OPTIONAL ? 'Optional' : '')}</span
+				>
+			</summary>
+			<div class="list__rows">
+				{#each section.rows as f (f.key)}
+					{@const math = detail(section.kind, f, fields, values)}
+					<div class="list__row">
+						<div class="list__label">
+							<label for={inputId(f.key)}>{f.name}</label>
+							{#if math}<span class="list__math">{math}</span>{/if}
+						</div>
+						<div class="list__input">
+							<SheetCell
+								id={inputId(f.key)}
+								options={f.options}
+								suffix={unit(f)}
+								placeholder={dollars(f, suggested(f, values))}
+								value={f.options ? String(values[f.key] || f.fallback || '') : shown(f)}
+								oninput={(text) => set(f.key, f.options ? text : cleanNumber(text))}
+								onfocus={() => (focusKey = f.key)}
+								onblur={() => (focusKey = '')}
+								onkeydown={move}
+							/>
+						</div>
+					</div>
+				{/each}
+				{#each sums(section) as row (row.label)}
+					<div class="list__row list__row--sum">
+						<span>{row.label}</span><span>{row.cells[0]}</span>
+					</div>
+				{/each}
 			</div>
-			<div class="list__box">
-				<table aria-label={section.title}>
-					<thead>
-						<tr>
-							<th scope="col">Item</th>
-							<th scope="col" class="list__input">Input</th>
-							{#each columns as column, c (column)}
-								<th scope="col" class="list__number" class:list__extra={c === 1}>{column}</th>
-							{/each}
-						</tr>
-					</thead>
-					<tbody>
-						{#each section.rows as f (f.key)}
-							<tr class:list__row--on={f.key === focusKey}>
-								<th scope="row"><label for={inputId(f.key)}>{f.name}</label></th>
-								<td class="list__input">
-									<SheetCell
-										id={inputId(f.key)}
-										options={f.options}
-										suffix={unit(f)}
-										placeholder={dollars(f, suggested(f, values))}
-										value={f.options ? String(values[f.key] || f.fallback || '') : shown(f)}
-										oninput={(text) => set(f.key, f.options ? text : cleanNumber(text))}
-										onfocus={() => (focusKey = activeKey = f.key)}
-										onblur={() => (focusKey = '')}
-										onkeydown={move}
-									/>
-								</td>
-								{#if columns.length}
-									{#each cells(section.kind, f, fields, values) as cell, c (c)}
-										<td class="list__number" class:list__extra={c === 1}>{cell}</td>
-									{/each}
-								{/if}
-							</tr>
-						{/each}
-					</tbody>
-					{#if columns.length}
-						<tfoot>
-							{#each totals(section, fields, values, loan) as total (total.label)}
-								<tr>
-									<th scope="row" colspan="2">{total.label}</th>
-									{#each total.cells as cell, c (c)}
-										<td class="list__number" class:list__extra={c === 1}>{cell}</td>
-									{/each}
-								</tr>
-							{/each}
-						</tfoot>
-					{/if}
-				</table>
-			</div>
-		</div>
+		</details>
 	{/each}
 
-	<div class="list__group list__group--result">
-		<div class="list__title">
-			<h3>The result</h3>
-			<p>{summary?.note ?? `Add ${missing.join(', ')} to see it.`}</p>
-		</div>
-		{#if summary}
-			<dl class="list__result">
-				{#each summary.rows as row (row.label)}
-					<div>
-						<dt>{row.label}</dt>
-						<dd>{costText(row)}</dd>
-					</div>
-				{/each}
-				<div class="list__sum">
-					<dt>{summary.label}</dt>
-					<dd class:list__up={summary.up} class:list__down={!summary.up}>
-						{formatValue(summary.value, summary.format)}{summary.per ?? ''}
+	<dl class="list__stats" aria-live="polite">
+		{#each stats as stat (stat.label)}
+			<div class="list__stat">
+				<dt>{stat.label}</dt>
+				<dd class:list__up={stat.tone === 'up'} class:list__down={stat.tone === 'down'}>
+					{stat.value}
+				</dd>
+			</div>
+		{/each}
+	</dl>
+
+	{#if summary}
+		<dl class="list__result">
+			<div class="list__sum">
+				<dt>{summary.label}</dt>
+				<dd>
+					<b class:list__up={summary.up} class:list__down={!summary.up}
+						>{formatValue(summary.value, summary.format)}{summary.per ?? ''}</b
+					>
+				</dd>
+			</div>
+			{#each summary.rows as row (row.label)}
+				<div class="list__cost">
+					<dt>{row.label}</dt>
+					<dd>
+						<span class="list__track" aria-hidden="true">
+							{#if !row.display && row.amount > 0}
+								<span
+									class="list__fill"
+									class:list__fill--in={row.lead}
+									style:width="{(row.amount / widest) * 100}%"
+								></span>
+							{/if}
+						</span>
+						{costText(row)}
 					</dd>
 				</div>
-				{#each ratios as row (row.label)}
-					<div>
-						<dt>{row.label}</dt>
-						<dd>{formatValue(row.value, row.format)}</dd>
-					</div>
-				{/each}
-			</dl>
-		{/if}
-	</div>
+			{/each}
+			{#each extras as row (row.label)}
+				<div class="list__cost">
+					<dt>{row.label}</dt>
+					<dd><span aria-hidden="true"></span>{formatValue(row.value, row.format)}</dd>
+				</div>
+			{/each}
+		</dl>
+	{:else}
+		<p class="list__wait">Add {missing.join(', ')} to see the result.</p>
+	{/if}
 </section>
 
 <style>
@@ -243,23 +240,21 @@
 		letter-spacing: inherit;
 		font-weight: var(--rt-weight-semibold);
 	}
-	.list__head {
+	.list__help {
 		position: sticky;
-		top: var(--quick-header-bottom, 0px);
+		top: calc(var(--quick-header-bottom, 0px) + var(--rt-space-2));
 		z-index: calc(var(--rt-z-raised) + 4);
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-space-2);
-		background: var(--rt-paper);
 	}
 	.list__stats {
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-wash);
+		padding-block: var(--rt-space-1);
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
 	}
 	.list__stat {
 		padding: var(--rt-space-2) var(--rt-space-3);
-	}
-	.list__stat + .list__stat {
-		border-left: 1px solid var(--rt-line);
 	}
 	.list__stat dt {
 		font-size: var(--rt-meta-size);
@@ -283,10 +278,13 @@
 		align-items: center;
 		gap: var(--rt-space-3);
 		min-height: 3rem;
+		position: absolute;
+		inset: 0 0 auto;
 		padding-inline: var(--rt-space-3);
-		border-top: 1px solid var(--rt-line);
-		border-radius: 0 0 var(--rt-space-2) var(--rt-space-2);
-		background: var(--rt-wash);
+		border-radius: var(--rt-radius-squircle-24);
+		corner-shape: var(--rt-corner-shape);
+		background: var(--rt-paper);
+		box-shadow: var(--rt-shadow-lift);
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}
@@ -308,24 +306,78 @@
 		display: flex;
 		gap: var(--rt-space-1);
 	}
+	.list__place {
+		padding-block: var(--rt-space-4) var(--rt-space-3);
+	}
 	.list__group {
-		padding-block: var(--rt-space-4);
+		border-top: 1px solid var(--rt-line);
 	}
-	.list__group + .list__group {
-		border-top: 1px dotted var(--rt-line);
+	.list__toggle {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-2);
+		min-height: 3.5rem;
+		list-style: none;
+		font-weight: var(--rt-weight-semibold);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		letter-spacing: var(--rt-title-tracking);
+		cursor: pointer;
 	}
-	.list__title {
-		padding-bottom: var(--rt-space-2);
+	.list__toggle::-webkit-details-marker {
+		display: none;
 	}
-	.list__title p,
-	.list__key {
+	.list__toggle:focus-visible {
+		outline: var(--rt-focus-ring);
+		outline-offset: calc(var(--rt-focus-offset) * -1);
+	}
+	.list__chevron {
+		display: inline-flex;
+		color: var(--rt-ink-2);
+		transition: transform var(--rt-motion) var(--rt-motion-ease);
+	}
+	details[open] .list__chevron {
+		transform: rotate(90deg);
+	}
+	.list__name {
+		flex: 1;
+	}
+	.list__total--quiet {
+		color: var(--rt-ink-2);
+		font-size: var(--rt-paragraph-small-size);
+		font-weight: var(--rt-weight-regular);
+	}
+	.list__rows {
+		display: grid;
+		gap: var(--rt-space-2);
+		padding: 0 0 var(--rt-space-5) var(--rt-space-5);
+	}
+	.list__row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--rt-space-4);
+		min-height: 2.75rem;
+	}
+	.list__row--sum {
+		min-height: 1.75rem;
+		font-weight: var(--rt-weight-semibold);
+	}
+	.list__label {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.list__label label {
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
+	}
+	.list__math {
 		color: var(--rt-ink-2);
 	}
-	.list__box {
-		border: 1px solid var(--rt-line);
-		border-radius: var(--rt-space-2);
-		background: var(--rt-paper);
-		overflow: hidden;
+	.list__input {
+		flex: none;
+		width: 9rem;
 	}
 	.list__address {
 		display: grid;
@@ -333,101 +385,62 @@
 		align-items: center;
 	}
 	.list__address label {
-		padding-inline: var(--rt-space-3);
-	}
-	.list__key {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--rt-space-1) var(--rt-space-4);
-		padding-top: var(--rt-space-2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-	}
-	.list__mine {
-		color: var(--rt-blue-text);
-	}
-	table {
-		width: 100%;
-		height: 1px;
-		border-collapse: collapse;
-		table-layout: fixed;
-	}
-	th,
-	td {
-		height: 2.25rem;
-		padding: 0 var(--rt-space-3);
-		text-align: left;
-		font-weight: var(--rt-weight-regular);
-	}
-	thead th {
-		height: 2rem;
-		background: var(--rt-wash);
-		color: var(--rt-ink-2);
-	}
-	tbody tr,
-	tfoot tr {
-		border-top: 1px solid var(--rt-line);
-	}
-	tbody label {
-		display: block;
-		overflow-wrap: anywhere;
-	}
-	.list__row--on th {
+		padding-inline-end: var(--rt-space-4);
 		font-weight: var(--rt-weight-semibold);
 	}
-	.list__input {
-		width: 9.5rem;
-		text-align: right;
+	.list :global(.rt-sheet-cell) {
+		border-radius: var(--rt-space-2);
 	}
-	td.list__input {
-		padding: 0;
-		border-inline: 1px solid var(--rt-line);
-	}
-	.list__number {
-		width: 7rem;
-		text-align: right;
-		white-space: nowrap;
-	}
-	tbody .list__extra {
-		color: var(--rt-ink-2);
-	}
-	tfoot tr {
+	.list :global(.rt-sheet-cell:not(:hover, :focus-within)) {
 		background: var(--rt-wash);
 	}
-	tfoot :is(th, td) {
-		font-weight: var(--rt-weight-semibold);
+	.list__result {
+		display: grid;
+		gap: var(--rt-space-2);
+		padding-top: var(--rt-space-4);
 	}
-	.list__result > div {
+	.list__sum {
 		display: flex;
+		align-items: baseline;
 		justify-content: space-between;
 		gap: var(--rt-space-4);
-		padding-block: var(--rt-space-1);
-	}
-	.list__result dt {
-		color: var(--rt-ink-2);
-	}
-	.list__result dd {
-		white-space: nowrap;
-	}
-	.list__result .list__sum {
-		margin-block: var(--rt-space-2);
-		padding-block: var(--rt-space-2);
-		border-block: 1px dotted var(--rt-line);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		letter-spacing: var(--rt-title-tracking);
 		font-weight: var(--rt-weight-semibold);
 	}
-	.list__sum dt {
-		color: inherit;
+	.list__wait {
+		padding-top: var(--rt-space-3);
+		color: var(--rt-ink-2);
+	}
+	.list__cost {
+		display: grid;
+		grid-template-columns: 8rem minmax(0, 1fr);
+		align-items: center;
+		gap: var(--rt-space-3);
+	}
+	.list__cost dt {
+		color: var(--rt-ink-2);
+	}
+	.list__cost dd {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 5rem;
+		align-items: center;
+		text-align: right;
+		white-space: nowrap;
+	}
+	.list__fill {
+		display: block;
+		height: var(--rt-space-2);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-ink-2);
+	}
+	.list__fill--in {
+		background: var(--rt-up);
 	}
 	.list :global(:is(input, select)) {
 		scroll-margin-block: calc(var(--quick-header-bottom, 0px) + var(--rt-space-8) * 3)
 			var(--rt-space-8);
-	}
-	@media (min-width: 640px) {
-		.list__group--result {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: var(--rt-space-5);
-		}
 	}
 	@media (max-width: 639px) {
 		.list__stats {
@@ -441,24 +454,14 @@
 			column-gap: var(--rt-space-2);
 			padding-block: var(--rt-space-1);
 		}
-		.list__stat:nth-child(odd) {
-			border-left: 0;
-		}
-		.list__stat:nth-child(n + 3) {
-			border-top: 1px solid var(--rt-line);
-		}
 		.list__stat dd {
 			font-size: var(--rt-body-size);
 			line-height: var(--rt-body-line);
 		}
-		.list__extra {
-			display: none;
-		}
-		.list__input {
-			width: 7.5rem;
-		}
-		.list__number {
-			width: 6.25rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.list__chevron {
+			transition: none;
 		}
 	}
 </style>

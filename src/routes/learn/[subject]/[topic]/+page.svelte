@@ -6,6 +6,7 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
+	import { isOffered } from '../../../analyze/cashFlowHref.js';
 	import { findCalculator } from '#lib/calculators/index.js';
 	import { GUIDES } from '#lib/guides.js';
 	import { DRAFT_NOTE, OUTLINE_NOTE, subjectFor, topicIn } from '#lib/learn/library.js';
@@ -18,7 +19,9 @@
 	const prev = $derived(subject.topics[index - 1]);
 	const next = $derived(subject.topics[index + 1]);
 	const sections = $derived(topic.sections ?? []);
-	const tools = $derived((topic.calculators ?? []).map(findCalculator).filter(Boolean));
+	const tools = $derived(
+		(topic.calculators ?? []).filter(isOffered).map(findCalculator).filter(Boolean)
+	);
 	const guide = $derived(GUIDES.find((g) => g.id === topic.guide) ?? null);
 </script>
 

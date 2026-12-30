@@ -46,7 +46,7 @@
 	import SalePriceHelp from './SalePriceHelp.svelte';
 	import QuickList from './QuickList.svelte';
 	import { EXAMPLE_ONLY } from '#lib/calculators/keepSuggestion.js';
-	import { inputId, needsNow, totalReturn } from '#lib/calculators/quickList.js';
+	import { needsNow, totalReturn } from '#lib/calculators/quickList.js';
 	import { dragScroll } from '#lib/dragScroll.js';
 	import DealNext from './DealNext.svelte';
 	import FixDeal from './FixDeal.svelte';
@@ -603,7 +603,7 @@
 		const params = Object.fromEntries(
 			Object.entries(values).filter(([, v]) => v !== '' && v != null)
 		);
-		const url = `${location.origin}/analyze/${calculator.id}?${new URLSearchParams({ ...params, from: 'result' })}`;
+		const url = `${location.origin}/analyze/${calculator.id}?${new URLSearchParams({ ...params, method: methodId, from: 'result' })}`;
 		try {
 			await navigator.clipboard.writeText(url);
 		} catch {
@@ -1082,7 +1082,8 @@
 		return () => (calcFocus.active = false);
 	});
 
-	let methodsEl = $state();
+	let displayEl = $state();
+	let listEl = $state();
 	const menuMethods = $derived(methods.map(({ id, name }) => ({ id, label: name })));
 
 	function chooseMethod(id) {
@@ -1091,9 +1092,9 @@
 	}
 
 	$effect(() => {
-		if (!mobile || !working || !padOpen || !methodsEl || asList) return;
+		if (!mobile || !working || !padOpen || !displayEl || asList) return;
 		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		untrack(() => methodsEl.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }));
+		untrack(() => displayEl.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }));
 	});
 
 	let quickEl = $state();
@@ -1395,7 +1396,7 @@
 		if (!ready) {
 			warning();
 			edit(missing[0].key);
-			if (asList) document.getElementById(inputId(missing[0].key))?.focus();
+			if (asList) listEl?.reveal(missing[0].key);
 			return;
 		}
 		finished = true;
@@ -1658,25 +1659,35 @@
 	class:quick--ready={ready}
 	class:quick--sheet-open={working && padOpen && !asList}
 >
-	<div class="quick__methods" bind:this={methodsEl}>
+	<div class="quick__display" bind:this={displayEl}>
+		<div class="quick__display-bar rt-bleed rt-bleed--flush">
+			<SegmentedControl
+				label="Display"
+				tone="underline"
+				options={DISPLAYS}
+				active={showAs}
+				onchange={chooseDisplay}
+			/>
+		</div>
+		<div class="quick__display-pill">
+			<SegmentedControl
+				label="Display"
+				options={DISPLAYS}
+				active={showAs}
+				onchange={chooseDisplay}
+				fit
+			/>
+		</div>
+	</div>
+	<div class="quick__methods">
 		<SubMenu items={menuMethods} active={methodId} label="Calculators" onpick={chooseMethod}>
 			<nav aria-label="Calculators">{@render methodChips()}</nav>
 		</SubMenu>
 	</div>
-	<div class="quick__display">
-		<SegmentedControl
-			label="Display"
-			options={DISPLAYS}
-			active={showAs}
-			onchange={chooseDisplay}
-			fit
-		/>
-	</div>
 	<section class="quick__numbers" aria-label="Calculator">
 		{#if asList}
 			<QuickList
-				name={current.name}
-				pitch={current.pitch}
+				bind:this={listEl}
 				summary={listSummary}
 				ratios={listRatios}
 				missing={needsNow(missing, current.fields).map((f) => f.name)}
@@ -2276,6 +2287,9 @@
 		margin-block: calc(var(--rt-space-4) - var(--rt-space-6));
 		display: flex;
 		justify-content: flex-end;
+	}
+	.quick__display-bar {
+		display: none;
 	}
 	.quick__top {
 		grid-area: top;
@@ -3603,6 +3617,27 @@
 	@media (max-width: 767px) {
 		.quick {
 			--rt-bleed: var(--rt-gutter);
+			row-gap: var(--rt-space-4);
+		}
+		.quick,
+		.quick--intro {
+			grid-template-areas: 'display' 'methods' 'pad';
+		}
+		.quick--working,
+		.quick--list {
+			grid-template-areas: 'display' 'methods' 'numbers' 'top' 'ideas';
+		}
+		.quick__display {
+			display: block;
+			min-width: 0;
+			margin-block: calc(-1 * var(--calculator-top, 0px)) 0;
+		}
+		.quick__display-bar {
+			display: block;
+			border-bottom: 1px solid var(--rt-line);
+		}
+		.quick__display-pill {
+			display: none;
 		}
 		.quick :global(.rt-sheet--docked) {
 			z-index: calc(var(--rt-z-floating) + 1);
@@ -3633,7 +3668,7 @@
 	.quick__tabs::-webkit-scrollbar {
 		display: none;
 	}
-	@media (max-width: 1023px) {
+	@media (min-width: 768px) and (max-width: 1023px) {
 		.quick--list {
 			grid-template-areas: 'methods' 'display' 'numbers' 'top' 'ideas';
 			align-content: start;

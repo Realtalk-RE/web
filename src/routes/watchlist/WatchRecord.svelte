@@ -380,7 +380,6 @@
 				<Button variant="tint" size="compact" href={runHref}
 					><Icon name="calculator" size={16} /> Run the numbers</Button
 				>
-				<Button variant="link" size="compact" href={calcLink('max-offer')}>Max offer</Button>
 				<Button variant="link" size="compact" href={calcLink('better-than-cash-flow')}
 					>Better than cash flow</Button
 				>
