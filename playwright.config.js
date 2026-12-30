@@ -8,6 +8,12 @@ export default defineConfig({
 			command: 'npm run preview -- --port 4174 --strictPort',
 			port: 4174,
 			env: { PUBLIC_TESTING: 'on' }
+		},
+		{ command: 'node tests/support/serve-stories.js', port: 4180, env: { PORT: '4180' } },
+		{
+			command: 'npm run preview -- --port 4175 --strictPort',
+			port: 4175,
+			env: { API_ORIGIN: 'http://localhost:4180' }
 		}
 	],
 	testMatch: '**/*.e2e.{ts,js}'

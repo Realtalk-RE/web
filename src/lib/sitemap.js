@@ -7,6 +7,7 @@ import { LIBRARY } from '#lib/learn/library.js';
 export const STATIC_PATHS = [
 	'/',
 	'/analyze',
+	'/forums',
 	'/people',
 	'/events',
 	'/podcasts',
@@ -30,15 +31,14 @@ export const STATIC_PATHS = [
 	'/terms'
 ];
 
-export function sitePaths(extra = []) {
+export function sitePaths() {
 	const paths = [
 		...STATIC_PATHS,
 		...calculators.map((c) => `/analyze/${c.id}`),
 		...markets.map((m) => `/markets/${m.code}`),
 		...topics.map((t) => `/topics/${t.id}`),
 		...constructionTopics.map((t) => `/learn/construction/${t.id}`),
-		...LIBRARY.flatMap((s) => [`/learn/${s.id}`, ...s.topics.map((t) => `/learn/${s.id}/${t.id}`)]),
-		...extra
+		...LIBRARY.flatMap((s) => [`/learn/${s.id}`, ...s.topics.map((t) => `/learn/${s.id}/${t.id}`)])
 	];
 	return [...new Set(paths)];
 }
