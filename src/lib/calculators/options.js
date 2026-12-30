@@ -1,4 +1,5 @@
 import { formatValue } from '#lib/components/Calculator/calculators.js';
+import { SUB_TO_CLOSING, subToClosing } from './loan.js';
 
 const money = (v) => formatValue(v, 'money');
 const num = (v) => (v === '' || v == null ? 0 : Number(v) || 0);
@@ -96,6 +97,27 @@ const subRateStep = (s) => ({
 	label: 'Seller’s loan rate',
 	hint: 'The rate on the seller’s current mortgage. You keep paying it at that rate.',
 	question: 'What’s the interest rate on the seller’s current loan?'
+});
+
+const subToClosingStep = (s) => ({
+	...s,
+	hint: `Title, escrow and attorney fees. There’s no new loan, so there are no lender fees. We use ${SUB_TO_CLOSING}% of the price; type your own to replace it.`,
+	question: 'What are the closing costs?',
+	skipLabel: `Use ${SUB_TO_CLOSING}% of the price`,
+	guess: subToClosing
+});
+
+const subToPmiStep = (s) => ({
+	...s,
+	hint: 'You take over the seller’s payment. If it includes mortgage insurance, type the monthly amount. Leave blank if it doesn’t.',
+	skipLabel: 'There isn’t any',
+	guess: undefined
+});
+
+const withSubToCosts = (values) => ({
+	...values,
+	pmi: filled(values.pmi) ? values.pmi : '0',
+	loanClosing: filled(values.loanClosing) ? values.loanClosing : String(subToClosing(values))
 });
 
 const bedroomSteps = [
@@ -214,6 +236,8 @@ export function withOptions(base, { subTo = false, adu = false, bedroom = false 
 	const steps = base.steps.flatMap((s) => {
 		if (useSubTo && s.key === 'down') return [subDownStep];
 		if (useSubTo && s.key === 'rate') return [subRateStep(s)];
+		if (useSubTo && s.key === 'loanClosing') return [subToClosingStep(s)];
+		if (useSubTo && s.key === 'pmi') return [subToPmiStep(s)];
 		const extra = addons
 			.filter((a) => a.after[base.id] === s.key)
 			.flatMap((a) => a.stepsFor?.(base.id) ?? a.steps);
@@ -227,8 +251,7 @@ export function withOptions(base, { subTo = false, adu = false, bedroom = false 
 	for (const a of addons) fields.push({ label: a.title, note: a.fieldNote, keys: a.keys });
 
 	const mapped = (values) => {
-		if (!addons.length) return values;
-		const next = { ...values };
+		const next = useSubTo ? withSubToCosts(values) : { ...values };
 		for (const a of addons) {
 			const addsTo = a.addsTo[base.id] ?? [];
 			for (const key of addsTo)
@@ -251,6 +274,7 @@ export function withOptions(base, { subTo = false, adu = false, bedroom = false 
 
 	return {
 		...base,
+		subTo: useSubTo,
 		steps,
 		fields,
 		run(values) {

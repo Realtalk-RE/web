@@ -50,7 +50,8 @@ export function loadHistory(fetchFn = fetch) {
 }
 
 const blank = (value) => value === '' || value == null;
-const num = (value, fallback = 0) => (blank(value) ? fallback : Number(value) || fallback);
+const num = (value, fallback = 0) =>
+	blank(value) || Number.isNaN(Number(value)) ? fallback : Number(value);
 
 function percentile(sorted, share) {
 	const position = (sorted.length - 1) * share;

@@ -1,5 +1,6 @@
 import { findCalculator } from '#lib/calculators/index.js';
-import { defaults, formatValue } from '#lib/components/Calculator/calculators.js';
+import { withCostsFilled } from '#lib/calculators/costs.js';
+import { formatValue } from '#lib/components/Calculator/calculators.js';
 import { hoaDues, setAsideShare } from '#lib/components/Calculator/cashFlow.js';
 import { MIN_CASH_FLOW } from './fixNumbers.js';
 
@@ -8,10 +9,9 @@ const num = (value) => (blank(value) ? 0 : Number(value) || 0);
 
 function longTermExpenses(values) {
 	if (!blank(values.ltrOpex)) return num(values.ltrOpex);
-	const tax = blank(values.tax) ? defaults.tax : num(values.tax);
-	const ins = blank(values.ins) ? defaults.ins : num(values.ins);
+	const { tax, ins } = withCostsFilled(values);
 	const rent = num(values.ltrRent) || num(values.rent);
-	return tax + ins + hoaDues(values) + rent * setAsideShare(values);
+	return num(tax) + num(ins) + hoaDues(values) + rent * setAsideShare(values);
 }
 
 export function rentalPick(values = {}) {

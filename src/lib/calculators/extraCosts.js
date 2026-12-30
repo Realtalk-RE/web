@@ -56,6 +56,18 @@ export function withExtraCosts(calc) {
 			const payment = f.payment + hoa;
 			return { ...f, hoa, payment, ratio: payment > 0 ? f.rent / payment : f.ratio };
 		};
+		wrapped.receipt = function (values) {
+			const out = calc.receipt.call(this, values);
+			const { hoa } = this.figures(values);
+			if (!(hoa > 0)) return out;
+			const line = { label: EXTRA_LABELS.hoa, amount: hoa, kind: 'out', needs: ['hoa'] };
+			return {
+				...out,
+				groups: out.groups.map((g) =>
+					g.label === 'Money out' ? { ...g, lines: [...g.lines, line] } : g
+				)
+			};
+		};
 	}
 	if (FURNISHED.has(calc.id)) {
 		wrapped.figures = function (values) {

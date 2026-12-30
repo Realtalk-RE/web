@@ -11,7 +11,8 @@ export const FLIP = {
 	upkeep: 0.25
 };
 
-const num = (v, fallback = 0) => (v === '' || v == null ? fallback : Number(v) || fallback);
+const num = (v, fallback = 0) =>
+	v === '' || v == null || Number.isNaN(Number(v)) ? fallback : Number(v);
 const blank = (v) => v === '' || v == null;
 const pct = (n) => `${n}%`;
 
