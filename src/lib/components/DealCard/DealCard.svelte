@@ -8,6 +8,7 @@
 		href = '',
 		sub = '',
 		value = '',
+		valueUp = true,
 		showImage = false,
 		image = '',
 		imageAlt = '',
@@ -56,7 +57,7 @@
 			<b class="rt-deal-card__title">{title}</b>
 		{/if}
 		{#if sub}<span class="rt-deal-card__sub">{sub}</span>{/if}
-		{#if value}<span class="rt-deal-card__value">{value}</span>{/if}
+		{#if value}<span class="rt-deal-card__value" class:rt-deal-card__value--up={valueUp}>{value}</span>{/if}
 	</div>
 	{#if status || action || onnext}
 		<div class="rt-deal-card__tools">
@@ -180,6 +181,9 @@
 	.rt-deal-card__value {
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
+		color: var(--rt-ink);
+	}
+	.rt-deal-card__value--up {
 		color: var(--rt-up);
 	}
 	.rt-deal-card__progress {

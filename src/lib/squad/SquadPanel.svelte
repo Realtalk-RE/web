@@ -128,7 +128,13 @@
 					{#each squad.received as invite (invite.id)}
 						<div class="squad__person">
 							<span class="squad__name">
-								<Avatar size={32} src={invite.person.avatar} seed={invite.person.name} alt="" />
+								<Avatar
+									size={32}
+									stock={false}
+									src={invite.person.avatar}
+									seed={invite.person.name}
+									alt=""
+								/>
 								<span class="squad__role-words">
 									<b>{invite.person.name}</b>
 									<span>Wants you in their squad</span>
@@ -168,7 +174,13 @@
 					{#each squad.joined as invite (invite.id)}
 						<div class="squad__person">
 							<span class="squad__name">
-								<Avatar size={28} src={invite.person.avatar} seed={invite.person.name} alt="" />
+								<Avatar
+									size={28}
+									stock={false}
+									src={invite.person.avatar}
+									seed={invite.person.name}
+									alt=""
+								/>
 								<b>{invite.person.name}</b>
 							</span>
 							<Button
@@ -221,7 +233,7 @@
 					{@const invite = inviteFor(squad.data, pro.id) ?? pro.invite}
 					<li class="squad__person">
 						<span class="squad__name">
-							<Avatar size={32} src={pro.avatar} seed={pro.name} alt="" />
+							<Avatar size={32} stock={false} src={pro.avatar} seed={pro.name} alt="" />
 							<span class="squad__role-words">
 								<b>{pro.name}</b>
 								<span>{marketLabel(pro.market)}</span>

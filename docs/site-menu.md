@@ -6,6 +6,12 @@ site map, linked from the footer, lists every page.
 
 On phones the menu button opens a slide-out drawer with a tile for each section.
 
+**Search** opens in place: the panel takes the exact spot of the header's search field and grows down.
+Before anyone types it shows forum topics, people (`/people`), the busiest forum posts with their
+reply counts, the newest articles, and markets to follow. Cmd+K or Ctrl+K also opens it. Code:
+`src/lib/SiteSearch.svelte`. Scrollbars across the site are thin with no track, set once in
+`src/routes/+layout.svelte`.
+
 **People** (`/people`) is the second tab. `?near=me` is Near you, the members-by-city list.
 `?show=` picks a list (`following`, `agent`, `lender`, `contractor`, `manager`) and `?city=` keeps
 people within 100 miles of a city. Suggested for you matches the member's deals to nearby people in
@@ -75,32 +81,41 @@ David, The One Brokerage and Coast to Coast Getaways (marked as David Greene com
   feed when there are any, and in the home's pop-up. When one comes due the site shows an in-app
   alert, adds it to Activity, puts a dot on the header bell (which opens the profile's reminders)
   and, if the member allowed it, sends a browser notification. Each has a Done button. It has Back to your deal funnel and Add a property buttons, and Saved properties
-  (calculator results not yet on the Watchlist) underneath. `/deals/stage/watch` redirects there.
+  (calculator results not yet on the Watchlist) underneath.
 - "Tell me more" opens `/deals/steps`, "Your deal pipeline": a full page with a card per stage after
   Watchlist, left to right, each listing its steps (a sideways scroll on phones). Clicking a step
   pops up what happens in it (`STEP_ABOUT` in `src/lib/vault/steps.js`), its tip, its tools and an
   Open stage button. A "Back to your deal funnel" button sits on top, and a "Ready to start?" box
   with a Start my pipeline button sits at the bottom.
-- Clicking either kind of tile opens that stage's own page, `/deals/stage/<stage>`, with the five
-  stage tiles in a smaller row on top, the stage's steps with their help and links, and its property
-  cards. Drag a card onto a stage tile to move it. Old `/deals#<stage>` links forward there. Saved
-  properties also show on the Watchlist and Analyze pages.
-- Each card shows its next step with a Mark done button that ticks it, the same as on the deal page.
-  The board then opens the next step's box with that deal in it and a button to that step's tool
-  (for example the rehab estimator filled in for that house).
+- A board card shows the street, city and strategy, what the deal pays, and its next step. Clicking
+  it opens that deal, `/deals/<id>`, as a full-height sheet over the board. The bar across the top
+  shows the five stages with how many of that deal's steps are done; X goes back to the board.
+  Under the step track every step of that stage has its own numbered card: what happens, what to do,
+  this deal's own figures and details (missing ones say so), its tools and a Mark step done button.
+  The step to do now has the blue outline. Clicking a step in the track scrolls to its card.
+  Steps that need a person say who (agent, lender, contractor or property manager). The step to do
+  now lists up to three of them within 100 miles of the deal; See all opens the finder over the deal
+  (`src/lib/people/FindPerson.svelte`). Ask opens a question already written for that step and posts
+  it in the forums, tagged with their handle. It never fills in the street address. The step then
+  links to the answers. Asked questions are kept on this device only. Who helps with each step and
+  what to ask is in `src/lib/vault/helpers.js`.
+- "Steps" on a column opens that stage's list, `/deals/stage/<stage>` (`watch`, `analyze`, `offer`,
+  `escrow` or `prep`), in the same sheet. Each deal is a row with its asking price, payoff and next
+  date (the soonest reminder or dated step). Opening a row shows its steps with the day each was
+  done, the next step with a Mark step done button, and See everything, which opens the deal.
+- The day a step was done is kept on this device only (`checkedAt` in `src/lib/vault/deals.js`).
 - Run the numbers has one button that opens the calculator with the deal filled in. The member picks
   the strategy there (cash flow, BRRRR, house hack, flip, short-term, mid-term).
-- On the Analyze stage page, Run the numbers has a House address box. Pressing Enter opens the Cash
+- The Analyze list ends with a "Run the numbers on another house" box. Pressing Enter opens the Cash
   flow calculator with that address filled in (`?address=…&picked=1`), ready for the numbers.
 - Every Offer, Escrow and Post closing step except the last one has "Add the details": lender and
   approved amount, agent contact, offer price, date and status, inspection date and credit, appraised
   value, clear-to-close date, insurer and premium, closing date, rehab cost, asking rent and listing
   link, lease rent and start date. Saving ticks the step (an offer only when its status is Accepted,
-  which also moves the deal to Escrow) and shows the property card with a one-line summary, linking
-  to the letter, report, listing or agent. On the board, each step shows how many deals have it
-  filled in, with their cards.
+  which also moves the deal to Escrow) and shows a one-line summary on the deal, linking to the
+  letter, report, listing or agent.
 - The cash flow result's Save button is "Add to deal funnel": it names the deal and puts it on the
-  Watchlist, then becomes "See it in your deal funnel". Every step-by-step calculator shows an "Add to
+  Watchlist, then becomes "See your deal card", which opens that deal. Every step-by-step calculator shows an "Add to
   deal funnel" box under its result. Neither shows for a calculator opened from a deal already in the
   funnel.
 - On the rehab estimator, a deal in Analyze that isn't posted yet gets "Would you like other investors

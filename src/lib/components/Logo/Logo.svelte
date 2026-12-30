@@ -186,6 +186,9 @@
 	.rt-logo--lockup.rt-logo--paper {
 		color: var(--rt-blue);
 	}
+	.rt-logo--lockup.rt-logo--paper .rt-logo__word {
+		color: inherit;
+	}
 	.rt-logo--lockup.rt-logo--blue .rt-logo__word,
 	.rt-logo--lockup.rt-logo--blue .rt-logo__set {
 		color: var(--rt-on-cta);

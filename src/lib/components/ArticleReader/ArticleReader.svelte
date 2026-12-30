@@ -253,7 +253,7 @@
 		{#if loading}
 			<Skeleton kind="circle" height={thread ? '2rem' : '2.5rem'} />
 		{:else if avatarSrc}
-			<Avatar src={avatarSrc} seed={author} alt="" size={thread ? 32 : 40} />
+			<Avatar src={avatarSrc} seed={author} alt="" stock={false} size={thread ? 32 : 40} />
 		{:else}
 			<span class="rt-reader__mark" aria-hidden="true"
 				><Logo kind="tile" size={thread ? 32 : 40} /></span
@@ -664,7 +664,7 @@
 				{#if loading}
 					<Skeleton kind="circle" height="2.75rem" />
 				{:else if avatarSrc}
-					<Avatar src={avatarSrc} seed={author} alt="" size={44} />
+					<Avatar src={avatarSrc} seed={author} alt="" stock={false} size={44} />
 				{:else}
 					<span class="rt-reader__mark" aria-hidden="true"><Logo kind="tile" size={44} /></span>
 				{/if}

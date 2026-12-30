@@ -15,7 +15,7 @@
 		<div class="rt-footer__body">
 			<div class="rt-footer__brand">
 				<a class="rt-footer__home" href={homeHref} aria-label="realtalk home">
-					<Logo kind="lockup" tone="ink" size={20} />
+					<Logo kind="lockup" tone="paper" size={20} />
 				</a>
 				<p class="rt-footer__tagline">{tagline}</p>
 			</div>

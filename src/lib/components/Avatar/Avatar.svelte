@@ -1,31 +1,35 @@
 <script>
 	import Icon from '../Icon/Icon.svelte';
 	import {
-		defaultAvatar,
 		defaultAvatarByIndex,
+		defaultAvatarIndex,
 		defaultAvatarIndexFromSrc,
+		defaultAvatarPhoto,
 		isPlaceholderPhoto
 	} from './defaultAvatar.js';
 
-	let { src = '', alt = '', size = 40, initials = '', seed = '' } = $props();
+	let { src = '', alt = '', size = 40, initials = '', seed = '', stock = true } = $props();
 
-	let failedSrc = $state('');
+	let failed = $state({});
 
 	const chosenIndex = $derived(defaultAvatarIndexFromSrc(src));
+	const index = $derived(chosenIndex ?? defaultAvatarIndex(seed || alt || initials));
+	const ownPhoto = $derived(
+		src && !failed[src] && chosenIndex === null && !isPlaceholderPhoto(src) ? src : ''
+	);
+	const isSomeone = $derived(chosenIndex !== null || !!(seed || alt || initials));
+	const showsInitials = $derived(!ownPhoto && !!initials && chosenIndex === null);
+	const stockPhoto = $derived(defaultAvatarPhoto(index, size));
 	const photo = $derived(
-		src && src !== failedSrc && chosenIndex === null && !isPlaceholderPhoto(src) ? src : ''
+		ownPhoto || (!stock || !isSomeone || showsInitials || failed[stockPhoto] ? '' : stockPhoto)
 	);
-	const generated = $derived(
-		chosenIndex === null
-			? defaultAvatar(seed || alt || initials)
-			: defaultAvatarByIndex(chosenIndex)
-	);
+	const generated = $derived(defaultAvatarByIndex(index));
 </script>
 
 <span class="rt-avatar" style:width="{size}px" style:height="{size}px">
 	{#if photo}
-		<img src={photo} {alt} width={size} height={size} onerror={() => (failedSrc = src)} />
-	{:else if initials && chosenIndex === null}
+		<img src={photo} {alt} width={size} height={size} onerror={() => (failed[photo] = true)} />
+	{:else if showsInitials}
 		<span
 			class="rt-avatar__initials"
 			style:font-size="{Math.round(size / 3)}px"

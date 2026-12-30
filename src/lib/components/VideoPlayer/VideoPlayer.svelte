@@ -152,7 +152,7 @@
 			</span>
 			<div class="rt-video-player__channel">
 				<span class="rt-video-player__channel-avatar">
-					<Avatar src={channelAvatarSrc} seed={channelName} alt="" size={48} />
+					<Avatar src={channelAvatarSrc} seed={channelName} alt="" stock={false} size={48} />
 				</span>
 				<span class="rt-video-player__channel-words">
 					<b>{channelName}</b>

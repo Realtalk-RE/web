@@ -10,7 +10,7 @@
 	import Avatar from '#lib/components/Avatar/Avatar.svelte';
 	import AvatarPicker from '#lib/components/AvatarPicker/AvatarPicker.svelte';
 	import {
-		DEFAULT_AVATAR_COMBINATIONS,
+		DEFAULT_AVATAR_PHOTOS,
 		defaultAvatarIndexFromSrc,
 		defaultAvatarToken
 	} from '#lib/components/Avatar/defaultAvatar.js';
@@ -245,9 +245,9 @@
 	function shuffleAvatarOptions() {
 		const picked = new Set();
 		const current = defaultAvatarIndexFromSrc(profile?.avatar_url);
-		if (current !== null) picked.add(current);
+		if (current !== null) picked.add(current % DEFAULT_AVATAR_PHOTOS.length);
 		while (picked.size < AVATAR_OPTION_COUNT) {
-			picked.add(Math.floor(Math.random() * DEFAULT_AVATAR_COMBINATIONS));
+			picked.add(Math.floor(Math.random() * DEFAULT_AVATAR_PHOTOS.length));
 		}
 		avatarOptions = [...picked];
 	}
