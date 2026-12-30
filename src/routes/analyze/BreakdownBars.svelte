@@ -1,11 +1,12 @@
 <script>
+	import { onMount } from 'svelte';
 	import { money } from '#lib/components/Calculator/cashFlow.js';
 	import { flowSteps } from './profitModel.js';
 
 	let { view, units = [], mode = 'rent', facts = null } = $props();
 
 	const LEVEL = 1.25;
-	const out = $derived(view.flow?.out ?? 0);
+	const out = $derived(view.out);
 	const source = $derived.by(() => {
 		if (mode === 'short-term' && facts?.nightly)
 			return `${money(facts.nightly)} a night × ${Math.round(facts.occ)}% booked, about ${Math.round((365 / 12) * (facts.occ / 100))} nights a month`;
@@ -44,15 +45,34 @@
 		units.length > 1 ? units.map((unit) => `${unit.label} ${money(unit.amount)}`).join(' + ') : ''
 	);
 	const detail = $derived([unitSum, source].filter(Boolean).join(' · '));
-	const steps = $derived(flowSteps(view));
+	const chart = $derived(flowSteps(view));
 	const percent = (share) => `${share >= 10 ? Math.round(share) : share.toFixed(1)}%`;
-	const amountOf = (part) => `${part.key === 'loss' ? '−' : ''}${money(part.amount)}`;
+	const TAKES = new Set(['income', 'profit']);
+	const amountOf = (step) => `${view.adds || TAKES.has(step.key) ? '' : '−'}${money(step.amount)}`;
+
+	let bars = $state();
+	let stage = $state('still');
+
+	onMount(() => {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		stage = 'waiting';
+		const watcher = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting) return;
+				stage = 'playing';
+				watcher.disconnect();
+			},
+			{ threshold: 0.5 }
+		);
+		watcher.observe(bars);
+		return () => watcher.disconnect();
+	});
 </script>
 
 <div class="stack">
 	<div>
 		<p class="stack__title">
-			{view.flow ? 'Money flow' : 'Where it comes from'}
+			{view.adds ? 'What adds up to it' : 'What comes out, and what’s left'}
 		</p>
 		{#if detail}<p class="stack__source">{detail}</p>{/if}
 	</div>
@@ -78,21 +98,24 @@
 			</p>
 		</div>
 	{/if}
-	<dl class="stack__bar">
-		{#each steps as step, i (step.key)}
+	<dl
+		class="stack__bar stack__bar--{stage}"
+		style:--zero="{chart.zero}%"
+		style:--count={chart.steps.length}
+		bind:this={bars}
+	>
+		{#each chart.steps as step, i (step.key)}
 			<div class="stack__item stack__item--{step.key}" style:--i={i}>
 				<dt>{step.label}</dt>
-				<dd class="stack__track" aria-hidden="true">
+				<dd class="stack__track">
 					<span
 						class="stack__segment"
-						style:left="{step.start}%"
-						style:width="{step.end - step.start}%"
+						style:top="{step.start}%"
+						style:height="{step.height}%"
+						aria-hidden="true"
 					></span>
-					{#if i > 0 && i < steps.length - 1}
-						<span class="stack__drop" style:left="{step.drop}%"></span>
-					{/if}
+					<b class="stack__amount" style:top="{step.start}%">{amountOf(step)}</b>
 				</dd>
-				<dd class="stack__amount">{amountOf(step)}</dd>
 				<dd class="stack__share">{percent(step.share)}</dd>
 			</div>
 		{/each}
@@ -125,44 +148,59 @@
 		color: var(--rt-ink-2);
 	}
 	.stack__bar {
+		--gap: var(--rt-space-2);
+		--step: 240ms;
+		--lead: 520ms;
 		display: grid;
-		grid-template-columns: fit-content(7rem) minmax(0, 1fr) auto auto;
-		grid-auto-rows: minmax(var(--rt-space-6), 1fr);
-		align-items: center;
-		column-gap: var(--rt-space-3);
+		grid-template-columns: repeat(var(--count), minmax(3.25rem, 1fr));
+		gap: var(--gap);
+		padding-top: var(--rt-space-5);
+		overflow-x: auto;
+		overflow-y: hidden;
 	}
 	.stack__item {
 		--tone: var(--rt-ink-2);
-		display: contents;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		text-align: center;
 	}
 	.stack__item dt {
-		color: var(--rt-ink-2);
+		order: 1;
+		padding-top: var(--rt-space-2);
+	}
+	.stack__share {
+		order: 2;
 	}
 	.stack__track {
 		position: relative;
-		align-self: stretch;
+		height: calc(var(--rt-space-8) * 3);
+	}
+	.stack__track::before {
+		content: '';
+		position: absolute;
+		inset: var(--zero) calc(var(--gap) * -1) auto 0;
+		border-top: 1px solid var(--rt-line);
+	}
+	.stack__item:last-child .stack__track::before {
+		right: 0;
 	}
 	.stack__segment {
 		position: absolute;
-		top: calc(50% - var(--rt-space-1));
-		min-width: 2px;
-		height: var(--rt-space-2);
-		border-radius: var(--rt-radius-pill);
+		inset-inline: 0;
+		min-height: 2px;
+		border-radius: var(--rt-space-1);
 		background: var(--tone);
-		transform-origin: left;
-	}
-	.stack__drop {
-		position: absolute;
-		top: calc(50% + var(--rt-space-1));
-		height: calc(100% - var(--rt-space-2));
-		border-left: 1px dotted var(--rt-ink-2);
 	}
 	.stack__amount {
-		text-align: right;
+		position: absolute;
+		inset-inline: 0;
+		translate: 0 calc(-100% - var(--rt-space-1));
+		background: var(--rt-paper);
+		white-space: nowrap;
 		font-weight: var(--rt-weight-semibold);
-	}
-	.stack__share {
-		text-align: right;
 	}
 	.stack__item--income {
 		--tone: var(--rt-ink);
@@ -190,14 +228,6 @@
 	}
 	.stack__item--loss .stack__amount {
 		color: var(--rt-error);
-	}
-	@container (max-width: 24rem) {
-		.stack__bar {
-			grid-template-columns: fit-content(6rem) minmax(0, 1fr) auto;
-		}
-		.stack__share {
-			display: none;
-		}
 	}
 	.stack__gauge {
 		display: flex;
@@ -253,15 +283,70 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}
+	.stack__bar--waiting :is(.stack__segment, .stack__amount) {
+		opacity: 0;
+	}
 	@media (prefers-reduced-motion: no-preference) {
-		.stack__segment {
-			animation: stack-grow var(--rt-motion-slow) var(--rt-motion-ease) both;
-			animation-delay: calc(var(--i) * 80ms);
+		.stack__bar--playing .stack__segment {
+			animation: stack-peel 760ms var(--rt-motion-ease) both;
+			animation-delay: calc(var(--lead) + (var(--i) - 1) * var(--step));
+		}
+		.stack__bar--playing .stack__item--income .stack__segment {
+			transform-origin: bottom;
+			animation: stack-rise var(--lead) var(--rt-motion-ease) both;
+		}
+		.stack__bar--playing .stack__item--profit .stack__segment {
+			transform-origin: bottom;
+			animation:
+				stack-peel 760ms var(--rt-motion-ease) both,
+				stack-land 520ms ease-out;
+			animation-delay:
+				calc(var(--lead) + (var(--i) - 1) * var(--step)),
+				calc(var(--lead) + (var(--i) - 1) * var(--step) + 420ms);
+		}
+		.stack__bar--playing .stack__item--loss .stack__segment {
+			transform-origin: top;
+			animation-name: stack-rise;
+		}
+		.stack__bar--playing .stack__amount {
+			animation: stack-tell var(--rt-motion) ease-out both;
+			animation-delay: calc(var(--lead) + (var(--i) - 1) * var(--step) + 420ms);
 		}
 	}
-	@keyframes stack-grow {
+	@keyframes stack-rise {
 		from {
-			transform: scaleX(0);
+			transform: scaleY(0);
+		}
+	}
+	@keyframes stack-peel {
+		0% {
+			opacity: 0;
+			translate: calc(var(--i) * (-100% - var(--gap)));
+		}
+		18% {
+			opacity: 1;
+			translate: calc(var(--i) * (-100% - var(--gap)));
+			animation-timing-function: var(--rt-motion-ease);
+		}
+		100% {
+			opacity: 1;
+			translate: 0;
+		}
+	}
+	@keyframes stack-land {
+		0%,
+		100% {
+			scale: 1;
+		}
+		35% {
+			scale: 1.05 0.92;
+		}
+		65% {
+			scale: 0.98 1.04;
+		}
+	}
+	@keyframes stack-tell {
+		from {
 			opacity: 0;
 		}
 	}

@@ -759,19 +759,19 @@ deal card.
 ## The result card (`profitModel.js`)
 
 Keypad and List show the same card. `profitView` works out all of it from the calculator's own
-result, so the profit, the parts and the ring always add up.
+result, so the profit and the bars always add up.
 
 - **Profit** leads. Rentals show it a month. Flip shows the profit on the sale. BRRRR shows
   **Profit on paper**: the value after rehab minus everything it cost, before any sale, with the
   cash left in the deal under Important numbers. Better Than Cash Flow shows the total over the
   years held. A loss says Loss, in red.
-- **Money flow** starts with the whole income, then each bar starts where the last one ended:
-  Loan, Bills, Set aside and Profit, or Purchase, Rehab, Fees and Profit on Flip and BRRRR. A
-  loss is a red bar over the part the income couldn't pay. Better Than Cash Flow uses the same
-  bars for the parts that make up its total.
-- **The ring** is money in against money out.
-- **Profit over 10 years** holds rent and bills at today's numbers. Solid is the cash kept,
-  dotted adds the loan paid down. Flip and Better Than Cash Flow have no line.
+- **One bar chart** shows what comes out and what's left. The income stands full height, each
+  cost starts where the last one stopped, and the profit stands on the floor: Loan, Bills, Set
+  aside and Profit, or Purchase, Rehab, Fees and Profit on Flip and BRRRR. A loss hangs below
+  the floor in red. Better Than Cash Flow uses the same bars for the parts of its total.
+- The first time the chart is seen, and on a change of calculator, each cost slides off the
+  income bar into its place and the profit lands last. Typing doesn't replay it, and reduced
+  motion shows the finished chart.
 - **Over time** still compares strategies against market history.
 
 ## Drag the price (after the result)

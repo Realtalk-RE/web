@@ -4,8 +4,6 @@
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
 	import BreakdownBars from './BreakdownBars.svelte';
-	import ProfitLine from './ProfitLine.svelte';
-	import ProfitRing from './ProfitRing.svelte';
 	import StrategyChart from './StrategyChart.svelte';
 
 	let {
@@ -83,16 +81,9 @@
 		<div class="result-chart__card">
 			<div class="result-chart__figure">{@render figure?.()}</div>
 			{#if shown === 'bars'}
-				<BreakdownBars view={profit} {units} {mode} {facts} />
-				{#if profit.flow || profit.line}
-					<div
-						class="result-chart__pair"
-						class:result-chart__pair--two={profit.flow && profit.line}
-					>
-						{#if profit.flow}<ProfitRing flow={profit.flow} per={profit.per} />{/if}
-						{#if profit.line}<ProfitLine line={profit.line} />{/if}
-					</div>
-				{/if}
+				{#key focus}
+					<BreakdownBars view={profit} {units} {mode} {facts} />
+				{/key}
 			{:else}
 				<StrategyChart
 					{series}
@@ -212,20 +203,6 @@
 	.result-chart__card > :global(* + *) {
 		padding-top: var(--rt-space-5);
 		border-top: 1px solid var(--rt-line);
-	}
-	.result-chart__pair {
-		display: grid;
-		gap: var(--rt-space-5);
-		align-items: center;
-	}
-	@container (min-width: 29rem) {
-		.result-chart__pair--two {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-		.result-chart__pair > :global(:nth-child(2)) {
-			padding-left: var(--rt-space-5);
-			border-left: 1px solid var(--rt-line);
-		}
 	}
 	.result-chart__numbers-title {
 		margin: 0;
