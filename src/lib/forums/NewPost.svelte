@@ -13,6 +13,7 @@
 	import { inferHomeMarket } from '#lib/intent.js';
 	import { getDeal } from '#lib/vault/deals.js';
 	import { dealCalculation, withoutDeal } from '#lib/forums/dealEmbed.js';
+	import { sortPost } from '#lib/forums/sortPost.js';
 	import * as api from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
 
@@ -107,7 +108,7 @@
 		}
 		if (!(await ensureProfile())) throw new Error('Couldn’t load your profile. Try again.');
 		const created = await api.createPost({
-			category: serverCategory(category),
+			category: serverCategory(category, sortPost({ body: text })),
 			city_label: inferHomeMarket()?.code ?? '',
 			sentiment: '',
 			body: text,
@@ -157,11 +158,20 @@
 					return;
 				}
 				if (!(await ensureProfile())) throw new Error(profileError);
+				const sent = api.toCreateRequest(draft, listingsById);
+				const deal = linkedDeal && !sent.embed && !sent.poll ? getDeal(linkedDeal) : null;
+				const attached = draft.embed?.listing;
 				const request = {
-					...api.toCreateRequest(draft, listingsById),
-					category: serverCategory(category, draft.category)
+					...sent,
+					category: serverCategory(
+						category,
+						sortPost({
+							...draft,
+							listing: listingsById[attached?.id] ?? attached,
+							calculator: deal?.calc?.id
+						})
+					)
 				};
-				const deal = linkedDeal && !request.embed && !request.poll ? getDeal(linkedDeal) : null;
 				const created = deal ? await createWithDeal(request, deal) : await api.createPost(request);
 				onposted?.(created, linkedDeal);
 			}
@@ -194,7 +204,6 @@
 	{mode}
 	avatarSrc={profile?.avatar_url || (ctx.user?.imageUrl ?? '')}
 	handle={profile?.handle || me.handle || (ctx.user?.username ?? '')}
-	{category}
 	cityLabel={mode === 'new' ? (inferHomeMarket()?.code ?? '') : ''}
 	{body}
 	{sentiment}

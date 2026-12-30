@@ -208,7 +208,7 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 
 The seed file `docs/seed/forum-seed-threads.json` already uses these ids. Until the server filters by forum, the page loads the latest 100 posts and sorts them into forums itself. Old posts show under the matching forum: a post with a calculation goes to `analyze-my-deal`, `fixers` to `flips-and-fixers`, `land` to `land-and-new-builds`, `multifamily` to `multifamily-and-commercial`, `short-term` to `short-and-mid-term-rentals` and `single-family` to `general`.
 
-For now, new posts from the forums page still send an old category, from `serverCategory` in `channels.js`. Forums with an old match keep their posts (for example `flips-and-fixers` sends `fixers`). Posts written in any other forum, such as `taxes`, show under the property type the writer picked, or under `general`, until the server accepts forum ids. Once it does, send `category` as the forum id and `property_type` as the picked type, and delete `serverCategory`.
+For now, new posts from the forums page still send an old category, from `serverCategory` in `channels.js`. Forums with an old match keep their posts (for example `flips-and-fixers` sends `fixers`). Posts written in any other forum, such as `taxes`, show under the type that `src/lib/forums/sortPost.js` works out from the words and the attached property, or under `general`, until the server accepts forum ids. Once it does, send `category` as the forum id and `property_type` as the type `sortPost` returns, and delete `serverCategory`.
 
 **Server:**
 

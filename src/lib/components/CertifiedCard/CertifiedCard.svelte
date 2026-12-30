@@ -123,7 +123,7 @@
 		</svg>
 
 		<div class="rt-certified__who">
-			<span class="rt-certified__face"><Avatar src={avatarSrc} seed={seed || name} size={40} /></span>
+			<span class="rt-certified__face"><Avatar src={avatarSrc} seed={seed || name} stock={false} size={40} /></span>
 			<div class="rt-certified__words">
 				<b>{name}</b>
 				<span>{[role, city].filter(Boolean).join(' · ')}</span>
