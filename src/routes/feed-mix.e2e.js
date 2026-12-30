@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { open, visitAsGuest } from '../../tests/support/visitor.js';
+import { FIRST_PAGE, PAGE_SIZE } from '../lib/home/feedPaging.js';
+import { open, visitAsGuest, visitAsMember } from '../../tests/support/visitor.js';
 
 test.beforeEach(({ page }) => visitAsGuest(page));
 
@@ -145,4 +146,33 @@ test.describe('adding a post from the feed', () => {
 			await expect(dialog).toBeVisible();
 		});
 	}
+});
+
+test('a busy phone keeps loading the feed when scroll updates arrive together', async ({
+	page
+}) => {
+	await visitAsMember(page);
+	await page.addInitScript(() => {
+		const Native = window.IntersectionObserver;
+		window.IntersectionObserver = class extends Native {
+			constructor(callback, options) {
+				let held = [];
+				super((entries, observer) => {
+					held.push(...entries);
+					if (!held.at(-1).isIntersecting) return;
+					const together = held;
+					held = [];
+					callback(together, observer);
+				}, options);
+			}
+		};
+	});
+	await page.setViewportSize({ width: 390, height: 844 });
+	await open(page, '/');
+	const items = page.locator('.feed-mix__item');
+	await expect(items.nth(FIRST_PAGE - 1)).toBeAttached();
+	await expect(async () => {
+		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+		expect(await items.count()).toBeGreaterThan(FIRST_PAGE + 2 * PAGE_SIZE);
+	}).toPass({ timeout: 15000 });
 });

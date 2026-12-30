@@ -21,11 +21,33 @@
 	import SiteSearch from '#lib/SiteSearch.svelte';
 	import SquadSheet from '#lib/squad/SquadSheet.svelte';
 	import SiteTicker from '#lib/ticker/SiteTicker.svelte';
+	import { hideTicker, tickerHidden } from '#lib/ticker/hidden.js';
 	import { registerSlot } from '#lib/brief/dock.svelte.js';
 	import { setLive } from '#lib/brief/player.svelte.js';
 	import { calcFocus } from '#lib/calcFocus.svelte.js';
 
-	const TESTING_LINK = { label: 'See what to test', href: '/testing' };
+	const notice = $derived.by(() => {
+		if (TESTING)
+			return {
+				label: 'Testing is on',
+				text: 'Right-click or send a comment. See what to test.',
+				href: '/testing'
+			};
+		if (BETA)
+			return {
+				label: 'Every feature is free while we test',
+				text: 'Send feedback',
+				href: feedbackHref(page.url.pathname)
+			};
+		return null;
+	});
+
+	let tickerClosed = $state(false);
+
+	function closeTicker() {
+		tickerClosed = true;
+		hideTicker();
+	}
 
 	const ctx = useClerkContext();
 
@@ -169,6 +191,7 @@
 
 	onMount(() => {
 		startReminders();
+		tickerClosed = tickerHidden();
 		mounted = true;
 	});
 
@@ -185,9 +208,10 @@
 	class="site-header"
 	class:site-header--hidden={deskHidden}
 	class:site-header--phone-hidden={phoneHidden}
+	class:site-header--ticker={!tickerClosed}
 	bind:offsetHeight={headerHeight}
 >
-	<SiteTicker />
+	{#if !tickerClosed}<SiteTicker {notice} onclose={closeTicker} />{/if}
 	<div
 		class="site-header--desktop"
 		bind:offsetHeight={deskBarHeight}
@@ -196,16 +220,6 @@
 	>
 		<Masthead
 			variant="desktop"
-			banner={TESTING
-				? 'Testing is on. Right-click anything to comment.'
-				: BETA
-					? 'Every feature is free while we test.'
-					: ''}
-			bannerLink={TESTING
-				? TESTING_LINK
-				: BETA
-					? { label: 'Send feedback', href: feedbackHref(page.url.pathname) }
-					: null}
 			{sections}
 			{active}
 			{account}
@@ -232,12 +246,6 @@
 		<div class="site-header__bar">
 			<Masthead
 				variant="mobile"
-				banner={TESTING
-					? 'Testing is on.'
-					: BETA
-						? 'Beta: every feature is free while we test.'
-						: ''}
-				bannerLink={TESTING ? TESTING_LINK : null}
 				onsearchopen={openPhoneSearch}
 				profile={{
 					href: '/me/profile',
@@ -272,6 +280,25 @@
 	.site-header:has(:global(.rt-masthead__more-list)),
 	.site-header:has(:global(.rt-masthead-account__list)) {
 		z-index: var(--rt-z-menu);
+	}
+
+	.site-header--ticker :global(.rt-masthead) {
+		background: var(--rt-cta);
+	}
+
+	.site-header--ticker :global(.rt-masthead__sheet) {
+		border-radius: var(--rt-radius-squircle-24) var(--rt-radius-squircle-24) 0 0;
+	}
+
+	:global(html[data-ticker='off']) .site-header :global(.ticker) {
+		display: none;
+	}
+
+	:global(html[data-ticker='off'])
+		.site-header--ticker
+		:global(:is(.rt-masthead, .rt-masthead__sheet)) {
+		background: var(--rt-screen);
+		border-radius: 0;
 	}
 
 	.site-header--hidden {

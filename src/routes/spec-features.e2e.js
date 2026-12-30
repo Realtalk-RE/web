@@ -604,17 +604,22 @@ test('Find your market asks first beside the globe, then ranks markets and offer
 	).toBeVisible();
 });
 
-test('the beta bar says every feature is free and can be closed', async ({ page }) => {
-	await open(page, '/learn');
-	const bar = page.getByText('Every feature is free while we test.').filter({ visible: true });
-	await expect(bar).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Send feedback' }).first()).toHaveAttribute(
-		'href',
-		/^\/feedback/
-	);
-	await page.getByRole('button', { name: 'Close banner' }).click();
-	await expect(bar).toHaveCount(0);
-});
+for (const width of [390, 1440]) {
+	test(`the ticker leads with the free notice and stays closed at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await open(page, '/learn');
+		const ticker = page.getByRole('region', { name: 'RealTalk ticker' });
+		const notice = ticker.getByRole('link', { name: /Every feature is free while we test/ });
+		await expect(notice).toBeVisible();
+		await expect(notice).toHaveAttribute('href', /^\/feedback/);
+		await expect(page.getByRole('button', { name: 'Close banner' })).toHaveCount(0);
+		await ticker.getByRole('button', { name: 'Close the ticker' }).click();
+		await expect(ticker).toHaveCount(0);
+		await page.reload();
+		await expect(page.locator('.rt-masthead').filter({ visible: true })).toBeVisible();
+		await expect(ticker).toHaveCount(0);
+	});
+}
 
 test('home offers starting points to a first-time visitor', async ({ page }) => {
 	await open(page, '/');
