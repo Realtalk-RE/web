@@ -69,7 +69,7 @@
 			{/if}
 		</span>
 		<span class="rt-video-card__about">
-			{#if channelAvatarSrc}<Avatar src={channelAvatarSrc} seed={channel} alt="" size={40} />{/if}
+			{#if channelAvatarSrc}<Avatar src={channelAvatarSrc} seed={channel} alt="" stock={false} size={40} />{/if}
 			<span class="rt-video-card__words">
 				<b>{#if loading}<Skeleton width="100%" lines={2} />{:else}{title}{/if}</b>
 				<span class="rt-video__meta">{#if loading}<Skeleton width="8rem" />{:else}{line}{/if}</span>

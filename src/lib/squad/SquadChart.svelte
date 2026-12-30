@@ -82,7 +82,7 @@
 	{@const action = invite.status === 'pending' ? 'Cancel invite to' : 'Remove'}
 	<Card flat>
 		<span class="chart__row">
-			<Avatar size={36} src={invite.person.avatar} seed={invite.person.name} alt="" />
+			<Avatar size={36} stock={false} src={invite.person.avatar} seed={invite.person.name} alt="" />
 			<span class="chart__words">
 				<b title={invite.person.name}>{invite.person.name}</b>
 				<span>{STATE_LABEL[invite.status]}</span>

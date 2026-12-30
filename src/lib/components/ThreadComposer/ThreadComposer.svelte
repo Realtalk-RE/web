@@ -7,7 +7,6 @@
 	import CalcBars from '../CalcBars/CalcBars.svelte';
 	import PropertyCard from '../PropertyCard/PropertyCard.svelte';
 	import AddPropertyForm from '../AddPropertyForm/AddPropertyForm.svelte';
-	import { forumCategories } from '../CategoryTabs/CategoryTabs.svelte';
 	import { cashFlow, cashFlowRows, estimateNote, money } from '../Calculator/cashFlow.js';
 
 	let {
@@ -16,7 +15,6 @@
 		title = mode === 'edit' ? 'Edit post' : 'New thread',
 		avatarSrc = '',
 		handle = '',
-		category = 'single-family',
 		cityLabel = '',
 		body = '',
 		listings = [],
@@ -43,7 +41,6 @@
 		{ key: 'tax', label: 'Tax ($/mo)' },
 		{ key: 'ins', label: 'Insurance ($/mo)' }
 	];
-	const forums = forumCategories.filter((c) => c.id !== 'all');
 	const uid = $props.id();
 
 	let dialog = $state();
@@ -53,7 +50,6 @@
 
 	function freshDraft() {
 		return {
-			category,
 			cityLabel,
 			body,
 			poll: null,
@@ -174,7 +170,6 @@
 				? { kind: 'calculation', calculation: { ...draft.calc } }
 				: null;
 		onsubmit?.({
-			category: draft.category,
 			cityLabel: draft.cityLabel.trim(),
 			body: draft.body.trim(),
 			poll: draft.poll
@@ -345,20 +340,9 @@
 							/>
 						{/if}
 					{/if}
-					{#if mode === 'new'}
-						<div class="rt-thread-composer__forums" role="radiogroup" aria-label="Forum">
-							{#if draft.cityLabel.trim()}<Tag kind="city" size="plain" label={draft.cityLabel.trim()} />{/if}
-							{#each forums as forum (forum.id)}
-								<button
-									type="button"
-									role="radio"
-									class="rt-thread-composer__chip"
-									aria-checked={draft.category === forum.id}
-									onclick={() => (draft.category = forum.id)}
-								>
-									<img src={forum.icon} alt="" width="16" height="16" />{forum.label}
-								</button>
-							{/each}
+					{#if mode === 'new' && draft.cityLabel.trim()}
+						<div class="rt-thread-composer__city">
+							<Tag kind="city" size="plain" label={draft.cityLabel.trim()} />
 						</div>
 					{/if}
 				</div>
@@ -562,39 +546,6 @@
 	}
 	.rt-thread-composer__who:empty {
 		display: none;
-	}
-	.rt-thread-composer__forums {
-		display: flex;
-		gap: var(--rt-space-2);
-		margin-right: -1.5rem;
-		padding-right: 1.5rem;
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-	.rt-thread-composer__forums::-webkit-scrollbar {
-		display: none;
-	}
-	.rt-thread-composer__chip {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--rt-space-2);
-		flex: none;
-		height: 2rem;
-		padding: 0 0.75rem;
-		border: 0;
-		border-radius: var(--rt-radius-pill);
-		white-space: nowrap;
-		background: var(--rt-wash);
-		color: var(--rt-ink);
-		font: inherit;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.rt-thread-composer__chip[aria-checked='true'] {
-		background: color-mix(in srgb, var(--rt-blue) 10%, transparent);
-		color: var(--rt-blue-text);
 	}
 
 	.rt-thread-composer__text {
@@ -876,10 +827,6 @@
 		}
 		.rt-thread-composer__calc-fields {
 			grid-template-columns: minmax(0, 1fr);
-		}
-		.rt-thread-composer__forums {
-			margin-right: -1rem;
-			padding-right: 1rem;
 		}
 	}
 </style>
