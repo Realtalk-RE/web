@@ -3,6 +3,8 @@
 	--rt-blue: #006eee;
 	--rt-blue-text: #005dca;
 	--rt-up: #007747;
+	--rt-vote-buy: #00c805;
+	--rt-vote-pass: #ff5000;
 	--rt-ink: #080b10;
 	--rt-ink-2: #4c535d;
 	--rt-line: #e2e5ea;
@@ -112,6 +114,7 @@
 	--rt-meta-tracking: var(--rt-caption-tracking);
 
 	--rt-weight-regular: 400;
+	--rt-weight-medium: 500;
 	--rt-weight-semibold: 600;
 
 	--rt-value-size: 2.75rem;
@@ -125,6 +128,9 @@
 	--rt-radius-pill: 9999px;
 	--rt-radius-card: 1.75rem;
 	--rt-radius-well: 1.25rem;
+	--rt-radius-control: 0.375rem;
+	--rt-radius-button: 0.625rem;
+	--rt-radius-search: 0.75rem;
 
 	--rt-corner-shape: squircle;
 
@@ -150,7 +156,7 @@
 	--rt-width-narrow: 30rem;
 	--rt-width-read: 40rem;
 	--rt-width-wide: 64rem;
-	--rt-width-max: 76rem;
+	--rt-width-max: 80rem;
 
 	--rt-z-raised: 1;
 	--rt-z-sticky: 20;

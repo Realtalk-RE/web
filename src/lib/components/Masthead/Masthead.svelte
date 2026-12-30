@@ -15,7 +15,6 @@
 		variant = 'desktop',
 		sections = [],
 		active = '',
-		menuOpen = false,
 		account = 'signedOut',
 		freeLeft = 4,
 		avatar = '',
@@ -31,12 +30,10 @@
 		search = null,
 		profile = null,
 		moreLinks = [],
-		menu,
 		audio,
 		sectionsEnd,
 		searchEnd,
 		onsection,
-		onmenu,
 		onrail,
 		onsearchopen,
 		onsignin,
@@ -85,8 +82,6 @@
 		if (!moreRoot.contains(event.relatedTarget)) moreOpen = false;
 	}
 
-	const phoneSections = $derived(sections.filter((section) => !section.menu));
-
 	$effect.pre(() => {
 		active;
 		tabsBefore = untrack(() => measureTabs(mscroll ?? sectionsNav));
@@ -119,9 +114,6 @@
 </script>
 
 <svelte:window
-	onkeydown={(e) => {
-		if (e.key === 'Escape' && menuOpen) onmenu?.();
-	}}
 	onclick={(e) => {
 		if (moreOpen && moreRoot && !moreRoot.contains(e.target)) moreOpen = false;
 	}}
@@ -133,8 +125,8 @@
 	</a>
 {/snippet}
 
-{#snippet tabFace(section, iconAlways = false)}
-	{#if section.icon && (iconAlways || section.id === active)}
+{#snippet tabFace(section)}
+	{#if section.icon && section.id === active}
 		<span class="rt-masthead__tab-icon" data-tab-icon>
 			<Icon name={section.icon} size={16} weight={section.id === active ? 'fill' : 'regular'} />
 		</span>
@@ -210,7 +202,7 @@
 		</div>
 		<nav class="rt-masthead__mnav" aria-label="Sections">
 			<div class="rt-masthead__mscroll" bind:this={mscroll}>
-				{#each phoneSections as s (s.id)}
+				{#each sections as s (s.id)}
 					<button
 						type="button"
 						class="rt-masthead__mlink"
@@ -221,17 +213,6 @@
 						{@render tabFace(s)}
 					</button>
 				{/each}
-				{#if onmenu}
-					<button
-						type="button"
-						class="rt-masthead__mlink"
-						class:rt-masthead__mlink--open={menuOpen}
-						aria-expanded={menuOpen}
-						onclick={() => onmenu()}
-					>
-						More
-					</button>
-				{/if}
 			</div>
 		</nav>
 		{#if live || tickers.length || audio}
@@ -344,13 +325,11 @@
 					type="button"
 					class="rt-masthead__section"
 					data-tab
-					class:rt-masthead__section--active={s.id === active || (s.menu && menuOpen)}
+					class:rt-masthead__section--active={s.id === active}
 					aria-current={s.id === active ? 'page' : undefined}
-					aria-haspopup={s.menu ? 'dialog' : undefined}
-					aria-expanded={s.menu ? menuOpen : undefined}
-					onclick={() => (s.menu ? onmenu?.() : onsection?.(s.id))}
+					onclick={() => onsection?.(s.id)}
 				>
-					{@render tabFace(s, !!s.menu)}
+					{@render tabFace(s)}
 				</button>
 			{/each}
 			{#if market}
@@ -389,11 +368,6 @@
 			</div>
 		{/if}
 
-		{#if menuOpen && menu}
-			<div class="rt-masthead__menu" class:rt-masthead__menu--under-live={live}>
-				<div class="rt-masthead__menu-inner">{@render menu()}</div>
-			</div>
-		{/if}
 		</div>
 	</header>
 {/if}
@@ -416,6 +390,9 @@
 	}
 
 	.rt-masthead__row {
+		width: 100%;
+		max-width: var(--rt-width-max);
+		margin-inline: auto;
 		padding: 0 var(--rt-gutter);
 		box-sizing: border-box;
 		display: flex;
@@ -482,7 +459,7 @@
 		box-sizing: border-box;
 		padding: 0 4rem 0 var(--rt-space-7);
 		border: 0;
-		border-radius: var(--rt-radius-pill);
+		border-radius: var(--rt-radius-search);
 		background: var(--rt-wash);
 		font: inherit;
 		color: var(--rt-ink);
@@ -507,7 +484,7 @@
 		transform: translateY(-50%);
 		height: 1.5rem;
 		padding: 0 0.5rem;
-		border-radius: var(--rt-radius-pill);
+		border-radius: var(--rt-radius-control);
 		box-shadow: inset 0 0 0 1px var(--rt-line);
 		font: inherit;
 		font-size: var(--rt-meta-size);
@@ -708,21 +685,6 @@
 		mask-image: linear-gradient(to right, black 92%, transparent);
 	}
 
-	.rt-masthead__menu {
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: 7.5rem;
-		z-index: var(--rt-z-menu);
-	}
-	.rt-masthead__menu--under-live {
-		top: 11.25rem;
-	}
-
-	.rt-masthead__menu-inner {
-		padding: 0 var(--rt-gutter);
-		box-sizing: border-box;
-	}
 
 	.rt-masthead--mobile {
 		background: transparent;
@@ -876,8 +838,7 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 
-	.rt-masthead__mlink[aria-current='page'],
-	.rt-masthead__mlink--open {
+	.rt-masthead__mlink[aria-current='page'] {
 		color: var(--rt-ink);
 	}
 

@@ -17,6 +17,8 @@
 	import ReportButton from '#lib/forums/ReportButton.svelte';
 	import { me } from '#lib/forums/me.svelte.js';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
+	import { savedPost } from '#lib/forums/savedPost.js';
+	import { loadSaved } from '#lib/home/saved.svelte.js';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import PropertyCard from '#lib/components/PropertyCard/PropertyCard.svelte';
 	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
@@ -102,6 +104,8 @@
 			if (h === handle) status = 'error';
 		}
 	}
+
+	$effect(loadSaved);
 
 	async function toggleSearch() {
 		searching = !searching;
@@ -295,6 +299,7 @@
 		onview: () => api.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
+		...savedPost(p),
 		mine: p.mine,
 		divider: i < shownPosts.length - 1,
 		onlike: () => toggleLike(p),

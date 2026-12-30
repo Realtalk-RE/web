@@ -118,13 +118,20 @@ test.describe('feed breakpoints', () => {
 });
 
 test.describe('adding a post from the feed', () => {
-	for (const width of [390, 1440]) {
-		test(`the top row and the plus both open New thread at ${width}px`, async ({ page }) => {
+	for (const { width, within, name } of [
+		{ width: 390, within: 'body', name: 'Add a post' },
+		{
+			width: 1440,
+			within: '.rt-post-composer--floating',
+			name: /^(Something on your mind\?|Post)$/
+		}
+	]) {
+		test(`both ways to add a post open New thread at ${width}px`, async ({ page }) => {
 			await page.setViewportSize({ width, height: 900 });
 			await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
 			await open(page, '/');
 			const dialog = page.getByRole('dialog', { name: 'New thread' });
-			const buttons = page.getByRole('button', { name: 'Add a post' });
+			const buttons = page.locator(within).getByRole('button', { name });
 			await expect(buttons).toHaveCount(2);
 
 			await expect(async () => {

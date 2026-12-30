@@ -7,7 +7,6 @@ import {
 	FUNNEL_TABS,
 	MENU,
 	MENU_EXTRAS,
-	MENU_TAB,
 	SECTIONS,
 	SITE_MAP,
 	MAP_TABS,
@@ -91,9 +90,8 @@ test('no link shows twice in the menu', () => {
 	assert.equal(new Set(hrefs).size, hrefs.length);
 });
 
-test('the Menu tab opens a slide-out drawer instead of a page', () => {
-	assert.equal(MENU_TAB.menu, true);
-	assert.equal(MENU_TAB.label, 'Menu');
+test('the header tabs are pages, with no Menu tab', () => {
+	assert.ok(SECTIONS.every((section) => section.href && section.label !== 'Menu'));
 });
 
 test('the pipeline opens under Deal funnel and My doors under the profile', () => {

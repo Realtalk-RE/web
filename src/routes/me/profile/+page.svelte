@@ -19,6 +19,8 @@
 	import ProfileTabs from '#lib/components/ProfileHeader/ProfileTabs.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import FeedColumn from '#lib/components/FeedColumn/FeedColumn.svelte';
+	import { savedPost } from '#lib/forums/savedPost.js';
+	import { loadSaved } from '#lib/home/saved.svelte.js';
 	import PostCard from '#lib/components/PostCard/PostCard.svelte';
 	import NotificationRow from '#lib/components/NotificationRow/NotificationRow.svelte';
 	import { notify, toasts, clearActivity, removeActivity } from '#lib/toast/toast.svelte.js';
@@ -130,6 +132,8 @@
 			status = 'error';
 		}
 	}
+
+	$effect(loadSaved);
 
 	$effect(() => {
 		if (ctx.isLoaded && ctx.auth.userId && !profile) load();
@@ -409,6 +413,7 @@
 		onview: () => forum.recordView(p.id),
 		liked: p.myReaction === 'like',
 		reposted: p.reposted,
+		...savedPost(p),
 		divider: i < posts.length - 1,
 		mine: p.mine,
 		onreply: () => goto(`/forums/${p.id}`),
