@@ -21,7 +21,7 @@
 	);
 </script>
 
-<Card>
+<Card padding="var(--rt-space-4)">
 	<div class="mc">
 		<div class="mc__head">
 			{#if loading}

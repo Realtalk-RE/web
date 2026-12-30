@@ -83,7 +83,7 @@
 
 			{#if ready}
 				<div class="lookup__cards">
-					<Card>
+					<Card padding="var(--rt-space-4)">
 						<div class="lookup__card">
 							<h3>HUD fair market rent</h3>
 							{#if looking && hud?.zip !== ready}
@@ -109,7 +109,7 @@
 							{/if}
 						</div>
 					</Card>
-					<Card>
+					<Card padding="var(--rt-space-4)">
 						<div class="lookup__card">
 							<h3>Contractor pay</h3>
 							{#if looking && labor?.zip !== ready}
@@ -136,7 +136,7 @@
 							{/if}
 						</div>
 					</Card>
-					<Card>
+					<Card padding="var(--rt-space-4)">
 						<div class="lookup__card">
 							<h3>What members paid</h3>
 							{#if looking && paid?.zip !== ready}
@@ -169,7 +169,7 @@
 			</p>
 			<Input kind="search" placeholder="Filter, like “paint” or “tile”" bind:value={filter} />
 			{#if prices.length}
-				<Card>
+				<Card padding="var(--rt-space-4)">
 					<FigureList figures={prices.map((p) => ({ label: p.name, value: cents(p.price) }))} />
 				</Card>
 			{:else}

@@ -44,7 +44,7 @@
 			{#if topic.lifespans?.length}
 				<section aria-label={topic.lifespanTitle ?? 'How long it lasts'}>
 					<SectionHead title={topic.lifespanTitle ?? 'How long it lasts'} level={2} size="title" />
-					<Card>
+					<Card padding="var(--rt-space-5)">
 						<FigureList figures={topic.lifespans} />
 					</Card>
 					<p class="topic__fine">
@@ -74,7 +74,7 @@
 				<ul class="topic__repairs">
 					{#each topic.repairs as r (r.name)}
 						<li>
-							<Card>
+							<Card padding="var(--rt-space-5)">
 								<div class="repair">
 									<h3 class="repair__name">{r.name}</h3>
 									<p class="repair__note">{r.note}</p>

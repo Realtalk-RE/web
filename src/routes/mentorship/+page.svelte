@@ -55,7 +55,7 @@
 	.program {
 		display: grid;
 		gap: var(--rt-space-4) var(--rt-space-6);
-		padding: var(--rt-space-5) 0;
+		padding: var(--rt-space-6) 0;
 		border-top: 1px solid var(--rt-line);
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
@@ -85,7 +85,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: var(--rt-space-2);
+		gap: var(--rt-space-3);
 	}
 	.program__price {
 		font-size: var(--rt-title-size);

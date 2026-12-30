@@ -229,7 +229,10 @@ test('the calculator switches between Keypad and List and remembers it', async (
 	await numbers.getByLabel('Purchase price', { exact: true }).fill('155000');
 	await numbers.getByLabel('Interest rate', { exact: true }).fill('7.125');
 	await numbers.getByLabel('Rent', { exact: true }).fill('1850');
+	await numbers.getByLabel('Purchase price', { exact: true }).focus();
 	await numbers.getByRole('button', { name: 'Purchase price +$10K' }).click();
+	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('165000');
+	await numbers.getByLabel('Purchase price', { exact: true }).press('Enter');
 	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('$165,000');
 	await expect(numbers.getByText('Total ROI')).toBeVisible();
 	await page.reload();

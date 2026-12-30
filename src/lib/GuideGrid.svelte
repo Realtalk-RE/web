@@ -9,7 +9,7 @@
 <ul class="guides">
 	{#each GUIDES as guide (guide.id)}
 		<li class="guide-card">
-			<Card>
+			<Card padding="var(--rt-space-4)">
 				<div class="guide">
 					<GuidePaper {guide} />
 					<h2 class="guide__title">{guide.title}</h2>
@@ -42,7 +42,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 0.5rem;
+		gap: var(--rt-space-3);
 		font-family: var(--rt-font-family);
 		color: var(--rt-ink);
 	}
@@ -50,7 +50,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: var(--rt-space-2);
+		gap: var(--rt-space-3);
 		margin-top: auto;
 	}
 	.guide__title {

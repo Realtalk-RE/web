@@ -130,4 +130,9 @@
 		color: var(--rt-error);
 		font-size: var(--rt-body-size);
 	}
+	@media (min-width: 768px) {
+		.feedback__form > :global(.rt-button) {
+			align-self: flex-start;
+		}
+	}
 </style>

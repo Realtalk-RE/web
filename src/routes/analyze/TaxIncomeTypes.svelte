@@ -54,7 +54,7 @@
 	.types {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--rt-space-4);
 		width: 100%;
 		margin-bottom: 0.75rem;
 		padding: var(--rt-space-5);
@@ -72,6 +72,9 @@
 		letter-spacing: var(--rt-title-tracking);
 		font-weight: var(--rt-title-weight);
 		color: var(--rt-ink);
+	}
+	.types h2 + p {
+		margin-top: calc(-1 * var(--rt-space-2));
 	}
 	.types p,
 	.types__fill span,

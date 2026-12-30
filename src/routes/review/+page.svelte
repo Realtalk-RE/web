@@ -182,6 +182,10 @@
 	}
 
 	@media (max-width: 767px) {
+		.review > :global(.rt-section-head) {
+			flex-direction: column;
+			align-items: stretch;
+		}
 		.review {
 			padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-6);
 		}

@@ -15,7 +15,7 @@
 	<ul class="services">
 		{#each SUPPORT_SERVICES as service (service.id)}
 			<li>
-				<Card>
+				<Card padding="var(--rt-space-5)">
 					<div class="services__item">
 						<h2 class="services__name">{service.name}</h2>
 						<p class="services__note">{service.note}</p>

@@ -105,7 +105,7 @@
 	<div class="rb__top">
 		{#each cards as c (c.kind)}
 			{@const sc = scores?.[c.kind]}
-			<Card>
+			<Card padding="var(--rt-space-5)">
 				<div class="rb__card">
 					<SectionHead title="{c.title} score" level={2} size="title" />
 					<ScoreMeter
@@ -144,7 +144,7 @@
 			</Card>
 		{/each}
 		{#if rental}
-			<Card>
+			<Card padding="var(--rt-space-5)">
 				<div class="rb__card">
 					<SectionHead title="Rental demand" level={2} size="title" />
 					<p class="rb__outlook">{rental.label}</p>
@@ -159,7 +159,7 @@
 			</Card>
 		{/if}
 		{#if loading}
-			<Card>
+			<Card padding="var(--rt-space-5)">
 				<div class="rb__card">
 					<SectionHead title="A typical rental here" level={2} size="title" />
 					<p class="rb__note"><Skeleton lines={3} /></p>
@@ -172,7 +172,7 @@
 				</div>
 			</Card>
 		{:else if typical}
-			<Card>
+			<Card padding="var(--rt-space-5)">
 				<div class="rb__card">
 					<SectionHead title="A typical rental here" level={2} size="title" />
 					<p class="rb__note">
@@ -191,7 +191,7 @@
 			</Card>
 		{/if}
 		{#if outlook}
-			<Card>
+			<Card padding="var(--rt-space-5)">
 				<div class="rb__card">
 					<SectionHead title="Rent outlook" level={2} size="title" />
 					<p class="rb__outlook">{outlook}</p>
@@ -205,7 +205,7 @@
 			{#each groups as g (g.id)}
 				<section class="rb__group" aria-label={g.title}>
 					<SectionHead title={g.title} level={2} size="title" />
-					<Card>
+					<Card padding="var(--rt-space-5)">
 						<FigureList figures={g.figures} />
 					</Card>
 					{#each g.help as h (h)}<p class="rb__note">{h}</p>{/each}

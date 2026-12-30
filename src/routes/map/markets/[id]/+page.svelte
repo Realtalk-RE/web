@@ -253,13 +253,13 @@
 								{#if industries.length}
 									<section aria-label="Biggest industries" class="mp__section">
 										<SectionHead title="Biggest industries" level={2} size="title" />
-										<Card><FigureList figures={industries} /></Card>
+										<Card padding="var(--rt-space-5)"><FigureList figures={industries} /></Card>
 									</section>
 								{/if}
 								{#if market.employers?.length}
 									<section aria-label="Big employers moving in" class="mp__section">
 										<SectionHead title="Big employers moving in" level={2} size="title" />
-										<Card>
+										<Card padding="var(--rt-space-5)">
 											<ul class="mp__employers">
 												{#each market.employers as e, i (`${e.name}-${i}`)}
 													<li>
@@ -317,7 +317,7 @@
 				{#if !market.preview && market.str_rules?.length}
 					<section aria-label="Short-term rental rules" class="mp__section">
 						<SectionHead title="Short-term rental rules" level={2} size="title" />
-						<Card>
+						<Card padding="var(--rt-space-5)">
 							<ul class="mp__employers">
 								{#each market.str_rules as r, i (`${r.place}-${i}`)}
 									<li>
@@ -514,6 +514,9 @@
 		flex-direction: column;
 		gap: 0.75rem;
 		width: 100%;
+	}
+	.mp__section > :global(.rt-button) {
+		align-self: flex-start;
 	}
 	.mp__pair {
 		display: grid;
