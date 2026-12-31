@@ -4,20 +4,31 @@
 		author = '',
 		cover = '',
 		width = 9,
-		tilt = -28
+		tilt = -28,
+		height = '',
+		ratio = 2 / 3,
+		spine = '',
+		ink = '',
+		spineTitle = title
 	} = $props();
 
 	const HEIGHT_RATIO = 1.5;
 	const DEPTH_RATIO = 0.16;
-	const depth = $derived(width * DEPTH_RATIO);
-	const height = $derived(width * HEIGHT_RATIO);
+	const size = $derived(
+		height
+			? { w: `calc(${height} * ${ratio})`, h: height, d: `calc(${height} * var(--rt-book-depth, 0.17))` }
+			: { w: `${width}rem`, h: `${width * HEIGHT_RATIO}rem`, d: `${width * DEPTH_RATIO}rem` }
+	);
 </script>
 
 <div
 	class="rt-book"
-	style:--rt-book-w="{width}rem"
-	style:--rt-book-h="{height}rem"
-	style:--rt-book-d="{depth}rem"
+	class:rt-book--shelved={spine}
+	style:--rt-book-w={size.w}
+	style:--rt-book-h={size.h}
+	style:--rt-book-d={size.d}
+	style:--rt-book-spine={spine || null}
+	style:--rt-book-ink={ink || null}
 	style:--rt-book-tilt="{tilt}deg"
 	role="img"
 	aria-label={author ? `${title} by ${author}` : title}
@@ -32,8 +43,14 @@
 			{/if}
 			<span class="rt-book__hinge"></span>
 			<span class="rt-book__gloss"></span>
+			{#if spine}<span class="rt-book__shade"></span>{/if}
 		</div>
-		<div class="rt-book__spine"></div>
+		<div class="rt-book__spine">
+			{#if spine}
+				<span class="rt-book__spine-title">{spineTitle}</span>
+				<span class="rt-book__spine-author">{author}</span>
+			{/if}
+		</div>
 		<div class="rt-book__pages"></div>
 		<div class="rt-book__back"></div>
 	</div>
@@ -57,7 +74,7 @@
 		transition: transform var(--rt-motion-slow) var(--rt-motion-ease);
 	}
 	@media (hover: hover) {
-		.rt-book:hover .rt-book__body {
+		.rt-book:not(.rt-book--shelved):hover .rt-book__body {
 			transform: rotateY(-8deg) rotateX(2deg);
 		}
 	}
@@ -149,6 +166,61 @@
 		filter: blur(6px);
 		transform: translateZ(-1px);
 		pointer-events: none;
+	}
+	.rt-book--shelved {
+		perspective: none;
+		transform-style: preserve-3d;
+	}
+	.rt-book--shelved .rt-book__body {
+		transform: translateX(var(--rt-book-pull, 0rem)) rotateX(var(--rt-book-lean, 0deg))
+			rotateY(var(--rt-book-turn, 0deg));
+	}
+	.rt-book--shelved .rt-book__front {
+		background: var(--rt-book-spine);
+		color: var(--rt-book-ink);
+	}
+	.rt-book--shelved .rt-book__author {
+		line-height: var(--rt-meta-line);
+	}
+	.rt-book__shade {
+		position: absolute;
+		inset: 0;
+		background: black;
+		opacity: var(--rt-book-shade, 0);
+	}
+	.rt-book--shelved .rt-book__back {
+		background: color-mix(in srgb, black 45%, var(--rt-book-spine));
+		border-radius: 0;
+	}
+	.rt-book--shelved .rt-book__spine {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-6);
+		padding: var(--rt-space-5) 0;
+		writing-mode: vertical-rl;
+		background:
+			repeating-linear-gradient(to right, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+			repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px),
+			linear-gradient(to right, rgba(0, 0, 0, 0.16), transparent 14%, transparent 88%, rgba(0, 0, 0, 0.12)),
+			var(--rt-book-spine);
+		color: var(--rt-book-ink);
+		font-family: var(--rt-font-family);
+		font-size: var(--rt-book-spine-size, var(--rt-meta-size));
+		line-height: var(--rt-meta-line);
+	}
+	.rt-book__spine-title {
+		font-weight: 600;
+		white-space: nowrap;
+	}
+	.rt-book__spine-author {
+		display: var(--rt-book-spine-author, inline);
+		order: -1;
+		font-size: var(--rt-meta-size);
+		white-space: nowrap;
+		opacity: 0.85;
+	}
+	.rt-book--shelved .rt-book__shadow {
+		display: none;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.rt-book__body {

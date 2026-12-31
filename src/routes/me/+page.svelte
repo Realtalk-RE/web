@@ -49,7 +49,7 @@
 					id: 'doors',
 					icon: 'briefcase',
 					label: 'My doors',
-					onclick: () => goto('/me/profile?tab=doors')
+					onclick: () => goto('/portfolio')
 				},
 				{ id: 'account', icon: 'key', label: 'Account', onclick: open('account') },
 				{ id: 'billing', icon: 'billing', label: 'Plan and billing', onclick: open('billing') }

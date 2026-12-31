@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
+	import { signInKnown } from '#lib/signInState.js';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
@@ -42,7 +43,7 @@
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth.userId);
-	const authKnown = $derived(ctx.isLoaded);
+	const authKnown = $derived(signInKnown(ctx));
 
 	let property = $state(null);
 	let publicDoor = $state(null);

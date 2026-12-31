@@ -1,6 +1,7 @@
 <script>
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import DealTop from './DealTop.svelte';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
 
 	let {
@@ -15,7 +16,6 @@
 		actions
 	} = $props();
 
-	let broken = $state(false);
 	const money = (n) => formatValue(n, 'money');
 	const details = $derived(
 		facts
@@ -58,17 +58,7 @@
 </script>
 
 <article class="snap">
-	<div class="snap__photo">
-		{#if image && !broken}
-			<img src={image} alt="Photo of {address}" onerror={() => (broken = true)} />
-		{:else}
-			<span class="snap__empty"><Icon name="photo" size={28} /> {emptyPhoto}</span>
-		{/if}
-		<header class="snap__head">
-			<b class="snap__address">{address || 'This property'}</b>
-			{#if strategy}<span class="snap__strategy">{strategy}</span>{/if}
-		</header>
-	</div>
+	<DealTop {address} {image} {strategy} {emptyPhoto} />
 	<dl class="snap__details snap__details--big">
 		{#each details.filter((d) => d.big) as d (d.label)}
 			<div class="snap__detail">
@@ -115,50 +105,6 @@
 			inset 0 0 0 1px var(--rt-line),
 			var(--rt-shadow-lift);
 		color: var(--rt-ink);
-	}
-	.snap__head {
-		position: absolute;
-		inset: 0 0 auto;
-		background: linear-gradient(color-mix(in srgb, var(--rt-ink) 70%, transparent), transparent);
-		color: var(--rt-paper);
-		display: flex;
-		flex-direction: column;
-		gap: var(--rt-space-1);
-		padding: var(--rt-space-3) var(--rt-space-4) var(--rt-space-7);
-	}
-	.snap__address {
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		font-weight: var(--rt-weight-semibold);
-	}
-	.snap__strategy {
-		color: color-mix(in srgb, var(--rt-paper) 85%, transparent);
-	}
-	.snap__strategy {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-	}
-	.snap__photo {
-		position: relative;
-		aspect-ratio: 16 / 10;
-		background: var(--rt-wash);
-	}
-	.snap__photo img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.snap__empty {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: var(--rt-space-2);
-		height: 100%;
-		color: var(--rt-ink-2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
 	}
 	.snap__details {
 		display: grid;

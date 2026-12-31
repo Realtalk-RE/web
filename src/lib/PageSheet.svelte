@@ -7,6 +7,7 @@
 		action,
 		heading,
 		toolbar,
+		side,
 		aside,
 		asideOpen = false,
 		ruled = true,
@@ -21,7 +22,7 @@
 	class:page--aside={!!aside}
 	class:page--aside-open={!!aside && asideOpen}
 >
-	<div class="page__sheet" class:page__sheet--compact={compact}>
+	<div class="page__sheet" class:page__sheet--compact={compact} class:page__sheet--side={!!side}>
 		<header class="page__head" class:page__head--bare={!title && !intro}>
 			{#if title}<SectionHead
 					{title}
@@ -33,6 +34,7 @@
 			{#if intro}<p class="page__intro">{intro}</p>{/if}
 			{#if toolbar}<div class="page__toolbar">{@render toolbar()}</div>{/if}
 		</header>
+		{#if side}<div class="page__side">{@render side()}</div>{/if}
 		<div class="page__body">
 			{@render children?.()}
 		</div>
@@ -165,6 +167,32 @@
 		padding: var(--rt-gutter);
 	}
 
+	.page__side {
+		padding: 0 var(--rt-gutter) var(--rt-space-4);
+	}
+
+	@media (min-width: 1024px) {
+		.page__sheet--side {
+			display: grid;
+			grid-template-columns: calc(8.25rem - var(--rt-gutter)) minmax(0, 1fr);
+			grid-template-rows: auto 1fr;
+			column-gap: var(--rt-space-4);
+		}
+		.page__sheet--side > .page__head,
+		.page__sheet--side > .page__body {
+			grid-column: 2;
+			min-width: 0;
+		}
+		.page__sheet--side > .page__head--bare {
+			padding-block: var(--rt-space-6) 0;
+		}
+		.page__side {
+			grid-area: 1 / 1 / span 2;
+			margin-left: calc(var(--rt-gutter) * -1);
+			padding: var(--rt-space-6) 0 var(--rt-space-6) var(--rt-space-1);
+		}
+	}
+
 	@media (max-width: 767px) {
 		.page {
 			--rt-bleed: var(--rt-gutter);
@@ -179,6 +207,15 @@
 		}
 		.page__head--bare {
 			padding-top: 0;
+		}
+		.page__head:has(.page__toolbar :global(.rt-sub-menu)) {
+			display: flex;
+			flex-direction: column;
+			padding-top: var(--rt-space-1);
+		}
+		.page__toolbar:has(:global(.rt-sub-menu)) {
+			order: -1;
+			margin: 0 0 var(--rt-space-2);
 		}
 		.page__sheet--compact .page__head {
 			padding: var(--rt-space-4) var(--rt-gutter) var(--rt-space-2);

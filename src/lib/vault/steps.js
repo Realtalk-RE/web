@@ -1,11 +1,12 @@
 import { findCalculator, prefillHref } from '#lib/calculators/index.js';
 import {
 	AGENT_REFERRAL_CONTACT,
-	COMPANY_NOTE,
+	DISCORD_INVITE,
 	LENDING_NOTICE,
 	ONE_BROKERAGE_INTAKE
 } from '#lib/companies.js';
 import { STEPS, dealLines } from './deals.js';
+import { recordHref } from './records.js';
 
 const mail = (deal, to, subject, intro, ask) =>
 	`mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
@@ -29,7 +30,7 @@ const calcHref = (id, deal) => {
 
 export function stepsFor(deal, stage) {
 	const maxOfferHref = withDeal(calcHref('max-offer', deal), deal);
-	const rehabHref = withDeal(calcHref('rehab', deal), deal);
+	const rehabHref = rehabStepHref(deal);
 
 	if (stage === 'watch') return [];
 
@@ -42,7 +43,10 @@ export function stepsFor(deal, stage) {
 				actions: [
 					{
 						label: 'Run the numbers',
-						href: withDeal(deal.href || calcHref('cash-flow', deal), deal)
+						href: withDeal(
+							(deal.calc?.id === 'rehab' ? '' : deal.href) || calcHref('cash-flow', deal),
+							deal
+						)
 					}
 				]
 			},
@@ -165,7 +169,7 @@ export function stepsFor(deal, stage) {
 		{
 			id: 'preapproval',
 			title: 'Get pre-approved',
-			note: `Sellers take offers with a pre-approval seriously. The One Brokerage has every loan an investor needs. ${COMPANY_NOTE}`,
+			note: 'Sellers take offers with a pre-approval seriously. The One Brokerage has every loan an investor needs.',
 			fine: LENDING_NOTICE,
 			actions: [
 				{
@@ -203,6 +207,11 @@ export function stepsFor(deal, stage) {
 			note: 'Know the most you can pay before you write it, and what to check before you close.',
 			actions: [
 				{ label: 'Find my max offer', href: maxOfferHref },
+				{
+					label: 'Get help with the details of your offer',
+					href: DISCORD_INVITE,
+					target: '_blank'
+				},
 				{ label: 'Deal Analysis Checklist', href: '/guides' }
 			]
 		}
@@ -232,7 +241,7 @@ export function stepProgress(deal, stage) {
 }
 
 export function rehabStepHref(deal) {
-	return withDeal(calcHref('rehab', deal), deal);
+	return withDeal(recordHref('repairs', deal.records?.repairs) || calcHref('rehab', deal), deal);
 }
 
 export function nextStep(deal, stage) {

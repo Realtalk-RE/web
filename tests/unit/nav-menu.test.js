@@ -18,7 +18,7 @@ import {
 test('the menu skips Feed, and keeps the other tabs in tab order', () => {
 	assert.deepEqual(
 		MENU.map((group) => group.id),
-		['forums', 'analyze', 'estimators', 'doors', 'map', 'learn', 'podcasts', 'connect']
+		['forums', 'analyze', 'estimators', 'doors', 'map', 'learn', 'podcasts', 'blog', 'connect']
 	);
 	for (const group of MENU) assert.ok(group.items.length, group.label);
 });
@@ -26,8 +26,8 @@ test('the menu skips Feed, and keeps the other tabs in tab order', () => {
 test('Deal funnel holds the pipeline, its stages, My doors and Support services', () => {
 	const funnel = MENU.find((group) => group.id === 'doors');
 	const labels = funnel.items.map((item) => item.label);
-	assert.ok(labels.indexOf('Deal pipeline') < labels.indexOf('Support services'));
-	assert.ok(labels.indexOf('Deal pipeline') < labels.indexOf('My doors'));
+	assert.ok(labels.indexOf('My pipeline') < labels.indexOf('Support services'));
+	assert.ok(labels.indexOf('My pipeline') < labels.indexOf('My doors'));
 	assert.ok(labels.indexOf('My doors') < labels.indexOf('Support services'));
 	for (const stage of DEAL_STAGES) {
 		assert.ok(funnel.items.some((item) => item.href === `/deals/stage/${stage.id}` && item.step));
@@ -38,12 +38,13 @@ test('Deal funnel holds the pipeline, its stages, My doors and Support services'
 	);
 });
 
-test('the Deal funnel pages share their tabs, My doors opens the profile and Watchlist opens Track', () => {
+test('the Deal funnel pages share their tabs, My doors opens the homes and Watchlist the tracked homes', () => {
 	assert.deepEqual(
 		FUNNEL_TABS.map((tab) => [tab.label, tab.href]),
 		[
-			['Deal pipeline', '/deals'],
-			['My doors', '/me/profile?tab=doors'],
+			['Deal funnel', '/deals/stage/analyze'],
+			['My pipeline', '/deals'],
+			['My doors', '/portfolio'],
 			['Support services', '/services'],
 			['Watchlist', '/track']
 		]
@@ -63,16 +64,20 @@ test('today’s rates show with the other pages only once they are switched on',
 	);
 });
 
-test('Map lists Markets, and My doors opens in the profile, not as a main tab', () => {
+test('Map lists Markets, and My doors opens in the Deal funnel, not as a main tab', () => {
 	const map = MENU.find((group) => group.id === 'map');
 	assert.ok(map.items.some((item) => item.label === 'Markets' && item.href === '/map/markets'));
 	assert.equal(SECTIONS.find((section) => section.id === 'doors').label, 'Deal funnel');
 	assert.ok(!SECTIONS.some((section) => section.label === 'My doors'));
 	const funnel = MENU.find((group) => group.id === 'doors');
-	assert.equal(
-		funnel.items.find((item) => item.label === 'My doors').href,
-		'/me/profile?tab=doors'
-	);
+	assert.equal(funnel.items.find((item) => item.label === 'My doors').href, '/portfolio');
+});
+
+test('Track is the Watchlist section of the Deal funnel, not a tab of its own', () => {
+	assert.ok(!SECTIONS.some((section) => section.label === 'Track'));
+	assert.equal(activeSection('/track'), 'doors');
+	const funnel = MENU.find((group) => group.id === 'doors');
+	assert.ok(funnel.items.some((item) => item.label === 'Watchlist' && item.href === '/track'));
 });
 
 test('no link shows twice in the menu', () => {
@@ -85,9 +90,10 @@ test('the Menu tab opens a slide-out drawer instead of a page', () => {
 	assert.equal(MENU_TAB.label, 'Menu');
 });
 
-test('the pipeline opens under Deal funnel and My doors under the profile', () => {
+test('the pipeline and My doors open under Deal funnel', () => {
 	assert.ok(!SECTIONS.some((section) => section.id === 'deals'));
 	assert.equal(activeSection('/deals'), 'doors');
+	assert.equal(activeSection('/portfolio'), 'doors');
 	assert.equal(activeSection('/me/profile'), '');
 });
 

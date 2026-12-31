@@ -102,6 +102,13 @@ export const RECORDS = {
 			return when ? `${when <= now ? 'Closed' : 'Closing'} ${day(r.date)}` : '';
 		}
 	},
+	repairs: {
+		count: 'priced',
+		fields: [{ key: 'amount', label: 'Rehab estimate', type: 'money' }],
+		summary: (r) => (money(r.amount) ? `Rehab estimate ${money(r.amount)}` : ''),
+		href: (r) =>
+			r.values ? `/analyze/rehab?${new URLSearchParams({ ...r.values, from: 'result' })}` : ''
+	},
 	'rehab-done': {
 		count: 'done',
 		fields: [

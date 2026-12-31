@@ -1,7 +1,7 @@
 <script>
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import { dragScroll } from '#lib/dragScroll.js';
-	import { LOGO_SHOWS } from './showLogos.js';
+	import { BRAND_LOGO, LOGO_SHOWS } from './showLogos.js';
 
 	let { active = '' } = $props();
 
@@ -19,8 +19,17 @@
 
 <nav class="show-logos__nav" aria-label="Our shows">
 	<div class="show-logos__head">
-		<SectionHead title="Our show lineup" level={2} size="display" />
-		<p>Topical shows geared towards your RE interests</p>
+		<div class="show-logos__words">
+			<SectionHead title="Our show lineup" level={2} size="display" />
+			<p>Topical shows geared towards your RE interests</p>
+		</div>
+		<img
+			class="show-logos__brand"
+			src={BRAND_LOGO.logo}
+			alt={BRAND_LOGO.name}
+			width="840"
+			height="280"
+		/>
 	</div>
 	<ul class="show-logos rt-bleed" bind:this={row} use:dragScroll>
 		{#each LOGO_SHOWS as show (show.id)}
@@ -45,7 +54,18 @@
 		min-width: 0;
 	}
 	.show-logos__head {
+		display: flex;
+		align-items: center;
+		gap: var(--rt-space-4);
 		margin-bottom: var(--rt-space-4);
+	}
+	.show-logos__words {
+		min-width: 0;
+	}
+	.show-logos__brand {
+		flex: none;
+		width: 8.5rem;
+		height: auto;
 	}
 	.show-logos__head p {
 		margin: var(--rt-space-1) 0 0;
@@ -73,6 +93,9 @@
 	@media (min-width: 768px) {
 		.show-logos__head {
 			margin-inline: calc(var(--rt-space-4) - var(--rt-gutter));
+		}
+		.show-logos__brand {
+			width: 15rem;
 		}
 		.show-logos {
 			padding-inline: var(--rt-space-4);

@@ -65,6 +65,9 @@
 	} from '#lib/calculators/reviewDeal.js';
 	import ReviewDeal from '../ReviewDeal.svelte';
 	import RehabBid from '../RehabBid.svelte';
+	import RehabAdjust from '../RehabAdjust.svelte';
+	import RehabAdjustButton from '../RehabAdjustButton.svelte';
+	import { forgetSection, readChanges, writeChanges } from '#lib/calculators/rehabChanges.js';
 	import { cityForValues } from '#lib/calculators/savedProperties.js';
 	import DealCardButton from '../DealCardButton.svelte';
 	import TodaysRate from '../TodaysRate.svelte';
@@ -84,7 +87,7 @@
 	import DealStepBar from '../DealStepBar.svelte';
 	import RehabSources from '../RehabSources.svelte';
 	import AddToFunnel from '../AddToFunnel.svelte';
-	import ForumNext from '../ForumNext.svelte';
+	import RehabFinish from '../RehabFinish.svelte';
 	import DealNext from '../DealNext.svelte';
 	import TaxIncomeTypes from '../TaxIncomeTypes.svelte';
 	import TaxPicture from '../TaxPicture.svelte';
@@ -324,6 +327,8 @@
 				: [...now, id];
 		const ordered = picker.types.map((t) => t.id).filter((t) => next.includes(t));
 		const nextValues = { ...values, [picker.key]: ordered.join(',') };
+		if (values.changes) nextValues.changes = forgetSection(values.changes, id);
+		if (!stepping) reprints += 1;
 		const key = calculator.steps[step]?.key;
 		const steps = shape(nextValues).steps;
 		const at = steps.findIndex((s) => s.key === key);
@@ -399,6 +404,39 @@
 			host?.remove();
 		};
 	});
+	let reprints = $state(0);
+	let adjusting = $state(false);
+	let adjusted = false;
+
+	$effect(() => {
+		if (adjusting || !adjusted) return;
+		adjusted = false;
+		reprints += 1;
+	});
+
+	$effect(() => {
+		if (stepping || gate || base?.id !== 'rehab') return;
+		void reprints;
+		let button = null;
+		let host = null;
+		let live = true;
+		tick().then(() => {
+			const rail = live && document.querySelector('.rt-calculator__rail');
+			if (!rail) return;
+			host = document.createElement('div');
+			rail.prepend(host);
+			button = mount(RehabAdjustButton, {
+				target: host,
+				props: { onclick: () => (adjusting = true) }
+			});
+		});
+		return () => {
+			live = false;
+			if (button) unmount(button);
+			host?.remove();
+		};
+	});
+
 	const currentKey = $derived(calculator.steps[step]?.key);
 	const stepLoan = $derived(currentKey === 'loanClosing' ? loanFor(calculator, values) : null);
 
@@ -642,6 +680,8 @@
 		const picked = c.picker && page.url.searchParams.get(c.picker.key);
 		const ids = new Set(c.picker?.types.map((t) => t.id) ?? []);
 		if (picked && picked.split(',').every((id) => ids.has(id))) found[c.picker.key] = picked;
+		const changes = c.id === 'rehab' ? readChanges(page.url.searchParams.get('changes')) : {};
+		if (Object.keys(changes).length) found.changes = writeChanges(changes);
 		return found;
 	};
 
@@ -690,9 +730,13 @@
 	description={`Run the numbers with the free ${calculator.name} calculator. Every number shows its source.`}
 />
 
-<div class="calculator">
+<div
+	class="calculator"
+	class:calculator--rehab={data.id === 'rehab'}
+	class:with-estimators={data.id === 'rehab'}
+>
 	{#if data.id === 'rehab'}
-		<div class="calculator__estimators"><EstimatorTabs active="rehab" /></div>
+		<EstimatorTabs active="rehab" />
 	{/if}
 	{#if deal && stepping}
 		<div class="calculator__deal calculator__deal--top">
@@ -718,7 +762,7 @@
 			<Button variant="link" href="/analyze/property">Use the full property form</Button>
 		</div>
 	{:else}
-		{#key calculator.id}
+		{#key `${calculator.id}:${reprints}`}
 			<Calculator
 				{calculator}
 				section={data.id === 'rehab' ? 'Estimators' : 'Calculators'}
@@ -771,10 +815,16 @@
 		{/key}
 		{#if !stepping && !gate && calculator.id === 'rehab'}
 			<div class="calculator__funnel">
-				<ForumNext title="Your rehab estimate is ready." />
+				<RehabFinish {calculator} {values} forum={forumName(calculator.id)} onpost={postReceipt} />
+				<RehabAdjust
+					{calculator}
+					bind:values
+					bind:open={adjusting}
+					onchange={() => (adjusted = true)}
+				/>
 			</div>
 		{/if}
-		{#if !stepping && !gate}
+		{#if !stepping && !gate && calculator.id !== 'rehab'}
 			<div class="calculator__funnel"><AddToFunnel {calculator} {values} /></div>
 		{/if}
 		{#if dealResult}
@@ -865,7 +915,9 @@
 		<RehabBid {calculator} {values} />
 	{/if}
 	{#if !stepping && !gate}
-		<ReviewDeal forum={forumName(calculator.id)} onpost={postReceipt} />
+		{#if calculator.id !== 'rehab'}
+			<ReviewDeal forum={forumName(calculator.id)} onpost={postReceipt} />
+		{/if}
 		<DealCardButton {calculator} {values} />
 		{@const guide = guideFor(calculator.id)}
 		{#if guide}
@@ -990,6 +1042,12 @@
 <style>
 	:global(.rt-calculator__rail) {
 		scroll-margin-top: 5rem;
+	}
+	.calculator--rehab :global(.rt-calculator__rail) {
+		scroll-margin-top: calc(var(--header-bottom, 5rem) + var(--rt-space-4));
+	}
+	.calculator--rehab :global(.rt-calculator__subject) {
+		display: none;
 	}
 	@media (hover: none) and (pointer: coarse) {
 		:global(.rt-calc-step__hint) {
@@ -1128,9 +1186,6 @@
 	}
 	.calculator {
 		padding: var(--rt-space-6) var(--rt-gutter) var(--rt-space-8);
-	}
-	.calculator__estimators {
-		margin: 0 auto;
 	}
 	.calculator__funnel {
 		max-width: var(--rt-width-max);

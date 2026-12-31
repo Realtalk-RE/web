@@ -5,35 +5,20 @@
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
 	import ReceiptPrinter from '#lib/components/ReceiptPrinter/ReceiptPrinter.svelte';
 	import CalculatorReceipt from '#lib/components/Calculator/CalculatorReceipt.svelte';
+	import PrintReceipt from './PrintReceipt.svelte';
 	import { dealReceiptProps, receiptDay } from './dealReceiptProps.js';
 	import { isSaved, saveDeal, savedHref } from './dealSave.svelte.js';
 
-	let {
-		calculator,
-		values,
-		title = '',
-		runs = 0,
-		waiting = false,
-		label = 'Create deal card',
-		onsave
-	} = $props();
+	let { calculator, values, title = '', runs = 0, label = 'Create deal card', onsave } = $props();
 
 	let stage = $state('processing');
 	let popped = $state(false);
-	let pending = $state(false);
 	let unrolled = $state(false);
 
-	$effect.pre(() => {
+	$effect(() => {
 		if (!runs) return;
 		stage = 'processing';
 		unrolled = false;
-		pending = true;
-	});
-
-	$effect(() => {
-		if (!pending || waiting) return;
-		pending = false;
-		stage = 'processing';
 		popped = true;
 	});
 
@@ -44,6 +29,7 @@
 
 {#snippet actions()}
 	<div class="deal-receipt__actions">
+		<PrintReceipt {calculator} {values} {title} {runs} />
 		{#if saved}
 			<Button variant="primary" size="large" href={savedHref()}
 				><Icon name="arrow-right" size={20} /> See your deal card</Button
@@ -78,7 +64,7 @@
 		</div>
 	</Sheet>
 
-	{#if !popped && !pending}
+	{#if !popped}
 		<section class="deal-receipt" aria-label="Deal receipt">
 			<div class="deal-receipt__roll">
 				<span class="deal-receipt__spool" aria-hidden="true"></span>

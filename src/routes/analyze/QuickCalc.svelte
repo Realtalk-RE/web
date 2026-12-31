@@ -15,9 +15,9 @@
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { addressKey, isPlusMember } from '#lib/calculators/savedProperties.js';
 	import { FREE_LOOKS, useLook } from './freeLooks.js';
+	import Logo from '#lib/components/Logo/Logo.svelte';
 	import AddToFunnel from './AddToFunnel.svelte';
 	import DealReceipt from './DealReceipt.svelte';
-	import PrintReceipt from './PrintReceipt.svelte';
 	import { isSaved, saveDeal, savedHref } from './dealSave.svelte.js';
 	import ImmersiveMap from '#lib/components/ImmersiveMap/ImmersiveMap.svelte';
 	import { notify } from '#lib/toast/toast.svelte.js';
@@ -524,8 +524,14 @@
 
 	let printRuns = $state(0);
 
-	function showResult() {
+	function showReceipt() {
+		sheetId = '';
+		finished = true;
+		padOpen = false;
 		printRuns += 1;
+	}
+
+	function showResult() {
 		if (resultGood) success();
 		else warning();
 		sheetId = methodId;
@@ -1483,9 +1489,7 @@
 			await tick();
 			if (ready) {
 				keyClick();
-				finished = true;
-				padOpen = false;
-				showResult();
+				showReceipt();
 			} else edit(missing[0].key);
 			return;
 		}
@@ -1570,7 +1574,9 @@
 
 {#snippet makeWork(size)}
 	<Button variant="primary" {size} onclick={() => fixDeal?.launch()}
-		><Icon name="sliders" size={size === 'large' ? 24 : 20} /> Make it work!</Button
+		><span class="quick__logo" aria-hidden="true"
+			><Logo kind="mark" size={size === 'large' ? 24 : 20} /></span
+		> Make it work!</Button
 	>
 {/snippet}
 
@@ -2041,7 +2047,9 @@
 						>
 					{/if}
 					{#if ready}
-						<PrintReceipt calculator={current} {values} title={title || address} runs={printRuns} />
+						<Button variant="tint" size="small" onclick={showReceipt}
+							><Icon name="receipt" size={16} /> Print deal receipt</Button
+						>
 					{/if}
 					{#if asList && offersFix}
 						{@render makeWork('compact')}
@@ -2093,7 +2101,6 @@
 						{values}
 						title={title || address}
 						runs={printRuns}
-						waiting={!!sheetId}
 						label={cardLabel}
 						onsave={() => keepDeal()}
 					/>
@@ -2573,6 +2580,9 @@
 		width: auto;
 		height: calc(var(--rt-space-8) * 1.5);
 		object-fit: contain;
+	}
+	.quick__logo {
+		display: inline-flex;
 	}
 	.quick__fix :global(.rt-button) {
 		height: 3.75rem;

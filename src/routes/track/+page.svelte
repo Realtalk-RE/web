@@ -1,7 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
 	import { useClerkContext } from 'svelte-clerk';
-	import PageSheet from '#lib/PageSheet.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
@@ -9,6 +8,7 @@
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
 	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
+	import DealsSheet from '#lib/vault/DealsSheet.svelte';
 	import ReminderList from '#lib/vault/ReminderList.svelte';
 	import { lookupProperty } from '#lib/listings/data.js';
 	import {
@@ -19,6 +19,7 @@
 	} from '#lib/calculators/savedProperties.js';
 	import { listDeals, onDealChange, trackResult, untrackedResults } from '#lib/vault/deals.js';
 	import TrackRecord from './TrackRecord.svelte';
+	import WatchTable from './WatchTable.svelte';
 
 	const FILTERS = [
 		{ id: 'all', label: 'All', stages: ['watch', 'analyze', 'offer', 'escrow'] },
@@ -33,6 +34,7 @@
 	let mounted = $state(false);
 	let adding = $state(false);
 	let filter = $state('all');
+	let openId = $state('');
 
 	const member = $derived(mounted && canSave(!!ctx.auth.userId));
 	const counted = (f) => deals.filter((d) => f.stages.includes(d.stage)).length;
@@ -40,6 +42,9 @@
 	const shown = $derived(
 		deals.filter((d) => FILTERS.find((f) => f.id === filter).stages.includes(d.stage))
 	);
+
+	const opened = $derived(deals.find((d) => d.id === openId) ?? null);
+	const closeDetails = () => (openId = '');
 
 	function refresh() {
 		deals = listDeals();
@@ -77,10 +82,12 @@
 	});
 </script>
 
-<svelte:head><title>Track · RealTalk</title></svelte:head>
+<svelte:head><title>Watchlist · RealTalk</title></svelte:head>
 
-<PageSheet
-	title="Track"
+<DealsSheet
+	active="watchlist"
+	rail={false}
+	title="Watchlist"
 	intro="Every house you’re working, who to call about it, and when to follow up."
 	ruled={false}
 >
@@ -103,15 +110,17 @@
 				active={filter}
 				onchange={(next) => (filter = next)}
 			/>
-			{#each shown as deal (deal.id)}
-				<TrackRecord {deal} onchange={refresh} />
+			{#if shown.length}
+				<div class="track__table rt-bleed rt-bleed--flush">
+					<WatchTable deals={shown} onopen={(deal) => (openId = deal.id)} onchange={refresh} />
+				</div>
 			{:else}
 				<p class="track__note">Nothing here yet.</p>
-			{/each}
+			{/if}
 		{:else if mounted}
 			<EmptyState
 				icon="bookmark"
-				title="Nothing tracked yet"
+				title="Nothing on your Watchlist yet"
 				note="Run the numbers on a house and tap Create deal card, or add a property here."
 			>
 				{#snippet action()}
@@ -122,7 +131,7 @@
 
 		{#if mounted && recent.length}
 			<section class="track__recent" aria-label="Recent numbers">
-				<h2>Numbers you ran but didn’t track</h2>
+				<h2>Numbers you ran but didn’t save</h2>
 				{#each recent as result (result.at)}
 					<div class="track__recent-row">
 						<span><b>{result.title || result.name}</b> · {result.value}</span>
@@ -132,14 +141,23 @@
 							onclick={() => {
 								trackResult(result);
 								refresh();
-							}}>Track it</Button
+							}}>Add to Watchlist</Button
 						>
 					</div>
 				{/each}
 			</section>
 		{/if}
 	</div>
-</PageSheet>
+</DealsSheet>
+
+<Sheet open={!!opened} placement="center" label="House details" onclose={closeDetails}>
+	{#if opened}
+		<div class="track__dialog">
+			<SheetHeader title={opened.title} onclose={closeDetails} />
+			{#key opened.id}<TrackRecord deal={opened} onchange={refresh} />{/key}
+		</div>
+	{/if}
+</Sheet>
 
 <Sheet bind:open={adding} placement="center" label="Add a property">
 	<div class="track__dialog">
@@ -160,6 +178,11 @@
 		flex-direction: column;
 		gap: var(--rt-space-4);
 		width: 100%;
+	}
+	@media (min-width: 768px) {
+		.track__table {
+			--rt-bleed: 0px;
+		}
 	}
 	.track__note {
 		color: var(--rt-ink-2);

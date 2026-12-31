@@ -12,7 +12,7 @@
 	import { listProfiles } from '#lib/market/markets.js';
 	import { onMemberPulled } from '#lib/memberApi.js';
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
-	import { activeSection, currentMenuHref, menuTiles, profilePath } from '#lib/nav.js';
+	import { activeSection, currentMenuHref, menuTiles } from '#lib/nav.js';
 	import { rail, closeRail, closeSiteMenu, openRail, siteMenu } from '#lib/rail.svelte.js';
 	import MenuGrid from '#lib/components/MenuGrid/MenuGrid.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
@@ -87,7 +87,7 @@
 	const member = $derived(
 		userId
 			? {
-					href: profilePath(me.handle),
+					href: '/me/profile',
 					name: ctx.user?.fullName || me.handle || 'You',
 					handle: me.handle,
 					avatar: me.avatarUrl || accountPhoto(ctx.user),

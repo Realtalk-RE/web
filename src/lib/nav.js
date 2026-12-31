@@ -3,15 +3,16 @@ import { SOCIALS } from '#lib/podcasts/media.js';
 
 export const SECTIONS = [
 	{ id: 'feed', label: 'Feed', href: '/', icon: 'today' },
+	{ id: 'people', label: 'People', href: '/people', icon: 'people' },
 	{ id: 'forums', label: 'Forums', href: '/forums', icon: 'chat' },
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
 	{ id: 'estimators', label: 'Estimators', href: '/estimators/rent', icon: 'chart' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
-	{ id: 'track', label: 'Track', href: '/track', icon: 'bookmark' },
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'mic' },
-	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'people' }
+	{ id: 'blog', label: 'Blog', href: '/blog', icon: 'book' },
+	{ id: 'connect', label: 'Connect', href: '/connect', icon: 'pin' }
 ];
 
 export const SITE_MAP = { label: 'Site map', href: '/site-map', icon: 'layers' };
@@ -36,12 +37,43 @@ export const MAP_TABS = [
 
 export const ESTIMATORS = [
 	{ id: 'rent', label: 'Rent estimator', href: '/estimators/rent', icon: 'home' },
-	{ id: 'rehab', label: 'Rehab estimator', href: '/analyze/rehab', icon: 'receipt' }
+	{
+		id: 'rehab',
+		label: 'Rehab estimator',
+		href: '/analyze/rehab',
+		icon: 'receipt'
+	},
+	{ id: 'arv', label: 'ARV estimator', href: '/estimators/arv', icon: 'tag' },
+	{
+		id: 'expenses',
+		label: 'Expenses',
+		href: '/estimators/expenses',
+		icon: 'currency-dollar'
+	},
+	{
+		id: 'closing-costs',
+		label: 'Closing costs',
+		href: '/estimators/closing-costs',
+		icon: 'bank'
+	},
+	{
+		id: 'capex',
+		label: 'Capex',
+		href: '/estimators/capex',
+		icon: 'wrench'
+	},
+	{
+		id: 'utilities',
+		label: 'Utilities',
+		href: '/estimators/utilities',
+		icon: 'waves'
+	}
 ];
 
 export const FUNNEL_TABS = [
-	{ id: 'pipeline', label: 'Deal pipeline', href: '/deals', icon: 'grid' },
-	{ id: 'my-doors', label: 'My doors', href: '/me/profile?tab=doors', icon: 'home' },
+	{ id: 'funnel', label: 'Deal funnel', href: '/deals/stage/analyze', icon: 'key' },
+	{ id: 'pipeline', label: 'My pipeline', href: '/deals', icon: 'grid' },
+	{ id: 'my-doors', label: 'My doors', href: '/portfolio', icon: 'home' },
 	{ id: 'services', label: 'Support services', href: '/services', icon: 'briefcase' },
 	{ id: 'watchlist', label: 'Watchlist', href: '/track', icon: 'eye' }
 ];
@@ -76,14 +108,15 @@ const MENU_ITEMS = {
 	],
 	estimators: ESTIMATORS.map(({ label, href }) => ({ label, href })),
 	doors: [
-		{ label: 'Deal pipeline', href: '/deals' },
+		{ label: 'My pipeline', href: '/deals' },
 		...DEAL_STAGES.map((stage) => ({
 			label: stage.label,
 			href: `/deals/stage/${stage.id}`,
 			step: true
 		})),
-		{ label: 'My doors', href: '/me/profile?tab=doors' },
+		{ label: 'My doors', href: '/portfolio' },
 		{ label: 'Support services', href: '/services' },
+		{ label: 'Watchlist', href: '/track' },
 		{ label: 'Wishlist', href: '/wishlist' }
 	],
 	learn: [
@@ -106,6 +139,10 @@ const MENU_ITEMS = {
 		{ label: 'Freebies', href: '/podcasts?tab=freebies' },
 		{ label: 'The Greene Room (live)', href: '/live' },
 		{ label: 'Behind the Shine', href: '/behind-the-shine' }
+	],
+	blog: [
+		{ label: 'Articles', href: '/blog' },
+		{ label: 'Podcast episodes', href: '/blog?tab=podcasts' }
 	]
 };
 
@@ -113,7 +150,9 @@ const within = (path, root) => path === root || path.startsWith(`${root}/`);
 
 export function activeSection(path) {
 	if (path === '/' || within(path, '/news') || within(path, '/topics')) return 'feed';
-	if (['/doors', '/deals', '/services'].some((root) => within(path, root))) {
+	if (
+		['/doors', '/deals', '/services', '/portfolio', '/track'].some((root) => within(path, root))
+	) {
 		return 'doors';
 	}
 	if (within(path, '/estimators') || within(path, '/analyze/rehab')) return 'estimators';
@@ -124,7 +163,8 @@ export function activeSection(path) {
 export const PAGES = {
 	map: { label: 'Map', href: '/map' },
 	research: { label: 'Research markets', href: '/map/markets' },
-	doors: { label: 'My doors', href: '/me/profile?tab=doors' },
+	doors: { label: 'My doors', href: '/portfolio' },
+	watchlist: { label: 'Watchlist', href: '/track' },
 	guides: { label: 'Free guides', href: '/guides' },
 	people: { label: 'People', href: '/people' },
 	ask: { label: 'Ask David', href: '/ask' },
@@ -140,6 +180,10 @@ export const PAGES = {
 	promise: { label: 'Our promise', href: '/promise' },
 	companies: { label: 'Our companies', href: '/podcasts?tab=partners' }
 };
+
+export function profilePath(handle) {
+	return handle ? `/profile/${encodeURIComponent(handle)}` : '/me/profile';
+}
 
 export function withInviteCount(sections, count) {
 	if (!count) return sections;
@@ -162,7 +206,7 @@ export function footerColumns({ beta = false } = {}) {
 				section('analyze'),
 				section('estimators'),
 				section('doors'),
-				section('track'),
+				PAGES.watchlist,
 				section('learn'),
 				PAGES.guides,
 				PAGES.ask,
@@ -207,10 +251,6 @@ export function moreLinks({ feedback = null } = {}) {
 	];
 }
 
-export function profilePath(handle) {
-	return handle ? `/profile/${encodeURIComponent(handle)}` : '/me/profile';
-}
-
 export const MENU = SECTIONS.filter((s) => MENU_ITEMS[s.id]).map((s) => ({
 	...s,
 	items: MENU_ITEMS[s.id]
@@ -247,14 +287,15 @@ export function currentMenuHref(url) {
 
 const TILE_ART = {
 	feed: 'feed',
+	people: 'people',
 	forums: 'forums',
 	analyze: 'calculators',
 	estimators: 'estimators',
 	doors: 'deals',
-	track: 'track',
 	map: 'map',
 	learn: 'learn',
 	podcasts: 'podcasts',
+	blog: 'blog',
 	connect: 'connect'
 };
 
@@ -269,10 +310,10 @@ export function menuTiles({ feedback = '', editor = false, current = '', active 
 		...SECTIONS.map((s) => tile(s, TILE_ART[s.id])),
 		...(featureOn('rates') ? [tile({ label: 'Today’s rates', href: '/rates' }, 'rates')] : []),
 		tile(PAGES.doors, 'doors'),
+		tile(PAGES.watchlist, 'track'),
 		tile(PAGES.guides, 'guides'),
 		tile(PAGES.ask, 'ask'),
 		tile(PAGES.mentorship, 'mentorship'),
-		tile(PAGES.people, 'people'),
 		tile(PAGES.prices, 'prices'),
 		tile(PAGES.managers, 'managers'),
 		tile(PAGES.trust, 'trust'),

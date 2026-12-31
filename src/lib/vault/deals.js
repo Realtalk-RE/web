@@ -192,6 +192,7 @@ export function listDeals() {
 				subs: Array.isArray(rec.subs) ? rec.subs : [],
 				notes: typeof rec.notes === 'string' ? rec.notes : '',
 				contact: cleanContact(rec.contact),
+				lastContact: cleanDay(rec.lastContact),
 				market: rec.market === 'off' ? 'off' : 'on',
 				links: Array.isArray(rec.links) ? rec.links : [],
 				forumPost: typeof rec.forumPost?.id === 'string' ? rec.forumPost : null,
@@ -321,15 +322,20 @@ function cleanContact(raw) {
 			.trim()
 			.slice(0, LIMITS.contact);
 	const contact = {
-		role: CONTACT_ROLES.has(raw.role) ? raw.role : 'agent',
+		role: CONTACT_ROLES.has(raw.role) ? raw.role : '',
 		name: text(raw.name),
 		email: text(raw.email),
 		phone: text(raw.phone)
 	};
-	return contact.name || contact.email || contact.phone ? contact : null;
+	return Object.values(contact).some(Boolean) ? contact : null;
 }
 
 export const setContact = (id, contact) => update(id, { contact: cleanContact(contact) });
+
+const cleanDay = (day) =>
+	/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') && !Number.isNaN(Date.parse(day)) ? day : '';
+
+export const setLastContact = (id, day) => update(id, { lastContact: cleanDay(day) });
 
 export const setMarket = (id, market) => update(id, { market: market === 'off' ? 'off' : 'on' });
 

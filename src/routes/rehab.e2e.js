@@ -37,3 +37,33 @@ test('a calculator that shows a cost has no profit bar, and a deal still does', 
 	await page.goto('/analyze/commercial');
 	await expect(page.locator('.rt-calc-bar')).toBeVisible();
 });
+
+test('a finished rehab estimate can leave parts off or take your own price', async ({ page }) => {
+	await page.goto('/analyze/rehab?sections=kitchen,roof&level=moderate&sqft=1500&from=result');
+	await page.getByRole('button', { name: 'Adjust this estimate' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Adjust this estimate' });
+	const total = sheet.locator('.rehab-adjust__total b');
+	const before = await total.innerText();
+	await sheet.getByRole('button', { name: 'Leave off: Roof' }).click();
+	await expect(total).not.toHaveText(before);
+	await sheet.getByLabel('Kitchens', { exact: true }).fill('30000');
+	await sheet.getByRole('button', { name: 'Done' }).click();
+	const receipt = page.locator('.rt-receipt');
+	await expect(receipt).toContainText('Your prices');
+	await expect(receipt).toContainText('$30,000');
+	await expect(receipt).not.toContainText('Roof');
+});
+
+test('a finished rehab goes to the Deal funnel or the forums from one section', async ({
+	page
+}) => {
+	await page.goto('/analyze/rehab?sections=kitchen,roof&level=moderate&sqft=1500&from=result');
+	const finish = page.getByRole('region', { name: 'What do you want to do with this estimate?' });
+	await finish.getByRole('button', { name: 'Post in the forums' }).click();
+	await expect(finish.getByRole('button', { name: /^Post to / })).toBeVisible();
+	await finish.getByRole('button', { name: 'Cancel' }).click();
+	await finish.getByRole('textbox', { name: 'Property address' }).fill('9 Oak St, Mesa, AZ 85201');
+	await finish.getByRole('button', { name: 'Add to my Deal funnel' }).click();
+	await finish.getByRole('link', { name: 'See it in my Deal funnel' }).click();
+	await expect(page.getByRole('group', { name: /^Analyze, 1 deal/ })).toContainText('9 Oak St');
+});

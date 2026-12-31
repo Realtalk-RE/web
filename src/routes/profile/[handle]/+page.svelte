@@ -22,6 +22,7 @@
 	import SocialLinks from '#lib/forums/SocialLinks.svelte';
 	import FollowList from '#lib/forums/FollowList.svelte';
 	import * as api from '#lib/forums/api.js';
+	import { withFounder } from '#lib/people/founder.js';
 	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
 	import StoryCircles from '#lib/home/StoryCircles.svelte';
@@ -63,7 +64,7 @@
 				status = 'missing';
 				return;
 			}
-			profile = result.profile;
+			profile = withFounder(result.profile);
 			posts = result.posts;
 			storyPosts = result.posts;
 			mine = result.posts.some((p) => p.mine);

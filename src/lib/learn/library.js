@@ -98,13 +98,13 @@ export const LIBRARY = [
 						'Plan your next purchase with Build a portfolio.'
 					]),
 					s('Go there', [
-						{ label: 'My doors', href: '/me/profile?tab=doors' },
+						{ label: 'My doors', href: '/portfolio' },
 						{ label: 'Build a portfolio', href: '/analyze/build-a-portfolio' }
 					])
 				],
 				[],
 				'',
-				{ label: 'Open My doors', href: '/me/profile?tab=doors' }
+				{ label: 'Open My doors', href: '/portfolio' }
 			),
 			t(
 				'learn-here',
@@ -709,7 +709,7 @@ export const LIBRARY = [
 					]),
 					s('Get in touch', [
 						{ label: 'TheOneBrokerage.com', href: 'https://www.theonebrokerage.com' },
-						'A David Greene company. NMLS #2142653. Equal Housing Opportunity.'
+						'NMLS #2142653. Equal Housing Opportunity.'
 					])
 				],
 				[],
@@ -728,8 +728,7 @@ export const LIBRARY = [
 						'Book a stay direct and save.'
 					]),
 					s('Get in touch', [
-						{ label: 'CoastToCoastGetaways.com', href: 'https://coasttocoastgetaways.com' },
-						'A David Greene company.'
+						{ label: 'CoastToCoastGetaways.com', href: 'https://coasttocoastgetaways.com' }
 					])
 				],
 				[],
@@ -2715,7 +2714,7 @@ export const LIBRARY = [
 					]),
 					s('Self-manage, co-host or hire', [
 						'Self-managing keeps the most money; a co-host or full-service manager costs a larger share of revenue than long-term management.',
-						'Coast to Coast Getaways is a David Greene company that manages short-term rentals.'
+						'Coast to Coast Getaways manages short-term rentals.'
 					])
 				],
 				['short-term', 'mid-term']

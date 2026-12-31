@@ -46,7 +46,7 @@
 	</div>
 	{#if offered.length}
 		<div>
-			<h3>Your deal cards in Track</h3>
+			<h3>Your deal cards in Watchlist</h3>
 			<p>
 				Bought a house you ran through the calculator? Pick its deal card and we’ll fill in what you
 				already entered.

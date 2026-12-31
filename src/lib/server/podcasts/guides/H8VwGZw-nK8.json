@@ -1,0 +1,695 @@
+{
+	"id": "H8VwGZw-nK8",
+	"title": "500 Credit Score to Homeowner in 4 Months: Here's How",
+	"dek": "How three hard loan files closed: one year of self-employment, a credit score rebuilt to 667 in four months, and a refinance that kept hitting walls.",
+	"publishedAt": "2026-12-21T21:19:00Z",
+	"image": "https://i.ytimg.com/vi/H8VwGZw-nK8/maxresdefault.jpg",
+	"apple": "https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708?i=1000808742940",
+	"summary": [
+		"David Greene and Christian Bachelder walk through three loans their company, the One Brokerage, recently closed. Each borrower had hit a wall somewhere else, and Christian explains what changed the outcome. These are single examples, not typical results.",
+		"The first borrower left a salaried job to start his own business in the same field. Christian says lenders usually want two years of self-employment income, and several banks had turned the man down. He bought a primary home with a loan outside the Fannie Mae and Freddie Mac rules that counted 12 months of income. Christian says the borrower's years in the industry and his steady clients helped.",
+		"The second borrower came in with a credit score in the low 500s. A credit consultant worked with her for four months on paying down debt, budgeting and removing negative marks. Her score reached 667, and a down payment assistance program covered the money she did not have. Christian says he is careful about recommending zero down, because it only suits some buyers. David thinks the credit scoring system needs an overhaul, and Christian agrees.",
+		"The third loan was a refinance for a builder living in a home he built for himself. Christian says one lender doubted he would live there, rates rose during the process, and a title company objected to the payoff of a business construction loan. The borrower qualified on his assets instead of his income.",
+		"The hosts close with loan programs they hope to offer: 10% down on rentals, and zero down on primary homes for pilots and attorneys, with first responders to follow. David suggests putting any saved down payment into improving the property, and says a smaller down payment should not mean taking on too much debt."
+	],
+	"numbers": [
+		{
+			"value": "24 months",
+			"label": "Self-employment history lenders usually want, per Christian"
+		},
+		{
+			"value": "12 months",
+			"label": "Income history counted for one self-employed borrower"
+		},
+		{
+			"value": "667",
+			"label": "One borrower's credit score after the credit work"
+		},
+		{
+			"value": "4 months",
+			"label": "Time that borrower spent in the credit program"
+		},
+		{
+			"value": "800 to 640",
+			"label": "One landlord's score drop after a small unpaid equipment bill"
+		},
+		{
+			"value": "3–5%",
+			"label": "Typical down payment on a primary home, per Christian"
+		},
+		{
+			"value": "10%",
+			"label": "Down payment on a rental loan the company plans to offer"
+		},
+		{
+			"value": "0%",
+			"label": "Down payment planned for pilots and attorneys on primary homes"
+		}
+	],
+	"calculator": {
+		"id": "afford",
+		"name": "What can I afford?",
+		"why": "Work out what home price fits your income, debts and down payment.",
+		"values": {}
+	},
+	"chapters": [
+		{
+			"at": 0,
+			"label": "Coming up"
+		},
+		{
+			"at": 24,
+			"label": "Welcome to Mortgage Monday"
+		},
+		{
+			"at": 87,
+			"label": "Self-employed buyer closes before Christmas"
+		},
+		{
+			"at": 554,
+			"label": "From a 503 credit score to homeowner in 4 months"
+		},
+		{
+			"at": 1182,
+			"label": "The $4M loan nobody wanted"
+		},
+		{
+			"at": 1561,
+			"label": "Stop asking why, ask how"
+		},
+		{
+			"at": 2043,
+			"label": "3 new loans coming: 10% down, 0% down, jumbo"
+		},
+		{
+			"at": 2656,
+			"label": "Wrap-up"
+		}
+	],
+	"transcript": [
+		{
+			"speaker": "David Greene",
+			"text": "Welcome to Real Talk Real Estate. I'm David Greene, he's Christian Bachelder, together we're the One Brokerage, and this is Mortgage Monday. Christian, thank you for joining me. I'm excited to share all the good stuff that we have. How'd your day go?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Went well. A busy day at the One Brokerage, closing loans, solving problems and putting our clients in a position to succeed in re- in the real estate investing. So never a dull moment here, I'll tell you that. Never a dull moment at the One Brokerage."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That's right. This is the show where you get to hear about what goes on behind the curtain of lending, including how you're being ripped off by other lenders, what loan programs are available that you might not know about, and in today's show, we're gonna be covering specific clients that we helped get loans a lot of people don't even know exist that are pretty cool, so I think you guys are gonna like today's show, and at the end, we're gonna talk about some teaser programs that Christian and I are working very hard to make partnerships with different lenders so that we can offer you guys stuff that Very few other lenders can actually do, so make sure you stick around all the way to the end."
+		},
+		{
+			"speaker": "",
+			"text": "We will try to be concise for you guys, but it's hard, cuz when you have so much good stuff to share, you just wanna be able to get it all out Alright, so the first person that we're gonna be talking about today that we helped close a loan is exactly what I've been asking you folks for, the real talkers. Thank you for showing up. This is a primary residence homeowner, someone that's no longer renting, they own their home. I know we like to talk about investment property. I want you to own 400 houses if that's what you wanna get, but what gets me really excited is when someone gets their first house."
+		},
+		{
+			"speaker": "",
+			"text": "Remember that feeling you got as a little kid when you got your first bicycle? It was just the best feeling ever. I don't know if kids still get bikes or if they get hoverboards or those little green scooters that they ride around town, but that bike, it was yours. It meant freedom. You were a big boy or a big girl. Well, that's like what it is when you get your first house, but even better. And I'm writing about this in the Sneaky Rental. There's something psychologically that changes when you own a home instead of just a rental property. We were able to help somebody with this one, and Christian has the deets, so tell us the story."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yes, this is a fun one. This is a borrower self-employed. So they had worked in a in a career already. Number of years were W two salary hourly, normal W two style employment. And they had recently pivoted to starting their own business in that same field. Okay. So they switched from W two to ten nine nine for those following here. Traditionally, when you do that, you need two years of experience. The reason why when you go to a conventional loan, Fannie Freddie is think of it like a real estate agent, right? You could have one really good month. That doesn't mean that's what you're gonna make all year, right?"
+		},
+		{
+			"speaker": "",
+			"text": "Lenders are very cautious to give you credit for income before you show a track record of it. Whereas a W two employment is a little different, you make $40 an hour. that's what you make, you put in the hours, you work, you go, you get up, you go to sleep. Pretty consistent, right? Self-employment is not like that. Speaking as a self-employed person, right it can vary wildly. And the usual time line is twenty-four months, two years. Of proving that you can go through the ebbs and flows, the ups and downs, the troughs and valleys of of self-employment and average out that income over time."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Did you practice that before you said it? Ebs and flows, ups and downs, troughs and valleys, that was so well delivered. Sorry to to mess up your vibe, but that deserves flowers."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "I did not. There you go. You're good. You're good. as well delivered as our loan products, I will add. But"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Nice."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "hey, we were able to pivot this borrower who, once again, so many of our stories come being denied by a bank. Chase said you need two years. Wells Fargo said you need two years. Rocket Mortgage says you need two years, right? Because they think in that conventional box. And we pivoted them to a non-conventional loan product. program that is specifically catered towards self-employed individuals who have experience in that industry. So remember, this isn't like a nurse that went and became a pilot, right? This is like a nurse who went and started her own nursing, platform, whatever it is. This wasn't a nurse, just for an example but somebody who was working with a home builder who went and became a general contractor, right?"
+		},
+		{
+			"speaker": "",
+			"text": "And he owns his own business now and we pivoted him to a twelve-month product where we will be able to credit him with just one year of income instead of waiting those two years. And he came to us with a very fun challenge that he wanted to close before Christmas. We're recording this December 16. Maybe we got some people that aren't great with the calendar, but that's before Christmas right? And we just closed them this week, super proud of him, excited. [Cut: private details about a client.] He found a property he loved. And unfortunately, he was told no by a bunch of banks before listening to the podcast coming to us, and we were able to get him into the house before the end of the year."
+		},
+		{
+			"speaker": "",
+			"text": "He can celebrate Christmas and the turn of the new year with his family and his kid in the new school district that they really wanted to get them in for better education and everything that comes along with that and was able to buy a home when he was told he wouldn't have been able to from other banks, which is always exciting."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "just sum up for me some bullet points of why you were able to get this person alone when other lenders couldn't."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "it's knowing that the borrower was limited in the very rigid box of conventional lending. Those of you who've heard of Fannie Mae and Freddie Mac, right? That's the big institutional lever players that set how you qualify for loans we just pivoted them away from that, right? We went to a more creative product that add- added a little bit more of flexibility to the underwriting that he needed to qualify for the home and it worked. We got him enough income. He's still not a super risky loan because he had b- spent years in the industry. Right? He knew what he was doing. He s- had successful first year as his primary as his his self-employed business now and had the same clients as when he was working at that old industry and it it's still a very it's not like a 2008 loan like it's not a risky loan right as a guy who's doing well and was just like yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Can I give an analogy for what I think it what it's like? Most loan officers work, like you said, Fannie Mae, Freddie Mac, conventional loans, that's all they know. Maybe they learn VA. They probably could do an FHA loan if they have someone that shows them a couple times, but that's about all they do. They're like a mechanic that works on Toyos and Hondas. That's the only cars they see. So most people need, so you make a profitable mechanic shop working on the cars everybody has. If somebody brings in a European car. They don't actually understand mechanics. They don't know what makes a car go."
+		},
+		{
+			"speaker": "",
+			"text": "They don't understand the physics of it. They just have memorized that's where the water pump is, that's where the oil pan is, that's where the pieces are that I need to I can change the timing chain cuz I just have done a Camry a bunch of times. They're not really a mechanic. They're an employee that works in a mechanic shop, if that makes sense."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Exactly right."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Christian is a mechanic. He wants to take apart every engine that he finds and know what made that one. Work. He goes and says, that's interesting, why did Audi do this, or why did Mercedes do that when Toyota did it this way? Okay, Honda copied Toyota here, but he sees the pieces and how they fit together. So when you're a person that gets a great deal buying a car, but it's not a Honda, sometimes you can't buy it, because your mechanic doesn't know how to fix it, and the special mechanics tend to charge a ton of money, so now that great deal It's not really a great deal anymore cuz of how much you had to spend to get the car fixed."
+		},
+		{
+			"speaker": "",
+			"text": "Christian and the One brokerage are able to charge you the same price that that Toyota mechanic charges you to work on that very expensive complicated European car so that you can get on the road, you can get a job, you can get a great deal on a car, you can make equity on this thing, and you can start driving. So thank you, Christian, for being a master of your craft and figuring this out."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Many many years taking apart spark plugs and engines and driveshafts, transmissions, many years."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "You see what I'm saying. That's exactly right. You're also you're a mental freak in the sense that you will see a loan product or a loan condition like a mechanic sees how a crankshaft works one time. Gordon Ryan in Jiu Jitsu I've heard this about you show him a move once and he remembers it for the rest of his life and he's doing it where the rest of us have to drill it 1 million times. You do this with loans where you'll see something you'll be like that's interesting. I might need that at some unforeseen undisclosed period in my career, and you'll store it in this filing cabinet in your brain, and then you'll go grab it when you come across that one thing, whereas most people, their mind does not do that."
+		},
+		{
+			"speaker": "",
+			"text": "They need to see it 100 times before they can remember it at all, so I it's kinda crazy the stuff I'll throw at you and be like, hey, this person needs this thing financed, and you always go, okay, I'll figure it out, whereas everyone else goes, that sounds hard, I don't I don't do that."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "I'll say it's a blessing and a curse, cuz that means you're the guy that comes to with the all the unfinanceable, right? But it's it's a blessing first and foremost, cuz it it helps our clients win, right? It's the same thing as when you take your Mercedes to the Toyota guy instead of being told this is unfixable, let me help you get your car back on the road, right that's the goal."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Right, cuz he cares. He wants to get you going. He's not just saying, how can I make a bunch of money? And if you're not gonna pay me $7,000 to change your oil, then I'm not gonna do it So thank you. I've you're one of the few people that I've come across in business that I can feel very confident sending people to and knowing you're not gonna say, they're screwed, this is the only loan they could get, we're gonna charge them five points. That's what everyone else in my world does Alright, moving on to the next person. Let's hear about them."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, so this is a little bit of the I love these kind of stories. This is th- it tugs on your heart strings a little bit So this person came to one of our independent LOs. That's the people that don't necessarily work directly with me and David. They sponsor with us, they use our training, our resources, but they generate their own clients So Sam Mudd, shout out to you, this is our LO that worked with us He's he he's on social media, TikTok, a bunch of different kind of shows that he runs on his on his own channels. and he does home buyer consultations, right, workshops and seminars people can join in, ask questions, he can try to si- find a solution for them."
+		},
+		{
+			"speaker": "",
+			"text": "He had a lady who came in with a 500 FICO score. If you guys know anything about FICO score, that's not very good. Okay."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "It's like if we're to use a car analogy again, what's a five hundred a car with 600,000 miles?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "I I would say 600,000 miles and it's been rolling with coolant instead of oil in the engine. it's it's it's it's."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Okay, okay. They took they took lawnmower parts and they put it inside the engine and keep it going."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Basically, that's and not to beat up on low FICO, but you you you got some work to do, right? Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "No shame, by the way, if you have a 500 FICO score. My personal opinion, I'm not speaking for Christian here, I think the credit system in America is really stupid. I would probably use a stronger word if I didn't think you two would hammer me for it"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "it doesn't make sense, I myself had properties that the city shutdown would not let me do anything with. I had the money, I'm making payments for three years trying to get permits approved, and nobody in the city will approve the permit. They just keep bouncing it around for three years. That's gonna kill your credit. Right? So you can either spend $1 million waiting for the rest of your life or you have to let the city let the property go. I understand things happen. You fall behind with child support payments or you don't believe you should have to pay them and you think it was unfair or you lost your job and so you fell behind and then as soon as you got money you caught back up again."
+		},
+		{
+			"speaker": "",
+			"text": "We're not saying that human beings are bad. If they have bad credit, I I think our credit system needs an overhaul. What we're saying is to a lender, when they see a 500 FICO, they're picturing this car that Christian and I just described."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "It's funny. I was just talking to a bar the other day where he he owned I think he owned 17 rentals, had never had a missed payment. He had a t- I think it was T-Mobile or Verizon or something he didn't you have to go return the equipment right when you change your service provider your cable box or TV box whatever he didn't do it and he had a $260 collection. And his credit went from properly paying 17 mortgages for twenty years At 800 FICO, and I pulled his credit and it was six forty. And he's like, what do you mean I have a six forty FICO score?"
+		},
+		{
+			"speaker": "",
+			"text": "I'm like, you have a $200 collection. He's like, are you you're you're serious right now? I I've been paying hundreds of thousands, if not millions of dollars in mortgages over the last twenty years, and you're I'm like, no, not me, my man. This is TransUnion Equifax and Experian that thinks all of a sudden you're a bad borrower because you missed your $200 return your equipment bill, it's just ridiculous. I agree with David, so I will Correct. One thing is that David was speaking for me there. Our credit system needs an overall 1,000%. It's it does not work the way it's intended, but that's not my decision."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah. So you were able to revamp his credit, if we're gonna keep running with my analogy, you put a new motor in the car. alright, let's get rid of this bad one, let's improve it, cuz there's no other way to make this analogy work where you improved it. So you had to do things to get bad stuff off of his credit report to improve the overall algorithm. So are you able to share a couple of the details of what you were able to do to bump it from five hundred to six forty?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah. So this is actually super fun. We actually used our credit consultant referral partner. So we we consult with a credit consultant who or we refer, excuse me, to a credit consultant that this is his job. So he's he's not part of the One Brokerage, but he's tertiary to us. We refer him business when people have derogatory remarks on their credit, they need to balance out their credit cards, get lo- high debt interest off of on loan, maybe some consolidation and he put her through a four-month program. Four months. In the grand scheme of things, that's not very long, right? He improved her score. I have the exact wording here."
+		},
+		{
+			"speaker": "",
+			"text": "It went from five three. She met us at five three and ended her at a six sixty-seven. Still not like the cleanest of all credit, but very lendable. Okay, you can absolutely get a mortgage at six sixty six sixty-seven is where we got her up to over a four-month road map staying in touch, properly budgeting, paying off debts, getting some derogatory remarks removed from her credit, just rebalancing what her her credit profile looks like. But and to add a little bit of personal here without sharing too much she was in a very she was in a tough living situation. [Cut: private details about a client.] that's when she came to Sam that she was just I remember hearing her story, I was just like, man, we gotta help this person, stayed focused on solutions, used our referral partners, got her up to that six sixty."
+		},
+		{
+			"speaker": "",
+			"text": "And Sam realized she still didn't have the down payment. As you guys have heard us say, three, three and a half, 5% down typically gets you in Sam got her up to a six sixty, which overcame the barrier of getting her down payment assistance. So Sam actually took her to a program where we were able to help her with the down payment so she didn't have to come out of pocket with money down. Now I'm very tentative to tell people to buy property with zero money down, but there are absolutely people it works for. Okay, people who are in hard times, who need to be in a safer scenario, who can properly and effectively cover their mortgage debts."
+		},
+		{
+			"speaker": "",
+			"text": "She's still qualified for this loan, obviously. She just didn't have the 5%. Yeah. And we were able to assist her with a program specifically catered for that. And I just want to read one quick, usually we don't give direct consumer comments because we like to tell it from the professional aspect of how we look at things. But I just wanna read one little sentence that she that she wrote a couple sentences here that she wrote to Sam on our review page. She said, I cannot even begin to ex- I'm gonna get a little teary-eyed here because I remember hearing about her when we started and where she ended up is just incredible."
+		},
+		{
+			"speaker": "",
+			"text": "She said, I can't even begin to express how grateful I am for Sam and everything the One Brokerage did to help me through this process. He provided me a role far beyond that that I would expect of a lender. He became a personal resource for guidance, support, reassurance and hope that during one of the most difficult and overwhelming times of my life, my daughter and I were going to win. We were going through an extremely stressful and urgent situation, and I desperately needed a s- you can hear how this person's talking, right? She said, I desperately needed"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That's a strong language."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "a safe and stable place for us to finally call our home. I had never been through a home buying process before. It always seemed impossible to overcome for me, knowing where my credit was and my financial history, and every step of the process felt scary emotionally exhausting and confusing. And if not for Sam, I promise you I would not be able to call myself a homeowner today. That's just man. There's something there that people say you get reward out of your job and stuff makes it worth it. You guys probably hear how I'm talking. I'm tearing up a little bit here. Cuz I honestly think of this, David, I think of my mom."
+		},
+		{
+			"speaker": "",
+			"text": "Right? I think of the people that I've helped that home ownership changed their lives. and it's just it's so cool. we get so tied up in the investments and how do you make more money and get the best rate and get the best program and all of our creativity. I I don't even like it means, but sometimes it is easy in our in our industry to forget about the person. And this kind of grounds you, right, where you you you take it back to like we're helping people, right? And being able to take somebody from just feeling down and out and feeling like they never have a chance To just four months later, that's not even a long time."
+		},
+		{
+			"speaker": "",
+			"text": "Four months is a very quick period of time of just completely shifting this lady's life on its head. It's incredible to watch happen. And it just happened because we had a determined, hard-working, knowledgeable loan officer that was just ready and willing to help, right?"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Now I know some people will be thinking, well, he got paid, but what you gotta understand about being in his position, a 500 FICO that crosses your desk is an immediate throw it away. This is"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Absolutely."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "this is someone who shows up and says, I gotta sell my car, and it has 600,000 miles, and they just go, I just will not look at anything, I don't know how it's even running. Most loan officers will say no because they can make more money looking for people with better qualifications to close. He could've closed four or five loans probably in the time it took to help this person do it."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "100%, absolutely."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "And that's what I wanted to highlight about. It's not like this guy is new in our company, but he was on last week's show, I believe we said the same name, so he's doing business. This is a person who's got stuff to do, and he's putting the client's needs above his own comfort. This is a pain in the butt. You're checking with the credit guy, he's telling you what he's trying to do, you're communicating that to the client, they're nervous so they're venting all their stuff. Meanwhile, your Discord and your email and your messages are piling up of people that need stuff, and you're patiently sitting with this one person. who's is there hope or should I just give up?"
+		},
+		{
+			"speaker": "",
+			"text": "Am I never gonna own a house? Is it too late for me? And he's keeping her encouraged and in the fight while all this other stuff at his job is screaming at him, needs to get done. It is stressful. Our world is stressful. If you guys sat in Christian seat, 95% of our listeners or people in the world would break mentally. They would not be able to handle The amount of things that have to get done, the amount of problems that have to be solved, the amount of angry people that just want someone to scream at because the lending process is very frustrating, and scream at Christian."
+		},
+		{
+			"speaker": "",
+			"text": "I don't I don't know how you you're why I you can do what I couldn't do why I got out of real estate sales because when people start screaming at me I don't take it very well, right? I'll start popping back. You absorb it so well and fix the problem and just let people beat on you. I- it's very impressive how that goes, and so I can see how Shawn emulated some of that and just said, I want her to have a house. If I gotta work 10 times as hard for half the money, I don't think this was a $2 million house, let me put it that way, folks."
+		},
+		{
+			"speaker": "",
+			"text": "I don't think this is."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "It was not."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "There you go. Is that a really chunky loan that we're talking about right now? And so we're proud of you, Shawn. We're proud of the client whose name we can't say right now just because now you're a homeowner I love these stories. I've been asking people, please come by a primary resident so we can help more people become a homeowner, not just another person with 80 houses instead of 79, and I'm super happy to hear about it."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Absolutely. Yeah, it's just man, that's every now and then you just have a file that grounds you again, and you're like, man, this is why we do it. And that was definitely one of those. So exciting to see, obviously, congratulations to that borrower. that those are those are the ones that that make it worth it, right? So I'm glad we're able to share that one and we got one more for you, David"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Alright."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "and this one was my deal. I get to brag a little bit. I get to share one that I did Harrison, we did it. And I'm okay sharing his name, cuz I know he'd be fine with it. we have been working to refi God what feels like six months now this is the this is the guy of ours that built his dream home. He's a luxury home builder he builds high-value properties around the Texas area built a home finally for him, so he builds homes for investors and other buyers. And he he finally said I wanna do one for me built it for himself and we had every p- possible challenge."
+		},
+		{
+			"speaker": "",
+			"text": "We had Title trying to block the deal and having problem with paying off construction loans because it was his personal res. We ran into everything on this loan but I gotta give a shout out to Harrison because he stuck with us and he just just saw the light at the tunnel. We had an incredible processor, shout out to Vaughan, that's my processor who was on this file if those of you who've worked with her. She works like a dog, right? She's she's one of our hardest workers for sure. And I'm just I just wanted to go out a little bit to say we closed a tough one. and I I can get into why it was tough, but it just seems like we had every possible roadblock, and this one's really just a testament of the stick-to-itiveness, right?"
+		},
+		{
+			"speaker": "",
+			"text": "We had to pivot investors, and it just seemed like four or five different times there was not a light at the end of the tunnel. We weren't going to get there. And all credit to the bar of sticking with us and letting us put our creative solution hats on and from everything from a high-balance loan, it was close to a $4 million loan, it was a high p- high-value luxury home. And lenders did not want to touch it. There were too many ifs, ands, or buts and red flags and everything, and we we got it over the"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Can you give a couple examples of what would be a red flag to a lender? It doesn't have to"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "be from this deal, but so that the listener understands what you're referring to."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, I'm I'm being a little vague,"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Vague."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "I get it. So I'll give the three biggest problems that we had here. So this is a luxury home builder. He b- he builds homes and he he sells them or he doesn't really rent them out, but he he builds them for people to occupy and this is the first one in his career that he's built for him. So number one, the lender did not believe that he would live there. They thought he was trying to get a primary residence loan on a home that he did not intend to occupy. Yeah. So that's that's problem one. They just"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Okay, I remember hearing about this now. This is yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Hey, this is what you do as a career. We don't believe you're going to live there, right? You've been doing this for thirty years. You build these high-value homes and you sell them. You're just trying to get a primary residence low interest rate until you can sell it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "So a lot of people do."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Which a lot, which to be fair to the lender, absolutely justified. Like the s-"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "the story told that that that could be a solution. We were able to get over that. This also happened during the period of time where rates increased substantially over the last four to six months. So he got caught in that. We hadn't funded it yet, right? Rates expired, we had to pay pivot, find more creative products, find better priced products his rate, we started, I think it was a 6.75. It shot all the way up almost to a nine, and we got it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "And this is because the lender that you originally placed him with said, no, I don't think he's gonna live in it. That's"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "They said we wouldn't do it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "that's w- so you had to pivot to another lender that said,"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Correct?"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "I can gouge you, cause I'm the only guy that could do your loan, exactly what we were just saying a lot of loan officers do."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "It's exactly right, and we refused it. We said, we're not doing this at a 9% rate. That's ridiculous. We won't do it at eight and a half. We won't do it at eight. We got him back down as close as we could to his starting rate out of respect for him, I won't share his direct numbers because he hasn't given me com- permission to do that but we got over that hurdle. We entered another hurdle of he got a business purpose loan to build the house. That was so the loan that he used to construct that, remember, he constructed this from dirt, so there was no house there prior."
+		},
+		{
+			"speaker": "",
+			"text": "He bought the land and he built it. when he got that loan, he got a construction loan to his business. Now, this was in Texas, for those of you familiar. Texas has some very weird home equity rules where when you're mixing personal and business funds for real estate, especially construction, you deal with some very weird challenges. So if you're outside of Texas, this probably will never impact you. Texas rewrote their Texas constitution for equity rules. It's strange But the title company basically said, we're not gonna let you do this refi. So we had the loan clear to close, lender's fine, and the title and escrow company, which is usually a very small portion of your loan, you'd usually don't even think about them, they're the people who just schedule your notary."
+		},
+		{
+			"speaker": "",
+			"text": "They blocked it. They said, we won't allow this to happen. We think this violates Texas law. It did not. We proved to them it did not, but their attorney was not comfortable signing off on it. So that put us on a wild goose chase going and finding a replacement attorney that could legally sign off on it. That was a whole thing that we never enco- we never even thought we'd be encountering, right we also how we qualified him, because remember, this is a primary residence, no DSCR, no none of that business because you're living there we qualified him with asset depletion, which means the the money that he had in his account, he's a luxury home builder, he sells one of these things and makes a boatload of money, right?"
+		},
+		{
+			"speaker": "",
+			"text": "You sell a $5 million home, you got some good margin there, right we use this assets for income. You guys have heard me talk about this on the show in the past. That's if you just have enough money in the bank, we can convert that to income where we can just assume that 5 million in your bank, you can make returns on that, investing it every year conservatively. And we were able to overcome all that. We had to verify a lot of large transfers. Obviously, a builder has six-figure checks that get written every week, right you're paying subcontractors, you're paying materials, so tracking all that was hard. and you see, David, I keep going, but all of these things coming together in one deal make for a very difficult transition"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "But I am proud to say that we did fund it. And I know Harrison's happier than everybody else, and Von as well, my processor, and we're finally happy to say that we closed that dang deal f- because it's been going on forever, but I just could I didn't feel right finally closing that thing and not not give I told Harrison I'd give him a shout-out on the podcast when it finally did close, and there we go. We did."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "You and I talked about it a couple times. It was driving me nuts. You were like, I am fed up with just how hard everyone's making this so I'm glad to hear you got through it too. That's a win that you needed."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "In your car analogy, David, imagine the client comes to you with the car, the engine's broken, you fix it and then you drive it on the road and the transmission breaks. And then I fix the transition and now it's got a flat tire. And now I fix the tire and then there's an exhaust problem. That was this one. Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "You get a flat tire. Yeah. Yeah. You're like that's what that lawyer situation was. You're like this is such a stupid thing to go wrong when I just rebuilt"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "an entire engine and now the battery's dead and you're telling me I can't drive my car cuz the battery is dead. This"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "is a tiny how could you let this thing ruin all the work I just did? That's how frustrating that is"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Couple things that I wanna highlight from this one example. My I don't know if someone's saying my mantra in life right now, but what I am highly prioritizing is removing anyone from my world that tells me when something is hard, okay, and I am replacing them with people that say, how can we do it? I don't wanna hear a short-term rental property manager that goes, well, the reason it's hard is blah blah, that's why it didn't work. I wanna hear someone that says, this is the challenge, here's what I'm gonna do, what can you do to help me get there? I don't want a loan officer that comes back to us and goes, well, I looked at it, but they got a 500 FICO, it's gonna be hard."
+		},
+		{
+			"speaker": "",
+			"text": "I wanna hear someone that goes, they got a 500 FICO, what are my options? And then ask Christian, what can I do? Right? So if you're in life right now, and you've gotten addicted to telling people, it's hard, so I don't have to, you gotta break that habit. And if you're also around people that do this, you gotta get away ar- Around them and away from them. These are people that will destroy your own ambition because they're subconsciously telling you why it won't work as opposed to saying how could I do it. Now when you take that second path you get really good processors really good loan officers even though Christian might look at that and be like, the amount of work this was, it wasn't worth it."
+		},
+		{
+			"speaker": "",
+			"text": "What happens is he now learned a buttload of stuff, that's a technical term, that will help him on future loans. Stuff that would have felt hard doesn't feel hard for him because he did that one and he learned all these little tools and techniques and tricks that he can use on other loans that makes him more efficient. When you do the hard thing and you help people, it always benefits you later. Because you got smarter, your knife got sharper from the cutting of it, versus the people that are always looking at everything and saying, what's my ROI? If it's not worth it, I just won't do it."
+		},
+		{
+			"speaker": "",
+			"text": "Well, guess what, you never get good at anything in life. You never get good at the weight lifting. Imagine this that analogy, Christian, if you said, I don't wanna go to the gym because it's my first time working out and I know my muscles won't get bigger, cuz they don't the first time you go. Right? You'd never get strong. Your first couple months of working out, you don't really get any growth, you just get conditioning. But you need the conditioning in order to be able to see the growth. And that's what success"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Hundred percent."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "looks like. This is what the good real estate investors figure out. It's okay if your first couple deals don't pencil out like you were hoping. It's okay if you get blindsided by something you weren't expecting. You learn how to solve problems, which makes all the rest of the problems that you'll face in life easier, and if you wanna"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "add to that."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, I think returns are exponential. you you you pay, we call it the stupid tax in the industry, right? Pay a tax for the stuff you just don't know yet. I think of when before I got into all this crazy world some of you may not know this about me. When I was in my undergrad, I I thought I was gonna be a doctor. I wanted to go into pre-med. And I went up and shout out to my uncle. My uncle's a very highly renowned corneal surgeon. I went up and I shadowed him like most pre-med students do. You go shadow a doctor. And I remember sitting in there in the surgery room and he was, working this crazy super delicate surgery on this patient's eye, and I was just like, man, you did that for the first time at one point. your first surgery was probably like an emotional rollercoaster, right?"
+		},
+		{
+			"speaker": "",
+			"text": "Now, of course, he probably did it under a shadowing doctor that he was shadowing, but everybody still like I did my first mort- the person I did my first mortgage for didn't know they were my first mortgage. Right? David's first real straight transaction, it's funny to think about, but you had your"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "yeah. Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "first one at some point, right? And there was probably all of us had it. We probably paid a little bit of a stupid tax. The benefit the people who are willing to get through that hardship, whether it's your first investment, your first job, your first hard surgery, your first hard closing, you you you gain such a a confidence boost that, now I'm prepared. And even on these files that now I'm decades into my career now, I'm like David, you've heard how I talk like, we're gonna get there. I have such a confidence level now that came from all of those just repetitive s- failures over the years that now nothing's scary. it's like my uncle going and doing a surgery, he he's super confident that he can fix any eyeball on the f- planet."
+		},
+		{
+			"speaker": "",
+			"text": "He didn't start like that. Right? But you pay you pay enough stupid tax and eventually you're not stupid anymore,"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Well, and here the people who don't pay the stupid tax tend to end up in one of two brackets. The first is they never do anything. They just end up on unemployment forever. The second is they fake it. K, these are the guys that rent a car, that borrow money to buy a watch that's expensive, that dress really nice. They look the part because they're trying to buy confidence, but real confidence comes from competence. Christian, you you trained martial arts, you were in Jiu Jitsu, y- you noticed the black belts tended to be the most humble people in the whole gym?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "And the most calm when they're on the ground. Yeah. They're never freaked out. They're never I'd be so freaked out. my gosh. This guy's gonna choke me. He's gonna get me over here. But yeah, the experienced guys is like my my my stepdad who who is a Muay Thai fighter he used to say, I'm never worried about the loud cocky person. I'm worried about the guy who sits in the corner quiet until he gets in a fight."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That's what I'm getting at."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "It's exactly right. The the the black belts were so humble from years of getting their butt kicked that they didn't need to prove to you how they're better than you are. Th- that's just a silly way of thinking, okay? The smart the billionaires of the world, they tend to wear t-shirts and sweatpants. They they're not trying to prove it. The guys that are not that good Need to wear a suit and a watch and an Armani and name brand stuff because they are p- trying to project competence or confidence e- either way, right? The guy that's like loaded up on TRT and he's walking around like he can't even fit in his clothes and he has to try to look cool, they're usually not a black belt."
+		},
+		{
+			"speaker": "",
+			"text": "The black belts are in sandals and just they don't care. They they know you're gonna get tired and they're gonna beat you. So I've used this when I'm looking at contractors, when I'm looking at people to work with me, when I'm picking my tax professional, I want the person who just has gotten his butt kicked by life so long that nothing I bring up could really rattle him. I don't want the person that's trying to go on social media and look the part. those people, they don't look at the camera, they're looking over here, they're squinting their eyes, they're adjusting their cuff link of their suit when they're not there, they have an expensive car they rented behind them."
+		},
+		{
+			"speaker": "",
+			"text": "So many people are following into that trap not knowing that's a white belt thing. The white belt, I gotta make sure my clothes look super cool, and I say, s- everywhere that I go, and I have to post some Japanese samurai saying on my Instagram, none of the people that are good are doing that. So there's some advice for you when you're picking your professional, when you're picking your mentor, look for the people who don't have anything to prove because they've already learned it, and then focus on becoming that person yourself. I think so many people get started in real estate investing, they have things go wrong, and they blame themselves."
+		},
+		{
+			"speaker": "",
+			"text": "They go, I I wasn't meant for this."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "I know they're an easy target for us a lot of times a lot of course providers, guys. A lot of them fall into this category I I won't call out names, but the the people who are making more money off of a course than they do off their real estate or the service that they're actually trying to sell you be careful, right? Those are the people that probably have a higher likelihood of of leading you the wrong way, right? Because they're thinking more about how to sign up their next student than investing in a good opportunity or advising you on a proper path forward or Whatever it is you're going to them for, right We live in a very influencer-centric day and age."
+		},
+		{
+			"speaker": "",
+			"text": "It's very hard to see a twenty-two-year-old driving a Lamborghini and not feel not not feel that jealousy. I get it But when you realize that 90% of those Lamborghinis are rented for twenty-four hours, it puts a different a different aspect on it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Or they bought the Lamborghini with the money that someone gave them to be in a course to learn how to get a Lamborghini. It's"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Exactly right."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "like a circular s- s- cesspool that doesn't ha- and then eventually they get thrown out of it and you never hear from them again there you go, I don't wanna say any names of people, just look at how hard they're trying to convince you how good they are and that will tell you how good they really are. Alright, we're gonna close out the show with a little bit of a teaser. Christian and I have been speaking with a lot of different people trying to find even better loan products, so we already have loan products that can close just about any loan, as you guys know."
+		},
+		{
+			"speaker": "",
+			"text": "Now we're trying to figure out how do we get more streamlined and cheaper and better. So we've got three loans that are going to be coming soon to the One Brokerage, God willing, that you guys should know about, and if you wanna hear more, all you gotta do is DM let's go 10 Down on my Instagram, and you'll get added to a list that you'll be notified when these properties come out. Alright, Christian, let's start with the first loan. I kinda gave it away a little bit."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, we're we're doing some cool stuff. So the first one, we're gonna be crossing our fingers by the time this airs, it may be live we're gonna be slashing the down payments on investment properties in half from twenty to ten percent down. So we will be able to get you an investment property loan, that is a property that you intend to rent from day one with 10% down and no PMI. That's a program that does not exist in the market, right super exciting. We're gonna be rolling it out in the One Brokerage. We have the investors lined up. They are very interested in it. We have very clean, straightforward underwriting that we're gonna be putting it through we're very confident in the product, and I'm excited because that's going to allow a whole new slew of people that can't save up that that 20% or maybe it doesn't work with their current financials to to get into their first investment."
+		},
+		{
+			"speaker": "",
+			"text": "That's a very exciting program, 10% down, rolling out the One Brokerage on investment properties."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, now one of the things when you put 10% down instead of twenty is the lenders now wanna put the rate a little bit higher, of course, that's a normal thing. So to combat that, because we can't get the rate to be the same as if you put 20% down, that would make no sense, we've worked on avoiding PMI that should offset the higher rate, so it roughly equals out to about the same cost if you put 20% down, but you're only putting 10% down. And if you're not great at math, here's what that means. You can buy two houses with the same down payment that you used to only be One, which means you should be able to scale twice as fast, or take the half of the down payment that you were gonna give to the lender and instead put it into making the property better, forcing equity."
+		},
+		{
+			"speaker": "",
+			"text": "That's good for the lender in case everything goes bad, they get back a better house, and it's bad for you better for you because you added equity to this deal and probably added cash flow. So that's our recommendation. If you can do 10% down instead of 20, that doesn't mean over leverage. It means take that extra money and Put it into the fixer upper to make the house worth more, and then if you have to sell it, it's easier to sell and you get more money. Anything you wanna add about that?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "s- perfect advice, it's exactly right. Just because you're saving money doesn't mean there's not a better way to spend it, right? Absolutely, 100%."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, alright, next loan product we're working on."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "we got a lot of really good results for our physician loan product that's 0% down for doctors we on our previous episode we laid out the all the different types of medical certifications that qualify for that. We are expanding it to new industries we are including our 0% down primary residence loan, this is for primaries, this isn't for rentals, okay? So if you're planning on occupying the property assuming you qualify and everything as well, we're gonna be rolling out 0% down for pilots and attorneys. Okay. We are also working on a fun program for first responders. So that's policemen, firemen David, I know this one hits close to home, because it's what you work, right Coast Guard, nurses, a lot of the people that designate as the first responder class we will also be rolling out a low down payment program for them as well, but the next one to roll out is going to be pilots and attorneys, lawyers, right"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yes, okay, so there is already 0% down primary residence financing available to doctors. This would be including airline pilots and attorneys. And then w- there's a loan we're trying to figure out for first responders, but you just don't have the details of exactly if it'll be zero down or less down or is there anything that we know about this we could share?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, it's it we- we- we're it's looking like we're gonna have 0% down as well. So first responders will be"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "We just don't wanna commit to that."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "w- w- first phase was doctors, pilots and attorneys are next, and that's rolling out so- very soon here first responders will be shortly thereafter. So we're gonna have 0% down options for all of the above, ideally shortly after this episode airs."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "I am a big fan of first responders. I was one for a decade. I know it's easy to criticize them. I always tell people I was a cop and I was a civilian. I know what both sides look like. Most people criticizing them only know one side, and if you had to go do it, you would change your mind. Very similar to when you're watching the game and the referee makes a call that you don't like and you scream at him because it was against your team. I highly recommend everybody that watches sports go try to referee. I did that too when I was young."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Good luck. They probably got the hardest"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "It is not fun and it is very hard."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "job on the field, that's true."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, it's insanely hard to do that job well and then everyone's screaming at you. Being the referee causes I'm way nicer to referees. I li- I kinda get it now. It's the same with being a cop, so I'm gonna figure out some name, maybe call it like the grunt style program. If you guys haven't noticed, I typically wear that's my favorite brand of clothes. You'll see the little thing on my sleeves or the American flag. This is worn by law enforcement and military people mostly, so maybe we'll come up with some marketing campaign of your your Zero down grunt or something like that."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "To help those people that are out there doing God's work So that's exciting. in b- I don't know how Christian's figuring out a way to make all these connections while he's also closing all these loans and training all these loan officers, but we're doing everything we possibly can to be the One Brokerage that you go to for every single loan, and you stop falling for the guy you met at a conference that says he could do a DSCR loan and and charges twice as much of us and gets away with it, or does a VA loan and keeps all the discount for themselves, or the same for an FHA loan we wanna be the place that you go to when you want a loan, and you don't have to worry about it if you're getting ripped off."
+		},
+		{
+			"speaker": "",
+			"text": "And on that note, before I pass it to you, Christian, I just wanna remind everyone who's listening that's a loan officer, have a Zoom with us. Let let let us talk about what your situation looks like, what you're doing, what loans you have. How we could get you better rates for your clients, how we could get you more loan products, and how you could just step up your game. If you wanna be a great mechanic, this is where you go. If you wanna be mediocre at everything and you don't like having to be challenged, well, yeah, you probably don't wanna work here. But I think a lot of people listen that are either real estate agents or they're loan officers and the agents don't know, you can come work with us and you could do loans and you could be a real estate agent, and our back-end support is so strong."
+		},
+		{
+			"speaker": "",
+			"text": "Doing loans will be way easier than what you think. We we give you everything you need to just show up shoot you right through this thing like you're on a water slide. And loan officers, they come here and they all say the same thing. I've never seen a place that gives this much support. I've never had this good of training. I've never even known that I wasn't good at this stuff. It's it's a big shock, so we are growing, we're looking to hire more people. There's some big changes I'm not announcing now outside of the lending industry that I'm working on that will be a very awesome community for real estate investors, and we're gonna need more people to serve them, so if that's you, let us know."
+		},
+		{
+			"speaker": "",
+			"text": "What do you think, Christian?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "things exciting stuff in a time where our industry is is struggling to stay above water. I I'm I'm very excited about what we're doing. We're leading by example and keeping keeping access to products good, keeping quality high, keeping integrity first and foremost high. I think it's funny I think David that's the people who have worked with us the longest. It's the one thing that I think I hear the most consistent is just thank you for the integrity you care they they know from what we share, we're not trying to rip everybody off. are we gonna be the cheapest in absolutely everything? Probably not. But it's an integrity-driven company."
+		},
+		{
+			"speaker": "",
+			"text": "They care first and foremost about our clients. And I'm not saying that because we're on a podcast. I say that unrecorded all the time. Guys, w- you could tell I was tearing up on the last, one of those those scenarios there. we care. this is something that we're passionate about, something that Dave and I use. We do loans for ourselves. these are not loans and we only sell to clients. we practice what we preach, right And the the c- the attention to detail and drive and desire that goes into running this thing is is paid back in spades when our clients have good good success stories and we see them win."
+		},
+		{
+			"speaker": "",
+			"text": "And it's exciting because I think very few things allow people to win the same way as the real estate space does. And I'm very fortunate that David's given me a position and I've given him support to to be a leading a leading force in this industry. I think it's exciting and I'm happy we're able to do it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "So if you're tired of guru culture and you wanna be countercultural in real estate and get back to the days where we supported each other, we helped each other, and good people won, you can also DM me beta 26 on Instagram. I'm putting together the beta phase for the new community, and I need people to play with it, test it out, tell me what features they would use, what would make it better, what could streamline it. So if you wanna be involved in that, I would love your help, DM me beta 26, and if you wanna know more about these loan programs, DM me ten down."
+		},
+		{
+			"speaker": "",
+			"text": "One One zero D O W N. Maybe I'll remember to put T E N down as well, but for now, go with the number 10 that's all we have for you guys. you know what we didn't mention, Christian? Jumbo loan pricing is also going to be getting a lot better when we get this new partnership set up. I forgot I cut us off."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "That is fair. We had our third option. So I just refer everybody 10% down investment, 0% down for pilots and attorneys with first responders to follow. And we are rebranding our Jumbo product. That is one product that historically we have had a hard time competing in because Chase Bank and Wells Fargo will lose money intentionally on your mortgage to get your Jumbo business because you're deemed to be a a high-profile client. If you guys have heard of private banking or private client we are breaking into the Jumbo space and we are going to be able to beat just about every bank out there, we established a really good partnership that that is very exciting because that's an industry that's a sector of the industry that we've always traditionally struggled in."
+		},
+		{
+			"speaker": "",
+			"text": "And that's all brokers. That's not just us. That's just the limitations of our of our place in the industry. But we've established a relationship that guys, I just priced it out. It's almost 2% to the rate better than what we have right now, which is incredible. That means if you're getting quoted a 7.5, you're down close to 5.5 That's not a quote to you guys, okay? I'm not quoting you five and a half, but that's the equivalent of the program that we would have right now which I am very excited for because that's that's good business and it gives our people an opportunity to get into a primary, to get into a a purchase price that they wouldn't qualify for with a 2% higher rate, right?"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "And if you're wondering why this is possible, the short answer is the volume that we do, we're able to leverage that into better rates and closing costs for our clients instead of more money for ourselves. So as a lender, you always have the option, I'm doing more, I can take a bonus, or I can take that bonus and apply it to my clients and give them better pricing. That's what we've done. So in a way, the community that we have here, you real talkers that are listening, that are coming to us to do your loans, has literally allowed us to help other people to get better better rates, and you to get better rates on your own deals."
+		},
+		{
+			"speaker": "",
+			"text": "So, as long as you keep coming to us for your loans, coming in for to us for your podcast, coming to us for your consultations, we will then be giving back to you to help you to get better rates, and then you can tell more people and come back to us, and we don't have to win by being more expensive. We can win by being cheaper and helping you. So, that's a big thank you from me, from Christian, from the One Brokerage for watching Mortgage Monday and for trusting us with your business. If you guys would like to talk to Christian about a loan, a preapproval, the programs we have, use meet christian at the onebrokers dot com, and if you wanna talk to me, head to davidgreentwentyfour dot com and use the chat feature and let me know what I can do to help you."
+		},
+		{
+			"speaker": "",
+			"text": "Thank you guys for listening. Make sure you leave us a comment and tell us what you thought about today's show, and subscribe, and we'll see you next week on Mortgage Monday."
+		}
+	]
+}

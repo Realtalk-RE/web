@@ -1,44 +1,62 @@
 <script>
-	import Button from '#lib/components/Button/Button.svelte';
-	import Icon from '#lib/components/Icon/Icon.svelte';
+	import TopicRail from '#lib/components/TopicRail/TopicRail.svelte';
 	import { ESTIMATORS } from '#lib/nav.js';
 
 	let { active = 'rent' } = $props();
+	let side = $state();
+
+	$effect(() => {
+		const chosen = active && side?.querySelector('[aria-current="page"]');
+		const rail = chosen?.parentElement;
+		if (rail) rail.scrollLeft = chosen.offsetLeft - (rail.clientWidth - chosen.offsetWidth) / 2;
+	});
 </script>
 
-<nav class="estimators" aria-label="Estimators">
-	{#each ESTIMATORS as { id, label, href, icon } (id)}
-		<Button
-			variant={id === active ? 'primary' : 'outline'}
-			{href}
-			aria-current={id === active ? 'page' : undefined}
-		>
-			<span class="estimators__icon"><Icon name={icon} size={18} /></span>{label}
-		</Button>
-	{/each}
-</nav>
+<div class="estimators-side" bind:this={side}>
+	<div class="estimators">
+		<TopicRail variant="pills" topics={ESTIMATORS} {active} label="Estimators" />
+	</div>
+</div>
 
 <style>
-	.estimators {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--rt-space-2);
-		width: 100%;
-		max-width: 76rem;
-		margin: 0 auto;
+	.estimators-side {
+		--rt-bleed: var(--rt-gutter);
+		min-width: 0;
 	}
-	.estimators__icon {
-		display: contents;
-	}
-	@media (max-width: 479px) {
+	@media (min-width: 1024px) {
+		:global(.with-estimators:has(> .estimators-side)) {
+			display: grid;
+			grid-template-columns: calc(8.25rem - var(--rt-gutter)) minmax(0, 1fr);
+			column-gap: calc(var(--rt-space-4) + var(--rt-gutter));
+			align-items: start;
+			box-sizing: border-box;
+		}
+		:global(.with-estimators > :not(.estimators-side)) {
+			grid-column: 2;
+			box-sizing: border-box;
+			width: 100%;
+		}
+		.estimators-side {
+			--rt-bleed: 0rem;
+			grid-area: 1 / 1 / span 99;
+			align-self: stretch;
+			margin-left: calc(var(--rt-gutter) * -1);
+			padding-left: var(--rt-space-1);
+		}
 		.estimators {
-			flex-wrap: nowrap;
+			position: sticky;
+			top: calc(var(--header-bottom, 0px) + var(--rt-space-6));
 		}
-		.estimators > :global(.rt-button) {
-			flex: 1;
+		.estimators > :global(.rt-topic-rail--pills) {
+			flex-direction: column;
+			align-items: stretch;
 		}
-		.estimators__icon {
-			display: none;
+		.estimators :global(.rt-topic-rail__pill) {
+			height: 2.25rem;
+			gap: var(--rt-space-1);
+			padding-inline: var(--rt-space-1);
+			font-size: var(--rt-meta-size);
+			line-height: var(--rt-meta-line);
 		}
 	}
 </style>

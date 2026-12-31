@@ -270,7 +270,7 @@
 	async function close() {
 		closing = true;
 		await closeDeal(deal, ctx.auth.userId);
-		goto('/me/profile?tab=doors');
+		goto('/portfolio');
 	}
 
 	function pass() {
@@ -305,7 +305,7 @@
 		<div class="deal">
 			<div class="deal__bar">
 				{#if deal.stage === 'vault'}
-					<Button variant="tint" size="compact" href="/me/profile?tab=doors"
+					<Button variant="tint" size="compact" href="/portfolio"
 						>Closed · see it in My doors</Button
 					>
 				{:else}
@@ -445,8 +445,12 @@
 									{#if step.actions.length}
 										<div class="deal__actions">
 											{#each step.actions as action (action.label)}
-												<Button variant="tint" size="compact" href={action.href}
-													>{action.label}</Button
+												<Button
+													variant="tint"
+													size="compact"
+													href={action.href}
+													target={action.target}
+													rel={action.target && 'noopener'}>{action.label}</Button
 												>
 											{/each}
 										</div>

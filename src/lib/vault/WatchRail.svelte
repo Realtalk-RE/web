@@ -98,7 +98,7 @@
 	onclose={() => setWatchRail(false)}
 >
 	{#snippet footer()}
-		<a class="watch-rail__all" href="/track">Open Track, with contacts</a>
+		<a class="watch-rail__all" href="/track">Open Watchlist, with contacts</a>
 	{/snippet}
 </PeekList>
 

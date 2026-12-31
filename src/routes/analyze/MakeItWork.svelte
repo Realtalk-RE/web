@@ -2,6 +2,7 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
+	import Logo from '#lib/components/Logo/Logo.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
@@ -188,7 +189,12 @@
 {:else if !open && !offered}{:else if !open}
 	<div class="miw__start">
 		<Button variant="primary" size="large" onclick={start}>
-			<Icon name={elite || left > 0 ? 'sliders' : 'lock'} size={20} /> Make it work!
+			{#if elite || left > 0}
+				<span class="miw__logo" aria-hidden="true"><Logo kind="mark" size={20} /></span>
+			{:else}
+				<Icon name="lock" size={20} />
+			{/if}
+			Make it work!
 		</Button>
 		{#if !elite}
 			<Tag
@@ -508,6 +514,9 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
+	}
+	.miw__logo {
+		display: inline-flex;
 	}
 	.miw__start {
 		display: flex;

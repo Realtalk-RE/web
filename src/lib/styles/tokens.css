@@ -112,6 +112,7 @@
 	--rt-meta-tracking: var(--rt-caption-tracking);
 
 	--rt-weight-regular: 400;
+	--rt-weight-medium: 500;
 	--rt-weight-semibold: 600;
 
 	--rt-value-size: 2.75rem;

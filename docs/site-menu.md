@@ -3,7 +3,7 @@
 On computers and tablets (768px and wider) the first tab in the header is **Menu**. Clicking it opens
 a column down the left side, under the header, and the page moves over to make room; clicking Menu
 again (or pressing Escape) closes it. It stays open while you move between pages. The column lists
-Map, Calculators, Deal funnel, Learn and Podcasts/Media as headings that open to show the specific
+Map, Calculators, Deal funnel, Learn, Podcasts/Media and Blog as headings that open to show the specific
 features under each, then a **More** group (Today's rates, Free guides, Ask David, Mentorship,
 People, What did you pay?, Manager reviews, How we check, RealTalk Plus, Send feedback), then a link
 to the whole site map. Feed is left out on purpose. Deal funnel holds the Deal
@@ -29,14 +29,15 @@ The site map page is `src/routes/site-map/+page.svelte`, drawn by `src/lib/SiteM
 
 "My doors" is now called **Deal funnel** everywhere on the site. Its address is still `/portfolio`.
 
-There is no Deals tab. The Deal funnel tab opens `/deals` and covers three pages, which share a row
-of tabs at the top (`src/lib/vault/FunnelTabs.svelte`, list `FUNNEL_TABS` in `src/lib/nav.js`):
-Deal pipeline (`/deals`, the four buying stages), My doors (`/portfolio`) and Support services
+There is no Deals tab. The Deal funnel tab opens `/deals`. Its pages share a column of tabs on the
+left, or a row under the title below 1024px (`src/lib/vault/FunnelTabs.svelte`, list `FUNNEL_TABS` in
+`src/lib/nav.js`): Deal funnel (`/deals/stage/<stage>`, the stage tiles and one stage's steps and
+deals), My pipeline (`/deals`, the board of four buying stages), My doors (`/portfolio`) and Support services
 (`/services`). Support services lists paid help members will be able to buy, such as direct mail
 and finding owner addresses (`src/lib/vault/services.js`); each one says "Coming soon" until it can
-be bought. All three pages are headed "Deal funnel"; the browser tab names the page. On My doors, the
+be bought. Watchlist (`/track`) is the former Track tab: a contact sheet with the top of each deal card, then contact, number, email, last contacted and notes, each changed by clicking it; a house opens its deal card, follow-up and offer. On My doors, the
 Demo / My portfolio picker sits beside the tabs. My doors opens on At a glance (total property
-value over time, three stats and a short table), then Detailed look: one wide table of properties, with a
+value over time, equity, cash flow, properties and rent, with 30-day changes), then Detailed look: one wide, sortable table of properties with a past-year graph and a total row, and a
 "Real Talk display / My original display" switch, Add a property and Import portfolio. Its screens share
 the one address (`?add=choose`, `?add=new`, `?import=file`, `?edit=`, `?expenses=`). Optimize my portfolio
 (`/portfolio/optimize`) is open to everyone during the beta. Talk to a professional
@@ -55,7 +56,7 @@ Old `/map#research`, `/learn/markets` and `/map/markets/find` links open it.
 The pipeline has five stages: Watchlist, Analyze, Offer, Escrow and Post closing. Every stage
 after Watchlist has steps (`src/lib/vault/steps.js`), and each step has buttons for the help the site
 offers: calculators filled in with the deal's numbers, Manager reviews, What did you pay?, Ask
-David, The One Brokerage and Coast to Coast Getaways (marked as David Greene companies).
+David, The One Brokerage and Coast to Coast Getaways.
 
 - `/deals` is the overview: five stage tiles (Watchlist, Analyze, Offer, Escrow, Post closing) with
   each stage's number, note and deal count, then a "Tell me more" button, then "Saved properties"

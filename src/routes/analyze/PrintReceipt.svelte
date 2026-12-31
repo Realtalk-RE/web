@@ -27,9 +27,7 @@
 
 <svelte:window onafterprint={() => (printing = false)} />
 
-<Button variant="tint" size="small" onclick={print}
-	><Icon name="receipt" size={16} /> Print deal receipt</Button
->
+<Button variant="tint" size="small" onclick={print}><Icon name="receipt" size={16} /> Print</Button>
 
 {#if receipt}
 	<div class="print-receipt" {@attach onPage}>

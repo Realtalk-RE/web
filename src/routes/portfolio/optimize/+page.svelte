@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
+	import { signInKnown } from '#lib/signInState.js';
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import PageSheet from '#lib/PageSheet.svelte';
@@ -54,7 +55,7 @@
 	}
 
 	$effect(() => {
-		if (!ctx.isLoaded) return;
+		if (!signInKnown(ctx)) return;
 		void userId;
 		load();
 	});

@@ -8,8 +8,8 @@
 
 <DealsSheet
 	active="services"
-	title="Deal funnel"
-	intro="Support services: hand off the legwork of finding deals. These are coming soon."
+	title="Support services"
+	intro="Hand off the legwork of finding deals. These are coming soon."
 	ruled={false}
 >
 	<ul class="services">

@@ -3,11 +3,11 @@
 	import DealsSheet from '#lib/vault/DealsSheet.svelte';
 </script>
 
-<svelte:head><title>Your pipeline · RealTalk</title></svelte:head>
+<svelte:head><title>My pipeline · RealTalk</title></svelte:head>
 
 <DealsSheet
 	active="pipeline"
-	title="Your pipeline"
+	title="My pipeline"
 	intro="Open a stage to work through its steps with your deals."
 	ruled={false}
 >

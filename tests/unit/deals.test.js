@@ -36,6 +36,8 @@ const {
 	setForumPost,
 	setRecord,
 	setImage,
+	setContact,
+	setLastContact,
 	setNotes,
 	setStage,
 	setSubDone,
@@ -476,4 +478,24 @@ test('saving a step record ticks it, and only an accepted offer moves the deal t
 	const cleared = setRecord(deal.id, 'preapproval', null);
 	assert.equal(cleared.records.preapproval, undefined);
 	assert.equal(cleared.checks.preapproval, false);
+});
+
+test('the Watchlist keeps who to call and the last contact date', () => {
+	saveProperty({ address: '77 Contact Way, Mesa, AZ 85201', price: '200000' });
+	const id = listDeals().find((deal) => deal.address.startsWith('77 Contact')).id;
+	setContact(id, { phone: '555-0100' });
+	assert.equal(getDeal(id).contact.role, '');
+	setContact(id, { role: 'owner' });
+	assert.equal(getDeal(id).contact.role, 'owner');
+	setLastContact(id, '2026-12-01');
+	assert.equal(getDeal(id).lastContact, '2026-12-01');
+	setLastContact(id, 'soon');
+	assert.equal(getDeal(id).lastContact, '');
+});
+
+test('Write your offer has a help button that opens Discord in a new tab', () => {
+	const offer = stepsFor({ numbers: {}, checks: {} }, 'offer').find((s) => s.id === 'offer');
+	const help = offer.actions.find((a) => a.label === 'Get help with the details of your offer');
+	assert.match(help.href, /^https:\/\/discord\.gg\/\w+$/);
+	assert.equal(help.target, '_blank');
 });

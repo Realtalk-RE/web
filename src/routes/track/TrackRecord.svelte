@@ -4,10 +4,9 @@
 	import Input from '#lib/components/Input/Input.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
-	import { cardCalculation, dealCardCalculation } from '#lib/vault/dealCard.js';
+	import { calculationFor } from '#lib/vault/dealCard.js';
 	import { setContact, setMarket, setRecord, setStage } from '#lib/vault/deals.js';
 	import { addReminder, reminders, whenText } from '#lib/vault/reminders.svelte.js';
-	import { DEAL_STAGES } from '#lib/nav.js';
 	import { findCalculator, prefillHref } from '#lib/calculators/index.js';
 
 	import { loanOfficer } from '#lib/calculators/helpLinks.js';
@@ -44,15 +43,15 @@
 		...Object.fromEntries(Object.entries(deal.numbers ?? {}).map(([k, v]) => [k, v ?? ''])),
 		...(deal.calc?.values ?? {})
 	});
-	const calculation = $derived(
-		dealCardCalculation(deal) ?? cardCalculation('cash-flow', values, deal.title, deal.image)
-	);
-	const stageLabel = $derived(DEAL_STAGES.find((s) => s.id === deal.stage)?.label ?? 'Watchlist');
+	const calculation = $derived(calculationFor(deal));
 	const market = $derived(deal.market ?? 'on');
 	const contact = $derived(deal.contact);
-	const who = $derived(
-		contact?.name || (contact ? ROLE_NAMES[contact.role].toLowerCase() : 'the contact')
+	const roles = $derived(
+		contact?.role && !ROLES[market].some((r) => r.id === contact.role)
+			? [...ROLES[market], { id: contact.role, label: ROLE_NAMES[contact.role] }]
+			: ROLES[market]
 	);
+	const who = $derived(contact?.name || ROLE_NAMES[contact?.role]?.toLowerCase() || 'the contact');
 	const next = $derived(reminders.forDeal(deal.id)[0] ?? null);
 	const offer = $derived(deal.records?.offer ?? null);
 	const digits = (phone) => String(phone ?? '').replace(/[^0-9+]/g, '');
@@ -75,7 +74,7 @@
 			email: '',
 			...(contact ?? {})
 		};
-		if (!ROLES[market].some((r) => r.id === draft.role)) draft.role = ROLES[market][0].id;
+		if (!roles.some((r) => r.id === draft.role)) draft.role = roles[0].id;
 		editing = true;
 	}
 
@@ -148,11 +147,6 @@
 </script>
 
 <article class="rec">
-	<header class="rec__head">
-		<h2>{deal.title}</h2>
-		<span class="rec__stage">{stageLabel}</span>
-	</header>
-
 	<div class="rec__body">
 		<div class="rec__card"><SharedDealCard {calculation} createdAt={deal.addedAt} /></div>
 		<div class="rec__parts">
@@ -167,11 +161,11 @@
 				/>
 				{#if editing}
 					<form class="rec__form" onsubmit={saveContact}>
-						{#if ROLES[market].length > 1}
+						{#if roles.length > 1}
 							<SegmentedControl
 								size="small"
 								label="Who you’re talking to"
-								options={ROLES[market]}
+								options={roles}
 								active={draft.role}
 								onchange={(role) => (draft.role = role)}
 							/>
@@ -187,7 +181,7 @@
 					</form>
 				{:else if contact}
 					<div class="rec__contact">
-						<span class="rec__meta">{ROLE_NAMES[contact.role]}</span>
+						{#if contact.role}<span class="rec__meta">{ROLE_NAMES[contact.role]}</span>{/if}
 						<b>{contact.name || 'No name yet'}</b>
 						<div class="rec__row">
 							{#if contact.phone}
@@ -365,8 +359,8 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-4);
-		padding-block: var(--rt-space-5);
-		border-bottom: 1px solid var(--rt-line);
+		container-type: inline-size;
+		padding-top: var(--rt-space-4);
 	}
 	.rec__body {
 		display: grid;
@@ -378,26 +372,12 @@
 		gap: var(--rt-space-5);
 		min-width: 0;
 	}
-	@media (min-width: 60rem) {
+	@container (min-width: 44rem) {
 		.rec__body {
 			grid-template-columns: 22rem minmax(0, 1fr);
 			align-items: start;
 		}
 	}
-	.rec__head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--rt-space-2);
-	}
-	.rec__head h2 {
-		margin: 0;
-		font-size: var(--rt-h4-size);
-		line-height: var(--rt-h4-line);
-		overflow-wrap: anywhere;
-	}
-	.rec__stage,
 	.rec__meta,
 	.rec__note {
 		color: var(--rt-ink-2);

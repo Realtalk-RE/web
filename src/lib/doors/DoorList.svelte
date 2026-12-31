@@ -9,6 +9,7 @@
 
 	let {
 		houses = [],
+		properties = [],
 		sheets = [],
 		editable = true,
 		loading = false,
@@ -24,6 +25,7 @@
 	let view = $state('table');
 	let openId = $state('');
 	const opened = $derived(houses.find((house) => house.id === openId) ?? null);
+	const original = $derived(view === 'original' && editable && !loading);
 	const open = (house) => (openId = house.id);
 </script>
 
@@ -53,13 +55,13 @@
 			<a href={IMPORT_FILL}>Finish import</a>
 		</p>
 	{/if}
-	<div class="doors__table rt-bleed rt-bleed--flush">
-		{#if view === 'original' && editable && !loading}
+	<div class="rt-bleed rt-bleed--flush" class:doors__table={!original}>
+		{#if original}
 			<div class="doors__original">
 				<OriginalTable {sheets} {houses} {saving} onopen={open} onchange={onsheet} />
 			</div>
 		{:else}
-			<DoorTable {houses} {editable} {loading} onopen={open} />
+			<DoorTable {houses} {properties} {editable} {loading} onopen={open} />
 		{/if}
 	</div>
 	<DoorTotals {houses} {loading} />
@@ -99,6 +101,11 @@
 	.doors__notice a {
 		color: var(--rt-blue-text);
 		font-weight: var(--rt-weight-semibold);
+	}
+	@media (min-width: 768px) {
+		.doors__table {
+			--rt-bleed: 0px;
+		}
 	}
 	.doors__original {
 		display: flex;

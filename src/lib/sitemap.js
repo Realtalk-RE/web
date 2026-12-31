@@ -9,6 +9,7 @@ export const STATIC_PATHS = [
 	'/analyze',
 	'/connect',
 	'/podcasts',
+	'/blog',
 	'/map',
 	'/markets',
 	'/prices',

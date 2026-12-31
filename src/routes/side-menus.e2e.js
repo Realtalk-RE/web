@@ -33,15 +33,16 @@ test('the Watchlist side menu is open by default, previews a home and stays hidd
 	await expect(page.getByText('0.80%')).toBeHidden();
 
 	await rail.getByRole('button', { name: 'Hide Watchlist' }).click();
-	const tab = page
-		.getByRole('navigation', { name: 'Deal funnel', exact: true })
-		.getByRole('link', { name: 'Watchlist' });
-	await expect(tab).toHaveAttribute('aria-expanded', 'false');
+	const panel = page.locator('aside').filter({ has: rail });
+	await expect(panel).toHaveAttribute('inert');
 	await open(page, '/services');
-	await expect(tab).toHaveAttribute('aria-expanded', 'false');
-	await tab.click();
-	await expect(tab).toHaveAttribute('aria-expanded', 'true');
+	const show = page.getByRole('button', { name: 'Show Watchlist panel' });
+	await expect(show).toBeVisible();
+	await expect(panel).toHaveAttribute('inert');
+	await show.click();
+	await expect(panel).not.toHaveAttribute('inert');
 	await expect(home).toBeVisible();
+	await expect(show).toHaveCount(0);
 	await expect(page).toHaveURL(/\/services$/);
 });
 
@@ -55,15 +56,80 @@ test('the preview card moves a home into Analyze', async ({ page }) => {
 	await expect(rail.getByText('Add a home you’re keeping an eye on.')).toBeVisible();
 });
 
-test('on a phone the Watchlist tab opens Track', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	await open(page, '/deals');
-	await page
-		.getByRole('navigation', { name: 'Deal funnel', exact: true })
-		.getByRole('link', { name: 'Watchlist' })
-		.click();
-	await expect(page).toHaveURL(/\/track$/);
-});
+for (const width of [390, 1440]) {
+	test(`Watchlist opens everything Track had, inside the Deal funnel, at ${width}px`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await open(page, '/deals');
+		const tab = page
+			.getByRole('navigation', { name: 'Deal funnel', exact: true })
+			.getByRole('link', { name: 'Watchlist' });
+		await tab.click();
+		await expect(page).toHaveURL(/\/track$/);
+		await expect(tab).toHaveAttribute('aria-current', 'page');
+		await expect(page.getByRole('heading', { name: 'Watchlist', level: 1 })).toBeVisible();
+		const house = page.getByRole('row').filter({ hasText: '12 Elm St' });
+		await expect(page.getByRole('columnheader')).toHaveText([
+			/Name/,
+			'Contact',
+			'Number',
+			'Email',
+			/Last contacted/,
+			'Notes'
+		]);
+		await expect(house).toContainText('Phoenix, AZ 85001');
+		await expect(house).not.toContainText('$');
+		await house.getByRole('button', { name: /^12 Elm St.*Open details$/ }).click();
+		const details = page.getByRole('dialog', { name: 'House details' });
+		for (const part of ['Contact', 'Numbers', 'Follow up']) {
+			await expect(details.getByRole('region', { name: part, exact: true })).toBeVisible();
+		}
+		await details.getByRole('button', { name: 'Add the listing agent' }).click();
+		await details.getByLabel('Name', { exact: true }).fill('Sam Sample');
+		await details.getByRole('button', { name: 'Save contact' }).click();
+		await details.getByRole('button', { name: 'Tomorrow' }).click();
+		await page.keyboard.press('Escape');
+		await expect(details).toBeHidden();
+		await expect(house).toContainText('Sam Sample');
+		await expect(house).toContainText('Agent');
+		await house.getByRole('button', { name: /^Contact for/ }).click();
+		const nameBox = await house.getByLabel('Name', { exact: true }).boundingBox();
+		const photo = await house.getByRole('button', { name: /Open details$/ }).boundingBox();
+		expect(nameBox.x).toBeGreaterThanOrEqual(Math.max(0, photo.x + photo.width));
+		expect(nameBox.x + nameBox.width).toBeLessThanOrEqual(width);
+		await house.getByRole('button', { name: 'Owner' }).click();
+		await house.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(house).toContainText('Owner');
+		const fill = async (column, label, text) => {
+			await house.getByRole('button', { name: new RegExp(`^${column} for`) }).click();
+			await house.getByLabel(label, { exact: true }).fill(text);
+		};
+		await fill('Number', 'Number', '555-0100');
+		await page.keyboard.press('Enter');
+		await fill('Email', 'Email', 'sam@example.com');
+		await fill('Last contacted', 'Last contacted', '2026-12-01');
+		await fill('Notes', 'Notes', 'Wants a quick close');
+		await page.getByRole('heading', { name: 'Watchlist', level: 1 }).click();
+		await page.reload();
+		for (const text of [
+			'Sam Sample',
+			'Owner',
+			'555-0100',
+			'sam@example.com',
+			'Dec 1, 2026',
+			'Wants a quick close'
+		]) {
+			await expect(house).toContainText(text);
+		}
+		const sections = page.getByRole('navigation', { name: 'Sections' }).first();
+		await expect(sections.getByRole('link', { name: 'Track', exact: true })).toHaveCount(0);
+		const spill = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		);
+		expect(spill).toBeLessThanOrEqual(0);
+	});
+}
 
 test('Menu slides in under the top bar with the profile first, and closes on Escape, outside clicks and links', async ({
 	page
@@ -84,7 +150,7 @@ test('Menu slides in under the top bar with the profile first, and closes on Esc
 	await page.mouse.click(1000, 500);
 	await expect(drawer).toBeHidden();
 	await button.click();
-	await drawer.getByRole('link', { name: 'Track' }).click();
+	await drawer.getByRole('link', { name: 'Watchlist' }).click();
 	await expect(page).toHaveURL(/\/track$/);
 	await expect(drawer).toBeHidden();
 });

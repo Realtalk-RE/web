@@ -117,25 +117,23 @@ test.describe('feed breakpoints', () => {
 	}
 });
 
-test.describe('adding a post from the feed', () => {
-	for (const width of [390, 1440]) {
-		test(`the top row and the plus both open New thread at ${width}px`, async ({ page }) => {
-			await page.setViewportSize({ width, height: 900 });
-			await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
-			await open(page, '/');
-			const dialog = page.getByRole('dialog', { name: 'New thread' });
-			const buttons = page.getByRole('button', { name: 'Add a post' });
-			await expect(buttons).toHaveCount(2);
+for (const width of [390, 1440]) {
+	test(`the feed has no Add a post at ${width}px, and Forums does`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
+		await open(page, '/');
+		await expect(page.locator('.feed__columns')).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Add a post' })).toHaveCount(0);
 
+		await open(page, '/forums');
+		const dialog = page.getByRole('dialog', { name: 'New thread' });
+		for (const name of ['Ask the forum or share a deal', 'Add a post']) {
 			await expect(async () => {
-				await buttons.first().click();
+				await page.getByRole('button', { name }).click();
 				await expect(dialog).toBeVisible({ timeout: 1000 });
 			}).toPass();
 			await dialog.getByRole('button', { name: 'Cancel' }).click();
 			await expect(dialog).toBeHidden();
-
-			await buttons.last().click();
-			await expect(dialog).toBeVisible();
-		});
-	}
-});
+		}
+	});
+}

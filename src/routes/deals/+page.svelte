@@ -20,11 +20,11 @@
 
 <svelte:window onhashchange={() => showStage()} />
 
-<svelte:head><title>Deal pipeline · RealTalk</title></svelte:head>
+<svelte:head><title>My pipeline · RealTalk</title></svelte:head>
 
 <DealsSheet
 	active="pipeline"
-	title="Deal funnel"
+	title="My pipeline"
 	intro="Move each deal from Analyze through Post closing. When it’s rented, add it to My doors in your profile."
 	ruled={false}
 >

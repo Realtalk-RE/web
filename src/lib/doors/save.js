@@ -11,7 +11,8 @@ import {
 } from '#lib/portfolio/guest.js';
 import { hasErrors, validateDraft } from '#lib/portfolio/validate.js';
 import { basicsFrom, detailsFrom, houseFromProperty } from './record.js';
-import { demoDetails } from './demo.js';
+import { demoDetails, demoTrack } from './demo.js';
+import { dropTrack, keepToday, moveTrack } from './track.js';
 import {
 	FULL_MESSAGE,
 	GUEST,
@@ -43,7 +44,9 @@ export function moveDoorsToAccount(userId) {
 	return moveGuestToAccount(async (draft) => {
 		const details = readShelf(GUEST).details[draft.id] ?? null;
 		const id = await addToAccount(draft, details);
-		if (id) handOver(GUEST, userId, draft.id, id);
+		if (!id) return;
+		handOver(GUEST, userId, draft.id, id);
+		moveTrack(GUEST, userId, draft.id, id);
 	});
 }
 
@@ -53,16 +56,21 @@ export async function loadDoors({ demo, userId }) {
 		return {
 			properties,
 			houses: properties.map((p) => houseFromProperty(p, demoDetails(p.id))),
-			sheets: []
+			sheets: [],
+			days: demoTrack()
 		};
 	}
 	if (userId) await moveDoorsToAccount(userId).catch(() => null);
 	const { properties } = userId ? await listPortfolio() : listGuest();
 	const shelf = readShelf(ownerOf(userId));
+	const houses = properties.map((p) =>
+		houseFromProperty(p, p.details ?? shelf.details[p.id] ?? null)
+	);
 	return {
 		properties,
-		houses: properties.map((p) => houseFromProperty(p, p.details ?? shelf.details[p.id] ?? null)),
-		sheets: shelf.sheets
+		houses,
+		sheets: shelf.sheets,
+		days: houses.length ? keepToday(ownerOf(userId), houses) : []
 	};
 }
 
@@ -86,6 +94,7 @@ export async function removeHouse(id, userId) {
 	else removeGuest(id);
 	const owner = ownerOf(userId);
 	dropDetails(owner, id);
+	dropTrack(owner, id);
 	keepSheets(
 		owner,
 		readShelf(owner)

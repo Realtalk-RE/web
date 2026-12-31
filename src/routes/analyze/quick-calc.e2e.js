@@ -48,7 +48,10 @@ test('estimated expenses fill in and complete the flow', async ({ page }) => {
 		);
 		await page.keyboard.press('Enter');
 	}
-	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
+	const receipt = page.getByRole('dialog', { name: 'Deal receipt' });
+	await expect(receipt).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(receipt).toBeHidden();
 	await expect(page.locator('.stack__item dt')).toHaveText([
 		'Debt service',
 		'Other expenses',
@@ -322,4 +325,19 @@ test('Make it work shows only under a 2% return, and forced equity stays closed 
 	await open(page, `${filled.replace('price=100000', 'price=500000')}&addSqft=0`);
 	expect(parseFloat((await returnShown.innerText()).replace('−', '-'))).toBeLessThan(2);
 	await expect(button).toBeVisible();
+});
+
+test('The deal receipt opens only from its button', async ({ page }) => {
+	await open(page, filled);
+	const receipt = page.getByRole('dialog', { name: 'Deal receipt' });
+	const result = page.getByRole('dialog', { name: 'Deal result' });
+	await page.getByRole('button', { name: 'Run the numbers', exact: true }).click();
+	await expect(result).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(result).toBeHidden();
+	await expect(receipt).toBeHidden();
+	await expect(page.locator('.deal-receipt')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Print deal receipt' }).click();
+	await expect(receipt).toBeVisible();
+	await expect(receipt.getByRole('button', { name: 'Print', exact: true })).toBeVisible();
 });

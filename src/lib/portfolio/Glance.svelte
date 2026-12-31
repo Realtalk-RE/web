@@ -1,78 +1,47 @@
 <script>
-	import Card from '#lib/components/Card/Card.svelte';
-	import HoldingsTable from '#lib/components/HoldingsTable/HoldingsTable.svelte';
-	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
-	import StatStrip from '#lib/components/StatStrip/StatStrip.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
-	import { costsOf, equityOf, totalsFor } from '#lib/doors/numbers.js';
-	import {
-		HOLDING_COLUMNS,
-		RANGES,
-		cellsFor,
-		chartCoverage,
-		chartOf,
-		coverageNote,
-		homeImageOf,
-		money,
-		nextSort,
-		phoneListOf,
-		signed,
-		sortHoldings,
-		sortNote,
-		totalsOf,
-		trendPoints
-	} from './holdings.js';
+	import { countOf, toneOf, totalsFor } from '#lib/doors/numbers.js';
+	import { CHANGE_DAYS, changeStarts, monthChange } from '#lib/doors/track.js';
+	import { RANGES, chartCoverage, chartOf, coverageNote, money, signed } from './holdings.js';
 
-	let { houses = [], properties = [], title = 'Portfolio', loading = false } = $props();
+	let { houses = [], properties = [], days = [], title = 'Portfolio', loading = false } = $props();
 
 	const VALUE_NOTE =
 		'What all your properties are worth together. Loans and cash flow aren’t counted.';
 
 	let range = $state('1Y');
-	let sort = $state({ key: 'value', dir: 'desc' });
 
-	const totals = $derived({ ...totalsFor(houses), trend: totalsOf(properties).trend });
+	const totals = $derived(totalsFor(houses));
 	const rent = $derived(houses.reduce((sum, house) => sum + (house.rent ?? 0), 0));
-	const histories = $derived(new Map(properties.map((p) => [p.id, p.history])));
-	const holdings = $derived(
-		houses.map((house) => ({
-			id: house.id,
-			title: house.address,
-			sub: [house.city, house.units > 1 ? `${house.units} doors` : '1 door']
-				.filter(Boolean)
-				.join(' · '),
-			image: house.image || homeImageOf(house.type),
-			href: `/doors/${house.id}`,
-			metrics: {
-				value: house.value || null,
-				cashFlow: costsOf(house).cashFlow,
-				equity: equityOf(house),
-				trend: trendPoints(histories.get(house.id), Date.now())
-			}
-		}))
+	const doors = $derived(houses.reduce((sum, house) => sum + house.units, 0));
+	const change = $derived(monthChange({ houses, properties, days }));
+	const starts = $derived(
+		new Date(changeStarts(days, houses)).toLocaleDateString('en-US', {
+			month: 'short',
+			day: 'numeric',
+			timeZone: 'UTC'
+		})
 	);
-	const columns = $derived(
-		loading || holdings.some((h) => h.metrics.trend)
-			? [...HOLDING_COLUMNS, { key: 'trend', label: 'Past year', sortable: false }]
-			: HOLDING_COLUMNS
-	);
-	const cells = (metrics) => ({
-		...cellsFor(HOLDING_COLUMNS, metrics),
-		trend: { points: metrics.trend }
-	});
-	const rows = $derived(
-		sortHoldings(holdings, sort).map((h) => ({ ...h, cells: cells(h.metrics) }))
-	);
-	const phoneList = $derived(phoneListOf(holdings));
+	function changeOf(key) {
+		const amount = change[key];
+		if (amount === null) return { note: `${CHANGE_DAYS}-day change starts ${starts}` };
+		if (!Math.round(amount)) return { note: `No change in the last ${CHANGE_DAYS} days` };
+		return {
+			note: `${signed(amount)} in the last ${CHANGE_DAYS} days`,
+			noteTone: toneOf(amount)
+		};
+	}
 	const stats = $derived([
-		{ label: 'Doors', value: String(houses.reduce((sum, house) => sum + house.units, 0)) },
+		{ label: 'Equity', value: money(totals.equity), ...changeOf('equity') },
 		{
 			label: 'Cash flow / mo',
 			value: signed(totals.cashFlow),
-			tone: totals.cashFlow > 0 ? 'up' : undefined
+			tone: toneOf(totals.cashFlow),
+			...changeOf('cashFlow')
 		},
+		{ label: 'Properties', value: String(houses.length), note: countOf(doors, 'door', 'doors') },
 		{ label: 'Rent / mo', value: money(rent) }
 	]);
 	const charted = $derived(
@@ -84,7 +53,6 @@
 	);
 	const chart = $derived(chartOf(charted.series));
 	const chartNote = $derived(coverageNote(charted));
-	const partial = $derived(!loading && totals.noEquity + totals.noCashFlow > 0);
 </script>
 
 <section class="glance" aria-labelledby="glance-title">
@@ -134,49 +102,32 @@
 			{/if}
 		</div>
 	{/if}
-	<div class="glance__stats"><StatStrip {stats} {loading} /></div>
-	<Card padding="0" plainOnPhone flat>
-		<div class="glance__holdings">
-			<div class="glance__head">
-				<h3>Properties</h3>
-				<span class="glance__note glance__wide" aria-live="polite">{sortNote(sort)}</span>
-				<span class="glance__note glance__narrow">{phoneList.note}</span>
+	<dl class="glance__stats">
+		{#each stats as stat (stat.label)}
+			<div>
+				<dt>{stat.label}</dt>
+				<dd class="glance__stat glance__tone--{(!loading && stat.tone) || 'plain'}">
+					{#if loading}<Skeleton width="5rem" />{:else}{stat.value}{/if}
+				</dd>
+				{#if stat.note}
+					<dd class="glance__note glance__tone--{(!loading && stat.noteTone) || 'plain'}">
+						{#if loading}<Skeleton width="7rem" />{:else}{stat.note}{/if}
+					</dd>
+				{/if}
 			</div>
-			<div class="glance__wide">
-				<HoldingsTable
-					caption="Properties at a glance"
-					nameLabel="Property"
-					{columns}
-					rows={loading ? [] : rows}
-					totals={{ cells: cells(totals) }}
-					{loading}
-					{sort}
-					onsort={(key) => (sort = nextSort(sort, key))}
-				/>
-			</div>
-			<div class="glance__list glance__narrow">
-				<PortfolioList size={48} properties={phoneList.rows} addLabel="" {loading} />
-			</div>
-			{#if partial}
-				<p class="glance__note glance__head">
-					Some numbers are missing, so totals leave them out. Add them in Detailed look.
-				</p>
-			{/if}
-		</div>
-	</Card>
+		{/each}
+	</dl>
 </section>
 
 <style>
 	.glance,
-	.glance__chart,
-	.glance__holdings {
+	.glance__chart {
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-3);
 		min-width: 0;
 	}
 	.glance {
-		container-type: inline-size;
 		gap: var(--rt-space-5);
 	}
 	h2,
@@ -220,66 +171,60 @@
 		display: none;
 	}
 	.glance__stats {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		margin: 0;
+		padding-block: var(--rt-space-4);
+		border: 1px solid var(--rt-line);
+		border-radius: var(--rt-radius-well);
 		overflow-wrap: anywhere;
 	}
-	.glance__head {
-		display: flex;
-		flex-direction: column;
+	.glance__stats > div {
+		padding-inline: var(--rt-space-4);
 	}
-	.glance :global(.rt-portfolio) {
-		border-top: 0;
+	.glance__stats > div + div {
+		border-left: 1px solid var(--rt-line);
 	}
-	.glance :global(.rt-portfolio__words) {
-		overflow-wrap: anywhere;
+	.glance__stats dt {
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		color: var(--rt-ink-2);
 	}
-	.glance :global(.rt-holdings table) {
-		min-width: 0;
+	.glance__stats dd {
+		margin: 0;
 	}
-	.glance :global(.rt-holdings__figure) {
-		white-space: nowrap;
+	.glance__stat {
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		font-weight: var(--rt-weight-semibold);
+		font-variant-numeric: tabular-nums;
+	}
+	.glance__stats .glance__tone--up {
+		color: var(--rt-up);
+	}
+	.glance__stats .glance__tone--down {
+		color: var(--rt-error);
 	}
 	@media (max-width: 767px) {
 		.glance__chart :global(.rt-segmented .rt-segmented__option) {
 			flex: 1;
 			padding: 0 var(--rt-space-1);
 		}
-		.glance__stats :global(.rt-stat-strip) {
+		.glance__stats {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			row-gap: var(--rt-space-4);
 			padding-block: 0;
 			border: 0;
+			border-radius: 0;
+		}
+		.glance__stats > div:nth-child(odd) {
+			padding-left: 0;
+			border-left: 0;
 		}
 	}
 	@media (min-width: 768px) {
 		.glance__chart :global(.rt-segmented) {
 			width: fit-content;
-		}
-		.glance__holdings {
-			padding-block: var(--rt-space-3);
-		}
-		.glance__head,
-		.glance__list {
-			padding-inline: var(--rt-space-4);
-		}
-	}
-	@container (max-width: 39.999rem) {
-		.glance__wide {
-			display: none;
-		}
-	}
-	@container (min-width: 40rem) {
-		.glance__narrow {
-			display: none;
-		}
-	}
-	@media (max-width: 30rem) {
-		.glance__list :global(.rt-portfolio__row) {
-			gap: var(--rt-space-3);
-		}
-		.glance__list :global(.rt-portfolio__spark),
-		.glance__list :global(.rt-portfolio__arrow) {
-			display: none;
-		}
-		.glance__stats :global(.rt-stat-strip .rt-stat-strip__stat) {
-			padding-inline: var(--rt-space-2);
 		}
 	}
 </style>

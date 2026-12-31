@@ -1,0 +1,219 @@
+{
+	"id": "N3OKiDxpAgc",
+	"title": "The Real Reason Young People Can't Buy Homes",
+	"dek": "A short market recap: where rates and home sales stand, when paying points can make sense, and why the typical home buyer is now 58.",
+	"publishedAt": "2026-12-07T19:00:30Z",
+	"image": "https://i.ytimg.com/vi/N3OKiDxpAgc/maxresdefault.jpg",
+	"apple": "https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708?i=1000806172282",
+	"summary": [
+		"David Greene and Christian Bachelder run through the housing market in a short recap. David puts the 30-year mortgage rate at 7.125%, slightly lower than before, and inflation at 3.7%. Christian says lenders price in an expected Fed move two or three months ahead, so waiting for the announcement may not help a buyer.",
+		"To judge whether to pay points for a lower rate, Christian uses a break-even test. Divide the upfront cost by the monthly savings. If $1,000 saves $100 a month, the cost is recovered in 10 months. He likes a break-even of three years or less and gets cautious past that, because few people know where they will be in seven years.",
+		"David says home sales are down 16.4% from a year ago and homes sit for about 33 days. Christian sees the most room to negotiate between $400,000 and $800,000, where neither investors nor lower-income buyers compete much. David suggests looking for homes that have sat a while and asking the seller to help with closing costs, which can go toward a lower rate.",
+		"Late mortgage payments stand at 3.53%, which David says is still below 2019. He says the stress shows up in FHA loans. Christian thinks some FHA borrowers were approved too early and that small down payments leave little room if prices slip. He calls the core idea of the loan good but dislikes how it is sometimes sold.",
+		"David says the typical buyer is 58 and the typical first-time buyer is 40, and he thinks the system has failed younger people. Christian's advice to them is to learn a skill people need, such as a trade. David thinks buyers will move toward cheaper places."
+	],
+	"numbers": [
+		{
+			"value": "7.125%",
+			"label": "30-year mortgage rate David cites, down from about 7.25%"
+		},
+		{
+			"value": "3.7%",
+			"label": "Inflation rate David cites"
+		},
+		{
+			"value": "10 months",
+			"label": "Break-even if $1,000 in points saves $100 a month"
+		},
+		{
+			"value": "16.4%",
+			"label": "Drop in home sales from a year ago"
+		},
+		{
+			"value": "33 days",
+			"label": "About how long homes sit on the market"
+		},
+		{
+			"value": "3.53%",
+			"label": "Share of mortgage payments that are late"
+		},
+		{
+			"value": "58",
+			"label": "Age of the typical home buyer"
+		},
+		{
+			"value": "40",
+			"label": "Age of the typical first-time home buyer"
+		}
+	],
+	"calculator": {
+		"id": "afford",
+		"name": "What can I afford?",
+		"why": "See what home price fits your income and debts at a rate you choose.",
+		"values": {}
+	},
+	"chapters": [
+		{
+			"at": 0,
+			"label": "FHA loans: \"almost predatory\"?"
+		},
+		{
+			"at": 39,
+			"label": "Rates are dropping"
+		},
+		{
+			"at": 118,
+			"label": "The Fed and inflation"
+		},
+		{
+			"at": 166,
+			"label": "Should you buy down your rate?"
+		},
+		{
+			"at": 254,
+			"label": "Home sales hit a record low"
+		},
+		{
+			"at": 394,
+			"label": "Are defaults coming?"
+		},
+		{
+			"at": 579,
+			"label": "The industry shakeout"
+		},
+		{
+			"at": 731,
+			"label": "Who's buying now"
+		},
+		{
+			"at": 849,
+			"label": "How to win in a small market"
+		}
+	],
+	"transcript": [
+		{
+			"speaker": "",
+			"text": "FHA is always the first loan to go. It's the lowest down payment. It's the lowest FICO restrictions. It's the lowest income restrictions. It's almost predatory to a degree. Where FHA loan will manually underwrite down to the 500 FICO score. You could have missed your last 12 car loan payments and buy a house. It's crazy. Loan officer will often push you into one because they get paid more on a FHA. Correct. What's going on? Welcome to Real Talk Real Estate. This is Mortgage Monday. He's Christian Bachelder. I'm David Greene, and we are the One Brokerage, and we've got a market update for everybody. Who doesn't have a ton of time but still wants to know what's going on in the world of real estate?"
+		},
+		{
+			"speaker": "",
+			"text": "So let's get into this thing right now. We're gonna be talking about the rates, the Fed, home sales, defaults, and who's buying today. Rates are coming down. The 30 year is at 7.125, and that's down from about seven point two five before that on a four hundred thousand dollar loan. That's fifty to a hundred bucks a month. Christian, have you noticed rates trending downward or is this just a little blip on the radar? Yeah, they definitely have. The last call it two weeks have been very good for rates. Now the two months prior to that was the big rate cliff that we fell off of, making rates sounding like they fell."
+		},
+		{
+			"speaker": "",
+			"text": "They went up, right? They got worse. Last two weeks have been good. Yesterday we had the CPI report come out that bumped us back up a little bit because inflation came back a little bit higher than we expected. they also revised the employment day data a little bit. So yes, there has been a general positive trend for rates the last Call it the last two to three weeks. Now the Fed raised rates, but mortgages still fell. So the point here is don't wait for the Fed to tell you when to buy. Talk to a mortgage broker and see where they're trending and what options you have when it comes to buying down rates."
+		},
+		{
+			"speaker": "",
+			"text": "Christian, can you give a quick plug on how people can get a hold of you if they want to talk rates? Yeah. Super simple, guys. meet Christian at the One Brokerage dot com or you can follow me on Instagram at the one broker. He's shoot a DM and we can talk anytime. There we go. All right, let's talk to Fed and inflation. The Fed raised rates in September and held them in October. Inflation's at 3.7%, at least the way we measure it. Oil is over a hundred dollars a barrel, and the market expects another hike in December. That's from the Federal Reserve and the government's inflation report."
+		},
+		{
+			"speaker": "",
+			"text": "Christian, if we're expecting a rate hike, does that mean that rates have already baked this into what they're being quoted today? And if they don't raise them, rates are going to come down. That's correct. So can we expect that at today, right now, rates already are have been increased to match where they think the Fed is going to raise them, or does that happen maybe a couple of weeks before the Fed meets? Usually two to three months in advance when we get meaningful economic data. But yes, they are already aware of the increase that's likely to happen at the end of this year. Okay. So if you're thinking, hey, I need to get a rate now before the Fed raises them, they're already cooked in."
+		},
+		{
+			"speaker": "",
+			"text": "That's not the way that works. But they could get better theoretically if they don't raise them as much as we thought or if they change their mind. So for somebody who's under contract buying a house right now, what do you recommend they do when it comes to buying down their rate or not saving the money and then refinancing later if they come down? How does somebody make that decision? You do what I call a break-even analysis, which is you take the money that it would have cost to buy down and add up how many months of your increased savings it would take to save that money."
+		},
+		{
+			"speaker": "",
+			"text": "For instance, if you need to spend a thousand dollars today. And it's gonna take, it's gonna take $100 off your monthly payment, you would have to save $100 for 10 months. That's a very short break-even period. If you're breaking even in the first year, I would absolutely recommend it. You're not likely to refinance within a year on any loan you get anytime. Once you start getting around the three or four year time point, I start to consider it. Usually anything three or less, I'm full go. Let's let's pay points. When you get into like a four or five, six, seven year break-even period. I don't like that because you don't know where you're gonna be in seven years."
+		},
+		{
+			"speaker": "",
+			"text": "Nobody does. I don't. I don't know if I'm gonna still be doing mortgages. I hope I am, but nobody knows, right? We can't pretend to know where we'd be in seven years. Just like you won't be able to predict that you won't still be in that house, right? I would not recommend it unless you are very, very, very certain that you will continue to, whether it's rent or own that home or live in it, whatever your situation is, for X period of months being your breakeven period. All right. There you go. And our next topic we're gonna cover sort of plays into how you can get your rate bought down."
+		},
+		{
+			"speaker": "",
+			"text": "That's what you decide you want to do. Home sales are down 16.4% from a year ago. This is a record low. And homes are sitting on the market for about 33 days. Now, when I heard this, I thought that doesn't sound that bad. 33 days doesn't seem like they're sitting there forever. That's got to mean that sellers are slashing their prices and we're still seeing homes sitting on the market for 33 days. But remember, this is not nationwide. This is market specific. Are you seeing, Christian, that there's certain markets where houses are sitting a lot longer than that? Yes. I would say the the middle income sections, middle America."
+		},
+		{
+			"speaker": "",
+			"text": "Cheap houses are still selling fairly quickly. expensive houses are still selling fairly quickly. It's that middle ground. It's the middle class. the four to eight hundred K price point is that market that typically is seeing more price cuts. the markets that typically follow that trend point, you know, Miami, Dallas, Austin, LA. parts of Northern California, not the Bay Area, that's the high value stuff, right? Seattle, Denver, the the middle class America, right? That makes up the big percentage of the suburban population. Those are price points that I think you can negotiate heavy right now. I think when you get into the luxury price point, those are still super competitive."
+		},
+		{
+			"speaker": "",
+			"text": "And when you get into the cheap price points, those are still very competitive because investors are interested. Investors aren't interested in your $800,000 home in a suburban Denver. Like they're just not interested in it. So you don't have that demand from investors. You also don't have lower income households demand because they can't afford it. So you're only competing with Middle America there, which right now is at an all time low buying power. So those are the deals that I think you can get a really good deal on right now. Right. Great, great point. So if you're trying to buy the most affordable stuff, there's still demand."
+		},
+		{
+			"speaker": "",
+			"text": "And if you're buying really nice stuff, those people seem to be doing fine. It's middle class Americans, your W two workers, the backbone. So if you are in a position to buy a house, my option and know that you have leverage in that market. You can target something that's been sitting there for a long time, write an aggressive offer, and you can ask for closing costs. Let's work in buying down your rate into the closing costs that you're getting from the seller because you're looking for the person that is done paying that mortgage and they want to get it sold. defaults, our next section for today's show."
+		},
+		{
+			"speaker": "",
+			"text": "Late mortgage payments are at 3.53%, which is still technically lower than 2019. The states with the most foreclosures right now, I thought this was interesting. Florida, South Carolina, Indiana, Delaware, and Illinois. That's from ICE, which tracks mortgage data, not the immigrations and customs enforcement. This is more of a company. I'm trying to think of how you'd even describe these guys. They look at when mortgage servicers need to hire more people to affect foreclosures if lenders are going to be taking property back. So they're providing the information that they see. And what we see here is that FHA is where the stress is. So it's not like all foreclosures across the entire country are going to be coming, but we do see FHA loans in a worse position than loans where people more money down."
+		},
+		{
+			"speaker": "",
+			"text": "Anything you think will offer an opportunity for real estate investors, Christian, in that market? FHA loans are tough because there's typically no equity in the property. So when a seller is underwater, the property only has to drop by three percent and you're underwater. Right. FHA is three and a half percent down. And after closing costs and everything, it's it's tough. So I a lot of sellers that are on FHA loans may not be able to drop their price because they can't bring in the difference of the money to sell the house. if you're working with a lower income household and you have to tell them, hey, to sell your house, you have to bring in money."
+		},
+		{
+			"speaker": "",
+			"text": "Yeah. When it traditionally Yeah, they're just gonna let it go. It's not worth it. And if you bought an FHA loan, you could use lower cost. credit to get it, so you might not value your credit score as much as someone who did commissionable. Yeah, and I'll be totally honest, FHA is always the first loan to go. It's the lowest down payment, it's the lowest FICO restrictions. It's the lowest income restrictions. when when Middle America starts hurting, FHA gets hit first. Absolutely. So you're not shocked by this information. Zero percent. No. With how with how flexible the FHA loans got, I I think a lot of people that get FH loans shouldn't qualify."
+		},
+		{
+			"speaker": "",
+			"text": "That's not me picking fights with anybody. It's not me saying you shouldn't be able to I'm saying you should probably get in a little bit fit better financial position before that mortgage was granted to you. I think it's it's almost predatory to a degree. Where FHA loan will manually underwrite down to a five hundred FICO score. You could have missed your last twelve car loan payments and buy a house. It's crazy. Loan officer will often push you into one because they get paid more on a FHA otherwise. Yeah. It's it's it's unfortunately now the core concept of the FHA loan is great. Be a little bit more forgiving to first time homebuyers, be a little bit more forgiving if you did miss a pesky credit card bill. be little bit more forgiving to come up with three and a half percent instead of five or ten percent."
+		},
+		{
+			"speaker": "",
+			"text": "I get it. It's a good core product. It's been, everything, pitched and pivoted and stretched and structured in a way that targets certain households and allows loan officers to really profit off of it, which I think is scammy. The FHA loan is not a scam. I want to make sure I'm not on a clip out there somewhere saying that. I think a lot of times the way it's pitched and pushed on people can definitely be scammy. Very, very good point, which is why they're here listening to us today. Where else are you gonna learn this stuff? All right, let's move into the industry overall. Rocket made seven hundred and nine million last quarter."
+		},
+		{
+			"speaker": "",
+			"text": "Compass brought in three point nine billion, and Zillow's home sales revenue fell four percent, while United Wholesale More mortgages margins are shrinking. That's straight from each company's earning reports that they have to give because they're publicly owned. The Giants are getting bigger, but everyone else is cutting. So shop around because bigger isn't always a better deal. Any advice you have on somebody who hears about all these different loan companies that they don't know where they should start their search? Work with somewhere that has access to all of them. That's an obvious pitch for myself. If you're mi Yeah, I I as obviously a biased answer."
+		},
+		{
+			"speaker": "",
+			"text": "But what you're saying here is you can do loans with every single one of those companies. So you could look at all of them, find the one with the best rate and the best probe by the book. Yeah. I I I had this this analogy given to me yesterday. I'm like the guy who knows about the horses in a horse race. I'm if you just bet on the same horse all the time, that horse may be really fast, but he may lose his nest race. It's the same thing. These lenders jockey, that's where the term jockeying for position comes from, right? They're jockeying for position all the time."
+		},
+		{
+			"speaker": "",
+			"text": "Rocket's a little bit cheaper, then UWM's a little bit cheaper, then PennyMac's a little bit cheaper, then New Res is a little bit cheaper, then all these lenders, all these guys who jockey all the time. If you just said, Rocket was cheap on this one, I'll go to them again. You can do that, but they probably won't be cheaper on your next one. What we do is Every day, guys, we're quoting hundreds of these things. I know which lenders are jocking. I know which lender may need to make a little bit more money because they're in a lawsuit or something's going on with their corporate or whoever."
+		},
+		{
+			"speaker": "",
+			"text": "And they're not very competitive right now. So I'll pivot you over to the other one. A lot of our clients who've gotten multiple lends with this, you guys have seen this. You don't always get sent to the same lender. Sometimes you do, if they're just really good and I have confidence and they're well priced. but we shop around all the time. That's almost like a downside of my position because I have to be so knowledgeable about so many lenders all the time. It's very fatiguing. But it's the best interest to work. Yeah, but you're the best guy to go to because you're doing this all day long, every day, constantly."
+		},
+		{
+			"speaker": "",
+			"text": "So you it you have the information. It's exactly right. Now you could go talk to Rocket and you could go talk to PennyMac, you go talk to Chase and Wells Fargo and all these people. Sure, you can do that. They'll probably be the same price as if you just let me do it for you. Probably cheaper because we get wholesale rates. We've explained this on the podcast before. I'm like Costco. Yeah, what do you mean by that is we do so much volume at the one brokers that they give us a discount because we bring them so many milk? We're Costco. It's Costco versus your local supermarket."
+		},
+		{
+			"speaker": "",
+			"text": "I'm just going and buying 15 gallons of milk. You're buying a a quart, right? I can get cheaper milk, right? Yep. All right. Moving on to the next segment here. We have some interesting information about buyers. I was shocked when I read this. The typical home buyer today, you want to guess what his age is, Christian? Forty. Fifty-eight. Is it fifty-eight? Fifty-eight is your typical average home buyer. The age of the typical first time home buyer. Is 40. Maybe that's the number I was remembering. There you go. so you might have saw this too. I just thought you were that good. 30% of repeat buyers, like they already own a home, they're buying another one."
+		},
+		{
+			"speaker": "",
+			"text": "So it is pretty clear what demographic of American has all the money and who's buying the assets and who has the purchasing power. And it ain't the young people, which is probably why we have so much anger in the political system. And we just saw this blue wave of people that are like, we're tired of this. If you're not gonna spread the wealth around evenly, we'll just vote for socialism to get our piece of the pie that way. That's just my hot take on this thing. I think this is disgusting that the average home buyer is 58 years old. Right. This has absolutely failed the citizens with that being the case."
+		},
+		{
+			"speaker": "",
+			"text": "And this comes right out of the National Association of Realtors, the people that are constantly trying to convince you. That the housing market's really healthy and you should go use a realtor. So equity and cash seem to be the Godzilla and King Kong of this market. They're running it right now. If you own a home and you have and you may be able to go pick up some more real estate at a good price. If you don't, I am sorry. This sucks. It's not fair to you. It shouldn't have happened, but it did. So the winners in 2027 are the people who are built to operate in a small market, who've got dried powder, who've saved their money."
+		},
+		{
+			"speaker": "",
+			"text": "And have a stable job. My question to you, Christian, is if you are the person with the healthy mindset, let's just wrap up with this briefly before my computer dies. What do you what would you be telling yourself about how to move forward in the future that seems a little bleak? it's a really good question. Learn something that people need. It's great. I think the only thing that is gonna keep your job from being getting taken over by or, you know, other people who can do your job with half the effort. It's is it are you working in something that people need, not want, need, right?"
+		},
+		{
+			"speaker": "",
+			"text": "I think the best thing if I was telling my kid, I would say, man, go learn to do something with your hands. That's what I would do. It's the only job that can't be taken by a I'd go say, Man, you what electricians make nowadays? It's great. I'm doing a loan for an electrician right now. His W two like shocked me. My jaw dropped. [Cut: private details about a client.] But all of that stems from he probably made forty grand his first year, working probably less than that, God, because that would have been back a while ago, right? but went learn do something with your hands."
+		},
+		{
+			"speaker": "",
+			"text": "AI is not gonna be your general contractor anytime soon, right? Unless I guess Tesla robots start coming around and then what do we do with that? Right. But you know, like having a skill, having a trade, having something that is tangible. It's just like real estate. That's why I believe more in real estate than I do crypto. I can go touch real estate. It's real. Right. It's not some fake made up thing that we're all just gonna imagine is pretend that it has value. Right. That that's my what my biggest advice would be. I don't, I don't really have a whole lot of confidence in really anything else unless it's something that people need."
+		},
+		{
+			"speaker": "",
+			"text": "That would be my advice. Great great advice. I'll throw a little bit in there too. If you're trying to figure out where to invest right now, think about where people are going to move if we have it fresh and they're gonna go somewhere cheaper. So it used to be a flex to be eating sushi at no boo. You needed 19 pairs of the cool shoes. Now it's going to be a flex to have money in the bank and be financially responsible. So maybe don't think about South Beach, Miami with the same gusto you would have. And that electrician in Iowa is starting to look pretty smart."
+		},
+		{
+			"speaker": "",
+			"text": "So there you have it, folks. There is your quick market recap at Mortgage Monday. Let us know in the comments what you thought about today's show. If you like these, if you want more of them, we won't stop doing the longer shows where we break stuff down. But maybe we'll sprinkle some of these into if you don't have a ton of time and you want to know what's going on in the market to expect. You can find Christian at meet Christian at the One Brokerage.com. Send him an email and tell him that he's handsome. You can also follow on Instagram at the underscore one underscore broker."
+		},
+		{
+			"speaker": "",
+			"text": "You can find me on Instagram at David Green24 or anywhere else. Go give me a follow. You can also talk to me directly. DavidGreen24.com, use the chat feature. It goes right to my phone. Let me know what you need, what you're worried about, what challenges you're facing, how I can help. I'm here for you. Christian's here for you. Mortgage Monday's here for you. As always, Real Talk Real Estate. We'll see you guys next Monday."
+		}
+	]
+}

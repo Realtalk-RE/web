@@ -10,6 +10,7 @@
 	import { BETA } from '#lib/beta.js';
 	import SiteHeader from '#lib/SiteHeader.svelte';
 	import SiteTicker from '#lib/ticker/SiteTicker.svelte';
+	import ReturnLink from '#lib/returnTo/ReturnLink.svelte';
 	import RailHost from '#lib/RailHost.svelte';
 	import { rail } from '#lib/rail.svelte.js';
 	import GuestDoorsSync from '#lib/portfolio/GuestDoorsSync.svelte';
@@ -163,6 +164,7 @@
 						onswipe: (id) => goto(SECTIONS.find((section) => section.id === id).href)
 					}}
 				>
+					{#if !chromeless}<ReturnLink />{/if}
 					{@render children()}
 				</div>
 			</div>

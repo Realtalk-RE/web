@@ -47,10 +47,11 @@ test('a house typed in by hand keeps the suggested costs and lands in My doors',
 	await page.getByRole('button', { name: 'Next' }).click();
 	await page.getByRole('button', { name: 'I do' }).click();
 	await page.getByRole('button', { name: 'Add to My doors' }).click();
-	await expect(page).toHaveURL(/\/me\/profile\?tab=doors$/);
+	await expect(page).toHaveURL(/\/portfolio$/);
 	await expect(page.getByText('31 Sample Ln added to My doors.')).toBeVisible();
 	await expect(row(page, '31 Sample Ln')).toContainText('No mortgage');
 	await expect(row(page, '31 Sample Ln')).toContainText('$2,500');
+	await expect(page.getByText(/^30-day change starts/)).toHaveCount(2);
 	await expect(page.getByRole('img', { name: /^Value of my portfolio/ })).toHaveCount(0);
 
 	await open(page, '/portfolio');
@@ -84,18 +85,62 @@ test('At a glance sits above Detailed look and says what the graph measures', as
 	expect((await glance.boundingBox()).y).toBeLessThan((await detail.boundingBox()).y);
 });
 
-test('the glance table keeps every column in a narrower window', async ({ page }) => {
+test('Detailed look is the one property table, with graphs, sorting and totals', async ({
+	page
+}) => {
 	await skipTown(page);
-	await page.setViewportSize({ width: 1181, height: 900 });
-	await open(page, '/me/profile?tab=doors');
-	const table = page.getByRole('table', { name: 'Properties at a glance' });
-	for (const name of ['Value', 'Cash flow / mo', 'Equity', 'Past year']) {
-		await expect(table.getByRole('columnheader', { name })).toBeVisible({
-			timeout: HYDRATED_MS
-		});
-	}
-	const spill = await table.evaluate((el) => el.scrollWidth - el.parentElement.clientWidth);
-	expect(spill).toBeLessThanOrEqual(0);
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await open(page, '/portfolio');
+	const list = page.getByRole('region', { name: 'My doors', exact: true }).last();
+	const table = list.getByRole('table');
+	await expect(table.getByRole('img', { name: 'Mesa ranch value, past year' })).toBeVisible({
+		timeout: HYDRATED_MS
+	});
+	await expect(page.getByRole('table')).toHaveCount(1);
+	const names = table.locator('tbody b');
+	await expect(names).toHaveText(['Austin fourplex', 'Mesa ranch', 'Indy duplex']);
+	await expect(list.getByText('Sorted by property value, high to low')).toBeVisible();
+	await table.getByRole('button', { name: 'Interest rate', exact: true }).click();
+	await expect(list.getByText('Sorted by interest rate, high to low')).toBeVisible();
+	await expect(names).toHaveText(['Indy duplex', 'Austin fourplex', 'Mesa ranch']);
+	await expect(row(page, 'Total')).toContainText('$1,445,000');
+	await expect(row(page, 'Total')).toContainText('$525,000');
+});
+
+for (const width of [390, 1440]) {
+	test(`Past year stays on the right edge while the other columns scroll, at ${width}px`, async ({
+		page
+	}) => {
+		await skipTown(page);
+		await page.setViewportSize({ width, height: 900 });
+		await open(page, '/portfolio');
+		const graph = page.getByRole('img', { name: 'Mesa ranch value, past year' });
+		await expect(graph).toBeVisible({ timeout: HYDRATED_MS });
+		await expect(page.getByRole('columnheader').last()).toHaveText('Past year');
+		const scroller = page.getByRole('region', { name: /scrolls left and right/ });
+		const edge = async () => Math.round((await graph.boundingBox()).x);
+		const start = await edge();
+		const frame = await scroller.boundingBox();
+		expect(start).toBeLessThan(frame.x + frame.width);
+		await scroller.evaluate((el) => (el.scrollLeft = 300));
+		expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(300);
+		expect(await edge()).toBe(start);
+	});
+}
+
+test('At a glance shows equity, cash flow, properties and what changed in 30 days', async ({
+	page
+}) => {
+	await skipTown(page);
+	await open(page, '/portfolio');
+	const glance = page.getByRole('region', { name: 'At a glance' });
+	await expect(glance.getByText('$1,445,000').first()).toBeVisible({ timeout: HYDRATED_MS });
+	const figure = (label) =>
+		glance.locator('dl > div').filter({ has: page.getByText(label, { exact: true }) });
+	await expect(figure('Equity')).toContainText('$525,000');
+	await expect(figure('Equity')).toContainText('in the last 30 days');
+	await expect(figure('Cash flow / mo')).toContainText('+$70 in the last 30 days');
+	await expect(figure('Properties')).toContainText(/3\s*7 doors/);
 });
 
 test('an imported spreadsheet skips private columns and stays in sync in both displays', async ({
@@ -144,7 +189,7 @@ test('Optimize opens for everyone in the beta, and the consultation form stays c
 	await expect(page.getByRole('main').getByText('31 Sample Ln').first()).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Talk through my plan' })).toHaveCount(0);
 	await page.getByRole('link', { name: 'Back to My doors' }).click();
-	await expect(page).toHaveURL(/\/me\/profile\?tab=doors$/);
+	await expect(page).toHaveURL(/\/portfolio$/);
 });
 
 test('a member’s main numbers go to the account and the private details stay on the device', async ({
@@ -153,12 +198,6 @@ test('a member’s main numbers go to the account and the private details stay o
 	const doors = [];
 	const sent = [];
 	await visitAsMember(page);
-	let failProfile;
-	const held = new Promise((resolve) => (failProfile = resolve));
-	await page.route('**/api/v1/me/profile*', async (route) => {
-		await held;
-		await route.fulfill({ status: 500, json: {} });
-	});
 	await page.route('**/api/v1/portfolio', async (route) => {
 		if (route.request().method() === 'POST') {
 			const body = route.request().postDataJSON();
@@ -174,9 +213,6 @@ test('a member’s main numbers go to the account and the private details stay o
 	});
 	await open(page, '/portfolio?add=new');
 	await typeInto(page, 'Address', '7 Member Way');
-	failProfile();
-	await expect(page.getByText('You can still use My doors.')).toBeVisible({ timeout: HYDRATED_MS });
-	await expect(page.getByLabel('Address', { exact: true })).toHaveValue('7 Member Way');
 	await typeInto(page, 'City and state', 'Tulsa, OK');
 	await typeInto(page, 'Purchase price', '150000');
 	await typeInto(page, 'Value today', '180000');
@@ -191,4 +227,33 @@ test('a member’s main numbers go to the account and the private details stay o
 	expect(JSON.stringify(sent[0])).not.toContain('41234');
 	const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('rt-door-details')));
 	expect(kept.user_test.details['door-1'].put.down).toBe(41234);
+});
+
+test('My doors in the Deal funnel opens on the homes, not the profile', async ({ page }) => {
+	await skipTown(page);
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await open(page, '/deals');
+	const funnel = page.getByRole('navigation', { name: 'Deal funnel', exact: true });
+	await funnel.getByRole('link', { name: 'My doors' }).click();
+	await expect(page).toHaveURL(/\/portfolio$/);
+	await expect(page.getByRole('heading', { name: 'My doors', level: 1 })).toBeVisible();
+	await expect(funnel.getByRole('link', { name: 'My doors' })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
+	await expect(page.getByRole('region', { name: 'At a glance' })).toBeInViewport({
+		timeout: HYDRATED_MS
+	});
+	await expect(page.locator('.rt-profile-header')).toHaveCount(0);
+});
+
+test('My doors in the profile still works when the rest of the profile doesn’t load', async ({
+	page
+}) => {
+	await visitAsMember(page);
+	await page.route('**/api/v1/me/profile*', (route) => route.fulfill({ status: 500, json: {} }));
+	await page.route('**/api/v1/portfolio', (route) => route.fulfill({ json: { properties: [] } }));
+	await open(page, '/me/profile?tab=doors');
+	await expect(page.getByText('You can still use My doors.')).toBeVisible({ timeout: HYDRATED_MS });
+	await expect(page.getByRole('link', { name: 'Add your first property' })).toBeVisible();
 });
