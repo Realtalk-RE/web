@@ -143,6 +143,43 @@ test('At a glance shows equity, cash flow, properties and what changed in 30 day
 	await expect(figure('Properties')).toContainText(/3\s*7 doors/);
 });
 
+test('a house you already own gets a deal card, and the shared link leaves out the address', async ({
+	page
+}) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, 'share', {
+			value: async (shared) => (window.sharedCard = shared)
+		});
+	});
+	await open(page, '/portfolio?add=new');
+	await typeInto(page, 'Address', '31 Sample Ln');
+	await typeInto(page, 'City and state', 'Mesa, AZ');
+	await typeInto(page, 'Purchase price', '365000');
+	await typeInto(page, 'Value today', '400000');
+	await page.getByRole('button', { name: 'Next' }).click();
+	await page.getByRole('button', { name: 'Save and finish later' }).click();
+	await page.getByRole('button', { name: /Open deal card/ }).click();
+	const dialog = page.getByRole('dialog', { name: 'Deal card' });
+	await expect(dialog.getByRole('button', { name: 'Create a deal card' })).toHaveCount(0);
+	await dialog.getByRole('link', { name: 'Add rent' }).click();
+	await typeInto(page, 'Rent', '2500');
+	await page.getByRole('button', { name: 'Next' }).click();
+	await page.getByRole('button', { name: 'No, it’s paid off' }).click();
+	await page.getByRole('button', { name: 'Next' }).click();
+	await page.getByRole('button', { name: 'Save changes' }).click();
+
+	await page.getByRole('button', { name: /Open deal card/ }).click();
+	await dialog.getByRole('button', { name: 'Create a deal card' }).click();
+	await expect(dialog.getByText('Shared links leave out the address.')).toBeVisible();
+	await expect(dialog.getByRole('button', { name: 'Create a deal card' })).toHaveCount(0);
+	await dialog.getByRole('button', { name: 'Share' }).click();
+	const shared = await page.evaluate(() => JSON.stringify(window.sharedCard));
+	expect(shared).toContain('price=365000');
+	expect(shared).not.toContain('Sample');
+	await page.goto(JSON.parse(shared).url);
+	await expect(page.getByText('$365,000').first()).toBeVisible({ timeout: HYDRATED_MS });
+});
+
 test('an imported spreadsheet skips private columns and stays in sync in both displays', async ({
 	page
 }) => {

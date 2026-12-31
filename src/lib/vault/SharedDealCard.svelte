@@ -5,8 +5,15 @@
 	import DealSnapshot from './DealSnapshot.svelte';
 	import { dealFacts } from './dealFacts.js';
 	import { cardHref, readCard } from './dealCard.js';
+	import { withoutDeal } from '#lib/forums/dealEmbed.js';
 
-	let { calculation, createdAt = '', shareable = true, receiptOpen = $bindable(false) } = $props();
+	let {
+		calculation,
+		createdAt = '',
+		shareable = true,
+		hideAddress = false,
+		receiptOpen = $bindable(false)
+	} = $props();
 
 	const card = $derived(readCard(calculation));
 	const facts = $derived(dealFacts(card.calculator, card.values));
@@ -14,8 +21,11 @@
 	let note = $state('');
 
 	async function share() {
-		const url = new URL(cardHref(calculation), window.location.origin).href;
-		const title = card.address || `${card.calculator.name} deal`;
+		const url = new URL(
+			cardHref(hideAddress ? withoutDeal(calculation) : calculation),
+			window.location.origin
+		).href;
+		const title = (!hideAddress && card.address) || `${card.calculator.name} deal`;
 		try {
 			if (navigator.share) {
 				await navigator.share({ title, text: `${title} on RealTalk`, url });

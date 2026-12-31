@@ -353,6 +353,12 @@
 </div>
 
 <style>
+	td {
+		white-space: nowrap;
+	}
+	tfoot tr > * {
+		border-top: 1px solid var(--rt-line);
+	}
 	.frame {
 		position: relative;
 		min-width: 0;

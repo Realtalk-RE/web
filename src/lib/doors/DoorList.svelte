@@ -15,7 +15,8 @@
 		loading = false,
 		saving = false,
 		unfinished = 0,
-		onsheet
+		onsheet,
+		oncard
 	} = $props();
 
 	const VIEWS = [
@@ -67,7 +68,7 @@
 	<DoorTotals {houses} {loading} />
 </section>
 
-<DoorCard house={opened} {editable} onclose={() => (openId = '')} />
+<DoorCard house={opened} {editable} {saving} {oncard} onclose={() => (openId = '')} />
 
 <style>
 	.doors {

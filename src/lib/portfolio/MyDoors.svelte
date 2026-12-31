@@ -302,6 +302,19 @@
 		busy = false;
 	}
 
+	async function saveCard(house) {
+		busy = true;
+		try {
+			const { warning } = await saveHouse(house, userId);
+			await load();
+			return warning;
+		} catch (err) {
+			return err.message;
+		} finally {
+			busy = false;
+		}
+	}
+
 	async function changeSheet(at, sheet, house) {
 		busy = true;
 		try {
@@ -418,6 +431,7 @@
 			{unfinished}
 			editable={!demo}
 			onsheet={changeSheet}
+			oncard={saveCard}
 		/>
 		{#if savedWhere}<p class="portfolio__eyebrow">{savedWhere}</p>{/if}
 		<div class="portfolio__overview">

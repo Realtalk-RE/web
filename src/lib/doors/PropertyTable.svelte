@@ -199,6 +199,25 @@
 	.table thead .table__pin {
 		background: var(--rt-wash);
 	}
+	.table :global(.side--more .table__pin::before) {
+		content: '';
+		position: absolute;
+		inset-block: 0;
+		right: calc(100% + 1px);
+		width: var(--rt-space-6);
+		background: linear-gradient(to right, transparent, var(--rt-paper));
+		pointer-events: none;
+	}
+	.table :global(.side--more thead .table__pin::before) {
+		background: linear-gradient(to right, transparent, var(--rt-wash));
+	}
+	@media (min-width: 768px) {
+		.table :global(.rt-card__content) {
+			overflow: clip;
+			border-radius: calc(var(--rt-radius-well) - 1px);
+			corner-shape: var(--rt-corner-shape);
+		}
+	}
 	.table thead .table__house {
 		background: var(--rt-wash);
 	}

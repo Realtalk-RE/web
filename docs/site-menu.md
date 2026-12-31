@@ -38,7 +38,8 @@ and finding owner addresses (`src/lib/vault/services.js`); each one says "Coming
 be bought. Watchlist (`/track`) is the former Track tab: a contact sheet with the top of each deal card, then contact, number, email, last contacted and notes, each changed by clicking it; a house opens its deal card, follow-up and offer. On My doors, the
 Demo / My portfolio picker sits beside the tabs. My doors opens on At a glance (total property
 value over time, equity, cash flow, properties and rent, with 30-day changes), then Detailed look: one wide, sortable table of properties with a past-year graph and a total row, and a
-"Real Talk display / My original display" switch, Add a property and Import portfolio. Its screens share
+"Real Talk display / My original display" switch, Add a property and Import portfolio. Tapping a property opens its deal card; Create a deal card builds one from
+the numbers in My doors (`src/lib/doors/houseCard.js`), and its shared link leaves out the address. Its screens share
 the one address (`?add=choose`, `?add=new`, `?import=file`, `?edit=`, `?expenses=`). Optimize my portfolio
 (`/portfolio/optimize`) is open to everyone during the beta. Talk to a professional
 (`/portfolio/consult`) is built and switched off. Squad invite counts now show on the Deal funnel tab.
