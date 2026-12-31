@@ -106,6 +106,13 @@ Source of the requirements: the Claude Doc "Real Talk Real Estate — App Build 
 
 **Still to do:** pros (agent, lender, contractor, manager) get the "pro disclosure" label on their profile and posts, per Our promise. That needs the role on the public profile, which is a separate decision from the private answers.
 
+**About me on the profile (December 31, 2026).** Members fill in About me, properties owned, asset classes, interests and profession on `/me/profile`. The answers sit in the browser (`rt-about`, `src/lib/profile/about.js`), so only the member sees them until the server does this:
+
+- `PUT /api/v1/me/profile` accepts `about: { text, owned, assets, interests, profession }`, and `/me/profile` and `/profiles/{handle}` return it. `text` is 600 characters at most, `owned` is a whole number or null, and the ids are the ones in `about.js`. `profession` is `none`, `agent`, `lender`, `insurance` or `manager`.
+- Refuse `about` with no `profession`. The badge and label on `/profile/{handle}` appear as soon as the server returns it.
+- Send `about` from `saveAbout` once the server stores it, and add the badge to posts and replies.
+- `GET /members/recent` (section 13) puts the newest members first in Members near you on the dashboard. Returning `location` from `GET /people` too would save a profile lookup for each person there.
+
 ## 5. Deal Funnel and My Vault
 
 **Website:**
@@ -806,6 +813,24 @@ Everything runs in the browser from the member's own numbers, plus `GET /portfol
 
 Set `CONSULT_WEBHOOK_URL` on Railway to where requests should go, then set `consult: true`. Without the URL the form says it was not sent. Add `/portfolio/consult` to `PAGES` in `scripts/check-pages.js`.
 
+## Member messages (December 31, 2026)
+
+**Website:** `/messages` and `/messages/{handle}` (`src/lib/messages/*`), with a Message button on profiles and People. David's decision: any signed-in member can message any other right away, with no request step. The `messages` flag is off, so the live site hides all of it. `pnpm dev` shows sample chats kept in the browser tab, and nothing is sent.
+
+**Endpoints, all signed in:**
+
+- `GET /api/v1/me/conversations` returns `{ conversations: [{ handle, display_name, avatar_url, profession, unread, blocked, last }] }`. `last` is a message or null.
+- `GET /api/v1/me/conversations/{handle}/messages?limit=100` returns `{ messages: [{ id, mine, body, share, created_at }] }`, oldest first, the newest 100.
+- `POST` to the same path with `{ body, share }` returns 201 `{ message }`. `body` is 2,000 characters at most and may be empty only when `share` is set.
+- `share` is null or `{ kind: 'deal', title, sub, value, image, href }`. Accept `href` only when it starts with `/analyze/`, and `image` only as http or https.
+- `POST /api/v1/me/conversations/{handle}/read` clears the unread count.
+- `PUT` and `DELETE /api/v1/me/blocks/{handle}`. A blocked member's messages are refused with an error that doesn't say they were blocked.
+- Report uses `POST /api/v1/reports` with `target_kind: 'profile'` (section 2).
+
+**Before it opens to everyone:** rate limits on messages and on new chats per day, the new-account link hold and pitch checks from section 2, and deletion of a member's messages with their account. Only the two people in a chat may read it, so decide what a moderator sees when a chat is reported and say so in the privacy policy.
+
+**Turn on:** `messages: true` in `src/lib/features.js`, together with `reports: true`.
+
 ## Design system changes (Jason's `systems/design`)
 
 The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:
@@ -816,6 +841,7 @@ The project rules say not to edit the synced copies in `src/lib/components`. The
 - **Footer:** a disclosure line slot. Today `src/lib/SiteDisclosure.svelte` sits under the footer.
 - **MastheadAccount (account menu):**
   - "My Vault" as a menu item
+  - Notifications and Messages with red counts, on phones too. Today `src/lib/AccountMenu.svelte` opens in place of the built-in menu
   - the bell shown for every signed-in member, fed by `unread_count`. Today it only shows in the never-used `subscriber` mode.
 - **CalculatorShare (share sheet):** a "Share as image" option. Today it's a button beside Review my deal.
 - **CategoryTabs:** icons for the new channels (section 8).

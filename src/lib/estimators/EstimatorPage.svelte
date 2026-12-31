@@ -55,7 +55,7 @@
 
 <Seo title={tool.name} description={tool.about} />
 
-<main class="estimator-page with-estimators">
+<main class="estimator-page with-side-tabs">
 	<EstimatorTabs active={tool.id} />
 	<div class="estimator">
 		<header class="estimator__head">

@@ -99,7 +99,7 @@ function alertDue() {
 	now = Date.now();
 	for (const r of list.filter((r) => !r.done && !r.alerted && time(r) <= now)) {
 		change(r.id, { alerted: true });
-		notify(`Reminder: ${r.title}`, { icon: 'bell', href: r.href || '/me/profile' });
+		notify(`Reminder: ${r.title}`, { icon: 'bell', href: r.href || '/me/notifications' });
 		if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
 			try {
 				new Notification('RealTalk reminder', {

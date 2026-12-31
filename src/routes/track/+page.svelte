@@ -1,5 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { useClerkContext } from 'svelte-clerk';
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
@@ -7,17 +9,18 @@
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
-	import AddPropertyForm from '#lib/components/AddPropertyForm/AddPropertyForm.svelte';
+	import AddPropertySheet from '#lib/vault/AddPropertySheet.svelte';
 	import DealsSheet from '#lib/vault/DealsSheet.svelte';
 	import ReminderList from '#lib/vault/ReminderList.svelte';
-	import { lookupProperty } from '#lib/listings/data.js';
+	import ReminderSheet from '#lib/vault/ReminderSheet.svelte';
+	import { canSave, SIGN_UP_HREF } from '#lib/calculators/savedProperties.js';
 	import {
-		canSave,
-		saveProperty,
-		SIGN_UP_HREF,
-		tidyAddress
-	} from '#lib/calculators/savedProperties.js';
-	import { listDeals, onDealChange, trackResult, untrackedResults } from '#lib/vault/deals.js';
+		getDeal,
+		listDeals,
+		onDealChange,
+		trackResult,
+		untrackedResults
+	} from '#lib/vault/deals.js';
 	import TrackRecord from './TrackRecord.svelte';
 	import WatchTable from './WatchTable.svelte';
 
@@ -35,6 +38,7 @@
 	let adding = $state(false);
 	let filter = $state('all');
 	let openId = $state('');
+	let reminding = $state(null);
 
 	const member = $derived(mounted && canSave(!!ctx.auth.userId));
 	const counted = (f) => deals.filter((d) => f.stages.includes(d.stage)).length;
@@ -44,35 +48,20 @@
 	);
 
 	const opened = $derived(deals.find((d) => d.id === openId) ?? null);
-	const closeDetails = () => (openId = '');
+	const asked = $derived(page.url.searchParams.get('home') ?? '');
+
+	$effect(() => {
+		if (asked) openId = asked;
+	});
+
+	function closeDetails() {
+		openId = '';
+		if (asked) goto('/track', { replace: true, reset: false });
+	}
 
 	function refresh() {
 		deals = listDeals();
 		recent = untrackedResults();
-	}
-
-	function fullAddress(found) {
-		const region = [found.state, found.zipCode].filter(Boolean).join(' ');
-		return tidyAddress(
-			[found.address || found.title, found.city, region].filter(Boolean).join(', ')
-		);
-	}
-
-	function addProperty(found) {
-		saveProperty({
-			address: fullAddress(found),
-			price: found.price ? String(found.price) : '',
-			rent: found.rentEstimate ? String(found.rentEstimate) : '',
-			image: found.imageUrl ?? '',
-			details: {
-				bedrooms: found.bedrooms,
-				bathrooms: found.bathrooms,
-				squareFeet: found.squareFeet,
-				propertyType: found.propertyType
-			}
-		});
-		adding = false;
-		refresh();
 	}
 
 	onMount(() => {
@@ -141,6 +130,7 @@
 							onclick={() => {
 								trackResult(result);
 								refresh();
+								reminding = getDeal(`result:${result.at}`);
 							}}>Add to Watchlist</Button
 						>
 					</div>
@@ -159,18 +149,8 @@
 	{/if}
 </Sheet>
 
-<Sheet bind:open={adding} placement="center" label="Add a property">
-	<div class="track__dialog">
-		<SheetHeader title="Add a property" onclose={() => (adding = false)} />
-		<AddPropertyForm
-			plain
-			cancelLabel="Cancel"
-			onlookup={lookupProperty}
-			onsave={addProperty}
-			oncancel={() => (adding = false)}
-		/>
-	</div>
-</Sheet>
+<AddPropertySheet bind:open={adding} onadded={refresh} />
+<ReminderSheet bind:home={reminding} />
 
 <style>
 	.track {

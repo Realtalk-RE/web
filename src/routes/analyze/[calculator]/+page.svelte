@@ -80,6 +80,7 @@
 	import AllFields from '../AllFields.svelte';
 	import QuickCalc from '../QuickCalc.svelte';
 	import EstimatorTabs from '#lib/estimators/EstimatorTabs.svelte';
+	import SideTabs from '#lib/SideTabs.svelte';
 	import { keepSuggestion } from '#lib/calculators/keepSuggestion.js';
 	import { showsResultBar } from '#lib/calculators/resultBar.js';
 	import { marketRates } from '#lib/calculators/marketLookup.js';
@@ -287,7 +288,27 @@
 		.map((c) => ({ id: c.id, label: c.name, icon: c.icon }));
 	const dealSteps = TAB_IDS.flatMap((id) => findCalculator(id)?.steps ?? []);
 	const tabs = $derived(TAB_IDS.includes(data.id) ? dealTabs : []);
-	const pickTab = (id) => goto(`/analyze/${id}`, { reset: false });
+	let quickCalc = $state();
+	let sideTabs = $state();
+	const linkedTab = $derived(page.url.searchParams.get('method'));
+	const activeTab = $derived(
+		quick ? method || (TAB_IDS.includes(linkedTab) ? linkedTab : data.id) : data.id
+	);
+	const sideTopics = $derived(
+		tabs.map((tab) => ({
+			...tab,
+			href:
+				quick && tab.id !== calculator.id
+					? `/analyze/cash-flow?method=${tab.id}`
+					: `/analyze/${tab.id}`
+		}))
+	);
+	function followTab(event, tab) {
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		if (quick) quickCalc?.pickTab(tab.id);
+		else goto(tab.href, { reset: false });
+	}
 	let subTo = $state(false);
 	let adu = $state(false);
 	let bedroom = $state(false);
@@ -733,10 +754,18 @@
 <div
 	class="calculator"
 	class:calculator--rehab={data.id === 'rehab'}
-	class:with-estimators={data.id === 'rehab'}
+	class:with-side-tabs={data.id === 'rehab' || tabs.length > 0}
 >
 	{#if data.id === 'rehab'}
 		<EstimatorTabs active="rehab" />
+	{:else if tabs.length}
+		<SideTabs
+			topics={sideTopics}
+			active={activeTab}
+			label="Calculators"
+			onfollow={followTab}
+			bind:side={sideTabs}
+		/>
 	{/if}
 	{#if deal && stepping}
 		<div class="calculator__deal calculator__deal--top">
@@ -750,6 +779,8 @@
 	{/if}
 	{#if quick}
 		<QuickCalc
+			bind:this={quickCalc}
+			tabsEl={sideTabs}
 			{calculator}
 			bind:values
 			bind:method
@@ -783,9 +814,6 @@
 				sourcesHref={calculator.sources ? '#where-from' : '/trust'}
 				bar={showsResultBar(calculator.id)}
 				locked={!!gate}
-				{tabs}
-				tab={calculator.id}
-				ontab={pickTab}
 			>
 				{#snippet upsell()}
 					<Paywall

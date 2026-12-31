@@ -1,14 +1,8 @@
 <script>
 	import PriceSlider from './PriceSlider.svelte';
 	import MakeItWork from './MakeItWork.svelte';
-	import { canMakeItWork, offersWork } from '#lib/calculators/makeItWork.js';
-	import {
-		dealReturn,
-		dealWorks,
-		meetsGoal,
-		returnNow,
-		ruleFor
-	} from '#lib/calculators/priceSlider.js';
+	import { canMakeItWork } from '#lib/calculators/makeItWork.js';
+	import { dealReturn, dealWorks, meetsGoal, ruleFor } from '#lib/calculators/priceSlider.js';
 
 	let {
 		calculator,
@@ -29,9 +23,6 @@
 	const sharesGoal = $derived(fixable && calculator.id !== 'flip');
 	const rule = $derived(
 		sharesGoal ? (goal === null ? '' : `earn ${goal}% on price alone`) : ruleFor(calculator)
-	);
-	const offered = $derived(
-		!startsElsewhere && offersWork(returnNow(calculator, values), dealWorks(calculator, values))
 	);
 	const works = (calc, next) => (sharesGoal ? meetsGoal(calc, next, goal) : dealWorks(calc, next));
 </script>
@@ -55,7 +46,7 @@
 			bind:target={goal}
 			{elite}
 			{runs}
-			{offered}
+			offered={!startsElsewhere}
 		/>
 	{/if}
 </div>

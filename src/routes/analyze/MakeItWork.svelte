@@ -20,8 +20,10 @@
 		want,
 		waysFor,
 		triesUsed,
-		useTry
+		useTry,
+		workLabel
 	} from '#lib/calculators/makeItWork.js';
+	import { dealWorks, returnNow } from '#lib/calculators/priceSlider.js';
 	import { PLAN_QUESTIONS, hasPlan, makePlan } from '#lib/calculators/makeItWorkPlan.js';
 
 	let {
@@ -61,6 +63,9 @@
 
 	const growthNow = $derived(Number(cleanNumber(growth)) || SUGGESTED_GROWTH);
 	const now = $derived(standing(calculator, original ?? values, { growth: growthNow }));
+	const title = $derived(
+		workLabel(returnNow(calculator, original ?? values), dealWorks(calculator, original ?? values))
+	);
 	const left = $derived(Math.max(0, FREE_TRIES - used));
 	const tryWord = (n) => `${n} free ${n === 1 ? 'try' : 'tries'}`;
 
@@ -194,7 +199,7 @@
 			{:else}
 				<Icon name="lock" size={20} />
 			{/if}
-			Make it work!
+			{title}
 		</Button>
 		{#if !elite}
 			<Tag
@@ -212,7 +217,7 @@
 			<span class="miw__badge"><Icon name="sliders" size={20} stroke={1.75} /></span>
 			<div class="miw__words">
 				<h2 id="miw-title">
-					Make it work!
+					{title}
 					{#if elite}
 						<span class="miw__tier">Elite</span>
 					{:else}

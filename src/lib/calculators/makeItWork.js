@@ -65,9 +65,8 @@ const SOLVABLE = {
 	commercial: { rent: 'rent', yearly: true, term: 'amort' }
 };
 
-export const WORK_BELOW = 2;
-export const offersWork = (percent, works) =>
-	Number.isFinite(percent) ? Math.round(percent * 10) / 10 < WORK_BELOW : !works;
+export const workLabel = (percent, works) =>
+	(Number.isFinite(percent) ? percent > 0 : works) ? 'Make it better!' : 'Make it work!';
 
 export const canMakeItWork = (c) => !!c && (c.id in SOLVABLE || isFlip(c) || isBrrrr(c));
 const isFlip = (c) => c?.id === 'flip';

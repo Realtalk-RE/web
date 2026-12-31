@@ -1,6 +1,6 @@
 import { STATES } from '#lib/learn/markets/quiz.js';
 import { placeFor, places } from '#lib/places/places.js';
-import { mentionsWholeWord, placeLabelled } from '#lib/places/resolve.js';
+import { mentionsWholeWord, placeLabelled, placesIn } from '#lib/places/resolve.js';
 
 export const NEAR_MILES = 100;
 const EARTH_RADIUS_MILES = 3959;
@@ -30,13 +30,23 @@ function withStateCode(text) {
 	return code ? `${name}, ${code.toUpperCase()}` : text;
 }
 
+function inMetro(label) {
+	const name = label.split(',')[0].trim().toLowerCase();
+	const metro = placesIn(label).find(
+		(place) =>
+			place.state === stateOf(label) &&
+			place.mentions.some((mention) => mention.toLowerCase() === name)
+	);
+	return metro ? { ...cityOf(metro), label } : null;
+}
+
 export function resolveCity(text) {
 	const label = withStateCode(tidy(text)).slice(0, CITY_LIMIT);
 	if (!label) return null;
 	const exact = placeLabelled(label);
 	if (exact) return cityOf(exact);
 	const free = { label, center: null, timeZone: '' };
-	if (stateOf(label)) return free;
+	if (stateOf(label)) return inMetro(label) ?? free;
 	const named = places.find((place) => nameOf(place.place) === label.toLowerCase());
 	const found =
 		named ?? placeFor(label) ?? places.find((place) => mentionsWholeWord(label, [place.name]));

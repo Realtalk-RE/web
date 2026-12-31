@@ -51,6 +51,8 @@ const PAGES = [
 	'/me/profile',
 	'/me/profile?tab=doors',
 	'/membership',
+	'/messages',
+	'/messages/sample_agent',
 	'/mentorship',
 	'/people',
 	'/podcasts',

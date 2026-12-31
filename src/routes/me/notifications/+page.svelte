@@ -6,6 +6,11 @@
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
+	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
+	import { MESSAGING, messages } from '#lib/messages/messages.svelte.js';
+	import Icon from '#lib/components/Icon/Icon.svelte';
+	import ListRow from '#lib/components/ListRow/ListRow.svelte';
+	import ReminderList from '#lib/vault/ReminderList.svelte';
 	import { signInHref } from '#lib/auth';
 	import * as api from '#lib/forums/api.js';
 	import { clearAlerts } from '#lib/forums/alerts.svelte.js';
@@ -37,6 +42,23 @@
 
 <main class="alerts">
 	<h1 class="alerts__title">Notifications</h1>
+	{#if !ctx.isLoaded || ctx.auth.userId}
+		<div class="alerts__reminders">
+			<ReminderList id="reminders" limit={200} hideWhenEmpty={false} />
+			{#if MESSAGING}
+				<ListRow
+					title="Messages"
+					sub={messages.unread ? `${messages.unread} unread` : 'Chat with other members'}
+					href="/messages"
+					divider={false}
+				>
+					{#snippet leading()}<Icon name="chat" size={20} />{/snippet}
+					{#snippet trailing()}<Icon name="chevron-right" size={16} />{/snippet}
+				</ListRow>
+			{/if}
+		</div>
+		<div class="alerts__head"><SectionHead title="From other members" /></div>
+	{/if}
 	{#if !ctx.isLoaded || (ctx.auth.userId && loading)}
 		<SkeletonGroup label="Loading notifications">
 			<ul class="alerts__list">
@@ -96,6 +118,12 @@
 		line-height: var(--rt-display-line);
 		font-weight: var(--rt-display-weight);
 		letter-spacing: var(--rt-display-tracking);
+	}
+	.alerts__reminders {
+		margin-bottom: var(--rt-space-6);
+	}
+	.alerts__head {
+		margin-bottom: var(--rt-space-3);
 	}
 	.alerts__note {
 		color: var(--rt-ink-2);

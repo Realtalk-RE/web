@@ -285,12 +285,18 @@ test('the rent estimator finds the rent without asking for rentals', async ({ pa
 	await expect(page.getByText(/Check the ZIP code/)).toBeVisible();
 });
 
-for (const path of ['/estimators/rent', '/estimators/arv', '/analyze/rehab']) {
-	test(`the estimators are a left column on desktop and a top row on a phone at ${path}`, async ({
+for (const [name, path, count, first] of [
+	['Estimators', '/estimators/rent', 7],
+	['Estimators', '/estimators/arv', 7],
+	['Estimators', '/analyze/rehab', 7],
+	['Calculators', '/analyze/cash-flow', 9, '.quick__pad'],
+	['Calculators', '/analyze/short-term', 9]
+]) {
+	test(`the ${name} choices are a left column on desktop and a top row on a phone at ${path}`, async ({
 		page
 	}) => {
-		const nav = page.getByRole('navigation', { name: 'Estimators' });
-		const title = page.getByRole('heading', { level: 1 });
+		const nav = page.getByRole('navigation', { name, exact: true });
+		const title = first ? page.locator(first) : page.getByRole('heading', { level: 1 });
 		const boxes = () =>
 			nav
 				.getByRole('link')
@@ -301,7 +307,7 @@ for (const path of ['/estimators/rent', '/estimators/arv', '/analyze/rehab']) {
 			await page.setViewportSize({ width, height: 900 });
 			await open(page, path);
 			const links = await boxes();
-			expect(links).toHaveLength(7);
+			expect(links).toHaveLength(count);
 			for (const [i, link] of links.entries()) {
 				expect(link.x).toBeCloseTo(links[0].x, 0);
 				if (i) expect(link.top).toBeGreaterThanOrEqual(links[i - 1].bottom);
