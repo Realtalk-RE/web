@@ -12,6 +12,7 @@ const SECTION_TASKS = {
 	map: 'Look up the city you know best. Do the numbers match what you see there?',
 	learn: 'Start one lesson and finish it. Tell us where you got bored or lost.',
 	podcasts: 'Open one thing and play it or read it. Go back and pick another.',
+	blog: 'Open one article and one episode. Was the right one easy to find?',
 	events: 'Find an event you’d go to. Tap Going, then change the filters.',
 	macro: 'Read the page. Tell us which number you didn’t understand.'
 };
@@ -26,7 +27,14 @@ const PAGE_TASKS = {
 	'/analyze/build-a-portfolio': 'Add two homes and change one. Do the totals follow?',
 	'/analyze/saved': 'Save a result in any calculator. Find it here and open it again.',
 	'/analyze/rehab': 'Price a kitchen or a roof you’ve paid for. How far off are we?',
-	'/me/profile?tab=doors': 'Add a home you own. Edit the rent. Check the totals.',
+	'/estimators/arv': 'Price a home you know after repairs. Does the value sound right?',
+	'/estimators/expenses': 'Try your own ZIP code. Are the yearly bills close?',
+	'/estimators/closing-costs': 'Try a home you closed on. How far off are we?',
+	'/estimators/capex': 'Add a roof or a furnace you own. Is the yearly amount fair?',
+	'/estimators/utilities': 'Try your own ZIP code. Is the bill close to yours?',
+	'/blog': 'Open one article and one episode. Was the right one easy to find?',
+	'/blog?tab=podcasts': 'Play one episode, then find your way back to the list.',
+	'/portfolio': 'Add a home you own. Edit the rent. Check the totals.',
 	'/services': 'Which one would you pay for? Which one makes no sense?',
 	'/wishlist': 'Add what you want in a home, change it and share it.',
 	'/live': 'Open the room. Is it clear when the next show is?',

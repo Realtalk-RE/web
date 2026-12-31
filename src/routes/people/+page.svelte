@@ -19,7 +19,13 @@
 	import PersonCard from '#lib/people/PersonCard.svelte';
 	import PersonRow from '#lib/people/PersonRow.svelte';
 	import PlacePicker from '#lib/people/PlacePicker.svelte';
-	import { findCities, findPeople, loadPeople, loadRecentPosts } from '#lib/people/data.js';
+	import {
+		findCities,
+		findPeople,
+		loadFounder,
+		loadPeople,
+		loadRecentPosts
+	} from '#lib/people/data.js';
 	import {
 		FOLLOWING,
 		FOR_YOU,
@@ -50,6 +56,7 @@
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
 
+	let founder = $state(null);
 	let pool = $state([]);
 	let found = $state([]);
 	let complete = $state(false);
@@ -143,6 +150,7 @@
 			deals = listDeals();
 			load();
 			loadPosts();
+			loadFounder().then((loaded) => (founder = loaded));
 		});
 	});
 
@@ -188,6 +196,7 @@
 		if (!signedIn) return goto(signInHref(page.url.pathname + page.url.search));
 		const mark = (isFollowing) => {
 			const change = (p) => (p.handle === person.handle ? { ...p, isFollowing } : p);
+			founder = founder && change(founder);
 			pool = pool.map(change);
 			found = found.map(change);
 		};
@@ -274,6 +283,16 @@
 					{#snippet action()}<Button onclick={load}>Try again</Button>{/snippet}
 				</EmptyState>
 			{:else if browsing}
+				{#if founder}
+					<section class="people__part" aria-label="Meet David">
+						<SectionHead title="Meet David" />
+						<PersonCard
+							person={founder}
+							mine={founder.handle === me.handle}
+							onfollow={toggleFollow}
+						/>
+					</section>
+				{/if}
 				<div class="people__leaders">
 					{@render leaders(
 						'Most followed',

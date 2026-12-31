@@ -13,6 +13,7 @@ export const SECTIONS = [
 	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'mic' },
+	{ id: 'blog', label: 'Blog', href: '/blog', icon: 'book' },
 	{ id: 'events', label: 'Events', href: '/events', icon: 'calendar' },
 	{ id: 'macro', label: 'Macro', href: '/macro', icon: 'globe' }
 ];
@@ -38,12 +39,23 @@ export const MAP_TABS = [
 export const ESTIMATORS = [
 	{ id: 'estimates', label: 'Estimates', href: '/estimators', icon: 'chart' },
 	{ id: 'rent', label: 'Rent estimator', short: 'Rent', href: '/estimators/rent', icon: 'home' },
-	{ id: 'rehab', label: 'Rehab estimator', short: 'Rehab', href: '/analyze/rehab', icon: 'receipt' }
+	{
+		id: 'rehab',
+		label: 'Rehab estimator',
+		short: 'Rehab',
+		href: '/analyze/rehab',
+		icon: 'receipt'
+	},
+	{ id: 'arv', label: 'ARV estimator', short: 'ARV', href: '/estimators/arv', icon: 'tag' },
+	{ id: 'expenses', label: 'Expenses', href: '/estimators/expenses', icon: 'currency-dollar' },
+	{ id: 'closing-costs', label: 'Closing costs', href: '/estimators/closing-costs', icon: 'bank' },
+	{ id: 'capex', label: 'Capex', href: '/estimators/capex', icon: 'wrench' },
+	{ id: 'utilities', label: 'Utilities', href: '/estimators/utilities', icon: 'waves' }
 ];
 
 export const FUNNEL_TABS = [
-	{ id: 'pipeline', label: 'Deal pipeline', href: '/deals', icon: 'grid' },
-	{ id: 'my-doors', label: 'My doors', href: '/me/profile?tab=doors', icon: 'home' },
+	{ id: 'pipeline', label: 'My pipeline', href: '/deals', icon: 'grid' },
+	{ id: 'my-doors', label: 'My doors', href: '/portfolio', icon: 'home' },
 	{ id: 'services', label: 'Support services', href: '/services', icon: 'briefcase' },
 	{ id: 'watchlist', label: 'Watchlist', href: '/watchlist', icon: 'eye' }
 ];
@@ -74,13 +86,13 @@ const MENU_ITEMS = {
 	],
 	estimators: ESTIMATORS.map(({ label, href }) => ({ label, href })),
 	doors: [
-		{ label: 'Deal pipeline', href: '/deals' },
+		{ label: 'My pipeline', href: '/deals' },
 		...DEAL_STAGES.map((stage) => ({
 			label: stage.label,
 			href: `/deals/stage/${stage.id}`,
 			step: true
 		})),
-		{ label: 'My doors', href: '/me/profile?tab=doors' },
+		{ label: 'My doors', href: '/portfolio' },
 		{ label: 'Support services', href: '/services' },
 		{ label: 'Wishlist', href: '/wishlist' }
 	],
@@ -113,6 +125,10 @@ const MENU_ITEMS = {
 		{ label: 'Freebies', href: '/podcasts?tab=freebies' },
 		{ label: 'The Greene Room (live)', href: '/live' },
 		{ label: 'Behind the Shine', href: '/behind-the-shine' }
+	],
+	blog: [
+		{ label: 'Articles', href: '/blog' },
+		{ label: 'Podcast episodes', href: '/blog?tab=podcasts' }
 	]
 };
 
@@ -120,7 +136,7 @@ const within = (path, root) => path === root || path.startsWith(`${root}/`);
 
 export function activeSection(path) {
 	if (path === '/' || within(path, '/news') || within(path, '/topics')) return 'feed';
-	if (['/doors', '/deals', '/services'].some((root) => within(path, root))) {
+	if (['/doors', '/deals', '/services', '/portfolio'].some((root) => within(path, root))) {
 		return 'doors';
 	}
 	if (within(path, '/estimators') || within(path, '/analyze/rehab')) return 'estimators';
@@ -131,7 +147,7 @@ export function activeSection(path) {
 export const PAGES = {
 	map: { label: 'Map', href: '/map' },
 	research: { label: 'Research markets', href: '/map/markets' },
-	doors: { label: 'My doors', href: '/me/profile?tab=doors' },
+	doors: { label: 'My doors', href: '/portfolio' },
 	guides: { label: 'Free guides', href: '/guides' },
 	ask: { label: 'Ask David', href: '/ask' },
 	prices: { label: 'What did you pay?', href: '/prices' },
@@ -146,6 +162,10 @@ export const PAGES = {
 	promise: { label: 'Our promise', href: '/promise' },
 	companies: { label: 'Our companies', href: '/podcasts?tab=partners' }
 };
+
+export function profilePath(handle) {
+	return handle ? `/profile/${encodeURIComponent(handle)}` : '/me/profile';
+}
 
 export function withInviteCount(sections, count) {
 	if (!count) return sections;
@@ -217,10 +237,6 @@ export function moreLinks({ feedback = null } = {}) {
 		PAGES.terms,
 		PAGES.privacy
 	];
-}
-
-export function profilePath(handle) {
-	return handle ? `/profile/${encodeURIComponent(handle)}` : '/me/profile';
 }
 
 export const MENU = SECTIONS.filter((s) => MENU_ITEMS[s.id]).map((s) => ({

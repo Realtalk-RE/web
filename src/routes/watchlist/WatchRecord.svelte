@@ -79,7 +79,7 @@
 	const market = $derived(deal.market ?? 'on');
 	const contact = $derived(deal.contact);
 	const who = $derived(
-		contact?.name || (contact ? ROLE_NAMES[contact.role].toLowerCase() : 'the contact')
+		contact?.name || (contact && ROLE_NAMES[contact.role]?.toLowerCase()) || 'the contact'
 	);
 	const followUps = $derived(reminders.forDeal(deal.id));
 	const due = $derived(reminders.due.filter((r) => r.dealId === deal.id));
@@ -232,7 +232,7 @@
 			<ListRow
 				title="Contact"
 				sub={contact
-					? `${contact.name || 'No name yet'} · ${ROLE_NAMES[contact.role]}`
+					? [contact.name || 'No name yet', ROLE_NAMES[contact.role]].filter(Boolean).join(' · ')
 					: 'Add an agent or owner'}
 				divider={false}
 				onclick={() => show('contact')}
@@ -351,7 +351,10 @@
 					</div>
 				</form>
 			{:else if contact}
-				<span><b>{contact.name || 'No name yet'}</b> · {ROLE_NAMES[contact.role]}</span>
+				<span
+					><b>{contact.name || 'No name yet'}</b>{#if contact.role}
+						· {ROLE_NAMES[contact.role]}{/if}</span
+				>
 				<div class="rec__row">
 					{#if contact.phone}
 						<Button variant="tint" size="compact" href="tel:{digits(contact.phone)}">Call</Button>

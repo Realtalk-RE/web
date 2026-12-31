@@ -97,3 +97,15 @@ export function verdictBanner(id, summary, good) {
 	if (!lines) lines = [summary.label, summary.note ?? ''];
 	return { good, headline: lines[0], detail: lines[1] };
 }
+
+const LOAN_ROWS = new Set(['Mortgage', 'Loan payments']);
+
+export function monthlyCosts(summary) {
+	const rows = summary?.rows ?? [];
+	if (!rows.some((row) => row.lead) || rows.some((row) => row.display)) return null;
+	const costs = rows.filter(
+		(row) => !row.lead && !row.total && row.label !== 'Net operating income'
+	);
+	if (!costs.some((row) => LOAN_ROWS.has(row.label))) return null;
+	return costs.reduce((sum, row) => sum + row.amount, 0);
+}

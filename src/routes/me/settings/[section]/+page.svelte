@@ -19,6 +19,7 @@
 	import SettingsList from '#lib/components/SettingsList/SettingsList.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { viewportVariant } from '#lib/viewport.svelte.js';
+	import { setTheme, theme } from '#lib/theme.svelte.js';
 	import { sectionIds } from './sections.js';
 
 	const ctx = useClerkContext();
@@ -304,6 +305,15 @@
 					label: 'Two-step sign-in',
 					sub: 'A code each time you sign in on a new device',
 					onclick: openProfile
+				},
+				{
+					id: 'dark-mode',
+					kind: 'toggle',
+					icon: 'sliders',
+					label: 'Dark mode',
+					sub: 'Saved in this browser',
+					checked: theme.name === 'dark',
+					onchange: (on) => setTheme(on ? 'dark' : 'light')
 				},
 				{
 					id: 'sign-out',

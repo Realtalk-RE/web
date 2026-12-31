@@ -31,7 +31,8 @@ const EMPTY = { members: [], sent: [], received: [], joined: [] };
 
 async function openSquad(page, size, squad, theme = 'light') {
 	await page.setViewportSize(size);
-	await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.addInitScript((name) => localStorage.setItem('rt-theme', name), theme);
 	await visitAsMember(page);
 	const removed = [];
 	await page.route('**/api/v1/squad**', (route) => route.fulfill({ json: squad }));

@@ -102,7 +102,7 @@ const PROMOS = [
 		emoji: '🏡',
 		label: 'Coast to Coast',
 		tone: 'gold',
-		text: 'Book a featured stay direct with Coast to Coast Getaways. A David Greene company.',
+		text: 'Book a featured stay direct with Coast to Coast Getaways.',
 		href: 'https://coasttocoastgetaways.com',
 		external: true
 	},

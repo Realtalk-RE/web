@@ -21,7 +21,7 @@ export const ZILLOW_ZIP_FILES = {
 
 export const ZILLOW_KEYS = Object.keys(ZILLOW_ZIP_FILES);
 
-export function parseZillowZip(text) {
+export function parseZillowZip(text, roundTo = 100) {
 	const lines = text.split(/\r?\n/).filter(Boolean);
 	const head = splitRow(lines[0]);
 	const zipAt = head.indexOf('RegionName');
@@ -35,7 +35,7 @@ export function parseZillowZip(text) {
 		for (let i = row.length - 1; i >= Math.max(firstDate, head.length - 3); i--) {
 			const value = Number(row[i]);
 			if (row[i] !== '' && value > 0) {
-				values[zip] = Math.round(value / 100) * 100;
+				values[zip] = Math.round(value / roundTo) * roundTo;
 				if (head[i] > month) month = head[i];
 				break;
 			}

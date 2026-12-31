@@ -8,6 +8,7 @@
 	import ListRow from '#lib/components/ListRow/ListRow.svelte';
 	import SiteGraph from '#lib/components/SiteGraph/SiteGraph.svelte';
 	import { signInHref } from '#lib/auth';
+	import { theme } from '#lib/theme.svelte.js';
 	import { sitePaths, parentPath } from '#lib/sitemap.js';
 	import { trafficSummary } from '#lib/traffic.js';
 
@@ -116,13 +117,15 @@
 	{:else}
 		<div class="admin">
 			<div class="admin__graph">
-				<SiteGraph
-					nodes={graph.nodes}
-					links={graph.links}
-					{selected}
-					onselect={pick}
-					label="Site map: {count(graph.nodes.length)} pages, {count(total)} views"
-				/>
+				{#key theme.name}
+					<SiteGraph
+						nodes={graph.nodes}
+						links={graph.links}
+						{selected}
+						onselect={pick}
+						label="Site map: {count(graph.nodes.length)} pages, {count(total)} views"
+					/>
+				{/key}
 			</div>
 			<aside class="admin__panel" aria-label="Page details">
 				{#if chosen}

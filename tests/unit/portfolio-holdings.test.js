@@ -13,7 +13,6 @@ const {
 	homeImageOf,
 	metricsOf,
 	money,
-	phoneListOf,
 	plainPercent,
 	portfolioSeries,
 	signed,
@@ -277,23 +276,6 @@ const holding = (title, changes) => {
 		metrics: metricsOf(source, NOW)
 	};
 };
-const list = [
-	holding('Low', { monthly_rent: 500, value: 900_000 }),
-	holding('Unknown', { monthly_rent: 3_000, value: 0 }),
-	holding('Underwater', { monthly_rent: 2_000, value: 100_000, loan_balance: 150_000 })
-];
-
-test('the phone list shows cash flow, highest first', () => {
-	const phone = phoneListOf(list);
-	assert.deepEqual(
-		phone.rows.map((r) => r.title),
-		['Unknown', 'Underwater', 'Low']
-	);
-	assert.equal(phone.note, 'Sorted by cash flow, high to low');
-	assert.equal(phone.rows[0].detail, '+$2,000/mo');
-	assert.equal(phone.rows[0].value, '—');
-});
-
 test('multi-door homes get the duplex picture, the rest the ranch', () => {
 	assert.equal(homeImageOf('duplex'), '/design/homes/indy-duplex.svg');
 	assert.equal(homeImageOf('multifamily'), '/design/homes/indy-duplex.svg');
@@ -311,10 +293,15 @@ test('ties and unknowns sort by name whatever the input order', () => {
 });
 
 test('the table note names the sorted column and direction', () => {
-	assert.equal(sortNote({ key: 'value', dir: 'desc' }), 'Sorted by Value, high to low');
-	assert.equal(sortNote({ key: 'cashFlow', dir: 'asc' }), 'Sorted by Cash flow / mo, low to high');
-	assert.equal(sortNote({ key: 'title', dir: 'asc' }), 'Sorted by property, A to Z');
-	assert.equal(sortNote({ key: 'title', dir: 'desc' }), 'Sorted by property, Z to A');
+	const columns = [
+		{ key: 'value', label: 'Property value' },
+		{ key: 'cashFlow', label: 'Cash flow' }
+	];
+	const note = (key, dir) => sortNote({ key, dir }, columns);
+	assert.equal(note('value', 'desc'), 'Sorted by property value, high to low');
+	assert.equal(note('cashFlow', 'asc'), 'Sorted by cash flow, low to high');
+	assert.equal(note('title', 'asc'), 'Sorted by property, A to Z');
+	assert.equal(note('title', 'desc'), 'Sorted by property, Z to A');
 });
 
 test('a single property headline needs no coverage counts', () => {

@@ -271,3 +271,76 @@ test('removing one activity line keeps the rest after a reload', async ({ page }
 	await expect(page.getByText('Followed a sample')).toBeVisible();
 	await expect(page.getByText('Saved a sample')).toHaveCount(0);
 });
+
+async function saveReminder(page) {
+	await page.addInitScript(() => {
+		localStorage.setItem(
+			'rt_reminders',
+			JSON.stringify([
+				{
+					id: 'sample-reminder',
+					title: 'Call the sample lender',
+					place: 'Sample home',
+					href: '/watchlist',
+					at: '2026-12-01T16:00:00Z',
+					done: false,
+					alerted: true
+				}
+			])
+		);
+	});
+}
+
+test('the profile picture opens the member’s profile with reminders showing', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await mockProfile(page);
+	await saveReminder(page);
+	await page.goto('/');
+	const header = page.locator('.site-header--desktop');
+	await expect(header.getByRole('button', { name: 'Notifications, 1 new' })).toBeVisible();
+
+	await header.getByRole('button', { name: 'Your account' }).click();
+	await page.getByRole('menuitem', { name: 'Visit profile' }).click();
+	await expect(page).toHaveURL(/\/me\/profile$/);
+	const list = page.getByRole('region', { name: 'Your reminders' });
+	await expect(list.getByText('Call the sample lender')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Reminders, 1 due' }).click();
+	await expect(list).toHaveCount(0);
+	await page.getByRole('button', { name: 'Reminders, 1 due' }).click();
+	await list.getByRole('button', { name: 'Done' }).click();
+	await expect(page.getByText('Call the sample lender')).toHaveCount(0);
+});
+
+test('on a phone the profile picture opens the profile with reminders showing', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await mockProfile(page);
+	await saveReminder(page);
+	await page.goto('/me/notifications');
+	await page.locator('.site-header--mobile a[href="/me/profile"]').click();
+	await expect(
+		page.getByRole('region', { name: 'Your reminders' }).getByText('Call the sample lender')
+	).toBeVisible();
+});
+
+for (const width of [390, 1440]) {
+	test(`a member can add a post from their profile at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await mockProfile(page);
+		await page.goto('/me/profile');
+		await expect(card(page, 'First sample post')).toBeVisible();
+		await page.getByRole('button', { name: 'Add a post' }).click();
+		const dialog = page.getByRole('dialog', { name: 'New thread' });
+		await expect(dialog).toBeVisible();
+		await dialog.getByRole('button', { name: 'Cancel' }).click();
+		await expect(dialog).toBeHidden();
+		await page.getByRole('button', { name: 'Poll', exact: true }).click();
+		await expect(dialog).toBeVisible();
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+		);
+		expect(overflow).toBeLessThanOrEqual(0);
+	});
+}

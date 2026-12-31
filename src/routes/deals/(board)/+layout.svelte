@@ -32,8 +32,8 @@
 
 <DealsSheet
 	active="pipeline"
-	title="Deal funnel"
-	intro="Move each deal from Analyze through Post closing. When it’s rented, add it to My doors in your profile."
+	title="My pipeline"
+	intro="Move each deal from Analyze through Post closing. When it’s rented, add it to My doors."
 	ruled={false}
 >
 	<div class="deals">

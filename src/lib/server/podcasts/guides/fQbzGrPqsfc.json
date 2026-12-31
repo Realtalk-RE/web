@@ -1,0 +1,339 @@
+{
+	"id": "fQbzGrPqsfc",
+	"title": "Buyers Finally Win: The Smart Way to Buy in a Falling Market",
+	"dek": "David Greene explains why he thinks buyers have leverage again, and how living in a home first can turn it into a rental with less money down.",
+	"publishedAt": "2026-11-21T15:17:12Z",
+	"image": "https://i.ytimg.com/vi/fQbzGrPqsfc/maxresdefault.jpg",
+	"apple": "https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708?i=1000803311539",
+	"summary": [
+		"David says buyers have more leverage than they have had in years. He cites a Redfin report that puts the average home price at $388,000, down about half a percent from a year ago, with pending sales down 16.5%. About one listing in five has had a price cut. He calls it a correction and says it is too early to know whether it becomes a crash.",
+		"He also thinks the market works against regular buyers. He says the typical first-time buyer is now 40, and that buying the median home takes an income a little over $90,000. Investors face their own pressure, he says, as cities limit short-term rentals in homes the owner does not live in.",
+		"David then warns about prepayment penalties on DSCR loans, which are investor loans. He says almost all the ones he sees charge 5% of the balance if the loan is paid off or refinanced in year one, 4% in year two and 3% in year three. That can wipe out much of the gain from refinancing when rates fall. He adds that some of these loans skip the penalty but cost more up front.",
+		"His answer is a form of house hacking he calls the sneaky rental. The buyer uses a primary residence loan with 3% to 5% down, lives in the home for a year while renting out part of it, then moves out and keeps it as a rental. David has written a book on the approach. He notes that it depends on having income a lender can verify.",
+		"David predicts AI will remove jobs faster than the market creates them and that prices will stay soft for a while. He also says he cannot predict the future. He favors keeping cash in reserve over putting it all into one down payment."
+	],
+	"numbers": [
+		{
+			"value": "$388,000",
+			"label": "Average home price David cites from Redfin"
+		},
+		{
+			"value": "16.5%",
+			"label": "Drop in pending sales from a year earlier"
+		},
+		{
+			"value": "20%",
+			"label": "Share of listings with a price cut"
+		},
+		{
+			"value": "$90,000",
+			"label": "Income David says it takes to buy the median home, a little over"
+		},
+		{
+			"value": "40",
+			"label": "Age David gives for today's first-time buyers"
+		},
+		{
+			"value": "46%",
+			"label": "Share of this spring's sales where sellers gave concessions"
+		},
+		{
+			"value": "5%",
+			"label": "Year-one prepayment penalty David describes on many DSCR loans"
+		},
+		{
+			"value": "3–5%",
+			"label": "Down payment David describes on a primary residence loan"
+		}
+	],
+	"calculator": {
+		"id": "cash-flow",
+		"name": "Cash flow",
+		"why": "Test a house hack: rent from part of the home against the full monthly cost",
+		"values": {}
+	},
+	"chapters": [
+		{
+			"at": 0,
+			"label": "Coming Up"
+		},
+		{
+			"at": 24,
+			"label": "Welcome to Real Talk Real Estate"
+		},
+		{
+			"at": 53,
+			"label": "Home Prices Are Finally Falling"
+		},
+		{
+			"at": 279,
+			"label": "First-Time Buyers Are Now 40 Years Old"
+		},
+		{
+			"at": 468,
+			"label": "Inflation Is Outpacing Wages"
+		},
+		{
+			"at": 548,
+			"label": "Who's Buying? Wall Street & Investors"
+		},
+		{
+			"at": 637,
+			"label": "Cities Are Cracking Down on Investors"
+		},
+		{
+			"at": 790,
+			"label": "The DSCR Trap Nobody Warns You About"
+		},
+		{
+			"at": 1111,
+			"label": "The Sneaky Rental Strategy"
+		},
+		{
+			"at": 1214,
+			"label": "Why Today's Market Is Ripe for House Hacking"
+		},
+		{
+			"at": 1424,
+			"label": "AI, Jobs & Why to Buy While You're Employed"
+		},
+		{
+			"at": 1532,
+			"label": "The Cleanest Shirt in the Dirty Laundry"
+		},
+		{
+			"at": 1703,
+			"label": "Why House Hacking Is Making a Comeback"
+		},
+		{
+			"at": 1871,
+			"label": "Get the Book: The Sneaky Rental"
+		},
+		{
+			"at": 2011,
+			"label": "What's Next for Real Talk Real Estate"
+		}
+	],
+	"transcript": [
+		{
+			"speaker": "David Greene",
+			"text": "Hey, what's going on? Welcome to Real Talk Real Estate. This is the David Greene Show, and today we're going to be talking about what is going on in the housing market and a strategy that you may not have thought about in a long time that could work and help you build wealth while everybody else is complaining. if it's your first time here, thank you so much for being here. Do me a favor, hit the like button if you like the show and subscribe to the channel. We're closing in on 40,000 people, and you might be that last person to help me get to 40K. All right, let's get right into it."
+		},
+		{
+			"speaker": "",
+			"text": "For the first time in three years, home prices are finally coming down. We had low rates, we had a superactive economy, we had money everywhere, And home prices and rents kept going up. But guess what? We're finally seeing some relief. And buyers for the first time in maybe fifteen to twenty years actually have the leverage. A lot of people are going to keep waiting. And though we can't time the bottom exactly, we can put strategies together that help you buy now, buy later, or maybe buy differently. So you don't have to try to time the market perfectly. And let me just say this: for those that do think they can time the market perfectly, usually the market hits the bottom and bounces up really quickly."
+		},
+		{
+			"speaker": "",
+			"text": "How much do you think you're going to be able to buy if you do time it perfectly? Today's episode is all about putting a strategy together that helps you to continually buy, building a portfolio of properties that will create wealth. Not buying houses like a stock trader who's trying to just buy low and sell high. The financing for real estate is different, the value add is different, you need time in the market. There's a lot of different things about real estate than stocks, which is why I recommend a different approach to it. You can still use some of the principles that people use when investing in stocks."
+		},
+		{
+			"speaker": "",
+			"text": "But we really need to take a holistic approach for buying houses. So today we're gonna talk about how the market is rigged against regular buyers, but what you could do to put the odds in your favor. So let's talk about what's happening. Redfin just reported that the average home price has fallen to three hundred and eighty eight thousand. That's down about a half a percent from the same time last year. And it represents the third straight week of declines After three straight years of increasing prices. Now that's home prices, but that's really not the only thing I look at. It's really not even the first thing I look at."
+		},
+		{
+			"speaker": "",
+			"text": "What I want to know as an experienced investor is what are pending sales doing? Pending tells me how many active buyers are in the market looking for inventory and actually putting something under contract. Well guess what? That's down sixteen and a half percent from the same time a year ago. and it could keep getting worse. Prices are falling, payments are falling as interest rates are starting to come down, and buyers are still not buying. This can only lead me to believe that sellers have not caught up. Either buyers think prices are going to keep going down, so they don't want to jump in, or buyers have a price in mind that they would pay and sellers haven't caught up yet."
+		},
+		{
+			"speaker": "",
+			"text": "Even though pending sales are down sixteen and a half percent, asking prices are up two percent. This has led to 20% of listings on the market having a price cut. Now, as a former real estate agent and current real estate broker, I know how hard it is to get someone to understand where they should price their home. If you have 20% of sellers cutting their prices, That's a big accomplishment. Eighty percent of should probably be doing it. In fact, in September, Realtor dot com recorded the highest number of price cuts they'd ever seen. So that begs the question, is this a housing crash or is it more of a correction?"
+		},
+		{
+			"speaker": "",
+			"text": "Well, looking at the market nationally, Austin is down almost twenty five percent from its peak, and fifty four US markets have all seen prices correcting and coming down. So if it's going to be a complete collapse remains to be seen, but it's certainly a correction. And in a correction, something shifts. Buyers get leverage. And today we're gonna be talking about what you can do as a buyer to exercise that leverage, get yourself a really good deal, and keep yourself in the game so that if better deals come, you don't get left out. Now everybody likes to focus on mortgage rates or maybe home prices. But when I look at a market, I see something different."
+		},
+		{
+			"speaker": "",
+			"text": "I wanna know about affordability and I wanna know about consumer confidence. Today to buy the median priced home in the market, you need to make a little over ninety thousand dollars a year. That's almost eleven thousand dollars more than the average wage. And if you want to know how old the average median home buyer is today, this shocked me. Forty years old. Your first time home buyers are forty years old. In the late nineteen eighties, it was late twenties when people were buying their first house. First time homebuyed to make up forty percent of the market. Now it's about twenty-two percent. What does that mean?"
+		},
+		{
+			"speaker": "",
+			"text": "People used to buy a home and they bought it to live in it. They weren't investors scooping up all of the inventory for themselves to where you had a few people with a lot of houses and everyone else renting. We've lost that equilibrium. if first time home buyers are only making up twenty-two percent of the market, Why did they used to make up forty percent? Because more people were buying houses to live in. We've lost that. And I think we need to get it back. Now I realize that I am a person that you listen to to learn how to build a portfolio of real estate."
+		},
+		{
+			"speaker": "",
+			"text": "While I can acknowledge that that's what I teach, that doesn't mean I think it's great for the country. Personally, I don't want to see one person with a hundred homes. I'd rather see a hundred people with one home. I'd rather make content that teaches people how to own their own house, improve its value, live financially responsible, start a business and hire people and have a healthy economy. The problem is the only people that listen to me are the people that want to get really wealthy. So even though I have taught in the past and will continue to teach how to build a portfolio of properties, I want you to know that my heart is that more people will be able to own real estate."
+		},
+		{
+			"speaker": "",
+			"text": "And I'm perfectly fine if that means that the minority actually ends up owning less. Now, I'm not of the ilk that says we need government regulation to limit how many houses someone can buy. That just leads to disaster. Instead of trying to create government regulation to force prices low and just destroy the housing inventory, I'd rather teach the individual people how to raise themselves. And this is a philosophy that I've always had. It's easy to try to lower the bar on everyone where I would rather go to the individual and help them raise the bar on themselves. So that's what we're talking about today. Not only do we have less people buying homes, but a record ten percent of buyers paid in all cash."
+		},
+		{
+			"speaker": "",
+			"text": "What that means is you've got ten percent of the population with a ton of capital that doesn't worry about interest rates and they're buying the best properties in the best areas as long term investments. And a lot of these people got that money from their boomer parents. Think about that. The way into homeownership today is inheritance from mom and dad who save their money. That tells me a lot of people either aren't saving money or don't think they can. But it's not just home prices that are getting really expensive and unaffordable. It's really everything else. This spring inflation went up almost four percent when wages went up closer to three and a half percent."
+		},
+		{
+			"speaker": "",
+			"text": "And that's for the people that have jobs. My personal guess is inflation was a lot more than that, and wage growth was actually less. The difference between what you make and what you have to spend, or your offense and your defense, is getting further and further apart. This is creating poverty. Think about it from your own lived experience. Have you not noticed energy prices going up, insurance going up, food going up, materials going up, clothes going up? You try to go to the movies or go to a restaurant, and it's super expensive. Meanwhile, when was the last time you got a raise at your own job?"
+		},
+		{
+			"speaker": "",
+			"text": "This is a very unhealthy dynamic our country's going to. So what's that led to? American savings rate has dropped to three percent, about half of what it was before the pandemic. People have been spending more of their income and saving less for a long amount of time. And my gut tells me they've probably been increasing their debt at the same time. Something's gonna break. And if you wanna be positioned to be in the place where you own the real estate when other people have to rent, you need to make sure you watch this episode all the way to the end. So if we don't have a lot of first time home buyers buying, who is buying this inventory?"
+		},
+		{
+			"speaker": "",
+			"text": "In March, investors bought about twenty seven point seven percent of all the housing inventory, close to a third. And investors now own about eighteen percent of all the rental inventory in the country. Almost sixteen million houses. In markets like Atlanta, Institutional investors own seventy-two thousand rental homes. That's almost thirty percent of the entire single family market. In Paulding County, Georgia, corporations own seventy-eight percent of the single family housing units. The big players they scaled with leverage. Other people's money, tax benefits. Creative financing, use of the BRRRR method, and more. The tools work and they were able to use when the little guy wasn't. And here's the real divide."
+		},
+		{
+			"speaker": "",
+			"text": "Repeat buyers are seventy eight percent of the market. With the median age of a repeat buyer being sixty two years old. The people who already own homes are buying more. The people who don't have a house at all are barely involved in the game. Now I can't say exactly why that is, but here's what my guess would be. If you own a home, you have equity. If you have equity, you have capital, and if you have capital, you can So the question I'm asking is, how do we get the little guy who's not in the game to get his foot in the door so he can start building that equity to compete?"
+		},
+		{
+			"speaker": "",
+			"text": "And it's not just Wall Street that you gotta compete with today. The city where you live is putting a target on your back and going after you, Especially if you have investment real estate. Let's start with New York City. Now run by a communist mayor, they went from having over twenty three thousand short term rental listings that you could stay in if you visited to about thirty five hundred legal hosts. And on the path to devastating their short term rental market, they handed out seventy two million dollars in fines to the real estate investors. But pay attention to who they actually leave alone. In Nashville, investors pretty much can't get short term rental permits in residential neighborhoods."
+		},
+		{
+			"speaker": "",
+			"text": "But if you own it and live in it, you can rent up to three units on your property. And if you run it yourself, the operator permit is free. You're being punished for trying to scale. If you hire a property manager, if you don't live in the property, they're coming after you. But if you're the little guy, the government's actually making it a lot easier. Were you aware of that? Now let's move on to Denver. If it's not your primary residence, you pretty much can't do it. And if it is, you spend fifty bucks to apply and they only choose about one hundred people every LA, San Francisco, Santa Monica, same story."
+		},
+		{
+			"speaker": "",
+			"text": "Don't even get me started on Austin. If it's a primary residence, you're in. If it's an investment property, you're screwed. And Sacramento, near my old stomping grounds, is moving that direction too. They're considering a rule that would eliminate seventy-five percent of the permits that they've issued for short term rentals, the exception people that live there. You see, these politicians know who their voting block is. If you own a home, you get one vote. If you own a hundred homes, you still have one vote. If they make the individual homeowners happy, they can get re elected. If they cater to the real estate investors, it ticks off all of the homeowners."
+		},
+		{
+			"speaker": "",
+			"text": "And that is the divide that we're starting to see. And as a person scaling a big portfolio, you might be on the wrong side of it. So the pattern's pretty clear. Governments are punishing real estate investors and protecting people who live in the house. So what do we do? Do we give up on real estate investing? Should we all become stock traders? Should you just get really good at playing video games and start streaming on Twitch? Or is there a path to winning in today's environment? Well we're gonna talk about the D S C R trap as this new trend is sweeping the nation. But before I do, I just wanna ask ya if you like today's show, please let me know in the comments what you liked about it and make sure you subscribe and maybe share it with another investor."
+		},
+		{
+			"speaker": "",
+			"text": "Now, I probably do more DSCR loans at the One Brokerage than any lender combined. It's super common right now to have non-licensed people issuing DSCR fix and flip and bridge loans, even ground-up construction. You see, you don't need a license to do these non-conventional loans. I know that's crazy, but it's true. So anyone can wake up tomorrow, call themselves a loan officer, and technically underwrite your loan. They don't have to be honest with you. There's no repercussion if they lie. The terms can change in the middle of it. They don't even have to actually legally give you a loan estimate, and many of them don't."
+		},
+		{
+			"speaker": "",
+			"text": "So when you're getting into DSCR financing, which every guru is hyping right now because it's all money in their funnel that they get from you, you're often not being told about the downside of these things. Now, from my perspective, I don't think rates are high, but they're higher than I want them to be. And I do think that they need to come down for the housing market to recover. So I think at some point the politicians are going to realize this, especially if we can get inflation under control. If we can get wages back up in proportion to how much things cost, they'll be able to lower mortgage rates without creating inflation that'll hurt the economy."
+		},
+		{
+			"speaker": "",
+			"text": "And when that happens, your best bet is a refinance. You're at seven and a half, rates drop to five and a half or six. You save several hundred bucks a month. And that deal that was so so. starting to look really good. but most of these DSCR guys are not telling you about the DSCR trap. Prepayment penalties. PPP. Pay off that loan or refinance it in year one, you owe five percent of the principal balance in a prepayment penalty. On a four hundred thousand dollar house, that's twenty grand. How much equity do you think you have in that house? Even if you put 20% down and you have $80,000 of equity after you pay your agent, after you pay your closing costs, after you pay seller concessions, after you paid all the money that you had to pay to get into the house."
+		},
+		{
+			"speaker": "",
+			"text": "Now you got to take $20,000 off of that. You probably lost more than half of your equity on a refinance to save you money. It's not being talked about. Wait until year two, it's 4%. Wait until year three, it's three percent. Now not every loan has this, but almost all the ones that I see do. And a lot of people are signing up for these loans not knowing that's the case. And we haven't even got into the fact that they're often paying. way more in closing costs and origination fees than they realize when they first sign up. Remember, the person's not licensed. They don't have any laws about how they disclose your fees."
+		},
+		{
+			"speaker": "",
+			"text": "At the One Brokerage we are. We have to disclose these fees. My guys get paid the same no matter what loan they put you in because I want you to get the loan that makes the most sense for your deal and yourself. But if they can't offer every kind of loan and they can only do non-QM stuff, they're going to put you into whichever one they make the most money on and they can close you on. That's your public service announcement for today. Let's look into this a little bit deeper. Let's say rates drop a full point one year after you get your DS CR."
+		},
+		{
+			"speaker": "",
+			"text": "You bought it to seven and a half percent, they go down to six and a half percent and you refinance. This saves you almost two hundred and twenty dollars a month. That's a pretty good deal. Most of us would wanna do it. but the prepayment penalty throws a big wrench in this. Even if you don't include the new closing costs on the refinance, which is typically the biggest expense you have, it could be five to six years to claw back your prepayment penalty with your $220 a month savings. This makes your break-even point go from 18 months to maybe seven to eight years when you include your closing costs."
+		},
+		{
+			"speaker": "",
+			"text": "Probably not a good move. When you only use DSCR financing as an investor, You lock yourself into that and you can't take advantage of the rate drop. But most investors are baking into their purchase that they're gonna have a rate drop and at some point that cash flow is gonna go up. No one else is talking about it. Nobody wants to tell you this. Now let's compare this to using conventional financing on a primary residence loan. You know, that thing that no one does anymore. Nobody's buying their own house to live in. You put three to five percent down, That's about twelve thousand to twenty thousand dollars, as opposed to eighty to a hundred thousand dollars."
+		},
+		{
+			"speaker": "",
+			"text": "You get a better rate, you get no prepayment penalty, and when rates drop, you have the refinance option that the DSCR guys don't. And maybe I should add a quick caveat. Some DSCR loans don't have prepayment penalties, but that's because you paid a whole bunch of money in fees ahead of time. And it doesn't always get disclosed. So sure, if you don't want that prepayment penalty later, you could just pay a whole lot more now. But that's less capital to put into fixing up your house and buying another house. You're losing the ability to build equity because all your money's going to the loan that your favorite guru told you so he can get paid off the top."
+		},
+		{
+			"speaker": "",
+			"text": "So why aren't more people buying primary residences and turning them into rental properties? Well, now we're getting into the meat of today's topic. And I believe in this technique so strongly that I just wrote a book to teach you how to do it. Now I didn't write the book and then say I should go make a video about it. I've sat here scratching my bald head trying to figure out what do I tell investors today? That are getting hammered by the government, hammered by the DSCR rates, hammered by high interest rates, hammered by everyone being against them. And the answer, I think, is to go back to the fundamentals."
+		},
+		{
+			"speaker": "",
+			"text": "Buy a house, get your housing expense low, live in it for a year, move out, make it a rental, and instead of putting down 20%, you put down five percent or less. It's so smart, it's so much better, it's just a little uncomfortable. And I call it The sneaky rental strategy. You buy a home with primary residence financing. You get a better rate and lower closing costs. You live in it and you rent out part of it. It could be other units in a small multifamily. It could be bedrooms in a big house. It could be the downstairs and you live in the upstairs. You might even live in an ADU in the backyard."
+		},
+		{
+			"speaker": "",
+			"text": "In fact, that's what I'm doing right now in somebody else's house while they live in the main house. There's so many ways to put this together and so many strategies that you can use. But the most important thing is you stop paying rent. You're able to save money that you couldn't save before. Also, you don't need as much money to do it. So you can buy a house every year when your competition has to wait five or six years to save up the same amount of money. Let's talk about how today's market is ripe for this strategy. One prices are dropping and sellers are negotiating."
+		},
+		{
+			"speaker": "",
+			"text": "In forty six percent of this spring's sales, when sellers had the most leverage, they gave concessions to buyers. That's the highest on record for that time of year. In Atlanta, seventy three percent of buyers in a transaction got a concession. Phoenix had the biggest jump in the country. All the markets that were super hot for so long are correcting the hardest. Now, these are the places that people want to live. Phoenix, Arizona, Atlanta, Georgia, Las Vegas. We're not talking about podunk rural areas you've never heard of. These are the hot markets with good jobs. You have more leverage now than you've ever had. And at the same time, point number two becomes really relevant."
+		},
+		{
+			"speaker": "",
+			"text": "Rents are going up. C N BC reported that both of these things happened for the first time in years. Rents went up while home prices went down. You can either pay more every single year in a bad economy, or you can get paid more every single year. The math is really mathing to own. Not only are you not having your rent increased on you, but you're making more every year you own the house. It's a double benefit. And I want you to be on the right side of that because you're listening to my podcast. Now number three, there's less competition if you're buying as a primary residence."
+		},
+		{
+			"speaker": "",
+			"text": "And we haven't even got into all the loan benefits. Starting in January, Wall Street won't be able to buy homes anymore. Investor purchases have fallen to the lowest point since twenty twenty, mid pandemic. Right when the big guys are being hamstrung, the door's being opened for the house hacker. It's time to sneak in, folks. And number four, first-time buyers with roommates have hit a 45-year high. So many people are on financial hard times that they're looking to rent out spaces in other people's houses, like bedrooms, basements, and ADUs. Finding tenants to live with you has never been easier. Why? Because they're falling on hard times."
+		},
+		{
+			"speaker": "",
+			"text": "They still need somewhere to live, but they can't afford their own house and they don't want to pay that really expensive rent anymore. Why not give them somewhere to go? Now here's the catch. All the levers that I just mentioned, the price cuts, the concessions. failing competition. It only helps if you can actually buy. If you're unemployed, You're not gonna be able to get a conventional loan to take advantage of the primary residence financing. What does that mean? Save up twenty to twenty five percent and try to get that DSCR loan we just talked about. They're not bad, but they're certainly not as good as primary residence financing."
+		},
+		{
+			"speaker": "",
+			"text": "So if you wait too long and you lose your job or your financial position becomes worse, God forbid, you might not be able to take advantage at all. So from the way I see it, there's a couple ways this can go wrong. You spend all your money and then the market goes down. You got nothing left to buy and you're kicking yourself. You're afraid that happens, so you do nothing. The market takes off and all of your leverage goes away with it. You use the DSCR loans that everybody's talking about right now, and then you can't refinance if rates go down. These are all things to consider that are causing hesitation and analysis paralysis in today's market."
+		},
+		{
+			"speaker": "",
+			"text": "So what's the answer? It's the sneaky rental. Now here's some reasons to think the time to buy a primary is now and not waiting. Companies have blamed AI for one hundred and twenty one thousand jobs being cut. That's more than double of all last year. Tech alone announced over a hundred and thirty nine thousand job cuts in the first half of the year. That's up eighty three percent. My prediction, AI is going to take jobs out of the market faster than the market can create new ones. This is gonna create a rough stretch and a rough financial position. Prices stay soft, those with capital can win."
+		},
+		{
+			"speaker": "",
+			"text": "And when the economy adjusts, demand comes back and prices go up. And remember, a lender needs to see that you're making income and keeping your expenses low in order to approve you for that loan. If you buy while you have a job, you can lock in the better rate. You can use the low down payment options. You can keep extra money as reserves instead of putting it as a down payment on the house. So if you do get laid off, you've got a nest egg. And if for some reason prices drop more and you think you bought too early, You've got all the money that you would have blown on the down payment saved in the bank to buy another house next year, a better house next year."
+		},
+		{
+			"speaker": "",
+			"text": "What if it happens again in year three? Prices drop even more. Your dream house is now within reach. Well, guess what? You've got the capital to go buy it because you saved it by not putting it in the down payment, and you saved money that your tenants paid you every single month to live with you. Your nest state keeps growing by using the sneaky rental. While the traditional investors are dumping all of their money into projects that the government is then interfering with. Now don't hear me wrong, I'm not saying America is going down. In many ways compared to other countries, we're still looking really good."
+		},
+		{
+			"speaker": "",
+			"text": "I'm saying it's about to go through a change. And we don't know how long or how drastic that change is going to be. The International Monetary Fund projects the US economy grows about two point three percent this year. That's not very good, but let's compare that to some of the other countries. The Eurozone, less than one percent. The UK right at one percent. And Japan just over half a percent. We're growing more than twice as fast as Europe. So even though we're not doing what we used to do, we're still the cleanest shirt and the dirty laundry. And I think a lot of people are gonna want to wear us."
+		},
+		{
+			"speaker": "",
+			"text": "That means that a lot of money from other countries is likely to be flooding into the US, into our stock market, and into our housing. Now, if you had to pick where to put your money, if you lived outside the United States, would you want it to go into the stock market that's likely artificially inflated with massive valuations of AI companies that are probably gonna pop? Or the real estate market that's considered one of the most stable asset classes in the world. Not only are you putting your money in the stable asset class, but you're buying something that will probably have demand increasing at a global level."
+		},
+		{
+			"speaker": "",
+			"text": "And the job market just surprised everybody. In the report that just came out yesterday, a hundred and sixty five thousand jobs were somehow added to the US economy. Economists expected sixty five thousand. and private sector hiring was the strongest since March. Healthcare added forty two thousand jobs in October alone. Through hospitals, home health care and outpatient care. AI is not replacing nurses in robotics, and robotics are not that far advanced to be able to do so. Professional and business services added 70,000 jobs versus a 15,000 monthly average over the past year. Factories added 19,000 jobs. Computer and electronics manufacturers added the most jobs in years."
+		},
+		{
+			"speaker": "",
+			"text": "And the big one, the trades, well, AI has to be built by somebody. Demand for skilled trades is growing three times faster than professional roles, according to a Randstad study of 150 million job postings. Not only are jobs still being made that are different than the ones we're losing, but those people need somewhere to live. Those people should be buying a house. If you're on the downside of this shift and it's going to take you a minute to get on your feet, you need someone to rent from. If you're on the upside of this shift and you're in a good position, you need something to rent to other people."
+		},
+		{
+			"speaker": "",
+			"text": "We're all becoming more dependent on each other than we've been in a long time. And the sneaky rental meets all of these needs. For years we haven't even talked about house hacking. Why do it? Money was everywhere, refinances were everywhere, capital was everywhere, you could borrow it from somebody else. Just go throw 20% down. Well, now the government's hunting you. Money's not as easy to find, and people are getting squeezed really hard. It's time we brought back the fundamentals of the conversation that we used to talk about when the economy was normal. It looks like we're correcting back to something like that. And I wanna be the first person leading the charge of the average blue collar American."
+		},
+		{
+			"speaker": "",
+			"text": "They're not forty years old. They're not fifty eight years old. They wanna buy a house and they can save three percent down. We can help you, I can help you, and you can help other people. This is the way. People who bought in 2010 and 2011, around the time I first got in the game, they built generational wealth. But at the time, everyone was saying that the housing market is collapsing and it will never come back. The people that waited to see, all those people did really good and jumped in, they did okay. And the people who waited even longer than that, they've probably seen prices come down."
+		},
+		{
+			"speaker": "",
+			"text": "When everyone's fearful is when you want to be optimistic. And when everyone else is optimistic, is when you want to be cautious. Now, I don't predict the future. I can't, and neither can you. But I really hope today's video has opened your eyes to where the opportunity lies today. Now, if you want to take advantage of this, You have to know what you're looking for in a home, what houses won't work, what strategies you can use when house hacking. How to actually run a short-term rental that's profitable in today's market when so many people are against you. You need to know the different rehab models that are involved with the house hack."
+		},
+		{
+			"speaker": "",
+			"text": "You have to understand how to manage one of these. It's different. The sneaky rental book covers it all. I show you how to build a portfolio buying one house a year every year. You get better financing, you get better down payments, you have more options. And you don't blow all your cash on one deal wondering was this the right deal? This was the same reason Burr was so popular. I taught you how to buy a house and add equity to it, then get that equity out to buy the next house. It lowered your risk while keeping equity in the home. The sneaky rental is the new Burr."
+		},
+		{
+			"speaker": "",
+			"text": "Many people won't be willing to go backwards. They lack the humility to start over. Well, I don't. I'll be a sneaky renter. And my hope is that you are also. I call it the sneaky rental, not because there's anything illegal, but because you're buying a house with three to five percent down that when you move out of in a year becomes a legit rental property. You snuck right in there with less money than everybody else. So if you wanna learn more about this book, you can go to the sneaky rental dot com. You can DM me on Instagram sneaky twenty six. Or you can go to DavidGreen24.com and use the chat option to get a hold of me."
+		},
+		{
+			"speaker": "",
+			"text": "I will talk with you personally. I will share my email. If you're somebody who's been waiting to get in the game or knows you need to adapt your strategy, don't let your ego get the best of you. This could be the best decision that you ever made. The only thing it costs is to get a little uncomfortable. But that's fine. I think all of us could use a little bit of uncomfortability, me included. I'll be starting a group called the Sneaky Rental Squad. So if you want to join that after you get the book, I'd love to see you in there. And I'll be making more podcasts about this strategy, people that used it well, who's doing it, and how they're doing it."
+		},
+		{
+			"speaker": "",
+			"text": "Now it won't be all that I talk about, but you are going to be hearing me talking about house hacking more. And I hope after today's episode you understand why I really think this is the answer. So if you're going through hard times, reach out. Let me know. If you're feeling discouraged, I run a group called Spartan League, which is a faith-based mastermind, totally free. I'd love to see you there every week. If you're doing really good right now, be be grateful that you're blessed and that's the case. Not everyone is. And if you feel like there's no hope, I promise you it will get better."
+		},
+		{
+			"speaker": "",
+			"text": "Let the pain you're going through right now cleanse you of error, of weakness, of pride, of whatever it is that caused you to get to this position. You'll have a second chance, you'll have a resurrection, you'll be able to start building that portfolio, and you'll do it better the second time than you did the first. If you like today's show, please leave a comment letting me know. And if you're listening to this on Spotify or on YouTube where you can see the video, you'll have noticed graphics popping up that tell you what you can text and to what number to get free resources. I've got PDFs about this, I've got the website, and the book is nearly done. it's gonna have free resources like a rehab toolkit, a five year plan."
+		},
+		{
+			"speaker": "",
+			"text": "Sample leases And scripts you can give to agents, contractors, or loan officers. I've even got an entire chapter in there that shows you how to read a loan estimate to make sure you're not getting ripped off like we've talked about in today's video. Lastly, I'll be going through a rebrand pretty soon where Real Talk Real Estate will take the place of the David Greene Show. And my show, The David Greene Show, will be on Real Talk Real Estate. So if you're someone who's ever wanted to partner with me, if you'd like to be a co-host on a podcast, if you got something cool going on that you think I could help scale it to make it bigger, DM me on Instagram and let me know what your thoughts are."
+		},
+		{
+			"speaker": "",
+			"text": "I'm looking to create the community that's lacking right now. Good people taking care of each other. Sharing good information without predators. If that's something that you miss, because institutional capital and private equity took over what used to be the little safe pond that we played in, I think you're gonna love it. And last, if you're a short-term rental host and you're tired of how you're being treated by Airbnb, I've got a solution for you too. I've been building an app where short-term rental hosts can join. Where guests will get very big discounts in exchange for not destroying a property. And not asking for refunds by pointing out things that they made up to get one."
+		},
+		{
+			"speaker": "",
+			"text": "So if you're tired of the bad people playing in the same pond as you and you're a responsible guest and a great host, you should definitely check out this site. Head to better-guest dot com or DM me and I will tell you about it. The beta phase will be invite only. So if you'd like to put your property on there or you'd like to stay in somebody else's property and get a big discount. Let me know, I'll get you included. It's been a very rough couple years for me, and I want to thank everybody that listened to my podcast when I wasn't at my best."
+		},
+		{
+			"speaker": "",
+			"text": "I've learned that we don't always control what happens to us or when we're at our best. But I want you to know that if you've been loyal, if you've kept listening and you've supported me during these times, I have that exact same energy coming back to you. Stick with it, keep saving money, keep listening, and let's get sneaky. I'll see you guys on the next episode of the David Greene Show on Real Talk Real Estate."
+		}
+	]
+}

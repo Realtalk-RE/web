@@ -1,27 +1,10 @@
 import { json } from '@sveltejs/kit';
 import { KIT_API_KEY } from '$app/env/private';
+import { KIT_TAG, cleanEmail, kit, tryLimit } from '#lib/server/kit.js';
 
-const KIT = 'https://api.kit.com/v4';
 const TEXTLETTER_FORM_ID = 10130083;
-const KIT_TAG = {
-	behindTheShineNewsletter: 3452372,
-	behindTheShineSmsOptIn: 25302029,
-	seeingGreeneNewsletter: 25302028,
-	sourceWebsiteOrPodcast: 25302034
-};
 const TAG_IDS = Object.values(KIT_TAG);
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const tries = new Map();
-
-function tooMany(ip) {
-	const now = Date.now();
-	const recent = (tries.get(ip) ?? []).filter((t) => now - t < 10 * 60 * 1000);
-	recent.push(now);
-	if (tries.size > 5000) tries.clear();
-	tries.set(ip, recent);
-	return recent.length > 5;
-}
+const tooMany = tryLimit();
 
 function normalizePhone(raw) {
 	const text = String(raw ?? '').trim();
@@ -30,15 +13,6 @@ function normalizePhone(raw) {
 	if (digits.length === 10) return `+1${digits}`;
 	if (digits.length === 11 && digits.startsWith('1')) return `+${digits}`;
 	return null;
-}
-
-async function kit(path, body, key) {
-	const res = await fetch(KIT + path, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json', 'X-Kit-Api-Key': key },
-		body: JSON.stringify(body)
-	});
-	if (!res.ok) throw new Error(`Kit ${path} ${res.status}: ${(await res.text()).slice(0, 200)}`);
 }
 
 export async function POST({ request, getClientAddress }) {
@@ -54,11 +28,9 @@ export async function POST({ request, getClientAddress }) {
 	} catch {
 		return json({ error: 'Something went wrong. Try again.' }, { status: 400 });
 	}
-	const email = String(body?.email ?? '')
-		.trim()
-		.toLowerCase();
+	const email = cleanEmail(body?.email);
 	const phone = normalizePhone(body?.phone);
-	if (!EMAIL.test(email) || email.length > 254) {
+	if (!email) {
 		return json({ error: 'Enter a valid email.', field: 'email' }, { status: 400 });
 	}
 	if (!phone)

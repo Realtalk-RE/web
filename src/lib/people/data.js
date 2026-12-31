@@ -2,6 +2,7 @@ import { cached } from '#lib/cache.js';
 import { getPublicProfile, listFeed, listFollowing, searchPeople } from '#lib/forums/api.js';
 import { resolveCity } from '#lib/connect/cities.js';
 import { placeFor } from '#lib/places/places.js';
+import { FOUNDER, withFounder } from './founder.js';
 import { FOLLOWING, FOR_YOU } from './people.js';
 
 const PAGE = 50;
@@ -76,5 +77,14 @@ export const loadRole = (role) =>
 		},
 		{ ttlMs: LOCATION_TTL_MS }
 	);
+
+export async function loadFounder() {
+	try {
+		const found = await getPublicProfile(FOUNDER.handle, { limit: 1 });
+		return found && withFounder(found.profile);
+	} catch {
+		return null;
+	}
+}
 
 export const loadRecentPosts = () => listFeed({ limit: RECENT_POSTS });

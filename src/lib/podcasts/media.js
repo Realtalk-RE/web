@@ -1,4 +1,4 @@
-import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
+import { LENDING_NOTICE } from '#lib/companies.js';
 
 export const MEDIA_TABS = [
 	{ id: 'podcasts', label: 'Podcasts', icon: 'podcasts' },
@@ -128,7 +128,7 @@ export const PARTNERS = [
 		id: 'one-brokerage',
 		name: 'The One Brokerage',
 		text: 'Home loans for buyers and investors: primary residence, conventional, FHA, VA, DSCR, hard money and HELOC.',
-		fine: `${COMPANY_NOTE} ${LENDING_NOTICE}`,
+		fine: LENDING_NOTICE,
 		more: 'You will see it on loan questions in the calculators and on Mortgage Monday.',
 		logo: '/partners/one-brokerage.png',
 		label: 'Talk to a loan officer',
@@ -138,7 +138,6 @@ export const PARTNERS = [
 		id: 'coast-to-coast',
 		name: 'Coast to Coast Getaways',
 		text: 'Furnished short and mid-term stays, and management for owners.',
-		fine: COMPANY_NOTE,
 		more: 'You will see it on the short-term and mid-term rental calculators.',
 		logo: '/partners/coast-to-coast.webp',
 		label: 'Visit Coast to Coast',
@@ -156,7 +155,6 @@ export const PARTNERS = [
 		id: 'mastermind',
 		name: 'The DG Mastermind',
 		text: 'A paid membership group for investors who want to work with David directly: weekly group calls, deal reviews, portfolio architecture and mindset coaching.',
-		fine: COMPANY_NOTE,
 		more: 'It is listed on the Mentorship page.',
 		logo: '/brand/dg-mastermind-lion.png',
 		label: 'See the mastermind',

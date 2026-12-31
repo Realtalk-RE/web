@@ -48,14 +48,17 @@ test('estimated expenses fill in and complete the flow', async ({ page }) => {
 		);
 		await page.keyboard.press('Enter');
 	}
-	await expect(page.getByRole('dialog', { name: 'Deal result' })).toBeVisible();
+	const receipt = page.getByRole('dialog', { name: 'Deal receipt' });
+	await expect(receipt).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(receipt).toBeHidden();
 	await expect(page.locator('.stack__item dt')).toHaveText([
 		'Loan',
 		'Bills',
 		'Set aside',
 		'Profit'
 	]);
-	await expect(page.locator('.stack__segment').first()).toBeVisible();
+	await expect(page.locator('.result-chart .stack__legend')).toBeVisible();
 });
 
 for (const name of ['Closing costs', 'PMI', 'Property tax', 'Insurance'])
@@ -102,6 +105,40 @@ test('tax and insurance take a typed zero', async ({ page }) => {
 	await expect(next).toBeEnabled();
 });
 
+const amountIn = async (box) =>
+	Number((await box.locator('.quick__row-value').innerText()).replace(/[^\d.]/g, ''));
+const flipPer = (box) => box.locator('.quick__box-per').getByRole('button').click();
+
+test('property tax and insurance each switch between mo and yr on their own', async ({ page }) => {
+	await open(page, filled);
+	const tax = page.locator('.quick__box').filter({ hasText: 'Property tax' });
+	const insurance = page.locator('.quick__box').filter({ hasText: 'Insurance' });
+	await expect(tax.locator('.quick__row-value--guess')).toHaveText(/^\$[1-9][\d,]*$/);
+	const month = await amountIn(tax);
+	const other = await amountIn(insurance);
+	await flipPer(tax);
+	await expect.poll(() => amountIn(tax)).toBeGreaterThan(month * 11);
+	expect(await amountIn(insurance)).toBe(other);
+	await tax.locator('.quick__row').click();
+	for (const digit of '2400') await page.keyboard.press(digit);
+	await expect(tax).toContainText('$2,400');
+	await flipPer(tax);
+	await expect(tax).toContainText('$2,400');
+	expect(await amountIn(insurance)).toBe(other);
+});
+
+test('Delete stays in the box being typed in', async ({ page }) => {
+	await open(page, filled);
+	const row = page.locator('.quick__row').filter({ hasText: 'Insurance' });
+	await row.click();
+	await page.keyboard.press('Backspace');
+	await expect(row).toHaveAttribute('aria-pressed', 'true');
+	await page.keyboard.press('9');
+	await page.keyboard.press('Backspace');
+	await page.keyboard.press('Backspace');
+	await expect(row).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('no chart draws until the numbers are in', async ({ page }) => {
 	await open(
 		page,
@@ -121,7 +158,7 @@ test('every deal calculator gets a breakdown chart in the same place', async ({ 
 	await page.locator('.quick__row').filter({ hasText: 'Sale price' }).click();
 	await page.keyboard.type('320000');
 	await page.keyboard.press('Enter');
-	await expect(page.locator('.result-chart .stack__bar')).toBeVisible();
+	await expect(page.locator('.result-chart .stack__legend')).toBeVisible();
 });
 
 test('every strategy line can be switched off', async ({ page }) => {
@@ -199,7 +236,7 @@ test('the chart over time has a scale and years', async ({ page }) => {
 
 test('a deal goes to Analyze in Deal funnel and reopens with its own numbers', async ({ page }) => {
 	await open(page, filled);
-	await page.locator('.add-funnel').getByRole('button', { name: 'Create deal card' }).click();
+	await page.locator('.add-funnel').getByRole('button', { name: 'Create a deal card' }).click();
 	await page.locator('.add-funnel').getByRole('link', { name: 'See your deal card' }).click();
 	await expect(page).toHaveURL(/\/deals\/result/);
 	const analyze = page.locator('[data-stage="analyze"]');
@@ -227,14 +264,14 @@ test('a deal goes to Analyze in Deal funnel and reopens with its own numbers', a
 
 test('the down payment row shows the cash to close, with closing costs', async ({ page }) => {
 	await open(page, '/analyze/cash-flow?address=12+Elm+St&price=300000&down=25&picked=1');
-	await expect(page.locator('.quick__row').filter({ hasText: 'Down payment' })).toContainText(
-		/25% · \$(?!75,000)/
-	);
+	const row = page.locator('.quick__row').filter({ hasText: 'Down payment' });
+	await expect(row).toContainText(/25%\s*of the price/);
+	await expect(row.locator('.quick__down-part--cash')).toHaveText(/^\s*\$(?!75,000)[\d,]+\s*$/);
 });
 
-test('dragging the price bar moves the return and can be put in the numbers', async ({ page }) => {
+test('dragging the price bar changes the purchase price and the result', async ({ page }) => {
 	await open(page, filled);
-	const card = page.getByRole('region', { name: 'What if you paid a different price?' });
+	const card = page.getByRole('region', { name: 'Adjust the price' });
 	const bar = card.getByRole('slider', { name: 'House price' });
 	const figures = card.locator('dd b');
 	const returnShown = page.locator('.quick__return b').first();
@@ -249,32 +286,61 @@ test('dragging the price bar moves the return and can be put in the numbers', as
 	await expect(figures.first()).not.toHaveText('$100,000');
 	const after = await figures.last().innerText();
 	expect(parseFloat(after)).toBeGreaterThan(parseFloat(before));
-	await expect(returnShown).toHaveText(before);
-	const price = await figures.first().innerText();
-	await card.getByRole('button', { name: `Use ${price}` }).click();
 	await expect(returnShown).toHaveText(after);
+	const price = await figures.first().innerText();
 	await expect(page.locator('.quick__row').filter({ hasText: 'Purchase price' })).toContainText(
 		price
 	);
-	await expect(card.getByRole('button', { name: 'Back to my price' })).toBeDisabled();
+	await expect(card.getByRole('button')).toHaveCount(0);
 });
 
-test('the return picked on the price bar becomes the Make it work goal', async ({ page }) => {
+test('Make it work starts from the price the bar is on', async ({ page }) => {
 	await open(page, filled.replace('price=100000', 'price=500000'));
-	const card = page.getByRole('region', { name: 'What if you paid a different price?' });
+	const card = page.getByRole('region', { name: 'Adjust the price' });
 	const bar = card.getByRole('slider', { name: 'House price' });
 	const button = page.getByRole('button', { name: 'Make it work!' });
 	await expect(card.locator('dd s')).toHaveCount(0);
 	expect((await card.boundingBox()).y).toBeLessThan((await button.boundingBox()).y);
 	await bar.focus();
-	for (let n = 0; n < 30; n++) await page.keyboard.press('ArrowLeft');
-	const picked = parseFloat(await card.locator('dd b').last().innerText());
-	await button.click();
-	const goal = parseFloat(
-		await page.getByRole('textbox', { name: 'Return you want (%)' }).inputValue()
+	for (let n = 0; n < 3; n++) await page.keyboard.press('ArrowLeft');
+	const price = await card.locator('dd b').first().innerText();
+	await expect(page.locator('.quick__row').filter({ hasText: 'Purchase price' })).toContainText(
+		price
 	);
-	expect(Math.abs(goal - picked)).toBeLessThanOrEqual(0.11);
-	await card.getByRole('button', { name: 'Back to my price' }).click();
+	await button.click();
+	await expect(page.getByRole('textbox', { name: 'Return you want (%)' })).toBeVisible();
+	await bar.focus();
+	for (let n = 0; n < 3; n++) await page.keyboard.press('ArrowRight');
 	await expect(card.locator('dd s').first()).toHaveText('$500,000');
-	await expect(card).toContainText(`To earn ${goal}% on price alone`);
+});
+
+test('Make it work shows only under a 2% return, and forced equity stays closed until asked', async ({
+	page
+}) => {
+	await open(page, `${filled}&sqft=1600&addSqft=500`);
+	const button = page.getByRole('button', { name: 'Make it work!' });
+	const returnShown = page.locator('.quick__return b').first();
+	expect(parseFloat(await returnShown.innerText())).toBeGreaterThanOrEqual(2);
+	await expect(button).toHaveCount(0);
+	await expect(page.getByText('Could add about')).toHaveCount(0);
+	await page.getByRole('button', { name: 'See forced equity' }).click();
+	await expect(page.getByText('Could add about')).toBeVisible();
+	await open(page, `${filled.replace('price=100000', 'price=500000')}&addSqft=0`);
+	expect(parseFloat((await returnShown.innerText()).replace('−', '-'))).toBeLessThan(2);
+	await expect(button).toBeVisible();
+});
+
+test('The deal receipt opens only from its button', async ({ page }) => {
+	await open(page, filled);
+	const receipt = page.getByRole('dialog', { name: 'Deal receipt' });
+	const result = page.getByRole('dialog', { name: 'Deal result' });
+	await page.getByRole('button', { name: 'Run the numbers', exact: true }).click();
+	await expect(result).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(result).toBeHidden();
+	await expect(receipt).toBeHidden();
+	await expect(page.locator('.deal-receipt')).toHaveCount(0);
+	await page.getByRole('button', { name: 'Print deal receipt' }).click();
+	await expect(receipt).toBeVisible();
+	await expect(receipt.getByRole('button', { name: 'Print', exact: true })).toBeVisible();
 });

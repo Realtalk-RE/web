@@ -14,7 +14,9 @@
 	import { factsOf, streetOf, subOf } from '#lib/vault/dealView.js';
 	import { reminders, whenText } from '#lib/vault/reminders.svelte.js';
 	import { groupHomes, onWatchlist } from '#lib/vault/watchGroups.js';
+	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import WatchRecord from './WatchRecord.svelte';
+	import WatchTable from './WatchTable.svelte';
 
 	const ctx = useClerkContext();
 	let deals = $state([]);
@@ -22,6 +24,11 @@
 	let mounted = $state(false);
 	let adding = $state(false);
 	let openId = $state('');
+	const DISPLAYS = [
+		{ id: 'homes', label: 'Homes' },
+		{ id: 'contacts', label: 'Spreadsheet' }
+	];
+	let display = $state('homes');
 
 	const member = $derived(mounted && canSave(!!ctx.auth.userId));
 	const groups = $derived(groupHomes(deals, reminders.due));
@@ -64,6 +71,11 @@
 		if (deal) openId = deal.id;
 	});
 
+	function openHome(deal) {
+		openId = deal.id;
+		display = 'homes';
+	}
+
 	function showLinked(node, id) {
 		if (id === linked) node.scrollIntoView({ block: 'center' });
 	}
@@ -98,7 +110,25 @@
 		</EmptyState>
 	{/if}
 
-	{#each mounted ? groups : [] as group (group.id)}
+	{#if mounted && groups.length}
+		<SegmentedControl
+			label="Show"
+			options={DISPLAYS}
+			active={display}
+			onchange={(next) => (display = next)}
+			fit
+		/>
+	{/if}
+
+	{#if display === 'contacts' && groups.length}
+		<WatchTable
+			deals={groups.flatMap((group) => group.deals)}
+			onopen={openHome}
+			onchange={refresh}
+		/>
+	{/if}
+
+	{#each mounted && display === 'homes' ? groups : [] as group (group.id)}
 		<section class="watchlist__group" aria-labelledby="watchlist-{group.id}">
 			<h2 id="watchlist-{group.id}">
 				{group.label} <span>{group.deals.length}</span>

@@ -174,7 +174,7 @@
 					{#if loanNow && group.steps.some((s) => s.key === 'loanClosing')}
 						<p class="all__payment">
 							<span
-								>Monthly payment{loanNow.interestOnly
+								>Mortgage{loanNow.interestOnly
 									? ' · interest only'
 									: loanNow.pmi > 0
 										? ` · includes ${formatValue(loanNow.pmi, 'money')} PMI`

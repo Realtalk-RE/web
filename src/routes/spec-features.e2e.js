@@ -131,7 +131,7 @@ test('a home goes from the Watchlist tab through the board into My doors', async
 	await column('Post closing, 1 deal')
 		.getByRole('button', { name: 'Add it to your vault' })
 		.click();
-	await expect(page).toHaveURL(/\/me\/profile\?tab=doors$/);
+	await expect(page).toHaveURL(/\/portfolio$/);
 	const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('rt_vault_deals')));
 	expect(Object.values(stored)[0].stage).toBe('vault');
 });
@@ -197,6 +197,29 @@ test('a calculator result can be saved as a deal card image', async ({ page }) =
 	if (process.env.CARD_OUT) fs.copyFileSync(path, process.env.CARD_OUT);
 });
 
+test('the Deal funnel sections are one row on a computer', async ({ page }) => {
+	const nav = page.getByRole('navigation', { name: 'Deal funnel', exact: true });
+	for (const width of [1024, 1440]) {
+		await page.setViewportSize({ width, height: 900 });
+		await open(page, '/deals');
+		await expect(nav.getByRole('link')).toHaveText([
+			'My pipeline',
+			'My doors',
+			'Support services',
+			'Watchlist'
+		]);
+		const links = await nav
+			.getByRole('link')
+			.evaluateAll((all) => all.map((link) => link.getBoundingClientRect().top));
+		for (const top of links) expect(top).toBeCloseTo(links[0], 0);
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+		).toBeLessThanOrEqual(0);
+	}
+	await page.goto('/deals/stage/escrow');
+	await expect(page.getByRole('dialog', { name: 'Your deals' })).toContainText('Escrow');
+});
+
 test('the Deal funnel tab opens the board; old Funnel and Vault links open it', async ({
 	page
 }) => {
@@ -213,11 +236,114 @@ test('the Deal funnel tab opens the board; old Funnel and Vault links open it', 
 	await funnel.getByRole('link', { name: 'Support services' }).click();
 	await expect(page).toHaveURL(/\/services$/, { timeout: 15000 });
 	await open(page, '/funnel');
-	await expect(page).toHaveURL(/\/me\/profile\?tab=doors$/);
+	await expect(page).toHaveURL(/\/portfolio$/);
 	await open(page, '/vault');
 	await expect(page).toHaveURL(/\/deals$/);
 	await open(page, '/analyze');
 	await expect(page).toHaveURL(/\/analyze\/cash-flow$/);
+});
+
+test('the rent estimator finds the rent without asking for rentals', async ({ page }) => {
+	await open(page, '/estimators/rent');
+	const place = page.getByRole('textbox', { name: 'Address with ZIP, or just a ZIP code' });
+	const estimate = page.getByRole('button', { name: 'Estimate rent' });
+	await expect(page.getByText(/rentals you’ve found|Rental 1/)).toHaveCount(0);
+	await place.fill('44102');
+	await estimate.click();
+	await expect(page.getByText('Area estimate, 3 bedrooms in 44102')).toBeVisible();
+	await expect(page.getByText(/^Area rents: Zillow, .* HUD \d{4}/)).toBeVisible();
+	await expect(page.getByRole('link', { name: /^Use \$[\d,]+ in Cash flow$/ })).toBeVisible();
+	const size = page.getByRole('textbox', { name: 'Square footage' });
+	await size.focus();
+	await expect(size).toHaveAttribute('placeholder', '1,400');
+	await size.fill('12');
+	await estimate.click();
+	await expect(page.getByText('Type the size in square feet, like 1,400.')).toBeVisible();
+	await size.fill('2,000');
+	await estimate.click();
+	await expect(page.getByText('Area estimate, 3 bedrooms, 2,000 sq ft in 44102')).toBeVisible();
+	await expect(page.getByText(/Adjusted for the square footage/)).toBeVisible();
+	await place.fill('11930');
+	await estimate.click();
+	await expect(page.getByText(/vary too much/)).toBeVisible();
+	await expect(page.getByText(/^Area estimate/)).toHaveCount(0);
+	await place.fill('99999');
+	await estimate.click();
+	await expect(page.getByText(/Check the ZIP code/)).toBeVisible();
+});
+
+for (const path of ['/estimators/rent', '/estimators/arv', '/analyze/rehab']) {
+	test(`every estimator is linked above the title at ${path}`, async ({ page }) => {
+		const nav = page.getByRole('navigation', { name: 'Estimators' });
+		const title = page.getByRole('heading', { level: 1 });
+		for (const width of [1024, 1440]) {
+			await page.setViewportSize({ width, height: 900 });
+			await open(page, path);
+			await expect(nav.getByRole('link')).toHaveCount(8);
+			const row = await nav.boundingBox();
+			expect((await title.boundingBox()).y).toBeGreaterThanOrEqual(row.y + row.height);
+			expect(
+				await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+			).toBeLessThanOrEqual(0);
+		}
+	});
+}
+
+test('every newer estimator gives an answer from a ZIP code', async ({ page }) => {
+	const tools = [
+		['arv', 'Estimate ARV', {}, /^Area estimate, .* in 44102$/],
+		['expenses', 'Estimate expenses', { 'Purchase price, $': '200,000' }, 'Monthly expenses'],
+		[
+			'closing-costs',
+			'Estimate closing costs',
+			{ 'Price, $': '200,000' },
+			'Cash for closing costs'
+		],
+		['capex', 'Estimate savings', { 'Roof age, years': '22' }, /^Save each month$/],
+		['utilities', 'Estimate utilities', {}, 'All utilities']
+	];
+	for (const [id, button, boxes, answer] of tools) {
+		await open(page, `/estimators/${id}`);
+		const submit = page.getByRole('button', { name: button });
+		await submit.click();
+		await expect(page.getByText(/^Add the 5-digit ZIP code/)).toBeVisible();
+		await page.getByRole('textbox', { name: /^Address with ZIP/ }).fill('44102');
+		for (const [label, value] of Object.entries(boxes))
+			await page.getByRole('textbox', { name: label }).fill(value);
+		await submit.click();
+		await expect(page.getByText(answer)).toBeVisible();
+		await expect(page.getByText(/NaN|undefined/)).toHaveCount(0);
+	}
+	const missing = await page.goto('/estimators/nothing');
+	expect(missing.status()).toBe(404);
+});
+
+test('Cash flow uses the tax rate for the ZIP code in the address', async ({ page }) => {
+	for (const [zip, tax] of [
+		['44102', '−$253'],
+		['44118', '−$462']
+	]) {
+		await open(
+			page,
+			`/analyze/cash-flow?address=12+Elm+St,+Cleveland,+OH+${zip}&price=200000&down=25&rate=7&rent=1900&picked=1`
+		);
+		await page
+			.getByRole('group', { name: 'Display' })
+			.getByRole('button', { name: 'List' })
+			.click();
+		await expect(page.getByText(tax)).toBeVisible();
+	}
+});
+
+test('a number sent from an estimator wins over the one kept from last time', async ({ page }) => {
+	await open(page, '/analyze/cash-flow');
+	await page.getByRole('group', { name: 'Display' }).getByRole('button', { name: 'List' }).click();
+	const numbers = page.getByRole('region', { name: 'Your numbers' });
+	await numbers.getByLabel('Purchase price', { exact: true }).fill('155000');
+	await numbers.getByLabel('Rent', { exact: true }).fill('1850');
+	await open(page, '/analyze/cash-flow?rent=1650');
+	await expect(numbers.getByRole('textbox', { name: /^Rent/ })).toHaveValue('$1,650');
+	await expect(numbers.getByLabel('Purchase price', { exact: true })).toHaveValue('$155,000');
 });
 
 test('the calculator switches between Keypad and List and remembers it', async ({ page }) => {
@@ -670,6 +796,16 @@ const scrollFeedsUntilShown = (feeds, card) =>
 		})
 		.toBeGreaterThan(0);
 
+test('a returning visitor gets no Jump back in strip on the feed', async ({ page }) => {
+	await open(page, '/learn');
+	await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+	await open(page, '/analyze');
+	await open(page, '/');
+	await expect(page.getByRole('heading', { level: 1 }).first()).toBeAttached();
+	await expect(page.getByText('Jump back in')).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Start here' })).toHaveCount(0);
+});
+
 test('home feeds mix stories, new members and posts from David', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	const iso = (hoursAgo) => new Date(Date.now() - hoursAgo * 3600000).toISOString();
@@ -851,8 +987,7 @@ test('home feeds: breaking bar, Trending now, Behind the Shine, market reports, 
 	await expect(reports).toContainText('High impact');
 	await scrollColumnsUntilShown(feeds.getByText('Moonlight Ridge · Gatlinburg, TN'));
 	await expect(feeds.getByText('Moonlight Ridge · Gatlinburg, TN')).toBeVisible();
-	await scrollColumnsUntilShown(feeds.getByText('A David Greene company.'));
-	await expect(feeds.getByText('A David Greene company.').first()).toBeVisible();
+	await expect(page.getByText(/a David Greene company/i)).toHaveCount(0);
 	await scrollColumnsUntilShown(feeds.getByRole('link', { name: 'Meet Johnny' }));
 	await expect(feeds.getByRole('link', { name: 'Meet Johnny' })).toHaveAttribute(
 		'href',

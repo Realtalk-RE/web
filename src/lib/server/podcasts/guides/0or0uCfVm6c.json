@@ -1,0 +1,391 @@
+{
+	"id": "0or0uCfVm6c",
+	"title": "Same Loan, $9,000 Difference: Here's What Happened",
+	"dek": "Why two quotes on the same VA loan can be far apart, how a flip that would not sell became a rental, and what the December Fed hike did to mortgage rates.",
+	"publishedAt": "2026-12-14T23:33:45Z",
+	"image": "https://i.ytimg.com/vi/0or0uCfVm6c/maxresdefault.jpg",
+	"apple": "https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708?i=1000807425904",
+	"summary": [
+		"David Greene and Christian Bachelder share four client stories from the One Brokerage, then cover the Federal Reserve's December meeting. The loan figures are single examples, not offers or typical results.",
+		"The first buyer was told no by his bank and by the One Brokerage. His income was fine, but his monthly debts were too high. His loan officer built a six-month plan aimed at high-interest cards and personal loans, and he then bought his first home. The second client, a veteran, compared two quotes on a VA loan. Christian says his company quoted a rate one percentage point lower with no lender fee, while the other quote carried about $9,000 in fees. He says some lenders keep part of the benefit built into government-backed loans.",
+		"The third client had about $155,000 in a house he meant to flip. He cut the price to $209,000 with no offer, and Christian blames a weak listing. An appraisal then came in at $250,000, so the owner refinanced, took out more than he had put in, and kept the house as a rental. David thinks buying well and adding value gives an investor more than one way out.",
+		"The last client's appraisal came in more than $100,000 below what he expected. The team asked for a reconsideration of value using local sales and won. Christian says these requests often fail without strong market data.",
+		"On the economy, Christian says the Fed raised its rate by a quarter point, yet mortgage rates fell that day because lenders had already priced in the hike and some risk of a larger one. He expects inflation to matter more than the Fed's own forecast in 2027."
+	],
+	"numbers": [
+		{
+			"value": "$9,000",
+			"label": "Fees on a competing VA quote; Christian's quote had no lender fee"
+		},
+		{
+			"value": "$155,000",
+			"label": "One owner's total cost to buy and fix a house he meant to flip"
+		},
+		{
+			"value": "$250,000",
+			"label": "Appraised value after he had cut his asking price to $209,000"
+		},
+		{
+			"value": "$187,500",
+			"label": "His refinance: 75% of the appraised value"
+		},
+		{
+			"value": "$300 a month",
+			"label": "Cash flow he chose to keep after the new mortgage payment"
+		},
+		{
+			"value": "$50,000",
+			"label": "Swing in one refinance after a low appraisal was challenged"
+		},
+		{
+			"value": "0.25 point",
+			"label": "Fed rate increase announced at the December meeting"
+		},
+		{
+			"value": "3.8%",
+			"label": "PCE inflation, against the Fed's 2% target"
+		}
+	],
+	"calculator": {
+		"id": "cash-flow",
+		"name": "Cash flow",
+		"why": "Test a flip, a BRRRR refinance or a rental and see the monthly cash flow.",
+		"values": {}
+	},
+	"chapters": [
+		{
+			"at": 0,
+			"label": "Coming up"
+		},
+		{
+			"at": 24,
+			"label": "Four loans other LOs couldn't do + a Fed update"
+		},
+		{
+			"at": 80,
+			"label": "Denied by his bank, approved 6 months later"
+		},
+		{
+			"at": 447,
+			"label": "Same VA loan: 1% lower rate and $0 lender fees"
+		},
+		{
+			"at": 910,
+			"label": "The flip that wouldn't sell becomes a rental"
+		},
+		{
+			"at": 1455,
+			"label": "Fighting a bad appraisal: the $50K swing"
+		},
+		{
+			"at": 1669,
+			"label": "Fed update: another quarter-point hike"
+		},
+		{
+			"at": 1889,
+			"label": "Why the jobs report can mislead"
+		},
+		{
+			"at": 2105,
+			"label": "Is AI money inflating the economy?"
+		},
+		{
+			"at": 2281,
+			"label": "Join The One Brokerage + the new RealTalkRealEstate.com"
+		}
+	],
+	"transcript": [
+		{
+			"speaker": "",
+			"text": "Okay. 7.75 for 9,000. Versus 6.75 for zero. We could have made more money on this loan. We could have probably made legit twice as much money, a 100% markup, and the person would have had no idea about it, and we don't do that, and your favorite lender probably does, and here's why. Welcome to Real Talk Real Estate. This is Mortgage Monday. I'm David Greene, he's Christian Bachelder. We are the One Brokerage, and we've got a show for you. If you listen to today's show, we're going to cover four different OneBrokerage clients that were all able to get loans. We're gonna talk about what their scenarios were, how we helped them and why they were so excited."
+		},
+		{
+			"speaker": "",
+			"text": "Then we're gonna give you an update on what the Fed just came out with so you can get an idea of what's going on with the economy, with housing and with mortgages. And Christian is joining us today, sick as a dog, he's been fighting through it, but he didn't want to miss a Mortgage Monday recording. Christian, thank you for joining us. Yeah, if you guys all could tell, I look like Rudolph the Red-Nosed reindeer right now. I've been Rubbing my nose all day, but we're trying to stay on stay on course here and bring you guys the news. Fed just met today, so big event today in the finance world, so we'll get through it all."
+		},
+		{
+			"speaker": "",
+			"text": "Yes, we will. So stick around all the way to the end, and we're gonna get into what you can expect as far as rates and why they didn't go up. Good news for mortgages. Okay, first story of the day. Christian, tell me about the person who got a primary residence. We've been asking for it. Our listeners have been listening, and one of you came to us to get a primary residence. This is the happiest that I have been since 2017. I'm writing a book about how to buy a primary residence right now, and whoever this is, divinely in- got in my life and said, I want to make you happy, and now we're talking about him on the show."
+		},
+		{
+			"speaker": "",
+			"text": "So what's the deets here? That's right. I'm a double your happiness, David. Two of our stories about our are about primaries. Whoa. I don't know. I don't I don't deserve it. That's big for us. But no, first one, really good scenario. Shout out to Allan, one of our loan officers here at the One Brokerage. This is a client of his. Been working with them, we're recording this in December of 2026. And he's been working with them since July, so this was almost a six-month transaction. Not six months in escrow, but since the borrower came to us. The borrower came to us having been denied by his bank, so his bank told him you do not qualify."
+		},
+		{
+			"speaker": "",
+			"text": "And he came to us, we also told him he does not qualify. So we asked the question that any curious buyer would and said, how? What I qualify? What do I need to change? And for those of you who know a little bit of mortg- mortgage-related information, you qualify on a debt-to-income ratio when you buy a property. So there's only two things you can change. You can get more income or less debt. Guy had a good job, good paying job, good household income, he just had a lot of debt. So Alan took him through a full financial synopsis of his liabilities, which on your credit report is like your credit cards and your car loans, and Alan created a financial plan, a budget, if you will, over the next six months of what he should aggressively work to pay off."
+		},
+		{
+			"speaker": "",
+			"text": "We targeted high interest rate credit cards, high monthly payment personal loans. We left alone low monthly payment student loans and things where the monthly payment wasn't as big of a factor. And Alan put a plan together for him where in six months' time, he would be ready to buy. And what he were sitting in December and Alan just closed this loan, so shout out to you and your client, Alan. Just ran the numbers, right? Super simple of telling you how to borrow, how you can prep to set yourself up for a purchase instead of just telling you no, get out the door, right? Yeah. And got a borrower into his first primary."
+		},
+		{
+			"speaker": "",
+			"text": "Borrower super excited, he was told multiple times he wouldn't qualify, and we got him over the hump. So, super proud of Alan for walking the borrower there and obviously happy for the borrower getting into his first piece of real estate. Okay, let me double tap on that real quick and open this puppy up. When he was told that he w- wouldn't qualify, can you walk me through whatever specifics you're able to share on this one? And if you can't get into specifics, give me some hypotheticals of why somebody might not qualify for a loan with another broker but they would with us? Yeah, so it's funny so it comes down I I'd point to three things."
+		},
+		{
+			"speaker": "",
+			"text": "First and foremost, it comes down to if you actually don't qualify. I can't tell you how many times we've had borrowers come to us from banks that says they said I I can't get it and we get it done. That's just a knowledge of guidelines. That's one thing your loan officer can fix without you changing anything. Maybe they missed something in your income, maybe your bank underwrites a little differently where they don't credit you the same way they should, and that's the bank's call that your loan officer can't change your bank's underwr- underwriting guidelines. So number one is just can your loan officer have a more creative product?"
+		},
+		{
+			"speaker": "",
+			"text": "That was not this borrower situation. Second one is there's something in your file that we can fix right now that's getting your credit higher, that's getting a larger down payment that can come from a gift or maybe partnering with somebody, things that we can fix right now by just getting more money or changing the schematic of your file. The third one is planning. Hey, you don't qualify right now. I agree with your bank, that was a situation with this borrower. How can we get you there? And that comes into more like proactive loan officer-y, right? That's that's where we're playing the long game, and that's what we like to be for our borrowers."
+		},
+		{
+			"speaker": "",
+			"text": "We invest with them, we invest in their growth, their development, and try to get them to a place where it's not just a no, let's turn that no into a yes, right? And that's what this borrower did, and we targeted the very obvious point of just let's reduce your burdens, right? We can give you X dollars a month for all your liabilities. All of that's used up by your credit cards right now. If you pay your credit cards down, We can use what you save now for a mortgage qualifying. And that's what we were able to target. Allan did the math, saw how much we needed to save him, planned aggressively to b- pay down those cards and that personal debt, and used the difference that we saved him on paying credit cards and instead got him a mortgage that replaced it."
+		},
+		{
+			"speaker": "",
+			"text": "So if somebody hears this and they're worried that they might not qualify and they listen to us talk about it on the show, Should somebody be trying to qualify their own DTI and not even talking to a bank until they do, or should they be talking to a loan officer first and letting them figure it out? Yeah, it's a good question. I have a lot of borrowers that come to me saying, my DTI is 38%, I qualify. Well, hold on there, big dog, right? If you're like, W two salary and you have no monthly payments, you probably can calculate your DTI throwing your pay stub in the chat GPT."
+		},
+		{
+			"speaker": "",
+			"text": "Most people are not perfectly in the box. You may have self-employment income, you may drive for DoorDash on the weekends. Right? You may have some investment accounts that you make interest on. You may have a rental property. You may have a business partnership. You may have a side hustle. You may whatever, all the different ways in the world people can make money. And a lot of people just think I'm just gonna plug that number into ChatGPT and it'll give me my DTI, just a fraction, right? And while technically that's true, the number you plug in matters. And it's very hard to calculate. That's why there's a whole industry dedicated to calculating your income properly."
+		},
+		{
+			"speaker": "",
+			"text": "That's income underwriting. I would absolutely say talk to a a mortgage broker or a loan officer wherever you're choosing to extend your business to, and make sure that if you're riding on a line of a loan product that qualifies you with a debt-to-income ratio, make sure it's right, right? And most lenders, at least I can only speak for us, we do free up front underwrites, so we fully pre-approve you, we don't charge an app fee, we don't need a hard credit check. So it's literally like it's free to do, you might as well do it, right? If I told you that, would you drive on the freeway if you didn't see what the speed limit was?"
+		},
+		{
+			"speaker": "",
+			"text": "You just had to guess. No, go check what the speed limit is so you know what to set your cruise control at. We're the odometer at this point, right? Know what you're getting, right? Christian Bachelder's insipid analogy. He's they're better than they used to be, folks. He's getting better every episode. Follow Mortgage Monday right now wherever you're listening so you can track his progress. Okay, who is the second person that we helped? Yeah, so another primary. Great news. We had a borrower, VA borrower, very different story. This borrower did qualify. We've spoken at lengths on this show and even going back to the BP days about an unfortunate happening in our industry mainly regarding government loans, that's VA and FHA."
+		},
+		{
+			"speaker": "",
+			"text": "This was a VA borrower, so it was a veteran of our U.S. military. He was working with a loan officer, shout-out to another one of our guys, Mikhail, who was also a veteran. Thank you, everybody, for your service, of course. And this borrower came to us, got pre-approved, used our pre-approval to get the property under contract, and then the realtor that he was using referred them to her husband, who was also a lender. Happens all the time, that's okay. Mikkel was told that, hey, I'm shopping a loan. I'm I think I'm gonna move forward with my with my realtor's husband, who's power couple, right? Wife's wife's the realtor, husband's the loan officer."
+		},
+		{
+			"speaker": "",
+			"text": "Got a loan estimate, provided it to Mikkel, who's our loan officer, and he was seeing that, just for reference, our rate was a six point was a 6.75 for no loan fees. Zero fees in Section A, right? Absolutely nothing. The other the other loan officer was quoting a 7.75 for it had some fees as well, let me check here, for about $9,000. Okay. 7.75 for 9,000. Versus 6.75 for zero. So not only were they almost one they were 1%, they were 1% in rate higher than us and $9,000 more expensive. So they were one p- this was a I don't have the purchase price here, but probably close to one or two points because this was a purchase in California, more expensive on rate and 1% more expensive on fee."
+		},
+		{
+			"speaker": "",
+			"text": "I'll give you guys a reasoning that you may say like, this is a VA loan, isn't it regulated? Yeah, his pricing. So funny. Christian, you c- when you get going, you do my part and your part in the show. That's Ask me questions. I like that you do it. It's eating my throat. I've just noticed that you're like, now ask me why that happened, and then you go and you say the thing. But this is the part that I want everyone to know that Christian's so passionate about. We could have made more money on this loan, and that's what he's about to tell you. We could have probably made legit twice as much money, a 100% markup, and the person would have had no idea about it, and we don't do that, and your your favorite lender probably does, and here's why."
+		},
+		{
+			"speaker": "",
+			"text": "Yeah, with government loans. VA and FHA is what that means. Technically, USDA fits in there, but USDA is a very rarely used program. VA and FHA are the biggest vendors by far. What the government does is subsidizes these loans. That means the government takes a part of the hit to offer lower rates to borrowers. Every FHA and VA loan has this. What a lot of loan officers do is, well, thank you, government, for that subsidy, I'm gonna keep it. And it may not be the loan officer, I don't want to say this guy at the bank was like d- devious, right? It's the lender offering that program."
+		},
+		{
+			"speaker": "",
+			"text": "His boss, his manager, the corporate officer, the owner, the whoever, right, decided that the bank is gonna keep that subsidy that the government gave. What we do at the One Brokerage is we do all our loans for the same cost. I don't need to make twice the amount on a VA loan, right, even though I could, and we can offer the same rates as you guys see that banks offer, right? Now I'm not saying every bank, it's not for a specific aspect of the industry, it's not banks or credit unions, it's Common everywhere, brokers, banks, retail, online, Rocket, somebody else, wherever you go, it's possible that a company has set up their strategy to keep the government subsidy on government loans."
+		},
+		{
+			"speaker": "",
+			"text": "We do not, and that's clearly shown that we were substantially cheaper, right? $10,000 in fees and 1% to the rate for the same loan. It's just a VA 0% down primary residence loan. It's not like you got something super special, right? Should we pull back the curtain and just tell everyone why, how it works? We can't. I'll tell you I'll tell you how I see it. Yeah. A lender says, I will pay this much money if you get me a person that has this loan. Anything on top of that, you can keep the difference. Correct. And then the loan officer goes, all right, how much can I get away with adding on top of what the lender says he'll fund?"
+		},
+		{
+			"speaker": "",
+			"text": "If they add zero to it and they work for free, you get that base pricing that the bank is offering at that rate. And then The loan officer, to make money, they gotta add to it. And so they're in a position where they gotta look really nice and friendly to win your trust, but they make more money by charging you more. And when Christian and I sat down and we talked about how the industry works and how people are compensated, we decided, let's try to do more volume and charge less. We'll make more money by helping more people, so our lives will be busier, but the client will win."
+		},
+		{
+			"speaker": "",
+			"text": "Not us. And a lot of loan officers don't work at our company because w- they can't add overrides to everything. It's like literally. Exactly right. There's nowhere to add it. We won't pay you more. You get what you get. This is the fee. And your favorite loan officer, the guy that shows up at the realtor's office every week and gossips and talks about people or shows up with a box of donuts or togo sandwiches, this is what they're doing. They're making a lot more money per au- per loan than we are because they are charging a higher rate or more fees or a combination of the two."
+		},
+		{
+			"speaker": "",
+			"text": "And a lot of people in the industry don't like that we're sharing that, but that's that's the brass t- Well, a lot of a lot of companies actually use it to market to new loan officers. We've lost LOs to other companies where companies literally came to them and said, do you want to make four or 5% on a VA loan? You can here. And full disclosure, the One Brokerage usually makes 2-2.5% on a loan. That's what we make, right? So if you do a 500 K loan, 2% is 10 grand. Now that sounds like a lot of money, but it goes towards paying expenses for sure."
+		},
+		{
+			"speaker": "",
+			"text": "Another company says, hey loan officer, do you want to make 30? Right? That's crazy, right? Do you want to make 20, twenty-five thirty? And that's where the only person who loses there is the borrower. It's the only person who loses. The bank makes a boatload, the loan officer gets paid really well, everybody feels like they're out on top and my god, I just made six points on a loan. But the only reason that six points was available is because the government subsidizes loans for veterans! For a protected class of people or FHA borrowers, which are typically more focused on minorities and lower income and lower credit, the the stipends and the subsidies are there to benefit those people, not so that a loan officer can just say, I'll give you the same rate as everybody else and just charge you a bunch of money, but I'm gonna keep it."
+		},
+		{
+			"speaker": "",
+			"text": "The irony in this is that the VA itself has a reputation for screwing over veterans, and the one area that they don't is the VA loan. Yeah. No one complains, right? But then loan officers figure out, well, if the VA's not gonna screw you, then I will, and the veterans lose again. So just do us a favor, tell every veteran if they're gonna get a loan, come to us. Don't go to a VA specialist because a VA specialist has just marketed themselves at as that because those are the juiciest loans with the highest margin that they can get away with and that's why they call themselves that, so."
+		},
+		{
+			"speaker": "",
+			"text": "Exactly right. Thank you, Christian, for Not doing that. And thank you for being a partner that doesn't fight with me constantly about how to screw over my database. I really love that about you. We've had some people who have tried over the years but we won't let them. And that's why you should talk to us before you talk to someone who says that they works they work with us. There are some sour grapes. They're not green, they're the purple ones. The green grapes are really good. But there's some sour grapes running around out there of people that used to work here, got caught doing shady stuff or tried to do shady stuff, and we separated and now they're out there."
+		},
+		{
+			"speaker": "",
+			"text": "Yappin' Okay. Yeah. So also a great feel-good one. This is a bor- who wanted to buy his first-ever rental, so actually came to us a reader of one of your books, David. He read out of s- he read out of state real estate investing. Core four, all the good stuff, right? He was quoting you, he was quoting you left and right. It was fun to watch Are we a- allowed to say their name? Or can we say something about them so they know who I would technically have to ask. I'm not supposed to share clients' names. I can say the loan officer was Scott, who's actually a new member of our in-house team."
+		},
+		{
+			"speaker": "",
+			"text": "So if any of you guys are working with Scott, he's a part of. Just trying to think of if they're listening to this, how they can know it. I guess if they would know if they worked with Scott. So whoever you are, mystery person, thank you. [Cut: private details about a client.] But came to Scott, told him he's a fan out of state investing, he wants to get it started. And this was his first ever rental. So he owned his primary home, but [Cut: private details about a client.] So he bought a property that he was intending to flip, okay? He was all in for about 155 K."
+		},
+		{
+			"speaker": "",
+			"text": "That included the purchase and the rehab. Thought it was gonna be an easy in and out, he followed a lot of other investors, he read David's book and did his rehab and turned around and went to sell it, but he made a mistake. That many first-time investors do. And David, you, I'm sure, would be passionate about this. He picked a bad agent. He picked a bad agent to sell the house. He went off, I don't know where he found the agent, but I looked at his listing. David, it's the stuff that you talk about. Bad pictures, bad listing description, renovations that he just did. One of the pictures was from pre-renovation, believe it or not."
+		},
+		{
+			"speaker": "",
+			"text": "God, that is so embarrassing. I don't even know how the agent can live with themselves. Just quit. Just join a coffee shop and make lattes. You're using a picture from before the rent, I can't even imagine. I I thought that would get you there. But unfortunately, fairly, I wouldn't say super common, but not unbelievable in the industry, right? That's a lot of agents. So he didn't realize the agent, but dud, right, didn't try very hard to sell the property, wasn't hosting open houses, wasn't, I don't think, had a lockbox on the property, had to call the agent and the agent would drive by to show you, right?"
+		},
+		{
+			"speaker": "",
+			"text": "He never wanted to be a landlord. But he came to us, got connected with Scott, and he said, Hey Scott, I don't know what to do. I keep dropping the price of this thing. Nobody's buying it. I think my agent's a dud, but I'm under contract. When you sign a listing agent agreement with a agent, they have a certain amount of time to sell the house and you can't really do much about it unless they release you from the contract. So he said, I'm thinking of taking it off the market and just doing one of these refinances you guys talk about. So fun fact, he dropped the sales price all the way to 209,000."
+		},
+		{
+			"speaker": "",
+			"text": "He originally was trying to sell it for two fifty. Dropped it all the way to 209. We got an appraisal. And it appraised for two fifty. I want you guys to hear that. It appraised at the original price he had it listed for, even though the subpar service from his agent required him to drop it all the way down to two nine without an offer. So, imagine if the listing agent did sell that, I think there's a just case in there, the agent costed him 40 grand. So, I know a lot of people try to work, no agents and go direct to the seller. Yeah."
+		},
+		{
+			"speaker": "",
+			"text": "I- this agent costed him 40 grand if he wasn't good, right so we took the property off the market, we were able to place them in a product that credited him with the appraised value, so we weren't limited by his listing price at 209. We gave him a cashout at 250 and were able to give him the entire 155 K. We actually gave him a more than that and cashed him out. With no financing cost out of pocket, we were able to roll it all into the loan, and he got his entire original investment back. So David, as author of the BRRRR book, his cash on cash return is infinite because he left money in the property."
+		},
+		{
+			"speaker": "",
+			"text": "Yeah. Okay, so he got an infinite return. Yeah. He didn't have to sell the property at a loss and get screwed. He ended up with a rental. Do you know w- where his DSCR ratio, I'm assuming that's the kind of financing that was done? Yeah. So this is actually fun. He actually told us what he wanted to cash flow per month. So he has a paid-off property. Remember, he did all this in cash. He didn't do a hard money loan. He said, hey guys, I wanna leave a little bit of meat on the bone. We told him you can cash out the max, but he said, why don't you leave me $300 a month?"
+		},
+		{
+			"speaker": "",
+			"text": "Leave me $300 a month in net cash flow after my mortgage is paid. That'll cover for a little bit of reserves and if I have some vacancies and all that, I think I thought that was a good idea, right? We left him $300 a month in cash flow and still cashed him out more than his cash investment. We cashed him out more than that. Okay. So he crushed it. He did. It's a home run burst. He was at one fifty-five, he was trying to get two fifty, he dropped it to two nine, which still would have been a profit. So he did really good here, he just realized."
+		},
+		{
+			"speaker": "",
+			"text": "I don't I can get a better profit if I wait. By the way, guys, if you're unaware, not only will he get more money if he sells later, assuming we don't have market collapse, but if he waits a year, his capital gains will drop, Christian, correct me if I'm wrong, from whatever his taxable income rate is to 15% for long-term capital gains. Does that sound right? Yeah, that's exactly right. We're not CPAs, but right. So he's probably dropping from 30-35% taxes if he flipped it within a year. to 15% taxes, plus he's gonna get cash flow from holding it for a year and hopefully sell it for more."
+		},
+		{
+			"speaker": "",
+			"text": "This is a smart guy. This is a very smart guy. Was this the guy that r- that read my book? This is. And I'll even say, he's technically paying no taxes because you don't pay tax on debt. So we gave him, I just did the math here, seventy- When he sells, he would be paying the tax. When he sells, you're absolutely right. But wh- you think about this, if he's sold for 209 after real estate agent fees, all the stuff, he's probably netting what? One ninety, let's say you pay 20 grand to get it sold, right? That's maybe he's gotta give a seller credit, whatever."
+		},
+		{
+			"speaker": "",
+			"text": "So he's pocketing about one ninety. I just did the math right here. We cashed him out 75% of two fifty, that's one eighty-seven five hundred. That's about one ninety. That's the money he probably would've netted if he sold. We gave that to him. He still has $300 a month in cash flow. He started with one fifty-five, now he has one eighty-seven. Let's say he paid five grand in closing costs, he's got one eighty-one eighty-two, whatever it is, right? He took 155 grand. Made it into 182,000, that's a profit of about 30 K, and he's got a cash-flowing asset that still has equity that is cash-flowing him $300 a month."
+		},
+		{
+			"speaker": "",
+			"text": "It's like a home-run burr. And he'd never intended to be he's an accidental landlord, right? You hear that term quite a bit around the investing industry. He didn't want it, he just wanted to flip a property and get his first flip under his belt. It turned out way better because he pivoted strategies into getting a loan, got disconnected with this bad agent that couldn't sell it, and got all of his money back and then some. And has the assets though. And here's your real talk tip of the day. That happens when you're able to buy equity and force equity. So he bought it at a great price, he added value through the rehab, you get those two things right, you literally have options to hold it, to burr it, burr it and hold it or sell it as a flip."
+		},
+		{
+			"speaker": "",
+			"text": "You don't get stuck with one exit strategy and if you miss that spot that you miss the landing, you're screwed, you have several different options and so That's what I recommend to investors. Get really good at buying it right, get really good at rehabbing it, and then just figure out, you know what, do I want to hold it, do I want to sell it? I wish more people did what he's doing on purpose. That they do they hold it, they wait a year and then they sell it and they knock their capital gains taxes down by a ton, and if they want a ten thirty-one, they actually have the option to ten thirty-one, they don't have to."
+		},
+		{
+			"speaker": "",
+			"text": "But they can because they waited a year and they choose when they put it on the market. You can put it on in the spring when it's the best time to sell. You can identify your next property so you know what you're getting into. You're not in this mad rush, like when you're flipping a house and the hard money counter is going down. Well done, Mystery Man. And you'd even think what happened mentally, he went from, my god, I flipped this house, I thought I did such a good job, I dropped the purchase price by 40 K and still got no bites. He went from like, this is a catastrophic failure to, wait, I have all my money back and then some, I made 30 grand in cash, and I have the asset that cash flows $300 a month that I can cost seg and write off and all th- Imagine what difference thirty days made in that guy's life."
+		},
+		{
+			"speaker": "",
+			"text": "He went from feeling like a failure to like, I kicked butt on him. This is great. Right? Only because he pivoted strategies and remained open-minded to what financing allowed him to accomplish. I can't say I haven't called Christian Batchelor when I felt like a failure and left after a really good pep talk and said like, you know what, I could go run through a brick wall. You do have that quality, so if you guys wanna get a hold of Christian, go to meetchristian at the onebrokerage dot com or find him at the underscore one underscore broker on Instagram. And if you wanna talk to me, sometimes just because you wanna get put in touch with Christian, Go to davidgreentwentyfour.com and use the chat feature and let me know the deal that's causing you problems, the agent that's not getting your house sold."
+		},
+		{
+			"speaker": "",
+			"text": "You can get me for consulting or you could just ask a question. We're here to help. We got one more and then we're gonna get into the Fed's update. So thank you guys for staying tuned. If you like today's show, make sure you hit the button to say so. Make sure you pay attention to the graphics that are popping up on the screen if you wanna know about ways that we can help you, and make sure you leave us a comment letting us know what you think. All right, what's our last story? Yeah, we had a last one that Something that I'm seeing happening more and more frequently."
+		},
+		{
+			"speaker": "",
+			"text": "We had a bad appraisal, okay? So, a borrower came to us the appraisal was actually from another lender, but lender came to us, got an appraisal, he was expecting one value, he got another. It's substantially underappraised by over six figures. So that's less than $100,000 more, I'm sorry, more than $100,000 than what he was expecting the value to come in at. Same story, recently renovated, he expected the value to be a lot higher. What we did is we took that appraisal and we didn't just accept it. We didn't just say, okay, it's appraised at 500,000, we were expecting 600, too bad, you can't get your money out, right?"
+		},
+		{
+			"speaker": "",
+			"text": "We went and fought it. When you fight an appraisals lender, it's called an ROV, stands for reconsideration of value. That's where we as the loan officers and the brokers take market data around your property and we go fight the appraisal on your behalf. We tell the appraiser, we think you made a bad adjustment here, why didn't you consider this property, another one down the street just recently sold. This property's on the water. The one you used as a comparable is not. You need to give proper evaluation for that. And we fought it and we won. And we got over $100,000 increase to his appraised value that allowed him to go from bringing money into the transaction, right?"
+		},
+		{
+			"speaker": "",
+			"text": "He didn't have enough equity to pay off the debt that he had and instead took him to a cashout, similar to our prior guy that we just spoke about. So in thirty days, he went from, my God, the only way I get a refinance done is bringing 30 K into the transaction. Not so he went from thinking he's getting money out to having to bring money in. That's a further investment in the property. And instead, because we got that hundred K change in value, we were able to actually cash him out, I think it was around 20,000, so a $50,000 swing from simply just working with a loan officer that went the extra mile."
+		},
+		{
+			"speaker": "",
+			"text": "Yeah, is it is it easy when you are a loan officer and a bad appraisal comes back to just say, it didn't appraise, sorry buddy, nothing I can do? Is that. so you have to actually do a little more or know what to do when this happens. It's not intuitive, right? Yeah, and I will say the market data has to support it. So I'm sure there's some people watching that have had a bad appraisal, potentially even with us in the past, and we didn't win. Happens all the time. ROVs are always a crap shot, right? You have to get lucky. But fortunately for this bar, we had really strong market data backing up our point."
+		},
+		{
+			"speaker": "",
+			"text": "I have some people like Cabin in the Woods, they think it's gonna appraise at $1 million, it appraises at 400,000, and they're like, that's not what it's worth. I'm like, well. There's no property within 30 miles that has sold recently. I don't know what this thing is worth. There's no market data to support it, right? This guy was more fortunate that it was in an urban town, a lot of comps, a lot of different areas, right? You guys know in some markets, you can go a mile down the road and be Beverly Hills to Compton. It can be a completely different market, right? Fortunately, this borrower had market data that could influence a justified contestation of the appraisal."
+		},
+		{
+			"speaker": "",
+			"text": "And Proud to say that we won and got the bar, we're literally a $50,000 swing in what was available to them, and obviously that's a huge win, right? 50 grand is a lot of money, I don't care who you are, it's a lot of money, right? Victory lap for Christian, W for the One Brokerage, and big trophy for the client who didn't get screwed on an appraisal. These appraisers, man, sometimes you gotta keep your hack hand strong and not let those guys just get away with whatever they want, cuz there is a large Population of boomer appraisers that are just mad about everything and they want home prices to be 60% of what they are today."
+		},
+		{
+			"speaker": "",
+			"text": "And they want your house to be the example in doing that. Now, what didn't win was the economy and interest rates as the Fed came out with a new announcement. Christian, can you sum up for what the new head of the Fed, was this like his second time actually meeting, Kev- Kevin? This was the second rate decision. I think this was his third talk. Okay. But yeah, second rate decision. So he's the head of the Fed, there's 12 of them, it's lord of the rings, but much nerdier, belie- believe it or not. 12 Feds to rule them all. Yes, yes, he is Sauron that sits over the other Feds that make the decisions of how miserable all the rest of us are gonna be with this economy."
+		},
+		{
+			"speaker": "",
+			"text": "A bunch of orcs from Middle Earth, right? Yes, that's exactly right, just grumpy, grumpaluffaluses. And I was hoping that he'd lower rates where I stand on it. I'm sure some people get angry when they hear me say that. I still love you even if you're mad at me and you go on my comment section and type mean things. I I'd rather have you say something mean than nothing at all. By the way, if you guys like me, you gotta go on the comment section and say something nice so we can balance out the mean ones. Let's get a summary here of what Kevin decided when it comes to what they're gonna do with rates."
+		},
+		{
+			"speaker": "",
+			"text": "Yeah. So we're recording December 9, just so you guys are aware if you're watching this in the future what meeting we're talking about. They hiked Fed rate by a quarter. Which was vastly the expectation. There was a little bit of pricing in that we thought they may raise it by half a point, which is 50 bps. They did not. What was interesting, it was it was voted in a unanimous vote of twelve to zero. His previous meetings were split decisions. Well, that means some people consented, which they didn't want to go with the rate hike or the rate drop or whatever they decided to do that quarter."
+		},
+		{
+			"speaker": "",
+			"text": "So we had a unanimous vote from the Fed, twelve to zero. And this has been the second rate hike in three months, so we had another rate hike back in September. That was some Kevin's first, Kevin Warsh's first rate hike. This is now his second. And they also gave us a little bit of an insight onto their path in 2027. And there's a lot of interesting stuff to unpack on this. Okay. Well, we're gonna double tick for the or double tap for the second time today. What should we be interpreting by his decisions and what were the biggest decisions that he made? Yeah, so inflation still remains elevated, which is probably a sentence that all of you guys are sick of hearing, I know I am."
+		},
+		{
+			"speaker": "",
+			"text": "PCE came in at 3.8%, which is yet again above the Fed's target of 2%. That's what they're fighting this fight to get down to. We're still almost double the target, right? 3.8 is almost four, which is double two, right? One interesting th- interesting thing that happened is that rates went down today, mortgage rates went down today on the news that Feds increased rates. That shouldn't make sense. Fed made money more. It shouldn't, right? That seems like it's impossible. It's exactly right. Common sense says the Fed is making money more expensive to borrow, so everybody who borrows money should be paying more. And logically, that makes sense."
+		},
+		{
+			"speaker": "",
+			"text": "The reason it did not is because banks are smart. They get ahead of this. Rates have already had this priced in for the better part of about two months, so about sixty days. And the reason rates got better today is that there was a very small sliver of a chance that we thought they could raise it by 50 bps. They only raised it by 25. So, a lot of lenders preemptively set their rates with a non-zero percent chance that there could be a twice as large rate increase. And there was not. So basically what today was the stripping down of that overpricing that was inside of the market prior to this meeting."
+		},
+		{
+			"speaker": "",
+			"text": "We also, like I said, got their path forward of 2027. We're envisioning between two to three more rate hikes in twenty-seven. We'll see. Their map forward has been wrong many times before. They're gonna be responding to inflation. That's almost the Fed's 90% of their job is to respond to inflation. And we'll see what happens with inflation in 2027. That's gonna d- have a much larger impact on what the Fed does than what they say in December of twenty-six, right? One thing that I didn't do to prepare for today's show that I'm just now realizing I should have but I didn't think about it before was go over the jobs report because that was a little surprising."
+		},
+		{
+			"speaker": "",
+			"text": "I don't know if you followed it, but it was weaker than what they thought it was going to be, which got my hopes up that maybe they were gonna lower rates to increase jobs. If you don't know about it, I don't want to put you on the spot and make you talk about it, but if you have heard that, How should people be thinking about weighing the jobs market came out a little bit weaker than we thought and they didn't raise rates by a lot but they still raised it a little bit. Is this like what the heck or do you think that there's some logic here?"
+		},
+		{
+			"speaker": "",
+			"text": "It ha- there's logic but it's bad logic my my honest opinion. My honest opinion. The jobs report is inherently flawed because it doesn't differentiate what jobs were created or lost. It also doesn't include people that are gave up looking for a job. That's correct. The problem is when a tech executive at Facebook gets fired and goes and drives for Uber, that's not a job lost. Yes, it is, right? That is a massive job loss. That's somebody who went from making 350,000, now they're making 45,000. That's exactly right. And that. And that. GDP is getting destroyed. That's exactly right, but that's a net neutral on the job support, which is silly, right?"
+		},
+		{
+			"speaker": "",
+			"text": "So, the job support has that flaw. It also has a flaw of a lot of times, so how the job support actually works is that it compiles payroll providers, 80 Why can't I think of another payroll provider? We use ADP for the one. I'm like blanking on any other payroll provi- payroll dot com, I think, is one. That's a cop out there. But what it what how these job reports actually work is the Fed will go and collect data, economic data from payroll providers and say how many people got paid last month that didn't get paid now. And they'll establish some data, but the issue is that some people have delayed pay- there's a lot of jobs in America."
+		},
+		{
+			"speaker": "",
+			"text": "It's hard to just ask ADP who got fired this week. Right? What happens is that they then do a revision. Which is where they go back and they actually ask the companies, hey, did what you do actually mirror what ADP told us you did? And it never does. If you guys have seen, payroll data has been edited by six figures multiple times this year. Of we thought we added 26,000 jobs, we actually lost 140. And that those are big market-moving events. It's not like the payroll data that comes out this month, it doesn't really mean much, which is why a lot of time that's not what drives the Fed."
+		},
+		{
+			"speaker": "",
+			"text": "It's what we revised from three months ago. Now we have good data. From the actual employers who say who they fired and who they hired, that's what we usually drive our decisions off of. So the job support is it's a non-factor, it's like a nothing burger, right? At least the current one. The revised one have a better impact on what's actually going on in the economy. So it's tough. It it's tough because you're getting data, but it's not accurate yet. It's just the best we can do on a week's notice, right? You also have to filter it through whatever administration is in office at that time because they always want the economy to look better than it is."
+		},
+		{
+			"speaker": "",
+			"text": "If it's amazing, it looks super amazing, and if it sucks, they want it to look pretty good and you're getting spin all the time and that's frustrating, which is why we highlight just because the jobs report comes out and says it's not that bad, that doesn't necessarily mean it. It could be that it's so bad that people gave up even looking for a job, right? So that would make the jobs report look better than it is because they're not searching, but that would be an indication that is really bad if people aren't even trying. And if they're still employed but they're making less money, that's very bad for the GDP of the economy."
+		},
+		{
+			"speaker": "",
+			"text": "So I don't know, maybe I I wonder sometimes, do they make the jobs report look better than it is just so that the Fed can keep raising the rates? Because that's the laziest way to stop inflation rather than just creating new jobs. There's probably an aspect to it. I think there's a there's a even an even a bigger impact, which is the actual economic output data. So let me give you an example. So Let's use the tech giants, Nvidia and Anthropic, let's use them. So Nvidia makes chips. This could be anything. This could be lumber, this could be cement, this could be steel, it could be anything."
+		},
+		{
+			"speaker": "",
+			"text": "A company makes a product. It sells its product to the user. So in Nvidia's example, they sell their chips to Anthropic to run AI data centers. Anthropic uses that money. Nvidia now has a bunch of Anthropic's money. Anthropic, let's say they spend $1 billion and they buy $1 billion in chips. On the economic forecast, it looks like the American economy just created $1 billion in income, which technically it did. Nvidia made something and sold it. The problem is Nvidia turns around and looks at Anthropic and says, hey, you want to buy more? We'll give you that billion dollars back in a loan so that you can buy 1 billion more."
+		},
+		{
+			"speaker": "",
+			"text": "So now it looks like Anthropic made another billion because Nvidia invested into it. And then Anthropic turns around and makes that $1 billion investment into a $2 billion investment. Now, did the U.S. economy create $2 billion? No! Absolutely not! It's the same billion that's recycled over, it's just different companies passing it off. So it's like if me and David said, hey David, you wanna be consultants for each other? I'll pay you $10 to consult me, and then I'll charge you $20 for y- me to consult you. Did we actually create $30 of billables in the economy? No, we're just passing the same $10 back and forth three times."
+		},
+		{
+			"speaker": "",
+			"text": "It's like the stupidest thing, but the way The way these economic reports have been built is just to say, what did every company make? NVIDIA has $1 billion of generation on their platform, Anthropic has 1 billion. Cool. They're not supposed to be as entwined as they are. So I wouldn't say it's the data that's breaking what the Fed can do. It's like how the companies, not necessarily the government, the companies are manipulating it. And all these AI companies look like they're making a bunch of money. They're just making money from each other, right? It which is ridiculous, but When the government sees that and it sees Nvidia posted ex- gain and ex- profit, that's technically money the American economy made, which it's just very unfortunate that there's not a smart guy who just comes in and strips all that away and says, okay, the American government is not tracking this as well as it should."
+		},
+		{
+			"speaker": "",
+			"text": "I that guy would probably find himself. What's that? I probably shouldn't make that joke on the podcast. When people get too close to figuring out how to solve Others forms of energy than our gasoline and their Tesla magically drives them into the desert and catches us all by the end. Yeah, where d- where did Jim go? Yeah. If if somebody did come in and expose the political mess of how this stuff gets spun to get votes, they wouldn't be around long. Exactly right. Luckily, not enough people are listening to this that Christian and I are in danger, so you guys are gonna get the truth here."
+		},
+		{
+			"speaker": "",
+			"text": "But you still can tell your friends about it, because we'd like some more listeners. So if you don't mind, Make sure you subscribe to the channel, share it with a friend, and let YouTube know that this is what you like if you like this information. If you are a loan officer, thank you for listening. We wanna work with you, especially if you're a person of integrity character that wants to serve clients and not rip them off to serve yourself. If you are one of those selfish people, you can keep listening to the show, but please don't come work with us. Where can they go, Christian, if they want to talk to you?"
+		},
+		{
+			"speaker": "",
+			"text": "Yeah, shoot an email to careers at the One Brokerage dot com. There's also a careers page dedicated on our website with a little click to get in touch now. Our team will reach out, interview you, let you know if you'd be a fit. We typically trial run you, give you licensing and training and tech and all the stuff. See how you do, right, sharpening your teeth, and then there's a potential promotion path to eventually maybe even be on the show with us, right, represent mine and David's clients in the future and see if we can do some good work for some better people. There you have it."
+		},
+		{
+			"speaker": "",
+			"text": "Our website is being revamped too. Christian's been working on that. So by the time this airs, go check out the onebrokerage.com and see if you like the new site. And if you're interested in being involved in the beta group to go see realtalkrealestate.com's new website. It's what the company that I used to work for used to be a long time ago. Send me a message. You can either do it on your favorite social media platform, Instagram is the one I'm gonna see the most, or You could just go to davidgreentwentyfour.com, hit chat and say, David, I'd like to be included in the beta phase. I will get your email, I will get you included."
+		},
+		{
+			"speaker": "",
+			"text": "I'm gonna have you play with the site and tell me what features you think it should have, what broke, what you like about it, what would make it easier. This thing's gonna be awesome. It's got a deal funnel that walks you through analyzing properties all the way into making an offer and then what to do when you're in escrow. It's got, I think, 12 different calculators for section eight, house hacking, short-term rentals, regular rentals, commercial stuff. It's got loan calculators that you can use to figure out if I bought a house at this price at today's rates, where would I be that you can use to figure it out."
+		},
+		{
+			"speaker": "",
+			"text": "It's got you can research different markets and see where people are moving to, where the hot market is. I've been working with having it create a a market grade that tells you, hey, this is the hot market, these are the ones that you want to avoid. There's you could get lost in this thing. You can see everything that there is to do about building a house so you're prepared to talk to a contractor. There's a rehab estimator. And more that I can't even get into today's show, so if you guys would like to be involved in that, please let me know. I'm pretty excited about where things are headed here at Real Talk Real Estate, and if you guys could keep Christian in your prayers."
+		},
+		{
+			"speaker": "",
+			"text": "We need a healthy C B to be making these shows, so Christian, thank you for doing it even when you don't feel good. If you guys are listening to the show, thank you for being so loyal and so faithful through the years where it probably wasn't as great, it definitely wasn't as great. As I was going through some difficult times, it's getting better every single episode, and we will see you guys next week on Mortgage Monday."
+		}
+	]
+}

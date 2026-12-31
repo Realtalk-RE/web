@@ -108,6 +108,8 @@ export const INS_PREMIUMS = {
 export const NATIONAL_PREMIUM = 2872;
 export const PREMIUM_COVERAGE = 300000;
 export const LANDLORD_MARKUP = 1.25;
+const SINCE_2022 = 1.38;
+const PRICE_PULL = 0.5;
 export const OWNER_LIVES_THERE = ['home-cost', 'rent-vs-buy', 'house-hack'];
 export const PMI_BANDS = [
 	{ below: 5, rate: 0.7 },
@@ -117,7 +119,7 @@ export const PMI_BANDS = [
 ];
 export const PMI_ENDS_AT = 0.8;
 export const COST_SOURCES =
-	'Property tax: Tax Foundation, 2024 effective rates by state. Insurance: Insurance.com 2026 state averages, plus 25% for a landlord policy. PMI: Arch MI 2026 rate card, 740–759 credit.';
+	'Property tax: Census 2020–2024 rates by ZIP code, or Tax Foundation 2024 effective rates by state. Insurance: U.S. Treasury average bills by ZIP code, raised to 2026, or Insurance.com 2026 state averages, plus 25% for a landlord policy. PMI: Arch MI 2026 rate card, 740–759 credit.';
 
 const blank = (v) => v === '' || v == null;
 const num = (v) => Number(v) || 0;
@@ -126,19 +128,30 @@ export function stateFrom(address) {
 	const found = String(address ?? '').match(
 		/\b([A-Z]{2})\s*,?\s*\d{5}(?:-\d{4})?\s*(?:,?\s*(?:USA|US))?\s*$/
 	);
-	return found && found[1] in TAX_RATES ? found[1] : '';
+	const ending =
+		found ?? String(address ?? '').match(/,\s*([A-Z]{2})\.?\s*(?:,?\s*(?:USA|US))?\s*$/);
+	return ending && ending[1] in TAX_RATES ? ending[1] : '';
 }
 
 export const taxRateFor = (state) => TAX_RATES[state] ?? NATIONAL_TAX;
 
 export const taxGuess = (values, base = 'price') =>
-	(num(values[base]) * taxRateFor(values.taxState)) / 100 / 12;
+	(num(values[base]) * (num(values.zipTaxRate) || taxRateFor(values.taxState))) / 100 / 12;
 
 export const insRateFor = (state, landlord = true) =>
 	((INS_PREMIUMS[state] ?? NATIONAL_PREMIUM) / PREMIUM_COVERAGE) * (landlord ? LANDLORD_MARKUP : 1);
 
-export const insGuess = (values, landlord = true, base = 'price') =>
-	(num(values[base]) * insRateFor(values.taxState, landlord)) / 12;
+export const localInsurance = ({ bill, value }, price, landlord = true) =>
+	(bill * SINCE_2022 * (landlord ? LANDLORD_MARKUP : 1) * (price / value) ** PRICE_PULL) / 12;
+
+export const insGuess = (values, landlord = true, base = 'price') => {
+	const price = num(values[base]);
+	const bill = num(values.zipInsBill);
+	const value = num(values.zipInsValue);
+	return bill && value
+		? localInsurance({ bill, value }, price, landlord)
+		: (price * insRateFor(values.taxState, landlord)) / 12;
+};
 
 export function pmiRateFor(down) {
 	if (!(down < 20)) return 0;
@@ -172,7 +185,7 @@ export function withCosts(calculator) {
 			return {
 				...s,
 				placeholder: '',
-				hint: 'We work it out from the price and the state’s average property tax rate. Type the real bill to replace it.',
+				hint: 'We work it out from the price and the typical tax rate for the ZIP code in the address, or an average rate without one. Type the real bill to replace it.',
 				guess: (values) => taxGuess(values, base)
 			};
 		}
@@ -181,8 +194,8 @@ export function withCosts(calculator) {
 				...s,
 				placeholder: '',
 				hint: landlord
-					? 'We work it out from the state’s average premium, plus 25% for a landlord policy. Type your quote to replace it.'
-					: 'We work it out from the state’s average homeowners premium. Type your quote to replace it.',
+					? 'We work it out from the price and the average bill for the ZIP code in the address, or the state’s average without one, plus 25% for a landlord policy. Type your quote to replace it.'
+					: 'We work it out from the price and the average homeowners bill for the ZIP code in the address, or the state’s average without one. Type your quote to replace it.',
 				guess: (values) => insGuess(values, landlord, base)
 			};
 		}

@@ -10,10 +10,9 @@ registerHooks({
 });
 
 const { findCalculator } = await import('../../src/lib/calculators/index.js');
-const { makeItWork, pointsFor, returns, standing } =
+const { makeItWork, offersWork, pointsFor, returns, standing } =
 	await import('../../src/lib/calculators/makeItWork.js');
-const { dealReturn, meetsGoal, pickedReturn } =
-	await import('../../src/lib/calculators/priceSlider.js');
+const { dealReturn, meetsGoal } = await import('../../src/lib/calculators/priceSlider.js');
 const { makePlan } = await import('../../src/lib/calculators/makeItWorkPlan.js');
 
 const deal = (id, typed) => {
@@ -57,7 +56,7 @@ test('the plan uses the seller credit first and the price last', () => {
 	const plan = makePlan(calculator, values, { target: 8 });
 	assert.deepEqual(
 		plan.steps.map((s) => s.id),
-		['credit', 'price']
+		['credit', 'buydown', 'price']
 	);
 	assert.ok(plan.met);
 	assert.ok(plan.set.price < 300000);
@@ -65,12 +64,45 @@ test('the plan uses the seller credit first and the price last', () => {
 	near(plan.start + plan.steps.reduce((sum, s) => sum + (s.gain ?? 0), 0), plan.earns);
 });
 
-test('the credit always covers the points it buys', () => {
-	for (const price of ['60000', '180000', '412500', '1200000']) {
-		const { calculator, values } = deal('cash-flow', { ...rental, price, rent: '900' });
-		const { set } = makePlan(calculator, values, { target: 8, off: { price: true } });
-		assert.ok(set.loanClosing <= Math.round(Number(price) * 0.75 * 0.03));
-	}
+test('the seller credit goes to the buyer’s cash and raises the return on its own', () => {
+	const { calculator, values } = deal('cash-flow', rental);
+	const plan = makePlan(calculator, values, { target: 8, off: { price: true, buydown: true } });
+	assert.equal(plan.set.rate, undefined);
+	assert.equal(plan.set.loanClosing, 225000 * 0.03 - 6000);
+	assert.ok(step(plan, 'credit').gain > 0);
+	assert.match(step(plan, 'credit').note, /keep \$6,000 more/);
+});
+
+test('buying down the rate is its own step, paid for at closing', () => {
+	const { calculator, values } = deal('cash-flow', rental);
+	const plan = makePlan(calculator, values, { target: 8, off: { price: true } });
+	const points = pointsFor((7 - plan.set.rate) * 8);
+	assert.ok(step(plan, 'buydown').gain > 0);
+	assert.equal(plan.set.loanClosing, Math.round(225000 * (0.03 + points * 0.01) - 6000));
+	near(returns(calculator, applied(values, plan.set)).cash, plan.earns);
+});
+
+test('forced cash flow adds the extra rent to the plan after a yes', () => {
+	const { calculator, values } = deal('cash-flow', rental);
+	const typed = { force: { rent: '400' } };
+	const off = { price: true, buydown: true };
+	assert.equal(step(makePlan(calculator, values, { target: 8, typed, off }), 'force'), undefined);
+	const plan = makePlan(calculator, values, { target: 8, typed, off, yes: { force: true } });
+	assert.ok(step(plan, 'force').gain > 0);
+	assert.equal(plan.set.rent, 3000);
+	near(returns(calculator, applied(values, plan.set)).cash, plan.earns);
+	const empty = makePlan(calculator, values, { target: 8, yes: { force: true } });
+	assert.match(empty.waiting.join(' '), /extra rent/);
+});
+
+test('the buydown can be turned on when the goal is already met', () => {
+	const { calculator, values } = deal('cash-flow', { ...rental, rent: '4000' });
+	const target = 1;
+	assert.equal(step(makePlan(calculator, values, { target }), 'buydown').on, false);
+	assert.equal(
+		step(makePlan(calculator, values, { target, off: { buydown: false } }), 'buydown').on,
+		true
+	);
 });
 
 test('the price drops only as far as the goal needs', () => {
@@ -107,7 +139,7 @@ test('a yes with no numbers waits for them', () => {
 	assert.equal(plan.waiting.length, 2);
 	assert.deepEqual(
 		plan.steps.map((s) => s.id),
-		['credit', 'price']
+		['credit', 'buydown', 'price']
 	);
 });
 
@@ -118,7 +150,10 @@ test('any step can be turned off, and a deep price cut is called a long shot', (
 	const held = makePlan(calculator, values, { target: 8, off: { price: true } });
 	assert.equal(held.set.price, undefined);
 	assert.equal(held.met, false);
-	const bare = makePlan(calculator, values, { target: 8, off: { credit: true, price: true } });
+	const bare = makePlan(calculator, values, {
+		target: 8,
+		off: { credit: true, buydown: true, price: true }
+	});
 	assert.deepEqual(bare.set, {});
 	near(bare.earns, bare.start);
 });
@@ -170,7 +205,11 @@ test('a price is judged only once there is a goal', () => {
 	assert.ok(!meetsGoal(calculator, values, now + 1));
 });
 
-test('only a better return is carried into Make it work, rounded down', () => {
-	assert.equal(pickedReturn({ value: 2.8 }, { value: 6.48 }), 6.4);
-	assert.equal(pickedReturn({ value: 2.8 }, { value: 1 }), null);
+test('Make it work is offered only under a 2% return, as shown on the page', () => {
+	assert.equal(offersWork(-12.2, false), true);
+	assert.equal(offersWork(1.94, true), true);
+	assert.equal(offersWork(1.96, true), false);
+	assert.equal(offersWork(2, true), false);
+	assert.equal(offersWork(null, false), true);
+	assert.equal(offersWork(undefined, true), false);
 });

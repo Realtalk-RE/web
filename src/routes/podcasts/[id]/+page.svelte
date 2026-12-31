@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import PageSheet from '#lib/PageSheet.svelte';
 	import Seo from '#lib/Seo.svelte';
-	import { stage } from '#lib/brief/player.svelte.js';
+	import { seek, stage } from '#lib/brief/player.svelte.js';
 	import VideoCard from '#lib/components/VideoPlayer/VideoCard.svelte';
 	import ArticleCard from '#lib/components/ArticleCard/ArticleCard.svelte';
 	import ActivityRow from '#lib/components/ActivityRow/ActivityRow.svelte';
@@ -15,6 +15,8 @@
 	import { relatedArticles } from '#lib/podcasts/youtube.js';
 	import { episodeDealHref } from '#lib/calculators/episodeDeals.js';
 	import { listArticles } from '#lib/articles.js';
+	import EpisodeGuide from '#lib/podcasts/EpisodeGuide.svelte';
+	import { dateLabel, listenLinks } from '#lib/podcasts/listen.js';
 	import Discussion from '#lib/forums/Discussion.svelte';
 	import {
 		listEpisodeReplies,
@@ -22,6 +24,8 @@
 		relativeTime,
 		replyToEpisode
 	} from '#lib/forums/api.js';
+
+	let { data } = $props();
 
 	const POST_PREVIEW_CHARS = 140;
 	const MORE_EPISODES = 3;
@@ -38,11 +42,34 @@
 	let failed = $state(false);
 
 	const id = $derived(page.params.id);
-	const episode = $derived(episodes.find((e) => e.id === id));
+	const guide = $derived(data.guide);
+	const fromGuide = $derived(
+		guide
+			? {
+					id: guide.id,
+					videoId: guide.id,
+					showId: '',
+					show: '',
+					title: guide.title,
+					summary: '',
+					date: dateLabel(guide.publishedAt),
+					href: `https://www.youtube.com/watch?v=${guide.id}`
+				}
+			: undefined
+	);
+	const episode = $derived(episodes.find((e) => e.id === id) ?? fromGuide);
+	const listen = $derived(listenLinks({ youtube: episode?.href, apple: guide?.apple }));
 	const related = $derived(episode ? relatedArticles(episode, articles) : { items: [] });
 	const moreFromShow = $derived(
 		episodes.filter((e) => e.showId === episode?.showId && e.id !== id).slice(0, MORE_EPISODES)
 	);
+
+	let player = $state();
+
+	function jump(seconds) {
+		seek(seconds);
+		player?.scrollIntoView({ block: 'center' });
+	}
 
 	$effect(() => {
 		listEpisodes(ALL_EPISODES)
@@ -58,10 +85,10 @@
 
 <Seo
 	title={episode?.title ?? 'Podcast'}
-	description={episode?.summary || (episode ? `${episode.show} on RealTalk` : '')}
+	description={guide?.dek || episode?.summary || (episode ? `${episode.show} on RealTalk` : '')}
 />
 
-{#if loading}
+{#if loading && !guide}
 	<PageSheet title="Podcasts">
 		<div class="episode__stage">
 			<div class="episode__player episode__player--loading">
@@ -94,6 +121,7 @@
 			{#if episode.videoId}
 				<div
 					class="episode__player"
+					bind:this={player}
 					role="region"
 					aria-label={episode.title}
 					use:stage={{
@@ -115,24 +143,37 @@
 					{/snippet}
 				</EmptyState>
 			{/if}
-			{#if episode.summary}<p class="episode__summary">{episode.summary}</p>{/if}
+			{#if guide?.dek || episode.summary}
+				<p class="episode__summary">{guide?.dek || episode.summary}</p>
+			{/if}
+			<section class="episode__listen" aria-label="Listen on">
+				<SectionHead title="Listen on" />
+				<div class="episode__links">
+					{#each listen as link (link.id)}
+						<Button
+							variant="outline"
+							size="compact"
+							href={link.href}
+							target="_blank"
+							rel="noopener noreferrer">{link.label}</Button
+						>
+					{/each}
+				</div>
+			</section>
 			<div class="episode__links">
-				{#if episodeDealHref(episode.id)}
+				{#if guide}
+					<Button variant="primary" href="#summary">Read the summary</Button>
+				{:else if episodeDealHref(episode.id)}
 					<Button variant="primary" href={episodeDealHref(episode.id)}>Run this deal</Button>
 				{:else}
 					<Button variant="tint" href="/analyze">Run your own numbers</Button>
 				{/if}
 			</div>
-			{#if episode.href}
-				<div class="episode__links">
-					<Button variant="link" href={episode.href} target="_blank" rel="noopener noreferrer">
-						Watch on YouTube
-					</Button>
-				</div>
-			{/if}
 		</div>
 
-		{#if episode.notes?.length || episode.transcript}
+		{#if guide}
+			<EpisodeGuide {guide} onseek={jump} />
+		{:else if episode.notes?.length || episode.transcript}
 			<div class="episode__extra">
 				{#if episode.notes?.length}
 					<section aria-label="Show notes">
@@ -255,6 +296,16 @@
 	}
 	.episode__links {
 		display: flex;
+		flex-wrap: wrap;
+		gap: var(--rt-space-2);
+	}
+	.episode__listen {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-3);
+	}
+	.episode__listen :global(.rt-section-head) {
+		padding: 0;
 	}
 	.episode__discussion {
 		max-width: var(--rt-width-wide);

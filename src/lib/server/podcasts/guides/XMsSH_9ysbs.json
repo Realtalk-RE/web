@@ -1,0 +1,515 @@
+{
+	"id": "XMsSH_9ysbs",
+	"title": "Renting Is Cheaper. Buying Still Wins by $21,700. | Mortgage Monday",
+	"dek": "David Greene and Christian Bachelder compare five years of renting with five years of owning, and explain who they think should rent or buy.",
+	"publishedAt": "2026-11-30T18:28:54Z",
+	"image": "https://i.ytimg.com/vi/XMsSH_9ysbs/maxresdefault.jpg",
+	"apple": "https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708?i=1000804874187",
+	"summary": [
+		"David Greene and Christian Bachelder take on a question they hear often: rent or buy? David says renting costs less each month in most of the country. In his example, owning a median-priced home with 20% down costs $1,130 more a month than the median asking rent.",
+		"David then compares five years of each. He says the renter saves about $67,800 in monthly costs, while the owner gains about $89,500 from paying down the loan and from appreciation. That assumes the home grows 3% a year, which he says is probably not happening now. He also notes that the renter keeps the $83,500 down payment and could invest it.",
+		"Christian rents his own home, because buying where he lives does not make sense for him right now. Still, he thinks most people do better by buying over the long term, partly because few renters really invest what they save. He admits that he earns money when people buy.",
+		"David is wary of buying in the roughest neighborhoods and in very expensive cities such as San Jose and New York. In the markets between, he thinks buyers now have room to negotiate on price, terms and closing costs. He reminds renters that they can negotiate too.",
+		"Both hosts favor house hacking, which means living in one part of a property and renting out the rest. Christian says down payments on a primary home can run from zero to 5%, depending on the loan and the buyer's situation, and that buyers still have to qualify. David would rather see spare cash go into improving the house than into a bigger down payment."
+	],
+	"numbers": [
+		{
+			"value": "$417,500",
+			"label": "Median home price used in the rent or buy example"
+		},
+		{
+			"value": "$1,694",
+			"label": "Median asking rent, down for the 38th month in a row"
+		},
+		{
+			"value": "$1,130",
+			"label": "Extra monthly cost of owning in David's example, with 20% down"
+		},
+		{
+			"value": "$67,800",
+			"label": "What David says a renter saves in monthly costs over five years"
+		},
+		{
+			"value": "$89,500",
+			"label": "David's five-year gain from owning, if the home grows 3% a year"
+		},
+		{
+			"value": "38×",
+			"label": "Median homeowner net worth compared with median renter net worth"
+		},
+		{
+			"value": "70%",
+			"label": "Renters who said they would rather own, in a New York Fed survey"
+		},
+		{
+			"value": "0–5%",
+			"label": "Down payment range Christian gives for a primary home"
+		}
+	],
+	"calculator": {
+		"id": "rent-vs-buy",
+		"name": "Rent vs. buy",
+		"why": "See whether renting or buying comes out ahead with your own numbers.",
+		"values": {}
+	},
+	"chapters": [
+		{
+			"at": 0,
+			"label": "Cold open"
+		},
+		{
+			"at": 21,
+			"label": "Rent or buy in today's market"
+		},
+		{
+			"at": 76,
+			"label": "Renting is cheaper in all 50 metros"
+		},
+		{
+			"at": 319,
+			"label": "What renting really costs you"
+		},
+		{
+			"at": 585,
+			"label": "You don't need 20% down"
+		},
+		{
+			"at": 813,
+			"label": "Why \"rent and invest the rest\" breaks down"
+		},
+		{
+			"at": 1069,
+			"label": "Where to rent and where to buy"
+		},
+		{
+			"at": 1205,
+			"label": "Buy from the seller who wants out"
+		},
+		{
+			"at": 1307,
+			"label": "House hacking: the sneaky rental"
+		},
+		{
+			"at": 1843,
+			"label": "Think long term"
+		},
+		{
+			"at": 2034,
+			"label": "Mortgage update: rates and rent"
+		}
+	],
+	"transcript": [
+		{
+			"speaker": "David Greene",
+			"text": "In most of the country, renting costs less each month than owning the same house. So homeowners have thirty-eight times the net worth of renters. what you're saving over five years by renting instead of buying is sixty seven thousand eight hundred. what you're gaining by buying is 89,500. Hey, welcome to Real Talk Real Estate. This is Mortgage Monday. He's Christian Bachelder. I'm David Greene. Together, we are Voltron. Just kidding. We're the One Brokerage. And today we're going to be talking about if you should rent or if you should buy. I think this question's on everybody's mind right now. In some markets, rents are going up, in some markets, rents are going down."
+		},
+		{
+			"speaker": "",
+			"text": "Interest rates have been going up. They calmed down a little bit. It's not really an obvious answer. So we're going to be talking about who should rent, who should buy, and if you're going to buy. our advice for the right way to do it. So thanks for joining us. Christian, thanks for being here today."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Absolutely. we got a late night episode. David's around the campfire. I'm in the office. It's gonna be a fun episode. I'm liking it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "We're telling spooky real estate stories about the worst"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "That's right."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "market that you've ever seen since the Great Depression. But what you can know is that you got a great episode of Mortgage Monday today. Let's start here. In most of the country, renting costs less each month than owning the same house. That has traditionally not been the case. For the majority of the time that I've been a real estate educator and a real estate owner, you could usually make owning cheaper than renting if you bought right. The gap is real and it's shrinking as rents fall and rates ease. Where you live changes the answer completely. So let's get into some of the data here. The median asking rent throughout the country is just under $1,700 per realtor.com."
+		},
+		{
+			"speaker": "",
+			"text": "That's the 38th straight month that rents have fallen year over year. This was unheard of when I was younger. You didn't you just didn't see rents drop. It didn't happen. They were always only going up. So this is bizarre. People are dropping rents. And I'm doing it too. I've got four vacant houses right now, maybe more. And I had to drop rents on all of them and they still didn't get a booking. So I'm kind of working on strategies of how I'm going to overcome that. I'll be sharing that in the future. But it's odd. We've never had to deal with this. Owning a median home is about $417,500."
+		},
+		{
+			"speaker": "",
+			"text": "If you put 20% down and you get a seven and a quarter rate, that comes out to about $28,000, $25 a month. If include your taxes and your insurance, that's $1,130 more than renting. That's so much more. Okay. Like are I'm wondering, are we gonna become renting nation here? In March, Realtor.com found renting cheaper in all 50 of the largest metro states that they track. The gap ran from a small gap in Pittsburgh, Pennsylvania of $64 a month to a massive gap of $2,425. In San Jose, California. In cities like Detroit and Cleveland, buying runs forty to sixty percent cheaper than renting. So you do have some of these areas."
+		},
+		{
+			"speaker": "",
+			"text": "It looks like the common thread here is it's hard for people in those areas to get a loan. So the harder it is to find a person that can buy, the more they can charge the tenant in rent. So there it is cheaper to buy there than it is to rent. And then the gap is the smallest that it's been in three years as buying gets a bit cheaper and renting gets a bit more expensive. So when a client to you, Christian, says renting's cheaper, what's the first thing that goes through your head?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "They might be right. Depends on the market. I think that's a perfect breakdown of it. Is it they might be right. it absolutely is in I mean, David, you know my story. I rent. I own a lot of rentals, but I rent my primary because where I'm located at my current phase in life, it doesn't make sense. I can save a lot of money, put more money into our business together, put more money into our growth and our employment, put more money into investments and building my wealth. in my market. I've had that conversation and I've deliberated a lot because I grew up in the time where I came from a family that you gotta own even when we buy a car."
+		},
+		{
+			"speaker": "",
+			"text": "I've never leased a car. I thought lease was like bad, and then I've met people that's like, you gotta lease. it makes no sense not to lease, And I I think it just it really depends on what I think a lot of people ask this year to year, like, does it make sense to rent right now? I think you have to take the future into account, right? If you're if you're trying to build something, if you're trying to have stability Your rents could go up. Your landlord could sell the house. They could kick you out. They may want to do remodeling. there is a amount of insecurity that comes from renting for sure."
+		},
+		{
+			"speaker": "",
+			"text": "But you're also potentially saving money in a lot of metropolitan markets. Now, I think if you're in one of the markets where buying is cheaper, it's a no-brainer, of course. you know, a lot of people say, well, when you rent, you don't have to pay property taxes and insurance. Yes, you do. You do. It's called rent. Like I I always laugh, like you're paying the landlord's property taxes and insurance. you're you it's that money just gets passed through, right? but there are a number of markets where landlords are willing to accept less than what their mortgage is sometimes, or a lot of times they just have a lot of built up equity, right? that was a long winded answer."
+		},
+		{
+			"speaker": "",
+			"text": "But answer your question, yes. I think for some people it's true. It makes sense."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That brings us into the second segment of today's show, which is what renting actually will cost you. So while it is cheaper to rent than to buy in all 50 of the main metro markets where it's tracked, that doesn't mean it will always be so. And that's worth noting here too. When you're looking at right now, it can make more sense to rent than buy. When you're looking at 20 years from now, 15 years from now, we might find that this was a blip on the radar. This was a unique scenario where that was the case. And so I'm probably not going to give the same advice that I would have in the past that you gotta buy."
+		},
+		{
+			"speaker": "",
+			"text": "You gotta buy. When they were printing money and rents were going up, I was banging the drum of you gotta own."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, two percent rates you gotta buy. That's this wouldn't be an hour in a conversation."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah. A two percent raise to quantitative easing and the velocity of money is through the roof and rents are going up at massive rates. When you don't buy, when rents are increasing, not only does your rent get more expensive every year by renting, but you lose out on what you could have been charging the tenant. It's like double beneficial to move over. And so in today's market that might not be the case, but when you're playing the long game. At some point, you do need to dip your toe into the pools of owning. You don't want to be a renter forever. The monthly gap doesn't count what owners build, which is loan pay down, appreciation, and some tax advantages."
+		},
+		{
+			"speaker": "",
+			"text": "Over five years, those can outrun the extra monthly costs, and that's why homeowners hold far more wealth than renters. So we sort of have this dichotomy going on that while we are acknowledging it can be cheaper to rent than to own. There's not a lot of wealthy tenants in our country compared to people that own. Wealth tends to be built over the long term, and the person who plays the long game usually ends up winning. The Fed's latest consumer finance survey said that median homeowner net worth was about three hundred and ninety-six thousand dollars, while the median renters net worth was about ten thousand four hundred."
+		},
+		{
+			"speaker": "",
+			"text": "So homeowners have thirty-eight times the net worth of renters. On a $400,000 loan at 7.11%. You pay down about $4,000 of principal in year one and about $23,000 over five years. That's money that's equity you would have just never had if you were renting. You were actually paying down the principal of the person who owns the house that you're leasing. If a four hundred seventeen thousand five hundred dollar home grows at three percent a year, This is talking about appreciation. That's about $12,500 in the first year. And it's about $66,500 over five years. Okay. So assuming a 3% growth, which is probably not happening in today's market, which is why we're not screaming like we used to."
+		},
+		{
+			"speaker": "",
+			"text": "You gotta buy a house. You need to be aware of how owning a house works. We take five years of that $1,130 monthly gap that you're saving by renting. And that's about sixty-seven thousand eight hundred dollars. If you take your pay down of your mortgage and you add your appreciation, that's about eighty-nine thousand five hundred. Okay. So what I'm saying here is in a market that renting is significantly cheaper than buying. It this is the biggest gap I've seen in my lifetime. That what you're saving over five years by renting instead of buying is sixty seven thousand eight hundred. But what you're gaining by buying is 89,500."
+		},
+		{
+			"speaker": "",
+			"text": "Okay? that blows my mind that the math still works out to owning a home over renting. And we haven't gotten into the tax advantages of owning a house yet. We haven't gotten into forced appreciation. And we haven't gotten into house hacking where you could rent out a part of that exact same house. I think that would skew things significantly. Now, to be fair, the renter keeps the $83,500 down payment. So if they were to like invest that in the stock market and did well, you might have some money that you could add onto the renting side because the homeowner that put down 20% loses the use of their capital that could have been used to make money elsewhere."
+		},
+		{
+			"speaker": "",
+			"text": "But as you and I know, Christian, we're talking about a primary residence, because that it that's what you compare when you're renting instead of buying, you don't put 20% down. So just for people who still think that. Explain what down payment options someone has when they're buying a primary and what some of the advantages that are working for them."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, zero percent down if you're vet. Wanna give a shout out to VA loans. Had a borrower talk to me yesterday that didn't realize we do VA loans. We do VA loans. They're the best loan product in America. You should get one. we had a guy reach out to us to get a DSCR loan and I just asked him a simple question, What do you do for work? And he said he's lives on the military base. I said, are you eligible for a VA loan? I think so. And I'm like, my gosh. And we completely flip the script on what he's planning to do, and I'm excited to see what the what his story ends up with because I think it he's using the American cheat code, which is the VA loan. so if you're veteran, zero percent down. if you're not, which is the vast majority of everybody else, three and a half for an FHA loan, three and a half percent down. conventional if you're a first time homer homeowner, it's three percent down."
+		},
+		{
+			"speaker": "",
+			"text": "And if you're you've already owned real estate, then it's five percent down. So anywhere from zero to five depending on your situation."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "All right, zero to five percent. Typically I if this is where Christian gets to correct me if I get it wrong. I'm always nervous. Three percent down on a conventional loan if it's the first time you ever bought a house, three and a half percent down on an FHA loan, of which you can typically usually only have one. So you usually have to sell and pay it off or refinance it if you want to get another one, and then five percent down after those two options. How did I do?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Correct. That a The green s Greene star. I'm sorry. There you go."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yes. All right, there we go. people j would just assume you gotta save twenty percent and that was more likely to be the recommendation of most real estate educators when the market was climbing really fast and you could only get a primary residence loan once a year. So they were always telling you to use investment property loans because you're trying to scale and get several properties a year. Plus you're probably doing the BRRRR method or you're doing some creative financing strategy where you can't you're not gonna be living in the house. So we're gonna be talking a little bit about in later in this episode what you can do to take advantage of primary residence loans in this tough market that nobody has talked about for a long time."
+		},
+		{
+			"speaker": "",
+			"text": "I think there's a great opportunity there, more than in other places. And frankly, you're not gonna hear about this on other podcasts because those guys that are they're slanging non-QM loans can't get paid by telling you to buy a primary residence. Legally, they are not allowed to. So no one's gonna talk about it except for us who are actually licensed mortgage brokers. Now, I found this to be interesting as well, Christian. Seventy percent of renters said they would rather own in a New York Fed survey. So even though we are acknowledging renting is cheaper than buying in today's market, maybe more than it's ever been, people still said that they wish that they owned."
+		},
+		{
+			"speaker": "",
+			"text": "So when you look at these two options here. you're saving eighty-nine thousand five hundred by buying a house over five years, assuming that it appreciates, and you're saving in the money out of pocket by renting sixty-seven thousand eight hundred. So you're still getting more by buying. The only way that you make it work as a renter is if you're investing the difference. And that's risky too, because just like we don't know that the house is gonna appreciate by three percent. We don't know that whatever you invested your money in is gonna go up. When you're looking at this, what advice do you have for the layperson who's listening to us right now that's not a day trader, that doesn't know what the market's gonna do?"
+		},
+		{
+			"speaker": "",
+			"text": "They don't live in New York City, but they also don't live in the middle of the sticks. This is just that they're in Cincinnati, Ohio. They're in Detroit, Michigan, they're in Corpus Christi, Texas. They're just average red-blooded American who's trying to figure out Is buying better or is renting better?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, I have this this question posed almost every day with our clients that reach out. I agree. I think it's objectively more beneficial for most people to buy. Now a lot of people are gonna immediately shoot me for being biased there. Obviously, I don't make money if people rent. With that aside, the idea of building wealth, it's I I think a lot of like the stockbrokers that are around there that are like my nemesis, right? We're always v you know, vouching where you should spend your money. Their concept of rent and invest the rest, that requires number one, somebody to invest the rest. And if you ask most Americans right now if they have a thousand dollars of disposable income a month, what's the likelihood that goes into the stock market? it's probably pretty low."
+		},
+		{
+			"speaker": "",
+			"text": "They'll probably comfortable sending 100, 200 bucks, but you're probably not truly investing the rest. You're probably motivated to be a little bit more comfortable, pay for another night of dinner out with your wife, right? you're gonna do stuff like that more commonly. Now, if they're super disciplined. And truly invest the rest. And let's say we assume the stock market never goes down and honestly returns. Still, when you add in those pieces that you you didn't add, David, the tax savings, depreciation, you know, the all these things in mind, principal pay down. Are you gonna eventually want to do repairs on the property? We haven't even gotten into house hacking, right?"
+		},
+		{
+			"speaker": "",
+			"text": "It's so hard to not win long term. It's so hard. Right now, if you're just looking at apples to apples, Yeah, I think there's a lot of markets in the world where you can just save money every month renting. But if you shoot down five, ten years down the road, are you actually better off financially? You have an asset now that you have eighty in David's example, eighty-six thousand dollars in equity. Could you cash out refi? Could you refinance your loan and pay less every month? Could you r roll that into a new property? Are you saving on the interest you're paying every year on your tax returns?"
+		},
+		{
+			"speaker": "",
+			"text": "Can you do some work on the property and increase the value?"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, we haven't talked about forced equity at all."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "We haven't done any of that. That's why I'm saying, there's no I was joking with one of my loan officer I I have stockbrokers in my mind, because one of our loan officers, David, you know them. His brother's a stockbroker. And they were at the din dining room table, and I actually started this in my gosh, I'm gonna say course, and I wanna say that very carefully. My course that I do internally to our loan officers to teach them to be better LOs, and not a paid course, guys, don't worry. I'm a very anti-course guy."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Course."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "I told people, whenever you hear me start selling a course, I'm on fire. And that's not this. That's just our our training that we give to our loan officers. and he said, I want to be at the dining room table and actually convince him that real estate's better. He asked me that. He's like, Can you give me the tools? And we broke it all down. I compared the best years that you could project in the stock market, you know, 15, 20% return to just an average year in real estate, 3%. I compared leverage. I compared the rates being out where they are right now. And when you added everything together, like real estate's still one."
+		},
+		{
+			"speaker": "",
+			"text": "And I even gave him the benefit of the doubt of assuming that we go through another 2008. So I hey, take 20% of my real estate off the next five years. And it's still doing a 10 or 20 year projection, it still came out at. Right. If you, if you can think long term, if you can invest fundamentally, you know, and if you can add in, you know, these little, you know, cheat sheets of a VA loan or a house hack or or things, you know, one house a year, these strategies, you know, 3% down these strategies that we preach. Like it's, it's just very hard to beat."
+		},
+		{
+			"speaker": "",
+			"text": "It's ve like if you're a venture capital and you're making 80% returns every year, sure, okay, you're gonna beat everybody. But that's not you. Right? That's like Jamie Diamonds of the world. Like that's that, you know, but I I just think most Americans why that survey that you said, you know, most people would rather own. There's like a sense of pridefulness that comes when like you can't get kicked out of your house. You know, you don't own obviously you can kick out if you don't pay your mortgage, but like an individual's not gonna kick you out because they just want you out. you can do the repairs you want, you can make the house what you want, you can pick the market and just be settled down, you can paint the fence, you know, the these things, you know, that you don't have as much control over. there's a sense you can't really put a dollar amount on that, right?"
+		},
+		{
+			"speaker": "",
+			"text": "And if I told people like, hey, it's gonna be four hundred bucks more a month for the next two years, but you have complete autonomy, like that's when you talk about red blooded Americans. I mean, is there another word that is synonymous with them as much as autonomy? Like, leave me alone, get out of my stuff. Like, that's literally middle America, right? I just think it's really hard to argue against the long term benefits. It it's it the c the argument just breaks down the longer out you take it. But year"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, let me"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "to year, I get it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "let me break down areas where I think it makes more sense to rent and then others where it makes more sense to buy, and then people listening can ask themselves where they might fit into this. It doesn't make as much sense to buy in the worst neighborhoods right now. You're probably gonna have a harder time getting a good tenant. You're probably seeing rents dropping, like what we were just talking about, where it's cheaper to rent than to live. Well, that doesn't benefit you when you're the landlord. If there's houses for sale everywhere in the area that you're looking in, I don't love telling you to buy. you can buy."
+		},
+		{
+			"speaker": "",
+			"text": "In fact, I just had a call today. About somebody who backed out of a deal and lost thirteen hundred dollars of earnest money because his inspection report came back way worse than he thought. The contractor bid came back way worse than he was told. And the deal didn't make sense. And I said, I think you're better off losing thirteen hundred dollars of earnest money than Buying a deal that you don't love right now. And I I stand by that. That deal's gonna come back on the market for twenty K less or a better one's gonna show up because in these areas that have been red hot that all the investors were chasing, they're cool enough."
+		},
+		{
+			"speaker": "",
+			"text": "So in that sense, if you're in a really rough neighborhood or a rough area, I don't know that you need to buy right now. Now, also if you're in a super expensive area like we mentioned, San Jose, New York, I don't think you need to buy there either. I think the gap between renting and owning is so massive and the and if the bottom drops out, your risk exposure is so much more that you're better off to hold out, keep your powder dry, keep some money in the bank, and don't jump into those markets. These are kind of in my mind two fringes. They're super expensive and they're undesirable where you don't really want to be."
+		},
+		{
+			"speaker": "",
+			"text": "Now let's talk about the 80% of the market that doesn't fall into the 10% of each end. Here. This is a great, great, great opportunity to get into the best neighborhoods in the cities that you're gonna live in. Okay? Where you were just getting outbid, no inspections that you no inspection contingency, you couldn't ask for anything in the deal. It's soft. You can walk in there and you can push the sellers around a little bit. You can see who's desperate to get that thing sold. Here's the analogy I'm gonna use. I'm Furnishing some of my rentals, so I'm buying stuff on Facebook Marketplace. And I found that there's two kinds of people on Facebook Marketplace, Christian."
+		},
+		{
+			"speaker": "",
+			"text": "There are people who are like, I want to get every single dollar for this dresser or this couch. And then there are people who say, I want this out of my house. Okay. I'm looking for the second one. I'm looking for the"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, of course."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "person who's like, I need this couch gone. If you give me $100 and you come get it, you can have it. And then there's the other one who's like, I paid $850. I want at least six fifty. In the housing market, I think we have a similar dynamic. There are people who are stubbornly saying, I want this much for my home. And then there are people that are saying, I'm tired of the mortgage. I'm tired of bleeding money. I'm heading to foreclosure. I don't want the headache of this thing. I want out. If you're in a position that you can get in what somebody else wants out, you could get a great deal."
+		},
+		{
+			"speaker": "",
+			"text": "You can get your closing costs paid for. You can get all the terms that you want. You can get into a neighborhood you never could have got into. You can go get that fixer upper that the flipper doesn't have enough margin on. And it also doesn't cash flow. So all the investors are leaving it alone. And you can walk right in and pluck it right off of the marketplace. It's a gem for you if you're living in it. And so if that's you and you're listening to this and you you've been thinking I want to own a home, but you want it to be an investor."
+		},
+		{
+			"speaker": "",
+			"text": "Talk to us, get a 3% down home loan, maybe 5% if you're unlucky. Don't put 20 or 25% down and get the house you want to live in. And then we can discuss house hacking. So Christian, I'm gonna kick it back to you to just cover a little bit of what it means when we say house hacking. I think some people think it means chopping your house up into pieces. That's not actually what it is."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "No, it's just it's buying something that has a portion of the house for you and your family and a portion of a house for a rental. So we call it the sneaky rental. That's kind of the term that David and I coined on the old mortgage Mondays. where it's, you know, can buy a rental property? People ask all the time, can I buy a rental property for less than 20% down? And the answer is technically yes. You just have to live in a portion of it. That's the that's the rule. You can buy a triplex that is 60% a rental property. Two of three units are rented."
+		},
+		{
+			"speaker": "",
+			"text": "You just have to occupy one and you can put five percent down or three and a half percent down or three percent down or zero percent down if you're a VA. you can do that and you can buy a one to four unit property. So I was I was just talking to somebody yesterday. Single dude in his late twenties, good employment. He's making good money, and he was talking about investing in a small property out of state. And I said, What what's got you why this it just seems random? It was like somewhere in Indiana. I was like, it just seems like a random market. and he was from Arizona, I think."
+		},
+		{
+			"speaker": "",
+			"text": "He was out of state, wherever he was. And I was like, what got you interested? I don't know. I had an old buddy who moved over there. He said there's some houses for some pretty good costs. And I'm like, what what does that mean? He's like, well, I just don't want to put a lot of money down. I'm like, okay, well, how much are you thinking? He's like, well, I'm targeting a 250K property. I'm like, Well, 20% down of that is $50,000. Like, is that a little amount of money to you? He's like, well, I have it. I'm like, no, I know, but you just led the conversation off with I don't I want to put a little bit of money down. 50 grand's on a so I was like, if you wanted that same thing, do you know 5% down, you could go buy a triplex in Phoenix and spend a million dollars and put the same money down?"
+		},
+		{
+			"speaker": "",
+			"text": "He's like, what do you mean? it blew his mind. He's like, no, you can't. I'm like, yeah, that's five percent of a million dollars. It's 50 grand. It's the same money, but instead of buying a 250k home hoping that it rents for 1800 bucks, you're buying a and we were looking in his market, there was a 750k triplex. And each unit was renting out, I think, somewhere between $2,500 and $3,000. I'm like, dude,"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Mm-hmm. Mm-hmm."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "what do you pay for rent right now? And he was paying like $3,500 for rent. I was like, let's do the math. Your mortgage is gonna be six grand and you have five thousand of rent coming in. you're living for a thousand bucks, and when you move out, it cash flows. Like, why not do that? Instead of hoping that you cash flow two hundred bucks on this rental and putting the same amount of money down. Like"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "so here's where Christian saw something that the borrower didn't. He was thinking that in order to put less money down, he needed a cheaper property. Christian was thinking you need a better loan. Do you think that he just hasn't heard about you can put fifty thousand dollars down and own a million dollar asset because the other YouTubers are not talking about primary residence loans right now?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "It's they're not licensed, they can't talk about yeah, I mean it's probably a portion yeah, I I think it's also like like my VA guy brought up earlier. He was like, yeah, I can use a VA loan, right? I'm like, my gosh, please, like it's the best loan. Please know more about it. I'm like, Hey, do any of"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "your buddies have any of your buddies use a VA loan? No, we're all our we're all second years. Like they're you know, two out of into their four year deployment. And I'm like, Nobody's used their VA loan. He's like, No, everybody kinda talks about it, but none of us have ever really listened. I'm like"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "We need to start making shows just for veterans. Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "I'm like, dude, it's 0% down, and you have the best rate and no PMI, and you can buy a four unit. Like, and you can live for free. Like, what do you mean? You know, it just blows my mind. Cause like to us, it becomes so common sense. And I know a lot of our regular listeners, it's so common sense, and you've probably heard us say it here and there a thousand times. Like, there are still so many people out there that like, no, I you can't buy a million dollar home with fifty grand. What are you talking? Are you are you a snake oil salesman?"
+		},
+		{
+			"speaker": "",
+			"text": "You're selling me BS? And like, you totally can. You have to qualify and everything."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Let's talk about the sneaky rental benefits a little bit more in that strategy. You can you can put less money down, you can get not just a more expensive house, 'cause I think some people might hear that and think you're just trying to get me into it a a house I can't afford. No. You can get into a better neighborhood, a better asset. Like you can get that million dollar house that might be worth one point one five. Or you can get that what's that? Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "With the same net cost, the same cost every month, the same cost."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "You can buy that million dollar asset that would be worth 1.3 if you put 100 grand into it or 75 grand into it. So you could put that money as your down payment, or you could put way less, keep the cash, put it into fixing up the house. You bought equity, you forced equity. You don't have to put all your money as the down payment. I would rather that you kept it and you used it to improve the asset. And then you live in it for two years and you move out and you sell it for one point three when you bought it for a million."
+		},
+		{
+			"speaker": "",
+			"text": "Let's say you put a hundred grand into it, that's two hundred thousand dollars of profit minus whatever your closing costs are, tax or tax free because you have the the primary residence capital gain exclusion that you don't get anywhere else. We also haven't mentioned that your interest rate is usually what around like half a percent, would you say, Christian? Better on a primary than an investment property. Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah. Usually about that, yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "So you get a better interest rate while you're living in the home. And I don't think anyone has really looked at money this way, but to to that gentleman that you mentioned who saved fifty thousand dollars, hats off to you. That is not a small feat at all. He probably had to make seventy-five thousand dollars to save fifty,"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, seriously."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "okay? And then he had all the other things in life he had to spend money on. How much of your life do you have to use to be able to save fifty thousand after taxes. we're legit talking about five years of concentrated"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, seriously."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "effort, Do you want to waste five years of your life on a down payment when you didn't have to? That you could have"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Fair"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "kept that money and bought the fixer upper house and then made it better, forced equity, bought equity. Now we bring in house hacking. You rent out a part of that house to someone else to bring cash in. And this is where the rent verse by argument kind of fell apart. When you're looking at it plainly like you're just paying the full rent out of pocket. You still made more if you bought in the worst market ever for buying that I've seen at least, maybe not ever. I guess in the nineteen twenties it could have been worse. But within our lifetime, this is the worst we've ever seen it."
+		},
+		{
+			"speaker": "",
+			"text": "What if you rented out parts of your house to other people? You rented out rooms, you rented out the basement, you rented out the sunroom, you lived in an ADU, you rented out the whole house, you lived in the ADU, you rented out the whole house as a short-term rental. Right. So you furnished it so that you could live in it someday, but you furnished it with money that came from your tenants, not your own money. And then you kept fixing it up as money came in from your tenants so that your house got better and better. And that hundred grand that we just said you might have to put into the house, what if that hundred grand came from the renters that you were renting it out to?"
+		},
+		{
+			"speaker": "",
+			"text": "And then in two years you moved out of the ADU and you sold the whole thing? Or you kept it as a rental and then you bought your next one with three to five percent now. I don't think most people, Christian, just to be honest, even consider this tactic we're talking about as a strategy for today, because they're inundated by sub two and sub-three and sub-four and creative financing. And I just heard a new one, drop flipping. I think I heard somebody mention. There's always a new one. There's it's like come up with a new term and talk"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "gosh, is there a new thing out there? I'm gonna lose my mind."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "about a new strategy that people have probably been doing for a long time. And I'm not hating on the people who are doing that. It's perfectly fine. It's it just confuses the person listening. When the fundamental has always been there, buy a house for low money down. Keep your payment as little as possible. Take the money you saved and fix up your house or put it as a down payment on your next house. If you if your house appreciates a lot, sell it. After two years, don't pay taxes on it. If it doesn't, keep it as a sneaky rental, go get the next one. You could do the live-in-flip."
+		},
+		{
+			"speaker": "",
+			"text": "You could do a live in rental. You can get short-term rental permits in areas that you normally can't because it's a primary residence. There are so many benefits. Like the financial calamity that hit me, Christian, happened, and the cities told us and told you, we know who your boss is. We saw him online, I mean, that's not verbatim, but that's basically what they said. They said, Yeah, everybody on the street has the same garage converted to an ADU, but he can't have it because he asked for a short-term rental permit. So we're going after him and nobody else. If I had bought that house as a primary residence Wouldn't have happened."
+		},
+		{
+			"speaker": "",
+			"text": "They would have been perfectly fine. And then when I had moved out, they wouldn't have even known. It wouldn't have been an issue if that was a primary residence. Now, this is not fair, and it wasn't fair what happened to me, but no one cares. It's the reality. And so our advice to you guys is to think about house hacking if you haven't thought of it before and you're noticing that renting is cheaper than buying. Anything you want to add onto that, Christian, before we close out?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "No, it's it's I just wanna make sure people understand that the type of people who build long term wealth have long term goals. Right. They're not thinking, How do I save money this month? They're thinking how do I save money in three years, in four years, in six years. And whether you're investing in stocks, in crypto, in real estate, the danger becomes short term projections for what should be long term wealth gaining, right? And This is what got everybody in trouble with crypto because crypto was very short term. my God. With NVIDIA shooting through the roof. my God. my God. And they don't you're losing track of what, you know, your life is gonna look like next year and three years and five years and ten years."
+		},
+		{
+			"speaker": "",
+			"text": "What does your kid's inheritance look like? What does your net worth look like? When can you retire? Right? Like all these things that people need to have, you know, I I I like shriek a little bit sometimes when I see people's pay stubs and like It's just more common every day of zero dollars of retirement contribution. Cool. So you're renting right now. you're not you're you got five K in your savings account and you're going on thirty f Yeah, you're"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "And you got no retirement plan, you're just taking"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "going on thirty five, you're not working at a place that gives you a pension, you haven't made very much money direct years, so social security it's social"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That's a great point."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "security probably won't be there, you know, like all these things. And I'm like, So w what are you gonna do? Like you're gonna work till ninety? Like I I don't want you to do that. Like let's"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That's a solid point."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Let's fix this, get you into a house, start building some wealth. At least, at the end of your employment, when you're 65 and looking to retire, like and you have a million dollar property that you bought for 200 grand 40 years ago, at least you can sell it and have a million bucks. Like at the absolute worst case, even if you're not thinking long term hold forever, like at least you can sell your house and get a little bit of that rent, quote unquote, that you paid back for 30 years. Like at the very least, that's like the bare bones retirement strategy. And then go take your million dollars, put it in a CD and live out your years."
+		},
+		{
+			"speaker": "",
+			"text": "At least it's something. I just I really am concerned because as we become more and more of a renter nation and people are less and less financially I don't want to say literate because that's disrespectful, but financially aware, right? I'm seeing more and more of this of like people jumping job to job, living paycheck to paycheck, and there's just not these plans. And real estate can get them there. It just takes a little bit of discomfort. Have a roommate for two years. if you're a single dude and you're 27, this guy who was on the military base, I told him, dude, buy a triplex and go talk to two other of your military base guys and have them pay you rent. they're good tenants."
+		},
+		{
+			"speaker": "",
+			"text": "Military guys are gonna pay their rent. The y if they don't, you can go knock on their barracks door and say, Hey, give me the money, man, right? Like, do that. And you have 60% of your mortgage paid for. You're living in a million-dollar property for a couple hundred bucks a month. And like that's gonna be a hell of a retirement subsidy, you know? And it's like There's just there's not enough of that. People are just trying to think of how do I survive tomorrow. And there's very, very there's some people still do, but there's a shrinking desire"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yes. Let."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "to focus on years out instead of days out."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, when we say nobody's doing it, we really don't mean literally nobody. We mean"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Correct. Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "so much less people. It's as if no one was doing it because it people are thinking about the moment. that's a Christian for the win little closing monologue right there. Let's give you guys some mortgage updates and then we'll let you go. All right, good news. Rates are easing, and that is slowly shrinking the rent versus buy gap. The 30-year is down about seven basis points per Freddie Mac. The median asking rent is sixteen ninety-four, like we said earlier, which is down for the 38th strength month. Renters have leverage too, which means as a renter, you can actually negotiate your rent. So if you're not gonna buy."
+		},
+		{
+			"speaker": "",
+			"text": "I'd rather see you save a hundred, hundred fifty bucks a month as a renter, save your freaking money and put that towards the down payment of when you can ultimately own a house. So remember, just like in the market where everybody wanted to rent that house and you were getting your application turned down and maybe you won if you said I'll give you fifty bucks a month more, now you're in the position that you can say to that landlord, Hey, I can't pay eighteen hundred, but I can pay sixteen hundred, and they say, Can you do seventeen? and you agree at sixteen fifty. That's a thing that should be considered."
+		},
+		{
+			"speaker": "",
+			"text": "Don't forget you can negotiate when you're a renter. And remember that the median house sold for $417,500, which is slowly making its way into something that's much more favorable for home buyers. So while we are recommending that if you're in a time when you would have been very hard to buy, now's the time to capitalize on it. Be aggressive. Go in there hot. Give an offer that gets a counter offer that's moving them closer to you. And then ask Christian, who's your loan officer, can you help me negotiate this deal? What should I say? How should I say it? How should I tell my agent to write this?"
+		},
+		{
+			"speaker": "",
+			"text": "Christian loves this stuff. Not only does he love getting you the best loan that he possibly can, but he wants to get you the best deal on the house that he possibly can, because he wants to do your loan next year in addition to this year. Anything you want to say before we sign off?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "No, we went tit for tat there on closing monologues. I like it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Absolutely. Well, thank you guys for listening. make sure that you leave us a comment. Let us know what you thought. This is David Greene and Christian Bachelder signing off."
+		}
+	]
+}

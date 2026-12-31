@@ -1,13 +1,12 @@
 <script>
+	import { untrack } from 'svelte';
 	import Surface from '#lib/components/Surface/Surface.svelte';
-	import Button from '#lib/components/Button/Button.svelte';
 	import Slider from '#lib/components/Slider/Slider.svelte';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
 	import {
 		cashReturn,
 		dealWorks,
 		highestWorking,
-		pickedReturn,
 		priceAt,
 		priceRange,
 		ruleFor
@@ -16,26 +15,36 @@
 	let {
 		calculator,
 		values = $bindable(),
-		picked = $bindable(null),
 		rule = ruleFor(calculator),
 		adjust = (next) => next,
 		measure = cashReturn,
 		works = dealWorks
 	} = $props();
 
-	const start = $derived(Number(values.price) || 0);
+	let start = $state(Number(values.price) || 0);
+	let offset = $state(0);
+	let slid = '';
 	const range = $derived(priceRange(start));
-	let offset = $derived.by(() => {
-		void start;
-		void calculator.id;
-		return 0;
+
+	$effect.pre(() => {
+		const now = String(values.price ?? '');
+		untrack(() => {
+			if (now === slid) return;
+			slid = '';
+			start = Number(now) || 0;
+			offset = 0;
+		});
 	});
 
 	const priceFor = (n) => priceAt(start, range.step, n);
 	const withPrice = (price) => adjust({ ...values, price: String(price) });
 	const returnFor = (n) => (n ? measure(calculator, withPrice(priceFor(n))) : before);
+	function slide(n) {
+		slid = String(priceFor(n));
+		values = withPrice(slid);
+	}
 
-	const before = $derived(start > 0 ? measure(calculator, values) : null);
+	const before = $derived(start > 0 ? measure(calculator, withPrice(start)) : null);
 	const after = $derived(returnFor(offset));
 	const price = $derived(priceFor(offset));
 	const limit = $derived(
@@ -44,14 +53,8 @@
 	const fits = $derived(
 		limit === null ? null : { price: priceFor(limit), result: returnFor(limit) }
 	);
-	const fails = $derived(
-		!!before && !!rule && !works(calculator, offset ? withPrice(price) : values)
-	);
+	const fails = $derived(!!before && !!rule && !works(calculator, values));
 	const shown = $derived(fails ? fits : { price, result: after });
-
-	$effect(() => {
-		picked = offset ? pickedReturn(before, after) : null;
-	});
 
 	const money = (n) => formatValue(n, 'money');
 	const percent = (n) => formatValue(n, 'percent');
@@ -65,7 +68,7 @@
 	<Surface tone="well" padded={false} as="section" aria-labelledby="price-slider-title">
 		<div class="price-slider">
 			<div class="price-slider__words">
-				<h2 id="price-slider-title">What if you paid a different price?</h2>
+				<h2 id="price-slider-title">Adjust the price</h2>
 				<p>
 					{rule
 						? 'Drag the bar to change the house price. A price that doesn’t work is crossed out, next to what it needs to be.'
@@ -98,40 +101,10 @@
 				min={Math.min(-range.reach, limit ?? 0)}
 				max={range.reach}
 				bind:value={offset}
+				oninput={slide}
 				format={(n) => money(priceFor(n))}
 				valueText={spoken}
 			/>
-			<p class="price-slider__note">
-				{#if fails && fits}
-					{money(price)} doesn’t work. To {rule}, the price needs to be {money(fits.price)} or less.
-				{:else if fails}
-					{money(price)} doesn’t work, and a lower price alone won’t fix it. The rent or the loan has
-					to change too.
-				{:else if !rule && offset && after}
-					At {money(price)} your return goes from {percent(before.value)} to {percent(after.value)}.
-				{:else if !rule}
-					Right now you earn {percent(before.value)} on the cash you put in.
-				{:else if offset && after}
-					{money(price)} works. It moves your return from {percent(before.value)} to {percent(
-						after.value
-					)}.
-				{:else}
-					Your price works.{fits && limit < range.reach
-						? ` You could pay up to ${money(fits.price)} before it stops working.`
-						: ''}
-				{/if}
-			</p>
-			<div class="price-slider__actions">
-				<Button
-					variant="primary"
-					disabled={!shown || shown.price === start}
-					onclick={() => (values = withPrice(shown.price))}
-					>{shown && shown.price !== start ? `Use ${money(shown.price)}` : 'Use this price'}</Button
-				>
-				<Button variant="ghost" disabled={!offset} onclick={() => (offset = 0)}
-					>Back to my price</Button
-				>
-			</div>
 		</div>
 	</Surface>
 {/if}
@@ -140,26 +113,29 @@
 	.price-slider {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-4);
-		padding: var(--rt-space-6);
+		gap: var(--rt-space-2);
+		padding: var(--rt-space-4);
 		color: var(--rt-ink);
+	}
+	.price-slider :global(.rt-slider__ends) {
+		display: none;
 	}
 	.price-slider__words {
 		display: flex;
 		flex-direction: column;
-		gap: var(--rt-space-2);
+		gap: var(--rt-space-1);
 	}
 	.price-slider h2 {
 		margin: 0;
-		font-size: var(--rt-display-size);
-		line-height: var(--rt-display-line);
-		letter-spacing: var(--rt-display-tracking);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		letter-spacing: var(--rt-title-tracking);
 		font-weight: 600;
 	}
 	.price-slider p {
 		margin: 0;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
 	}
 	.price-slider__figures {
@@ -191,9 +167,9 @@
 		align-items: baseline;
 		column-gap: var(--rt-space-3);
 		margin: 0;
-		font-size: var(--rt-display-size);
-		line-height: var(--rt-display-line);
-		letter-spacing: var(--rt-display-tracking);
+		font-size: var(--rt-title-size);
+		line-height: var(--rt-title-line);
+		letter-spacing: var(--rt-title-tracking);
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 	}
@@ -201,9 +177,8 @@
 		font-weight: 600;
 	}
 	.price-slider dd s {
-		font-size: var(--rt-title-size);
-		line-height: var(--rt-title-line);
-		letter-spacing: var(--rt-title-tracking);
+		font-size: var(--rt-body-size);
+		line-height: var(--rt-body-line);
 		color: var(--rt-down);
 	}
 	.price-slider dd .price-slider__up {
@@ -212,25 +187,9 @@
 	.price-slider dd .price-slider__down {
 		color: var(--rt-down);
 	}
-	.price-slider p.price-slider__note {
-		min-height: calc(var(--rt-meta-line) * 2);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-	}
-	.price-slider__actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--rt-space-2);
-	}
 	@media (max-width: 767px) {
 		.price-slider {
-			padding: var(--rt-space-5) var(--rt-space-4);
-		}
-		.price-slider p.price-slider__note {
-			min-height: calc(var(--rt-meta-line) * 3);
-		}
-		.price-slider__actions :global(.rt-button) {
-			flex: 1;
+			padding: var(--rt-space-3) var(--rt-space-4);
 		}
 	}
 </style>

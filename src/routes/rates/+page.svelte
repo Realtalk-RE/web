@@ -3,7 +3,7 @@
 	import Seo from '#lib/Seo.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
-	import { LENDING_NOTICE, COMPANY_NOTE } from '#lib/companies.js';
+	import { LENDING_NOTICE } from '#lib/companies.js';
 	import { RATE_TYPES, asOfLabel, loadRates, pct } from '#lib/rates/rates.js';
 
 	let rates = $state(null);
@@ -60,7 +60,7 @@
 		<p class="rates__fine">
 			As of {#if loading}<Skeleton width="6rem" label="Loading rates" />{:else}{asOfLabel(
 					rates.asOf
-				)}{/if}. Rates change daily and depend on your credit, down payment and property. {COMPANY_NOTE}
+				)}{/if}. Rates change daily and depend on your credit, down payment and property.
 			{LENDING_NOTICE}
 		</p>
 	{/if}
