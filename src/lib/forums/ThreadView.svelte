@@ -26,9 +26,26 @@
 	import * as api from '#lib/forums/api.js';
 	import { threadTitle } from '#lib/seo/thread.js';
 	import { forumContext } from '#lib/forums/wall.js';
-	import { untrack } from 'svelte';
+	import { tick, untrack } from 'svelte';
+	import { AI_DRAFT, AI_MENTION, asksAi, isAi, withAiMention } from '#lib/forums/realtalkAi.js';
+	import {
+		addedTo,
+		answerSample,
+		isThinking,
+		replyToSample,
+		threadOf
+	} from '#lib/forums/sampleThreads.svelte.js';
 
-	let { id, seed = null, seedReplies = [], onopen, onback, onchange, ondeleted } = $props();
+	let {
+		id,
+		seed = null,
+		seedReplies = [],
+		askAi = false,
+		onopen,
+		onback,
+		onchange,
+		ondeleted
+	} = $props();
 
 	const ctx = useClerkContext();
 	const signedIn = $derived(!!ctx.auth?.userId);
@@ -39,8 +56,14 @@
 	let repliesLoading = $state(false);
 	let error = $state('');
 	let notFound = $state(false);
-	let draft = $state('');
+	let draft = $state(untrack(() => (askAi ? AI_DRAFT : '')));
 	let profile = $state(null);
+
+	const shownReplies = $derived(
+		post?.mock ? threadOf(post).map((r) => changedReplies[r.id] ?? r) : replies
+	);
+	let changedReplies = $state({});
+	const newReplies = $derived(post?.mock ? addedTo(post).length : 0);
 
 	let run = 0;
 
@@ -94,7 +117,7 @@
 		if (post?.id === next.id) {
 			post = next;
 			onchange?.(next);
-		}
+		} else if (next.mock) changedReplies[next.id] = next;
 		replies = replies.map((r) => (r.id === next.id ? next : r));
 	}
 
@@ -124,7 +147,10 @@
 		interact(p, api.withRepost(p, !p.reposted), () => api.setRepost(p.id, !p.reposted));
 
 	async function sharePost(p) {
-		if (p.mock) return;
+		if (p.mock) {
+			notify('This is a sample post, so there is no link to share.', { record: false });
+			return;
+		}
 		const url = `${window.location.origin}/forums/${p.id}`;
 		try {
 			if (navigator.share) await navigator.share({ title: `${p.handle} on RealTalk`, url });
@@ -169,8 +195,32 @@
 
 	function focusReply() {
 		const box = document.getElementById('reply');
-		box?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+		box?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 		box?.querySelector('input')?.focus({ preventScroll: true });
+	}
+
+	async function askAiHere() {
+		draft = withAiMention(draft);
+		await tick();
+		focusReply();
+	}
+
+	$effect(() => {
+		if (askAi) tick().then(focusReply);
+	});
+
+	async function sendSampleReply(body) {
+		draft = '';
+		replyToSample(post, {
+			body,
+			handle: profile?.handle || 'You',
+			avatarSrc: profile?.avatar_url || api.myAvatar(ctx.user)
+		});
+		replace({ ...post, comments: post.comments + 1 });
+		if (!asksAi(body)) return;
+		const asked = post.id;
+		await answerSample(post);
+		if (post?.id === asked) replace({ ...post, comments: post.comments + 1 });
 	}
 
 	function open(p) {
@@ -180,7 +230,9 @@
 
 	async function sendReply() {
 		const body = draft.trim();
-		if (!body || !requireSignIn()) return;
+		if (!body || body === AI_MENTION) return;
+		if (post.mock) return sendSampleReply(body);
+		if (!requireSignIn()) return;
 		draft = '';
 		try {
 			const created = await api.reply(post.id, body);
@@ -220,6 +272,9 @@
 		if (post) replace({ ...post, comments: Math.max(0, post.comments - 1) });
 	}
 
+	const mentionHref = (name) =>
+		name === AI_MENTION.slice(1).toLowerCase() ? undefined : `/profile/${name}`;
+
 	const cardProps = (p) => ({
 		avatarSrc: p.avatarSrc,
 		handle: p.handle,
@@ -242,6 +297,8 @@
 		onlike: () => toggleLike(p),
 		onrepost: () => toggleRepost(p),
 		onshare: () => sharePost(p),
+		onai: askAiHere,
+		mentionHref,
 		ondelete: () => askDelete(p)
 	});
 
@@ -255,7 +312,8 @@
 
 	const replyProps = (p) => ({
 		...cardProps(p),
-		href: `/forums/${p.id}`,
+		context: isAi(p) ? { icon: 'sparkle', label: 'Sample answer' } : undefined,
+		href: p.mock ? undefined : `/forums/${p.id}`,
 		onopen: () => open(p),
 		onreply: () => open(p)
 	});
@@ -266,6 +324,14 @@
 <svelte:head>
 	<title>{post ? threadTitle(post) : 'Thread'} · RealTalk</title>
 </svelte:head>
+
+{#snippet thinking()}
+	{#if post.mock && isThinking(post.id)}
+		<SkeletonGroup label="RealTalk AI is answering" count={1}>
+			<PostCard loading shares={0} />
+		</SkeletonGroup>
+	{/if}
+{/snippet}
 
 {#snippet reportFor(p)}
 	{#if !p.mine}
@@ -350,7 +416,7 @@
 		{/snippet}
 	</EmptyState>
 {:else if post}
-	{#if post.parentId}
+	{#if post.parentId && !post.mock}
 		<a class="thread__parent" href={resolve(`/forums/${post.parentId}`)}>View the full thread</a>
 	{/if}
 	{#if post.poll || post.embed}
@@ -360,12 +426,10 @@
 	{:else}
 		<PostCard {...focalProps(post)} />
 	{/if}
-	{@render reportFor(post)}
-	{#if post.mock}
-		<p class="thread__note">This is a sample post, so replies are off.</p>
-	{:else}
+	{#if !post.mock}{@render reportFor(post)}{/if}
+	{#if !post.mock || !post.parentId}
 		<div id="reply" class="thread__reply">
-			{#if ctx.isLoaded && !signedIn}
+			{#if ctx.isLoaded && !signedIn && !post.mock}
 				<SignInPrompt text="Sign in to reply to {post.handle}." />
 			{:else}
 				<PostComposer
@@ -379,10 +443,20 @@
 				/>
 			{/if}
 		</div>
+		{#if post.mock}
+			<p class="thread__note">
+				Sample post with sample replies. Anything you add stays on your screen until you reload.
+			</p>
+		{:else if asksAi(draft)}
+			<p class="thread__note">
+				RealTalk AI can’t answer on member posts yet. Your reply will still post.
+			</p>
+		{/if}
 		{#if repliesLoading}
 			{@render loadingReplies()}
 		{/if}
-		{#each replies as r (r.id)}
+		{#each shownReplies as r, index (r.id)}
+			{#if index === newReplies}{@render thinking()}{/if}
 			<div id="post-{r.id}">
 				{#if r.poll || r.embed}
 					<PostCard {...replyProps(r)}>
@@ -391,9 +465,10 @@
 				{:else}
 					<PostCard {...replyProps(r)} />
 				{/if}
-				{@render reportFor(r)}
+				{#if !r.mock}{@render reportFor(r)}{/if}
 			</div>
 		{/each}
+		{#if newReplies === shownReplies.length}{@render thinking()}{/if}
 	{/if}
 {/if}
 

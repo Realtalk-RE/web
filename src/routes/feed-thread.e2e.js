@@ -144,8 +144,9 @@ test('people you follow show in the feed and light up the bell', async ({ page }
 	await page.setViewportSize({ width: 1440, height: 900 });
 	const reads = await mockWall(page, { signedIn: true });
 	await page.goto('/');
-	await expect(page.getByText('You follow ·')).toBeVisible();
-	await expect(page.getByText('Closed on five acres')).toBeVisible();
+	const following = page.getByRole('region', { name: 'Feed 2', exact: true });
+	await expect(following.getByText('You follow ·')).toBeVisible();
+	await expect(following.getByText('Closed on five acres')).toBeVisible();
 	await expect(page.getByRole('button', { name: '1 new post from friend_fay' })).toBeVisible();
 	await page.getByRole('button', { name: 'Notifications, 1 new' }).click();
 	await page
@@ -184,14 +185,48 @@ for (const width of [390, 1440])
 		await expect(pill).toBeInViewport();
 		await pill.click();
 		await expect(pill).toHaveCount(0);
-		const post = page.getByText('Closed on five acres');
-		await expect(post).toHaveCount(1);
-		await expect(post).toBeInViewport();
-		const trending = await page.getByText('Trending in').elementHandle();
-		const gap = await post.evaluate(
-			(el, other) => other.getBoundingClientRect().top - el.getBoundingClientRect().top,
-			trending
-		);
-		expect(gap).toBeGreaterThan(0);
-		expect(reads.length).toBe(1);
+		const feed = page.getByRole('region', {
+			name: width === 390 ? 'Feed 1' : 'Feed 2',
+			exact: true
+		});
+		const first = feed.locator('.rt-post-card').first();
+		await expect(first).toContainText('Closed on five acres');
+		await expect(first).toBeInViewport();
+		await expect(feed.getByText('Closed on five acres')).toHaveCount(1);
+		await expect.poll(() => reads.length).toBe(1);
+	});
+
+const firstSample = (page) => page.locator('#feed-1 .rt-post-card').first();
+
+test('a sample post opens with replies and takes yours', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await mockWall(page);
+	await page.goto('/');
+	await firstSample(page).getByRole('button', { name: /^Repl/ }).click();
+	const thread = page.getByRole('region', { name: 'Post feed' });
+	const replies = thread.locator('.rt-post-card');
+	await expect(replies.first()).toBeVisible();
+	const before = await replies.count();
+	expect(before).toBeGreaterThan(2);
+	await thread.getByRole('textbox').fill('Good point on taxes');
+	await thread.getByRole('textbox').press('Enter');
+	await expect(replies).toHaveCount(before + 1);
+	await expect(thread.getByText('Good point on taxes')).toBeVisible();
+});
+
+for (const width of [390, 1440])
+	test(`the AI button starts a reply to the AI and it answers at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await mockWall(page);
+		await page.goto('/');
+		const sample = page.locator('.rt-post-card').filter({ hasNotText: 'Rates dropped' }).first();
+		await sample.getByRole('button', { name: 'Ask RealTalk AI' }).click();
+		const box = page.getByRole('textbox', { name: /^Reply to/ });
+		await expect(box).toHaveValue('@realtalkAI ');
+		await expect(box).toBeFocused();
+		await page.keyboard.type('is this a good buy?');
+		await page.keyboard.press('Enter');
+		await expect(page.getByText('is this a good buy?')).toBeVisible();
+		await expect(page.getByText('Sample answer')).toBeInViewport();
+		await expect(box).toHaveValue('');
 	});

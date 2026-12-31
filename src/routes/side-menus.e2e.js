@@ -161,7 +161,7 @@ test('on a phone the header sends a guest to sign in and shows a member their pi
 
 test('on a phone the picked pill fill slides over from the last one', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
-	await open(page, '/');
+	await open(page, '/topics/market');
 	const pills = page.locator('.rt-sub-menu__rail').first();
 	await page.evaluate(() => {
 		window.glides = [];

@@ -7,6 +7,7 @@
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import FigureList from '#lib/components/FigureList/FigureList.svelte';
 	import NewsPlaceholder from '#lib/components/NewsPlaceholder/NewsPlaceholder.svelte';
+	import CaughtUp from '#lib/components/CaughtUp/CaughtUp.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import HouseAd from '#lib/ads/HouseAd.svelte';
 	import { HOME_FEED } from '#lib/ads/house.js';
@@ -18,7 +19,7 @@
 	import { relativeTime, recordView } from '#lib/forums/api.js';
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { savedPost } from '#lib/forums/savedPost.js';
-	import { pageAt, hasMoreAt } from './feedPaging.js';
+	import { keepPlace, nextPage, notShown } from './feedPaging.js';
 
 	const PRELOAD_BELOW_AND_CATCH_UP_ABOVE = '1000000px 0px 800px 0px';
 	const PREVIEW_CHARS = 140;
@@ -30,13 +31,12 @@
 		pending = false,
 		error = '',
 		endnote = true,
-		lead = false,
 		expected = ['story', 'post', 'story'],
-		fill = false,
 		latestPost = (post) => post,
 		onretry,
 		onopen,
 		onlike,
+		onai,
 		onrepost,
 		onshare
 	} = $props();
@@ -45,13 +45,13 @@
 	let loading = $state(false);
 	let started = $state(false);
 	let sentinel = $state(null);
-	let cursor = $state(0);
 	let run = 0;
 	let applied = null;
-	const finished = $derived(!hasMoreAt(items, cursor));
+	const left = $derived(notShown(items, shown));
+	const finished = $derived(!left.length);
 	const coming = $derived.by(() => {
 		if (pending) return expected;
-		const kinds = pageAt(items, cursor)
+		const kinds = nextPage(left, shown.length)
 			.map((item) => item.kind)
 			.filter((kind) => SKELETON_KINDS.includes(kind))
 			.slice(0, SKELETON_COUNT);
@@ -78,7 +78,7 @@
 		if (loading || finished) return;
 		const mine = run;
 		loading = true;
-		const page = pageAt(items, cursor);
+		const page = nextPage(left, shown.length);
 		const pictured = page.filter(hasPicture).map((item) => item.data);
 		const checked = new Map((await withLoadedPictures(pictured)).map((data) => [data.id, data]));
 		if (mine !== run) return;
@@ -88,7 +88,6 @@
 				hasPicture(item) ? { ...item, data: checked.get(item.data.id) ?? item.data } : item
 			)
 		];
-		cursor += page.length;
 		loading = false;
 		started = true;
 	}
@@ -104,14 +103,17 @@
 				if (!added) return;
 				if (before.length && started) {
 					shown = [...items.slice(0, added), ...shown];
-					cursor += added;
 					return;
 				}
 			}
 			run += 1;
-			cursor = 0;
-			shown = [];
 			loading = false;
+			const kept = keepPlace(items, shown);
+			if (kept) {
+				shown = kept;
+				return;
+			}
+			shown = [];
 			started = items.length === 0;
 			next();
 		});
@@ -155,7 +157,8 @@
 		onopen: () => onopen?.(post),
 		onreply: () => onopen?.(post),
 		onrepost: () => onrepost?.(post),
-		onshare: post.mock ? undefined : () => onshare?.(post)
+		onshare: () => onshare?.(post),
+		onai: () => onai?.(post)
 	});
 </script>
 
@@ -177,16 +180,8 @@
 	</div>
 {/snippet}
 
-{#snippet waitingPost()}
-	<div class="feed-mix">
-		<SkeletonGroup label="Loading the trending post" count={1}>
-			<div class="feed-mix__item feed-mix__item--post"><PostCard loading divider={false} /></div>
-		</SkeletonGroup>
-	</div>
-{/snippet}
-
 {#if shown.length}
-	<div class="feed-mix" class:feed-mix--fill={fill}>
+	<div class="feed-mix">
 		{#each shown as item (item.key)}
 			<div class="feed-mix__item feed-mix__item--{item.kind}">
 				{#if item.kind === 'story'}
@@ -241,7 +236,7 @@
 		</NewsPlaceholder>
 	</div>
 {:else if pending || !started}
-	{#if lead}{@render waitingPost()}{:else}{@render waiting()}{/if}
+	{@render waiting()}
 {:else}
 	<div class="feed-mix__note">
 		<NewsPlaceholder label="Nothing here yet" note="Check back soon." />
@@ -253,7 +248,7 @@
 {#if started && !finished}
 	<div class="feed-mix__sentinel" bind:this={sentinel}></div>
 {:else if shown.length && endnote}
-	<p class="feed-mix__end">You’re all caught up.</p>
+	<CaughtUp />
 {/if}
 
 <style>
@@ -270,15 +265,6 @@
 	}
 	.feed-mix__item--ad:not(:has(*)) {
 		display: none;
-	}
-	.feed-mix--fill {
-		flex: 1;
-	}
-	.feed-mix--fill .feed-mix__item {
-		flex: 1 0 auto;
-	}
-	.feed-mix--fill .feed-mix__item:last-child {
-		border-bottom: 0;
 	}
 	.feed-mix__item--post {
 		padding: 0;
@@ -306,13 +292,5 @@
 	}
 	.feed-mix__sentinel {
 		height: 1px;
-	}
-	.feed-mix__end {
-		margin: 0;
-		padding-top: var(--rt-space-5);
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		color: var(--rt-ink-2);
-		text-align: center;
 	}
 </style>

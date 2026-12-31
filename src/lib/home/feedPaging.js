@@ -1,10 +1,18 @@
 export const FIRST_PAGE = 8;
 export const PAGE_SIZE = 6;
 
-export function pageAt(list, cursor, first = FIRST_PAGE, size = PAGE_SIZE) {
-	return list.slice(cursor, cursor + (cursor === 0 ? first : size));
+export const notShown = (items, shown) => {
+	const keys = new Set(shown.map((item) => item.key));
+	return items.filter((item) => !keys.has(item.key));
+};
+
+export const nextPage = (left, shownCount) =>
+	left.slice(0, shownCount === 0 ? FIRST_PAGE : PAGE_SIZE);
+
+export function keepPlace(items, shown) {
+	if (shown.length <= FIRST_PAGE) return null;
+	const firstOther = items.findIndex((item) => !item.lead);
+	const leads = items.slice(0, firstOther < 0 ? items.length : firstOther);
+	const still = new Set(items.map((item) => item.key));
+	return [...leads, ...notShown(shown, leads).filter((item) => still.has(item.key))];
 }
-
-export const hasMoreAt = (list, cursor) => cursor < list.length;
-
-export const listKey = (list) => list.map((item) => item.id).join('|');

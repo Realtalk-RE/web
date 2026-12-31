@@ -10,12 +10,19 @@ const SIZES = [
 ];
 
 const tops = (page) =>
-	page.locator('.feed__columns > [data-feeds-inside]').evaluateAll((els) => {
-		const out = [];
-		for (const el of els)
-			for (const index of el.dataset.feedsInside.split(' ')) out[Number(index)] = el.scrollTop;
-		return out;
-	});
+	page
+		.locator('.feed__columns > [data-feeds-inside]')
+		.evaluateAll((els) => els.map((el) => el.scrollTop));
+
+const column = (page, n) => page.getByRole('region', { name: `Feed ${n}`, exact: true });
+const picker = (page, n) =>
+	column(page, n).getByRole('button', { name: new RegExp(`^Feed ${n}: `) });
+const lock = (page, n) => column(page, n).getByRole('button', { name: /with other locked feeds$/ });
+
+async function pick(page, n, label) {
+	await picker(page, n).click();
+	await page.getByRole('option', { name: label, exact: true }).click();
+}
 
 const MEETING_WEEK = new Date('2027-01-25T17:00:00Z');
 
@@ -53,27 +60,28 @@ for (const size of SIZES) {
 			await expect(first.locator(firstCols)).toHaveCount(size.feeds);
 		});
 
-		test('the feed bar links every topic feed and one Customize menu holds the toggles', async ({
-			page
-		}) => {
+		test('each feed has its own dropdown and there is no shared bar', async ({ page }) => {
 			await open(page, '/');
 			await storiesLoaded(page);
-			await expect(page.getByRole('link', { name: 'For you' })).toHaveAttribute(
-				'aria-current',
-				'page'
-			);
-			await expect(page.getByRole('link', { name: 'Market', exact: true })).toHaveAttribute(
-				'href',
-				'/topics/market'
-			);
-			const phone = size.width < 768;
-			const opener = phone ? 'All of Feed' : /^Customize your feed/;
-			const role = phone ? 'button' : 'option';
-			const list = phone ? page.getByRole('dialog', { name: 'Feed', exact: true }) : page;
-			await page.getByRole('button', { name: opener }).click();
-			await expect(list.getByRole(role, { name: 'Market news' })).toBeVisible();
-			await expect(list.getByRole(role, { name: 'Forums', exact: true })).toBeVisible();
+			const names = ['For you', 'Following', 'Deals'].slice(0, size.feeds);
+			for (const [index, name] of names.entries())
+				await expect(picker(page, index + 1)).toHaveText(name);
+			await expect(page.getByRole('switch', { name: 'Scroll together' })).toHaveCount(0);
+			await expect(page.locator('.feed').getByRole('link', { name: 'For you' })).toHaveCount(0);
+			await column(page, 1).getByRole('button', { name: 'Filter For you' }).click();
+			await expect(page.getByRole('option', { name: 'Market news' })).toBeVisible();
 			await page.keyboard.press('Escape');
+		});
+
+		test('picking a kind changes that feed and is remembered', async ({ page }) => {
+			await open(page, '/');
+			await storiesLoaded(page);
+			await pick(page, 1, 'Podcasts');
+			await expect(picker(page, 1)).toHaveText('Podcasts');
+			await expect(column(page, 1).getByRole('button', { name: /^Filter/ })).toHaveCount(0);
+			if (size.feeds > 1) await expect(picker(page, 2)).toHaveText('Following');
+			await page.reload();
+			await expect(picker(page, 1)).toHaveText('Podcasts');
 		});
 
 		test('the feeds touch, with no gap between them', async ({ page }) => {
@@ -103,29 +111,12 @@ for (const size of SIZES) {
 			expect(spanBox.width).toBeCloseTo(feedsBox.width, 0);
 		});
 
-		test('Fed Watch breaks the first two feeds lower down, or sits in the only one', async ({
-			page
-		}) => {
+		test('Fed Watch sits inside For you and joins no feeds', async ({ page }) => {
 			await page.clock.setFixedTime(MEETING_WEEK);
 			await open(page, '/');
 			await storiesLoaded(page);
-			const fed = page.getByRole('region', { name: 'Fed Watch' });
-			await expect(fed).toHaveCount(1);
-			if (size.feeds === 1) {
-				const only = page.getByRole('region', { name: 'Feed 1', exact: true });
-				await expect(only.getByRole('region', { name: 'Fed Watch' })).toBeAttached();
-				return;
-			}
-			const banner = await page.locator('.feed__banner--fed').boundingBox();
-			const first = await page.locator('#feed-0').boundingBox();
-			const second = await page.locator('#feed-1').boundingBox();
-			expect(banner.x).toBeCloseTo(first.x, 0);
-			expect(banner.x + banner.width).toBeCloseTo(second.x + second.width, 0);
-			expect(banner.y).toBeGreaterThan(first.y + first.height - 1);
-			if (size.feeds === 3) {
-				const third = await page.locator('#feed-2').boundingBox();
-				expect(banner.x + banner.width).toBeLessThanOrEqual(third.x + 1);
-			}
+			await expect(page.getByRole('region', { name: 'Fed Watch' })).toHaveCount(1);
+			await expect(column(page, 1).getByRole('region', { name: 'Fed Watch' })).toBeAttached();
 		});
 
 		test('Fed Watch is in the feed all year with the rate, and not in the ticker', async ({
@@ -143,38 +134,34 @@ for (const size of SIZES) {
 			).toHaveCount(0);
 		});
 
-		test('feeds scroll on their own, with the two under Fed Watch as a pair', async ({ page }) => {
-			await page.clock.setFixedTime(MEETING_WEEK);
+		test('every feed scrolls on its own', async ({ page }) => {
+			test.skip(size.feeds < 2, 'one feed scrolls with the page');
 			await open(page, '/');
 			await storiesLoaded(page);
-			const toggle = page.getByRole('switch', { name: 'Scroll together' });
-			if (size.feeds < 3) await expect(toggle).toHaveCount(0);
-			if (size.feeds === 1) return;
-			if (size.feeds === 3) {
-				await wheelOver(page, 2);
-				expect((await tops(page)).slice(0, 2)).toEqual([0, 0]);
+			for (let index = 0; index < size.feeds; index++) {
+				const before = await tops(page);
+				await wheelOver(page, index);
+				const after = await tops(page);
+				expect(after.filter((_, n) => n !== index)).toEqual(before.filter((_, n) => n !== index));
 			}
-			await wheelOver(page, 0);
-			await expect.poll(async () => (await tops(page))[1]).toBeGreaterThan(0);
-			const now = await tops(page);
-			expect(now[0]).toBe(now[1]);
-			expect(await page.evaluate(() => window.scrollY)).toBe(0);
 		});
 
-		test('the Scroll together switch links all three and is remembered', async ({ page }) => {
-			test.skip(size.feeds < 3, 'two or fewer feeds always scroll together');
+		test('locked feeds scroll together and the lock is remembered', async ({ page }) => {
 			await open(page, '/');
 			await storiesLoaded(page);
-			const toggle = page.getByRole('switch', { name: 'Scroll together' });
-			await toggle.click();
-			await expect(toggle).toHaveAttribute('aria-checked', 'true');
-			await wheelOver(page, 2);
-			await expect.poll(async () => Math.min(...(await tops(page)))).toBeGreaterThan(0);
+			if (size.feeds === 1) {
+				await expect(lock(page, 1)).toHaveCount(0);
+				return;
+			}
+			await lock(page, 1).click();
+			await expect(page.getByText('Lock another feed to scroll the two together.')).toBeVisible();
+			await lock(page, size.feeds).click();
+			await wheelOver(page, 0);
+			await expect.poll(async () => (await tops(page)).at(-1)).toBe((await tops(page))[0]);
+			if (size.feeds === 3) expect((await tops(page))[1]).toBe(0);
 			await page.reload();
-			await expect(page.getByRole('switch', { name: 'Scroll together' })).toHaveAttribute(
-				'aria-checked',
-				'true'
-			);
+			await expect(lock(page, 1)).toHaveAttribute('aria-pressed', 'true');
+			await expect(lock(page, size.feeds)).toHaveAttribute('aria-pressed', 'true');
 		});
 
 		test('has no sideways page scroll', async ({ page }) => {
@@ -186,3 +173,44 @@ for (const size of SIZES) {
 		});
 	});
 }
+
+test('picking a kind another feed shows swaps the two', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await open(page, '/');
+	await storiesLoaded(page);
+	await pick(page, 1, 'Deals');
+	await expect(picker(page, 1)).toHaveText('Deals');
+	await expect(picker(page, 3)).toHaveText('For you');
+});
+
+test('the end of a feed says you are all caught up', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
+	await open(page, '/');
+	await storiesLoaded(page);
+	const end = column(page, 2).getByRole('region', { name: 'You’re all caught up' });
+	await expect
+		.poll(async () => {
+			await column(page, 2).evaluate((el) => el.scrollTo(0, el.scrollHeight));
+			return end.count();
+		})
+		.toBe(1);
+	await column(page, 2).evaluate((el) => el.scrollTo(0, el.scrollHeight));
+	await expect(end.getByText('You’re all caught up')).toBeInViewport();
+});
+
+test('a filter hides its posts and is remembered', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.route('**/api/v1/posts**', (route) => route.fulfill({ json: { posts: [] } }));
+	await open(page, '/');
+	await storiesLoaded(page);
+	const deals = column(page, 3);
+	const homes = deals.locator('.rt-property-card');
+	await expect(homes.first()).toBeAttached();
+	await deals.getByRole('button', { name: 'Filter Deals' }).click();
+	await page.getByRole('option', { name: 'Homes', exact: true }).click();
+	await expect(homes).toHaveCount(0);
+	await page.reload();
+	await expect(deals.locator('.rt-post-card').first()).toBeVisible();
+	await expect(homes).toHaveCount(0);
+});

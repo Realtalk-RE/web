@@ -50,18 +50,16 @@ for (const width of [390, 1440]) {
 		test('compares before and after by keyboard and by drag', async ({ page }) => {
 			await open(page);
 			const handle = page.getByRole('slider', { name: 'Compare before and after' });
-			await expect
-				.poll(async () => {
-					await page.evaluate(() => {
-						for (const column of document.querySelectorAll('.feed__col')) {
-							column.scrollTo(0, column.scrollHeight);
-						}
-						scrollTo(0, document.body.scrollHeight);
-					});
-					return handle.count();
-				})
-				.toBe(1);
-			await handle.press('ArrowRight');
+			await expect(async () => {
+				await page.evaluate(() => {
+					for (const column of document.querySelectorAll('.feed__col')) {
+						column.scrollTo(0, column.scrollHeight);
+					}
+					scrollTo(0, document.body.scrollHeight);
+				});
+				await handle.focus({ timeout: 500 });
+			}).toPass();
+			await handle.press('ArrowRight', { timeout: 2000 });
 			await expect(handle).toHaveAttribute('aria-valuenow', '55');
 			const stage = page.locator('.rt-before-after');
 			await stage.scrollIntoViewIfNeeded();
