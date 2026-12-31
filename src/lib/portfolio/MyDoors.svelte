@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { useClerkContext } from 'svelte-clerk';
+	import { signInKnown } from '#lib/signInState.js';
 	import { getDeal, setStage, takeVaultDraft } from '#lib/vault/deals.js';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import AllocationBar from '#lib/components/AllocationBar/AllocationBar.svelte';
@@ -47,7 +48,7 @@
 
 	const ctx = useClerkContext();
 	const userId = $derived(ctx.auth.userId ?? '');
-	const authKnown = $derived(ctx.isLoaded);
+	const authKnown = $derived(signInKnown(ctx));
 
 	const MODES = [
 		{ id: 'demo', label: 'Demo portfolio' },
@@ -62,6 +63,7 @@
 	let properties = $state([]);
 	let houses = $state([]);
 	let sheets = $state([]);
+	let days = $state([]);
 	let loading = $state(true);
 	let loaded = $state(false);
 	let loadError = $state('');
@@ -129,7 +131,7 @@
 		try {
 			const found = await loadDoors({ demo, userId });
 			if (asked !== `${mode}|${userId}`) return;
-			({ properties, houses, sheets } = found);
+			({ properties, houses, sheets, days } = found);
 			loaded = true;
 		} catch (err) {
 			loadError = err.message;
@@ -300,6 +302,19 @@
 		busy = false;
 	}
 
+	async function saveCard(house) {
+		busy = true;
+		try {
+			const { warning } = await saveHouse(house, userId);
+			await load();
+			return warning;
+		} catch (err) {
+			return err.message;
+		} finally {
+			busy = false;
+		}
+	}
+
 	async function changeSheet(at, sheet, house) {
 		busy = true;
 		try {
@@ -407,8 +422,17 @@
 		</EmptyState>
 	{:else if properties.length}
 		{#if notice}<p class="portfolio__notice" role="status">{notice}</p>{/if}
-		<Glance {houses} properties={tracked} title={pageTitle} />
-		<DoorList {houses} {sheets} {saving} {unfinished} editable={!demo} onsheet={changeSheet} />
+		<Glance {houses} {days} properties={tracked} title={pageTitle} />
+		<DoorList
+			{houses}
+			properties={tracked}
+			{sheets}
+			{saving}
+			{unfinished}
+			editable={!demo}
+			onsheet={changeSheet}
+			oncard={saveCard}
+		/>
 		{#if savedWhere}<p class="portfolio__eyebrow">{savedWhere}</p>{/if}
 		<div class="portfolio__overview">
 			<div class="portfolio__town">

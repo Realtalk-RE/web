@@ -2,6 +2,7 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
+	import Logo from '#lib/components/Logo/Logo.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import Tag from '#lib/components/Tag/Tag.svelte';
@@ -27,9 +28,9 @@
 		calculator,
 		values = $bindable(),
 		target = $bindable(null),
-		picked = null,
 		elite = false,
-		runs = 0
+		runs = 0,
+		offered = true
 	} = $props();
 
 	let open = $state(false);
@@ -63,6 +64,12 @@
 	const left = $derived(Math.max(0, FREE_TRIES - used));
 	const tryWord = (n) => `${n} free ${n === 1 ? 'try' : 'tries'}`;
 
+	export async function launch() {
+		if (!open) await start();
+		await tick();
+		panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
+
 	async function start() {
 		if (!elite && left === 0) {
 			walled = true;
@@ -72,7 +79,6 @@
 		}
 		if (!elite) used = useTry();
 		open = true;
-		if (picked !== null && goalNow.id === 'cash') goal = String(picked);
 		solve();
 		await tick();
 		panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -180,10 +186,15 @@
 		/>
 		<Button variant="ghost" size="compact" onclick={() => (walled = false)}>Not now</Button>
 	</div>
-{:else if !open}
+{:else if !open && !offered}{:else if !open}
 	<div class="miw__start">
 		<Button variant="primary" size="large" onclick={start}>
-			<Icon name={elite || left > 0 ? 'sliders' : 'lock'} size={20} /> Make it work!
+			{#if elite || left > 0}
+				<span class="miw__logo" aria-hidden="true"><Logo kind="mark" size={20} /></span>
+			{:else}
+				<Icon name="lock" size={20} />
+			{/if}
+			Make it work!
 		</Button>
 		{#if !elite}
 			<Tag
@@ -192,9 +203,7 @@
 			/>
 		{/if}
 		<p>
-			{picked !== null && goalNow.id === 'cash'
-				? `See every way to earn ${picked}%: ${ways}.`
-				: `Go deeper than price: ${ways}.`}
+			Go deeper than price: {ways}.
 		</p>
 	</div>
 {:else}
@@ -370,6 +379,7 @@
 
 <style>
 	.miw {
+		scroll-margin-top: calc(var(--quick-header-bottom, 0px) + var(--rt-space-4));
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
@@ -504,6 +514,9 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
+	}
+	.miw__logo {
+		display: inline-flex;
 	}
 	.miw__start {
 		display: flex;

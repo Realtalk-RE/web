@@ -1,13 +1,13 @@
 <script>
-	import { tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Input from '#lib/components/Input/Input.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { REVIEW_PROMPT } from '#lib/calculators/reviewDeal.js';
 
-	let { forum = 'Single-family', onpost } = $props();
+	let { forum = 'Single-family', onpost, started = false, oncancel } = $props();
 
-	let open = $state(false);
+	let open = $state(untrack(() => started));
 	let note = $state('');
 	let busy = $state(false);
 	let error = $state('');
@@ -18,6 +18,15 @@
 		open = true;
 		await tick();
 		box?.querySelector('textarea, input')?.focus();
+	}
+
+	onMount(() => {
+		if (started) start();
+	});
+
+	function cancel() {
+		open = false;
+		oncancel?.();
 	}
 
 	async function post() {
@@ -51,7 +60,7 @@
 				<Button variant="primary" onclick={post} disabled={busy}>
 					{busy ? 'Posting…' : `Post to ${forum}`}
 				</Button>
-				<Button variant="ghost" onclick={() => (open = false)}>Cancel</Button>
+				<Button variant="ghost" onclick={cancel}>Cancel</Button>
 			</div>
 		</div>
 	{/if}

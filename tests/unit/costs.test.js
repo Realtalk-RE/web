@@ -62,3 +62,39 @@ test('blank tax and insurance are worked out from the price and state', () => {
 		taxRateFor('TX') === NATIONAL_TAX ? '' : 'TX'
 	);
 });
+
+test('blank insurance uses the average bill for the ZIP code, scaled to the price', () => {
+	const calc = findCalculator('cash-flow');
+	const guess = calc.steps.find((s) => s.key === 'ins').guess;
+	const area = { zipInsBill: '2000', zipInsValue: '200000', taxState: 'OH' };
+	assert.equal(
+		Math.round(guess({ price: '200000', ...area })),
+		Math.round((2000 * 1.38 * 1.25) / 12)
+	);
+	assert.equal(
+		Math.round(guess({ price: '800000', ...area })),
+		Math.round((2 * 2000 * 1.38 * 1.25) / 12)
+	);
+	const lives = findCalculator('house-hack').steps.find((s) => s.key === 'ins').guess;
+	assert.equal(Math.round(lives({ price: '200000', ...area })), Math.round((2000 * 1.38) / 12));
+	assert.equal(Math.round(guess({ price: '0', ...area })), 0);
+});
+
+test('the state is found with or without a ZIP code', () => {
+	assert.equal(stateFrom('12 Elm St, Cleveland, OH'), 'OH');
+	assert.equal(stateFrom('12 Elm St, Cleveland, OH 44102'), 'OH');
+	assert.equal(stateFrom('12 Elm St'), '');
+});
+
+test('the ZIP code tax rate wins over the state, and a typed bill wins over both', () => {
+	const calc = findCalculator('cash-flow');
+	const guess = calc.steps.find((s) => s.key === 'tax').guess;
+	const base = { price: '200000', down: '25', rent: '1650', taxState: 'OH' };
+	assert.equal(Math.round(guess(base)), 227);
+	assert.equal(Math.round(guess({ ...base, zipTaxRate: '' })), 227);
+	assert.equal(Math.round(guess({ ...base, zipTaxRate: '2.77' })), 462);
+	const byZip = calc.run({ ...base, zipTaxRate: '2.77' }).value;
+	assert.equal(Math.round(calc.run(base).value - byZip), 235);
+	const typed = { ...base, tax: '300' };
+	assert.equal(calc.run(typed).value, calc.run({ ...typed, zipTaxRate: '2.77' }).value);
+});

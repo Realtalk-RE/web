@@ -71,7 +71,7 @@
 	async function close(deal) {
 		closing = true;
 		await closeDeal(deal, ctx.auth.userId);
-		goto('/me/profile?tab=doors');
+		goto('/portfolio');
 	}
 
 	function runNumbers(event) {

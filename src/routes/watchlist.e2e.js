@@ -185,6 +185,24 @@ test('old Track links open the Watchlist', async ({ page }) => {
 	await expect(page).toHaveURL(/\/watchlist$/);
 });
 
+test('the spreadsheet edits who to call, and opens a home', async ({ page }) => {
+	await visit(page, SIZES.desktop, '/watchlist');
+	await page.getByRole('button', { name: 'Spreadsheet' }).click();
+	const house = page.getByRole('row').filter({ hasText: '12 Elm St' });
+	const fill = async (column, text) => {
+		await house.getByRole('button', { name: new RegExp(`^${column} for`) }).click();
+		await house.getByLabel(column, { exact: true }).fill(text);
+		await page.getByRole('heading', { name: 'Watchlist', level: 1 }).click();
+		await expect(house).toContainText(column === 'Last contacted' ? 'Dec 1, 2026' : text);
+	};
+	await fill('Number', '555-0100');
+	await fill('Email', 'sam@example.com');
+	await fill('Last contacted', '2026-12-01');
+	await house.getByRole('button', { name: /Open details$/ }).click();
+	await expect(row(page, '12 Elm St')).toBeVisible();
+	await expect(page.getByRole('table')).toHaveCount(0);
+});
+
 test('the Watchlist in the dark', async ({ page }) => {
 	await visit(page, SIZES.desktop, `/watchlist?home=${encodeURIComponent(ELM)}`, 'dark');
 	await expect(row(page, '12 Elm St')).toBeVisible();

@@ -64,6 +64,9 @@ export const RECORDS = {
 	walkthrough: {
 		fields: [{ key: 'date', label: 'Closing date', type: 'date' }]
 	},
+	repairs: {
+		fields: [{ key: 'amount', label: 'Rehab estimate', type: 'money' }]
+	},
 	'rehab-done': {
 		fields: [
 			{ key: 'amount', label: 'What the rehab cost', type: 'money' },
@@ -96,6 +99,11 @@ export function recordFields(stepId, record) {
 		return shown.value ? { label, ...shown } : { label, value: 'Not added', empty: true };
 	});
 }
+
+export const rehabHref = (record) =>
+	record?.values
+		? `/analyze/rehab?${new URLSearchParams({ ...record.values, from: 'result' })}`
+		: '';
 
 export const recordFor = (stepId) => RECORDS[stepId] ?? null;
 

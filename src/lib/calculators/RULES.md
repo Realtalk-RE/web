@@ -325,9 +325,13 @@ it’s given one.
   are picked, but each can be skipped (**Skip, use 1,600 sq ft** for size). A blank
   "bathrooms / bedrooms you're redoing" uses the house's count, or 1.
 
-- Square footage is followed by **Square footage to be added** (`addSqft`), on the same row, then Bedrooms and Bathrooms side by side:
+- Square footage is followed by **+ Square footage** (`addSqft`, space that could be added), on the same row. Until an
+  amount is typed it is only the plus and the words, with no number (David, December 30, 2026); then Bedrooms and Bathrooms side by side:
   a basement, attic, garage, sunroom or porch that could become living space. It
   can be skipped. Flip and BRRRR send it to the Rehab estimator as `spaceSqft`.
+  What it could add in value never shows among the inputs: it sits under the cash-on-cash return
+  in the Keypad and under the results in the List, closed behind a small **See forced equity**
+  button (David, December 30, 2026).
 
 ## The loan section (`loan.js`)
 
@@ -336,11 +340,15 @@ it’s given one.
   its **The loan** group with **Closing costs** (`loanClosing`).
 - Closing costs are 3% of the loan. Left blank, the box shows that estimate and
   follows the loan as the price or down payment changes; typing a number replaces it.
-- Under the loan group: **Monthly payment**, worked out from the price, down payment,
+- Under the loan group: **Mortgage**, worked out from the price, down payment,
   rate and term (interest-only for Flip and BRRRR's hard money loan), then
   **Want to speak with a licensed loan officer?** linking to The One Brokerage with
   its disclosures. In One at a time it shows on the closing costs question, and the
   larger loan officer ad steps aside there.
+- In the Keypad view, **Total expenses** sits just above **Run the numbers**: the mortgage
+  plus every other monthly cost in the breakdown, set-asides included (`monthlyCosts`).
+  Flip, BRRRR and Better Than Cash Flow don't show it, because their results list one-time
+  costs or no monthly breakdown.
 - Closing costs count toward the cash you put in: Cash flow's cash in and cash on
   cash, Make it work, Section 8, Home cost's cash to close, Compare all three's
   starting cash, and Better than cash flow.
@@ -350,11 +358,17 @@ it’s given one.
 - Property tax and insurance fill themselves in on every calculator that asks them
   and has a purchase price. Blank boxes show the estimate and follow the price;
   typing a number replaces it.
-- Property tax is the price times the state's effective rate (Tax Foundation,
-  2024 owner-occupied rates by state, 0.89% when the state is unknown). The state
-  comes from the address on the Cash flow page.
-- Insurance is the state's average homeowners premium (Insurance.com, 2026, on
-  $300,000 of coverage) as a share of the price, plus 25% for a landlord policy.
+- Property tax is the price times the typical rate for the ZIP code in the address
+  on the Cash flow page (Census 2020 to 2024, `zipTaxRate`, the same rate the
+  Expenses estimator uses). Without a ZIP rate it is the state's effective rate (Tax
+  Foundation, 2024 owner-occupied rates by state), and 0.89% when the state is
+  unknown too. A two-letter state at the end of the address is
+  enough for the state rate.
+- Insurance on the Cash flow page starts from the average bill for the ZIP code in the
+  address (U.S. Treasury, raised to 2026, `zipInsBill` and `zipInsValue`), moved for the
+  price the same way as the Expenses estimator, plus 25% for a landlord policy. David,
+  December 30, 2026. Without a ZIP it is the state's average homeowners premium
+  (Insurance.com, 2026, on $300,000 of coverage) as a share of the price, plus the same 25%.
   Home cost, Rent vs. buy and House hack use the homeowners rate.
 - **PMI** sits in the loan section after closing costs on every 30-year-style loan
   (not Flip or BRRRR's hard money loan, DSCR or Commercial). Under 20% down it is
@@ -377,7 +391,7 @@ it’s given one.
   the box is blank it follows the sale price, and the keypad lists the two parts
   with a **Use $X** button that puts the total in the box; typing a number
   replaces it.
-- A **Run the numbers** button sits under the last box on the Cash flow page
+- In the Keypad view, a **Run the numbers** button sits under the last box on the Cash flow page
   (every tab). It opens the result for the numbers in the boxes and refreshes
   Make it work; with a box still empty it jumps to that box instead.
 - BRRRR: **Going in**, **The loan**, **The refi** (value after rehab, months to the
@@ -605,11 +619,15 @@ downloads, so the download has to be done by hand.
 
 ## 13. Make it work (Elite)
 
+**Make it work! shows only when the cash-on-cash return is under 2%** (`WORK_BELOW`), as rounded on
+the page (David, December 30, 2026). Flip uses its ROI. With no return to show, it follows the
+page's own verdict. A panel that is already open stays open.
+
 A **Make it work!** button sits right under the price bar (see “Drag the price”) on Cash
 Flow (long term), Mid-term, Short-term, Section 8 cash flow, Small multifamily, Commercial,
 BRRRR and Flip (`makeItWork.js`, `MakeItWork.svelte`, both held by `FixDeal.svelte`). It goes
-deeper than price, and the line under it names the changes it looks at. The return picked on
-the price bar is carried in as the goal.
+deeper than price, and the line under it names the changes it looks at. It works
+from the price the bar is on.
 
 **Three free tries, then Elite.** Everyone gets 3 tries (`FREE_TRIES`); the
 card shows "3 free tries left", "2 free tries left", and so on. A try is used
@@ -653,14 +671,19 @@ box to change it. Switching tabs answers again at that tab's suggestion.
 - **The combined plan** (`makeItWorkPlan.js`, Cash Flow calculator with the
   Cash flow goal). Instead of separate changes it builds one plan, in this
   order, and stops as soon as the goal is met:
-  1. **Seller credit**: 2% of the offer, spent on as much rate buydown as it
-     covers. What's left goes to closing costs.
-  2. **Income**, only what the member says yes to. **Short-term rental** asks
+  1. **Seller credit**: 2% of the offer, all of it toward closing costs, so the buyer
+     keeps that much more of their own cash.
+  2. **Force cash flow**, only after a yes: the extra rent a month the member types (a
+     room, parking, storage). It counts even when the goal is already met, with no cost.
+  3. **Buy down the rate**: its own step with its own switch, paid for at closing (1.5
+     points per 0.25%). It is on when the goal isn't met yet and it raises the return;
+     otherwise it still shows, switched off.
+  4. **Income**, only what the member says yes to. **Short-term rental** asks
      for the nightly rate, nights booked (65%), running costs ($1,300 a month)
      and furniture ($28,000), and takes out a 20% manager. **ADU** asks for the
      build cost and rent. Furniture and the build count as cash in. A change
      that lowers the return, or that isn't needed, is left out and says so.
-  3. **Price** last, only as far as the goal still needs. More than 15% under
+  5. **Price** last, only as far as the goal still needs. More than 15% under
      is called a long shot. If no price gets there it shows 15% under as the
      closest.
 
@@ -781,7 +804,7 @@ result, so the profit and the bars always add up.
 ## Drag the price (after the result)
 
 Every calculator that asks a purchase price and shows a cash-on-cash return ends its
-result with **What if you paid a different price?** (`priceSlider.js`,
+result with **Adjust the price** (`priceSlider.js`,
 `PriceSlider.svelte`), in the same well as our ads.
 
 - The bar starts at the member's price and runs about 40% either way, in round steps.
@@ -789,14 +812,15 @@ result with **What if you paid a different price?** (`priceSlider.js`,
   the price and the return until Make it work opens. From then on it uses that goal, on price
   alone, so the two never disagree about what works.
 - **A price that doesn't work is crossed out**, with its return, next to the highest
-  price that works and the return there. The note says the same in words. On the other
+  price that works and the return there. On the other
   calculators "works" is the page's own verdict: living free on House hack, 1.25 on DSCR,
   not losing money on the rest. Prices go down to 30% of what
-  they typed; if none works, it says the rent or loan has to change too.
+  they typed; if none works, only the crossed-out price shows.
 - Dragging shows the new price and its cash-on-cash return. Down payment %, rate and
   rent hold still; blank tax, insurance, closing costs and PMI follow the price.
-- Dragging changes nothing else on the page. **Use $X** puts the working price in the
-  numbers and the bar starts again from there. **Back to my price** undoes the drag.
+- Dragging sets **Purchase price** in the calculator, in the Keypad and the List, and every
+  result follows (David, December 30, 2026). The bar keeps its place while it is dragged; a
+  price typed in the box, or set by Make it work, centers it again. Nothing sits below the line.
 - BRRRR always measures against the cash first put in, because the cash left after the
   refi can reach zero partway along the bar. With no cash flow after the refi there is
   no bar, because the price can't fix that.
@@ -953,6 +977,8 @@ The bar under the questions can only say a deal makes money or loses money, so `
 - **Heating and cooling** is sized from the house: a ton per 500 sq ft (24 BTU a square foot, inside Carrier's 20 to 30), rounded to half a ton, and split into two or more systems over 5 tons. Equipment scales from the priced 3-ton system and labor is charged per system.
 - **Big repairs**, national finished-job prices with the labor share adjusted for local pay: windows $800 each (blank = one per 160 sq ft), vinyl siding $14.36 per sq ft of wall (wall = 0.9 x the floor), water heater $1,700, 200 amp panel $2,400, sewer line $90 a foot (blank = 50 ft), foundation $5,200 (a typed quote is used as is).
 - Every source and date is in `REHAB_SOURCES` and shows on the page under **Where these numbers come from**, and parts priced as a finished job get their own receipt group instead of sitting under Home Depot. The list also says which ones are our own estimates. Update it with the prices.
+- **Adjust this estimate** sits above the finished receipt (David, December 30, 2026). It lists every part, the permits and the cushion, each with **Leave off** and a box for the member's own price; gray is our estimate. Prices there include overhead and profit, so a typed price is the whole price and gets no overhead added. A part left off drops its permit too. The choices are kept in `changes` (`rehabChanges.js`), so links, deal cards and the bid carry them.
+- **What do you want to do with this estimate?** sits right under the receipt (David, December 30, 2026) and holds both ways out: **Add to my Deal funnel** and **Post in the forums**, with an optional address that names the card and never goes in the post. Track it! and Review my deal don't show here. A deal that already has its own numbers keeps them; the budget is saved on its **Estimate rehab** step (`rehabDeal.js`), which reopens the same estimate.
 - The result bar is off here. It covered the question, counted answers differently from the receipt, and called a repair cost a deal that makes money. The receipt shows the total and the Share button.
 
 ## Estimates tab
@@ -963,8 +989,26 @@ The bar under the questions can only say a deal makes money or loses money, so `
 - **Where the numbers come from** (`estimate.js`, `src/lib/server/estimates/areas.js`): rent is HUD's fair market rent by bedrooms. Home value is the middle of price per square foot times size and the typical value for that many bedrooms. Expenses are property tax, insurance, and shares of the rent for upkeep, using the home's own saved rent and value when it has them. For a signed-in member, an exact address fills in the house's details and uses RentCast's rent. Kind of home only names the home and doesn't change a number.
 - Rent and home value show the two-year change. Expenses and repairs show only a likely range, because we have no history for them.
 - **Repairs** (`repairs.js`) uses the Rehab estimator's prices, labor share and permits. `OWN_PRICES` holds the figures that are our own estimates: doors, patched walls, wiring, pipes and decks.
-- The Rent estimator (`/estimators/rent`) and the Rehab estimator (`/analyze/rehab`) are the longer versions, linked from **See how we got this**. The same option buttons (Estimates, Rent, Rehab) sit at the top of both (`EstimatorTabs.svelte`), and each page has its own title.
+- The Rent estimator (`/estimators/rent`) and the Rehab estimator (`/analyze/rehab`) are the longer versions, linked from **See how we got this**. The same option buttons sit at the top of both (`EstimatorTabs.svelte`), and each page has its own title.
 - **Rent estimator:** a ZIP and bedrooms show HUD's fair market rent, labeled as a starting point because it includes utilities. A full address also asks our server for RentCast's estimate; that needs the member signed in and `RENTCAST_API_KEY` on the server. Three or more rents the member types give the median as the estimate, plus the average and the middle half (25th to 75th percentile).
+- Beside the homes list, **Estimates** holds seven separate tools. The Rent estimator is at `/estimators/rent`; the Rehab estimator keeps its `/analyze/rehab` address so saved links work; the other five are at `/estimators/<id>`. The same menu (`EstimatorTabs.svelte`), styled like the Deal funnel's left menu (David, December 30, 2026), sits against the left edge of every page from 1024px, and in a row at the very top below that, and each page has its own title.
+- **Rehab estimator:** no explanation under its title and no “Your rehab” box (David, December 29, 2026); the page hides the box, and the receipt still uses the name. Its `pitch` and `source` stay empty; where the prices come from is listed further down the page.
+- **Rent estimator:** we find the rent; we never ask the member for rentals they've found (David, December 29, 2026). A ZIP and bedrooms give an **area estimate** (`areaRent.js`): HUD's rents set how rent changes with bedrooms, and Zillow's typical asking rent for the ZIP sets the level, weighted by how many rentals there have each number of bedrooms (Census B25042). About 7,900 ZIPs have Zillow rents; the rest show HUD's rent, which includes utilities.
+- The low to high is 20% under to 25% over. That is the usual middle half of rents for the same bedrooms in one ZIP (Census B25068, 2020 to 2024).
+- **Square footage** comes after Bedrooms and can stay blank. The gray size is the middle size of market-rate rentals with that many bedrooms: 500, 725, 1,000, 1,400, 1,900 and 2,450 for studio to 5. A typed size moves the rent by (size ÷ typical size) to the power 0.17 for a studio or 1 bedroom, 0.22 for 2, 0.24 for 3 and 0.4 for 4 or 5, and stops moving it past half or double the typical size. Measured from 9,041 unsubsidized rentals in the Census American Housing Survey 2023, comparing homes with the same bedrooms, metro and building type. It doesn't change RentCast's rent for an exact address.
+- When Zillow's level is under 0.6 or over 2 times HUD's (59 ZIPs, mostly vacation towns), the page gives no estimate.
+- **The five newer tools** share one layout, `EstimatorPage.svelte`, so a design change there reaches all of them. Their boxes, math and words are in `tools.js`. David, December 29, 2026: get them working first, then Jason can change the design.
+- **ARV estimator:** first version, ZIP data only: the ZIP's asking price per square foot times the size, or Zillow's typical home for the bedrooms when there are no listings. It's called an area estimate because it covers homes in all conditions. Real sold homes come once the RentCast key is connected.
+- **Furnished rental** was built and taken off (David, December 29, 2026): outside about 30 cities the numbers were our own guess. Don't bring it back without a source we can trust and are allowed to show.
+- **Expenses:** property tax is the ZIP's own rate, middle tax bill over middle home value for homes owners live in (Census 2020 to 2024, already in `hoods.json`, about 18,000 ZIPs); other ZIPs use the state rate in `costs.js`. Some places tax rentals more than the owner's own home, which this misses. A blank rent uses the ZIP's 3-bedroom rent. Empty months stay at 5% of rent.
+- **Expenses, insurance:** the ZIP's average homeowner bill (U.S. Treasury 2018 to 2022, `zip-insurance.json`, about 25,300 ZIPs, homes owners live in), raised 38% to 2026 prices, plus 25% for a landlord policy, times (price ÷ the ZIP's middle home value) to the power 0.5. Treasury didn't check every ZIP, so each one is the middle of its five yearly comparisons with its state, kept between 0.4 and 4 times. Without a ZIP bill or home value we use the state's average bill; Connecticut uses `costs.js`. Checked on 12,941 real bills in 15 metros (Census housing survey 2023): typical metro miss about 15 to 19%, against 30% for the state table in `costs.js`. Treasury leaves out state-run insurers such as Florida's Citizens.
+- **Expenses, repairs** (`upkeep.js`): average yearly upkeep for owner-occupied houses, Census housing survey 2023: $1,217 built before 2010, $792 for 2010 to 2019 and $214 for 2020 or later at 1,400 sq ft, times (size ÷ 1,400) to the power 0.5. Past about 15 years, age barely changes it. Big replacements are the Capex estimator's total for the size, with local pay. David approved both, December 29, 2026.
+- **Closing costs:** buying is 3% of the loan (at least $2,993, LodeStar's 2025 average for title and closing without taxes), a year of landlord insurance, 3 months of property tax (both worked out the same way as Expenses) and the buyer's transfer tax. Selling is the Flip calculator's 6% and 1% plus the seller's transfer tax.
+- **Transfer tax** (`transferTax.js`): state rates checked against two lists that cite state law (rates checked October to December 2026). It includes the local part where nearly every county charges it (CA, DE, IL, MI, OH, PA, SC, WV), Clark County's rate for Nevada and Washington's 2027 brackets. City taxes such as Chicago, New York City and Philadelphia are not included. Where the law doesn't say who pays, we use the usual custom.
+- **Capex:** prices come from the Rehab estimator with local pay, and how long things last from InterNACHI (middle of its ranges). With an age, the cost is spread over the years left, at least one; without, over its whole life.
+- **Utilities:** the state's average electric bill (EIA, 2024) and natural gas spending (EIA, 2020, raised 41% to 2025 prices), adjusted for size by (size ÷ 1,650) to the power 0.42, measured from EIA's 2020 home energy survey. All-electric homes get 14% more electricity, from the same survey. Water and sewer is the national middle bill (doxo, 2026) and trash is Move.org's 2026 average, the weakest number here.
+- A full address also asks our server for RentCast's estimate, which takes the top spot when it's there. That needs the member signed in and `RENTCAST_API_KEY` on the server.
+- `pnpm research:zip-rents` refreshes `zip-rents.json`; run it monthly.
 - **Gray rent suggestion** (`rentGuess.js`): once a signed-in member enters a full address with a ZIP, RentCast's estimate shows in gray in the rent box of Cash flow, BRRRR and Better Than Cash Flow, in each unit's box of Small multifamily, and as Section 8's market rent. Next keeps it. A building with more than one unit gets no whole-house suggestion, because RentCast prices one unit. House hack, short-term and mid-term get none.
 - **Use in Cash flow** sends the best one we have: the member's own rentals first, then RentCast, then HUD.
 - These pages use the small sizes: small buttons, small choices and steppers, 14px body text in the sheets, and a 24px page title on phones. Repairs shows five jobs to add, then a button for the rest.

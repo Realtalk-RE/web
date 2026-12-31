@@ -5,12 +5,6 @@ const MAX_ALLOCATION_PARTS = 4;
 const OTHER_LABEL = 'Other';
 const MINUS = '−';
 
-export const HOLDING_COLUMNS = [
-	{ key: 'value', label: 'Value', kind: 'money' },
-	{ key: 'cashFlow', label: 'Cash flow / mo', kind: 'signed' },
-	{ key: 'equity', label: 'Equity', kind: 'money' }
-];
-
 const MULTI_DOOR_TYPES = new Set(['multifamily', 'duplex']);
 
 export function homeImageOf(type) {
@@ -177,15 +171,6 @@ export function cellOf(kind, amount) {
 	};
 }
 
-export function cellsFor(columns, metrics) {
-	return Object.fromEntries(columns.map((c) => [c.key, cellOf(c.kind, metrics[c.key])]));
-}
-
-export function resolveSort(columns, sort) {
-	if (sort.key === 'title' || columns.some((c) => c.key === sort.key)) return sort;
-	return { key: columns[0].key, dir: 'desc' };
-}
-
 export function nextSort(current, key) {
 	if (current.key === key) return { key, dir: current.dir === 'desc' ? 'asc' : 'desc' };
 	return { key, dir: key === 'title' ? 'asc' : 'desc' };
@@ -205,37 +190,16 @@ export function sortHoldings(holdings, sort) {
 	});
 }
 
-const directionWords = (sort) => {
+const directionWords = (sort, column) => {
+	if (column?.order) return column.order[sort.dir];
 	if (sort.key === 'title') return sort.dir === 'asc' ? 'A to Z' : 'Z to A';
 	return sort.dir === 'asc' ? 'low to high' : 'high to low';
 };
 
-export function sortNote(sort) {
-	const label =
-		sort.key === 'title' ? 'property' : HOLDING_COLUMNS.find((c) => c.key === sort.key).label;
-	return `Sorted by ${label}, ${directionWords(sort)}`;
-}
-
-const PHONE_METRIC = { key: 'cashFlow', kind: 'signed', name: 'cash flow' };
-
-export function phoneListOf(holdings) {
-	const metric = PHONE_METRIC;
-	const sort = { key: metric.key, dir: 'desc' };
-	const rows = sortHoldings(holdings, sort).map((h) => {
-		const detail = cellOf(metric.kind, h.metrics[metric.key]);
-		return {
-			id: h.id,
-			image: h.image,
-			title: h.title,
-			city: h.sub,
-			value: cellOf('money', h.metrics.value).text,
-			detail: `${detail.text}/mo`,
-			tone: detail.tone,
-			points: h.metrics.trend ?? undefined,
-			href: h.href
-		};
-	});
-	return { rows, note: `Sorted by ${metric.name}, ${directionWords(sort)}` };
+export function sortNote(sort, columns) {
+	const column = columns.find((c) => c.key === sort.key);
+	const label = sort.key === 'title' ? 'property' : column.label;
+	return `Sorted by ${label.toLowerCase()}, ${directionWords(sort, column)}`;
 }
 
 export function publicDoorRow(door) {

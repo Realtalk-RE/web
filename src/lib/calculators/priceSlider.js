@@ -86,8 +86,15 @@ export function dealReturn(calculator, values) {
 		: null;
 }
 
+export function returnNow(calculator, values) {
+	try {
+		if (calculator.id !== 'flip') return dealReturn(calculator, values)?.value ?? null;
+		const { profit, cashIn } = calculator.figures(values);
+		return cashIn > 0 ? (profit / cashIn) * 100 : null;
+	} catch {
+		return null;
+	}
+}
+
 export const meetsGoal = (calculator, values, goal) =>
 	goal === null || (dealReturn(calculator, values)?.value ?? -Infinity) >= goal - ROUNDING;
-
-export const pickedReturn = (before, after) =>
-	before && after && after.value > before.value ? Math.floor(after.value * 10) / 10 : null;

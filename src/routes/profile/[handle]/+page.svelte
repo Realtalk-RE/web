@@ -31,6 +31,7 @@
 	import SocialLinks from '#lib/forums/SocialLinks.svelte';
 	import FollowList from '#lib/forums/FollowList.svelte';
 	import * as api from '#lib/forums/api.js';
+	import { withFounder } from '#lib/people/founder.js';
 	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
 	import { postsMatching, profileTabsFor, reviewSources } from '#lib/forums/profileView.js';
 	import { MARKETS, ROLES } from '#lib/squad/squad.js';
@@ -92,7 +93,7 @@
 				return;
 			}
 			profile = {
-				...result.profile,
+				...withFounder(result.profile),
 				role: result.profile.role || member?.role || '',
 				market: result.profile.market || member?.market || ''
 			};

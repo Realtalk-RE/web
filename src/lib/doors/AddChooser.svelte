@@ -40,13 +40,16 @@
 	<div class="add__way">
 		<div>
 			<b>Adding one house?</b>
-			<p>Type in the details. Only the address, value and price are required.</p>
+			<p>
+				Type in the details. Only the address, value and price are required. Then tap it in My doors
+				to create its deal card.
+			</p>
 		</div>
 		<Button variant="outline" href={ADD_NEW}>Enter it myself</Button>
 	</div>
 	{#if offered.length}
 		<div>
-			<h3>Your deal cards in Track</h3>
+			<h3>Your deal cards in Watchlist</h3>
 			<p>
 				Bought a house you ran through the calculator? Pick its deal card and we’ll fill in what you
 				already entered.

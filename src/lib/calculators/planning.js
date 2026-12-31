@@ -26,6 +26,7 @@ import {
 	permitTotal,
 	windowsFor
 } from './rehabCosts.js';
+import { applyChange, inSection, readChanges } from './rehabChanges.js';
 import {
 	PMI_ENDS_AT,
 	insGuess,
@@ -1425,12 +1426,8 @@ const rehabCalculator = {
 	id: 'rehab',
 	name: 'Rehab estimator',
 	note: 'A repair budget',
-	pitch:
-		'A rough repair budget built from the parts of the house you’re redoing: kitchen, baths, bedrooms, flooring, paint, roof, windows, backyard and more. Good for offers; get bids before you buy.',
 	icon: 'receipt',
 	title: 'Your rehab',
-	source:
-		'Materials priced at Home Depot, labor adjusted to local contractor pay from the Bureau of Labor Statistics, plus contractor overhead and profit and a contingency',
 	sources: REHAB_SOURCES,
 	picker: {
 		key: 'sections',
@@ -1859,13 +1856,15 @@ const rehabCalculator = {
 			labor: pay(qty * REHAB_INSTALLED[k], REHAB_LABOR_SHARE[k])
 		});
 		const rooms = (id, label, area, needs) => ({
+			id,
 			label,
 			needs,
 			materials: area * materials.rooms(levelFor(id)),
 			labor: pay(area * REHAB_LEVELS[levelFor(id)].perSqft, REHAB_LABOR_SHARE.rooms)
 		});
 		const yard = (k) => amount(k);
-		const rough = (label, needs, cost, share) => ({
+		const rough = (id, label, needs, cost, share) => ({
+			id,
 			label,
 			needs,
 			rough: true,
@@ -1875,54 +1874,63 @@ const rehabCalculator = {
 		const spaceNeeds = ['spaceType', 'spaceSqft'];
 		const spaceJobs = [
 			{
+				id: 'spaceFinish',
 				label: `${space.label} · walls, ceiling, wiring and lights`,
 				needs: spaceNeeds,
 				materials: materials.spaceFinish(spaceSqft),
 				labor: pay(spaceSqft * SPACE_COST.finish.installed, SPACE_COST.finish.share)
 			},
 			rough(
+				'spaceExtra',
 				space.extraLabel ?? `${space.label} prep`,
 				spaceNeeds,
 				spaceSqft * space.extra,
 				SPACE_COST.extra.share
 			),
 			rough(
+				'spaceDoor',
 				'Wall in the garage door',
 				['spaceType'],
 				spaceOn && space.doorWall ? space.doorWall : 0,
 				SPACE_COST.doorWall.share
 			),
 			rough(
+				'spaceWalls',
 				'New outside walls',
 				['spaceWalls', 'spaceSqft'],
 				newWallFt * SPACE_COST.newWall.installed,
 				SPACE_COST.newWall.share
 			),
 			rough(
+				'spaceBare',
 				'Foam board and furring on bare walls',
 				['spaceWalls', 'spaceSqft'],
 				spaceOn && wallsKey === 'bare' ? spaceSqft * SPACE_COST.bareWall.installed : 0,
 				SPACE_COST.bareWall.share
 			),
 			rough(
+				'spaceWindows',
 				spaceWindows === 1 ? 'New window' : 'New windows',
 				['spaceWindows'],
 				spaceWindows * SPACE_COST.window.installed,
 				SPACE_COST.window.share
 			),
 			rough(
+				'spaceEgress',
 				'Egress window for a bedroom',
 				['spaceSleep'],
 				sleeps ? space.egress : 0,
 				SPACE_COST.egress.share
 			),
 			rough(
+				'spaceHeat',
 				SPACE_HEAT[heatKey].line ?? 'Heating and cooling',
 				['spaceHeat'],
 				spaceOn ? SPACE_HEAT[heatKey].installed : 0,
 				SPACE_HEAT[heatKey].share
 			),
 			{
+				id: 'spaceBath',
 				label: bathKey === 'half' ? 'Half bath' : 'New bathroom',
 				needs: ['spaceBath'],
 				materials:
@@ -1934,24 +1942,27 @@ const rehabCalculator = {
 				labor: pay(spaceBath.installed ?? 0, REHAB_LABOR_SHARE.bath)
 			},
 			rough(
+				'spacePipes',
 				'New water and drain lines',
 				['spaceBath'],
 				spaceBath.installed ? SPACE_COST.plumbingRun.installed : 0,
 				SPACE_COST.plumbingRun.share
 			),
 			rough(
+				'spacePump',
 				'Pump to lift the bath to the sewer',
 				['spaceBath', 'spaceType'],
 				spaceBath.installed && spaceKey === 'basement' ? SPACE_COST.ejector.installed : 0,
 				SPACE_COST.ejector.share
 			)
 		];
-		const jobs = [
+		const priced = [
 			rooms('interior', 'Walls, trim, doors and lights', on('interior') ? sqft : 0, [
 				'sqft',
 				'level'
 			]),
 			{
+				id: 'kitchen',
 				label: 'Kitchens',
 				needs: ['kitchens', 'level'],
 				materials: kitchenCount * materials.kitchen(levelFor('kitchen')),
@@ -1961,6 +1972,7 @@ const rehabCalculator = {
 				)
 			},
 			{
+				id: 'baths',
 				label: 'Bathrooms',
 				needs: ['baths', 'level'],
 				materials: bathCount * materials.bath(levelFor('baths')),
@@ -1974,53 +1986,62 @@ const rehabCalculator = {
 			rooms('living', 'Living areas', livingSize, ['livingSize', 'level']),
 			rooms('basement', 'Basement', basementSqft, ['basementSqft', 'level']),
 			{
+				id: 'flooring',
 				label: `Flooring · ${floorType.label.toLowerCase()}`,
 				needs: ['floorType', 'floorSqft'],
 				materials: materials.flooring(floorKey, floor.sqft),
 				labor: pay(floor.sqft * floorType.installed, floorType.share)
 			},
 			{
+				id: 'paint',
 				label: 'Interior paint',
 				needs: ['paintSqft'],
 				...installed('interiorPaint', paint.sqft, materials.interiorPaint(paint.sqft))
 			},
 			{
+				id: 'roof',
 				label: 'Roof',
 				needs: ['sqft'],
 				materials: on('roof') ? materials.roof(sqft) : 0,
 				labor: on('roof') ? pay(Math.max(9000, sqft * 7), REHAB_LABOR_SHARE.roof) : 0
 			},
 			{
+				id: 'hvac',
 				label: `Heating and cooling · ${cooling.systems > 1 ? `${cooling.systems} systems, ` : ''}${cooling.tons} tons`,
 				needs: ['sqft'],
 				materials: on('hvac') ? materials.hvac(cooling.tons) : 0,
 				labor: on('hvac') ? pay(9000 * cooling.systems, REHAB_LABOR_SHARE.hvac) : 0
 			},
 			rough(
+				'windows',
 				`Windows · ${windowCount}`,
 				['windows'],
 				windowCount * BIG_PARTS.windows.each,
 				BIG_PARTS.windows.share
 			),
 			rough(
+				'siding',
 				'Siding · vinyl',
 				['sqft'],
 				on('siding') ? sqft * WALL_PER_FLOOR_SQFT * BIG_PARTS.siding.perWallSqft : 0,
 				BIG_PARTS.siding.share
 			),
 			rough(
+				'waterHeater',
 				'Water heater',
 				[],
 				on('waterHeater') ? BIG_PARTS.waterHeater.each : 0,
 				BIG_PARTS.waterHeater.share
 			),
 			rough(
+				'panel',
 				'Electrical panel · 200 amp',
 				[],
 				on('panel') ? BIG_PARTS.panel.each : 0,
 				BIG_PARTS.panel.share
 			),
 			rough(
+				'sewer',
 				'Sewer line',
 				['sewerFeet'],
 				sewerFeet * BIG_PARTS.sewer.perFoot,
@@ -2028,6 +2049,7 @@ const rehabCalculator = {
 			),
 			{
 				...rough(
+					'foundation',
 					'Foundation repair',
 					['foundationCost'],
 					foundationCost,
@@ -2038,6 +2060,7 @@ const rehabCalculator = {
 					: {})
 			},
 			{
+				id: 'exterior',
 				label: 'Exterior paint',
 				needs: ['sqft'],
 				...installed(
@@ -2047,44 +2070,67 @@ const rehabCalculator = {
 				)
 			},
 			{
+				id: 'fence',
 				label: 'Fence',
 				needs: ['fence'],
 				...installed('fence', yard('fence'), materials.fence(yard('fence')))
 			},
 			{
+				id: 'patio',
 				label: 'Patio',
 				needs: ['patio'],
 				...installed('patio', yard('patio'), materials.patio(yard('patio')))
 			},
 			{
+				id: 'lawn',
 				label: 'Grass',
 				needs: ['lawn'],
 				...installed('lawn', yard('lawn'), materials.lawn(yard('lawn')))
 			},
 			{
+				id: 'rock',
 				label: 'Desert landscaping',
 				needs: ['rock'],
 				...installed('rock', yard('rock'), materials.rock(yard('rock')))
 			},
 			...spaceJobs
 		].map((j) => ({ ...j, total: j.materials + j.labor }));
+		const changes = readChanges(values.changes);
+		const jobs = priced.map((j) => applyChange(j, changes[j.id]));
+		const gone = (id) => {
+			const mine = priced.filter((j) => j.total && inSection(id, j.id));
+			return mine.length > 0 && mine.every((j) => changes[j.id] === 'off');
+		};
 		const materialsTotal = jobs.reduce((sum, j) => sum + j.materials, 0);
 		const laborTotal = jobs.reduce((sum, j) => sum + j.labor, 0);
 		const usesLevel = asked.has('level');
-		const gutted = Object.keys(ROOM_LEVELS).some((id) => on(id) && levelFor(id) === 'full');
-		const extras = gutted ? [...allowances('full')] : [];
-		const permits = permitTotal(
-			picked.filter((id) => !(NO_PERMIT_WHEN_COSMETIC.includes(id) && levelFor(id) === 'cosmetic'))
+		const gutted = Object.keys(ROOM_LEVELS).some(
+			(id) => on(id) && !gone(id) && levelFor(id) === 'full'
 		);
-		if (!gutted && permits) extras.push({ label: 'Permits', amount: permits, needs: [] });
-		if (spaceOn && !gutted) {
-			extras.push({
+		const extrasPriced = gutted
+			? allowances('full').map((x, i) => ({ ...x, id: ['permits', 'dumpsters'][i] }))
+			: [];
+		const permits = permitTotal(
+			picked.filter(
+				(id) => !gone(id) && !(NO_PERMIT_WHEN_COSMETIC.includes(id) && levelFor(id) === 'cosmetic')
+			)
+		);
+		if (!gutted && permits)
+			extrasPriced.push({ id: 'permits', label: 'Permits', amount: permits, needs: [] });
+		if (spaceOn && !gone('space') && !gutted) {
+			extrasPriced.push({
+				id: 'spacePermit',
 				label: 'Permit for the new space',
 				say: 'a permit for the new space',
 				amount: SPACE_COST.permit,
 				needs: ['spaceType']
 			});
 		}
+		const extras = extrasPriced
+			.filter((x) => changes[x.id] !== 'off')
+			.map((x) =>
+				typeof changes[x.id] === 'number' ? { ...x, amount: changes[x.id], yours: true } : x
+			);
 		const extrasTotal = extras.reduce((sum, x) => sum + x.amount, 0);
 		const overheadEstimated = blank(values.overhead);
 		const overheadPct = overheadEstimated ? OVERHEAD_PCT : num(values.overhead);
@@ -2094,7 +2140,13 @@ const rehabCalculator = {
 		const contingencyEstimated = blank(values.contingency);
 		const contingencyPct = contingencyEstimated ? 10 : num(values.contingency);
 		const contingency = subtotal * (contingencyPct / 100);
-		const cushion = (1 + contingencyPct / 100) * (1 + overheadPct / 100);
+		const cushion = 1 + contingencyPct / 100;
+		const parts = [
+			...priced
+				.filter((j) => j.total)
+				.map((j) => ({ ...j, estimate: j.total * (j.rough ? 1 : 1 + overheadPct / 100) })),
+			...extrasPriced.map((x) => ({ ...x, estimate: x.amount }))
+		].map(({ id, label, estimate }) => ({ id, label, estimate, change: changes[id] ?? '' }));
 		return {
 			level,
 			mixed,
@@ -2106,7 +2158,8 @@ const rehabCalculator = {
 			overheadPct,
 			overheadEstimated,
 			usesLevel,
-			sections,
+			sections: sections.filter((s) => !gone(s.id)),
+			parts,
 			on,
 			sqft,
 			kitchenCount,
@@ -2118,10 +2171,10 @@ const rehabCalculator = {
 			floor,
 			floorType,
 			paint,
-			fenceFt: yard('fence'),
-			patioSqft: yard('patio'),
-			lawnSqft: yard('lawn'),
-			rockSqft: yard('rock'),
+			fenceFt: gone('fence') ? 0 : yard('fence'),
+			patioSqft: gone('patio') ? 0 : yard('patio'),
+			lawnSqft: gone('lawn') ? 0 : yard('lawn'),
+			rockSqft: gone('rock') ? 0 : yard('rock'),
 			sizeEstimated,
 			sqftEstimated,
 			basementEstimated,
@@ -2137,6 +2190,7 @@ const rehabCalculator = {
 			labor,
 			laborEstimated,
 			jobs,
+			jobOf: (id) => jobs.find((j) => j.id === id),
 			kitchens: jobs[1].total,
 			baths: jobs[2].total,
 			bedrooms: jobs[3].total,
@@ -2151,7 +2205,7 @@ const rehabCalculator = {
 			contingencyEstimated,
 			contingency,
 			cushion,
-			perSqftBase: on('interior') ? sqft : 0,
+			perSqftBase: on('interior') && !gone('interior') ? sqft : 0,
 			total: subtotal + contingency
 		};
 	},
@@ -2193,9 +2247,16 @@ const rehabCalculator = {
 	receipt(values) {
 		const f = this.figures(values);
 		const done = f.jobs.filter((j) => j.total && !j.rough);
-		const whole = f.jobs.filter((j) => j.total && j.rough);
-		const per = (label, total, n) =>
-			n > 1 && { label, value: (total * f.cushion) / n, format: 'money', up: false };
+		const whole = f.jobs.filter((j) => j.total && j.rough && !j.yours);
+		const yours = f.jobs.filter((j) => j.total && j.yours);
+		const per = (label, job, n) =>
+			n > 1 &&
+			job.total > 0 && {
+				label,
+				value: (job.total * (job.rough ? 1 : 1 + f.overheadPct / 100) * f.cushion) / n,
+				format: 'money',
+				up: false
+			};
 		return {
 			groups: [
 				{
@@ -2226,6 +2287,14 @@ const rehabCalculator = {
 							}
 						]
 					: []),
+				...(yours.length
+					? [
+							{
+								label: 'Your prices',
+								lines: yours.map((j) => line(j.label, j.total, 'out', j.needs))
+							}
+						]
+					: []),
 				...(f.overhead
 					? [
 							{
@@ -2247,7 +2316,7 @@ const rehabCalculator = {
 							{
 								label: `${f.extrasLabel} · rough national estimate`,
 								lines: f.extras.map((x) =>
-									line(x.label, x.amount, 'out', x.needs ?? ['level'], true)
+									line(x.label, x.amount, 'out', x.needs ?? ['level'], !x.yours)
 								)
 							}
 						]
@@ -2273,9 +2342,9 @@ const rehabCalculator = {
 					format: 'money',
 					up: false
 				},
-				per('Per kitchen', f.kitchens, f.kitchenCount),
-				per('Per bathroom', f.baths, f.bathCount),
-				per('Per bedroom', f.bedrooms, f.bedroomCount),
+				per('Per kitchen', f.jobOf('kitchen'), f.kitchenCount),
+				per('Per bathroom', f.jobOf('baths'), f.bathCount),
+				per('Per bedroom', f.jobOf('bedrooms'), f.bedroomCount),
 				{ label: 'Local labor', value: f.labor, format: 'percent', up: f.labor < 100 }
 			].filter(Boolean)
 		};

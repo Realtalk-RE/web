@@ -25,12 +25,10 @@ test('the feed gets a Greene Pill, loan consult, Mastermind, Spartan League and 
 	assert.equal(tiles.greenePill.data.image, '/brand/greene-pill.jpg');
 });
 
-test('tiles for David’s companies carry the ownership note', () => {
-	assert.match(promoTiles(0).loanConsult.data.note, /A David Greene company/);
+test('the loan tile carries the lending notice and no tile says a David Greene company', () => {
 	assert.match(promoTiles(0).loanConsult.data.note, /NMLS/);
-	assert.match(getawayTile().data.note, /A David Greene company/);
 	assert.match(getawayTile().data.label, /Coast to Coast/);
-	assert.match(promoTiles(0).management.data.note, /A David Greene company/);
+	assert.doesNotMatch(JSON.stringify([promoTiles(0), getawayTile()]), /a David Greene company/i);
 });
 
 test('the free guide tile rotates through the four guides week by week', () => {

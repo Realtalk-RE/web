@@ -3,7 +3,7 @@
 	import Input from '#lib/components/Input/Input.svelte';
 	import RadioCard from '#lib/components/RadioCard/RadioCard.svelte';
 	import Select from '#lib/components/Select/Select.svelte';
-	import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
+	import { LENDING_NOTICE } from '#lib/companies.js';
 	import { placeName } from './data.js';
 	import { QUESTIONS, STATES, answersSummary, leadLinks, questionsFor, rank } from './quiz.js';
 	import { compareHref, shortlist, toggleSaved } from './shortlist.svelte.js';
@@ -260,7 +260,7 @@
 				>
 			</div>
 			<p class="mf__fine">
-				Pre-approval through The One Brokerage. {COMPANY_NOTE}
+				Pre-approval through The One Brokerage.
 				{LENDING_NOTICE}
 			</p>
 		</div>

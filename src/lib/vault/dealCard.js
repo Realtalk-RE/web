@@ -19,6 +19,14 @@ export function cardCalculation(calculatorId, values, address = '', photo = '') 
 
 export const dealCardCalculation = (deal) => (deal?.calc ? dealCalculation(deal) : null);
 
+export function calculationFor(deal) {
+	const values = {
+		...Object.fromEntries(Object.entries(deal.numbers ?? {}).map(([k, v]) => [k, v ?? ''])),
+		...(deal.calc?.values ?? {})
+	};
+	return dealCardCalculation(deal) ?? cardCalculation('cash-flow', values, deal.title, deal.image);
+}
+
 export function readCard(calculation) {
 	const c = calculation ?? {};
 	const calculator = findCalculator(c.calculator) ?? findCalculator('cash-flow');

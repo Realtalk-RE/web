@@ -33,7 +33,10 @@
 	};
 	const stageInk = (id) => STAGE_RAMP[markOf(id)] ?? STAGE_RAMP.watch;
 	import { lookupProperty } from '#lib/listings/data.js';
-	import { canSave, setSavedImage } from '#lib/calculators/savedProperties.js';
+	import { SAMPLE_DEAL, canSave, setSavedImage } from '#lib/calculators/savedProperties.js';
+	import AddPropertySheet from './AddPropertySheet.svelte';
+	import AnalyzeSearch from './AnalyzeSearch.svelte';
+	import { moveToAnalyze } from './addHome.js';
 	import { payoffLine, streetOf, subOf } from './dealView.js';
 	import { closeDeal } from './closeDeal.js';
 	import { dragCard } from './dragCard.js';
@@ -55,7 +58,17 @@
 
 	let { steps = false } = $props();
 
+	const SIGN_IN_HREF = '/auth?next=%2Fdeals';
+	const { details: sampleDetails, rentSource, ...sampleNumbers } = SAMPLE_DEAL;
+	const SAMPLE_HREF = `/analyze/cash-flow?${new URLSearchParams({
+		...sampleNumbers,
+		sqft: sampleDetails.squareFeet,
+		beds: sampleDetails.bedrooms,
+		homeBaths: sampleDetails.bathrooms,
+		picked: '1'
+	})}`;
 	const ctx = useClerkContext();
+	let adding = $state(false);
 	let deals = $state([]);
 	let recent = $state([]);
 	let dragging = $state('');
@@ -128,7 +141,7 @@
 
 	async function close(deal) {
 		await closeDeal(deal, ctx.auth.userId);
-		goto('/me/profile?tab=doors');
+		goto('/portfolio');
 	}
 
 	function dragOptions(deal) {
@@ -267,14 +280,20 @@
 					count={column.deals.length}
 					over={over === column.id}
 					label="{column.label}, {plural(column.deals.length)}"
-					empty={column.rows.length
-						? ''
-						: column.id === 'analyze'
-							? 'Move a home here from your Watchlist.'
-							: 'Drag a deal here.'}
+					empty={column.rows.length || column.id === 'analyze' ? '' : 'Drag a deal here.'}
 				>
 					{#snippet mark()}<StageDial stage={markOf(column.id)} />{/snippet}
 					{#snippet action()}
+						{#if column.id === 'analyze'}
+							<Button
+								variant="tint"
+								size="small"
+								shape="circle"
+								href={member || !mounted ? undefined : SIGN_IN_HREF}
+								onclick={member ? () => (adding = true) : undefined}
+								aria-label="Add a property"><Icon name="plus" size={16} /></Button
+							>
+						{/if}
 						<Button
 							variant="tertiary"
 							size="small"
@@ -283,7 +302,20 @@
 							aria-label="{column.label} steps">Steps</Button
 						>
 					{/snippet}
+					{#if column.id === 'analyze'}
+						<AnalyzeSearch {member} signInHref={SIGN_IN_HREF} onadded={refresh} />
+					{/if}
 					{@render boardCards(column)}
+					{#if column.id === 'analyze' && mounted && !column.rows.length}
+						<DealCard
+							title={SAMPLE_DEAL.address}
+							href={SAMPLE_HREF}
+							sub="Sample · 3 bd · 1 ba · 1,200 sq ft"
+							value="Price: $180,000"
+							showImage
+							onopen={() => goto(SAMPLE_HREF)}
+						/>
+					{/if}
 				</BoardColumn>
 			{/each}
 		</div>
@@ -320,6 +352,14 @@
 	</section>
 {/if}
 
+<AddPropertySheet
+	bind:open={adding}
+	onadded={(address) => {
+		moveToAnalyze(address);
+		refresh();
+	}}
+/>
+
 <Sheet open={!!explain} onclose={() => (explain = null)} placement="center" label="About this step">
 	{#if explain}
 		<div class="board__explain" style:--stage-ink={stageInk(explain.column.id)}>
@@ -335,7 +375,13 @@
 			{#if explain.step.actions?.some((a) => !a.href.startsWith('mailto:'))}
 				<span class="board__links">
 					{#each explain.step.actions.filter((a) => !a.href.startsWith('mailto:')) as action (action.label)}
-						<Button variant="tint" size="compact" href={action.href}>{action.label}</Button>
+						<Button
+							variant="tint"
+							size="compact"
+							href={action.href}
+							target={action.target}
+							rel={action.target && 'noopener'}>{action.label}</Button
+						>
 					{/each}
 				</span>
 			{/if}
@@ -357,7 +403,7 @@
 
 	.board__columns {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(13rem, 1fr));
+		grid-template-columns: repeat(4, minmax(12.5rem, 1fr));
 		align-items: stretch;
 		gap: var(--rt-space-3);
 		min-width: 0;
@@ -649,6 +695,12 @@
 		}
 		.board__guides--row > :global(*) {
 			scroll-snap-align: start;
+		}
+	}
+	@media (max-width: 48rem) {
+		.board__stages {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--rt-space-2);
 		}
 	}
 	@media (max-width: 40rem) {
