@@ -2,13 +2,15 @@ import { cached } from '#lib/cache.js';
 import { getPublicProfile, listFeed, listFollowing, searchPeople } from '#lib/forums/api.js';
 import { resolveCity } from '#lib/connect/cities.js';
 import { placeFor } from '#lib/places/places.js';
-import { FOLLOWING, FOR_YOU } from './people.js';
+import { FOLLOWING, FOR_YOU, mergePeople } from './people.js';
 
 const PAGE = 50;
 const MAX_PEOPLE = 150;
 const LOOKUPS_AT_ONCE = 5;
 const LOCATION_TTL_MS = 10 * 60_000;
 const RECENT_POSTS = 100;
+
+export const locationKey = (handle) => `people:location:${handle}`;
 
 const withMarketCity = (person) => ({
 	...person,
@@ -26,7 +28,39 @@ async function everyPage(fetchPage) {
 	return { people: people.map(withMarketCity), complete: !hasMore };
 }
 
-export const loadPeople = () => everyPage((options) => searchPeople('', options));
+export async function loadPeople() {
+	const [members, posts] = await Promise.all([
+		everyPage((options) => searchPeople('', options)),
+		listFeed({ limit: RECENT_POSTS }).catch(() => [])
+	]);
+	return {
+		...members,
+		posts,
+		people: mergePeople(members.people, await feedAuthors(posts, members.people))
+	};
+}
+
+export async function feedAuthors(posts, known) {
+	const seen = new Set(known.map(({ handle }) => handle));
+	const handles = [...new Set(posts.map(({ handle }) => handle))].filter(
+		(handle) => handle && !seen.has(handle)
+	);
+	const authors = [];
+	const work = async () => {
+		for (let handle = handles.shift(); handle; handle = handles.shift()) {
+			const found = await getPublicProfile(handle, { limit: 1 }).catch(() => null);
+			if (found)
+				authors.push({
+					...found.profile,
+					role: '',
+					market: '',
+					city: resolveCity(found.profile.location)
+				});
+		}
+	};
+	await Promise.all(Array.from({ length: LOOKUPS_AT_ONCE }, work));
+	return authors.sort((a, b) => a.handle.localeCompare(b.handle));
+}
 
 export async function findPeople({ view, query, myHandle }) {
 	if (query) return (await everyPage((options) => searchPeople(query, options))).people;
@@ -40,7 +74,7 @@ export async function findPeople({ view, query, myHandle }) {
 async function cityOfProfile(handle) {
 	try {
 		const location = await cached(
-			`people:location:${handle}`,
+			locationKey(handle),
 			async () => (await getPublicProfile(handle, { limit: 1 }))?.profile.location ?? '',
 			{ ttlMs: LOCATION_TTL_MS }
 		);
@@ -76,5 +110,3 @@ export const loadRole = (role) =>
 		},
 		{ ttlMs: LOCATION_TTL_MS }
 	);
-
-export const loadRecentPosts = () => listFeed({ limit: RECENT_POSTS });

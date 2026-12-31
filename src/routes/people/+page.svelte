@@ -13,13 +13,15 @@
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
 	import Surface from '#lib/components/Surface/Surface.svelte';
 	import MembersNear from '#lib/connect/MembersNear.svelte';
+	import { findHome } from '#lib/connect/data.js';
 	import { setFollow } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
+	import NearMap from '#lib/people/NearMap.svelte';
 	import PeopleNav from '#lib/people/PeopleNav.svelte';
 	import PersonCard from '#lib/people/PersonCard.svelte';
 	import PersonRow from '#lib/people/PersonRow.svelte';
 	import PlacePicker from '#lib/people/PlacePicker.svelte';
-	import { findCities, findPeople, loadPeople, loadRecentPosts } from '#lib/people/data.js';
+	import { findCities, findPeople, loadPeople } from '#lib/people/data.js';
 	import {
 		FOLLOWING,
 		FOR_YOU,
@@ -56,10 +58,12 @@
 	let status = $state('loading');
 	let searching = $state(false);
 	let posts = $state([]);
-	let postsReady = $state(false);
 	let deals = $state([]);
 	let query = $state('');
 	let showAll = $state(false);
+	let home = $state(null);
+	let homeReady = $state(false);
+	let citiesReady = $state(false);
 	let latestLoad = 0;
 
 	const view = $derived(
@@ -115,26 +119,29 @@
 			if (mine !== latestLoad) return;
 			pool = loaded.people;
 			complete = loaded.complete;
+			posts = loaded.posts;
 			status = 'ready';
 			const cities = await findCities(loaded.people);
-			if (mine === latestLoad) pool = withCities(pool, cities);
+			if (mine !== latestLoad) return;
+			pool = withCities(pool, cities);
+			citiesReady = true;
 		} catch {
 			if (mine === latestLoad) status = 'error';
 		}
 	}
 
+	async function placeMe() {
+		home = (await findHome(signedIn)).city;
+		homeReady = true;
+	}
+
+	function refreshNear() {
+		placeMe();
+		load();
+	}
+
 	const withCities = (people, cities) =>
 		people.map((person) => ({ ...person, city: cities.get(person.handle) ?? person.city }));
-
-	async function loadPosts() {
-		try {
-			posts = await loadRecentPosts();
-		} catch {
-			posts = [];
-		} finally {
-			postsReady = true;
-		}
-	}
 
 	$effect(() => {
 		if (!ctx.isLoaded) return;
@@ -142,7 +149,7 @@
 		untrack(() => {
 			deals = listDeals();
 			load();
-			loadPosts();
+			placeMe();
 		});
 	});
 
@@ -268,7 +275,7 @@
 			{/if}
 
 			{#if view === NEAR}
-				<MembersNear />
+				<MembersNear onjoin={refreshNear} />
 			{:else if status === 'error'}
 				<EmptyState icon="refresh" title="People didn’t load" note="Try again in a moment.">
 					{#snippet action()}<Button onclick={load}>Try again</Button>{/snippet}
@@ -287,7 +294,7 @@
 						'They post the most.',
 						active,
 						(person) => withRole(person, plural(person.posts, 'recent post', 'recent posts')),
-						status === 'ready' && postsReady
+						status === 'ready'
 					)}
 				</div>
 
@@ -349,6 +356,19 @@
 				</section>
 			{/if}
 		</div>
+
+		{#if status !== 'error'}
+			<aside class="people__rail" aria-label="People near you">
+				<NearMap
+					people={pool}
+					city={city ?? home}
+					myHandle={me.handle}
+					loading={!citiesReady || !(city || homeReady)}
+					listed={view !== NEAR}
+					onpick={pickPlace}
+				/>
+			</aside>
+		{/if}
 	</div>
 </PageSheet>
 
@@ -367,6 +387,9 @@
 	}
 	.people__main {
 		gap: var(--rt-space-5);
+	}
+	.people__rail {
+		min-width: 0;
 	}
 	.people__title {
 		margin: 0;
@@ -429,8 +452,22 @@
 			grid-template-columns: 15rem minmax(0, 1fr);
 			gap: var(--rt-space-6);
 		}
+		.people__rail {
+			grid-column: 2;
+		}
 	}
 	@media (min-width: 1200px) {
+		.people {
+			grid-template-columns: 15rem minmax(0, 1fr) 18rem;
+			align-items: start;
+		}
+		.people__rail {
+			grid-column: 3;
+			position: sticky;
+			top: calc(var(--rail-top, 0px) + var(--rt-space-4));
+		}
+	}
+	@media (min-width: 1536px) {
 		.people__cards {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}

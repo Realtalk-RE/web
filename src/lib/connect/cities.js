@@ -30,13 +30,22 @@ function withStateCode(text) {
 	return code ? `${name}, ${code.toUpperCase()}` : text;
 }
 
+function suburbOf(label) {
+	const metro = places.find(
+		(place) =>
+			stateOf(place.place) === stateOf(label) &&
+			place.mentions.some((name) => name.toLowerCase() === nameOf(label))
+	);
+	return metro ? { ...cityOf(metro), label } : null;
+}
+
 export function resolveCity(text) {
 	const label = withStateCode(tidy(text)).slice(0, CITY_LIMIT);
 	if (!label) return null;
 	const exact = placeLabelled(label);
 	if (exact) return cityOf(exact);
 	const free = { label, center: null, timeZone: '' };
-	if (stateOf(label)) return free;
+	if (stateOf(label)) return suburbOf(label) ?? free;
 	const named = places.find((place) => nameOf(place.place) === label.toLowerCase());
 	const found =
 		named ?? placeFor(label) ?? places.find((place) => mentionsWholeWord(label, [place.name]));

@@ -6,7 +6,11 @@
 	let { member = null, mine = false, loading = false, onfollow } = $props();
 
 	const details = $derived(
-		member ? [roleLabel(member.role), member.city.label].filter(Boolean).join(' · ') : ''
+		member
+			? [member.sample ? 'Sample' : '', roleLabel(member.role), member.city.label]
+					.filter(Boolean)
+					.join(' · ')
+			: ''
 	);
 </script>
 
@@ -25,9 +29,9 @@
 		handle={details}
 		bio={member.bio}
 		avatarSrc={member.avatarSrc}
-		href="/profile/{encodeURIComponent(member.handle)}"
+		href={member.sample ? '' : `/profile/${encodeURIComponent(member.handle)}`}
 		following={member.isFollowing}
-		followable={!mine}
+		followable={!mine && !member.sample}
 		{onfollow}
 	/>
 {/if}

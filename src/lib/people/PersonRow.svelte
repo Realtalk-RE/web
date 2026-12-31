@@ -4,7 +4,15 @@
 	import { profilePath } from '#lib/nav.js';
 	import FollowButton from './FollowButton.svelte';
 
-	let { person = null, details = '', mine = false, loading = false, onfollow, action } = $props();
+	let {
+		person = null,
+		details = '',
+		mine = false,
+		loading = false,
+		followable = true,
+		onfollow,
+		action
+	} = $props();
 </script>
 
 <div class="person-row">
@@ -18,17 +26,20 @@
 			<span class="person-row__name"><Skeleton width="6rem" /></span>
 			<span class="person-row__details"><Skeleton width="9rem" /></span>
 		{:else}
-			<a class="person-row__name" href={profilePath(person.handle)}
-				>{person.displayName || person.handle}</a
+			<svelte:element
+				this={person.sample ? 'span' : 'a'}
+				class="person-row__name"
+				href={person.sample ? undefined : profilePath(person.handle)}
+				>{person.displayName || person.handle}</svelte:element
 			>
 			<span class="person-row__details">{details}</span>
 		{/if}
 	</div>
-	{#if loading}
+	{#if loading && followable}
 		<Skeleton kind="block" width="5rem" height="2.5rem" />
 	{:else if action}
 		{@render action()}
-	{:else if !mine}
+	{:else if followable && !loading && !mine}
 		<FollowButton {person} {onfollow} />
 	{/if}
 </div>
@@ -63,7 +74,7 @@
 		color: var(--rt-ink);
 		text-decoration: none;
 	}
-	.person-row__name:hover {
+	a.person-row__name:hover {
 		text-decoration: underline;
 	}
 	.person-row__details {

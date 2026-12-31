@@ -54,6 +54,9 @@ async function openPeople(page, size, path = '/people') {
 		route.fulfill({ json: { people: PEOPLE, has_more: false } })
 	);
 	await page.route('**/api/v1/posts?**', (route) => route.fulfill({ json: { posts: POSTS } }));
+	await page.route('**/api/v1/research/near-me', (route) =>
+		route.fulfill({ json: { place: { lat: 33.45, lon: -112.07 } } })
+	);
 	await page.route('**/api/v1/squad', (route) =>
 		route.fulfill({ json: { members: [], sent: [], received: [], joined: [] } })
 	);
@@ -78,6 +81,15 @@ for (const size of SIZES) {
 		const suggested = main.getByRole('region', { name: 'Suggested for you' });
 		await expect(suggested.getByText('Phoenix · Needs an agent and 3 more')).toBeVisible();
 		await expect(suggested.getByRole('article')).toHaveCount(3);
+		const near = main.getByRole('complementary', { name: 'People near you' });
+		await expect(near.getByRole('button', { name: 'Place: Phoenix, AZ' })).toBeVisible();
+		await expect(near.getByText('Agent · Phoenix', { exact: true })).toBeVisible();
+		await expect(near.getByText('Sample · Agent · Phoenix')).toBeVisible();
+		if (size.width > 1200) {
+			const list = await suggested.boundingBox();
+			const rail = await near.boundingBox();
+			expect(rail.x).toBeGreaterThanOrEqual(list.x + list.width);
+		}
 		if (SHOTS) await page.screenshot({ path: `${SHOTS}/people-${size.name}.png`, fullPage: true });
 
 		await suggested.getByRole('button', { name: 'Follow Cole' }).click();
@@ -129,4 +141,30 @@ test('Near you keeps the members by city list inside People', async ({ page }) =
 	await main.getByRole('link', { name: 'For you' }).click();
 	await expect(page).toHaveURL(/\/people(\?city=Austin.*)?$/);
 	await expect(main.getByRole('searchbox', { name: 'Search people' })).toBeVisible();
+});
+
+test('a feed author who set a city shows near you, and samples never pose as members', async ({
+	page
+}) => {
+	await openPeople(page, SIZES[1]);
+	await page.route('**/api/v1/posts?**', (route) =>
+		route.fulfill({ json: { posts: [{ ...POSTS[0], id: 'p9', handle: 'fay_feed' }] } })
+	);
+	await page.route('**/api/v1/profiles/fay_feed?**', (route) =>
+		route.fulfill({
+			json: {
+				profile: { handle: 'fay_feed', display_name: 'Fay', avatar_url: '', location: 'Mesa, AZ' },
+				posts: []
+			}
+		})
+	);
+	await open(page, '/people');
+	const near = page.getByRole('complementary', { name: 'People near you' });
+	await expect(near.getByRole('link', { name: 'Fay', exact: true })).toBeVisible();
+	await page.getByRole('link', { name: 'Near you' }).click();
+	const list = page.getByRole('region', { name: 'Members near you' });
+	await expect(list.getByRole('link', { name: 'Fay' })).toBeVisible();
+	await expect(list.getByText('Maya')).toBeVisible();
+	await expect(list.getByRole('link', { name: 'Maya' })).toHaveCount(0);
+	await expect(list.getByRole('button', { name: 'Follow Maya' })).toHaveCount(0);
 });

@@ -1,62 +1,40 @@
-import { cached, forget } from '#lib/cache.js';
+import { forget } from '#lib/cache.js';
 import {
 	createPost,
 	ensureProfile,
-	getPublicProfile,
+	getProfile,
 	listFeed,
 	saveProfile,
-	searchPeople,
 	setReaction
 } from '#lib/forums/api.js';
 import { findNearMe } from '#lib/learn/markets/data.js';
-import { placeFor } from '#lib/places/places.js';
+import { findCities, loadPeople, locationKey } from '#lib/people/data.js';
 import { cityAt, resolveCity } from './cities.js';
 import { meetupBody, toMeetup } from './meetups.js';
 
-const PAGE = 50;
-const MAX_MEMBERS = 150;
-const locationKey = (handle) => `connect:location:${handle}`;
-const LOOKUPS_AT_ONCE = 5;
-const LOCATION_TTL_MS = 10 * 60_000;
 const LOCATION_TIMEOUT_MS = 10_000;
 const MEETUP_POSTS = 100;
 const POST_CATEGORY = 'single-family';
 
-async function listMembers() {
-	const people = [];
-	let hasMore = true;
-	while (hasMore && people.length < MAX_MEMBERS) {
-		const page = await searchPeople('', { limit: PAGE, offset: people.length });
-		people.push(...page.people);
-		hasMore = page.hasMore && page.people.length > 0;
-	}
-	return people.slice(0, MAX_MEMBERS);
-}
-
-async function locationOf(person) {
-	try {
-		const location = await cached(
-			locationKey(person.handle),
-			async () => (await getPublicProfile(person.handle, { limit: 1 }))?.profile.location ?? '',
-			{ ttlMs: LOCATION_TTL_MS }
-		);
-		return location || placeFor(person.market)?.place || '';
-	} catch {
-		return placeFor(person.market)?.place ?? '';
-	}
-}
-
 export async function loadMembers() {
-	const queue = await listMembers();
-	const placed = [];
-	const work = async () => {
-		for (let person = queue.shift(); person; person = queue.shift()) {
-			const city = resolveCity(await locationOf(person));
-			if (city) placed.push({ ...person, city });
+	const { people } = await loadPeople();
+	const cities = await findCities(people);
+	return people
+		.map((person) => ({ ...person, city: cities.get(person.handle) ?? person.city }))
+		.filter(({ city }) => city)
+		.sort((a, b) => a.handle.localeCompare(b.handle));
+}
+
+export async function findHome(signedIn) {
+	let location = null;
+	if (signedIn) {
+		try {
+			location = (await getProfile())?.location ?? '';
+		} catch {
+			location = null;
 		}
-	};
-	await Promise.all(Array.from({ length: LOOKUPS_AT_ONCE }, work));
-	return placed.sort((a, b) => a.handle.localeCompare(b.handle));
+	}
+	return { location, city: resolveCity(location) ?? (await guessCity().catch(() => null)) };
 }
 
 export const loadMeetups = async () =>

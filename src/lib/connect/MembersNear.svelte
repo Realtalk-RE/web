@@ -9,13 +9,16 @@
 	import Field from '#lib/components/Field/Field.svelte';
 	import SectionHead from '#lib/components/SectionHead/SectionHead.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
-	import { getProfile, setFollow } from '#lib/forums/api.js';
+	import { setFollow } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
+	import { withSamples } from '#lib/people/near.js';
 	import { notify } from '#lib/toast/toast.svelte.js';
 	import CitySearch from './CitySearch.svelte';
 	import MemberRow from './MemberRow.svelte';
 	import { resolveCity, splitByDistance } from './cities.js';
-	import { cityFromBrowser, guessCity, loadMembers, saveMyCity } from './data.js';
+	import { cityFromBrowser, findHome, loadMembers, saveMyCity } from './data.js';
+
+	let { onjoin } = $props();
 
 	const SHOWN_AT_FIRST = 6;
 
@@ -36,7 +39,9 @@
 	const city = $derived(searched?.label === home?.label ? home : (searched ?? home));
 	const cityName = $derived(city?.label.split(',')[0] ?? '');
 	const people = $derived(splitByDistance(members, city));
-	const peopleShown = $derived(!city ? members : people.near.length ? people.near : people.far);
+	const joined = $derived(!city ? members : people.near.length ? people.near : people.far);
+	const samples = $derived(withSamples(people.near, city).filter(({ sample }) => sample));
+	const peopleShown = $derived([...joined, ...samples]);
 	const rows = $derived(allMembers ? peopleShown : peopleShown.slice(0, SHOWN_AT_FIRST));
 
 	async function fetchMembers() {
@@ -49,22 +54,17 @@
 		}
 	}
 
-	async function findHome(known) {
-		if (known) {
-			try {
-				myLocation = (await getProfile())?.location ?? '';
-			} catch {
-				myLocation = null;
-			}
-		}
-		home = resolveCity(myLocation) ?? home ?? (await guessCity());
+	async function placeMe(known) {
+		const found = await findHome(known);
+		myLocation = found.location;
+		home = found.city ?? home;
 	}
 
 	$effect(() => {
 		if (!ctx.isLoaded) return;
 		const known = signedIn;
 		untrack(() => {
-			findHome(known);
+			placeMe(known);
 			fetchMembers();
 		});
 	});
@@ -123,6 +123,7 @@
 			myLocation = mine.label;
 			home = mine;
 			notify('You’re on the list. Members near you can find you now.');
+			onjoin?.();
 			await fetchMembers();
 		} catch (err) {
 			cityError = err.message;
@@ -143,9 +144,9 @@
 			{#snippet action()}<Button onclick={fetchMembers}>Try again</Button>{/snippet}
 		</EmptyState>
 	{:else}
-		{#if !rows.length || (city && !people.near.length)}
+		{#if !joined.length || (city && !people.near.length)}
 			<p class="members-near__note">
-				No members have listed {cityName || 'a city'}{cityName ? ' or a city near it' : ''} yet.{rows.length
+				No members have listed {cityName || 'a city'}{cityName ? ' or a city near it' : ''} yet.{joined.length
 					? ' These are the closest.'
 					: ''}
 			</p>
