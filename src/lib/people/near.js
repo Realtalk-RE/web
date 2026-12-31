@@ -71,8 +71,8 @@ export function nearPins(people, city) {
 		const spot = `${center.lat},${center.lon}`;
 		const index = placed.get(spot) ?? 0;
 		placed.set(spot, index + 1);
-		const miles = step * Math.sqrt(index);
-		const angle = index * GOLDEN_ANGLE;
+		const miles = step * Math.sqrt(index + 1);
+		const angle = index * GOLDEN_ANGLE - Math.PI / 2;
 		const milesPerLon = MILES_PER_LAT_DEGREE * Math.cos((center.lat * Math.PI) / 180);
 		return {
 			id: person.handle,
