@@ -659,6 +659,17 @@ test('home offers starting points to a first-time visitor', async ({ page }) => 
 	await expect(start.getByRole('link', { name: /Get started/ })).toHaveAttribute('href', '/start');
 });
 
+const scrollFeedsUntilShown = (feeds, card) =>
+	expect
+		.poll(async () => {
+			await feeds.evaluate((root) => {
+				for (const el of root.querySelectorAll('[data-feeds-inside]'))
+					el.scrollTop = el.scrollHeight;
+			});
+			return card.count();
+		})
+		.toBeGreaterThan(0);
+
 test('home feeds mix stories, new members and posts from David', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	const iso = (hoursAgo) => new Date(Date.now() - hoursAgo * 3600000).toISOString();
@@ -703,11 +714,12 @@ test('home feeds mix stories, new members and posts from David', async ({ page }
 	await open(page, '/');
 	const feeds = page.locator('.feed__columns');
 	await expect(feeds.getByText('Builders slow down this fall')).toBeVisible();
+	await scrollFeedsUntilShown(feeds, feeds.getByRole('region', { name: 'New members' }));
 	await expect(feeds.getByRole('region', { name: 'New members' })).toContainText('@newbie_nate');
 	await expect(feeds.getByRole('region', { name: 'New members' })).toContainText(
 		'New to investing · Tulsa, OK'
 	);
-	await expect(feeds.getByText('Buy the worst house on the best street.')).toBeVisible();
+	await scrollFeedsUntilShown(feeds, feeds.getByText('Buy the worst house on the best street.'));
 	await expect(feeds.getByRole('link', { name: 'View on X' })).toHaveAttribute(
 		'href',
 		'https://x.com/davidgreene24/status/1'
@@ -821,17 +833,8 @@ test('home feeds: breaking bar, Trending now, Behind the Shine, market reports, 
 	await expect(page.getByText('Fed cuts rates')).toBeVisible();
 
 	const feeds = page.locator('.feed__columns');
-	const scrollColumnsUntilShown = (card) =>
-		expect
-			.poll(async () => {
-				await feeds.evaluate((root) => {
-					for (const el of root.querySelectorAll('*')) {
-						if (getComputedStyle(el).overflowY === 'auto') el.scrollTop = el.scrollHeight;
-					}
-				});
-				return card.count();
-			})
-			.toBeGreaterThan(0);
+	const scrollColumnsUntilShown = (card) => scrollFeedsUntilShown(feeds, card);
+	await scrollColumnsUntilShown(feeds.getByRole('article', { name: 'Trending now' }));
 	await expect(feeds.getByRole('article', { name: 'Trending now' })).toContainText(
 		'Insurance costs jump in Florida'
 	);
@@ -843,16 +846,21 @@ test('home feeds: breaking bar, Trending now, Behind the Shine, market reports, 
 		'/behind-the-shine'
 	);
 	const reports = feeds.getByRole('region', { name: 'Market update' });
+	await scrollColumnsUntilShown(reports);
 	await expect(reports).toContainText('Will rates move on Wednesday?');
 	await expect(reports).toContainText('High impact');
+	await scrollColumnsUntilShown(feeds.getByText('Moonlight Ridge · Gatlinburg, TN'));
 	await expect(feeds.getByText('Moonlight Ridge · Gatlinburg, TN')).toBeVisible();
+	await scrollColumnsUntilShown(feeds.getByText('A David Greene company.'));
 	await expect(feeds.getByText('A David Greene company.').first()).toBeVisible();
+	await scrollColumnsUntilShown(feeds.getByRole('link', { name: 'Meet Johnny' }));
 	await expect(feeds.getByRole('link', { name: 'Meet Johnny' })).toHaveAttribute(
 		'href',
 		'/profile/johnny_h'
 	);
 
 	const quiz = feeds.getByRole('region', { name: 'Quick quiz' });
+	await scrollColumnsUntilShown(quiz);
 	await quiz.getByRole('button', { name: 'Rent to debt payments' }).click();
 	await expect(quiz.getByText('Right!')).toBeVisible();
 

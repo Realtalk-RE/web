@@ -24,6 +24,12 @@
 		onopen?.();
 	}
 
+	function postOnEnter(event) {
+		if (event.key !== 'Enter' || event.isComposing || !value.trim()) return;
+		event.preventDefault();
+		onpost?.();
+	}
+
 	function toggle(id) {
 		attached = attached.includes(id) ? attached.filter((a) => a !== id) : [...attached, id];
 	}
@@ -52,7 +58,13 @@
 			</button>
 		{:else}
 			<label class="rt-post-composer__label" for="rt-composer-{uid}">{inputLabel}</label>
-			<input id="rt-composer-{uid}" class="rt-post-composer__input" {placeholder} bind:value />
+			<input
+				id="rt-composer-{uid}"
+				class="rt-post-composer__input"
+				{placeholder}
+				bind:value
+				onkeydown={postOnEnter}
+			/>
 		{/if}
 		{#if !attachments.length}{@render postButton()}{/if}
 	</div>

@@ -18,3 +18,11 @@ export function dealToFeeds(items, count) {
 	items.forEach((item, index) => columns[index % feeds].push(item));
 	return columns;
 }
+
+export function withKind(kinds, index, kind) {
+	const taken = kinds.indexOf(kind);
+	return kinds.map((own, at) => {
+		if (at === index) return kind;
+		return at === taken ? kinds[index] : own;
+	});
+}

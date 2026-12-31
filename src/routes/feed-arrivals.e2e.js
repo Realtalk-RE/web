@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { visitAsGuest } from '../../tests/support/visitor.js';
 
 for (const width of [390, 1440])
 	test(`posts that arrive wait in a pill, then show at the top at ${width}px`, async ({ page }) => {
@@ -21,7 +22,9 @@ for (const width of [390, 1440])
 		await page.goto('/');
 		await started;
 		await expect(page.locator('.rt-post-card').first()).toBeVisible();
-		const pill = page.getByRole('button', { name: /^Show \d+ posts?$/ });
+		const pill = page
+			.getByRole('region', { name: 'Feed 1', exact: true })
+			.getByRole('button', { name: /^Show \d+ posts?$/ });
 		await expect(pill).toHaveCount(0);
 		await page.clock.fastForward(21_000);
 		await expect(pill).toHaveText(/Show 1 post$/);
@@ -37,15 +40,16 @@ for (const width of [390, 1440])
 		});
 		await expect(pill).toBeInViewport();
 		const box = await pill.boundingBox();
-		expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(12);
+		const feed = await page.locator('#feed-0').boundingBox();
+		expect(Math.abs(box.x + box.width / 2 - (feed.x + feed.width / 2))).toBeLessThan(12);
 		await pill.click();
 		await expect(pill).toHaveCount(0);
-		await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 		await expect(page.locator('.rt-post-card').first()).toContainText('now');
 		await expect(page.locator('.rt-post-card').first()).toBeInViewport();
 	});
 
 test('Fed Watch opens Macro, and its own links still work', async ({ page }) => {
+	await visitAsGuest(page);
 	await page.goto('/');
 	const fed = page.getByRole('region', { name: 'Fed Watch' }).first();
 	await expect(fed.getByRole('link', { name: 'Learn how the Fed works' })).toHaveAttribute(

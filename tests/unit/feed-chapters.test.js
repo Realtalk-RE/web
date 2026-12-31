@@ -1,15 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-	balanceEnds,
 	buildColumns,
 	fedWatch,
-	foldColumns,
+	mergeColumns,
 	hotMarkets,
-	leadWith,
-	leadsOf,
 	rankPosts,
-	roughHeight,
 	storyLean,
 	weaveColumns
 } from '../../src/lib/home/feedChapters.js';
@@ -62,26 +58,6 @@ test('every column carries news, each with its own lean', () => {
 	assert.equal(right.find((i) => i.kind === 'story').key, 'story:4');
 });
 
-test('fewer screens fold the columns together', () => {
-	const cols = [['l1', 'l2'], ['m1'], ['r1', 'r2']];
-	assert.deepEqual(foldColumns(cols, 3), cols);
-	assert.deepEqual(foldColumns(cols, 2), [
-		['l1', 'l2', 'r1'],
-		['m1', 'r2']
-	]);
-	assert.deepEqual(foldColumns(cols, 1), [['l1', 'm1', 'r1', 'l2', 'r2']]);
-});
-
-test('on two screens the third column is split across both, one item in every three', () => {
-	const left = ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'];
-	const middle = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
-	const right = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'];
-	const [a, b] = foldColumns([left, middle, right], 2);
-	assert.deepEqual(a, ['l1', 'l2', 'r1', 'l3', 'l4', 'r3', 'l5', 'l6', 'r5']);
-	assert.deepEqual(b, ['m1', 'm2', 'r2', 'm3', 'm4', 'r4', 'm5', 'm6', 'r6']);
-	assert.equal(a.length, b.length);
-});
-
 test('posts from the member’s cities and busy posts rank first', () => {
 	const now = Date.parse('2026-12-16T00:00:00Z');
 	const posts = [
@@ -112,6 +88,16 @@ test('hot markets lead with the fastest rent growth, the member’s cities first
 	assert.equal(hotMarkets(profiles, { cities: ['austin-tx'] })[0].code, 'A');
 });
 
+test('the three lists take turns in one For you feed', () => {
+	assert.deepEqual(mergeColumns([['l1', 'l2'], ['m1'], ['r1', 'r2']]), [
+		'l1',
+		'm1',
+		'r1',
+		'l2',
+		'r2'
+	]);
+});
+
 test('Fed watch sits in the left column after the first two stories', () => {
 	const stories = [story(1, 'Mortgage rates jump'), story(2, 'Fed holds rates')];
 	const [left, middle, right] = buildColumns({
@@ -121,30 +107,6 @@ test('Fed watch sits in the left column after the first two stories', () => {
 	});
 	assert.equal(left[2].kind, 'fed');
 	assert.ok(![...middle, ...right].some((item) => item.kind === 'fed'));
-});
-
-test('columns end near each other, keep their first items and lose nothing', () => {
-	const deals = (name) =>
-		Array.from({ length: 20 }, (_, n) => post(`${name}${n}`, { embed: { kind: 'property' } }));
-	const talk = Array.from({ length: 20 }, (_, n) => post(`talk${n}`));
-	const columns = [deals('left'), talk, deals('right')];
-	const balanced = balanceEnds(columns);
-	const heights = balanced.map((items) => items.reduce((sum, i) => sum + roughHeight(i), 0));
-	assert.ok(Math.max(...heights) - Math.min(...heights) <= roughHeight(columns[0][0]));
-	balanced.forEach((items, index) =>
-		assert.deepEqual(items.slice(0, 10), columns[index].slice(0, 10))
-	);
-	assert.deepEqual(
-		balanced
-			.flat()
-			.map((i) => i.key)
-			.sort(),
-		columns
-			.flat()
-			.map((i) => i.key)
-			.sort()
-	);
-	assert.deepEqual(balanceEnds([[], [], []]), [[], [], []]);
 });
 
 test('Fed watch counts down to the next rate decision', () => {
@@ -195,17 +157,18 @@ test('on one feed, Fed Watch comes right after the first two cards', () => {
 		[at('post', 1), at('post', 2)],
 		[at('video', 1)]
 	];
-	const [only] = foldColumns(cols, 1);
+	const only = mergeColumns(cols);
 	assert.equal(only[2].kind, 'fed');
 	assert.equal(only.length, 7);
 });
 
 test('on one feed, Fed Watch moves down to third when it would come first', () => {
 	const at = (kind, id) => ({ key: `${kind}:${id}`, kind });
-	const [only] = foldColumns(
-		[[at('fed', 'next'), at('story', 1)], [at('post', 1)], [at('video', 1)]],
-		1
-	);
+	const only = mergeColumns([
+		[at('fed', 'next'), at('story', 1)],
+		[at('post', 1)],
+		[at('video', 1)]
+	]);
 	assert.equal(only[2].kind, 'fed');
 	assert.equal(only.length, 4);
 });
@@ -251,20 +214,8 @@ test('posts from people the member follows come first, newest on top', () => {
 			post('newer', { following: true, createdAt: '2026-12-15T00:00:00Z' })
 		]
 	});
-	const [first] = foldColumns(columns, 1);
+	const first = mergeColumns(columns);
 	assert.equal(first.length, 3);
 	const at = (key) => first.findIndex((item) => item.key === key);
 	assert.ok(at('post:newer') < at('post:busy') && at('post:older') < at('post:busy'));
-});
-
-test('new posts go on top of the first column only, ahead of the trending topic', () => {
-	const fresh = { ...post('new'), lead: true };
-	const topic = { ...post('hot'), lead: true };
-	const columns = leadWith([fresh], [[topic, post('a')], [post('b')]]);
-	assert.deepEqual(
-		columns.map((column) => column.map((item) => item.key)),
-		[['post:new', 'post:hot', 'post:a'], ['post:b']]
-	);
-	assert.deepEqual(leadsOf(columns[0]), [fresh, topic]);
-	assert.deepEqual(leadsOf(columns[1]), []);
 });

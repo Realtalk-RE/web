@@ -7,9 +7,14 @@ export const MOST_WAITING = 9;
 export const arrivals = $state({ posts: [] });
 
 let sent = 0;
+let shown = 0;
+
+export function countShown(count) {
+	shown = count;
+}
 
 function arrive() {
-	if (document.hidden || arrivals.posts.length >= MOST_WAITING) return;
+	if (document.hidden || arrivals.posts.length - shown >= MOST_WAITING) return;
 	sent += 1;
 	arrivals.posts = [sampleArrival(sent), ...arrivals.posts];
 }

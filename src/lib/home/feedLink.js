@@ -14,6 +14,8 @@ export const ALL_LINKED = 'all';
 
 export const COLUMN_IDS = Object.keys(COLUMNS);
 
+export const columnIdAt = (index, count) => SHOWN[count][index]?.id ?? '';
+
 export function linkOptions(count) {
 	return [{ id: ALL_LINKED, label: 'All' }, ...SHOWN[count]];
 }

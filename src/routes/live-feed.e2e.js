@@ -31,12 +31,18 @@ const PROFILE = {
 const servePosts = (page, posts) =>
 	page.route(/\/api\/v1\/posts\?/, (route) => route.fulfill({ json: { posts: posts() } }));
 
+async function pickLiveChat(page) {
+	await page.getByRole('button', { name: 'Feed 3: Deals' }).click();
+	await page.getByRole('option', { name: 'Live chat' }).click();
+}
+
 test('new posts reach an open page, and questions can be shown alone', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await visitAsGuest(page);
 	let posts = [post(2), post(3, { body: 'Is this roof worth fixing?' })];
 	await servePosts(page, () => posts);
 	await open(page, '/');
+	await pickLiveChat(page);
 	const feed = page.getByRole('region', { name: 'Live feed' });
 	await expect(feed.getByText('Member thought number 2')).toBeVisible();
 	posts = [post(1), ...posts];
@@ -57,6 +63,7 @@ for (const width of [390, 1440]) {
 		);
 		await open(page, '/');
 		if (width < 768) await page.locator('.live-bar').getByRole('button').click();
+		else await pickLiveChat(page);
 		const feed = page.getByRole('region', { name: 'Live feed' });
 		await feed.getByRole('link', { name: /Member thought number 1/ }).click();
 		await expect(page).toHaveURL(/\/forums\/p1$/);
@@ -94,6 +101,7 @@ test('a signed-out visitor is asked to sign in before posting', async ({ page })
 	await visitAsGuest(page);
 	await servePosts(page, () => [post(2)]);
 	await open(page, '/');
+	await pickLiveChat(page);
 	const feed = page.getByRole('region', { name: 'Live feed' });
 	await feed.getByLabel('Share a thought or question').fill('Hello');
 	await feed.getByRole('button', { name: 'Post', exact: true }).click();

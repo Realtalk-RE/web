@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+	columnIdAt,
 	linkOptions,
 	linkSelection,
 	linkSummary,
@@ -46,4 +47,16 @@ test('a saved middle column is ignored when only two columns fit', () => {
 	assert.deepEqual(linkedIndexes(['left', 'middle'], 2), []);
 	assert.deepEqual(linkedIndexes(['left', 'middle', 'right'], 2), [0, 1]);
 	assert.deepEqual(linkedIndexes(['left', 'middle', 'right'], 1), []);
+});
+
+test('a lock belongs to the place on screen, so the last of two columns is the right one', () => {
+	assert.deepEqual(
+		[0, 1, 2].map((index) => columnIdAt(index, 3)),
+		['left', 'middle', 'right']
+	);
+	assert.deepEqual(
+		[0, 1].map((index) => columnIdAt(index, 2)),
+		['left', 'right']
+	);
+	assert.equal(columnIdAt(0, 1), '');
 });

@@ -41,6 +41,8 @@
 		onrepost,
 		onshare,
 		onsave,
+		onai,
+		aiLabel = 'Ask RealTalk AI',
 		onview,
 		onedit,
 		ondelete,
@@ -311,8 +313,13 @@
 				</span>
 			{/if}
 			</div>
-			{#if shares !== undefined || onsave}
+			{#if shares !== undefined || onsave || onai}
 				<div class="rt-post-card__keep">
+					{#if onai}
+						<button type="button" class="rt-post-card__ai" aria-label={aiLabel} onclick={onai}>
+							<span class="rt-post-card__glyph"><Icon name="sparkle" size={20} /></span>
+						</button>
+					{/if}
 					{#if onsave}
 						<button
 							type="button"
@@ -329,7 +336,7 @@
 						<button type="button" class="rt-post-card__share" aria-label="Share" onclick={handleShare}>
 							{#key shareKey}
 								<span class="rt-post-card__glyph" class:rt-post-card__glyph--lift={shareKey > 0}>
-									<Icon name="share" size={20} />
+									<Icon name="forward" size={20} />
 								</span>
 							{/key}
 						</button>
@@ -613,6 +620,7 @@
 	.rt-post-card__like {
 		--rt-action-tone: var(--rt-post-like);
 	}
+	.rt-post-card__ai,
 	.rt-post-card__reply {
 		--rt-action-tone: var(--rt-blue-text);
 	}
@@ -627,6 +635,7 @@
 		transition: color var(--rt-motion, var(--rt-motion)) var(--rt-motion-ease-out, ease);
 	}
 	.rt-post-card__actions button:hover,
+	.rt-post-card__actions .rt-post-card__ai,
 	.rt-post-card__actions .rt-post-card__action--on {
 		color: var(--rt-action-tone);
 	}

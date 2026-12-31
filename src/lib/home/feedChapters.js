@@ -342,86 +342,15 @@ const alternate = (lists) => {
 	return out;
 };
 
-function spread(own, extra, every = 2) {
-	const out = [];
-	let next = 0;
-	own.forEach((item, index) => {
-		out.push(item);
-		if ((index + 1) % every === 0 && next < extra.length) out.push(extra[next++]);
-	});
-	return out.concat(extra.slice(next));
-}
+export const mergeColumns = (columns) => liftFed(alternate(columns));
 
-export function foldColumns(columns, count) {
-	if (count >= 3) return columns;
-	if (count === 2) {
-		const [left = [], middle = [], right = []] = columns;
-		return [
-			spread(
-				left,
-				right.filter((_, index) => index % 2 === 0)
-			),
-			spread(
-				middle,
-				right.filter((_, index) => index % 2 === 1)
-			)
-		];
-	}
-	return [liftFed(alternate(columns))];
-}
-
-export const FED_AFTER = 2;
+const FED_AFTER = 2;
 
 function liftFed(items) {
 	const at = items.findIndex((item) => item?.kind === 'fed');
 	if (at < 0 || at === FED_AFTER) return items;
 	const rest = items.filter((_, i) => i !== at);
 	return [...rest.slice(0, FED_AFTER), items[at], ...rest.slice(FED_AFTER)];
-}
-
-export function leadWith(cards, columns) {
-	return columns.map((items, index) => (index === 0 ? [...cards, ...items] : items));
-}
-
-export function leadsOf(items) {
-	const end = items.findIndex((item) => !item.lead);
-	return end === -1 ? items : items.slice(0, end);
-}
-
-const ROUGH_HEIGHTS = {
-	tool: 90,
-	post: 160,
-	story: 95,
-	concept: 185,
-	video: 330,
-	ad: 460,
-	makeover: 410,
-	chart: 400,
-	compare: 900,
-	books: 620
-};
-const DEAL_POST_HEIGHT = 630;
-const PICTURE_STORY_HEIGHT = 350;
-const OTHER_HEIGHT = 250;
-
-export function roughHeight(item) {
-	if (item.kind === 'post' && isDealPost(item.data)) return DEAL_POST_HEIGHT;
-	if (['story', 'creator'].includes(item.kind) && item.data?.image) return PICTURE_STORY_HEIGHT;
-	return ROUGH_HEIGHTS[item.kind] ?? OTHER_HEIGHT;
-}
-
-export function balanceEnds(columns) {
-	const out = columns.map((items) => [...items]);
-	const heights = out.map((items) => items.reduce((sum, item) => sum + roughHeight(item), 0));
-	for (;;) {
-		const tallest = heights.indexOf(Math.max(...heights));
-		const shortest = heights.indexOf(Math.min(...heights));
-		const last = out[tallest]?.at(-1);
-		if (!last || heights[tallest] - heights[shortest] <= roughHeight(last)) return out;
-		out[shortest].push(out[tallest].pop());
-		heights[tallest] -= roughHeight(last);
-		heights[shortest] += roughHeight(last);
-	}
 }
 
 const dayOf = (iso) => Date.UTC(...iso.split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0)));

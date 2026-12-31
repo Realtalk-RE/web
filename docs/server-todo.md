@@ -818,6 +818,17 @@ The profile page reads these optional fields from `GET /api/v1/profiles/{handle}
 
 Direct messages also need a server before the Message button can show.
 
+## 21. RealTalk AI replies (2026-12-31)
+
+The AI button on a post starts a reply with `@realtalkAI`. On sample posts the website shows a canned answer marked "Sample answer". On member posts it says the AI can't answer yet, and the reply still posts. The name lives in one place: `src/lib/forums/realtalkAi.js`.
+
+What the server needs:
+
+- Reserve the `realtalkAI` handle so no member can take it.
+- When a new reply mentions it, write an answer from the post and its thread, and save it as a reply from that account.
+- A limit on answers per member per day, and a monthly spending cap.
+- A mark on the reply, such as `ai: true`, so the site can label it.
+
 ## Design system changes (Jason's `systems/design`)
 
 The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:

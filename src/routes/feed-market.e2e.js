@@ -36,7 +36,9 @@ for (const { name, width, height, minChartHeight } of SIZES) {
 	test.describe(`rent in your city on ${name}`, () => {
 		test.use({ viewport: { width, height } });
 
-		test('is a large chart above Your market and the posts, filling its feed', async ({ page }) => {
+		test('is a large chart above Your market, after the first few cards of For you', async ({
+			page
+		}) => {
 			await open(page, '/');
 			const rent = rentOf(page);
 			const chart = rent.getByRole('slider');
@@ -53,13 +55,10 @@ for (const { name, width, height, minChartHeight } of SIZES) {
 			expect(box.width).toBeGreaterThan(column.width * 0.85);
 			expect(box.x).toBeGreaterThanOrEqual(column.x);
 			expect(box.x + box.width).toBeLessThanOrEqual(column.x + column.width);
-			const feedName = (await feed.getAttribute('aria-label')).replace(', continued', '');
-			const firstPost = page
-				.getByRole('region', { name: new RegExp(`^${feedName}(, continued)?$`) })
-				.locator('.feed-mix__item')
-				.first();
-			await expect(firstPost).toBeVisible();
-			expect(await topOf(yours)).toBeLessThan(await topOf(firstPost));
+			const cards = feed.locator('.feed-mix__item');
+			await expect(cards.first()).toBeVisible();
+			expect(await topOf(cards.nth(2))).toBeLessThan(await topOf(rent));
+			expect(await topOf(cards.nth(3))).toBeGreaterThan(await topOf(yours));
 		});
 
 		test('switches city from a chip and from the search', async ({ page }) => {
@@ -124,6 +123,7 @@ test('looking up a city tags it, and the x removes the others', async ({ page })
 	await expect(milwaukee).toHaveAttribute('aria-selected', 'true');
 	await search.press('Enter');
 	await expect(search).toHaveValue('');
+	await rent.evaluate((el) => el.scrollIntoView({ block: 'center' }));
 	await expect(milwaukee).toBeInViewport({ ratio: 1 });
 	await expect(rent.getByRole('tab')).toHaveCount(6);
 

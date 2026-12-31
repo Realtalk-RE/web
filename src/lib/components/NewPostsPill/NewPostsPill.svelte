@@ -9,8 +9,8 @@
 </script>
 
 <div class="rt-new-posts-pill">
-	<Button variant="primary" size="small" aria-label={label} {onclick}>
-		<Icon name="arrow-up" size={16} weight="bold" />
+	<Button variant="outline" size="small" shape="pill" aria-label={label} {onclick}>
+		<Icon name="chevron-up" size={16} weight="bold" />
 		<span class="rt-new-posts-pill__people">
 			{#each people.slice(0, MOST_AVATARS) as person (person.handle)}
 				<span class="rt-new-posts-pill__person">
@@ -34,7 +34,7 @@
 	.rt-new-posts-pill__person {
 		display: inline-flex;
 		border-radius: 50%;
-		border: 2px solid currentColor;
+		border: 2px solid var(--rt-paper);
 	}
 	.rt-new-posts-pill__person + .rt-new-posts-pill__person {
 		margin-inline-start: calc(var(--rt-space-2) * -1);

@@ -88,7 +88,12 @@ test.describe('every feed mixes forums, tool cards and keeps loading', () => {
 				name: /Run the numbers on a deal|Track your doors|Compare two cities|Would you buy this/
 			})
 		});
-		await expect.poll(() => toolCards.count()).toBeGreaterThan(0);
+		await expect
+			.poll(async () => {
+				await feed(page, 1).evaluate((el) => el.scrollTo(0, el.scrollHeight));
+				return toolCards.count();
+			})
+			.toBeGreaterThan(0);
 	});
 });
 

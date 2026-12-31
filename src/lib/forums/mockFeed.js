@@ -7,6 +7,7 @@ import {
 	sampleHome,
 	sampleReceipt
 } from './sampleDeals.js';
+import { AUTHOR, DEAL_TALK, HOME_TALK, POLL_TALK, TOPIC_TALK } from './sampleTalk.js';
 
 export const SAMPLES_ON = true;
 const HOUR_MS = 3600000;
@@ -190,23 +191,69 @@ function pollFor(i) {
 
 const slotAt = (now) => Math.floor(now / BETWEEN_POSTS_MS);
 
+const LEAST_REPLIES = 2;
+
+function talkFor(i, { sample, poll, topic, line }) {
+	if (!sample && !poll) return pick(TOPIC_TALK[topic], line);
+	if (poll) return POLL_TALK;
+	const all = sample.embed.kind === 'property' ? HOME_TALK : DEAL_TALK;
+	return all.slice(0, LEAST_REPLIES + (i % (all.length - LEAST_REPLIES + 1)));
+}
+
+const handleFor = (i) => `${pick(HANDLES, i * 7 + Math.floor(i / HANDLES.length))}${(i % 9) + 1}`;
+
+export function sampleReplies(post, now = Date.now()) {
+	const talk = post.talk ?? [];
+	const start = Date.parse(post.createdAt);
+	const step = (now - start) / (talk.length + 1);
+	return talk.map((line, n) => {
+		const byAuthor = line.startsWith(AUTHOR);
+		return {
+			id: `${post.id}-reply-${n + 1}`,
+			parentId: post.id,
+			articleId: '',
+			handle: byAuthor ? post.handle : handleFor(post.slot + 3 + n * 4),
+			avatarSrc: '',
+			category: post.category,
+			cityLabel: '',
+			sentiment: '',
+			sentimentLabel: '',
+			body: byAuthor ? line.slice(AUTHOR.length) : line,
+			createdAt: new Date(start + Math.min(step, HOUR_MS / 3) * (n + 1)).toISOString(),
+			edited: false,
+			likes: (post.slot * 5 + n * 7) % 13,
+			bulls: 0,
+			bears: 0,
+			myReaction: '',
+			comments: 0,
+			reposts: 0,
+			reposted: false,
+			shares: 0,
+			mine: false,
+			embed: null,
+			poll: null,
+			mock: true
+		};
+	});
+}
+
 function postInSlot(i, now) {
 	const topic = pick(CATEGORIES, i);
 	const city = pick(CITIES, i * 5 + Math.floor(i / CATEGORIES.length));
 	const sample = sampleFor(i, city, now);
 	const poll = sample ? null : pollFor(i);
 	const category = sample?.category ?? topic;
-	const source =
-		sample?.body ??
-		(poll ? pick(POLL_BODIES, i) : pick(TOPICS[topic], Math.floor(i / CATEGORIES.length) + i * 3));
+	const line = Math.floor(i / CATEGORIES.length) + i * 3;
+	const source = sample?.body ?? (poll ? pick(POLL_BODIES, i) : pick(TOPICS[topic], line));
+	const talk = talkFor(i, { sample, poll, topic, line });
 	const body = fill(source.replaceAll('{city}', city.split(',')[0]), i);
 	const sentiment = pick(SENTIMENTS, i * 3);
-	const comments = (i * 7) % 24;
 	return {
 		id: `mock-${i + 1}`,
 		parentId: '',
 		articleId: '',
-		handle: `${pick(HANDLES, i * 7 + Math.floor(i / HANDLES.length))}${(i % 9) + 1}`,
+		slot: i,
+		handle: handleFor(i),
 		avatarSrc: '',
 		category,
 		cityLabel: city,
@@ -219,7 +266,8 @@ function postInSlot(i, now) {
 		bulls: sentiment === 'up' ? (i * 3) % 11 : 0,
 		bears: sentiment === 'down' ? (i * 3) % 9 : 0,
 		myReaction: '',
-		comments,
+		comments: talk.length,
+		talk,
 		reposts: (i * 5) % 9,
 		reposted: false,
 		shares: (i * 3) % 6,
@@ -243,6 +291,7 @@ export function sampleArrival(ahead, now = Date.now()) {
 		bulls: 0,
 		bears: 0,
 		comments: 0,
+		talk: [],
 		reposts: 0,
 		shares: 0,
 		views: 0
