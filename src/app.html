@@ -1,10 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<script>
+			(() => {
+				try {
+					if (localStorage.getItem('rt-theme') === 'dark')
+						document.documentElement.dataset.theme = 'dark';
+				} catch {
+					return;
+				}
+			})();
 			(() => {
 				try {
 					if (sessionStorage.getItem('rt-visit')) return;

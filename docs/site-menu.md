@@ -16,6 +16,10 @@ Recommends.
 
 On phones the menu button opens the slide-out drawer as before.
 
+**Dark mode** is a switch at the top of the menu on every screen size. The site starts in light mode for
+everyone, whatever their device is set to, and remembers the choice in the browser (`rt-theme`,
+`src/lib/theme.svelte.js`; `src/app.html` applies it before the page draws).
+
 **Site map** (`/site-map`) is a link to the right of the search bar, not a tab. It opens a page that
 shows the same lists all at once, one column per tab, with the pages that fit no tab along the
 bottom. The spot beside the search bar is a `searchEnd` slot added to the header component

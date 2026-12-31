@@ -41,7 +41,8 @@ const POSTS = ['noor_phx', 'noor_phx', 'beth_keys'].map((handle, i) => ({
 
 async function openPeople(page, size, path = '/people') {
 	await page.setViewportSize(size);
-	await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: size.theme ?? 'light' });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.addInitScript((name) => localStorage.setItem('rt-theme', name), size.theme ?? 'light');
 	await visitAsMember(page);
 	await page.addInitScript(() =>
 		localStorage.setItem(

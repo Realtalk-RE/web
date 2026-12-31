@@ -14,6 +14,8 @@
 	import { loadWatchlist, watchedMarkets } from '#lib/market/watchlist.svelte.js';
 	import { activeSection, currentMenuHref, menuTiles } from '#lib/nav.js';
 	import { rail, closeRail, closeSiteMenu, openRail, siteMenu } from '#lib/rail.svelte.js';
+	import Toggle from '#lib/components/Toggle/Toggle.svelte';
+	import { setTheme, theme } from '#lib/theme.svelte.js';
 	import MenuGrid from '#lib/components/MenuGrid/MenuGrid.svelte';
 	import { openPlans } from '#lib/membership/plans.svelte.js';
 	import { hasOpenPlan, loadPlan } from '#lib/membership/billing.js';
@@ -160,6 +162,14 @@
 		onsignin={() => goto(signInHref())}
 		onsubscribe={subscribeNow}
 	>
+		<div class="rail-drawer__theme">
+			<Toggle
+				trailing
+				title="Dark mode"
+				checked={theme.name === 'dark'}
+				onchange={(dark) => setTheme(dark ? 'dark' : 'light')}
+			/>
+		</div>
 		<nav class="rail-drawer__tiles" aria-label="Sections">
 			<MenuGrid
 				tiles={menuTiles({
@@ -208,6 +218,7 @@
 		padding: var(--rt-space-4) calc(var(--rt-gutter) - var(--rt-space-3));
 	}
 
+	.rail-drawer__theme,
 	.rail-drawer__tiles {
 		padding-inline: var(--rt-space-3);
 	}
