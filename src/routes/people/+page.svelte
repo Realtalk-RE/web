@@ -251,11 +251,11 @@
 
 		<div class="people__main">
 			<header class="people__head">
-				<div>
-					<SectionHead title="People" level={1} size="display" />
-					<p class="people__note">Who runs things, who shows up, and who can help.</p>
-				</div>
-				{#if view !== NEAR}<PlacePicker {city} onpick={pickPlace} />{/if}
+				<h1 class="people__title">
+					People
+					{#if view !== NEAR}<PlacePicker inTitle {city} onpick={pickPlace} />{/if}
+				</h1>
+				<p class="people__note">Who runs things, who shows up, and who can help.</p>
 			</header>
 
 			{#if view !== NEAR}
@@ -368,12 +368,13 @@
 	.people__main {
 		gap: var(--rt-space-5);
 	}
-	.people__head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: var(--rt-space-3);
+	.people__title {
+		margin: 0;
+		font-size: var(--rt-display-size);
+		line-height: var(--rt-display-line);
+		font-weight: var(--rt-display-weight);
+		letter-spacing: var(--rt-display-tracking);
+		color: var(--rt-ink);
 	}
 	.people__note {
 		display: block;

@@ -49,6 +49,7 @@
 	}
 
 	function onScroll() {
+		if (!rail) return;
 		const place = lastPlaces.get(label);
 		if (place) place.scroll = rail.scrollLeft;
 		trackEdges();

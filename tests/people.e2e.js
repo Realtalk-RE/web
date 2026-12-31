@@ -72,7 +72,7 @@ for (const size of SIZES) {
 	}) => {
 		const follows = await openPeople(page, size);
 		const main = page.getByRole('main');
-		await expect(main.getByRole('heading', { name: 'People', level: 1 })).toBeVisible();
+		await expect(main.getByRole('heading', { name: 'People everywhere', level: 1 })).toBeVisible();
 		const active = main.getByRole('region', { name: 'Most active' });
 		await expect(active.getByText('Agent · 2 recent posts')).toBeVisible();
 		const suggested = main.getByRole('region', { name: 'Suggested for you' });
@@ -103,12 +103,15 @@ test('the lists, search and place narrow who shows', async ({ page }) => {
 	await main.getByRole('textbox').or(main.getByRole('searchbox')).first().fill('zzz');
 	await expect(main.getByText('No one matches yet')).toBeVisible();
 	await main.getByRole('textbox').or(main.getByRole('searchbox')).first().fill('');
-	await main.getByRole('button', { name: 'Place: Everywhere' }).click();
+	await main.getByRole('button', { name: 'everywhere' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Choose a place' });
 	await sheet.getByLabel('Search by city').fill('Austin');
 	if (SHOTS) await page.screenshot({ path: `${SHOTS}/people-place.png` });
 	await sheet.getByRole('button', { name: 'Austin, TX' }).click();
 	await expect(page).toHaveURL(/city=Austin/);
+	await expect(
+		main.getByRole('heading', { name: 'People near Austin', level: 1 }).getByRole('button')
+	).toBeVisible();
 	await expect(main.getByText('Beth').first()).toBeVisible();
 	await expect(main.getByText('Noor')).toHaveCount(0);
 });

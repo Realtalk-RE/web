@@ -247,9 +247,10 @@
 			<Masthead
 				variant="mobile"
 				onsearchopen={openPhoneSearch}
+				onsignin={() => goto(signInHref())}
 				profile={{
 					href: '/me/profile',
-					signedIn: !!userId,
+					signedIn: ctx.isLoaded ? !!userId : undefined,
 					avatar,
 					seed: avatarSeed,
 					current: /^\/me(\/|$)/.test(page.url.pathname)
@@ -305,10 +306,7 @@
 		transform: translateY(-100%);
 	}
 
-	.site-header--plan-unknown :global(.rt-masthead-account .rt-button--primary) {
-		visibility: hidden;
-	}
-
+	.site-header--plan-unknown :global(.rt-masthead-account .rt-button--primary),
 	.site-header--member :global(.rt-masthead-account .rt-button--primary) {
 		display: none;
 	}
