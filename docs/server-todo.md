@@ -477,10 +477,12 @@ Every story must be something a real estate investor would care about: it change
 
 **A day's six should mix.** No more than two from one group, and at least one law or economic story when there is one.
 
+**Changed by David (December 29, 2026):** only US stories that affect investors: rates, policy, rents, insurance, short-term rental rules and his main markets, plus federal laws, rules and regulations, and hot city lists. This allows ranked lists of US cities with data behind them, which the "never" list below otherwise bans. His main markets are not named yet; until he names them, a market story passes for any US metro of about one million people or more.
+
 ### What we never pull
 
 - Luxury and celebrity listings, home-tour pieces.
-- Lists and roundups ("10 best towns", "top stories of the month").
+- Lists and roundups ("top stories of the month", recent sales). Hot city lists with data behind them are allowed.
 - Deals and markets outside the US.
 - Stock and company news with no housing tie; brokerage industry gossip.
 - Press releases with no numbers, opinion columns, national politics with no housing tie.
@@ -601,7 +603,7 @@ All public, newest first, cacheable for a few minutes unless noted.
 - **`/deal-of-the-week`** → `{ deal: { id, city, price, rent, details, analyses, posted_at, ends_at, href } }`. City and numbers only, no address; `href` opens the analyses and the vote.
 - **`/feed/quiz`** → `{ quiz: { id, question, options: [{ id, label }], answer, explanation, topic } }`. A new question each day. Points stay off while points are off.
 - **`/feed/facts`** → `{ facts: [{ id, text, topic, source, as_of }] }`. From the "Did you know" doc (158 facts, still waiting on David's review); facts with numbers need `source` and `as_of`. The browser picks one by the member's strategies, or by day.
-- **`/better-guests/properties`** → `{ property_of_the_week: Property | null, new_properties: [Property] }`, with `Property = { id, name, town, photo_url, facts: [], url, listed_at }`. Our server reads it from better-guests.com. Better-Guests is a David Greene company, so these show "A David Greene company." and personalization never boosts them; the property of the week is spread out with the company tiles.
+- **`/better-guests/properties`** → `{ property_of_the_week: Property | null, new_properties: [Property] }`, with `Property = { id, name, town, photo_url, facts: [], url, listed_at }`. Our server reads it from better-guests.com. David owns Better-Guests, so personalization never boosts them; the property of the week is spread out with the company tiles.
 - **`/coast-to-coast/property-of-the-week`** → `{ property: { id, name, town, special, url } | null }`. Angela picks the Coast to Coast Getaways property of the week and its special, so she needs a staff screen to set it (or a field we read from Coast to Coast's site). The Wanna getaway? tile reads "This week: {name} in {town}. {special}" and links to the stay; with no pick it shows the usual line.
 
 ### How "For you" ranks (Master Spec, October 21)
@@ -773,6 +775,7 @@ Branch `david/my-doors-optimize`. My doors works today without a server change. 
 4. **Return the new id.** `POST /api/v1/portfolio` answers `{ "property": { "id": "…" } }`. Today the site has to list everything again and match on the address.
 5. **Imported spreadsheets.** `GET` and `PUT /api/v1/portfolio/sheets`, one JSON list per member, 1 MB limit. The site has no call for this yet. Until then "My original display" stays on the device that imported the file.
 6. **Photos.** They are JPEGs up to 720 pixels wide, held inside `details.image` as data URLs. That is fine to start. Move them to file storage before the lists get long.
+7. **Daily equity and cash flow.** At a glance compares each home with 30 days ago. The site saves one entry a day in that browser (`src/lib/doors/track.js`), only on days the member opens My doors. Store the same daily entry on the server so it follows the member to every device.
 
 ### Privacy
 

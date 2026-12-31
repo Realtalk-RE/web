@@ -8,10 +8,26 @@
 	import { doorPath } from '#lib/portfolio/edit.js';
 	import { cashIn, costsOf, isBlank, returnsOf, usd } from './numbers.js';
 	import { editLink } from './links.js';
+	import {
+		billsInHoa,
+		cardFromHouse,
+		cardIsBehind,
+		madeFromHouse,
+		missingForCard
+	} from './houseCard.js';
 
-	let { house, editable = true, onclose } = $props();
+	let { house, editable = true, saving = false, oncard, onclose } = $props();
 
 	let receiptOpen = $state(false);
+	let problem = $state('');
+
+	const mine = $derived(madeFromHouse(house?.card));
+	const missing = $derived(house && editable && !house.card ? missingForCard(house) : []);
+	const cardAction = $derived.by(() => {
+		if (!house || !editable || missing.length) return '';
+		if (!house.card) return 'Create a deal card';
+		return cardIsBehind(house) ? 'Update deal card' : '';
+	});
 
 	const costs = $derived(house ? costsOf(house) : null);
 	const facts = $derived.by(() => {
@@ -48,7 +64,12 @@
 
 	function close() {
 		receiptOpen = false;
+		problem = '';
 		onclose();
+	}
+
+	async function makeCard() {
+		problem = await oncard({ ...house, card: cardFromHouse(house) });
 	}
 </script>
 
@@ -57,7 +78,19 @@
 		<div class="card">
 			<SheetHeader title="Deal card" onclose={close} />
 			{#if house.card}
-				<SharedDealCard calculation={house.card} shareable={false} bind:receiptOpen />
+				<SharedDealCard
+					calculation={house.card}
+					shareable={editable && mine}
+					hideAddress
+					bind:receiptOpen
+				/>
+				{#if mine}
+					<p class="card__note">
+						Uses what you paid and your costs today.
+						{#if billsInHoa(house)}HOA includes your utilities and other bills.{/if}
+						{#if editable}Shared links leave out the address.{/if}
+					</p>
+				{/if}
 			{:else}
 				<DealSnapshot
 					address="{house.address}, {house.city}"
@@ -104,8 +137,27 @@
 					{/each}
 				</dl>
 			</div>
+			{#if missing.length}
+				<div class="card__missing">
+					<h3>Create a deal card</h3>
+					<p>Add these first, so the card uses your real numbers.</p>
+					<ul>
+						{#each missing as item (item.label)}
+							<li><a href={editLink(house.id, item.step)}>Add {item.label}</a></li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
+			{#if problem}<p class="card__note" role="alert">{problem}</p>{/if}
 			<div class="card__actions">
-				{#if editable}<Button href={editLink(house.id)}>Edit property</Button>{/if}
+				{#if cardAction}
+					<Button disabled={saving} onclick={makeCard}>{cardAction}</Button>
+				{/if}
+				{#if editable}
+					<Button variant={cardAction ? 'outline' : 'primary'} href={editLink(house.id)}>
+						Edit property
+					</Button>
+				{/if}
 				<Button variant="outline" href={doorPath(house.id)}>See full page</Button>
 			</div>
 		</div>
@@ -121,6 +173,7 @@
 		padding: 0 var(--rt-space-4) var(--rt-space-5);
 	}
 	.card__bought,
+	.card__missing,
 	.card__rows {
 		display: flex;
 		flex-direction: column;
@@ -129,8 +182,26 @@
 		max-width: 22rem;
 		margin: 0;
 	}
-	h3 {
+	h3,
+	p,
+	ul {
 		margin: 0;
+	}
+	ul {
+		padding: 0;
+		list-style: none;
+	}
+	.card__missing p,
+	.card__note {
+		color: var(--rt-ink-2);
+	}
+	.card__note {
+		max-width: 22rem;
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		text-align: center;
+	}
+	h3 {
 		font-size: var(--rt-body-size);
 		line-height: var(--rt-body-line);
 		font-weight: var(--rt-weight-semibold);

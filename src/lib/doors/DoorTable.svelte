@@ -3,27 +3,39 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import HousePanel from './HousePanel.svelte';
-	import { costsOf, debtOf, equityOf, signedUsd, toneOf, usd, usdOrDash } from './numbers.js';
+	import { homeImageOf, sortHoldings, totalsOf, trendPoints } from '#lib/portfolio/holdings.js';
+	import {
+		costsOf,
+		debtOf,
+		equityOf,
+		signedUsd,
+		toneOf,
+		totalsFor,
+		usd,
+		usdOrDash
+	} from './numbers.js';
 	import { editLink, expensesLink } from './links.js';
-	import SideScroll from './SideScroll.svelte';
+	import PropertyTable from './PropertyTable.svelte';
+	import Spark from './Spark.svelte';
 
-	let { houses = [], editable = true, loading = false, onopen } = $props();
+	let { houses = [], properties = [], editable = true, loading = false, onopen } = $props();
 
+	const TREND = { key: 'trend', label: 'Past year', fixed: true, pinned: true };
 	const COLUMNS = [
-		{ label: 'Property value' },
-		{ label: 'Loan amount' },
-		{ label: 'Equity', how: 'Value − loan', tint: true },
-		{ label: 'Purchase price' },
-		{ label: 'Interest rate' },
-		{ label: 'Rent' },
-		{ label: 'Expenses' },
-		{ label: 'Cash flow', how: 'Rent − expenses', tint: true },
-		{ label: 'Purchase date' },
-		{ label: 'Lease renews' },
-		{ label: 'Insurance renews' },
-		{ label: 'PM renews' }
+		{ key: 'value', label: 'Property value' },
+		{ key: 'debt', label: 'Loan amount' },
+		{ key: 'equity', label: 'Equity', how: 'Value − loan', tint: true },
+		{ key: 'paid', label: 'Purchase price' },
+		{ key: 'rate', label: 'Interest rate' },
+		{ key: 'rent', label: 'Rent' },
+		{ key: 'expenses', label: 'Expenses' },
+		{ key: 'cashFlow', label: 'Cash flow', how: 'Rent − expenses', tint: true },
+		{ key: 'bought', label: 'Purchase date', fixed: true },
+		{ key: 'lease', label: 'Lease renews', fixed: true },
+		{ key: 'insurance', label: 'Insurance renews', fixed: true },
+		{ key: 'manager', label: 'PM renews', fixed: true },
+		TREND
 	];
-	const LOADING_ROWS = 3;
 	const CLOSE_AFTER_MS = 220;
 	const GAP = 8;
 
@@ -35,20 +47,66 @@
 	let closing = 0;
 	let touched = false;
 
-	const facts = $derived(
+	let sort = $state({ key: 'value', dir: 'desc' });
+
+	const histories = $derived(new Map(properties.map((p) => [p.id, p.history])));
+	const unsorted = $derived(
 		houses.map((house) => {
 			const costs = costsOf(house);
 			const { tax, insurance } = house.costs;
+			const debt = debtOf(house);
+			const equity = equityOf(house);
+			const noCosts = tax === null && insurance === null;
+			const rate = house.loans[0]?.rate ?? null;
 			return {
+				id: house.id,
+				title: house.address,
+				sub: homeNote(house),
+				image: house.image || homeImageOf(house.type),
+				openLabel: `${house.address}, ${house.city}. Open deal card`,
 				house,
 				costs,
-				debt: debtOf(house),
-				equity: equityOf(house),
-				noCosts: tax === null && insurance === null,
-				rate: house.loans[0]?.rate ?? null
+				debt,
+				equity,
+				noCosts,
+				rate,
+				trend: trendPoints(histories.get(house.id), Date.now()),
+				metrics: {
+					value: house.value || null,
+					debt,
+					equity,
+					paid: house.paid || null,
+					rate,
+					rent: house.rent,
+					expenses: noCosts ? null : costs.total,
+					cashFlow: costs.cashFlow
+				}
 			};
 		})
 	);
+	const facts = $derived(sortHoldings(unsorted, sort));
+	const showTrend = $derived(loading || unsorted.some((fact) => fact.trend));
+	const columns = $derived(showTrend ? COLUMNS : COLUMNS.filter((column) => column !== TREND));
+	const sum = (key) => unsorted.reduce((total, fact) => total + (fact.metrics[key] ?? 0), 0);
+	const totals = $derived.by(() => {
+		const { value, debt, equity, cashFlow } = totalsFor(houses);
+		return {
+			value: usd(value),
+			debt: usd(debt),
+			equity: usd(equity),
+			paid: usd(sum('paid')),
+			rent: usd(sum('rent')),
+			expenses: usd(sum('expenses')),
+			cashFlow: signedUsd(cashFlow)
+		};
+	});
+	const totalTones = $derived({
+		equity: toneOf(totalsFor(houses).equity),
+		cashFlow: toneOf(totalsFor(houses).cashFlow)
+	});
+	const totalTrend = $derived(totalsOf(properties).trend);
+	const homeNote = (house) =>
+		[house.city, house.units > 1 ? `${house.units} doors` : '1 door'].filter(Boolean).join(' · ');
 
 	const flowStep = ({ house }) =>
 		house.rent === null || house.costs.tax === null || house.costs.insurance === null
@@ -139,159 +197,141 @@
 	{:else}–{/if}
 {/snippet}
 
-<div class="table" bind:this={frame}>
-	<SideScroll label="Your properties, scrolls left and right" onmove={close}>
-		<table>
-			<thead>
-				<tr>
-					<th scope="col" class="table__house">Property</th>
-					{#each COLUMNS as column (column.label)}
-						<th scope="col" class:table__tint={column.tint}>
-							{column.label}
-							{#if column.how}<small>{column.how}</small>{/if}
-						</th>
-					{/each}
-				</tr>
-			</thead>
-			<tbody>
-				{#if loading}
-					{#each { length: LOADING_ROWS }, i (i)}
-						<tr>
-							<th scope="row" class="table__house">
-								<span class="table__tile">
-									<Skeleton width="6rem" />
-									<Skeleton width="4rem" />
-								</span>
-							</th>
-							{#each COLUMNS as column (column.label)}
-								<td class:table__tint={column.tint}><Skeleton width="3rem" /></td>
-							{/each}
-						</tr>
-					{/each}
-				{/if}
-				{#each loading ? [] : facts as fact (fact.house.id)}
-					{@const { house, costs, debt, equity } = fact}
-					<tr>
-						<th scope="row" class="table__house">
-							<Button
-								variant="ghost"
-								shape="squircle"
-								aria-haspopup="dialog"
-								aria-label="{house.address}, {house.city}. Open deal card"
-								onclick={() => onopen(house)}
-							>
-								<span class="table__tile" class:table__tile--photo={house.image}>
-									{#if house.image}<img src={house.image} alt="" />{/if}
-									<span class="table__words">
-										<b>{house.address}</b>
-										<small>{house.city}</small>
-									</span>
-								</span>
-							</Button>
-						</th>
-						<td>{usdOrDash(house.value || null)}</td>
-						<td>
-							{#if debt === null}{@render prompt(house, 'Add balance', 'loan')}{:else}{usd(
-									debt
-								)}{/if}
-						</td>
-						<td
-							class="table__tint table__tone--{toneOf(equity) ?? 'plain'}"
-							{...hover('returns', house)}
-						>
-							<Button
-								variant="ghost"
-								size="small"
-								aria-label="Equity for {house.address}, {equity === null
-									? 'not known yet'
-									: usd(equity)}. Show returns"
-								onclick={(event) => press(event, 'returns', house)}
-								{...trigger('returns', house)}
-							>
-								{usdOrDash(equity)}
-							</Button>
-						</td>
-						<td>{usdOrDash(house.paid || null)}</td>
-						{#if house.loans.length}
-							<td {...hover('loan', house)}>
-								{#if fact.rate === null && editable}{@render prompt(
-										house,
-										'Add rate',
-										'loan'
-									)}{:else if fact.rate === null}–{:else}
-									<Button
-										variant="ghost"
-										size="small"
-										aria-label="Interest rate for {house.address}, {fact.rate}%. Show loan servicer"
-										onclick={(event) => press(event, 'loan', house)}
-										{...trigger('loan', house)}
-									>
-										{fact.rate}%
-									</Button>
-								{/if}
-							</td>
-						{:else}<td>No mortgage</td>{/if}
-						<td>
-							{#if house.rent === null}{@render prompt(house, 'Add rent', 'costs')}{:else}
-								{usd(house.rent)}
-							{/if}
-						</td>
-						{#if fact.noCosts}
-							<td>{@render prompt(house, 'Add costs', 'costs')}</td>
-						{:else}
-							<td {...hover('expenses', house)}>
-								<Button
-									variant="ghost"
-									size="small"
-									href={editable ? expensesLink(house.id) : undefined}
-									aria-label="Expenses for {house.address}, {usd(costs.total)}. {editable
-										? 'Open to adjust'
-										: 'Show each one'}"
-									onclick={(event) => pressExpenses(event, house)}
-									{...trigger('expenses', house)}
-								>
-									{usd(costs.total)}
-								</Button>
-							</td>
-						{/if}
-						<td class="table__tint table__tone--{toneOf(costs.cashFlow) ?? 'plain'}">
-							{#if costs.cashFlow === null}
-								{@render prompt(house, flowPrompt(fact), flowStep(fact))}
-							{:else}{signedUsd(costs.cashFlow)}{/if}
-						</td>
-						<td>{house.boughtOn || '–'}</td>
-						<td>{house.leaseEnds || '–'}</td>
-						<td>{house.insuranceEnds || '–'}</td>
-						{#if house.managedBy === 'company'}
-							<td {...hover('manager', house)}>
-								<Button
-									variant="ghost"
-									size="small"
-									aria-label="PM agreement for {house.address} renews {house.managerEnds ||
-										'on a date not entered'}. Show property manager"
-									onclick={(event) => press(event, 'manager', house)}
-									{...trigger('manager', house)}
-								>
-									{house.managerEnds || 'See PM'}
-								</Button>
-							</td>
-						{:else}
-							<td>
-								{#if house.managedBy === 'me'}Self-managed{:else}
-									{@render prompt(house, 'Add PM', 'dates')}
-								{/if}
-							</td>
-						{/if}
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-	</SideScroll>
+{#snippet cells(fact)}
+	{@const { house, costs, debt, equity } = fact}
+	<td>{usdOrDash(house.value || null)}</td>
+	<td>
+		{#if debt === null}{@render prompt(house, 'Add balance', 'loan')}{:else}{usd(debt)}{/if}
+	</td>
+	<td class="table__tint table__tone--{toneOf(equity) ?? 'plain'}" {...hover('returns', house)}>
+		<Button
+			variant="ghost"
+			size="small"
+			aria-label="Equity for {house.address}, {equity === null
+				? 'not known yet'
+				: usd(equity)}. Show returns"
+			onclick={(event) => press(event, 'returns', house)}
+			{...trigger('returns', house)}
+		>
+			{usdOrDash(equity)}
+		</Button>
+	</td>
+	<td>{usdOrDash(house.paid || null)}</td>
+	{#if house.loans.length}
+		<td {...hover('loan', house)}>
+			{#if fact.rate === null && editable}{@render prompt(
+					house,
+					'Add rate',
+					'loan'
+				)}{:else if fact.rate === null}–{:else}
+				<Button
+					variant="ghost"
+					size="small"
+					aria-label="Interest rate for {house.address}, {fact.rate}%. Show loan servicer"
+					onclick={(event) => press(event, 'loan', house)}
+					{...trigger('loan', house)}
+				>
+					{fact.rate}%
+				</Button>
+			{/if}
+		</td>
+	{:else}<td>No mortgage</td>{/if}
+	<td>
+		{#if house.rent === null}{@render prompt(house, 'Add rent', 'costs')}{:else}
+			{usd(house.rent)}
+		{/if}
+	</td>
+	{#if fact.noCosts}
+		<td>{@render prompt(house, 'Add costs', 'costs')}</td>
+	{:else}
+		<td {...hover('expenses', house)}>
+			<Button
+				variant="ghost"
+				size="small"
+				href={editable ? expensesLink(house.id) : undefined}
+				aria-label="Expenses for {house.address}, {usd(costs.total)}. {editable
+					? 'Open to adjust'
+					: 'Show each one'}"
+				onclick={(event) => pressExpenses(event, house)}
+				{...trigger('expenses', house)}
+			>
+				{usd(costs.total)}
+			</Button>
+		</td>
+	{/if}
+	<td class="table__tint table__tone--{toneOf(costs.cashFlow) ?? 'plain'}">
+		{#if costs.cashFlow === null}
+			{@render prompt(house, flowPrompt(fact), flowStep(fact))}
+		{:else}{signedUsd(costs.cashFlow)}{/if}
+	</td>
+	<td>{house.boughtOn || '–'}</td>
+	<td>{house.leaseEnds || '–'}</td>
+	<td>{house.insuranceEnds || '–'}</td>
+	{#if house.managedBy === 'company'}
+		<td {...hover('manager', house)}>
+			<Button
+				variant="ghost"
+				size="small"
+				aria-label="PM agreement for {house.address} renews {house.managerEnds ||
+					'on a date not entered'}. Show property manager"
+				onclick={(event) => press(event, 'manager', house)}
+				{...trigger('manager', house)}
+			>
+				{house.managerEnds || 'See PM'}
+			</Button>
+		</td>
+	{:else}
+		<td>
+			{#if house.managedBy === 'me'}Self-managed{:else}
+				{@render prompt(house, 'Add PM', 'dates')}
+			{/if}
+		</td>
+	{/if}
+	{#if showTrend}
+		<td class="table__pin">
+			{#if fact.trend}<Spark
+					points={fact.trend}
+					label="{house.address} value, past year"
+				/>{:else}–{/if}
+		</td>
+	{/if}
+{/snippet}
+
+{#snippet foot()}
+	<tfoot>
+		<tr>
+			<th scope="row" class="table__house">Total</th>
+			{#each columns as column (column.key)}
+				<td
+					class="table__tone--{(!loading && totalTones[column.key]) || 'plain'}"
+					class:table__tint={column.tint}
+					class:table__pin={column.pinned}
+				>
+					{#if loading}<Skeleton width="3rem" />{:else if column.key === 'trend'}
+						{#if totalTrend}<Spark points={totalTrend} label="Total value, past year" />{/if}
+					{:else}{totals[column.key] ?? ''}{/if}
+				</td>
+			{/each}
+		</tr>
+	</tfoot>
+{/snippet}
+
+<div class="frame" bind:this={frame}>
+	<PropertyTable
+		{columns}
+		rows={facts}
+		bind:sort
+		{loading}
+		{cells}
+		{foot}
+		onopen={(fact) => onopen(fact.house)}
+		onmove={close}
+	/>
 	{#if shown}
 		<div
 			bind:this={card}
-			class="table__card"
-			class:table__card--ready={spot.ready}
+			class="frame__card"
+			class:frame__card--ready={spot.ready}
 			role="group"
 			aria-label="More about {shown.house.address}"
 			style:left="{spot.left}px"
@@ -313,144 +353,17 @@
 </div>
 
 <style>
-	.table {
-		position: relative;
-		min-width: 0;
-	}
-	table {
-		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-		font-size: var(--rt-body-size);
-		line-height: var(--rt-body-line);
-		font-variant-numeric: tabular-nums;
-	}
-	th,
 	td {
-		padding: var(--rt-space-3) var(--rt-space-4);
-		border-bottom: 1px solid var(--rt-line);
-		text-align: right;
-		font-weight: var(--rt-weight-regular);
-	}
-	thead th {
-		min-width: 5.5rem;
-		vertical-align: bottom;
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: var(--rt-weight-semibold);
-	}
-	thead small {
-		display: block;
-		font-size: var(--rt-meta-size);
-		font-weight: var(--rt-weight-regular);
-		color: var(--rt-ink-2);
 		white-space: nowrap;
 	}
-	.table__house {
-		position: sticky;
-		z-index: var(--rt-z-raised);
-		left: 0;
+	tfoot tr > * {
+		border-top: 1px solid var(--rt-line);
+	}
+	.frame {
+		position: relative;
 		min-width: 0;
-		padding: var(--rt-space-2) var(--rt-space-3) var(--rt-space-2) var(--rt-gutter);
-		background: var(--rt-paper);
-		text-align: left;
 	}
-	.table__house :global(.rt-button) {
-		display: block;
-		width: 10rem;
-		height: auto;
-		padding: 0;
-		white-space: normal;
-		text-align: left;
-	}
-	.table__tile {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-end;
-		box-sizing: border-box;
-		width: 10rem;
-		min-height: 5rem;
-		overflow: hidden;
-		padding: var(--rt-space-2);
-		border-radius: var(--rt-radius-card);
-		background: var(--rt-wash);
-	}
-	.table__tile img {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.table__words {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		overflow-wrap: anywhere;
-	}
-	.table__words b {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: var(--rt-weight-semibold);
-	}
-	.table__words small {
-		font-size: var(--rt-meta-size);
-		line-height: var(--rt-meta-line);
-		font-weight: var(--rt-weight-regular);
-		color: var(--rt-ink-2);
-	}
-	.table__tile--photo .table__words {
-		color: var(--rt-on-cta);
-	}
-	.table__tile--photo .table__words small {
-		color: inherit;
-	}
-	.table__tile--photo::before {
-		content: '';
-		position: absolute;
-		z-index: var(--rt-z-raised);
-		inset: 0;
-		background: linear-gradient(transparent, color-mix(in srgb, black 75%, transparent));
-	}
-	.table__tile--photo .table__words {
-		z-index: var(--rt-z-raised);
-	}
-	td :global(.rt-button) {
-		height: auto;
-		padding: 0;
-		font-weight: inherit;
-		color: inherit;
-		text-decoration: underline;
-		text-decoration-style: dotted;
-		text-underline-offset: 0.25em;
-	}
-	.table__add {
-		display: inline-block;
-		color: var(--rt-blue-text);
-		font-weight: var(--rt-weight-semibold);
-		text-decoration: none;
-	}
-	.table__add:hover {
-		text-decoration: underline;
-	}
-	.table__add:focus-visible {
-		outline: var(--rt-focus-ring);
-		outline-offset: var(--rt-focus-offset);
-	}
-	.table__tint {
-		background: color-mix(in srgb, var(--rt-blue) 8%, transparent);
-	}
-	td.table__tint {
-		font-weight: var(--rt-weight-semibold);
-	}
-	.table__tone--up {
-		color: var(--rt-up);
-	}
-	.table__tone--down {
-		color: var(--rt-error);
-	}
-	.table__card {
+	.frame__card {
 		position: absolute;
 		z-index: var(--rt-z-floating);
 		visibility: hidden;
@@ -464,16 +377,7 @@
 			inset 0 0 0 1px var(--rt-line),
 			var(--rt-shadow-lift);
 	}
-	.table__card--ready {
+	.frame__card--ready {
 		visibility: visible;
-	}
-	@media (max-width: 767px) {
-		.table__house {
-			padding-right: var(--rt-space-2);
-		}
-		.table__house :global(.rt-button),
-		.table__tile {
-			width: 7rem;
-		}
 	}
 </style>

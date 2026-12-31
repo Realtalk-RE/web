@@ -1,9 +1,11 @@
 <script>
+	import ReturnLink from '#lib/returnTo/ReturnLink.svelte';
 	import '#lib/styles/tokens.css';
 	import '#lib/styles/motion.css';
 	import { ClerkProvider } from 'svelte-clerk';
 	import Footer from '#lib/components/Footer/Footer.svelte';
 	import NewsletterSignup from '#lib/NewsletterSignup.svelte';
+	import ThemeSwitch from '#lib/ThemeSwitch.svelte';
 	import InstallApp from '#lib/InstallApp.svelte';
 	import SneakyRentalPopup from '#lib/SneakyRentalPopup.svelte';
 	import SiteDisclosure from '#lib/SiteDisclosure.svelte';
@@ -165,6 +167,7 @@
 						onswipe: (id) => goto(SECTIONS.find((section) => section.id === id).href)
 					}}
 				>
+					{#if !chromeless}<ReturnLink />{/if}
 					{@render children()}
 				</div>
 			</div>
@@ -173,6 +176,7 @@
 			<div class="app-frame__footer">
 				<NewsletterSignup />
 				<InstallApp />
+				<ThemeSwitch />
 				<Footer columns={footerColumns} legal={legalLinks} />
 				<SiteDisclosure />
 			</div>

@@ -3,32 +3,14 @@
 	import Sheet from '#lib/components/Sheet/Sheet.svelte';
 	import SheetHeader from '#lib/components/SheetHeader/SheetHeader.svelte';
 	import { lookupProperty } from '#lib/listings/data.js';
-	import { saveProperty, tidyAddress } from '#lib/calculators/savedProperties.js';
+	import { saveFound } from './addHome.js';
 
 	let { open = $bindable(false), onadded } = $props();
 
-	function fullAddress(found) {
-		const region = [found.state, found.zipCode].filter(Boolean).join(' ');
-		return tidyAddress(
-			[found.address || found.title, found.city, region].filter(Boolean).join(', ')
-		);
-	}
-
 	function addProperty(found) {
-		saveProperty({
-			address: fullAddress(found),
-			price: found.price ? String(found.price) : '',
-			rent: found.rentEstimate ? String(found.rentEstimate) : '',
-			image: found.imageUrl ?? '',
-			details: {
-				bedrooms: found.bedrooms,
-				bathrooms: found.bathrooms,
-				squareFeet: found.squareFeet,
-				propertyType: found.propertyType
-			}
-		});
+		const address = saveFound(found);
 		open = false;
-		onadded?.();
+		onadded?.(address);
 	}
 </script>
 

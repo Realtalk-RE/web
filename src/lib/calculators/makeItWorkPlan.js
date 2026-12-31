@@ -21,6 +21,12 @@ export const STR_MANAGER = 20;
 
 export const PLAN_QUESTIONS = [
 	{
+		id: 'force',
+		title: 'Can you force cash flow?',
+		subtitle: 'Something more to rent out, like a room, parking or storage.',
+		fields: [{ key: 'rent', label: 'Extra rent a month ($)', needed: true }]
+	},
+	{
 		id: 'str',
 		title: 'Are short-term rentals allowed there?',
 		subtitle: 'Check the city’s rules and the HOA first.',
@@ -65,10 +71,18 @@ export function makePlan(calculator, values, { target, yes = {}, typed = {}, off
 	const financed = 1 - Number(base.down) / 100;
 	const str = answersFor('str', typed.str);
 	const adu = answersFor('adu', typed.adu);
+	const force = answersFor('force', typed.force);
 	const strNet =
 		str.adr * NIGHTS_A_MONTH * (Math.min(100, str.occ) / 100) * (1 - STR_MANAGER / 100) - str.costs;
 
-	function build({ offer = price, eighths = 0, credit = false, useStr = false, useAdu = false }) {
+	function build({
+		offer = price,
+		eighths = 0,
+		credit = false,
+		useStr = false,
+		useAdu = false,
+		useForce = false
+	}) {
 		const loan = offer * financed;
 		const points = pointsFor(eighths);
 		const set = {};
@@ -92,35 +106,27 @@ export function makePlan(calculator, values, { target, yes = {}, typed = {}, off
 				: adu.rent;
 			cash += adu.build;
 		}
-		if (useStr || useAdu) set.rent = Math.round(rent);
+		if (useForce) rent += force.rent;
+		if (useStr || useAdu || useForce) set.rent = Math.round(rent);
 		if (cash) set.loanClosing = Math.max(0, Math.round(closingOn(loan, base) + cash));
 		const next = { ...base };
 		for (const [k, v] of Object.entries(set)) next[k] = String(v);
-		return { set, points, cost: loan * points * 0.01, earns: returns(calculator, next).cash };
+		const { cash: earns, flow } = returns(calculator, next);
+		return { set, points, cost: loan * points * 0.01, earns, flow };
 	}
 
 	const creditOn = (offer) => Math.floor((offer * SELLER_CREDIT_CAP) / 1000) * 1000;
-	const covered = (offer) => {
-		let eighths = 0;
-		while (
-			eighths < MOST_EIGHTHS &&
-			rate - (eighths + 1) / 8 >= 1 &&
-			offer * financed * pointsFor(eighths + 1) * 0.01 <= creditOn(offer)
-		)
-			eighths++;
-		return eighths;
-	};
-	const withCredit = (offer) =>
-		off.credit ? {} : { credit: creditOn(offer) > 0, eighths: covered(offer) };
+	const withCredit = (offer) => (off.credit ? {} : { credit: creditOn(offer) > 0 });
 
 	const start = build({}).earns;
 	const steps = [];
 	const notes = [];
 	const waiting = [];
 	const income = {};
+	const buydown = {};
 	let at = start;
 	const met = () => at >= target;
-	const solve = (offer) => build({ offer, ...withCredit(offer), ...income });
+	const solve = (offer) => build({ offer, ...withCredit(offer), ...buydown, ...income });
 
 	if (creditOn(price) > 0) {
 		if (off.credit) {
@@ -128,6 +134,44 @@ export function makePlan(calculator, values, { target, yes = {}, typed = {}, off
 		} else {
 			at = solve(price).earns;
 			steps.push({ id: 'credit', on: true, gain: at - start });
+		}
+	}
+
+	if (yes.force) {
+		if (force.ready) {
+			const before = at;
+			income.useForce = true;
+			at = solve(price).earns;
+			steps.push({
+				id: 'force',
+				on: true,
+				gain: at - before,
+				title: 'Force cash flow',
+				note: `${money(force.rent)} more rent a month. What it costs to set up isn’t counted.`
+			});
+		} else waiting.push('Add the extra rent and we’ll count it.');
+	}
+
+	const cuts = Array.from({ length: MOST_EIGHTHS }, (_, i) => i + 1).filter(
+		(eighths) => rate - eighths / 8 >= 1
+	);
+	if (cuts.length && financed > 0) {
+		const tried = cuts.map((eighths) => ({
+			eighths,
+			earns: build({ offer: price, ...withCredit(price), ...income, eighths }).earns
+		}));
+		const best =
+			(met() ? null : tried.find((t) => t.earns >= target)) ??
+			tried.reduce((top, t) => (t.earns > top.earns ? t : top));
+		const helps = best.earns > at;
+		if (off.buydown === false || (off.buydown == null && !met() && helps)) {
+			buydown.eighths = best.eighths;
+			steps.push({ id: 'buydown', on: true, gain: best.earns - at, title: 'Buy down the rate' });
+			at = best.earns;
+		} else {
+			steps.push({ id: 'buydown', on: false, title: 'Buy down the rate' });
+			if (off.buydown == null && !helps)
+				notes.push('Buying down the rate would lower your return at these numbers, so it’s off.');
 		}
 	}
 
@@ -207,9 +251,14 @@ export function makePlan(calculator, values, { target, yes = {}, typed = {}, off
 	if (creditStep) {
 		const credit = creditOn(offer);
 		creditStep.title = `Ask for a ${money(credit)} seller credit`;
-		creditStep.note = final.points
-			? `Spend it on ${trim(final.points)} points (${money(final.cost)}) to buy the rate down from ${trim(rate)}% to ${trim(final.set.rate)}%.${credit - final.cost >= 1 ? ` The other ${money(credit - Math.round(final.cost))} goes to closing costs.` : ''}`
-			: 'It goes to your closing costs.';
+		const owed = closingOn(offer * financed, base) + final.cost;
+		const kept = income.useStr || income.useAdu ? credit : Math.min(credit, Math.round(owed));
+		creditStep.note = `It covers part of your closing costs, so you keep ${money(kept)} more of your own cash.`;
+	}
+	const buydownStep = steps.find((s) => s.id === 'buydown' && s.on);
+	if (buydownStep) {
+		const saves = final.flow - build({ offer, ...withCredit(offer), ...income }).flow;
+		buydownStep.note = `From ${trim(rate)}% to ${trim(final.set.rate)}%. It costs ${trim(final.points)} points (${money(final.cost)}) at closing and saves about ${money(saves)} a month.`;
 	}
 	if (final.set.loanClosing != null && (income.useStr || income.useAdu))
 		notes.push(

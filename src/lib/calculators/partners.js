@@ -1,11 +1,11 @@
-import { COMPANY_NOTE, LENDING_NOTICE } from '#lib/companies.js';
+import { LENDING_NOTICE } from '#lib/companies.js';
 
 export const PARTNERS = {
 	'one-brokerage': {
 		name: 'The One Brokerage',
 		role: 'Lender',
 		logo: '/partners/one-brokerage.png',
-		note: `Competitive rates. Licensed loan officers. Tons of products. ${COMPANY_NOTE} ${LENDING_NOTICE}`,
+		note: `Competitive rates. Licensed loan officers. Tons of products. ${LENDING_NOTICE}`,
 		label: 'Talk to The One Brokerage',
 		href: 'https://www.theonebrokerage.com'
 	}

@@ -5,10 +5,16 @@
 	let bar = $state();
 	let content = $state(0);
 	let room = $state(0);
+	let more = $state(false);
 
 	function measure() {
 		content = box.scrollWidth;
 		room = box.clientWidth;
+		look();
+	}
+
+	function look() {
+		more = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
 	}
 
 	$effect(() => {
@@ -23,7 +29,7 @@
 	}
 </script>
 
-<div class="side">
+<div class="side" class:side--more={more}>
 	<div
 		bind:this={box}
 		class="side__box"
@@ -32,6 +38,7 @@
 		tabindex="0"
 		onscroll={() => {
 			onmove?.();
+			look();
 			follow(box, bar);
 		}}
 	>

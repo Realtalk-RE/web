@@ -1,0 +1,523 @@
+{
+	"id": "REB9uSdE9Zk",
+	"title": "Nothing's Selling: Renting Is Now $911/Month Cheaper Than Buying",
+	"dek": "David Greene and broker Emily Lopez discuss why renting costs less than buying, how sellers can price in a slow market, and the risk in subject-to deals.",
+	"publishedAt": "2026-11-09T17:46:14Z",
+	"image": "https://i.ytimg.com/vi/REB9uSdE9Zk/maxresdefault.jpg",
+	"apple": "https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708?i=1000800822445",
+	"summary": [
+		"Emily Lopez, a broker, contractor and investor, brings figures from a Rental Beast report on the third quarter of 2026. It puts the average three-bedroom at $2,095 a month to rent and $3,006 to buy, a gap of $911. Emily thinks that gap is making renters think twice about buying. She expects rents to rise, but says she is holding hers steady to attract and keep good tenants.",
+		"In her two markets, homes average 84 and 88 days on the market. Emily shows sellers what a buyer's monthly payment would be at their asking price and prepares them for requests to cover closing costs. She also warns against pricing from a listing that has sat unsold. David's approach is to be the best house at its price, which can mean listing well below similar homes.",
+		"Both see more owners and flippers renting out homes they cannot sell. Emily says many sellers have low payments and do not have to sell, unlike in 2008. Others bought with no money down and lack the equity to get out. David thinks the rental market could flood if too many make the same choice, and he urges building reserves.",
+		"They also discuss subject-to deals, where a buyer takes over a property while the seller's loan stays in place. David explains that a due-on-sale clause can let the lender demand payoff or foreclose. He says banks now have a reason to act, because they can lend at higher rates, and better software to find these deals. Emily says the risk falls on both seller and buyer.",
+		"David expects a split market. He thinks people who bought years ago or put 20% down will mostly be fine, while recent buyers with little equity face more risk of foreclosure."
+	],
+	"numbers": [
+		{
+			"value": "$911",
+			"label": "Monthly gap: renting a home costs less than buying one"
+		},
+		{
+			"value": "$2,095",
+			"label": "Average monthly rent for a three-bedroom, per Rental Beast"
+		},
+		{
+			"value": "$3,006",
+			"label": "Average monthly cost to buy, from the same report"
+		},
+		{
+			"value": "84 and 88 days",
+			"label": "Average time on the market in Emily's two markets"
+		},
+		{
+			"value": "84 to 20",
+			"label": "Active listings against pending sales in one of Emily's markets"
+		},
+		{
+			"value": "27 to 2",
+			"label": "Active listings against pending sales in a market David checked"
+		},
+		{
+			"value": "$7,500",
+			"label": "Example of a closing cost credit a buyer might ask a seller for"
+		},
+		{
+			"value": "20–25%",
+			"label": "Equity David says the BRRRR method keeps in the house"
+		}
+	],
+	"calculator": {
+		"id": "sell-or-keep",
+		"name": "Sell or keep",
+		"why": "Compare selling now with renting the home out until the market improves",
+		"values": {}
+	},
+	"chapters": [
+		{
+			"at": 0,
+			"label": "Intro"
+		},
+		{
+			"at": 45,
+			"label": "Why knowing every side of real estate protects you"
+		},
+		{
+			"at": 196,
+			"label": "Renting is $911/month cheaper than buying"
+		},
+		{
+			"at": 274,
+			"label": "Why landlords aren't raising rents (yet)"
+		},
+		{
+			"at": 502,
+			"label": "Buyers and tenants have the leverage now"
+		},
+		{
+			"at": 662,
+			"label": "Why this isn't 2008 for sellers"
+		},
+		{
+			"at": 764,
+			"label": "Pricing against comps from lower-rate days"
+		},
+		{
+			"at": 1007,
+			"label": "Real Take: Be the best house at your price"
+		},
+		{
+			"at": 1144,
+			"label": "Flip it or rent it?"
+		},
+		{
+			"at": 1281,
+			"label": "Lose the least: build your reserves"
+		},
+		{
+			"at": 1588,
+			"label": "The 51/49 healthy market"
+		},
+		{
+			"at": 1829,
+			"label": "Hot air balloon vs. anchor: the K-shaped market"
+		},
+		{
+			"at": 1957,
+			"label": "Are banks coming for Subject-To deals?"
+		},
+		{
+			"at": 2129,
+			"label": "The due-on-sale clause explained"
+		},
+		{
+			"at": 2244,
+			"label": "Pillars of Wealth + where to follow Emily"
+		}
+	],
+	"transcript": [
+		{
+			"speaker": "David Greene",
+			"text": "Welcome to Real Talk Real Estate. This is the David Greene Show, and we are Real Talk. And I'm joined today by real estate broker, contractor, investor, businesswoman, Emily Lopez. And we're talking about what the heck is going on in the world of real estate today. Emily, thank you for joining me."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Thanks for having me."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "I've often thought, I don't think I've ever shared this, but you're the female version of me. we we learn one element of real estate investing, get exposed to another one, and we go, well then I think I could go do that too better than the person that does it. And the next thing you're doing a million different things and spread really thin and maybe not doing them well. You're probably doing them well, but I don't think I always do it well. Have you ever thought that that you're just cut from a different cloth because you're involved in so many different components of this?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Okay. So I think it's important if you're in an arena of business to at least have general knowledge of all the things surrounding it. You can't always have a business or a piece in all of those things because you spread too thin and you can't do a million things unless you're really good at creating systems and hiring and all of that. But if you are gonna be in a venue of business, if you're a realtor, you need to have basic knowledge of homes. You need to have basic knowledge of lending, you need to have basic knowledge of all these principles. Because if you're the point of contact for your client, you're the one they're most comfortable with, and they're gonna come and ask you if they don't wanna call their lender, if they don't wanna call their home inspector."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "And if you're not comb if you're not having a general level of knowledge, you're disservicing your client. I also think that if you're an investor, Contractors and lenders and all these professional services, they know if you don't know and you're gonna be taken advantage of. And so if you have at least a base level of knowledge, it protects you from being kind of having the wool pulled over on your eyes."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, that is a great explanation. It's how I got exposed. I was a real estate investor. Well, then I got tired of all my friends asking me about questions with their agents. So I became an agent and I helped them. And then I got tired of explaining to my clients about the loan because the loan officer didn't do it. So then I started a mortgage company. And then at every level, I just got exposed to, well, the property managers are stealing from us. So I'll start a short-term rental property management company. So that doesn't happen. That's how I got exposed to all these different things."
+		},
+		{
+			"speaker": "",
+			"text": "So we are very blessed to have you sharing your overall knowledge of real estate. You're also very articulate. Can you remind me, just so everyone that wants to follow you where they can go for your YouTube channel before we get into this?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Yeah, so I have two. I have one that's really construction-based if you're an investor fixing up a lot of your own stuff. That one's at you can DIY Home, and it's just all the fixes I'm doing on my own flips and my own rental properties or for friends that are in a bind. And then I have at Emily A. Lopez, and I do a lot of live streaming about real estate, just what I have going on investment-wise with some of my other investor friends."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "All right, awesome. Let's get into this thing. So you got some information via an email that had to do with the ratio of owning a home and the affordability and renting. let's talk about what that was and then we'll get into how we think this is gonna affect the housing market."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Sure. So I got this email this week and just to reference where the stats are coming from, so this was from Rental Beast, and they're referencing the quarter three twenty twenty-six National Rental Market Report. And A lot of the conversations I'm hearing from my investor friends, I think, are showing up in this email. And so they're talking about single family friend or single family homes. And the monthly premium to rent versus own, it's up from quarter two. So the average monthly cost on a three-bedroom to rent is $2095. To buy, it's $3,006. So it is $911 cheaper a month to rent a home than it is to buy a home."
+		},
+		{
+			"speaker": "",
+			"text": "So when we're thinking"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "ahead."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "about interest rates going up and maybe going up again and how that affects what you can get for what you qualify for in your debt to income ratio, I think that renters are going, this is cheaper to rent. than this is to buy. And so they're really thinking twice about buying right now even more. And I think we're seeing the impact of that."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Now you would think logically if prices are going up, well, I shouldn't say prices are going up, the prices are staying the same, affordability is going down, that rents would also increase along with that, so that it was roughly the same. But it looks like landlords are not increasing their rents. You have any idea why rents are not going up?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "I think they will. I don't think that things happen immediately. And so as there becomes more of a demand for people renting and less people are choosing to buy, some of these buyers, potential buyers and renters, are still making that decision process. So I have people who look at houses, they qualify to buy, they think they're going to, they go look at 10, 15, 20 houses, they don't like what they see, and they go, you know what, we're gonna rent for a while because we don't like what our money gets us. And so those. decisions are still trickling as interest rates rise, they're gonna trickle more."
+		},
+		{
+			"speaker": "",
+			"text": "Then we're gonna have the comps for higher rent. It's just like appraisals when they build and they go up. You're gonna have the comps for higher rent and rents will rise. I think it's happening right now."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Okay. Do you think that the economy is in a position where tenants could afford to pay higher rents with all of the inflation going on with everything else?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Think you're gonna have the landlords that try to push it. And technically, if you say, Okay, a lot of landlords say we want you to make three times a month what the rent is, or they have a parameter, someone might qualify, but you don't understand how hard things are for people across the board. So, what I'm trying to do with my rentals is I'm not raising them, I'm keeping them in line, and I go, wow, my twenty two hundred dollar a month rental is really nice compared to that one. Mine's gonna rent in two seconds, and I can pick the cream of the crop of qualified renters."
+		},
+		{
+			"speaker": "",
+			"text": "So I'm not trying to get more. I'm just trying to get a good renter in there. If I set you up to fail and you can't pay or I'm constantly having to track you down, that becomes my problem. So I think we're gonna have more people renting. I'm not gonna raise my rents. I'm just gonna be pickier and pick the best option as a landlord for me."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "You bring up a good point there because wealth comes in different forms. $800 a month in cash flow is not all equal. If it's $800 a month of headaches versus $800 a month of ease, in some cases, $700 a month of ease is worth more than $800 in headaches. And so spreadsheets typically only show the money coming in, but experienced people understand sometimes it's worth it to have a business or a property or a plan that you enjoy doing or that goes smoothly. And in our world, that means finding the tenant that has the best cash. character and it's gonna make your life a lot easier."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Yeah, and also I think if you're at the tip top for what your property is, I always think about having a tenant who is really grateful for what they have for what they're paying versus they're there because they had to find something and they're always gonna be looking for something better, maybe something bigger or something"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Mm."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "for their money. They get more for their money. If they go, wow, this is the nicest house and the best space for this price point until I determine I'm gonna go buy or maybe I move for work. I want them to think I can't get better for what I'm paying. She fixes stuff, she's a good landlord. And so if they stay longer, it also costs you less money in vacancy and turnover. And even if someone takes care of it, there's wear and tear, there's minor repairs. I want them to want to stay longer. And so if I'm not constantly raising rent, if I'm not constantly making things harder for them, I want them to stay as well and make it worth them picking my spot long term."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah. And that's really the principle behind what we're doing as real estate investors. We talk about the math, but for years we haven't covered why. When you're flipping a house, you're just trying to give the best home for the price point you listed at. That's the house that sells. When you get a rental, you're trying to give them the best rental option at the rent that you're asking for every month. Now, for the last 10 years, we've had such a shortage of supply that you didn't have to be very good at that principle to still win. You could get by. By putting out kind of a crappy product as a flip or a crappy product as a rental."
+		},
+		{
+			"speaker": "",
+			"text": "Investors would sort of brag about this. I just go to Home Depot and I use the same tile every time. I don't even think about it. Well, there was such a demand for housing that we got away with that. I feel like the scales are tipping more to a little bit of balance. Buyers and tenants have more leverage than they ever did before when landlords and sellers were kind of ruling the market. What's your take on that?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "You're you're a hundred percent right, especially with flipping, because when interest rates were low, each buying pool became larger. And so the people that could afford something they could have never qualified for before with this debt to income ratio they fell within, artificially almost because of interest rates. I mean, in my market, and this is not indicative of every market, in my market, once you get five hundred thousand and up, that's an expensive house. I'm in a pretty small town. And so people that could afford a five hundred thousand dollar house Never before would have been able to afford that. So people were buying them like hotcakes because they knew we got to do it while this is our interest rate."
+		},
+		{
+			"speaker": "",
+			"text": "I will write an offer now for somebody on a $350,000 house and their payment is like the same as when I was writing offers on $500,000 houses a couple years ago. And so the pool of buyers and each budget shifted, and now it's shifting really far the other way when we're getting above seven in interest rates. The other thing I'm seeing with buyers is when they were only looking at the monthly payment. They weren't looking at the total amount they're paying. They had wiggle room for if my water heater goes out or if I need to make a repair in my monthly budget. I have money to do that."
+		},
+		{
+			"speaker": "",
+			"text": "And now buyers are really leveraged to where if anything goes wrong, they can't replace a roof, they can't replace a furnace, and so they're very nervous to commit to something at the top of their budget, which is already really not what they want right now. But on top of that, they're using all their reserves. So they're asking for way more on that inspection list and way more in repairs because they're really nervous about all those things that might come up that they don't have the money to fix."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That's a great point. And we've discussed how the market has shifted and there's more leverage in the hands of the tenants and the buyers. my question is, is it gonna get worse? Is it gonna settle where we are now? Or do you think we could be heading to a market where buyers and tenants have almost all the leverage and sellers and landlords have to give out massive concessions to get them?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "answer them separately. I think with the selling side, this is weird because if you remember 2008 and around that period when the market really went downhill. A lot of those sellers had to sell. They had subprime loans, they had debt that was not at fixed rates, they maybe bought multiple properties in risky loan scenarios, and they were gonna lose their houses if they didn't sell them. A lot of the sellers I'm seeing in the market, even though they maybe bought high. They have a really good interest rate so that monthly payment is small, going back to not the full dollar amount, but what the their budget allows monthly and they don't want to realize a loss because their neighbor's house sold for whatever it sold for."
+		},
+		{
+			"speaker": "",
+			"text": "And so they go, well, if I can't sell it, I'm not going to. I have people that can, they'll move for work and maybe they'll rent, maybe they can afford to buy another home and rent the house out here or just sit on it because the monthly payment is really low. And so it's not the same situation. Some people are getting divorces, they have to buy a house somewhere else, they have to sell. But you have these sellers that they don't really have to sell because their monthly payment is so low, because they have a 2.875 interest rate. So it's a little bit different than it was back then."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yes, very solid point. You mentioned how sellers tend to price their home on comparable sales. But what do you do when the comparable sale had a five percent interest rate and today's a seven and a half? That's not the same value that you're getting for the house. But the number it sold for is the same. Do you think that there's an adjustment that sellers need to make when they're looking at a comp that sold for 600,000, but the interest rate was two and a half points less?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "One thing I'm doing with almost all of my sellers when we go to list a house, because in my market, so I wrote this down, average days on the market in the two markets I work in are 84 and 88 days. So we've had a big slow in sales. Yeah. So and median are 64 and 68. And so what I'm doing is emotionally, that's difficult for them because they saw, three years ago their neighbor's house sell. They listed it, and there's cars and showings and agents. And we're listing houses. I'm talking to all the realtors in my area. That do a lot of business. And sometimes they're getting one and two showings a month."
+		},
+		{
+			"speaker": "",
+			"text": "And so it is really adjusting. The other thing I'm doing, I'm explaining the realities of the market to my sellers and the differences so they understand the numbers, not just how they feel about the numbers. I am doing a I have an app on my phone that shows estimated mortgage payments. I'm showing them with what they're asking for their house, what a buyer's monthly payment is going to be in today's current market conditions. And every time I've done Done that, the seller goes, my gosh, that's crazy. And so they understand where the buyers in the market are coming from because it's probably very different than when they were buyers in the market."
+		},
+		{
+			"speaker": "",
+			"text": "And then they can make that adjustment and see the realities of what buyers are looking at. I think it helps them realize the shift that we're seeing."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That's wise approach because the point you're making is when the person who's your seller got the house, they were a buyer. And they were buying at a time when they had no leverage and they probably felt like they got screwed over a little bit. So it would be normal that they would carry that thinking into the scenario and say, well, now I'm the seller. So now they're getting screwed like I did. But that's not the case. We're in a different market. So they have to accept you have you didn't have the leverage then and now the tides have turned and you don't have the leverage now."
+		},
+		{
+			"speaker": "",
+			"text": "You have to play to the other side. Is that something you think that agents need to be taking more serious when having conversations? With their sellers today."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "It's just preparing your sellers for the reality. Another example is in my market, even when things were crazy, it's very common for a buyer to ask a seller to pay their closing costs. And a lot of that is we have a lot of first time home buyer, rural development, no money down loans. So we have buyers who it's the difference of them buying your house and not. They're not trying to negotiate with you. They literally don't have the cash. And so if you won't pay their closing costs, they have to find a seller that will. And so I always prepare my sellers for that. I kind of have the statistics on, you know, the last 20 houses that sold, this many sellers paid closing costs, this many buyers asked for closing costs."
+		},
+		{
+			"speaker": "",
+			"text": "Because if they're not prepared for that and someone asks, them for a $7,500 credit, they're gonna be pissed. And so I always tell them from the beginning, you don't have to pay this, but here's the market, here's how often it is they're gonna ask, and here's the expectation and why. If you don't prepare them for that, they feel blindsided when they actually get that estimate sheet with an offer. So I'm giving"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "an estimate sheet when we list and we make our strategy, which I think every agent should be doing, preparing the sellers for the reality of the market. Because I've also had times where I do that and a seller goes, I can't I can't sell my house. I don't have enough equity, but I can rent it because of my monthly payment. And so I literally, unless I bring $20,000 to closing, I can't get out from under my house. And then they make the decision, do I want to get a small bank loan to get out from under it and just cut my losses? Or do I want to rent it for a couple of years?"
+		},
+		{
+			"speaker": "",
+			"text": "And it's our job to give them all that information before we start. So we're not figuring this out at the 11th hour."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, real take here. I've always thought that the best way to price a home is to look at the price point you want to sell at and make sure you have the best home in that price point. And if you're too expensive, you either drop your price point down to where you're at a price price point, you're the best house, or you improve your property to get up to the price point. And if the cost of improving the property is not worth what you get out of it, then there's your answer. You don't take that road. I'm selling a couple of my houses right now, and that's exactly what I do."
+		},
+		{
+			"speaker": "",
+			"text": "Do. I look at all the other comps and I see they're all priced within this little kind of pocket that's very similar because every agent ran the same RTR report and brought it to the seller, and they said, the computer says you should list here. And every seller said, Let's just see what happens. And you and I know exactly what's going to happen. The buyers go look at the houses, nothing stands out over any of the others, and nothing happens. Well, I just price significantly below where everybody else is because I don't have a lot of leverage as a seller. And so if you're looking Looking at homes, mine stands out as way bigger, way nicer, way better upgraded, better location than the other properties in its price point."
+		},
+		{
+			"speaker": "",
+			"text": "That's what they're comparing my house to all the other houses. And I think sellers often just get confused with this. They don't understand a buyer's going and look at five houses in one day, not just yours. They're not asking themselves, do I like your house? They're asking themselves of all the houses I saw. Which one do I like the most? And there's your your quick tip for today's show is if you take this approach, you can sell a house when everybody else is not. And they're just sitting on the market. Now, anything you want to add on that before we move on to the next talking point?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "only thing I would say and this is a misconception I see when I talk to sellers a lot is they go, Well my neighbor's house or this house down the block is priced at this Well, yeah, but that's been on the market for 240 days. You can't comp"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "to an active property that's not selling because the market"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "has shown us we're not accepting that house at this price. So that shows us we need to be below this. And now we need to figure out how much more below. Now, maybe, maybe if theirs isn't in great shape, and like you said, yours is bigger, better, more updated, then we can price at that price. But if you're the same and they're not selling, you won't either. So you also need to look at how long what you're trying to comp to has been sitting."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Great point. We've got a second real take for the day. All right, next point here. You have mentioned that sellers are having a hard time selling their homes. I think that's a great point. But not every seller is a live-in owner. Some of these sellers are flippers. They bought a house, they fixed it up, they're putting it on the market. It's sitting, they can't sell. You had mentioned that some of your owners that live in the house are deciding maybe I can't sell it, I should rent it. Walk us through what you see happening, because you're also a house flipper. in the flip market, do we are we gonna be seeing a lot of flips that now hit the rental market?"
+		},
+		{
+			"speaker": "",
+			"text": "Or do you think that they're just gonna have to price them lower to flip them?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "I think there's a lot of things that come into play. I have friends who are investors and I fall into this camp and they are flippers and they invest in long-term rentals. Then you have people that are only flippers and they don't want to play the rental game. So they might say, you know what, I'm gonna get to where I'm gonna get. Some days you win, some days you lose. They wanna get rid of them. But for the investors that invest in flips and also invest in rental property, I think we're starting to hear those conversations of, okay, if it sits for a certain amount of time, do I make the decision to rent this property?"
+		},
+		{
+			"speaker": "",
+			"text": "Especially as more people are seeking out rental properties at higher rates. Or we're gonna have an influx of renters looking to rent. It's a conversation to be had, but there's a lot of factors. Do I have short-term debt on a flip? Can I get long-term debt on this flip? You might not be able to, depending on your situation, get a long-term loan on it. If you can get a long-term loan, is it a flip that you could cash flow come out even, hold on to for a while? Because some of your projects might be project that there is no way that you could rent that for that rate with what you've put into it."
+		},
+		{
+			"speaker": "",
+			"text": "So I think there's a lot of pieces to think about. But as we let these houses sit on the market longer and longer, if you're doing hard money loans and you could convert it, what are you paying every month and holding costs on that property that's eating away at a potential profit where you could rent there's so many pieces. Do you rent it and they trash it? But these are all considerations that these investors are thinking of when they decide what route they're gonna go."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, and I've noticed in the last decade of a really hot economy, lots of money. I I talk about quantitative easing all the time. I think people listen to it and they keep wondering why I use these big words. Just meant that the government made money out of nowhere that fueled the economy and it wasn't really organic or real wealth that should have been made. We got used to this idea that do I want option A or option B? They both are good, but which one's better? We are slipping into an environment or we've maybe been in one that the question isn't which is making me the most money, it's which will lose me the least."
+		},
+		{
+			"speaker": "",
+			"text": "That that is a valid thing people need to think about. If this does happen, flips sit on the market without selling. People put their house on the market that was a rental and they don't want to anymore. Short-term rentals start hitting the market because they can't keep up. There's not enough tenant demand. Airbnb squeezes everybody to where they don't want to be. A host anymore, and developers keep building homes. What you'll find is supply will greatly outpace demand. Many people will do what you said, Emily, and they'll Okay, I'm gonna make it a rental property. Now the rental market gets flooded with options. Now the buyers don't have to buy at all because they say, Well, if I wait, prices will come down."
+		},
+		{
+			"speaker": "",
+			"text": "The tenants can kind of say the same thing, and we may find ourselves in like a stagnant. cesspool of frozen non-movement where you're making a mortgage payment every single month and there's no income coming in to help you make it. So that's today's real warning is now is probably a time to build your reserves up as much as you can because if what we're talking about does happen, you may not have any options. Thoughts on that."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "I think that's why maybe when some flippers decide, okay, if I have this property That I leveraged a portion of and I put some of my own capital into. Maybe it's a down payment, maybe it's part of the rehab. If I just get out, I at least have my capital injection back. And I think some people are thinking about, like you said, not necessarily what's my profit now, but what kind of reserves do I want to or need to have going into this scenario where things might not be good and we don't know how long, but I need to have reserves because if my renters don't pay, if my My other properties don't sell."
+		},
+		{
+			"speaker": "",
+			"text": "If I'm in a state where if my renters don't pay, it takes me a long time to deal with them legally versus I'm in a landlord-friendly state, then you might need to have even more reserves. And so if you have that flip that has capital that you can't pull, because right before Burr was such a beautiful thing, but now with high interest rates, some properties, it just doesn't make sense. Maybe"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "you just want to sell, get whatever cash you can out and start building that reserve bank. And I think people are starting to think that way if they had a lot of money out. how can I hold some of those funds closer and kind of like white knuckle through whatever's gonna happen in the market because we don't know how long it's gonna be tougher and how long this will last."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yes. Yeah, and then you have to think if you're gonna sell, who you're gonna sell to? You need a buyer. And if you're trying to get every last dime out of that property, you can, what you'll find is you don't sell it at all. Several of the markets that I've been looking at selling homes, I've looked at a compare-to-market analysis and I see 27 active listings, two pending listings."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Mm-hmm."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "And I just go, there's nobody buying houses in this market. If I'm going to sell, I gotta massively undercut the other listings when every other seller typically has an agent that doesn't want to do what you do and explain the reality of the situation, or they just overpower their agent who doesn't want to lose the listing. And they go, well, let's just price it high and see what happens. My take on today's show is we know what's gonna happen. You're gonna look like every other house that is just like your house. And unless that person happens to love the color of Travertine that you picked out because you're a creative genius, it's gonna sit there and it's not going to sell."
+		},
+		{
+			"speaker": "",
+			"text": "So for some people, it may make sense to take what they feel is a loss to get out and get that money out of equity and put it into reserves to weather the storm that I think that we have coming. If you've already got a lot of money in reserves, you're sort of in a luxury situation. You can leave an inequity in the house. You can write out the storm with the energy inside of the home. And then it'll start appreciating when we get to the other side."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Yeah, and like you were saying, so I pulled just for my market before we started today. I have two markets I work in. There are 84 active properties and 20 pending in one market. And then the other one, there's 44 active and 10 pending. And so it's it's it's unbalanced. There's so much of a supply. Buyers can be picky. If that seller's not willing to play ball, I can't tell you how many sellers I have. Well, I guess buyers who are working with sellers where they ask for a concession on repairs, buyers are walking away like ever before. If you don't give them what they want, they have another house that they like second best."
+		},
+		{
+			"speaker": "",
+			"text": "They go try with that one. And I am seeing so many more buyers being willing to say you than I have in a very long time."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yes, that's a solid point. Buyers know they have leverage and they have to be this way because rates are so high. If they can get qualified and they're willing to buy, they're the prize. We're all chasing after that buyer. And there's another component we haven't talked about today, but I've often taught about this when the market was really hot. The ideal real estate market is very close to equilibrium where you have seller demand and buyer demand that are roughly the same. We've had sellers with way more demand than buyers for the last decade. And so we just got used to prices always go up, multiple offers come in, over-asking prices."
+		},
+		{
+			"speaker": "",
+			"text": "In California, you would just waive your inspection contingency. There wasn't one. I would just buy the inspection contingency and give it to the buyer and be like, well, you're not getting one. So here's a $700 gift. That's what you got. That's what you have to work with. In a healthy market, they're almost 50-50, but not quite. They still need to be 51% in favor of the seller and 49% in favor of the buyer. And here's why. Buyers naturally have apprehension about moving forward. Not every buyer has bought a house before, and those that have probably bought it seven or eight years ago. So they feel fear."
+		},
+		{
+			"speaker": "",
+			"text": "The inspections, the appraisals, the loan process, the unknown. Buyers won't move forward, they'll back out of deals unless they have a little bit of urgency that if I don't buy it, somebody else will. And that's why the healthiest market has a little bit of inflation, a little bit of demand on behalf of the seller, a little bit of urgency that the buyer has to feel. When we've moved to where the it's The other way, the buyers don't have urgency, and the sellers do, you can still make transactions happen at a lower rate. But the danger is it turns into a slide where the buyers start to go, I'm not buying anything."
+		},
+		{
+			"speaker": "",
+			"text": "If I wait, the prices are gonna plummet. And then you hear all the gurus online saying, Don't catch a falling knife, and all this advice comes out, the market freezes. What that does is it forces sellers to cut their prices, like buyers have controlled the market at that point by not. buying. Do you see, at least where you are, any signs that we might be heading towards this free fall where the buyers all say we're not going to buy as a collective group. We're going to wait for the sellers to be forced to drop prices, kind of like we saw in 2010."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "think in my market I think there are subsets, right? So there's people"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "that just ha there are always these situations and sometimes these are the properties that I buy as an investor. Somebody will come to me and say, hey, I want to sell this house and we'll talk about strategy and the market. And like I have one I just bought. I said, listen, if you sell this, you can probably make more, but you need to do some of these things. And they just were in a position where they wouldn't, couldn't they need it and and I said I gotta be a lot lower because I'm an investor. The market is shifting. I don't know how much."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "And so they elected for the sure thing for me no appraisal, no contingencies, quick close, then to put it on the market, have all the maybes, and they sold it at a depressed price, but they had the equity where they were able to do that. So in my market, there's a lot of people, and and again, not to harp on back to 2008, but there were a lot of people that bought with those no money down loans. It's basically like a VA loan. I mean, in that when you buy, you have financed more. more than you bought the property for. And so it takes you some time to have equity because it's a no money down loan."
+		},
+		{
+			"speaker": "",
+			"text": "And so there are sellers who they cannot lower their prices. And so they rent those properties. So when I was doing property management maybe seven years ago, there were people still renting properties out that they had rented from that 2008 period when they couldn't sell them, but then they rented them and they didn't have the money to put into them. And the properties got ran into the ground because they moved out of state. They just got a manager, the properties didn't get maintained. And then the market finally came back up enough where they could get rid of them. They had enough equity and they could get from under them."
+		},
+		{
+			"speaker": "",
+			"text": "So in my market, having so many no money down loans, unless somebody has a little bit of cash, which is usually not a person who did a no money down loan, they can't get out from under that house. They got to rent it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, here's another real take for ya. In an appreciating market, a home is an asset that acts like a hot air balloon. It goes up in value, it makes you money via equity. In a bad market, a home is an asset that doesn't behave an asset, it behaves like a liability, and it's like an anchor that goes down. In 2010, when no one was buying houses, nobody saw a house as an investment. They saw it as a mortgage that you were forced to make every single month. It's a weird psychological shift that happens, but no one's Excited about the color of the cabinets in the backyard."
+		},
+		{
+			"speaker": "",
+			"text": "All that everyone saw was that's $2,700 a month that's coming out of my bank account that I don't have, and that's why they all dumped it off as a foreclosure. They were cutting off the anchor, and that's what they had to do. Now, most people listening to us today don't remember that, they've only seen houses acting as a hot air balloon. We are probably going to see a Like a K-shaped market where if you bought your house five, six, seven years ago or you put 20% down, or a combination of the two, you have the equity that you can sell it at the price you need to."
+		},
+		{
+			"speaker": "",
+			"text": "And even though you technically lost money, you've cut the anchor. Okay. And then you have other people, the USDA loans that you mentioned a little while ago, the FHA loans, the VA loans, or that bought in the last two years that do not have equity. Those people are either gonna hold on to the anchor. bleed every month or they're gonna give it back as a foreclosure. So I don't think we're gonna see what we saw in 2010 when it was like a ticking time bomb of loans that all went off across the country everywhere. Every conventional loan exploded and so the whole housing market came down."
+		},
+		{
+			"speaker": "",
+			"text": "I think you're gonna see the people that bought a long time ago are okay. The people that bought recently or bought with low money down or no money down options are forced to foreclose. And the people who have the credit and have the money will probably be able to buy those foreclosures at a really good price. And I might include the sub two group in that secondary group because they don't have the equity. Do you think I'm missing anything there or do you think that's pretty accurate?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Do you think there's gonna be a point where these banks start to be more aggressive about the sub two because there's all these interest rates that are low? They don't want those low interest rates. So is there a point where somebody goes, hey, we're gonna track all these down and we're gonna start going after all these people? I know they don't want a lot of foreclosures at once, but they also would rather loan at seven than three. And is there a point where they say, Hey, come on."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, they already are. When it was taken off, it got so much traction because the house is affordable at 3%, but it's not at six. AI had not developed to the point it has now. That came out of nowhere. And these large language models can easily scrape databases and find that's a high likelihood of a sub-2 deal when they see that the The title has changed hands, but the lien wasn't paid off. It's still there. So you already have banks that are chasing these people down. And you made a great point as to the motivation of the bank. If the bank lent the money at 3% and they can lend it today at 8%, they want to get that principal back to lend it out at almost three times the interest rate."
+		},
+		{
+			"speaker": "",
+			"text": "If sub two deals were done at 9% and today they're at three, the bank probably looks the other way. They're like, yeah, we know you did it, but we don't care. We don't want that. We like collecting our Or 9%. So in this ironic twist of fate, the very reasons people were incentivized to go sub two so hard became the worst thing that could have happened because now the bank's incentivized for the same reason to get the money back. And now the bank has the tools to do it. So I'm seeing a lot of these deals blow up. And so the owners of that new property that are that wrapped the mortgage, they're desperately trying to sell it to pay it off, and there's no one to buy it."
+		},
+		{
+			"speaker": "",
+			"text": "And they can't cut their prices because they got them with no money. It's crazy how these like the principles that everybody wants to avoid save up your money, live beneath your means, have enough money in reserves, put a good amount of money down on the house. Even the BRRRR method still forces you to keep 20 to 25% of equity in the house. You'd be safe if you burr. Sub two goes, you don't have to do any of that. Just take steroids and you can get big muscles the easy way. Those are the same things that are causing it to implode. So I'm looking at it thinking that's That's probably gonna be like a weight that falls on this side of the equation that might trigger another housing, I don't want to say collapse, but calamity, I think I'd say."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Will you from the loan perspective, because I don't think people understand this, I have people call me all the time and they say, I got this letter in the mail and someone wants to take over my mortgage, and they don't understand that there's probably a clause in their mortgage that says, Hey, you're not allowed to do this. Here's what can happen. So for people that don't know, because you have more knowledge in the lending space, explain like, hey, if you do this, we can say your notes do and and what the risk is."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, so the gist of it is that's a great question. When you apply for a loan, the bank is underwriting you to give the loan to. That's why you supply all your paperwork. That's why the loan officer is annoying when they're always asking for new stuff. And we have to do all the work at the mortgage company of making sure that you apply for the loan, whether it's a DSCR ratio or it's a conventional loan that's done on your debt-to-income ratio. Well, when the bank feels comfortable giving the loan to you, Emily, it's because they've underwritten you. If you then sell That property to somebody else who assumes your mortgage, the bank has not underwritten that person."
+		},
+		{
+			"speaker": "",
+			"text": "So they include what's called a due-on-sale clause that says, if for some reason you sell this property but don't pay off the mortgage, we have the right to say we're gonna foreclose and take back the property and sell it to get our money back because we don't know who you sold it to. We didn't underwrite that person. Savvy people understand this is a part of it, but I don't know that everyone does, they just think I'm getting a three. percent interest rate, how could that ever be bad? And it wasn't a legit fear that banks would do that because they didn't have the means to do it and they didn't have the motivation to do it."
+		},
+		{
+			"speaker": "",
+			"text": "But with large language models and interest rates they can lend that money at that are higher, they now have both"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "I I just think some people don't understand. understand and there's all it's it seems too good to be true and it can be really problematic if you get caught. For both the seller and the buyer. Who think something was locked in. It creates a problem for both the seller and buyer, then if you're tied to that property and you can't get out of it. And so it's just really risky and people don't understand the ins and outs. And if you do, and maybe you have the money, maybe you went sub two, but you have the money where if this falls apart, I can just buy it and realize it, then you're fine when that acceleration clause gets called."
+		},
+		{
+			"speaker": "",
+			"text": "But if you're just putting all your A's in this basket and you don't understand"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Mm."
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "what can happen, it is so dangerous."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, great point. Go check out Pillars of Wealth, the book I wrote that teaches you how to focus on getting better at making money, getting better at saving money, and then investing the difference so that you have a well-balanced approach to wealth building instead of only focusing on the investing component and ignoring the process of building a business and being a good worker and living beneath your means and being able to save money. Cause those people that have saved money and have reserves and they're making money still, because they have money coming in, they will survive what this drought that I'm talking about I think is coming will look like."
+		},
+		{
+			"speaker": "",
+			"text": "The people that don't do the two and they only bought houses using sub two, low money down, borrowed money from other people, OPM, kind of the people that brag about how, I don't have to do it your way. I figured out the cheat code. I don't think they survived the drought. Their roots aren't deep enough. Emily, thank you for joining me today. This been fascinating and for messaging me with this info. You're like my favorite news source right now. If people want to follow you or learn more about you, where can they go?"
+		},
+		{
+			"speaker": "Emily Lopez",
+			"text": "Instagram at Emily dot a Lopez and then YouTube at Emily A. Lopez as well."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Make sure you guys go give her a follow and let us know in the comments that you appreciate Emily because I am sick as a dog and she's helping me with gathering the information that I like to bring to everybody while I am out of it. If you guys don't mind, please make sure that you hit the like button, smash it like you're the incredible Hulk, give the show a follow, and let us know in the comments what you thought about this. Go give Emily a follow and make sure that you pay attention for the notification the next time we go live at Real Talk Real Estate."
+		},
+		{
+			"speaker": "",
+			"text": "We'll see you guys next week."
+		}
+	]
+}

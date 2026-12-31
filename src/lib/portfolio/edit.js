@@ -1,15 +1,14 @@
-const PROFILE_PATH = '/me/profile';
-export const DOORS_HREF = `${PROFILE_PATH}?tab=doors`;
+export const DOORS_HREF = '/portfolio';
 const FROM_DOOR = 'door';
 export const VALUE_FIELD = 'value';
 
 export const doorPath = (id) => `/doors/${encodeURIComponent(id)}`;
 
 export function editPath(id, { from, field } = {}) {
-	const params = new URLSearchParams({ tab: 'doors', edit: id });
+	const params = new URLSearchParams({ edit: id });
 	if (from) params.set('from', from);
 	if (field) params.set('field', field);
-	return `${PROFILE_PATH}?${params}`;
+	return `${DOORS_HREF}?${params}`;
 }
 
 export function returnPath(params) {

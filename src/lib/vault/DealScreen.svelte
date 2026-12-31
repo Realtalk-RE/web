@@ -292,7 +292,7 @@
 	async function close() {
 		closing = true;
 		await closeDeal(deal, ctx.auth.userId);
-		goto('/me/profile?tab=doors');
+		goto('/portfolio');
 	}
 
 	function pass() {
@@ -336,7 +336,7 @@
 				<div class="deal__line">
 					<span>{track.summary || 'Saved to your Watchlist'}</span>
 					{#if deal.stage === 'vault'}
-						<Button variant="tint" size="compact" href="/me/profile?tab=doors"
+						<Button variant="tint" size="compact" href="/portfolio"
 							>Closed · see it in My doors</Button
 						>
 					{:else}

@@ -1,14 +1,15 @@
 export const SHOWS = [
+	{ id: 'real-talking', name: 'Real Talking', logo: '/shows/real-talking-white.webp' },
 	{ id: 'david-greene-show', name: 'The David Greene Show' },
 	{
 		id: 'real-talk-real-estate',
 		name: 'Real Talk Real Estate',
-		logo: '/shows/real-talk-real-estate-white.webp'
+		logo: '/shows/real-talk-real-estate-white.webp',
+		brand: true
 	},
 	{ id: 'mortgage-monday', name: 'Mortgage Monday', logo: '/shows/mortgage-monday-white.webp' },
 	{ id: 'finance-friday', name: 'Finance Friday', logo: '/shows/finance-friday-white.webp' },
 	{ id: 'seeing-greene', name: 'Seeing Greene', logo: '/shows/seeing-greene-white.webp' },
-	{ id: 'real-talking', name: 'Real Talking', logo: '/shows/real-talking-white.webp' },
 	{
 		id: 'deal-deep-dives',
 		name: 'Deal Deep Dives',
@@ -29,7 +30,9 @@ export const SHOWS = [
 	}
 ];
 
-export const LOGO_SHOWS = SHOWS.filter((show) => show.logo);
+export const LOGO_SHOWS = SHOWS.filter((show) => show.logo && !show.brand);
+
+export const BRAND_LOGO = SHOWS.find((show) => show.brand);
 
 export const logoShow = (id) => SHOWS.find((show) => show.id === id) ?? null;
 

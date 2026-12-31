@@ -1,0 +1,219 @@
+{
+	"id": "yuotQ-4dS1I",
+	"title": "The Housing Market Is Frozen (And It's Not What You Think)",
+	"dek": "David Greene explains why home sales are frozen while prices hold, how jobs drive housing, and which job markets he likes going into 2027.",
+	"publishedAt": "2026-12-03T13:46:54Z",
+	"image": "https://i.ytimg.com/vi/yuotQ-4dS1I/maxresdefault.jpg",
+	"apple": "https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708?i=1000805467919",
+	"summary": [
+		"David Greene looks at how jobs and housing have moved together over the past few decades. His short version is that interest rates decide how many houses sell, while jobs decide what they sell for. He points to the 1990s and 2021 as times when strong hiring lined up with fast sales and rising prices.",
+		"He then covers the bad years. When Paul Volcker's Fed pushed rates up in the early 1980s, sales fell hard but national prices stayed fairly stable, which David puts down to many owners keeping their jobs. Houston's 1986 oil bust is his warning about towns that lean on one industry. In the Great Recession, he says, people lost jobs and had to sell when few could buy.",
+		"David thinks today's market is stuck in between. In his view the economy is too hot for lower rates, but not weak enough to force owners to sell. He says sales have dropped to their slowest since 2010 while most metros still report higher prices.",
+		"For 2027 he likes Phoenix, Raleigh, Charlotte, Salt Lake City and Columbus, with the suburbs of Dallas and Houston as a dark horse. He looks for places with several industries, and he expects health care, power, data centers and cybersecurity to keep hiring.",
+		"His preferred strategy is house hacking: buy a home with a low down payment, live in part of it, rent out the rest, then move and repeat. David thinks renters who cannot afford to buy yet will be a strong tenant base. He also reminds listeners that the national market teaches principles, but the local market controls how a property performs."
+	],
+	"numbers": [
+		{
+			"value": "3.75 million",
+			"label": "Existing home sales in October, the slowest since 2010"
+		},
+		{
+			"value": "7.28%",
+			"label": "Average 30-year mortgage rate, up from 6.26% a year earlier"
+		},
+		{
+			"value": "165,000",
+			"label": "Jobs employers added in October"
+		},
+		{
+			"value": "22,400",
+			"label": "New jobs in Salt Lake City, up 2.7%, first on David's list"
+		},
+		{
+			"value": "6.12 million",
+			"label": "Homes Americans bought in 2021, the most since 2006"
+		},
+		{
+			"value": "18.63%",
+			"label": "Where David says interest rates peaked under Paul Volcker in 1981"
+		},
+		{
+			"value": "50%",
+			"label": "Drop in home sales between 1978 and 1982"
+		},
+		{
+			"value": "225,000",
+			"label": "Jobs Houston lost in the 1986 oil bust, about one in eight"
+		}
+	],
+	"calculator": {
+		"id": "cash-flow",
+		"name": "Cash flow",
+		"why": "See what a house hack costs each month after rent from the other rooms or units",
+		"values": {}
+	},
+	"chapters": [
+		{
+			"at": 0,
+			"label": "Coming up: rates decide volume, jobs decide price"
+		},
+		{
+			"at": 24,
+			"label": "Welcome: how jobs drive housing"
+		},
+		{
+			"at": 106,
+			"label": "Part 1: When jobs boom, housing booms (1990s and 2021)"
+		},
+		{
+			"at": 345,
+			"label": "Part 2: When jobs break, homes stop selling (1981, Houston, 2008)"
+		},
+		{
+			"at": 677,
+			"label": "Part 3: Today's job market"
+		},
+		{
+			"at": 727,
+			"label": "Part 4: Why homes are selling so slowly"
+		},
+		{
+			"at": 815,
+			"label": "Part 5: Where jobs are strong, housing is strong"
+		},
+		{
+			"at": 971,
+			"label": "Part 6: Where I'd put my money"
+		},
+		{
+			"at": 1222,
+			"label": "Wrap-up and what's next"
+		}
+	],
+	"transcript": [
+		{
+			"speaker": "",
+			"text": "And here's the pickle that we're in. The economy is too hot to lower rates, but not weak enough to force anybody to sell their house. So sales freeze, the prices stall. That's where we find ourselves. Rates decide the volume of houses that sell, but jobs decide the price of the home. What's up, everybody? Welcome to Real Talk Real Estate, the network where we pull back the curtain on working and owning real estate, as well as a little bit of money. Today we've got an episode of the David Greene Show, and I'm going to be talking about the connection between real estate, housing, the job market, economy."
+		},
+		{
+			"speaker": "",
+			"text": "A lot of people don't talk about this. We tend to drill down and focus on houses themselves and writing the numbers. And while that is really important, it's also good to understand the macro concepts that drive a market forward, that make rents go up, that make housing values go up, and the markets that make that difficult to happen. So when you should be putting more capital in the market and when you should be playing a little bit safer. So I'm gonna be doing a little bit of a history lesson. Then we're gonna talk about today's market, why houses are moving slowly, as well as which markets they're doing well in and where I think the future is going where housing markets will work."
+		},
+		{
+			"speaker": "",
+			"text": "So if you're trying to figure out where to put your capital, when to put your capital into the market or what strategy to use, today's episode is going to cover all of them. All right, before we get started, just a reminder. If you have a question that you want me to cover, go to DavidGreen24.com/slash ask. You can post your question there. I'll answer it on the show. Let's get into it. Number one, when jobs boom, housing booms. Let's go back in time. Every time in history that people were working and making money, housing took off. Example number one, the 1990s boom. At the time, the nineties were the longest US economic expansion in the country's history."
+		},
+		{
+			"speaker": "",
+			"text": "The boom ran from 1993 to 2001. Unemployment fell from 6.9% in 1993 to 4% in 2000. This marked the lowest it had been in 30 years, and it's not a coincidence that housing tracked that drop in unemployment by going continually up and to the right. According to Harvard's Joint Center for Housing Studies, as the century turned, the housing market became The best and the hottest that it had ever been. The housing market all set new records. Now the study cited that the housing boom was powered by new jobs, strong growth, and that even though housing prices continued to rise, so did rents, because people were continually getting wage increases, housing did not become unaffordable."
+		},
+		{
+			"speaker": "",
+			"text": "So wealth ended up being created as homeowners gained equity, but people didn't feel poor. Because they were earning more. I like to look at it even though your defense was giving up more points as your housing expenses went up, your offense was scoring more points as you made money. So the equilibrium felt fair. And home sales moved very fast. The average home in 2001 sold in about four weeks. That tied the fastest pace that the National Association of Realtors had ever seen since they first started tracking it in 1987. Now let's fast forward to 2021. Jobs came roaring back after the COVID shutdowns went away, and interest rates were around three."
+		},
+		{
+			"speaker": "",
+			"text": "Americans bought 6.12 million homes, the most since 2006. And the median home price jumped almost 17%, a record $346,900 for the average home in America. And the homes for sale fell to less than a two month supply. Only 910,000 homes on the market at any given time for someone to buy. We saw very low available supply of homes with a very high demand for homes. That leads to low days on market, which leads to higher prices. This is what creates the housing boom. And it's not a coincidence that it was related to an economic boon. At this time, the average home selled in about a week, a week on the market before it sold."
+		},
+		{
+			"speaker": "",
+			"text": "This was a record. This was the fastest ever recorded. In September of 2021, 86% of homes sold in less than a month. Now I'm from California, where it wasn't unusual for houses to sell fast. But that's because we had one of the greatest economies in the entire country. Even Midwest homes, poor rural areas, all those numbers are being factored into this data. So what's the lesson? Strong job market, strong economy. Rising home prices. And this makes sense. Because when people have jobs and they're getting raises, they buy homes and they pay higher rent. They want to move out from their parents and get their own place."
+		},
+		{
+			"speaker": "",
+			"text": "When they feel wealthy, they ask women to marry them. They start families. They need more money, so they double down on work. The economy continues to grow. Now investors win in environments like this because rents are going up and so are home prices. But your mortgage, that's staying the same. I want you to take a minute and think back to 2021. Did you buy? Do you wish you had bought? Would you have bought more? Now hold that thought because what happens when those very same jobs go away is the part that nobody talks about. Part two. When jobs break, homes stop selling. In 1980 to 1982, Paul Volcker was the head of the Fed."
+		},
+		{
+			"speaker": "",
+			"text": "Paul is known as the man that increased interest rates more than anyone ever had before him. He was a savage. In order to kill the inflation he saw, Paul Volcker jacked up interest rates to 18.63% in 1981. Now I wasn't born yet, but 18.63% seems insane. As a very predictable result, existing home sales fell. In 1980, existing home sales dropped. 22.3%. In 1981, they dropped another 18.6%. Now let's take a second before we talk about unemployment to explain why this happens. The Fed likes to adjust interest rates. And on Mortgage Mondays, show that's also here on Real Talk Real Estate, we talk about this stuff so investors like you can understand it."
+		},
+		{
+			"speaker": "",
+			"text": "When the Fed drops interest rates, people borrow more money and then they spend more money. As they spend more money, Jobs have to hire more people to be able to work to service the dollars that are being spent at the company. So as interest rates come down, inflation goes up, but jobs are had. Unemployment goes down because more people are hiring. When Paul Volcker raised the rates, people stopped spending money and companies had to lay off their employees. As a result, unemployment hit 10.82, nearly 11% in December of 1982. That was the highest the country had seen in 42 years. Now here's the crazy thing."
+		},
+		{
+			"speaker": "",
+			"text": "Home sales plummeted, but the national home prices, they stayed fairly stable. And why is that? Because a lot of homeowners kept their jobs. They didn't have to sell. They could still make their mortgage, so they sat tight. But less home buyers were buying homes because they were having a harder time getting into the job market. You see, we often talk about getting into the housing market, and that's important. But what do you need before you want to buy a house? You need economic stability, certainty. You need to feel optimistic psychologically about your ability to pay the mortgage and build wealth. And when interest rates go up and unemployment goes up, less people want to buy a house."
+		},
+		{
+			"speaker": "",
+			"text": "That creates less demand for housing, which means less houses sell. And if sellers want to get their house sold, They have to drop the price and in some cases drop it by a lot. Now I looked up what the days on market was back then because I wanted to know how long did it take a house to sell the last time things were really bad in the job market. And unfortunately, the National Association of Realtors didn't track it at that time. But here's what I did find. Between 1978 and 1982, home sales fell by 50%. I wasn't alive back then, but I gotta imagine they probably thought they were heading into the Great Depression."
+		},
+		{
+			"speaker": "",
+			"text": "Home sales falling by 50% is crazy. Now let's look at an individual market to see what was going on there. Because as investors, that's what we're looking at. In 1986, the Houston oil bust decimated that market. In six months, the price of crude oil fell by 52%, more than half. Houston lost about two hundred and twenty-five thousand jobs nearly overnight. That was one out of every eight jobs. Twelve and a half percent of that entire market was jobless. In nineteen eighty seven, Harris County, thirty thousand home foreclosures. And what did we learn? A city built on one industry goes up with that industry and down with that industry."
+		},
+		{
+			"speaker": "",
+			"text": "So as investors, we can take a valuable lesson from this. We're thinking about where to put your money. You probably want to put it in a market that has more than one job market. And like I said, there was no average days on market that we could look up at that time. But we do know that Texas had 13 months of inventory available. A healthy market has about six. So this was more than double the amount of homes that a healthy market would have available to buy. Now let's enter into my time period, 2008 to 2010. This is when I first started buying real estate."
+		},
+		{
+			"speaker": "",
+			"text": "And this was called the Great Recession. You're around back then, you remember, was terrifying. People weren't hiring, people were losing their houses, and every one of us knew a family that lost their home. People were moving back in with their parents or in with each other. Homes for sale were everywhere. You could drive down the street and see for sale signs the whole time. Nobody was buying, and there weren't a lot of jobs to be had. In many markets, prices fell by half or more than half. In 2000, unemployment was about 4%. In 2009, 9.3%. That's 14.3 million people out of work, not buying homes."
+		},
+		{
+			"speaker": "",
+			"text": "In 2005, 2.16 million building permits were applied for. Fast forward to 2009, 583,000. So as you can tell, people aren't buying homes, people aren't building homes because there's not jobs. Bad economies produce fewer buyers. And those that already own a home are forced to sell with nobody to buy it. Starting to see the pattern here. As the economy goes, so goes housing. Now, where are we today in this housing market? Well, the good news is employers added 165,000 jobs in October. Unemployment is around 4.1%, at least that's what we're told. So technically, we're not in a recession. People are working, but it's not really even."
+		},
+		{
+			"speaker": "",
+			"text": "Over the past year, Washington, DC area lost about 61,000 jobs. That's almost a 2% drop, but it was the only big metro to go backwards. Meanwhile, Salt Lake City, Raleigh, and Charlotte are all adding jobs. And we're gonna get to that more in a minute. And on Friday, December 4th, we should be getting a new jobs report to see if things are continually pressing forward or if they're starting to go back. So this leads me to ask if people are working. Why aren't houses selling? And this leads me to part four. Why houses aren't selling today? In October, existing home sales fell to 3.75 million."
+		},
+		{
+			"speaker": "",
+			"text": "That's the slowest since 2010. Remember the great recession that we just covered. And here's why. Today's average 30 year mortgage rate is 7.28. A year ago, it was 6.26. And as long as the Fed keeps pushing rates higher in order to slow down inflation. Mortgages will keep going up. Now remember what happened when Paul Volcker did this. He brought the housing market nearly to a complete halt. And what's crazy is prices aren't really plummeting. It's just the volume of houses being sold that's gone way down. And every time a house doesn't sell, the human being doesn't get income. That leads to less money that they're making, less money they're going to spend, which is somebody else not getting money they used to get."
+		},
+		{
+			"speaker": "",
+			"text": "The cycle creates the economic recession. And here's the pickle that we're in. The economy is too hot to lower rates, but not weak enough to force anybody to sell their house. So sales freeze, the prices stall. That's where we find ourselves. Rates decide the volume of houses that sell, but jobs decide the price of the home. So if this is true, we want to look for the markets that have more jobs and are holding steady. And that's the good news in today's show. In part number five, we're going cover where jobs are steady, where jobs will probably be growing, and where you should think about investing your money."
+		},
+		{
+			"speaker": "",
+			"text": "All right, the top five markets as promised. Salt Lake City, Utah is up to up 2.7% with 22,400 new jobs. Raleigh, North Carolina is up 2.3% with over 17,000 new jobs. Charlotte, North Carolina is up 1.8% with 25,000 jobs. Las Vegas, Nevada is up 1.7% with 20,000 jobs. And San Jose, California is up 1.6% with Jocks. And wouldn't you know it, housing prices have followed. The Realtors 2026 housing hotspots list has Charlotte, Raleigh, and Salt Lake City all on it. They picked their markets with job growth, income growth, and young buyers. Another hot market you should strongly consider, Phoenix, Arizona. I just moved here. Now, I moved here to go to a church, but that doesn't negate the fact that this is one of the stronger economies."
+		},
+		{
+			"speaker": "",
+			"text": "And here's why: semiconductor chip production is being moved into the Phoenix Valley. Almost 190,000 semiconductor-related jobs are expected to come into this space. One company, TSMC, has a $150 billion expansion job that is expected to bring 6,000 permanent jobs and support 40,000 construction jobs. The CBRE says that that's driving historic demand and tightening vacancy across every property type in Phoenix this year. And even though the housing market seems completely stalled, 78% of metros reported increased prices, with only 21% having decreased prices. The West, where I'm from, was the only region that's down. And only 0.6%, less than 1%. The Midwest was up 3.6%. And the Northeast was up four percent."
+		},
+		{
+			"speaker": "",
+			"text": "In my whole life, I can't remember the Northeast ever being a place that we talked about investing in real estate, but it's crushing it right now. And here's the point of today's video. The national market can teach us principles of investing, but your local market controls, but your local market controls how the properties will perform. So keep a close eye on your market's jobs, incomes, and supply levels to make wise choices. All right, let's wrap this thing up with number six, where I would put my money. Follow where the jobs aren't going away. Buy where people are moving to, and house hack every single year."
+		},
+		{
+			"speaker": "",
+			"text": "So, what are the industries that will keep hiring? Healthcare. The government projects it to be the fastest growing and biggest job adding sector through 2034. Nurse practitioners alone are up 40.1%. Energy and power. AI and data centers need electricity. The four fastest growing industries in the country are all tied to power generation. Chip and data centers, like I previously mentioned, Phoenix is the nation's leading semiconductor investment market. Phoenix is fourth in the world in data center capacity, with Dallas Fort Worth's data center market set to double by the end of 2026. And cybersecurity. Information security analysts are projected to grow by 28.5. So here's the markets that I like going into 2027."
+		},
+		{
+			"speaker": "",
+			"text": "Phoenix for chips, data centers, and healthcare. Raleigh and Charlotte for tech, finance, research, and the young buyers. Salt Lake Cities because it has the strongest job growth of any big metro paired with the youngest buyer base. Columbus, Ohio, because Intel's Ohio One plant and the Realtors Hotspot list both have it ranked as a solid market. And if you want a dark horse, look at Dallas and Houston, but don't buy in the city. Buy in the suburbs around it that haven't seen the home prices run up as much. And remember my rule, no one industry towns. Houston in nineteen eighty six was purely oil and gas."
+		},
+		{
+			"speaker": "",
+			"text": "Today it's got a more robust industry with more diversity of jobs. That's what you're looking for. What are the people like? Are young people getting married, having kids, and needing a home? Or is this never land with a bunch of Peter Pans that don't want to grow up? And I also mentioned house hacking. Here's why. A lot of people moving into these markets will need a place to live while they save their money to buy a house. If you've got a place that you own in a great neighborhood, that's where they're going to be looking to live. You will have a very strong tenant base that needs somewhere to stay while interest rates are high and they can't afford a house for themselves."
+		},
+		{
+			"speaker": "",
+			"text": "They also need time to save the down payment. So if you've got it and you can put low money down 3 to 5%, get yourself a property in the best area that you're going to like living in. Bring in these tenants to live with you. You could do rent by the room, you could do small multifamily, you could build an ADU, you can do a garage conversion, you could do a basement. My new book, The Sneaky Rental, has all of these strategies laid out to a T. Then in a year, you move out, rent out the space that you were living in, and buy your next house hack."
+		},
+		{
+			"speaker": "",
+			"text": "While every other investor is struggling under the weight of high interest rates and lack of cash flow. You can be saving your housing expense every single month to provide the down payment for the next house. You can take advantage of the massive pool of renters that can't afford to buy right now. And you can actually build a portfolio using what used to be the most boring strategy in real estate. While everybody else is complaining that the market doesn't work, you can sneak right in there, buy 10 houses over 10 years with very low money down. Set yourself up for retirement, become a legit real estate investor and get good at investing in houses while other people get good complaining."
+		},
+		{
+			"speaker": "",
+			"text": "If you're renting a house, please hear me out. Don't keep doing that. Let us help you buy a house at the One Brokerage. Let real talk real estate help you find the tenants to put in there to pay your housing expense so you can live for free. Learn how to fix up houses, add spaces that you can rent out. And increase the value of the home while the market is stalled. Take advantage of this dip while everybody else is sitting on the sidelines waiting for the market to change. Put other words, everyone else wants to the market to change. You need to look for the house that you can change."
+		},
+		{
+			"speaker": "",
+			"text": "There's tons of housing inventory out there that's not selling. Get a great deal, get your closing costs paid for, find the floor plan that was meant to have more than one person living in that house, sneak your way into that rental. and start your progress. All right. So we've covered historically what makes home prices go up and what makes them go down. We've talked about where the US is today with its own economy. And we've talked about what cities we think are going to do really well. We've also talked about what makes the city not do well. So you have a better idea of what to avoid."
+		},
+		{
+			"speaker": "",
+			"text": "I want to know in the comments what do you think I should have covered that I didn't and what videos do you think that I should be making in the future. If you like this stuff, if you want more of it, let me know. And if you want something else, let me know that too. And go to DavidGreen24.com and use the chat feature to let me know what questions you have and how I can help you. This is going to be a tough market. This has been a tough market. So let's bond together, get through this together, and come out the other side building some wealth."
+		},
+		{
+			"speaker": "",
+			"text": "Thank you guys for following real talkrealestate.com. If you're a short-term rental host and you're tired of getting screwed over by bad guests, do me a favor, visit better. Dash guests.com. It's a platform for really good hosts that want even better guests to share it with someone that you know. And if you're interested in learning about the strategies we talked about today, head over to sneakyrental.com where you can pre-order the book and check out the Sneaky Rental squad if you want to join a group of people doing the same thing. I'll see you guys next week on the David Greene Show."
+		}
+	]
+}

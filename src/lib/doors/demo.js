@@ -64,5 +64,19 @@ const DETAILS = {
 	}
 };
 
+const CASH_FLOW_LAST_MONTH = {
+	'demo-mesa-ranch': 395,
+	'demo-indy-duplex': 610,
+	'demo-austin-fourplex': 1265
+};
+
+export function demoTrack(now = Date.now()) {
+	const date = new Date(now - 31 * 86_400_000).toISOString().slice(0, 10);
+	const houses = Object.fromEntries(
+		Object.entries(CASH_FLOW_LAST_MONTH).map(([id, cashFlow]) => [id, { cashFlow }])
+	);
+	return [{ date, houses }];
+}
+
 export const demoDetails = (id) =>
 	DETAILS[id] ? { version: 1, image: '', card: null, ...DETAILS[id] } : null;

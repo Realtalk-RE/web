@@ -34,6 +34,7 @@
 	import ProfileRail from '#lib/ProfileRail.svelte';
 	import { listPortfolio } from '#lib/portfolio/api.js';
 	import NewPost from '#lib/forums/NewPost.svelte';
+	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
 	import StoryCircles from '#lib/home/StoryCircles.svelte';
 	import { addLive, live, watchLive } from '#lib/live/live.svelte.js';
 	import ReminderList from '#lib/vault/ReminderList.svelte';
@@ -76,7 +77,10 @@
 	let tabLoading = $state(false);
 	let doorCount = $state(0);
 	let deals = $state([]);
-	let remindersOpen = $state(false);
+	let remindersChoice = $state(null);
+	const remindersOpen = $derived(
+		remindersChoice ?? (reminders.all.length > 0 || page.url.hash === '#reminders')
+	);
 	const COVER = '/design/covers/desert-skyline.svg';
 
 	onMount(() => {
@@ -196,7 +200,7 @@
 			title: 'Your posts land here',
 			note: 'Share a deal, a number or a question.',
 			action: 'Write your first post',
-			href: '/'
+			run: () => newPost.start()
 		},
 		replies: {
 			icon: 'reply',
@@ -375,6 +379,20 @@
 
 	let manager = $state();
 	let newPost = $state();
+	let attached = $state([]);
+
+	const attachTools = [
+		{ id: 'calc', label: 'Calculation', icon: 'calculator' },
+		{ id: 'poll', label: 'Poll', icon: 'poll' },
+		{ id: 'listing', label: 'Property', icon: 'home' }
+	];
+
+	$effect(() => {
+		if (!attached.length || !newPost) return;
+		const tools = [...attached];
+		attached = [];
+		newPost.start({ tools });
+	});
 
 	$effect(() => watchLive());
 
@@ -428,6 +446,20 @@
 	<div class="me-profile__doors">
 		<MyDoors />
 		<ProfileDeals {deals} />
+	</div>
+{/snippet}
+
+{#snippet addPost()}
+	<div class="me-profile__compose">
+		<PostComposer
+			{avatarSrc}
+			avatarSeed={profile?.handle ?? ''}
+			placeholder="Add a post"
+			attachments={attachTools}
+			bind:attached
+			onpost={() => newPost.start()}
+			onopen={() => newPost.start()}
+		/>
 	</div>
 {/snippet}
 
@@ -499,7 +531,7 @@
 						{stats}
 						cover={COVER}
 						reminders={reminders.due.length}
-						onreminders={() => (remindersOpen = !remindersOpen)}
+						onreminders={() => (remindersChoice = !remindersOpen)}
 						actions={false}
 						onedit={openDetails}
 						onshare={shareProfile}
@@ -520,6 +552,7 @@
 				{#if tab === 'doors'}
 					{@render myDoors()}
 				{:else if waiting}
+					{#if tab === 'posts'}{@render addPost()}{/if}
 					{#if tab !== 'activity'}
 						<SkeletonGroup label="Loading your posts">
 							<div class="me-profile__feed">
@@ -533,6 +566,7 @@
 					{/if}
 				{:else}
 					{#if tab === 'posts'}
+						{@render addPost()}
 						<div class="me-profile__work"><WorkWindows /></div>
 					{/if}
 					<div class="me-profile__feed">
@@ -577,7 +611,8 @@
 									{@const empty = emptyTabs[tab]}
 									<EmptyState icon={empty.icon} title={empty.title} note={empty.note}>
 										{#snippet action()}
-											<Button onclick={() => goto(empty.href)}>{empty.action}</Button>
+											<Button onclick={empty.run ?? (() => goto(empty.href))}>{empty.action}</Button
+											>
 										{/snippet}
 									</EmptyState>
 								{/each}
@@ -684,6 +719,7 @@
 	.me-profile__work {
 		padding: var(--rt-space-4) var(--rt-gutter) 0;
 	}
+	.me-profile__compose,
 	.me-profile__feed {
 		--rt-container-inset: var(--rt-gutter);
 	}

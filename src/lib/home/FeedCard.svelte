@@ -16,7 +16,6 @@
 	import PromoTile from './PromoTile.svelte';
 	import RatesBand from '#lib/rates/RatesBand.svelte';
 	import { relativeTime } from '#lib/forums/api.js';
-	import { COMPANY_NOTE } from '#lib/companies.js';
 	import { ROLES } from '#lib/member.js';
 	import BookShelf from '#lib/components/BookShelf/BookShelf.svelte';
 	import { BOOKS } from '#lib/podcasts/media.js';
@@ -224,7 +223,6 @@
 			href={d.url}
 			title={[d.name, d.town].filter(Boolean).join(' · ')}
 			dek={d.special || (d.facts ?? []).join(' · ')}
-			meta={COMPANY_NOTE}
 			image={d.image}
 			imageAlt={d.name}
 		/>

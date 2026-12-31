@@ -1,0 +1,683 @@
+{
+	"id": "G0e4GiD6kgg",
+	"title": "The Real Estate Industry Is Collapsing From the Inside",
+	"dek": "David Greene and Christian Bachelder on why agents, loan officers and lenders are cutting back, and what that means for borrowers and investors.",
+	"publishedAt": "2026-11-24T14:00:20Z",
+	"image": "https://i.ytimg.com/vi/G0e4GiD6kgg/maxresdefault.jpg",
+	"apple": "https://podcasts.apple.com/us/podcast/the-david-greene-show/id1755485708?i=1000803797657",
+	"summary": [
+		"David Greene and Christian Bachelder go through six stories about a shrinking real estate industry. David says RE/MAX, now owned by Real Brokerage, has cut more than a thousand agents over unpaid dues or expired licenses. He adds that eXp reports nearly half of its departing agents left real estate completely.",
+		"Loan officers are leaving too. David says about a third of them are gone since the end of 2021. Christian has mixed feelings. He thinks the boom brought in many inexperienced people, and that a borrower who calls around today is more likely to reach a good loan officer. He does not see loan products going away.",
+		"David explains why lenders are struggling. By his figures, making a loan costs about $11,000 and brings in about $12,000, so a drop in volume soon hurts. He says PennyMac's lending side lost money last quarter while its loan servicing made a profit. The hosts also discuss a long court fight between Rocket and HouseCanary, which Rocket says it will appeal, and the board of Better.com voting out its CEO.",
+		"David blames high interest rates for slowing the flow of money, and he worries that AI could add to job losses. He thinks a serious recession is possible and says landlords need reserves in case tenants lose work.",
+		"Christian's answer is defensive investing: live below your means, save the down payment, screen tenants well and hold for the long term. David suggests asking agents and loan officers how many deals they close each year, and checking that they are licensed. He thinks this may still be a good time to buy for people with stable jobs and savings."
+	],
+	"numbers": [
+		{
+			"value": "1,000+",
+			"label": "Agents David says RE/MAX's owner cut in two months"
+		},
+		{
+			"value": "$880 million",
+			"label": "What David says Real Brokerage paid for RE/MAX in August"
+		},
+		{
+			"value": "49%",
+			"label": "Agents leaving eXp who quit real estate completely"
+		},
+		{
+			"value": "86,000",
+			"label": "Licensed loan officers today, down from about 125,000 in 2021"
+		},
+		{
+			"value": "$11,000",
+			"label": "What David says it costs a lender to make one loan"
+		},
+		{
+			"value": "$1,000",
+			"label": "What the lender keeps per loan on a good day, David says"
+		},
+		{
+			"value": "$7 million",
+			"label": "Quarterly loss in PennyMac's business of making new loans"
+		},
+		{
+			"value": "$175 million",
+			"label": "Jury award to HouseCanary, which Rocket says it will appeal"
+		}
+	],
+	"calculator": {
+		"id": "cash-flow",
+		"name": "Cash flow",
+		"why": "Test whether a rental still pays its way if rent drops or a unit sits empty",
+		"values": {}
+	},
+	"chapters": [
+		{
+			"at": 0,
+			"label": "Intro: The real estate industry is shrinking"
+		},
+		{
+			"at": 75,
+			"label": "RE/MAX cuts 1,000+ agents"
+		},
+		{
+			"at": 264,
+			"label": "Unlicensed lenders & wholesalers are taking over"
+		},
+		{
+			"at": 481,
+			"label": "eXp: Agents quitting real estate entirely"
+		},
+		{
+			"at": 515,
+			"label": "Open Real Estate: The new MLS rival"
+		},
+		{
+			"at": 780,
+			"label": "39,000 loan officers gone since 2021"
+		},
+		{
+			"at": 968,
+			"label": "How PennyMac lost money making loans"
+		},
+		{
+			"at": 1188,
+			"label": "How high rates are slowing the whole economy"
+		},
+		{
+			"at": 1388,
+			"label": "Rocket's $175M legal fight with HouseCanary"
+		},
+		{
+			"at": 1549,
+			"label": "Better.com CEO fired after the Zoom layoffs"
+		},
+		{
+			"at": 1965,
+			"label": "What this all means for you"
+		},
+		{
+			"at": 2060,
+			"label": "Defensive investing in a tough market"
+		},
+		{
+			"at": 2182,
+			"label": "The \"financial six-pack\": no more shortcuts"
+		},
+		{
+			"at": 2603,
+			"label": "Outro"
+		}
+	],
+	"transcript": [
+		{
+			"speaker": "David Greene",
+			"text": "What's going on, Real Talk Real Estate? I'm David Greene. He's Christian. And together we are the One Brokerage. And this is Mortgage Monday. We're gonna be talking about what's going on in the world of real estate as how it relates to investors. Christian, how are you doing today?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Good."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "So we get to bring people the news about what's going on in the world of real estate. Today we're going be talking about the real estate industry and the fact that it's shrinking, agents quitting, loan officers disappearing, and the biggest companies are making cuts to survive. Folks, we've been talking about this for years. It's getting real out there. We're going to tell you who's leaving, why, and what it means for you. let's get into the main show here. Number one, REMAX, the real estate brokerage, is cutting agents. More than a thousand agents, actually. And it's not because of performance reviews. In August, Real Brokerage bought RE/MAX for $880 million."
+		},
+		{
+			"speaker": "",
+			"text": "Now one company owns RE/MAX, Real, Motto Mortgage, Wemlo, one Real Mortgage, talk about trying to copy our name, and one Real Title. They've sort of taken the One Brokerage and RealTalk Real Estate and trying to copy it. Days after the deal closed, they stopped selling new mono mortgage franchises. In the last two months, they've cut more than a thousand agents for unpaid dues or expired licenses, and they're reviewing another 300 to 400 agents for the same. Their CEO says agents have been leaving the business since September because there just aren't enough deals to be done. And he's planning for a very challenging 2027. So let's talk about this."
+		},
+		{
+			"speaker": "",
+			"text": "Is fewer agents good or bad for business? sellers and sellers. What's your thoughts on this, Christian?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Mixed. Very mixed thoughts. I've thought for a while the industry is saturated. Like any industry when times are good, it tends to get oversaturated. Mortgage brokers, real estate agents. Obviously, a lot of the runoff from COVID when it seems like everybody was buying a house and you could throw a dart at a map and find a cash flowing property, right? Rates are two percent. that obviously drove a lot of people of getting into the industry. We had a lot of first time licensed people during that time. a lot of people that were chasing the money and the commissions of that time. and that unfortunately leads to a lot of kind of kind of you know, it's like when the tide comes out and you see the the sand exposed, right?"
+		},
+		{
+			"speaker": "",
+			"text": "A lot of the the initial layer was kind of peeled away because the quality is just not as good, right? There's more newer people, there's less experienced people. Now, obviously, there's still the experienced people license as well, but the average realtor or loan officer from a quality and skill standpoint is gets reduced substantially when there's a big influx into the industry. I think we're experiencing the opposite of that right now, where the only people who are sticking in the industry are people who are probably successful. the odds of you calling a random broker or a random bank or a random credit union and finding a good LO, I think is more likely today than it was during COVID."
+		},
+		{
+			"speaker": "",
+			"text": "I think you reaching out to a Coldwell banker or RE/MAX or Keller Williams and finding a good agent is more likely today because the good ones are able to withstand the hard times. They have savings, they've had more closings, they have more experience, more referrals. so I I'm not sure it's a bad thing. Obviously I don't want the industry to struggle, of course. but I think it's it's it's you know a a a little bit of a weeding out is good every now and then when you have a huge influx of inexperienced people kind of, you know, they're they're taking away at the reputation your industry has, right? brokers don't have a great reputation."
+		},
+		{
+			"speaker": "",
+			"text": "Realtors right now don't have a great reputation. That's why everybody's trying to go wholesale or you know whatever the alternatives are. do you want to sell your house and not pay realtors? that's a talking point nowadays. that used to be a bad thing. you don't want to be protected in your transaction. Now it's like, I'm selling you in the idea of avoiding an agent, right? I think that's a byproduct of the general weeding away of the quality of our industry, unfortunately."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That's a solid point, man. I hope this makes it to the social media cuts. it's licensing is put in place for tech consumers. Those of us that operate as licensed brokers, agents, loan officers, insurance providers, property managers, take your pick. It's done to protect the consumer from unscrupulous behavior. That's literally how licensing works. If you're not paying attention, you may not have noticed that a massive part of the industry has moved away from licensing. Wholesalers are absorbing deals that used to make into the MLS. You and I were just talking about this today. Now, non licensed loan officers are doing loans for you and they can say anything."
+		},
+		{
+			"speaker": "",
+			"text": "There's no protections that have been put. Place at all against a non-licensed person. They can lie, it's not lying. They're not a licensed fiduciary. There's no repercussions here. And it is exploding all over the place. Real estate meetups, people are saying, I want a DSCR loan. I want a fix and flips loan. They don't know. They just assume that if I'm getting a loan from somebody, they're licensed and they're not. I don't know how much you and I can do about this, but it's certainly frustrating. Do you have any thoughts you want to share on that before we move on to the next story?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, unfortunately there'sn't a lot to do. Obviously, if it eventually gets up to Congress and, there'll be rules in place. But a lot of states have done it with wholesaling. some states have done it with D S C R licensing. Some states are starting to require it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "do you know do you know off the top of your head what states those are right now?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "yeah, Florida, unless it's in under an LLC, which most DSCRs are. I have to go through in Pennsylvania, I believe you require a license, Hawaii, Nevada, Utah, New Jersey. There's I'm sure there's a bunch more missing."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Okay. So there are some adaptations being made that if you built your business on being a non licensed lender, you now are in sitting trouble."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah. Yeah. And there's similar jurisdic or legislation coming, in certain jurisdictions for wholesaling as well. A lot of people a lot of states are now saying you need a license to wholesale, right? because you're representing, you're a you're an agent, right? you're finding the property, you're sourcing the buyer, and you're connecting the two. That's like literally the definition of an agent, right? so I mean, you know, we'll we'll see. I think a lot of people who built their business off of these kind of gray areas are typically the people that are flashing the pans. They succeed really heavily for three, four years and then, the laws catch up with them."
+		},
+		{
+			"speaker": "",
+			"text": "That's Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "They move on to the next thing. Like a locust in a field. They eat everything there was they moved on."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Unfortunately. And now there's good wholesalers, there's good, non licensed DSCR people. I get it. But there's a right way to do things. The license exists for a reason. You know? Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Just get a license and do both. Sell it on the MLS or wholesale it if you want to, but still be licensed so that if you're breaking the law, there's something that can be done."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "And just being completely honest, the barrier to entry in our industries is insultingly low. It's like a twenty hour online course. it's like insultingly low. You know,"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Such a good point. The isn't for that. Yeah. Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "it's a very small barrier that people have still found a way to get around, you know."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "no."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "you know, and then obviously you have to maintain like a brokerage and your responsibility. The corporate licensing is harder. Don't get me wrong. Like if you want to start a real estate or a mortgage brokerage, but the individual license is super easy. You just go sponsor under a broker, right? The the industry, and now a lot of people have, opinions of like, the broker wants to make a cut and not do work. Sure, if you feel like your broker's not providing value. But the broker does a lot. as a broker spokesperson, I will say right now, hand to God, good lord, do I do a lot of work? protecting our clients, protecting our loan officers, you know, making sure loans are right."
+		},
+		{
+			"speaker": "",
+			"text": "There's there's a lot that goes into it because I have to maintain my license, right? and there's a right way to do things."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "All right, now it's not just RE/MAX cleaning house, other people are as well. Number two, eXp says that agents are quitting real estate entirely. They say most of the agents leaving are the ones who weren't closing deals. And here's the part that gets me: 49% of them didn't go to another brokerage. They just left real estate completely and they stopped selling homes. At the same time, eXp, Keller Williams, Home Services, and Real RE/MAX just teamed up to start a new company called Open Real Estate to share listing data. So this is interesting."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Super interesting. Yeah, it's a competition to to the MLS. It's a super interesting idea."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yep, that's what we're gonna get into. Now, before we do, I'll say the structure of brokerages, if you are in our world and you understand the pecking order, you've got like your fancy one that's really expensive. Let's call that like Sotheby's, or is there another name that you pop up in Soakal that you think of that's like your fancy?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "the agency. The agency's really yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "The agency, there you go, right? You've got silhouettes of people with suits. You pay a lot of money to belong there. You drink expensive coffees and you stick your nose up at everyone else. And then from there you start making your way down the chain. You've got the RE/MAX, the Century Twenty-one, the Keller Williams. eXp pretty much sits at the bottom of this chain. You can't really"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "go much lower than that. They are the cheapest, the kitschiest, the hey, come here because we'll give you all these perks that have nothing to do with selling a house and we don't offer you hardly any support, but we're cheap. You got nowhere to go if you leave eXp other than you drift it from expensive brokerage to the cheapest one. That's my take on why I think eXp is actually seeing people leave the industry. They're not going to another brokerage because you'd have to pay more and you already sucked at the worst one that there was. I'll let you comment on that and then we'll get into this idea of the MLS battle that's sort of starting to happen right now."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, I agree. the creation of EXPs and, we have the parallels in the mortgage industry usually stems from you usually get two types of brokerages. You get the ones that provide a lot of value and then take a cut, right? They they're providing resources, training, guidance, blah, blah, blah. But you're not making your max commission because you're you're tapping into those resources. Then you have the companies that split off and guarantee a higher split. And they started at we'll pay you 50-50 and then it got up to 75 and then it got up to 90. Now you have flat fee brokerages. We'll just keep a hundred dollars."
+		},
+		{
+			"speaker": "",
+			"text": "Just a hundred dollars. Now, is it surprising that that attracts a certain type of agent? Yeah, sure. Is it surprising that that's one of the first companies to struggle when times get hard? Sure, because the brokerage doesn't make any money. Right? How are you gonna keep things going?"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yes. They usually run it as a front of funnel or a loss leader because they have a title company, an escrow company, a mortgage company. They have other services they're making money. Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Exactly right. Exactly right. And they don't have to provide anything. So there's basically no expenses outside of just maintaining a license and paying for an office location, right? And the idea is give the agents everything, you know, hopefully everybody comes to us and we'll make a hundred dollars on a million transactions, right? And you make a lot of money. but when agents stop producing because they're not getting training, they're not getting guidance, they're not getting value, they're not getting support, they're not getting resources, is it really a shocker that those agents start underperforming? Of course not. Same exact thing would go for the mortgage industry."
+		},
+		{
+			"speaker": "",
+			"text": "Right. I talk to owners of other brokerages all the time and they all say our leads are, our our volumes down, our volumes down, our volumes down, our loan officers don't produce. And I'm sitting here, doing more volume than we've ever had, and I'm like, hey, is is it super surprising to me? Like you were the brokerage that said we'll give you nothing and pay you everything. You know, it's like, of course. You it's not it's not a you know, it's not a a revelation as to why that might be the first thing to go, right?"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Now let me clarify, I am not saying eXp agents suck. Okay. I am saying the brokerage offers the least amount of support to their agents. You could be a super good agent and love eXp because you're so good you don't need anything. So before all the eXp vampires come to bite me in the neck and suck my blood, let me just clarify. I'm not saying the agents suck. I'm saying the brokerage offers the least support. And that sometimes is the best option for a person that doesn't need support. You've been doing this for 20 years. You got this thing down. Why do you need to pay a 70-30 split?"
+		},
+		{
+			"speaker": "",
+			"text": "Your broker is really"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Exactly right."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "helping you. It's perfectly fine that that's how their business model is set up. I'm only trying to make the point. That's why they're losing agents not to another brokerage, but just out of the business entirely, because that's the last step on the plank. You just fell off. Now you're out of the business. And so we saw a lot of agents running into the business in the last couple of years when it was really good. Maybe not last couple of years, but last 10 years. Now we're seeing the opposite. They're getting out. And it's not only agents, unfortunately. Loan officers are disappearing as well. Number three."
+		},
+		{
+			"speaker": "",
+			"text": "There are almost thirty nine thousand fewer loan officers than there were in twenty twenty one. At the end of 2021, there were about 125,000 licensed loan officers. Today there's about 86,000. That represents about a third of them, are completely out of the industry. New American funding just cut about 160 jobs. Mr. Cooper, which Rocket owns, cut about 200 jobs in California alone this winter. And PennyMac is laying people off too. We're gonna get to them in a second. But why? Lenders are making less on every loan and there's not enough loans to make up for it. So we're going to get into this relationship between volume and money."
+		},
+		{
+			"speaker": "",
+			"text": "But the problem is when the discount people that needed a whole lot of humans, whether they're a real estate brokerage or a mortgage company, see their volume drop, their discount rates can't keep the lights on. And there's a lot of that happening right now. The flip side is that the biggest players are getting bigger. Rocket share of the purchase market just went up about 6.5%. So let's talk about this. A third of loan officers are gone. Does that mean better service for borrowers? Does that mean less options for borrowers? Or is the non-QM market taking such a share of the loans as unlicensed people that that's why the licensed guys had to get out of the business completely because they can't compete with the guy at the local RIA who's offering DSCR and bridge, and they used to do FHA loans or conventional investment properties or secondary 10% down home loans, and now no one's coming to them."
+		},
+		{
+			"speaker": "",
+			"text": "What's thoughts?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, probably some of all the above. I think everything has an impact. you know, it's funny, out of those eighty-six thousand loan officers, I think I saw something where only like twenty five thousand of them have closed the loan in the last twelve months. So really you went from a hundred and forty licensed agents to twenty thousand people doing business, right? 'Cause you can't always just it's the same thing as realtors. Like David, you know, ran teams, like twenty percent of people do eighty percent of the work, right? so it's tough because it does it mean they'll get better service? Potentially, because the people ex surviving are probably good if they're capable of surviving the hard times. will they have less options?"
+		},
+		{
+			"speaker": "",
+			"text": "Possibly. If there's you know, your lender that you went to for DSCR is gone, you may not know another one. You know, like that may just avoid you your desire to continue searching. You don't want to create a new relationship again. That may mean that borrower has less options than if they talk to somebody else. you know, I d once again, just to not reference my my first point. I I don't think it's a bad thing. I think generally it's it's a weeding out of people that probably shouldn't have been the industry that surged during COVID, you know I I don't see any change to products."
+		},
+		{
+			"speaker": "",
+			"text": "The good news on this is that like David said, the big guys are still big. The people funding the loans are still there. It's just the individual selling them, you know, maybe, you know, decreasing in in in quantity. But like the lenders are, you know, they're they're comfortable. they're still funding loans, they still broker out, they still go direct retail. So the products are there, So the the the whittling down of loan officers is not affecting people's access to products as lease as long as they're reaching out and talking to another L O, right?"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yep, great point. So there's fewer loan officers, and even the big lenders are struggling to make money on loans. And here's the proof PennyMac's lending business lost money. Number four, PennyMac, one of the biggest lenders in the country, is losing money making loans. They're one of the biggest lenders in the country and they made 29 million last quarter, that's down 84% from a year ago. And all of that profit came from servicing, which is collecting the payments on loans that they already have. The part of the business that makes new loans lost seven million dollars. So how do you lose money making a loan? Here's a high-level understanding of this."
+		},
+		{
+			"speaker": "",
+			"text": "It costs the lender about $11,000 to make one loan. That's the loan officer, the processor, the underwriter, the closer, the software, the office rent, the advertising to find the person, the licensing, all the fees, the bonds, everything. About two-thirds of that money is just paying the humans to do the job. That's not including all of your software and your subscriptions and everything you have to pay your bookkeepers, all of that. The lender makes about $12,000 back on the average loan. That's from fees and from selling the loan on the secondary market. So on a good day, they're keeping $1,000 a loan in order to keep their costs low."
+		},
+		{
+			"speaker": "",
+			"text": "Here's the problem: those costs don't go away when the business slows down. The staff, the software, the rent, the marketing, it's all still there. Penny Max loan volume dropped 30% in three months. Rates went up and refinances dried up. For obvious reasons. There's no one that's gonna refinance right now, very few. But the bills didn't drop by that same 30% that the income did. So fewer loans, paying the same bills, and that's how you lose money making loans. So they're cutting 160 million in costs. That's laying people off, and that's of course using AI to do a job that a human being used to do."
+		},
+		{
+			"speaker": "",
+			"text": "So if one of the biggest lenders in the world really can't make money, who can? What do you think about this, Christian? That on a $12,000 income of fees, only a thousand dollars of that was being kept by the lender."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, makes sense. I mean, as somebody who works with all these lenders, it doesn't surprise me why PennyMac is down in volume. I'm that's not a shot if there's any penny people listening. you know,"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Many people."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "yeah, penny Mac people. PennyMac's in our services, we we we use them from time to time. it's it doesn't super surprise me that's one of the lenders struggling. but I mean all altogether, it you know, it it takes a lot of money to do these things. And then obviously at times like you know, like we're at in our current, you know, economic climate, people rate shop aggressively right now because rates are high. Affordability is tough, as they should search to get a good deal. the lenders that are not super competitive already because they've let those fees stack up to eleven thousand dollars, it's tough. You know, you don't have if you need to cut l cost to save that loan, you can't cost very much until you're in the red."
+		},
+		{
+			"speaker": "",
+			"text": "Right. That's companies with these big budgets and these big contributions out and, a lot of money that they spend every month to maintain their status quo. those are,"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "you know, the bigger they are, the harder they fall a lot of times, right? I they gotta front a big bill every month, whether or not they're funding. same thing car dealerships, right? When car sales go down, like you can't pay your managers, you can't pay the guy who cleans the windows, you can't pay the guy who washes the cars. Like, it's tough. You know, those are expenses that don't go away as long as you have cars on your lot. Right. you know."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "I've taken some heat from my listeners, my followers, by the way, guys. I still love you. Bring your heat, it's fine. That I don't like the government raising rates as much as they did, as high as they did, as fast as they did, and for as long as they've raised them. Now, the argument against my position is that raising rates is slowing down inflation and how much things cost. My mind sees how much something costs as defense. The cheaper it is, the more of my money I can keep. That's defense. But what it does when you raise rates is you slow the velocity of money, which leads to what we're talking about right now."
+		},
+		{
+			"speaker": "",
+			"text": "Less houses are being sold, less loans are being done, less cars are being sold. All of those industries have humans that get paid when that thing happens. So when a house sells, there's a title officer, an escrow officer, a home warranty person, a contractor, an agent, a broker, a loan officer, an insurance provider. There's tons of people that all a moving truck company that then has a whole bunch of employees that are all getting their income as a trickle down. That happening. The car industry was a great point. A car gets sold, the dealership makes some money, the salesman makes some money, the mechanic has a job."
+		},
+		{
+			"speaker": "",
+			"text": "Fix a car because a person has a car that's being driven. The window guy needs to clean the dealership. There's a cleaner that gets brought in to clean everyone's revenue for their life. Came from a sale. Money changing hands from one person to the next. That's what I mean by the velocity of money. When you raise rates, you're slowing down money changing hands, and that's why stuff becomes cheaper. But you're killing your economy by doing this. What we are seeing now is the fallout of having high interest rates that just keep going higher every time the Fed raises them, as they're destroying the American workers' ability to provide value in the marketplace to make money, which in turn is leading to companies saying, well, then let's just get AI to put a person to do the job that a person used to do because we can't afford it."
+		},
+		{
+			"speaker": "",
+			"text": "So it kind of reminds me my hairline. When I was 25 or 24 and a half, I joined the police academy and I already had really thinning hair and they had to shave the whole thing off. It I didn't survive that, Christian. Never had hair after that. I already had thin hair, they shaved it, it never came back. It could not handle the the razor at that point in my life. We are seeing the a job market that's already very thin, and we're watching AI come as the razor, and these two things are hitting at the same point, and it could trigger a really, really bad Recession that I think historians will look back at and say, you guys raised rates in a very reckless way."
+		},
+		{
+			"speaker": "",
+			"text": "So we've got more stories to cover here, but my two cents is this is why the housing market is struggling so badly. And for the investors that are out there that say, well, I don't care, you'll care when your tenant can't pay their rent because they lost their job. That that's why we're covering this today, because you need to be prepared to have money in reserves for however long this recession lasts until we can provide new jobs, new ways for people to make value or new sources of income come in. Anything that you disagree with there you think that could be added to it?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "No, make a solid point."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That's what's going on in the market today, folks. and speaking of big lenders, the biggest one in the country is stuck in a legal fight that it's been losing for 10 years. Turns out Rocket has a $175 million problem. Our number five story is about a small tech company that has beaten Rocket in court twice, and they're still trying to get paid. The company is called HouseCanary. They build technology that estimates what a house is worth. Back in 2016, a title company now owned by Rocket called Amrock sued HouseCanary over a software deal that fell apart. HouseCanary sued back and said that Amrock stole its trade secrets, the technology behind its home values."
+		},
+		{
+			"speaker": "",
+			"text": "In 2018, a jury agreed and awarded HouseCanary $706 million. An appeals court threw that out in 2020, and so they went back to trial. This March, a new jury ruled for HouseCanary again, this time $175 million. Rocket says it'll appeal, and their line was that HouseCanary confused a disputed jury award. With money in the bank. Then in September, HouseCanary filed for bankruptcy. On the same day its lender was set to sell the company off. That buys it time to try to collect about $260 million from Rocket. Rocket has set aside $260 million for legal costs, including this case. So 10 years in court and still no paycheck."
+		},
+		{
+			"speaker": "",
+			"text": "What does that tell you about the way that big players operate and how did To a point that this much money is being thrown around from these big companies. Any thoughts on this?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "I think Rocket can afford much better attorneys than Husking can."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Okay."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "I think Rocket has no problem paying $175,000 a $175 million attorney bill. Yeah, the HouseCanary will probably never get their money. it'll probably get appealed and appealed and appealed until HouseCanary runs out of money or goes bankrupt. Unfortunately unfortunately, but that's you know everybody who wants to you know, the people on the other side of capitalism. this is the argument is you end up becoming just monopolies and oligarchies that just can just buy everything."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah. Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "And rocket rockets in that category where they can just buy out anything, Yeah. So"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "When capitalism goes bad. Yep. And that that only happened because people stopped using mom and pop brokers and employees."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Exactly right."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "They said, Hey, I can go on the internet and I can find the best deal possible. And all that money funnels into a big company. You get a big conglomeration. And we criticize capitalism instead of criticizing the people who said, I'm not gonna buy in a small mom and pop store. I'm gonna go to Walmart. And then Walmart is fed so much money it becomes a beast. And that's where we are today. solid"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Exactly right."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "point there. Now, that's a fight between two companies, but our next story is another lender with a fight happening inside the company, which is our sixth story of today's show. The CEO who fired 900 people on Zoom just"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Ha ha."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "got fired. His own board fired him. Vishal Garg, was laid off after he laid off about 900 employees on a Zoom call. The call apparently went viral. I see Christian's nodding his head so he's heard of this one."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "It was pretty bad. I watched the recording. It was pretty bad."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "did. Okay, maybe we need to get a little clip of that and react to it. On August 3rd, Better's board voted to remove him as a CEO, and every board member voted yes except for him. The board said it had concerns about his judgment, his temperament, and his credibility. Garg fired back. He said he had shareholder support and he tried to replace most of the board. The board sued him, saying he may have broken securities laws and put in a poison pill to block his comeback. Then the board revealed that some of the big partnerships better announced this year brought in less than $50,000 each."
+		},
+		{
+			"speaker": "",
+			"text": "And better still, is it profitable? So when a mortgage company is fighting with itself, what happens to the borrowers in the middle of the loan or the people that work in the company? I'd love to hear your insight on what went on here and what you think this means for the people."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, better.com had very interesting origins. and it was a promise to basically what better.com did when they started. Same thing a lot of these companies do. Tomo is doing it right now. If you guys have heard of Tomo lending, it's a lender that comes in and they underquote the market by like half a percent. So they have better rates than anybody. Pylon's doing this right now. If you guys have ever heard of Pylon, and they basically say, We promise we're just operating at really low margins, but in reality, they have some hedge fund in their pocket that they're doing. You got you what Uber did when they got popular."
+		},
+		{
+			"speaker": "",
+			"text": "I remember Uber when they were trial running up in Berkeley. When I was in Berkeley, Uber was like in their pilot phase and they were going around and they were handing freed coupons to us of like, Hey, p hand this to your Uber driver and we'll pay for your ride. I remember driving around Berkeley and I got Uber for thirty minutes for three dollars. It was crazy. They were literally giving away free rides. And the idea was Uber just needs to get in to get everybody to believe in it that you can't drive home, yourself. You gotta get a driver. Not if you're drunk, obviously do that, right?"
+		},
+		{
+			"speaker": "",
+			"text": "But then people would Uber would be so ingrained in society that everybody would use it and then they can crank the fees up. And now you can't take an Uber as feels like for less than fifty bucks. I don't know if you've"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "tried an Uber lately, David. I can't get anywhere for less than fi now, I'm in LA, maybe that's surge pricing or whatever."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "No, there's a point where you're like renting a car for the day is not much more than what I'm paying for an Uber ride."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "So kind of kinda true, kinda true."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "When I went out to Arizona just not too long ago, my car rental was like 89 bucks for the day, I think. kind of true. I can almost rent a car for the price of maneuver. but the idea behind a lot of these companies is they come in, they significantly underquote the market, they operate at a loss for three to four years and they hope that they win enough trust from the business from the borrowers that they'll come back, generate more business, then they can crank their rates and pay their investors back. better had one big flaw in their system is that they didn't have any good LOs."
+		},
+		{
+			"speaker": "",
+			"text": "So that repeat business that was supposed to come that was one only because they were cheap, they just only sold cheap for the whole time. And they never actually got good. So it when they weren't cheap anymore, their loan officer stopped selling loans. better has still never posted a profit. they had a massive corporate backing that I'm sure now the hedge fund, you know, Overlords are looking at them and saying, guys, you gonna make any money? And you know, of course, the easy scapegoat was the guy that went viral for laying everybody off on a Zoom call on the weekend or Friday night, whenever it was."
+		},
+		{
+			"speaker": "",
+			"text": "No warning, no nothing. Just called an impromptu zoom meeting with like a 30 minute notice and then fired everybody. Crazy. You know, it's with my deepen consolences that I regret to inform you that you're laid off effective immediately. Like it was literally that, and then he logged off. It was cra the craziest thing I've ever seen."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Do you think he did it that way, Christian, because their bylaws or their procedure said that a person has to be fired up like in person, it can't be by email and so that was the closest way to do it to nine hundred people. Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, I don't want to pretend to know bylaws, but very possibly, or something where he was trying to think it was saving face. And a lot of owners, the David and myself, we can become a little disconnected sometimes, right? We think we, we're always doing the right thing and blah blah blah. he probably thought he was doing the right thing there. he probably I'm good, I'm saving face. This is better than an email, right? And he probably come on, but it just it landed very poorly, right? and it was posted all over online and everybody was complaining and everything. And so it's not s now I think that took a long time, because that was years ago."
+		},
+		{
+			"speaker": "",
+			"text": "I think that was like three or four years ago. And now he's he got the boot, which, you know, you go along enough time with your corporate backing and you don't make money, like somebody's gonna come to collect eventually, right? Like they're not just gonna fund you into eternity, right? bet better's a tough one 'cause they had a solid business strategy and it would have worked if COVID rates stayed forever."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "my favorite part of what you said was you describe what it looks like when capitalism goes evil. It's supposed to work like there's so many people that flood the market to offer a service that you have options and they have to give you a great price and a great effort. So everyone that's hiring a contractor is getting a reasonable price and a really good product. And so all of the work that's done on all of our houses and all of our buildings is good. When you don't have enough people providing the service, the supply. The only one that will do halfway decent work is making a bunch of money and everything becomes expensive so things don't get fixed."
+		},
+		{
+			"speaker": "",
+			"text": "Now every house looks like an eyesore with boarded up windows. And that principle really applies all across the market, everywhere. But what some of these big companies has figured out is if we can raise enough money, we can bully the little guy and starve. Or buy them, yes. buy them now."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Or just buy Right? and now Joe's contractor and Jim's contractor, Mike's contractor, it's all the same company. So they're not competing anymore."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That happens in the service industry. All the HVAC companies get bought by the same company. And so you call four different HVAC companies to get quotes and they're all the same because they're all owned by the same other company. This"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Exactly right."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "is what I call evil capitalism. This is horrible. And there are laws that try to get put into place to prevent this, like monopoly laws. There's laws against I can't remember the fancy name for it, Christian, you might remember. Whenever gas station fixes their prices high, they all make a rule like no one will drop their gas price below this point. So there's no antitrust laws. Yes,"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Talking like antitrust, is that what you're thinking though? Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "thank you. They they put things together to try to prevent this, but then you have evil politicians that don't do that because they get paid off by these people or their campaign was funded by these people to get in there. And the the workers, the normal American person that we make this show for, the blue-collar folks, are getting squeezed terribly. And that's what we're talking about today. So let's put all six of these together. Here's what this means for you: the industry is shrinking on both sides of the deal. The people that work in the industry, the people that own the companies, and the consumer are all starting to starve."
+		},
+		{
+			"speaker": "",
+			"text": "If you work with a full-time agent and loan officer who do real volume, the first question I would ask them is: how many deals do they do a year? You should not be working with an inexperienced person in a market like this. Especially if you don't even know if they're licensed or not. we are seeing a just like my hairline, it may never come back. We may be bald as an industry for the rest of our lives. I don't know how this is gonna shake out, but I think we had this big time of excess with printing money, and we talked about kicking the can down the road."
+		},
+		{
+			"speaker": "",
+			"text": "I think we just hit the can. I think that the can is rough. And people need to be prepared that their quality of life could be adjusted, that their expectations for how much they work, how hard they work. Is maybe going to be different than what we got used to. And if you do this the right way, you'll be bonding together with the people that you love. Closer relationships that will develop from these hard times. If you do this the wrong way, you might find that the world changed before you could even adapt to what was going on. From what you're seeing, Christian, what would you recommend that your average American worker, your real estate investor, and then maybe your corporate fat hog who's been living life high for a long time needs to prepare for it?"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Defensive investing. I think for so long, like David said, just adding context to our industry, we printed money for so long, money was so accessible, everybody was employed, everything was cheap. I shouldn't say everything was cheap, but it was cheaper. You I mean, I literally remember David, in 2022, people were buying real estate, and I'm like, there's no way that cash flows. And it did. And it did. And the guy's still cash flowing out today. you could trip and fall into cash flow in 2021. you could buy literally anything. You could throw it on Airbnb, you could rent out the guest house, you could rent by room, you could just rent it out alone."
+		},
+		{
+			"speaker": "",
+			"text": "And when your rate's two percent and your mortgage is nothing, you could cash flow. I think it's like anything. David used the analogy a lot of times. Like, you know, you give a k kid candy forever, like he's gonna want more candy, you know. Candy's gonna kill him eventually, you know. Like it's not good for you. You need substance, right? that's I think what people really got into with all the sub two and the wholesaling and the all this stuff. The Airbnb, Airbnb's can still be good. buying an Airbnb market, don't turn grandma's house into an Airbnb, right? All this stuff that happened. I think it became so synonymous with what success looks like that people forgot that there's a defensive fundamental approach to investing."
+		},
+		{
+			"speaker": "",
+			"text": "Right? David's not saying that it can't. You can't possibly find success real estate anymore. He's saying it's harder now, which I think it should be. if"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah. Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "it was super easy to have a six pack, would six packs be sexy? probably not. Everybody would have them. it takes work."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Right."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "You gotta go do your due diligence. You gotta find a lender you trust who's not gonna rip you off. You have to find an agent that can help you find a good property. You have to find a property manager that can run it well. these things used to be synonymous with real estate. Now they're not. Now it's like you go on YouTube. And it's like, how do I make money with real estate? you go find a really old seller and you convince them to sell their financing to you and you don't take any risk and you can buy it with no money out of pocket."
+		},
+		{
+			"speaker": "",
+			"text": "You want to pay ten thousand dollars to learn how? Click here. what are we doing? Like that was never,"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "That's a good point."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "that was never what our industry was, right? So I think the people yeah, go for it."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "it it's been it's mutated into something that isn't sustainable or healthy. I that's another really good point. It used to be I saved fifty thousand dollars, which took me four years of my life and sacrifice, and then that was my twenty percent down payment on an investment property. The cash flowed a little bit. And then every year the cash flow slowly increased with rents. And 30 years down the road, 20 years down the road, that investment paid off. And I was rewarded. And then I did it again. And four years later, I bought another one. And then when we printed all this money and the internet took off, it's exactly like you said."
+		},
+		{
+			"speaker": "",
+			"text": "This turned into I'll teach you how to not have to save the money, borrow other people's money, rip off grandma. Do you want to? To sell houses without a license, we'll just call it wholesaling and you could go do that. We've looked for the easy road so often that it doesn't even seem like what I'm saying is bad anymore. We are just used to that. I think people might even be hearing it and calling me a boomer. Why do I need to say fifty thousand dollars? That's really hard. Yeah. So is having a six-pack. That's the point. It forces you to eat differently and exercise differently."
+		},
+		{
+			"speaker": "",
+			"text": "If you wanted a financial six-pack, it required discipline and effort. And that has left. That is not the norm. That is not the way things get taught. That's not what we're seeing anymore. And I love your point, Christian, that the person that adapts and says, Well, I'm still gonna do my work to get a six-pack will probably survive. Where the person who's been cutting corners, they're in trouble."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "That's what I'm getting at. I have not had a client come to me who, defensive investing, did the right thing, lived below your means, bought a house, built long term wealth, passed it down to your kids, who came to who said, Christian, I need an immediate, whatever. I need to be bailed out. Right. It's always like, Christian, my loan got called to it with sub two. Or I bought this for no money down, I sell or financed it, and now I need a refi. And you're telling me I need to bring money into the deal. Yeah, you didn't do it to start. You need to do it eventually, right?"
+		},
+		{
+			"speaker": "",
+			"text": "You need to"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah, right, right."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "like either down payment when you buy it or down payment now. Which you want to do, right? The house isn't just magically worth more. Well, my wholesaler said that if I repaired the kitchen, it would increase in value by 250K. And like you that just sounded right? Like just your eight thousand dollars in renovation was gonna double the value of the property? Like, you know, you You really think so? Well, yeah, but he proposed it so well and there was a pitch deck. How much did you pay him for that? I don't know. I joined his fifteen thousand dollar course. So, do you think he was really caring about the success of your property or your curriculum fee that he charged you? what are we doing?"
+		},
+		{
+			"speaker": "",
+			"text": "You know? It's just it's so much of this. And it's really disheartening because it's the same way that investors look at it right now. You know, like in the same way that it di diminished our industry of like, you know, brokers were responsible for two thousand and eight. Sure, to some degree. real estate agents were responsible for the NAR lawsuit that failed because selling sunset is what everybody thinks a realtor is. Yeah, sure, to some degree. my realtor just showed me two houses and made forty thousand dollars commission. that's why did they deserve that? yeah, I I get your point. Sure. And it diminished the industry down to the point where now it's like the same way people look at real estate of like, wait, I have to save for a down payment, I don't want to do that."
+		},
+		{
+			"speaker": "",
+			"text": "I have to repair the ugly kitchen, I don't want to do that. I need to serve source a tenant really well and do background checks. I don't want to do it. So now it's just like, but there's a fast pass over here. And everything is just if this permeates all throughout. society and really outside of the mortgage and real estate industry, into everything. Just when the synonymous idea of our country becomes what's the easiest way? What's the least work I have to do? What's the most I can get? What's the let least I have to care for? You end up with products that aren't good."
+		},
+		{
+			"speaker": "",
+			"text": "You end up with houses that look like crap. You end up with services with people lying to you. You end up with cars that don't work. Why do you think no American car works anymore? You guys drive a Ford recently? they just don't work. You know? I know they're kind of making a comeback and they got the Raptors and all the cool cars. But like Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "But this applies for washing machines, appliances, they break down and you just gotta buy a new one."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah, you used to get a GE. I remember my mom. my gosh, she got a GE washing machine when I was a kid, and that was the holy grail. It was like, my god, it's General Electric. It works. Now it's like you see GE at the back of, Home Depot and it's the cheapest one. It's like that's not what it used to be."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Well, it was probably bought by another company, like you said, who own all the different appliance makers. They all sold out to the same company. They fixed prices, they made it so that it broke in four years and you needed the newer model."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "And they stripped away, all the they sold the put company for parts, right? Or the company filed for bankruptcy and had to source, you know, cheaper things. Whatever the case is, this goes to corporate level, personal level, investor level, friendship levels. You know, if the sole motivation in your life is I don't want to do anything outside of the bare minimum, it's just you're gonna lead to having a bad result. You know, it's like, I sure don't do that with our company. I mean, good Lord, I I take loans that I should leave on the sideline and say, I'm not gonna do a lot of work on that."
+		},
+		{
+			"speaker": "",
+			"text": "And"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "I take them, you guys know, all the people who are probably listening or who see this recording, that I did your hundred K loan, your 150, your $80,000 loan. I did it and the work was put in, right? we cared as much as if it was a million or two million or three million dollar loan, right? Sometimes more because I care. I'm trying to hear your story and try to believe it. if I ever looked at this business, I would be honest with you, David, as your partner. If I ever looked at it and said, man, it's not really worth working anymore, I would owe that to you to tell you that. that would suck. that's not who I am as a person."
+		},
+		{
+			"speaker": "",
+			"text": "I just it it frustrates me. And you can hear me the passion in my voice here because it's just, it's everywhere. It's everywhere in every sector of life,"
+		},
+		{
+			"speaker": "David Greene",
+			"text": "We're saying this not to sound like angry boomers, but so people"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "Yeah."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "can prepare. When it all shakes, if you were an agent and you got in because you thought it was easy money, you deserve to be falling out of the industry. If you showed up and you didn't bother learning how the contract works, and you just said, Well, my broker will figure it out, and you just complained about everything. So other people would fix it, you deserve to be washing dishes now. And I don't say that out of spite. I say that out of love. You need a little kick in the pants. And if you're a person that's been busting your hump, working hard, getting passed up because the big corporations have got their foot on your neck, you probably have some leverage coming your way."
+		},
+		{
+			"speaker": "",
+			"text": "With this recession. There's there needs to be a resurgence of the good person that does good work whose reputation precedes them getting the money. And unfortunately, it may take the razor meeting the head of the country before we get there. so thank you, Christian. Thanks for that little motivational speech. I liked it. I do think we need more of this. Yes. The"
+		},
+		{
+			"speaker": "Christian Bachelder",
+			"text": "My monologue, my vent."
+		},
+		{
+			"speaker": "David Greene",
+			"text": "mo the monologue, the mortgage monologue right there. And if you guys are still listening to this, thank you for making it all the way to the end. We really appreciate that. if you would like to get a hold of me, you can do it at my website, davidgreen24.com. Just use the chat feature. If you want to get a hold of Christian, you can actually email him, meet Christian at the onebrokerage.com. You can also find him on Instagram at the underscore one underscore broker. And go give me a follow as well at David Green24. I'm posting much more consistently now. than I ever did before. If you want to check out our company, it's the onebrokerage.com."
+		},
+		{
+			"speaker": "",
+			"text": "If you're a loan officer, we'd love to have you. If you need a loan, we'd love to have ya. And if it's a regular Sloan, they still exist. We still love house hackers, we still love people that just want to buy a house. This may be an amazing time to buy real estate if you're a hard worker and you've got a stable job and you've been saving your income. You've been getting passed up by all of the scheme, scummy, scammy methods that we just described here. That's probably collapsing. So if that's not you, hey, keep watching us, reach out, let us know how we can help you."
+		},
+		{
+			"speaker": "",
+			"text": "Let's all band together and get through this and we will see you guys next week on Mortgage Monday."
+		}
+	]
+}

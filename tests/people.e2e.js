@@ -41,7 +41,8 @@ const POSTS = ['noor_phx', 'noor_phx', 'beth_keys'].map((handle, i) => ({
 
 async function openPeople(page, size, path = '/people') {
 	await page.setViewportSize(size);
-	await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: size.theme ?? 'light' });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.addInitScript((name) => localStorage.setItem('rt-theme', name), size.theme ?? 'light');
 	await visitAsMember(page);
 	await page.addInitScript(() =>
 		localStorage.setItem(
@@ -167,4 +168,33 @@ test('a feed author who set a city shows near you, and samples never pose as mem
 	await expect(list.getByText('Maya')).toBeVisible();
 	await expect(list.getByRole('link', { name: 'Maya' })).toHaveCount(0);
 	await expect(list.getByRole('button', { name: 'Follow Maya' })).toHaveCount(0);
+});
+
+test('People opens with David, whose profile fills in what his account leaves blank', async ({
+	page
+}) => {
+	const david = {
+		handle: 'david',
+		display_name: 'David Greene',
+		bio: '',
+		avatar_url: '',
+		posts: 0,
+		followers: 0,
+		following: 0,
+		joined_at: '2026-12-01T00:00:00Z'
+	};
+	await openPeople(page, SIZES[1]);
+	await page.route('**/api/v1/profiles/david?**', (route) =>
+		route.fulfill({ json: { profile: david, posts: [] } })
+	);
+	await open(page, '/people');
+	const meet = page.getByRole('region', { name: 'Meet David' });
+	await expect(meet).toContainText('Owner of RealTalk');
+	if (SHOTS) await page.screenshot({ path: `${SHOTS}/people-david.png` });
+	await meet.getByRole('link', { name: 'David Greene' }).click();
+	await expect(page).toHaveURL(/\/profile\/david$/);
+	await expect(page.getByRole('heading', { name: 'David Greene', level: 1 })).toBeVisible();
+	await expect(page.getByText('Owner of RealTalk')).toBeVisible();
+	await expect(page.getByRole('navigation', { name: 'Social links' })).toBeVisible();
+	if (SHOTS) await page.screenshot({ path: `${SHOTS}/profile-david.png` });
 });

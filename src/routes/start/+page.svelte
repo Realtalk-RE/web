@@ -244,7 +244,7 @@
 		saveError = '';
 		try {
 			await savePendingProperty(localStorage, addProperty);
-			await goto('/me/profile?tab=doors');
+			await goto('/portfolio');
 		} catch (err) {
 			saveError = err?.message || 'We couldn’t save that. Try again.';
 		} finally {
@@ -466,7 +466,7 @@
 					size="large"
 					type="button"
 					style="width: 100%"
-					onclick={() => goto('/me/profile?tab=doors')}
+					onclick={() => goto('/portfolio')}
 				>
 					Go to My doors
 				</Button>
