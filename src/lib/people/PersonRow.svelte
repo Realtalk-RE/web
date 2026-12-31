@@ -19,7 +19,7 @@
 	{#if loading}
 		<Skeleton kind="circle" height="3rem" />
 	{:else}
-		<Avatar src={person.avatarSrc} seed={person.handle} size={48} />
+		<Avatar src={person.avatarSrc} seed={person.handle} size={48} stock={!person.sample} />
 	{/if}
 	<div class="person-row__words">
 		{#if loading}

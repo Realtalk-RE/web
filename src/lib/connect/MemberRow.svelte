@@ -1,6 +1,7 @@
 <script>
 	import FollowRow from '#lib/components/FollowRow/FollowRow.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
+	import PersonRow from '#lib/people/PersonRow.svelte';
 	import { roleLabel } from '#lib/squad/squad.js';
 
 	let { member = null, mine = false, loading = false, onfollow } = $props();
@@ -23,15 +24,19 @@
 		</span>
 		<Skeleton kind="block" width="5rem" height="2.25rem" />
 	</div>
+{:else if member.sample}
+	<div class="member-row member-row--sample">
+		<PersonRow person={member} {details} followable={false} />
+	</div>
 {:else}
 	<FollowRow
 		name={member.displayName || member.handle}
 		handle={details}
 		bio={member.bio}
 		avatarSrc={member.avatarSrc}
-		href={member.sample ? '' : `/profile/${encodeURIComponent(member.handle)}`}
+		href="/profile/{encodeURIComponent(member.handle)}"
 		following={member.isFollowing}
-		followable={!mine && !member.sample}
+		followable={!mine}
 		{onfollow}
 	/>
 {/if}
@@ -41,6 +46,10 @@
 		display: flex;
 		gap: var(--rt-space-3);
 		padding: var(--rt-space-2) var(--rt-space-3);
+	}
+	.member-row--sample {
+		display: block;
+		padding-block: 0;
 	}
 	.member-row__words {
 		flex: 1;

@@ -13,17 +13,17 @@ const PIN_STEP = 0.3;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 export const SAMPLE_PEOPLE = [
-	{ name: 'Maya', role: 'agent', bio: 'Helps investors find small multifamily homes.' },
-	{ name: 'Theo', role: 'lender', bio: 'Rental and rehab loans for investors.' },
-	{ name: 'Rosa', role: 'contractor', bio: 'Kitchens, baths and full rehabs.' },
-	{ name: 'Omar', role: 'manager', bio: 'Places tenants and looks after rentals.' },
-	{ name: 'June', role: '', bio: 'Owns three doors and is looking for a fourth.' },
-	{ name: 'Eli', role: '', bio: 'Saving for a first house hack.' }
-].map(({ name, role, bio }) => ({
+	{ name: 'Maya', role: 'agent' },
+	{ name: 'Theo', role: 'lender' },
+	{ name: 'Rosa', role: 'contractor' },
+	{ name: 'Omar', role: 'manager' },
+	{ name: 'June', role: '' },
+	{ name: 'Eli', role: '' }
+].map(({ name, role }) => ({
 	handle: `sample-${name.toLowerCase()}`,
 	displayName: name,
 	role,
-	bio,
+	bio: '',
 	avatarSrc: '',
 	followers: 0,
 	following: 0,

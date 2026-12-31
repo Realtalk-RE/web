@@ -74,7 +74,7 @@
 									role="img"
 									aria-label="{nameOf(person)}, sample profile"
 								>
-									<Avatar seed={person.handle} size={32} />
+									<Avatar seed={person.handle} size={32} stock={false} />
 								</span>
 							{:else}
 								<a
