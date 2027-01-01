@@ -167,7 +167,7 @@ const hitsByFile = {};
 for (const file of svelteFiles(srcRoot)) {
 	const hits = scanFile(file);
 	if (!hits.length) continue;
-	const relative = path.relative(webRoot, file);
+	const relative = path.relative(webRoot, file).split(path.sep).join('/');
 	hitsByFile[relative] = hits;
 	current[relative] = {};
 	for (const hit of hits) current[relative][hit.rule] = (current[relative][hit.rule] ?? 0) + 1;
