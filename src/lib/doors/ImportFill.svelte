@@ -51,7 +51,7 @@
 		managed ? MANAGER.filter((key) => found.ask.includes(key) || asksManager) : []
 	);
 	const extras = $derived([
-		...(found.extra.includes('credit') ? ['credit'] : []),
+		...['use', 'credit'].filter((key) => found.extra.includes(key)),
 		...(managed
 			? ['managerName', 'managerPhone', 'managerEmail'].filter(
 					(key) => found.extra.includes(key) || asksManager

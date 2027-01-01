@@ -4,9 +4,12 @@
 	import { cubicInOut } from 'svelte/easing';
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { CARD, STAGE, placeOnRing, shortestTurn } from './orbit.js';
 
-	let { houses, index, onpick } = $props();
+	let { houses = [], index = 0, loading = false, onpick } = $props();
+
+	const LOADING_CARDS = [0, 1, 2];
 
 	const SWIPE = 40;
 	const TURN_MS = 680;
@@ -49,6 +52,7 @@
 <section class="ring" aria-label="Your properties">
 	<div
 		class="ring__stage"
+		inert={loading}
 		role="presentation"
 		style:width="{STAGE.width}px"
 		style:height="{STAGE.height}px"
@@ -59,6 +63,26 @@
 		onpointerup={lift}
 		onpointercancel={() => (from = null)}
 	>
+		{#if loading}
+			{#each LOADING_CARDS as i (i)}
+				{@const place = placeOnRing(i, 0, LOADING_CARDS.length)}
+				<div
+					class="ring__card"
+					style:width="{CARD.width}px"
+					style:height="{CARD.height}px"
+					style:transform={place.transform}
+					style:z-index={place.depth}
+				>
+					<Button variant="ghost">
+						<span class="ring__photo"></span>
+						<span class="ring__words">
+							<b><Skeleton width="5rem" /></b>
+							<small><Skeleton width="4rem" /></small>
+						</span>
+					</Button>
+				</div>
+			{/each}
+		{/if}
 		{#each houses as house, i (house.id)}
 			{@const place = placeOnRing(i, turn.current, count)}
 			{#if place.shown}
@@ -90,7 +114,9 @@
 			{/if}
 		{/each}
 	</div>
-	{#if count > 1}
+	{#if loading}
+		<div class="ring__nav"><Skeleton width="6rem" /></div>
+	{:else if count > 1}
 		<div class="ring__nav">
 			<Button
 				variant="outline"

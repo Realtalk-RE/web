@@ -50,7 +50,7 @@
 				{/each}
 			</ul>
 			{#if more > 0}
-				<a class="reminders__more" href="/me/profile#reminders">{more} more reminders</a>
+				<a class="reminders__more" href="/me/notifications">{more} more reminders</a>
 			{/if}
 		{:else}
 			<p class="reminders__note">{emptyNote}</p>

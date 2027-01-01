@@ -1,4 +1,5 @@
 import { costsOf, equityOf, isBlank, returnsOf, usd } from '#lib/doors/numbers.js';
+import { assetOf } from '#lib/doors/assets.js';
 import { monthNumber } from '#lib/doors/record.js';
 
 const DATES = [
@@ -45,7 +46,10 @@ export function openingLine(houses) {
 	if (!houses.length)
 		return 'Add rent, costs and loans to at least one property and we’ll review it.';
 	const flows = houses.map((house) => [house, costsOf(house).cashFlow]);
-	const losing = flows.filter(([, flow]) => flow < 0);
+	const livedIn = ([house]) => assetOf(house) === 'househack';
+	const losing = flows.filter((entry) => entry[1] < 0 && !livedIn(entry));
+	if (!losing.length && flows.some(([, flow]) => flow < 0))
+		return 'None of your rentals is losing money. These options could help them make more.';
 	if (!losing.length)
 		return 'Every house we reviewed is making money. These options could help them make more.';
 	const lost = -losing.reduce((sum, [, flow]) => sum + flow, 0);

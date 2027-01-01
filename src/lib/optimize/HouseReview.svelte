@@ -1,12 +1,18 @@
 <script>
 	import { MediaQuery } from 'svelte/reactivity';
 	import Button from '#lib/components/Button/Button.svelte';
+	import Card from '#lib/components/Card/Card.svelte';
+	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
+	import HelpPrompt from '#lib/HelpPrompt.svelte';
 	import HouseRing from './HouseRing.svelte';
 	import MathRows from './MathRows.svelte';
 	import OptionDetail from './OptionDetail.svelte';
-	import { OPTIMIZE, editLink } from '#lib/doors/links.js';
+	import { OWNERSHIP_ADVISORY } from '#lib/companies.js';
+	import { assetName, assetOf } from '#lib/doors/assets.js';
+	import { OPTIMIZE_LIST, editLink } from '#lib/doors/links.js';
 	import { countOf, debtOf, isKnown, percent, signedUsd, toneOf, usd } from '#lib/doors/numbers.js';
+	import { COACHING, advisorsFor } from './advisors.js';
 	import { furnishedFor } from './area.js';
 	import { FINE_PRINT, FURNISHED_SOURCES } from './assumptions.js';
 	import {
@@ -15,13 +21,30 @@
 		bestOf,
 		cashText,
 		checkedAndFine,
+		fewOptions,
 		isOption,
 		rangeText,
 		tierOf
 	} from './moves.js';
 	import { datesOf, pointsOf, signsOf, sizeOf, whatIsMissing } from './review.js';
 
-	let { houses, index, moves, area, rate, goal, plan, ongoal, ontoggle, onpick } = $props();
+	let {
+		houses = [],
+		index = 0,
+		moves = [],
+		area,
+		rate,
+		goal,
+		plan = [],
+		loading = false,
+		ongoal,
+		ontoggle,
+		onunitrent,
+		onpick
+	} = $props();
+
+	const LOADING_BULLETS = [0, 1, 2, 3];
+	const FACT_LABELS = ['Property value', 'You owe'];
 
 	const narrow = new MediaQuery('max-width: 860px');
 	const picks = $state({});
@@ -41,8 +64,11 @@
 			list: options.filter((move) => tierOf(move) === tier)
 		})).filter(({ list }) => list.length)
 	);
+	const ranked = $derived(tiers.flatMap(({ list }) => list));
 	const furnished = $derived(known ? furnishedFor(house, area) : null);
 	const fine = $derived(known ? checkedAndFine(house, mine, area, rate) : []);
+	const use = $derived(assetOf(house));
+	const advisors = $derived(known ? advisorsFor(mine, house) : []);
 	const dates = $derived(datesOf(house));
 	const next = $derived(houses.length > 1 ? (index + 1) % houses.length : null);
 	const bullets = $derived(
@@ -67,14 +93,7 @@
 		points
 			? [
 					{ label: 'Property value', value: usd(house.value) },
-					{ label: 'You owe', value: usd(debtOf(house)) },
-					{ label: 'Equity', value: usd(points.equity), tone: points.equity },
-					{ label: 'Cash flow / mo', value: signedUsd(points.cashFlow), tone: points.cashFlow },
-					{
-						label: 'Return on equity',
-						value: points.onEquity === null ? '–' : percent(points.onEquity),
-						tone: points.onEquity
-					}
+					{ label: 'You owe', value: usd(debtOf(house)) }
 				]
 			: []
 	);
@@ -102,13 +121,45 @@
 
 <div class="review">
 	<div class="review__back">
-		<Button variant="link" href={OPTIMIZE}>‹ All properties</Button>
+		<Button variant="link" href={OPTIMIZE_LIST}>‹ All properties</Button>
 	</div>
+	{#if loading}
+		<div class="review__top">
+			<HouseRing loading />
+			<div class="review__intro">
+				<h2><Skeleton width="12rem" /></h2>
+				<p><Skeleton width="14rem" /></p>
+				<p><Skeleton width="8rem" /></p>
+				<ul>
+					{#each LOADING_BULLETS as bullet (bullet)}
+						<li class="review__point"><Skeleton width="12rem" /></li>
+					{/each}
+				</ul>
+			</div>
+			<dl class="review__facts">
+				{#each FACT_LABELS as label (label)}
+					<div>
+						<dt>{label}</dt>
+						<dd><Skeleton width="6rem" /></dd>
+					</div>
+				{/each}
+			</dl>
+		</div>
+	{:else}{@render review()}{/if}
+</div>
+
+{#snippet review()}
 	<div class="review__top">
 		<HouseRing {houses} {index} {onpick} />
 		<div class="review__intro">
 			<h2>{house.address}</h2>
 			<p>{sizeOf(house)}</p>
+			<p>
+				{#if use}{assetName(use)}{:else}
+					Reviewed as a long-term rental.
+					<a href={editLink(house.id, 'house', 'use')}>Choose the asset type</a>
+				{/if}
+			</p>
 			{#if known}
 				<ul>
 					{#each bullets as bullet (bullet.label)}
@@ -123,73 +174,86 @@
 				<div><Button href={editLink(house.id, missing.step)}>Fill in the rest</Button></div>
 			{/if}
 		</div>
+		{#if known}
+			<dl class="review__facts">
+				{#each facts as fact (fact.label)}
+					<div>
+						<dt>{fact.label}</dt>
+						<dd>{fact.value}</dd>
+					</div>
+				{/each}
+			</dl>
+		{/if}
 	</div>
 
 	{#if known}
-		<dl class="review__facts">
-			{#each facts as fact (fact.label)}
-				<div>
-					<dt>{fact.label}</dt>
-					<dd class="review__fact--{toneOf(fact.tone) ?? 'plain'}">{fact.value}</dd>
-				</div>
-			{/each}
-		</dl>
-
 		{#if options.length}
-			<div class="review__columns">
-				<div>
+			<Card padding="var(--rt-space-4)" flat>
+				<div class="review__tile">
 					<div class="review__head">
 						<h2>{countOf(options.length, 'option', 'options')} for this house</h2>
 						{#if options.length > 1}
 							<SortMenu label="My goal" options={GOALS} value={goal} onchange={ongoal} />
 						{/if}
 					</div>
-					{#if options.length > 1}
-						<p>Easiest first. The biggest changes are at the bottom.</p>
-					{/if}
-					{#each tiers as tier (tier.name)}
-						<h3>{tier.name}</h3>
-						<ul class="review__options">
-							{#each tier.list as move (move.id)}
-								<li>
-									<Button
-										variant="ghost"
-										aria-pressed={move === chosen}
-										onclick={() => (picks[house.id] = move.id)}
-									>
-										<span class="review__words">
-											{#if move === best}
-												<em>{GOALS.find(({ id }) => id === goal).best}</em>
+					<div class="review__columns">
+						<div>
+							{#each tiers as tier (tier.name)}
+								<h3>{tier.name}</h3>
+								<ul class="review__options">
+									{#each tier.list as move (move.id)}
+										<li>
+											<Button
+												variant="ghost"
+												aria-pressed={move === chosen}
+												onclick={() => (picks[house.id] = move.id)}
+											>
+												<span class="review__number">{ranked.indexOf(move) + 1}</span>
+												<span class="review__words">
+													{#if move === best}
+														<em>{GOALS.find(({ id }) => id === goal).best}</em>
+													{/if}
+													<b>{move.short}</b>
+													<small>{move.fact}</small>
+													<small>{cashText(move)}</small>
+													{#if plan.includes(move.id)}<em>✓ In my plan</em>{/if}
+												</span>
+												<span class="review__gain">
+													{#if move.apply}
+														<b class:review__up={move.gain >= 0}>{signedUsd(move.gain)}</b>
+														<small>a month</small>
+													{:else}<small>{move.worth ?? 'Protects you'}</small>{/if}
+												</span>
+											</Button>
+											{#if narrow.current && move === chosen}
+												<OptionDetail {house} {area} {move} {plan} {ontoggle} {onunitrent} />
 											{/if}
-											<b>{move.short}</b>
-											<small>{move.fact}</small>
-											<small>{cashText(move)}</small>
-											{#if plan.includes(move.id)}<em>✓ In my plan</em>{/if}
-										</span>
-										<span class="review__gain">
-											{#if move.apply}
-												<b class:review__up={move.gain >= 0}>{signedUsd(move.gain)}</b>
-												<small>a month</small>
-											{:else}<small>Protects you</small>{/if}
-										</span>
-									</Button>
-									{#if narrow.current && move === chosen}
-										<OptionDetail {house} {area} {move} {plan} {ontoggle} />
-									{/if}
-								</li>
+										</li>
+									{/each}
+								</ul>
 							{/each}
-						</ul>
-					{/each}
-				</div>
-				{#if !narrow.current}
-					<div class="review__side">
-						<OptionDetail {house} {area} move={chosen} {plan} {ontoggle} />
+						</div>
+						{#if !narrow.current}
+							<div class="review__side">
+								<OptionDetail {house} {area} move={chosen} {plan} {ontoggle} {onunitrent} />
+							</div>
+						{/if}
 					</div>
-				{/if}
-			</div>
+				</div>
+			</Card>
 		{:else}
 			<h2>No changes to suggest right now</h2>
 		{/if}
+
+		{#if fewOptions(houses, moves)}<HelpPrompt {...COACHING} />{/if}
+
+		<section class="review__advisors">
+			<h2>Talk to a representative</h2>
+			{#each advisors as { icon, logo, logoAlt, question, note, label, href } (href)}
+				<HelpPrompt {icon} {logo} {logoAlt} {question} {note} {label} {href} />
+			{/each}
+			<small>{OWNERSHIP_ADVISORY}</small>
+		</section>
 
 		{#if furnished}
 			<section>
@@ -275,7 +339,7 @@
 	{/if}
 
 	<nav aria-label="Properties">
-		<Button variant="link" href={OPTIMIZE}>‹ All properties</Button>
+		<Button variant="link" href={OPTIMIZE_LIST}>‹ All properties</Button>
 		{#if next !== null}
 			<Button variant="link" onclick={() => onpick(next, true)}>
 				Next: {houses[next].address} ›
@@ -283,7 +347,7 @@
 		{/if}
 	</nav>
 	<small>{FINE_PRINT}</small>
-</div>
+{/snippet}
 
 <style>
 	.review,
@@ -370,12 +434,10 @@
 		content: '';
 	}
 	.review__point--up,
-	.review__fact--up,
 	.review__up {
 		color: var(--rt-up);
 	}
-	.review__point--down,
-	.review__fact--down {
+	.review__point--down {
 		color: var(--rt-error);
 	}
 	.review__facts {
@@ -395,6 +457,12 @@
 		font-weight: var(--rt-weight-semibold);
 		font-variant-numeric: tabular-nums;
 	}
+	.review__tile {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+		min-width: 0;
+	}
 	.review__columns,
 	.review__pair {
 		display: grid;
@@ -413,8 +481,15 @@
 		padding: var(--rt-space-4) 0 var(--rt-space-2);
 		color: var(--rt-ink-2);
 	}
+	.review__options {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
+	}
 	.review__options li {
-		padding-bottom: var(--rt-space-1);
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-2);
 	}
 	.review__options li > :global(.rt-button) {
 		display: flex;
@@ -424,15 +499,32 @@
 		width: 100%;
 		height: auto;
 		padding: var(--rt-space-3) var(--rt-space-4);
+		border: 1px solid var(--rt-line);
 		border-radius: var(--rt-radius-card);
 		text-align: left;
 		white-space: normal;
 		font-weight: var(--rt-weight-regular);
 	}
 	.review__options li > :global(.rt-button[aria-pressed='true']) {
+		border-color: var(--rt-blue);
 		background: color-mix(in srgb, var(--rt-blue) 10%, transparent);
 	}
+	.review__number {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: var(--rt-space-6);
+		height: var(--rt-space-6);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-up);
+		color: var(--rt-paper);
+		font-size: var(--rt-meta-size);
+		line-height: var(--rt-meta-line);
+		font-weight: var(--rt-weight-semibold);
+		font-variant-numeric: tabular-nums;
+	}
 	.review__words {
+		flex: 1;
 		min-width: 0;
 	}
 	.review__words b {
@@ -450,6 +542,15 @@
 		font-style: normal;
 		font-weight: var(--rt-weight-semibold);
 		color: var(--rt-blue-text);
+	}
+	.review__advisors {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-3);
+	}
+	.review__intro a {
+		color: var(--rt-blue-text);
+		font-weight: var(--rt-weight-semibold);
 	}
 	.review__demand {
 		font-weight: var(--rt-weight-semibold);
@@ -471,7 +572,7 @@
 			grid-template-columns: 340px minmax(0, 1fr);
 		}
 		.review__facts {
-			grid-template-columns: repeat(5, minmax(0, 1fr));
+			grid-column: 1 / -1;
 		}
 		.review__columns {
 			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -482,6 +583,29 @@
 		.review__side {
 			position: sticky;
 			top: var(--rt-space-5);
+		}
+	}
+	@media (min-width: 1100px) {
+		.review__top {
+			grid-template-columns: 340px minmax(0, 1fr) 20rem;
+		}
+		.review__facts {
+			grid-column: auto;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+			padding: 0;
+			border-block: 0;
+		}
+		.review__facts > div {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: var(--rt-space-4);
+			padding: var(--rt-space-2) 0;
+			border-bottom: 1px solid var(--rt-line);
+		}
+		.review__facts > div:last-child {
+			border-bottom: 0;
 		}
 	}
 </style>

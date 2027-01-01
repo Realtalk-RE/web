@@ -2,18 +2,18 @@
 	let { rows, note = '' } = $props();
 </script>
 
-<details>
-	<summary>See the math</summary>
-	<dl>
-		{#each rows as [label, value], i (i)}
-			<div class:math__last={i === rows.length - 1}>
-				<dt>{label}</dt>
-				<dd>{value}</dd>
-			</div>
-		{/each}
-	</dl>
-	{#if note}<p>{note}</p>{/if}
-</details>
+{#if rows.length}<details>
+		<summary>See the math</summary>
+		<dl>
+			{#each rows as [label, value], i (i)}
+				<div class:math__last={i === rows.length - 1}>
+					<dt>{label}</dt>
+					<dd>{value}</dd>
+				</div>
+			{/each}
+		</dl>
+		{#if note}<p>{note}</p>{/if}
+	</details>{/if}
 
 <style>
 	summary {

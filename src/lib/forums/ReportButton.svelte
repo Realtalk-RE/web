@@ -10,7 +10,14 @@
 	import { viewportVariant } from '#lib/viewport.svelte.js';
 	import { REPORT_REASONS, report } from './api.js';
 
-	let { kind = 'post', id, label = 'Report', ondone } = $props();
+	let {
+		kind = 'post',
+		id,
+		label = 'Report',
+		shown = featureOn('reports'),
+		submit = report,
+		ondone
+	} = $props();
 
 	const ctx = useClerkContext();
 	const viewport = viewportVariant();
@@ -39,7 +46,7 @@
 		saving = true;
 		error = '';
 		try {
-			await report({ kind, id, reason, note: note.trim() });
+			await submit({ kind, id, reason, note: note.trim() });
 			open = false;
 			ondone?.('Thanks. A moderator will look at it.');
 		} catch (err) {
@@ -50,7 +57,7 @@
 	}
 </script>
 
-{#if featureOn('reports')}
+{#if shown}
 	<Button variant="link" size="compact" onclick={start}>{label}</Button>
 
 	<EditSheet

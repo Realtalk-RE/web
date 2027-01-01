@@ -56,10 +56,11 @@
 			variant="ghost-quiet"
 			size="glyph"
 			title="Change place"
+			aria-label={city ? undefined : 'Change place'}
 			aria-haspopup="dialog"
 			onclick={() => (open = true)}
 		>
-			{city ? `near ${city.label.split(',')[0]}` : 'everywhere'}
+			{city ? `near ${city.label.split(',')[0]}` : ''}
 			<Icon name="chevron-down" size={20} weight="bold" />
 		</Button>
 	</span>

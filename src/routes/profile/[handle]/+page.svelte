@@ -25,6 +25,11 @@
 	import { withFounder } from '#lib/people/founder.js';
 	import { calcReceipt, profileHref, propertyEmbed } from '#lib/forums/embeds.js';
 	import ProfileRail from '#lib/ProfileRail.svelte';
+	import { MESSAGING } from '#lib/messages/messages.svelte.js';
+	import { messagesHref } from '#lib/messages/model.js';
+	import AboutMe from '#lib/profile/AboutMe.svelte';
+	import ProfessionFrame from '#lib/profile/ProfessionFrame.svelte';
+	import { readAbout } from '#lib/profile/about.js';
 	import StoryCircles from '#lib/home/StoryCircles.svelte';
 	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import { listPublicDoors } from '#lib/portfolio/api.js';
@@ -35,6 +40,11 @@
 	const wide = viewportVariant(1024);
 	const signedIn = $derived(!!ctx.auth?.userId);
 	const handle = $derived(page.params.handle);
+	const about = $derived(
+		profile && signedIn && me.handle === profile.handle
+			? readAbout(ctx.auth.userId)
+			: profile?.about
+	);
 
 	const LOADING_POSTS = 3;
 
@@ -343,26 +353,29 @@
 						</div>
 					</SkeletonGroup>
 				{:else}
-					<ProfileHeader
-						avatarSrc={profile.avatarSrc}
-						name={profile.displayName || profile.handle}
-						handle="@{profile.handle}"
-						bio={profile.bio}
-						meta={[
-							...(profile.location ? [{ icon: 'pin', label: profile.location }] : []),
-							{ icon: 'calendar', label: api.joinedLabel(profile.joinedAt) },
-							{ icon: 'chat', label: postsLabel(profile.posts) }
-						]}
-						followers={profile.followers}
-						following={profile.following}
-						isFollowing={profile.isFollowing}
-						actions
-						messageable={false}
-						followable={!mine}
-						onfollow={toggleFollow}
-						onfollowers={() => showList('followers')}
-						onfollowing={() => showList('following')}
-					/>
+					<ProfessionFrame profession={about.profession}>
+						<ProfileHeader
+							avatarSrc={profile.avatarSrc}
+							name={profile.displayName || profile.handle}
+							handle="@{profile.handle}"
+							bio={profile.bio}
+							meta={[
+								...(profile.location ? [{ icon: 'pin', label: profile.location }] : []),
+								{ icon: 'calendar', label: api.joinedLabel(profile.joinedAt) },
+								{ icon: 'chat', label: postsLabel(profile.posts) }
+							]}
+							followers={profile.followers}
+							following={profile.following}
+							isFollowing={profile.isFollowing}
+							actions
+							followable={!mine}
+							messageable={MESSAGING && !mine}
+							onmessage={() => goto(messagesHref(profile.handle))}
+							onfollow={toggleFollow}
+							onfollowers={() => showList('followers')}
+							onfollowing={() => showList('following')}
+						/>
+					</ProfessionFrame>
 					<FollowList
 						bind:open={listOpen}
 						handle={profile.handle}
@@ -371,6 +384,7 @@
 						onchange={refreshCounts}
 					/>
 					<SocialLinks {profile} />
+					<AboutMe {about} />
 					<StoryCircles posts={storyPosts} only={profile.handle} />
 					{#if me.handle !== profile.handle}
 						<div class="profile__report">
@@ -435,6 +449,14 @@
 <PostManager bind:this={manager} onupdated={replacePost} ondeleted={dropPost} />
 
 <style>
+	.profile__page :global(.rt-profile-header) {
+		--rt-profile-avatar: 11rem;
+	}
+	@media (max-width: 767px) {
+		.profile__page :global(.rt-profile-header) {
+			--rt-profile-avatar: 7rem;
+		}
+	}
 	.profile {
 		padding: 0 0 var(--rt-space-8);
 	}

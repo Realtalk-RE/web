@@ -29,20 +29,27 @@
 	import { SOCIAL_NETWORKS, normaliseSocialLink, socialLinkProblem } from '#lib/forums/socials.js';
 	import { profileHref } from '#lib/forums/embeds.js';
 	import { inferHomeMarket } from '#lib/intent.js';
-	import ProfileRail from '#lib/ProfileRail.svelte';
+	import AboutMe from '#lib/profile/AboutMe.svelte';
+	import AboutSheet from '#lib/profile/AboutSheet.svelte';
+	import ForYouList from '#lib/profile/ForYouList.svelte';
+	import NearYou from '#lib/profile/NearYou.svelte';
+	import ProfessionFrame from '#lib/profile/ProfessionFrame.svelte';
+	import Updates from '#lib/profile/Updates.svelte';
+	import { emptyAbout, readAbout, saveAbout } from '#lib/profile/about.js';
 	import { listPortfolio } from '#lib/portfolio/api.js';
 	import NewPost from '#lib/forums/NewPost.svelte';
 	import PostComposer from '#lib/components/PostCard/PostComposer.svelte';
 	import StoryCircles from '#lib/home/StoryCircles.svelte';
 	import { addLive, live, watchLive } from '#lib/live/live.svelte.js';
-	import ReminderList from '#lib/vault/ReminderList.svelte';
 	import ProfileDeals from '#lib/vault/ProfileDeals.svelte';
 	import WorkWindows from '#lib/vault/WorkWindows.svelte';
 	import WatchRail from '#lib/vault/WatchRail.svelte';
 	import { reminders } from '#lib/vault/reminders.svelte.js';
 	import { listDeals, onDealChange } from '#lib/vault/deals.js';
 	import MyDoors from '#lib/portfolio/MyDoors.svelte';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
+
+	let { data } = $props();
 
 	const profileTabs = [
 		...forum.PROFILE_TABS.map((t) => (t.id === 'doors' ? { ...t, label: 'My doors' } : t)),
@@ -75,10 +82,9 @@
 	let tabLoading = $state(false);
 	let doorCount = $state(0);
 	let deals = $state([]);
-	let remindersChoice = $state(null);
-	const remindersOpen = $derived(
-		remindersChoice ?? (reminders.all.length > 0 || page.url.hash === '#reminders')
-	);
+	let propertyCount = $state(0);
+	let about = $state(emptyAbout());
+	let aboutSheet = $state();
 	const COVER = '/design/covers/desert-skyline.svg';
 
 	onMount(() => {
@@ -115,13 +121,26 @@
 	const avatarSrc = $derived(profile?.avatar_url || forum.myAvatar(ctx.user));
 	const shownName = $derived(profile?.display_name || clerkName || profile?.handle || '');
 
-	const countDoors = (properties) =>
-		(doorCount = properties.reduce((total, p) => total + p.units, 0));
+	function countDoors(properties) {
+		propertyCount = properties.length;
+		doorCount = properties.reduce((total, p) => total + p.units, 0);
+	}
+
+	$effect(() => {
+		if (status !== 'ready' || page.url.hash !== '#notifications') return;
+		tick().then(() => document.getElementById('notifications')?.scrollIntoView());
+	});
+
+	function keepAbout(next) {
+		about = saveAbout(ctx.auth.userId, next);
+		record('Profile saved.', 'account');
+	}
 
 	async function load() {
 		status = 'loading';
 		try {
 			profile = await forum.ensureProfile();
+			about = readAbout(ctx.auth.userId);
 			const mine = await forum.getPublicProfile(profile.handle);
 			joinedAt = mine?.profile.joinedAt ?? '';
 			postCount = mine?.profile.posts ?? 0;
@@ -223,7 +242,7 @@
 		[
 			(profile?.location || inferHomeMarket()?.place) && {
 				icon: 'pin',
-				label: profile?.location || inferHomeMarket().place
+				label: profile?.location || inferHomeMarket()?.place
 			},
 			joinedAt && { icon: 'calendar', label: forum.joinedLabel(joinedAt) }
 		].filter(Boolean)
@@ -444,6 +463,23 @@
 	</div>
 {/snippet}
 
+{#snippet forYou()}
+	<ForYouList {about} handle={profile?.handle ?? ''} guides={data.guides} />
+{/snippet}
+
+{#snippet nearYou(row)}
+	{#if profile}
+		<NearYou
+			{row}
+			{about}
+			location={profile.location ?? ''}
+			guess={inferHomeMarket()?.place ?? ''}
+			handle={profile.handle}
+			onlocated={(label) => (profile = { ...profile, location: label })}
+		/>
+	{/if}
+{/snippet}
+
 {#snippet addPost()}
 	<div class="me-profile__compose">
 		<PostComposer
@@ -517,29 +553,31 @@
 						</div>
 					</SkeletonGroup>
 				{:else}
-					<ProfileHeader
-						{avatarSrc}
-						name={shownName}
-						handle="@{profile.handle}"
-						bio={profile.bio}
-						{meta}
-						{stats}
-						cover={COVER}
-						reminders={reminders.due.length}
-						onreminders={() => (remindersChoice = !remindersOpen)}
-						actions={false}
-						onedit={openDetails}
-						onshare={shareProfile}
-						onsettings={openSettings}
-						onphoto={openPhoto}
-					/>
+					<ProfessionFrame cover profession={about.profession}>
+						<ProfileHeader
+							{avatarSrc}
+							name={shownName}
+							handle="@{profile.handle}"
+							bio={profile.bio}
+							{meta}
+							{stats}
+							cover={COVER}
+							reminders={reminders.due.length}
+							onreminders={() => goto('/me/notifications')}
+							actions={false}
+							onedit={openDetails}
+							onshare={shareProfile}
+							onsettings={openSettings}
+							onphoto={openPhoto}
+						/>
+					</ProfessionFrame>
 					<SocialLinks {profile} />
-					<StoryCircles posts={live.posts} pending={!live.loaded} onadd={() => newPost.start()} />
-					{#if remindersOpen}
-						<div class="me-profile__reminders" id="reminders">
-							<ReminderList heading="Your reminders" limit={20} hideWhenEmpty={false} />
-						</div>
+					<AboutMe mine {about} onedit={() => aboutSheet.start()} />
+					{#if wide.variant !== 'desktop'}
+						<div class="me-profile__updates"><Updates /></div>
+						<div class="me-profile__updates">{@render nearYou(true)}</div>
 					{/if}
+					<StoryCircles posts={live.posts} pending={!live.loaded} onadd={() => newPost.start()} />
 					<div class="me-profile__tabs" bind:this={tabsRow}>
 						<ProfileTabs tabs={profileTabs} active={tab} onchange={pickTab} />
 					</div>
@@ -561,8 +599,12 @@
 					{/if}
 				{:else}
 					{#if tab === 'posts'}
-						{@render addPost()}
+						<div class="me-profile__post">{@render addPost()}</div>
 						<div class="me-profile__work"><WorkWindows /></div>
+						<div class="me-profile__work"><WatchRail closable={false} /></div>
+						{#if wide.variant !== 'desktop'}
+							<div class="me-profile__work">{@render forYou()}</div>
+						{/if}
 					{/if}
 					<div class="me-profile__feed">
 						<FeedColumn title="">
@@ -618,14 +660,24 @@
 			</div>
 			{#if wide.variant === 'desktop'}
 				<div class="me-profile__rail">
-					<WatchRail closable={false} />
-					{#if !signedOut}<ProfileRail exclude={profile?.handle ?? ''} />{/if}
+					{#if signedOut}<WatchRail closable={false} />{:else}
+						{#if !waiting}<Updates card />{/if}
+						{@render forYou()}
+						{@render nearYou(false)}
+					{/if}
 				</div>
 			{/if}
 		</div>
 	{/if}
 </main>
 
+<AboutSheet
+	bind:this={aboutSheet}
+	{about}
+	properties={propertyCount}
+	variant={viewport.variant}
+	onsave={keepAbout}
+/>
 <NewPost bind:this={newPost} onposted={addPosted} />
 <PostManager bind:this={manager} onupdated={showEdited} ondeleted={dropPost} />
 
@@ -692,6 +744,14 @@
 </EditSheet>
 
 <style>
+	.me-profile__page :global(.rt-profile-header) {
+		--rt-profile-avatar: 11rem;
+	}
+	@media (max-width: 767px) {
+		.me-profile__page :global(.rt-profile-header) {
+			--rt-profile-avatar: 7rem;
+		}
+	}
 	.me-profile {
 		padding: 0 0 var(--rt-space-8);
 		font-family: var(--rt-font-family);
@@ -708,11 +768,14 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}
-	.me-profile__reminders {
-		padding: var(--rt-space-4) var(--rt-gutter) 0;
+	.me-profile__updates {
+		padding: var(--rt-space-5) var(--rt-gutter) 0;
 	}
 	.me-profile__work {
 		padding: var(--rt-space-4) var(--rt-gutter) 0;
+	}
+	.me-profile__post {
+		padding-top: var(--rt-space-4);
 	}
 	.me-profile__compose,
 	.me-profile__feed {
@@ -753,6 +816,7 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 	.me-profile__rail {
+		align-self: start;
 		display: flex;
 		flex-direction: column;
 		gap: var(--rt-space-4);

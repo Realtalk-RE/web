@@ -1,7 +1,19 @@
 import { costsOf, isBlank, loanPayments } from './numbers.js';
 import { splitPlace, townOf } from './places.js';
+import { assetOf } from './assets.js';
 
 export const LOAN_TYPES = ['30-yr fixed', '15-yr fixed', 'Adjustable', 'Seller loan', 'HELOC'];
+
+const POSITIONS = ['First', 'Second', 'Third', 'Fourth'];
+
+export const positionOf = (index) =>
+	POSITIONS[index] ? `${POSITIONS[index]} position` : `Loan ${index + 1}`;
+
+function loanKind(type, index) {
+	if (type === 'HELOC') return 'HELOC';
+	if (!index) return 'Mortgage';
+	return index === 1 ? 'Second mortgage' : `Loan ${index + 1}`;
+}
 
 export const newLoan = (type = '') => ({
 	kind: '',
@@ -16,6 +28,7 @@ export const newLoan = (type = '') => ({
 export const blankDraft = () => ({
 	address: '',
 	city: '',
+	use: '',
 	type: 'single-family',
 	units: '1',
 	value: '',
@@ -59,7 +72,7 @@ export function amountOf(text) {
 
 function loanFrom(loan, index) {
 	return {
-		kind: loan.kind || (loan.type === 'HELOC' ? 'HELOC' : index ? `Loan ${index + 1}` : 'Mortgage'),
+		kind: loanKind(loan.type, index),
 		type: loan.type || LOAN_TYPES[0],
 		servicer: loan.servicer.trim(),
 		rate: amountOf(loan.rate),
@@ -91,6 +104,7 @@ export function houseFrom(draft, base = {}) {
 		...base,
 		address: draft.address.trim(),
 		city: cityFrom(draft.city),
+		use: draft.use || '',
 		type: draft.type || 'single-family',
 		units: Math.max(1, Math.round(n('units') || 1)),
 		value: n('value') || 0,
@@ -142,6 +156,7 @@ export function draftFrom(house) {
 		...blankDraft(),
 		address: house.address,
 		city: house.city,
+		use: assetOf(house),
 		type: house.type,
 		units: String(house.units || 1),
 		value: textUnlessZero(house.value),
@@ -230,6 +245,8 @@ export function basicsFrom(house, markets = []) {
 }
 
 const DETAIL_KEYS = [
+	'use',
+	'unitRent',
 	'rent',
 	'put',
 	'leaseEnds',
@@ -309,6 +326,8 @@ export function houseFromProperty(property, details = property.details ?? null) 
 		purchasedOn: property.purchased_on ?? '',
 		address: property.address || property.name,
 		city: property.city ?? '',
+		use: kept.use ?? '',
+		unitRent: kept.unitRent ?? null,
 		type: property.type || 'single-family',
 		units: property.units || 1,
 		value: property.current_value || property.value || 0,

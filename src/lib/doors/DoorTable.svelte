@@ -14,7 +14,8 @@
 		usd,
 		usdOrDash
 	} from './numbers.js';
-	import { editLink, expensesLink } from './links.js';
+	import { assetName, assetOf, assetShort } from './assets.js';
+	import { ADD, editLink, expensesLink } from './links.js';
 	import PropertyTable from './PropertyTable.svelte';
 	import Spark from './Spark.svelte';
 
@@ -22,6 +23,7 @@
 
 	const TREND = { key: 'trend', label: 'Past year', fixed: true, pinned: true };
 	const COLUMNS = [
+		{ key: 'use', label: 'Asset type', fixed: true, words: true },
 		{ key: 'value', label: 'Property value' },
 		{ key: 'debt', label: 'Loan amount' },
 		{ key: 'equity', label: 'Equity', how: 'Value − loan', tint: true },
@@ -61,9 +63,11 @@
 			return {
 				id: house.id,
 				title: house.address,
-				sub: homeNote(house),
+				sub: house.future ? 'Add your first property' : homeNote(house),
 				image: house.image || homeImageOf(house.type),
-				openLabel: `${house.address}, ${house.city}. Open deal card`,
+				openLabel: house.future
+					? `${house.address}. Add your first property`
+					: `${house.address}, ${house.city}. Open deal card`,
 				house,
 				costs,
 				debt,
@@ -189,9 +193,13 @@
 	onpointerdown={closeFromOutside}
 />
 
-{#snippet prompt(house, text, step)}
+{#snippet prompt(house, text, step, field = '')}
 	{#if editable}
-		<a class="table__add" href={editLink(house.id, step)} aria-label="{text} for {house.address}">
+		<a
+			class="table__add"
+			href={house.future ? ADD : editLink(house.id, step, field)}
+			aria-label="{text} for {house.address}"
+		>
 			{text}
 		</a>
 	{:else}–{/if}
@@ -199,26 +207,52 @@
 
 {#snippet cells(fact)}
 	{@const { house, costs, debt, equity } = fact}
+	{@const use = assetOf(house)}
+	<td class="table__text">
+		{#if !use}{@render prompt(house, 'Choose type', 'house', 'use')}{:else if editable}
+			<Button
+				variant="ghost"
+				size="small"
+				href={editLink(house.id, 'house', 'use')}
+				aria-label="Asset type for {house.address}, {assetName(use)}. Change"
+			>
+				{assetShort(use)}
+			</Button>
+		{:else}{assetShort(use)}{/if}
+	</td>
 	<td>{usdOrDash(house.value || null)}</td>
-	<td>
-		{#if debt === null}{@render prompt(house, 'Add balance', 'loan')}{:else}{usd(debt)}{/if}
+	<td {...house.future ? {} : hover('loans', house)}>
+		{#if debt === null}{@render prompt(house, 'Add balance', 'loan')}{:else}
+			<Button
+				variant="ghost"
+				size="small"
+				aria-label="Loans on {house.address}, {usd(debt)} owed. Show each loan"
+				onclick={(event) => press(event, 'loans', house)}
+				{...trigger('loans', house)}
+			>
+				{usd(debt)}
+			</Button>
+		{/if}
 	</td>
-	<td class="table__tint table__tone--{toneOf(equity) ?? 'plain'}" {...hover('returns', house)}>
-		<Button
-			variant="ghost"
-			size="small"
-			aria-label="Equity for {house.address}, {equity === null
-				? 'not known yet'
-				: usd(equity)}. Show returns"
-			onclick={(event) => press(event, 'returns', house)}
-			{...trigger('returns', house)}
+	{#if house.future}<td class="table__tint">–</td>{:else}<td
+			class="table__tint table__tone--{toneOf(equity) ?? 'plain'}"
+			{...hover('returns', house)}
 		>
-			{usdOrDash(equity)}
-		</Button>
-	</td>
+			<Button
+				variant="ghost"
+				size="small"
+				aria-label="Equity for {house.address}, {equity === null
+					? 'not known yet'
+					: usd(equity)}. Show returns"
+				onclick={(event) => press(event, 'returns', house)}
+				{...trigger('returns', house)}
+			>
+				{usdOrDash(equity)}
+			</Button>
+		</td>{/if}
 	<td>{usdOrDash(house.paid || null)}</td>
 	{#if house.loans.length}
-		<td {...hover('loan', house)}>
+		<td {...house.future ? {} : hover('loan', house)}>
 			{#if fact.rate === null && editable}{@render prompt(
 					house,
 					'Add rate',
@@ -322,6 +356,7 @@
 		rows={facts}
 		bind:sort
 		{loading}
+		dense
 		{cells}
 		{foot}
 		onopen={(fact) => onopen(fact.house)}

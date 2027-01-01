@@ -8,10 +8,10 @@
 	import PickOne from './PickOne.svelte';
 	import StepBar from './StepBar.svelte';
 	import { cashIn, usd } from './numbers.js';
-	import { amountOf, blankDraft, draftFrom, houseFrom, newLoan } from './record.js';
+	import { amountOf, blankDraft, draftFrom, houseFrom, newLoan, positionOf } from './record.js';
 	import { FIELDS, entriesOf, errorsIn, keepSuggestions } from './fields.js';
 	import { LOAN_KEYS } from './columns.js';
-	import { STEPS } from './links.js';
+	import { MORE_LOANS, STEPS } from './links.js';
 
 	let {
 		house = null,
@@ -55,6 +55,7 @@
 		'managerEmail',
 		'managerEnds'
 	];
+	const HOUSE_FIRST = ['address', 'city', 'use', 'paid', 'boughtOn', 'value'];
 	const HOUSE_MORE = ['type', 'units', 'sqft', 'beds', 'baths'];
 	const COST_MORE = ['hoa', 'utilities', 'other'];
 	const LAST = STEPS.length - 1;
@@ -74,7 +75,7 @@
 
 	const keys = $derived(
 		[
-			['address', 'city', 'paid', 'boughtOn', 'value', ...HOUSE_MORE],
+			[...HOUSE_FIRST, ...HOUSE_MORE],
 			['down', 'rehab', 'misc', 'credit'],
 			['rent', 'tax', 'insurance', 'repairs', 'vacancy', ...COST_MORE],
 			[],
@@ -151,6 +152,11 @@
 		save();
 	}
 
+	function addLoan(type) {
+		draft.loans.push({ ...newLoan(type), escrow: 'no' });
+		focusOn(`loan${draft.loans.length - 1}.loanType`);
+	}
+
 	function setLoan(choice) {
 		draft.hasLoan = choice;
 		if (choice === 'yes' && !draft.loans.length) draft.loans.push(newLoan('30-yr fixed'));
@@ -211,7 +217,7 @@
 
 	<div class="wizard__boxes">
 		{#if step === 0}
-			{#each ['address', 'city', 'paid', 'boughtOn', 'value'] as key (key)}
+			{#each HOUSE_FIRST as key (key)}
 				{@render box(key)}
 			{/each}
 			{#if moreHouse}
@@ -259,7 +265,7 @@
 			{#if draft.hasLoan === 'yes'}
 				{#each draft.loans as loan, index (index)}
 					<div class="wizard__loan">
-						<h3>{draft.loans.length > 1 ? `Loan ${index + 1}` : 'Loan details'}</h3>
+						<h3>{draft.loans.length > 1 ? positionOf(index) : 'Loan details'}</h3>
 						{#if index}
 							<Button variant="link" onclick={() => draft.loans.splice(index, 1)}>Remove</Button>
 						{/if}
@@ -274,12 +280,20 @@
 					/>
 				{/each}
 				<div class="wizard__more">
-					<Button
-						variant="link"
-						onclick={() => draft.loans.push({ ...newLoan('HELOC'), escrow: 'no' })}
-					>
-						+ Add another loan
-					</Button>
+					<h3>Any other loans on it?</h3>
+					<div class="wizard__add">
+						<Button
+							id="door-{MORE_LOANS}"
+							variant="outline"
+							size="compact"
+							onclick={() => addLoan('30-yr fixed')}
+						>
+							Add a {positionOf(draft.loans.length).toLowerCase().replace(' ', '-')} loan
+						</Button>
+						<Button variant="outline" size="compact" onclick={() => addLoan('HELOC')}>
+							Add a HELOC
+						</Button>
+					</div>
 				</div>
 			{/if}
 		{:else}
@@ -324,6 +338,12 @@
 		align-items: baseline;
 		justify-content: space-between;
 		gap: var(--rt-space-4);
+	}
+	.wizard__add {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--rt-space-2);
+		padding-top: var(--rt-space-2);
 	}
 	.wizard__total {
 		padding-top: var(--rt-space-4);

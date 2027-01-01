@@ -12,10 +12,13 @@
 	import { getProfile, adoptAccountPhoto, accountPhoto } from '#lib/forums/api.js';
 	import { me } from '#lib/forums/me.svelte.js';
 	import { MENU_TAB, SECTIONS, activeSection, withInviteCount } from '#lib/nav.js';
+	import { MESSAGING, messages, watchMessages } from '#lib/messages/messages.svelte.js';
+	import { unreadMark } from '#lib/vault/reminderTimes.js';
 	import { reminders, startReminders } from '#lib/vault/reminders.svelte.js';
 	import { onMount } from 'svelte';
 	import { squad } from '#lib/squad/squad.svelte.js';
 	import Masthead from '#lib/components/Masthead/Masthead.svelte';
+	import AccountMenu from '#lib/AccountMenu.svelte';
 	import SiteSearch from '#lib/SiteSearch.svelte';
 	import SquadSheet from '#lib/squad/SquadSheet.svelte';
 	import BriefPill from '#lib/brief/BriefPill.svelte';
@@ -80,6 +83,8 @@
 
 	const account = $derived(ctx.auth?.userId ? 'metered' : 'signedOut');
 	const userId = $derived(ctx.auth?.userId);
+	const waiting = $derived(reminders.due.length + alerts.posts.length);
+	const mark = $derived(userId ? unreadMark(waiting + messages.unread) : '');
 	const avatar = $derived(me.avatarUrl || accountPhoto(ctx.user));
 	const avatarSeed = $derived(me.handle || (userId ?? ''));
 	let membership = $state(null);
@@ -161,15 +166,39 @@
 		goto('/');
 	}
 
+	const ACCOUNT_BUTTON = ".rt-masthead-account__avatar, .rt-masthead__maction[href='/me/profile']";
+	let accountMenu = $state();
+	let menuWasOpen = false;
+
+	function openAccountMenu(event) {
+		const button = userId && event.target.closest(ACCOUNT_BUTTON);
+		if (!button || event.metaKey || event.ctrlKey || event.shiftKey) return;
+		if (event.type === 'keydown' && event.key !== 'ArrowDown') return;
+		event.preventDefault();
+		event.stopPropagation();
+		accountMenu.toggle(button, menuWasOpen);
+		menuWasOpen = false;
+	}
+
 	onMount(startReminders);
 
 	$effect(() => {
 		if (userId && featureOn('notifications')) return watchAlerts();
 	});
+
+	$effect(() => {
+		if (userId && MESSAGING) return watchMessages();
+	});
 </script>
 
 <div
+	role="presentation"
 	class="site-header site-header--desktop"
+	onpointerdowncapture={() => (menuWasOpen = accountMenu?.isOpen())}
+	onclickcapture={openAccountMenu}
+	onkeydowncapture={openAccountMenu}
+	class:site-header--unread={mark}
+	style:--unread-mark={`"${mark}"`}
 	bind:offsetHeight={deskHeaderHeight}
 	class:site-header--hidden={hidden && !onCalculator}
 	class:site-header--member={subscribeState === 'member'}
@@ -197,17 +226,20 @@
 		onprofile={() => goto('/me/profile')}
 		onsettings={() => goto('/me/settings/account')}
 		onsignout={signOut}
-		alerts={reminders.due.length + alerts.posts.length}
-		onalerts={() =>
-			goto(
-				!alerts.posts.length && reminders.due.length ? '/me/profile#reminders' : '/me/notifications'
-			)}
+		alerts={waiting}
+		onalerts={() => goto('/me/notifications')}
 	>
 		{#snippet sectionsEnd()}<div class="site-header__slot" use:registerSlot></div>{/snippet}
 	</Masthead>
 </div>
 <div
+	role="presentation"
 	class="site-header site-header--mobile"
+	onpointerdowncapture={() => (menuWasOpen = accountMenu?.isOpen())}
+	onclickcapture={openAccountMenu}
+	onkeydowncapture={openAccountMenu}
+	class:site-header--unread={mark}
+	style:--unread-mark={`"${mark}"`}
 	class:site-header--hidden={hidden || calcFocus.active}
 	bind:offsetHeight={phoneHeaderHeight}
 >
@@ -245,6 +277,13 @@
 
 <SiteSearch bind:open={searchOpen} bind:query={searchQuery} />
 <SquadSheet />
+<AccountMenu
+	bind:this={accountMenu}
+	notifications={waiting}
+	unread={messages.unread}
+	messaging={MESSAGING}
+	onsignout={signOut}
+/>
 
 <style>
 	.site-header {
@@ -263,6 +302,27 @@
 
 	.site-header--hidden {
 		transform: translateY(-100%);
+	}
+
+	.site-header--unread :global(.rt-masthead-account__avatar::before),
+	.site-header--unread :global(.rt-masthead__maction[href='/me/profile']::before) {
+		content: var(--unread-mark);
+		position: absolute;
+		z-index: var(--rt-z-raised);
+		top: calc(-1 * var(--rt-space-1));
+		right: calc(-1 * var(--rt-space-1));
+		box-sizing: border-box;
+		min-width: 1.125rem;
+		height: 1.125rem;
+		padding: 0 var(--rt-space-1);
+		border-radius: var(--rt-radius-pill);
+		background: var(--rt-error);
+		box-shadow: 0 0 0 2px var(--rt-screen);
+		color: var(--rt-on-cta);
+		font-size: var(--rt-meta-size);
+		line-height: 1.125rem;
+		font-weight: var(--rt-weight-semibold);
+		text-align: center;
 	}
 
 	.site-header--plan-unknown :global(.rt-masthead-account .rt-button--primary) {

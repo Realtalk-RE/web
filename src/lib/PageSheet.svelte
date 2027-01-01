@@ -14,6 +14,24 @@
 		compact = false,
 		children
 	} = $props();
+
+	let sheet = $state();
+	let asideEnd = $state(0);
+
+	$effect(() => {
+		if (!aside || !sheet) return;
+		const measure = () => {
+			const wide = sheet.querySelector('[data-past-aside]');
+			asideEnd = wide
+				? Math.round(wide.getBoundingClientRect().top - sheet.getBoundingClientRect().top)
+				: 0;
+		};
+		measure();
+		const watcher = new ResizeObserver(measure);
+		watcher.observe(sheet);
+		for (const part of sheet.querySelectorAll('.page__body')) watcher.observe(part);
+		return () => watcher.disconnect();
+	});
 </script>
 
 <main
@@ -21,8 +39,15 @@
 	class:page--unruled={!ruled}
 	class:page--aside={!!aside}
 	class:page--aside-open={!!aside && asideOpen}
+	class:page--aside-ends={asideEnd > 0}
+	style:--aside-end="{asideEnd}px"
 >
-	<div class="page__sheet" class:page__sheet--compact={compact} class:page__sheet--side={!!side}>
+	<div
+		bind:this={sheet}
+		class="page__sheet"
+		class:page__sheet--compact={compact}
+		class:page__sheet--side={!!side}
+	>
 		<header class="page__head" class:page__head--bare={!title && !intro}>
 			{#if title}<SectionHead
 					{title}
@@ -68,6 +93,7 @@
 			padding-right: 0;
 		}
 		.page--aside-open {
+			--past-aside: 17rem;
 			grid-template-columns: minmax(0, 1fr) 17rem;
 		}
 		.page__aside {
@@ -77,6 +103,10 @@
 			height: calc(100dvh - var(--rail-top, 0px));
 			overflow: hidden;
 			border-left: 1px solid transparent;
+		}
+		.page--aside-ends .page__aside {
+			position: static;
+			height: var(--aside-end);
 		}
 		.page--aside-open .page__aside {
 			border-left-color: var(--rt-line);

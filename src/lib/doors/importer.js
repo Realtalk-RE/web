@@ -24,6 +24,7 @@ import {
 	saysYear
 } from './read.js';
 import { LOAN_TYPES, amountOf, blankDraft, newLoan } from './record.js';
+import { readAsset } from './assets.js';
 import { placeKey, splitPlace, stateCode } from './places.js';
 
 const HEADING_ROWS = 15;
@@ -230,6 +231,7 @@ function readHouse(given, session, index) {
 	};
 
 	readPlace(given, draft);
+	pull('use', (text) => readAsset(text) || null);
 	for (const key of ['value', 'paid', 'rent', 'credit', 'rehab', 'hoa']) pull(key, readMoney);
 	for (const key of ['boughtOn', 'leaseEnds', 'insuranceEnds', 'managerEnds']) pull(key, readMonth);
 	for (const key of ['misc', 'utilities', 'other']) addUp(key, readMoney);
@@ -329,6 +331,7 @@ function findGaps(found) {
 	for (const loan of draft.loans) loan.type ||= LOAN_TYPES[0];
 	found.ask = ask;
 	found.extra = [
+		'use',
 		'credit',
 		...(managed ? ['managerName', 'managerPhone', 'managerEmail'] : [])
 	].filter((key) => draft[key] === '' && !skipped(key));

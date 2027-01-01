@@ -294,17 +294,18 @@ test('the profile picture opens the member’s profile with reminders showing', 
 	await page.goto('/');
 	const header = page.locator('.site-header--desktop');
 	await expect(header.getByRole('button', { name: 'Alerts, 1 new' })).toBeVisible();
-	await expect(page.getByRole('region', { name: 'Your reminders' })).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Reminders', exact: true })).toHaveCount(0);
 
 	await header.getByRole('button', { name: 'Your account' }).click();
-	await page.getByRole('menuitem', { name: 'Visit profile' }).click();
-	await expect(page).toHaveURL(/\/me\/profile$/);
-	const list = page.getByRole('region', { name: 'Your reminders' });
+	const menu = page.getByRole('navigation', { name: 'Your account' });
+	await expect(menu.getByRole('link', { name: 'Notifications' })).toContainText('1');
+	await menu.getByRole('link', { name: 'Notifications' }).click();
+	await expect(page).toHaveURL(/\/me\/profile#notifications$/);
+	const list = page.getByRole('region', { name: 'Reminders', exact: true });
 	await expect(list.getByText('Call the sample lender')).toBeVisible();
 
 	await page.getByRole('button', { name: 'Reminders, 1 due' }).click();
-	await expect(list).toHaveCount(0);
-	await page.getByRole('button', { name: 'Reminders, 1 due' }).click();
+	await expect(page).toHaveURL(/\/me\/notifications$/);
 	await list.getByRole('button', { name: 'Done' }).click();
 	await expect(page.getByText('Call the sample lender')).toHaveCount(0);
 });
@@ -317,8 +318,12 @@ test('on a phone the profile picture opens the profile with reminders showing', 
 	await saveReminder(page);
 	await page.goto('/me/notifications');
 	await page.locator('.site-header--mobile a[href="/me/profile"]').click();
+	await page
+		.getByRole('navigation', { name: 'Your account' })
+		.getByRole('link', { name: 'Dashboard' })
+		.click();
 	await expect(
-		page.getByRole('region', { name: 'Your reminders' }).getByText('Call the sample lender')
+		page.getByRole('region', { name: 'Reminders', exact: true }).getByText('Call the sample lender')
 	).toBeVisible();
 });
 

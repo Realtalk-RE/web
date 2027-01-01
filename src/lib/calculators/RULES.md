@@ -609,9 +609,10 @@ downloads, so the download has to be done by hand.
 
 ## 13. Make it work (Elite)
 
-**Make it work! shows only when the cash-on-cash return is under 2%** (`WORK_BELOW`), as rounded on
-the page (David, December 30, 2026). Flip uses its ROI. With no return to show, it follows the
-page's own verdict. A panel that is already open stays open.
+**The button always shows. It says Make it work! when the deal doesn't cash flow and Make it
+better! when it does** (`workLabel`; David, December 31, 2026). Flip uses its profit. With no return
+to show, it follows the page's own verdict. An open panel keeps the name it opened with while the
+member tries its changes.
 
 A **Make it work!** button sits right under the price bar (see “Drag the price”) on Cash
 Flow (long term), Mid-term, Short-term, Section 8 cash flow, Small multifamily, Commercial,
@@ -767,8 +768,8 @@ updates with every input (David, December 30, 2026).
 - The deal receipt never opens by itself. **Print deal receipt**, or **Deal receipt** on the
   number pad, opens it, and **Print** inside it prints only the receipt (David, December 30, 2026).
 - **Print deal receipt** sits after Create a deal card in both views,
-  and there is no Deal receipt button in that row. When **Make it work!** is offered, the Keypad
-  shows it large, to the right of cartoon David; the List, which has no cartoon, shows it third in
+  and there is no Deal receipt button in that row. The Keypad
+  shows **Make it work!** (or **Make it better!**) large, to the right of cartoon David; the List, which has no cartoon, shows it third in
   the row. It opens the panel under Adjust the price (David, December 30, 2026).
 - The List has no Total expenses row, cartoon David, big monthly number, income line, second
   cash-on-cash bubble or cost legend (David, December 30, 2026). The band already carries the
@@ -960,6 +961,10 @@ The bar under the questions can only say a deal makes money or loses money, so `
 - **Adjust this estimate** sits above the finished receipt (David, December 30, 2026). It lists every part, the permits and the cushion, each with **Leave off** and a box for the member's own price; gray is our estimate. Prices there include overhead and profit, so a typed price is the whole price and gets no overhead added. A part left off drops its permit too. The choices are kept in `changes` (`rehabChanges.js`), so links, deal cards and the bid carry them.
 - **What do you want to do with this estimate?** sits right under the receipt (David, December 30, 2026) and holds both ways out: **Add to my Deal funnel** and **Post in the forums**, with an optional address that names the card and never goes in the post. Track it! and Review my deal don't show here. A deal that already has its own numbers keeps them; the budget is saved on its **Estimate rehab** step (`rehabDeal.js`), which reopens the same estimate.
 - The result bar is off here. It covered the question, counted answers differently from the receipt, and called a repair cost a deal that makes money. The receipt shows the total and the Share button.
+
+## Calculators menu
+
+- The nine deal calculators (Cash flow to Better Than Cash Flow) sit in the same menu as the Estimators (`SideTabs.svelte`): a column down the left from 1024px, a row at the top below that (David, December 31, 2026). On the Cash flow page a pick changes the calculator in place and keeps the numbers typed.
 
 ## Estimators tab
 

@@ -4,9 +4,12 @@
 	import Button from '#lib/components/Button/Button.svelte';
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { getDeal } from '#lib/vault/deals.js';
-	import { isSaved, saveDeal, savedHref } from './dealSave.svelte.js';
+	import ReminderSheet from '#lib/vault/ReminderSheet.svelte';
+	import { isSaved, saveDeal, savedDeal, savedHref } from './dealSave.svelte.js';
 
 	let { calculator, values, title = '', label = 'Create deal card', onsave } = $props();
+
+	let reminding = $state(null);
 
 	const added = $derived(isSaved(calculator, values));
 	const fromDeal = $derived.by(() => {
@@ -50,12 +53,19 @@
 			{#if added}
 				<b>Deal card saved to your Deal funnel.</b>
 				<span>The receipt is saved with it. Track it through Analyze, Offer and Escrow.</span>
+				<span
+					><Button variant="tint" size="compact" onclick={() => (reminding = savedDeal())}
+						><Icon name="bell" size={16} /> Remind me to reach out</Button
+					></span
+				>
 			{:else}
 				<b>Create a deal card and move it to your watchlist in the deal funnel</b>
 			{/if}
 		</span>
 	</section>
 {/if}
+
+<ReminderSheet bind:home={reminding} />
 
 <style>
 	.add-funnel {

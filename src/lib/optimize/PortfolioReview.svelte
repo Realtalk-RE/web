@@ -6,11 +6,14 @@
 	import MathRows from './MathRows.svelte';
 	import PlanButton from './PlanButton.svelte';
 	import Snowball from './Snowball.svelte';
+	import HelpPrompt from '#lib/HelpPrompt.svelte';
 	import { featureOn } from '#lib/features.js';
+	import { assetOf } from '#lib/doors/assets.js';
 	import { CONSULT, editLink, reviewLink } from '#lib/doors/links.js';
 	import { costsOf, countOf, isKnown, percent, signedUsd, usd } from '#lib/doors/numbers.js';
+	import { COACHING } from './advisors.js';
 	import { FINE_PRINT } from './assumptions.js';
-	import { GOALS, bestOf, cashText, isOption, planTotals } from './moves.js';
+	import { GOALS, bestOf, cashText, fewOptions, isOption, planTotals, timeFor } from './moves.js';
 	import { comingUp, openingLine, whatIsMissing } from './review.js';
 
 	let { houses, moves, goal, plan, loading = false, ongoal, ontoggle } = $props();
@@ -49,7 +52,10 @@
 		{ label: 'Return on equity', was: share(today.onEquity), now: share(after.onEquity) }
 	]);
 	const lower = (text) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
-	const flowText = (flow) => `${flow < 0 ? 'Loses' : 'Makes'} ${usd(Math.abs(flow))} a month`;
+	const flowText = ({ house, flow }) =>
+		flow < 0 && assetOf(house) === 'househack'
+			? `Costs you ${usd(-flow)} a month to live there`
+			: `${flow < 0 ? 'Loses' : 'Makes'} ${usd(Math.abs(flow))} a month`;
 	const bestText = (move) =>
 		`${GOALS.find(({ id }) => id === goal).best}: ${lower(move.short)}${
 			move.apply ? `, ${move.cash < 0 ? cashText(move) : signedUsd(move.gain)}` : ''
@@ -106,7 +112,7 @@
 								{@render photo(row.house)}
 								<span class="plan__words">
 									<b>{row.house.address}</b>
-									<small>{flowText(row.flow)}</small>
+									<small>{flowText(row)}</small>
 									{#if row.added.length}
 										<span>
 											✓ In my plan: {row.added.map((move) => lower(move.short)).join(', ')}
@@ -120,7 +126,7 @@
 									{#if gain !== null}
 										<b class:plan__up={gain >= 0}>{signedUsd(gain)}</b>
 										<small>a month</small>
-									{:else if row.first}<small>A phone call</small>{/if}
+									{:else if row.first}<small>{timeFor(row.first)}</small>{/if}
 								</span>
 								<Icon name="chevron-right" size={18} />
 							</a>
@@ -141,6 +147,7 @@
 					{/each}
 				</ul>
 			</section>
+			{#if fewOptions(houses, moves)}<HelpPrompt {...COACHING} />{/if}
 			{#if whole.length}
 				<section>
 					<h2>Across your whole portfolio</h2>

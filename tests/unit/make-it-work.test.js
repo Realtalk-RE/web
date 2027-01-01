@@ -10,7 +10,7 @@ registerHooks({
 });
 
 const { findCalculator } = await import('../../src/lib/calculators/index.js');
-const { makeItWork, offersWork, pointsFor, returns, standing } =
+const { makeItWork, pointsFor, returns, standing, workLabel } =
 	await import('../../src/lib/calculators/makeItWork.js');
 const { dealReturn, meetsGoal } = await import('../../src/lib/calculators/priceSlider.js');
 const { makePlan } = await import('../../src/lib/calculators/makeItWorkPlan.js');
@@ -205,11 +205,11 @@ test('a price is judged only once there is a goal', () => {
 	assert.ok(!meetsGoal(calculator, values, now + 1));
 });
 
-test('Make it work is offered only under a 2% return, as shown on the page', () => {
-	assert.equal(offersWork(-12.2, false), true);
-	assert.equal(offersWork(1.94, true), true);
-	assert.equal(offersWork(1.96, true), false);
-	assert.equal(offersWork(2, true), false);
-	assert.equal(offersWork(null, false), true);
-	assert.equal(offersWork(undefined, true), false);
+test('The button says Make it better once the deal cash flows, and Make it work until then', () => {
+	assert.equal(workLabel(-12.2, false), 'Make it work!');
+	assert.equal(workLabel(0, true), 'Make it work!');
+	assert.equal(workLabel(0.4, false), 'Make it better!');
+	assert.equal(workLabel(9, true), 'Make it better!');
+	assert.equal(workLabel(null, false), 'Make it work!');
+	assert.equal(workLabel(undefined, true), 'Make it better!');
 });
