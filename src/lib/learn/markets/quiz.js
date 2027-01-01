@@ -151,7 +151,7 @@ export const QUESTIONS = [
 		id: 'size',
 		title: 'What size market do you want?',
 		choices: [
-			{ id: 'big', title: 'Big metros', subtitle: '500,000 people or more', icon: 'layers' },
+			{ id: 'big', title: 'Primary markets', subtitle: '500,000 people or more', icon: 'layers' },
 			{
 				id: 'small',
 				title: 'Smaller cities and towns',
@@ -210,8 +210,8 @@ export function misses(m, answers, markets = []) {
 				? `Typical home (${thousands(price)}) is over your budget`
 				: 'No home value to check against your budget'
 		);
-	if (answers.size === 'big' && m.tier !== 'primary') out.push('Smaller than a big metro');
-	if (answers.size === 'small' && m.tier === 'primary') out.push('A big metro');
+	if (answers.size === 'big' && m.tier !== 'primary') out.push('Smaller than a primary market');
+	if (answers.size === 'small' && m.tier === 'primary') out.push('A primary market');
 	const where = answers.strategy === 'househack' ? 'near' : answers.distance;
 	const home = answers.homeMarket && markets.find((x) => x.id === answers.homeMarket);
 	if (where === 'state' && answers.homeState && m.state !== answers.homeState)

@@ -13,14 +13,22 @@
 	import MarketCard from '#lib/learn/markets/MarketCard.svelte';
 	import SourceLine from '#lib/learn/markets/SourceLine.svelte';
 	import PlaceSearch from '#lib/learn/markets/PlaceSearch.svelte';
+	import MarketGroup from '#lib/learn/markets/MarketGroup.svelte';
 	import MarketGlobe from '#lib/learn/markets/MarketGlobe.svelte';
 	import MarketFinder from '#lib/learn/markets/MarketFinder.svelte';
-	import { STORE_KEY } from '#lib/learn/markets/quiz.js';
+	import {
+		aroundText,
+		countsAround,
+		groupAround,
+		underCenters
+	} from '#lib/learn/markets/groups.js';
+	import { STORE_KEY, hasAnswers, misses } from '#lib/learn/markets/quiz.js';
 	import { loadShortlist } from '#lib/learn/markets/shortlist.svelte.js';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { SCORES } from '#lib/learn/markets/scores.js';
 	import { TIERS } from '#lib/learn/markets/metrics.js';
-	import { childrenOf, listMarkets, placeName } from '#lib/learn/markets/data.js';
+	import { listMarkets, placeName } from '#lib/learn/markets/data.js';
 
 	let result = $state(null);
 	let tier = $state('primary');
@@ -59,6 +67,9 @@
 
 	function focus(m) {
 		globe?.focusOn(m);
+		showGlobe();
+	}
+	function showGlobe() {
 		if (globeEl && globeEl.getBoundingClientRect().top < 0)
 			globeEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}
@@ -81,19 +92,43 @@
 	}));
 
 	const byId = $derived(Object.fromEntries((result?.markets ?? []).map((m) => [m.id, m])));
-	const shown = $derived(
-		(result?.markets ?? [])
-			.filter((m) => m.tier === tier)
-			.sort((a, b) => {
-				if (sort === 'name') return a.name.localeCompare(b.name);
-				if (sort === 'size') return (b.metrics?.population ?? 0) - (a.metrics?.population ?? 0);
-				return (b.scores?.[sort]?.score ?? -1) - (a.scores?.[sort]?.score ?? -1);
-			})
+	const markets = $derived(result?.markets ?? []);
+	const PAGE = '/map/markets';
+	const onMap = (id, zip = '') =>
+		`${PAGE}?${new URLSearchParams({ at: id, ...(zip ? { zip } : {}) })}`;
+	const searchHref = (r) => (r.kind === 'market' ? onMap(r.id) : onMap(r.market.id, r.id));
+	const at = $derived(page.url.searchParams.get('at') ?? '');
+	const zip = $derived(page.url.searchParams.get('zip') ?? '');
+	const group = $derived(at ? groupAround(markets, byId, at) : null);
+	const counts = $derived(countsAround(markets, byId));
+	const fit = $derived.by(() => {
+		if (!group || !hasAnswers(answers)) return '';
+		return misses(group.picked, answers, markets).join(' · ') || 'Fits what you’re looking for';
+	});
+
+	$effect(() => {
+		if (group) showGlobe();
+	});
+
+	const sorted = (list) =>
+		[...list].sort((a, b) => {
+			if (sort === 'name') return a.name.localeCompare(b.name);
+			if (sort === 'size') return (b.metrics?.population ?? 0) - (a.metrics?.population ?? 0);
+			return (b.scores?.[sort]?.score ?? -1) - (a.scores?.[sort]?.score ?? -1);
+		});
+	const primaries = $derived(sorted(markets.filter((m) => m.tier === 'primary')));
+	const sections = $derived(
+		tier === 'primary'
+			? [{ center: null, markets: primaries }]
+			: underCenters(sorted(markets.filter((m) => m.tier === tier)), primaries, byId)
 	);
 </script>
 
 <div class="mk">
 	<MarketGate>
+		<div class="mk__search">
+			<PlaceSearch label="Search your city or zip code" hrefOf={searchHref} />
+		</div>
 		{#if !result || result.markets.length}
 			<div class="mk__explore">
 				<div class="mk__globe" bind:this={globeEl}>
@@ -103,27 +138,38 @@
 						{byId}
 						{answers}
 						loading={!result}
+						{group}
+						onpick={(id) => goto(onMap(id), { reset: false })}
 					/>
 				</div>
 				<div class="mk__finder">
-					<Card>
-						{#if finderReady}
-							<MarketFinder
-								markets={result?.markets}
-								{byId}
-								bind:answers
-								{startAsking}
-								onfocus={focus}
-							/>
-						{:else}
-							<Skeleton lines={3} />
-						{/if}
-					</Card>
+					{#if group}
+						<MarketGroup
+							{group}
+							hrefOf={onMap}
+							{zip}
+							{fit}
+							onclose={() => goto(PAGE, { reset: false })}
+						/>
+					{/if}
+					<div hidden={!!group}>
+						<Card>
+							{#if finderReady}
+								<MarketFinder
+									markets={result?.markets}
+									{byId}
+									bind:answers
+									{startAsking}
+									onfocus={focus}
+								/>
+							{:else}
+								<Skeleton lines={3} />
+							{/if}
+						</Card>
+					</div>
 				</div>
 			</div>
 		{/if}
-		<SectionHead title="Or search a city or zip code" level={2} size="title" />
-		<PlaceSearch />
 		<div class="mk__start">
 			<Card>
 				<div class="mk__tier">
@@ -184,17 +230,27 @@
 					note="We’re connecting the data on jobs, rents, supply and more. Check back soon."
 				/>
 			{:else}
-				<ul class="mk__grid">
-					{#each shown as m (m.id)}
-						<li>
-							<MarketCard
-								market={m}
-								near={byId[m.parent] ? placeName(byId[m.parent]) : ''}
-								nearby={childrenOf(result.markets, m.id).length}
-							/>
-						</li>
-					{/each}
-				</ul>
+				{#each sections as { center, markets: list } (center?.id ?? '')}
+					{#if tier !== 'primary'}
+						<SectionHead
+							title={center ? `Around ${placeName(center)}` : 'Not near a primary market'}
+							level={3}
+							size="title"
+						/>
+					{/if}
+					<ul class="mk__grid">
+						{#each list as m (m.id)}
+							<li>
+								<MarketCard
+									market={m}
+									near={byId[m.parent] ? placeName(byId[m.parent]) : ''}
+									around={aroundText(counts[m.id])}
+									aroundHref={onMap(m.id)}
+								/>
+							</li>
+						{/each}
+					</ul>
+				{/each}
 				<SourceLine sources={result.sources} asOf={result.asOf} />
 			{/if}
 		</section>
@@ -233,6 +289,9 @@
 		grid-template-columns: minmax(0, 1fr) minmax(19rem, 24rem);
 		gap: 1rem;
 		align-items: start;
+		width: 100%;
+	}
+	.mk__search {
 		width: 100%;
 	}
 	.mk__finder {

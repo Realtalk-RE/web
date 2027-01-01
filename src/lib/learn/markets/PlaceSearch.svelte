@@ -3,7 +3,7 @@
 	import { TIERS } from './metrics.js';
 	import { placeName, searchPlaces } from './data.js';
 
-	let { label = 'Search a city or zip code' } = $props();
+	let { label = 'Search a city or zip code', hrefOf = pageOf } = $props();
 
 	let q = $state('');
 	let results = $state([]);
@@ -26,8 +26,9 @@
 		return () => clearTimeout(t);
 	});
 
-	const hrefOf = (r) =>
-		r.kind === 'market' ? `/map/markets/${r.id}` : `/map/markets/${r.market.id}/${r.id}`;
+	function pageOf(r) {
+		return r.kind === 'market' ? `/map/markets/${r.id}` : `/map/markets/${r.market.id}/${r.id}`;
+	}
 	const metaOf = (r) =>
 		r.kind === 'market'
 			? (TIERS[r.tier]?.label ?? '')
@@ -35,12 +36,12 @@
 </script>
 
 <div class="ps">
-	<Input kind="search" {label} placeholder="Atlanta, Boise, 30307…" bind:value={q} />
+	<Input kind="search" {label} placeholder={label} bind:value={q} />
 	{#if results.length}
 		<ul class="ps__results" aria-label="Search results">
 			{#each results as r (`${r.kind}:${r.id}`)}
 				<li>
-					<a class="ps__hit" href={hrefOf(r)}>
+					<a class="ps__hit" href={hrefOf(r)} data-sveltekit-reset="false" onclick={() => (q = '')}>
 						<span class="ps__name">{r.kind === 'market' ? placeName(r) : r.name}</span>
 						<span class="ps__meta">{metaOf(r)}</span>
 					</a>

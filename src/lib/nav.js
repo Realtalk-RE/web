@@ -8,7 +8,7 @@ export const SECTIONS = [
 	{ id: 'analyze', label: 'Calculators', href: '/analyze', icon: 'calculator' },
 	{ id: 'estimators', label: 'Estimators', href: '/estimators/rent', icon: 'chart' },
 	{ id: 'doors', label: 'Deal funnel', href: '/deals', icon: 'key' },
-	{ id: 'map', label: 'Map', href: '/map/markets', icon: 'map' },
+	{ id: 'map', label: 'Markets', href: '/map/markets', icon: 'map' },
 	{ id: 'learn', label: 'Learn', href: '/learn', icon: 'graduation-cap' },
 	{ id: 'podcasts', label: 'Podcasts/Media', href: '/podcasts', icon: 'mic' },
 	{ id: 'blog', label: 'Blog', href: '/blog', icon: 'book' },
