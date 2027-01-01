@@ -1,7 +1,7 @@
 name: lander
 on:
   push:
-    branches: ["lander/**"]
+    branches: ['lander/**']
 permissions:
   contents: read
 jobs:
