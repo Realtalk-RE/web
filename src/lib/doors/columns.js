@@ -5,6 +5,7 @@ export const COLUMN_NAMES = {
 	city: 'City and state',
 	state: 'State',
 	zip: 'ZIP code',
+	use: 'Asset type',
 	value: 'Value today',
 	paid: 'Purchase price',
 	boughtOn: 'Purchase date',
@@ -64,6 +65,7 @@ const RULES = [
 	['managerEmail', /e ?mail/],
 	['managerPhone', /phone|\bcell\b|mobile/],
 	['managerEnds', /(\bpm\b|manag|mgmt).*(renew|expir|end|agreement|contract|date)/],
+	['use', /(asset|rental|investment) ?type|^(rental )?strategy$/],
 	['insuranceEnds', /(insur|policy).*(renew|expir|due|end|date)/],
 	[
 		'',
@@ -130,6 +132,7 @@ export const TEMPLATE_COLUMNS = [
 	'City',
 	'State',
 	'ZIP',
+	'Asset type',
 	'Value today',
 	'Purchase price',
 	'Purchase date',

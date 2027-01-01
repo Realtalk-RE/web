@@ -449,6 +449,14 @@
 <PostManager bind:this={manager} onupdated={replacePost} ondeleted={dropPost} />
 
 <style>
+	.profile__page :global(.rt-profile-header) {
+		--rt-profile-avatar: 11rem;
+	}
+	@media (max-width: 767px) {
+		.profile__page :global(.rt-profile-header) {
+			--rt-profile-avatar: 7rem;
+		}
+	}
 	.profile {
 		padding: 0 0 var(--rt-space-8);
 	}

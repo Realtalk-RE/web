@@ -32,7 +32,7 @@
 		ADU_KEYS
 	} from '#lib/calculators/options.js';
 
-	import HelpPrompt from '../HelpPrompt.svelte';
+	import HelpPrompt from '#lib/HelpPrompt.svelte';
 	import DealPrompt from '../DealPrompt.svelte';
 	import { formatValue } from '#lib/components/Calculator/calculators.js';
 	import { loanFor } from '#lib/calculators/loan.js';

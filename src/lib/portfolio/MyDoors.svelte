@@ -5,22 +5,19 @@
 	import { useClerkContext } from 'svelte-clerk';
 	import { signInKnown } from '#lib/signInState.js';
 	import { getDeal, setStage, takeVaultDraft } from '#lib/vault/deals.js';
-	import PortfolioList from '#lib/components/PortfolioList/PortfolioList.svelte';
 	import AllocationBar from '#lib/components/AllocationBar/AllocationBar.svelte';
 	import Card from '#lib/components/Card/Card.svelte';
 	import Button from '#lib/components/Button/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState/EmptyState.svelte';
 	import SkeletonGroup from '#lib/components/Skeleton/SkeletonGroup.svelte';
-	import PortfolioCity from '#lib/components/PortfolioCity/PortfolioCity.svelte';
 	import Glance from '#lib/portfolio/Glance.svelte';
-	import HomesWorld from '#lib/portfolio/HomesWorld.svelte';
 	import SortMenu from '#lib/components/SortMenu/SortMenu.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog/ConfirmDialog.svelte';
 	import { createConfirm } from '#lib/components/ConfirmDialog/confirm.svelte.js';
 	import { featureOn } from '#lib/features.js';
 	import { getPortfolioMode, setPortfolioMode } from '#lib/portfolio/guest.js';
 	import { VALUE_FIELD, returnPath } from '#lib/portfolio/edit.js';
-	import { allocationOf, cityOf, citySummary } from '#lib/portfolio/holdings.js';
+	import { allocationOf } from '#lib/portfolio/holdings.js';
 	import AddChooser from '#lib/doors/AddChooser.svelte';
 	import DoorList from '#lib/doors/DoorList.svelte';
 	import DoorWizard from '#lib/doors/DoorWizard.svelte';
@@ -28,10 +25,19 @@
 	import ImportFile from '#lib/doors/ImportFile.svelte';
 	import ImportFill from '#lib/doors/ImportFill.svelte';
 	import ImportReview from '#lib/doors/ImportReview.svelte';
+	import { FUTURE_CITIES } from '#lib/doors/future.js';
 	import { draftFromDeal } from '#lib/doors/fromDeal.js';
 	import { hasBasics, openFile } from '#lib/doors/importer.js';
-	import { ADD, ADD_NEW, IMPORT, IMPORT_FILL, LIST, OPTIMIZE } from '#lib/doors/links.js';
-	import { countOf, totalsFor } from '#lib/doors/numbers.js';
+	import {
+		ADD,
+		ADD_NEW,
+		IMPORT,
+		IMPORT_FILL,
+		LIST,
+		OPTIMIZE,
+		MORE_LOANS
+	} from '#lib/doors/links.js';
+	import { countOf } from '#lib/doors/numbers.js';
 	import { draftFrom, houseFrom, houseFromProperty } from '#lib/doors/record.js';
 	import {
 		loadDoors,
@@ -73,9 +79,8 @@
 	let problem = $state('');
 	let session = $state(null);
 	let closedDeal = $state(null);
-	let celebrate = $state(0);
-	let townExpanded = $state(false);
 
+	const FOCUS_FIELDS = [VALUE_FIELD, 'use', MORE_LOANS];
 	const params = $derived(page.url.searchParams);
 	const screen = $derived.by(() => {
 		if (params.has('import')) {
@@ -102,16 +107,6 @@
 			: properties.map((p) => (p.value_source === 'simulated' ? { ...p, history: [] } : p))
 	);
 	const allocation = $derived(allocationOf(properties, (p) => p.market));
-	const sourceDate = $derived(
-		properties.length
-			? new Date(Math.max(...properties.map((p) => Date.parse(p.updated_at)))).toLocaleDateString(
-					'en-US',
-					{ month: 'short', day: 'numeric', year: 'numeric' }
-				)
-			: ''
-	);
-	const cityHomes = $derived(cityOf(properties));
-	const cityTotals = $derived(citySummary(properties, totalsFor(houses)));
 	const pending = $derived(!authKnown || !mode || (loading && !properties.length));
 	const unfinished = $derived(
 		session?.sheet ? session.list.filter((found) => !found.duplicate).length : 0
@@ -120,7 +115,7 @@
 		demo || !houses.length || savesDetailsToAccount(userId)
 			? ''
 			: userId
-				? 'Your main numbers are saved to your account. Loan details, photos and your spreadsheet are saved on this device only for now.'
+				? 'Your main numbers are saved to your account. Asset types, loan details, photos and your spreadsheet are saved on this device only for now.'
 				: 'Your properties are saved on this device only until you sign in.'
 	);
 
@@ -199,11 +194,6 @@
 		goto(ADD);
 	}
 
-	function openAdd() {
-		townExpanded = false;
-		goto(ADD);
-	}
-
 	async function leave(message = '') {
 		await goto(returnPath(params) || LIST);
 		notice = message;
@@ -218,7 +208,6 @@
 			if (dealId) setStage(dealId, 'vault');
 			await leave(warning || (added ? `${house.address} added to My doors.` : ''));
 			await load();
-			if (added) celebrate += 1;
 		} catch (err) {
 			problem = err.message;
 		} finally {
@@ -338,17 +327,18 @@
 {#snippet skeleton()}
 	<SkeletonGroup label="Loading your portfolio">
 		<Glance loading />
-		<DoorList loading editable={!demo} />
-		<div class="portfolio__overview">
-			<div class="portfolio__town">
-				<HomesWorld loading summary={cityTotals} shareable={mode === 'mine'} onadd={openAdd} />
-				<div class="portfolio__allocation">
-					<Card padding={CARD_PADDING} plainOnPhone flat>
-						<div class="portfolio__card">
-							<h2 class="portfolio__head">Value by city</h2>
-							<AllocationBar loading />
-						</div>
-					</Card>
+		<div class="portfolio__wide" data-past-aside>
+			<DoorList loading editable={!demo} />
+			<div class="portfolio__overview">
+				<div class="portfolio__town">
+					<div class="portfolio__allocation">
+						<Card padding={CARD_PADDING} plainOnPhone flat>
+							<div class="portfolio__card">
+								<h2 class="portfolio__head">Value by city</h2>
+								<AllocationBar loading />
+							</div>
+						</Card>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -365,7 +355,7 @@
 			onchange={changeMode}
 			onaction={startMine}
 		/>
-		{#if featureOn('optimize') && houses.length}
+		{#if featureOn('optimize') && (houses.length || (loaded && screen === 'list'))}
 			<Button size="compact" href={OPTIMIZE}>Optimize my portfolio</Button>
 		{/if}
 	</div>
@@ -402,7 +392,7 @@
 			<DoorWizard
 				house={target}
 				startStep={params.get('step') ?? 'house'}
-				focusField={params.get('field') === VALUE_FIELD ? 'value' : ''}
+				focusField={FOCUS_FIELDS.includes(params.get('field')) ? params.get('field') : ''}
 				{saving}
 				{problem}
 				onsave={save}
@@ -420,52 +410,41 @@
 				<Button variant="outline" onclick={load}>Try again</Button>
 			{/snippet}
 		</EmptyState>
-	{:else if properties.length}
-		{#if notice}<p class="portfolio__notice" role="status">{notice}</p>{/if}
-		<Glance {houses} {days} properties={tracked} title={pageTitle} />
-		<DoorList
-			{houses}
-			properties={tracked}
-			{sheets}
-			{saving}
-			{unfinished}
-			editable={!demo}
-			onsheet={changeSheet}
-			oncard={saveCard}
-		/>
-		{#if savedWhere}<p class="portfolio__eyebrow">{savedWhere}</p>{/if}
-		<div class="portfolio__overview">
-			<div class="portfolio__town">
-				<HomesWorld
-					bind:expanded={townExpanded}
-					properties={cityHomes}
-					holdings={properties}
-					summary={cityTotals}
-					source={sourceDate ? `Your entries · ${sourceDate}` : ''}
-					shareable={mode === 'mine'}
-					onadd={openAdd}
-					onopen={(id) => goto(`/doors/${id}`)}
-				/>
-				{#if allocation.length}
-					<div class="portfolio__allocation">
-						<Card padding={CARD_PADDING} plainOnPhone flat>
-							<div class="portfolio__card">
-								<h2 class="portfolio__head">Value by city</h2>
-								<AllocationBar parts={allocation} />
-							</div>
-						</Card>
-					</div>
-				{/if}
-			</div>
-		</div>
 	{:else}
 		{#if notice}<p class="portfolio__notice" role="status">{notice}</p>{/if}
-		<PortfolioCity summary={{ title: 'No properties yet' }} {celebrate} onadd={openAdd} />
-		<PortfolioList size={64} properties={[]} addLabel="Add your first property" onadd={openAdd} />
-		<div class="portfolio__sample">
-			<Button href={IMPORT}>Import portfolio</Button>
-			<Button variant="outline" onclick={() => changeMode('demo')}>See the demo portfolio</Button>
+		<Glance {houses} {days} properties={tracked} title={pageTitle} />
+		<div class="portfolio__wide" data-past-aside>
+			<DoorList
+				{houses}
+				properties={tracked}
+				{sheets}
+				{saving}
+				{unfinished}
+				editable={!demo}
+				onsheet={changeSheet}
+				oncard={saveCard}
+			/>
+			{#if savedWhere}<p class="portfolio__eyebrow">{savedWhere}</p>{/if}
+			<div class="portfolio__overview">
+				<div class="portfolio__town">
+					{#if allocation.length || !properties.length}
+						<div class="portfolio__allocation">
+							<Card padding={CARD_PADDING} plainOnPhone flat>
+								<div class="portfolio__card">
+									<h2 class="portfolio__head">Value by city</h2>
+									<AllocationBar parts={properties.length ? allocation : FUTURE_CITIES} />
+								</div>
+							</Card>
+						</div>
+					{/if}
+				</div>
+			</div>
 		</div>
+		{#if !properties.length}
+			<div class="portfolio__sample">
+				<Button variant="outline" onclick={() => changeMode('demo')}>See the demo portfolio</Button>
+			</div>
+		{/if}
 	{/if}
 </section>
 
@@ -545,6 +524,13 @@
 		gap: var(--rt-space-5);
 		min-width: 0;
 	}
+	.portfolio__wide {
+		display: flex;
+		flex-direction: column;
+		gap: var(--rt-space-5);
+		min-width: 0;
+		margin-right: calc(-1 * var(--past-aside, 0rem));
+	}
 	.portfolio__tools {
 		display: flex;
 		flex-wrap: wrap;
@@ -553,7 +539,7 @@
 		gap: var(--rt-space-3);
 	}
 	@media (max-width: 767px) {
-		.portfolio__allocation {
+		.portfolio__overview {
 			display: none;
 		}
 	}

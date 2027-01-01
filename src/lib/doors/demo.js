@@ -22,6 +22,7 @@ const costs = (given) => ({
 
 const DETAILS = {
 	'demo-mesa-ranch': {
+		use: 'ltr',
 		rent: 2400,
 		put: { down: 62000, rehab: 18000, misc: 6000, credit: 4000 },
 		leaseEnds: '06/2027',
@@ -34,6 +35,7 @@ const DETAILS = {
 		size: { sqft: 1540, beds: 3, baths: 2 }
 	},
 	'demo-indy-duplex': {
+		use: 'ltr',
 		rent: 2300,
 		put: { down: 37000, rehab: 9000, misc: 5200, credit: 0 },
 		leaseEnds: '04/2027',
@@ -51,6 +53,7 @@ const DETAILS = {
 		size: { sqft: 1980, beds: 4, baths: 2 }
 	},
 	'demo-austin-fourplex': {
+		use: 'ltr',
 		rent: 6200,
 		put: { down: 180000, rehab: 24000, misc: 14000, credit: 6000 },
 		leaseEnds: '09/2027',

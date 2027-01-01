@@ -4,6 +4,7 @@
 	import {
 		cashIn,
 		costsOf,
+		debtOf,
 		monthlyCost,
 		percent,
 		returnsOf,
@@ -12,7 +13,8 @@
 		toneOf,
 		usd
 	} from './numbers.js';
-	import { consultLink, expensesLink } from './links.js';
+	import { addLoanLink, consultLink, editLink, expensesLink } from './links.js';
+	import { positionOf } from './record.js';
 
 	let { kind, house, editable = true, declined = false, ondecline } = $props();
 
@@ -152,12 +154,36 @@
 			</div>
 			<p class="panel__note">Value today − purchase price</p>
 		</div>
+	{:else if kind === 'loans'}
+		<b class="panel__title">{house.address} · loans</b>
+		{#each house.loans as loan, i (i)}
+			<b class="panel__sub">{positionOf(i)} · {loan.kind}</b>
+			{@render row('Balance', loan.balance === null ? NOT_ENTERED : usd(loan.balance))}
+			{@render row('Rate', loan.rate === null ? NOT_ENTERED : `${loan.rate}%`)}
+			{@render row('Payment', loan.payment === null ? NOT_ENTERED : `${usd(loan.payment)} / mo`)}
+			{@render row('Servicer', loan.servicer || NOT_ENTERED)}
+		{:else}
+			<p class="panel__note">No loans on this property.</p>
+		{/each}
+		{#if house.loans.length > 1}
+			{@render row('Total owed', debtOf(house) === null ? NOT_ENTERED : usd(debtOf(house)), true)}
+		{/if}
+		{#if editable}
+			{#if house.loans.length}
+				<a class="panel__link" href={addLoanLink(house.id)}>
+					+ Add a {house.loans.length > 1 ? 'loan' : 'second loan'} or HELOC
+				</a>
+			{/if}
+			<a class="panel__link" href={editLink(house.id, 'loan')}>
+				{house.loans.length ? 'Edit these loans' : 'Add a loan'} ›
+			</a>
+		{/if}
 	{:else if kind === 'loan'}
 		<b class="panel__title">
 			{house.address} · loan {house.loans.length > 1 ? 'servicers' : 'servicer'}
 		</b>
 		{#each house.loans as loan, i (i)}
-			{#if house.loans.length > 1}<b class="panel__sub">{loan.kind}</b>{/if}
+			{#if house.loans.length > 1}<b class="panel__sub">{positionOf(i)} · {loan.kind}</b>{/if}
 			{@render row('Servicer', loan.servicer || NOT_ENTERED)}
 			{@render row('Rate', loan.rate === null ? NOT_ENTERED : `${loan.rate}%`)}
 			{@render row('Payment', loan.payment === null ? NOT_ENTERED : `${usd(loan.payment)} / mo`)}

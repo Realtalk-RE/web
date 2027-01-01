@@ -772,7 +772,7 @@ turns on the "Read the recap" button.
 
 ## 19. My doors details and Optimize my portfolio (December 28, 2026)
 
-Branch `david/my-doors-optimize`. My doors works today without a server change. The main numbers a member types save to their account through the current `/portfolio` routes. The rest (each loan, each cost, cash put in, renewal dates, manager, photo, size, imported spreadsheet) saves only in that browser, and the page says so. This section moves it to the account.
+Branch `david/my-doors-optimize`. My doors works today without a server change. The main numbers a member types save to their account through the current `/portfolio` routes. The rest (asset type, the market rent a house hacker types for their own unit, each loan, each cost, cash put in, renewal dates, manager, photo, size, imported spreadsheet) saves only in that browser, and the page says so. This section moves it to the account.
 
 ### What to build
 

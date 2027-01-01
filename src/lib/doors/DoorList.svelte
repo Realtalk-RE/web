@@ -1,10 +1,12 @@
 <script>
+	import { goto } from '$app/navigation';
 	import Button from '#lib/components/Button/Button.svelte';
 	import SegmentedControl from '#lib/components/SegmentedControl/SegmentedControl.svelte';
 	import DoorCard from './DoorCard.svelte';
 	import DoorTable from './DoorTable.svelte';
 	import DoorTotals from './DoorTotals.svelte';
 	import OriginalTable from './OriginalTable.svelte';
+	import { FUTURE_HOUSES, futureTrack } from './future.js';
 	import { ADD, IMPORT, IMPORT_FILL } from './links.js';
 
 	let {
@@ -27,7 +29,8 @@
 	let openId = $state('');
 	const opened = $derived(houses.find((house) => house.id === openId) ?? null);
 	const original = $derived(view === 'original' && editable && !loading);
-	const open = (house) => (openId = house.id);
+	const empty = $derived(!loading && !houses.length);
+	const open = (house) => (house.future ? goto(ADD) : (openId = house.id));
 </script>
 
 <section class="doors" aria-label="My doors">
@@ -62,7 +65,13 @@
 				<OriginalTable {sheets} {houses} {saving} onopen={open} onchange={onsheet} />
 			</div>
 		{:else}
-			<DoorTable {houses} {properties} {editable} {loading} onopen={open} />
+			<DoorTable
+				houses={empty ? FUTURE_HOUSES : houses}
+				properties={empty ? futureTrack() : properties}
+				{editable}
+				{loading}
+				onopen={open}
+			/>
 		{/if}
 	</div>
 	<DoorTotals {houses} {loading} />

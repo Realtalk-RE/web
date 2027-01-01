@@ -18,7 +18,7 @@
 
 <style>
 	.pro-frame {
-		--pro-avatar: 8.375rem;
+		--pro-avatar: 11rem;
 		--pro-cover: 11rem;
 		--pro-tone: var(--rt-ink);
 		position: relative;
@@ -39,7 +39,7 @@
 	}
 	.pro-frame__badge {
 		position: absolute;
-		top: calc(var(--rt-space-5) + var(--pro-avatar) - 2.25rem);
+		top: calc(var(--rt-space-5) + var(--pro-avatar) - 3rem);
 		left: calc(var(--rt-gutter) - var(--rt-space-1));
 		display: flex;
 		align-items: center;
@@ -52,11 +52,11 @@
 		color: var(--rt-paper);
 	}
 	.pro-frame--cover .pro-frame__badge {
-		top: calc(var(--pro-cover) + var(--pro-avatar) / 2 - 2.25rem);
+		top: calc(var(--pro-cover) + var(--pro-avatar) / 2 - 3rem);
 	}
 	@media (max-width: 767px) {
 		.pro-frame {
-			--pro-avatar: 5rem;
+			--pro-avatar: 7rem;
 			--pro-cover: 7.5rem;
 		}
 		.pro-frame__badge {

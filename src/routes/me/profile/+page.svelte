@@ -744,6 +744,14 @@
 </EditSheet>
 
 <style>
+	.me-profile__page :global(.rt-profile-header) {
+		--rt-profile-avatar: 11rem;
+	}
+	@media (max-width: 767px) {
+		.me-profile__page :global(.rt-profile-header) {
+			--rt-profile-avatar: 7rem;
+		}
+	}
 	.me-profile {
 		padding: 0 0 var(--rt-space-8);
 		font-family: var(--rt-font-family);

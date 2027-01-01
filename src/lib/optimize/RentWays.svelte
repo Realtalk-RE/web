@@ -10,7 +10,7 @@
 
 <div class="ways">
 	<table>
-		<caption>Three ways to rent this house</caption>
+		<caption>{ways.length === 3 ? 'Three' : 'Two'} ways to rent this house</caption>
 		<thead>
 			<tr>
 				<th scope="col">Way</th>
@@ -21,7 +21,7 @@
 		<tbody>
 			{#each ways as way (way.id)}
 				<tr class:ways__best={way.id === best}>
-					<th scope="row">{way.name}{way.id === 'long' ? ' (now)' : ''}</th>
+					<th scope="row">{way.name}</th>
 					<td>{way.range ? rangeText(way.range) : usd(way.rent)}</td>
 					<td>{signedUsd(way.cashFlow)}</td>
 				</tr>

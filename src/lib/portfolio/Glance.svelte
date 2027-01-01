@@ -3,6 +3,7 @@
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import TrendChart from '#lib/components/TrendChart/TrendChart.svelte';
 	import { countOf, toneOf, totalsFor } from '#lib/doors/numbers.js';
+	import { futureTrack } from '#lib/doors/future.js';
 	import { CHANGE_DAYS, changeStarts, monthChange } from '#lib/doors/track.js';
 	import { RANGES, chartCoverage, chartOf, coverageNote, money, signed } from './holdings.js';
 
@@ -13,6 +14,7 @@
 
 	let range = $state('1Y');
 
+	const empty = $derived(!loading && !houses.length);
 	const totals = $derived(totalsFor(houses));
 	const rent = $derived(houses.reduce((sum, house) => sum + (house.rent ?? 0), 0));
 	const doors = $derived(houses.reduce((sum, house) => sum + house.units, 0));
@@ -25,6 +27,7 @@
 		})
 	);
 	function changeOf(key) {
+		if (empty) return { note: 'Starts with your first property' };
 		const amount = change[key];
 		if (amount === null) return { note: `${CHANGE_DAYS}-day change starts ${starts}` };
 		if (!Math.round(amount)) return { note: `No change in the last ${CHANGE_DAYS} days` };
@@ -46,12 +49,15 @@
 	]);
 	const charted = $derived(
 		chartCoverage(
-			properties,
+			empty ? futureTrack() : properties,
 			RANGES.find((r) => r.id === range),
 			Date.now()
 		)
 	);
-	const chart = $derived(chartOf(charted.series));
+	const drawn = $derived(chartOf(charted.series));
+	const chart = $derived(
+		empty && drawn ? { ...drawn, min: 0, max: 1, yTicks: ['', '', '$0'], change: '$0' } : drawn
+	);
 	const chartNote = $derived(coverageNote(charted));
 </script>
 
