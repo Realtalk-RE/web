@@ -7,6 +7,8 @@ export const saveKey = (calculator, values) => `${calculator.id}:${JSON.stringif
 
 export const isSaved = (calculator, values) => saved.key === saveKey(calculator, values);
 
+export const savedDeal = () => getDeal(saved.dealId);
+
 export const savedHref = () => `/deals#${getDeal(saved.dealId)?.stage ?? 'analyze'}`;
 
 export function saveDeal(calculator, values, title, { dealId = '', address = '' } = {}) {

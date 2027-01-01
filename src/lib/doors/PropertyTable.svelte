@@ -13,6 +13,7 @@
 		rows = [],
 		sort = $bindable(),
 		loading = false,
+		dense = false,
 		house,
 		cells,
 		foot,
@@ -37,7 +38,7 @@
 	</Button>
 {/snippet}
 
-<div class="table">
+<div class="table" class:table--dense={dense}>
 	<Card padding="1px" plainOnPhone flat>
 		<div class="table__title">
 			<h3>{title}</h3>
@@ -305,6 +306,35 @@
 	}
 	.table :global(.table__tone--down) {
 		color: var(--rt-error);
+	}
+	@media (min-width: 1024px) {
+		.table--dense table,
+		.table--dense .table__words b {
+			font-size: var(--rt-paragraph-small-size);
+			line-height: var(--rt-paragraph-small-line);
+		}
+		.table--dense th:not(.table__house),
+		.table--dense :global(td) {
+			min-width: 0;
+			padding-inline: var(--rt-space-2);
+		}
+		.table--dense :global(.table__house) {
+			padding-right: var(--rt-space-2);
+		}
+		.table--dense tbody .table__house :global(.rt-button) {
+			width: 10.75rem;
+		}
+		.table--dense :global(td .rt-button--ghost) {
+			font-size: inherit;
+			line-height: inherit;
+		}
+		.table--dense thead :global(.rt-button) {
+			white-space: normal;
+			text-align: right;
+		}
+		.table--dense thead .table__house :global(.rt-button) {
+			text-align: left;
+		}
 	}
 	@media (max-width: 767px) {
 		.table__title,

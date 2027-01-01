@@ -52,10 +52,9 @@
 		yearText,
 		yearlyKeys
 	} from '#lib/calculators/yearly.js';
-	import { dragScroll } from '#lib/dragScroll.js';
 	import DealNext from './DealNext.svelte';
 	import FixDeal from './FixDeal.svelte';
-	import { canMakeItWork, offersWork } from '#lib/calculators/makeItWork.js';
+	import { canMakeItWork, workLabel } from '#lib/calculators/makeItWork.js';
 	import { addedSpaceValue } from '#lib/calculators/addedSpace.js';
 	import { loanFor } from '#lib/calculators/loan.js';
 	import { takesRentGuess, withRentGuess } from '#lib/calculators/rentGuess.js';
@@ -74,7 +73,8 @@
 		runs = $bindable(0),
 		forumName = '',
 		onpost,
-		tabs = []
+		tabs = [],
+		tabsEl
 	} = $props();
 
 	const linkedMethod = untrack(() => {
@@ -973,9 +973,8 @@
 	);
 	const returnStat = $derived(ready ? returnOf(methodId) : null);
 
-	const offersFix = $derived(
-		ready && canMakeItWork(current) && offersWork(returnStat?.value, resultGood)
-	);
+	const offersFix = $derived(ready && canMakeItWork(current));
+	const workName = $derived(workLabel(returnStat?.value, resultGood));
 
 	let member = $state(false);
 	let maximized = $state(false);
@@ -1149,12 +1148,10 @@
 		return () => (calcFocus.active = false);
 	});
 
-	let methodsEl = $state();
-
 	$effect(() => {
-		if (!mobile || !working || !padOpen || !methodsEl || asList) return;
+		if (!mobile || !working || !padOpen || !tabsEl || asList) return;
 		const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		untrack(() => methodsEl.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }));
+		untrack(() => tabsEl.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }));
 	});
 
 	let quickEl = $state();
@@ -1181,7 +1178,8 @@
 		};
 	});
 
-	function openMethod(id) {
+	export function pickTab(id) {
+		pingKey += 1;
 		selectMethod(id);
 	}
 
@@ -1414,11 +1412,6 @@
 		const next = methods[(at + by + methods.length) % methods.length];
 		pingKey += 1;
 		selectMethod(next.id);
-		tick().then(() =>
-			document
-				.querySelector('.quick__chip--on')
-				?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' })
-		);
 	}
 
 	async function editAddress() {
@@ -1576,7 +1569,8 @@
 	<Button variant="primary" {size} onclick={() => fixDeal?.launch()}
 		><span class="quick__logo" aria-hidden="true"
 			><Logo kind="mark" size={size === 'large' ? 24 : 20} /></span
-		> Make it work!</Button
+		>
+		{workName}</Button
 	>
 {/snippet}
 
@@ -1774,30 +1768,6 @@
 	{/if}
 {/snippet}
 
-{#snippet methodChips()}
-	<div class="quick__chips rt-bleed" role="radiogroup" aria-label="Deal method" use:dragScroll>
-		{#each methods as m (m.id)}
-			<button
-				type="button"
-				role="radio"
-				aria-checked={m.id === methodId}
-				class="quick__chip"
-				class:quick__chip--on={m.id === methodId}
-				title={outcomes[m.id].state === 'idle' && outcomes[m.id].needs.length
-					? `Needs ${lowerLabel(outcomes[m.id].needs.join(', '))}`
-					: undefined}
-				onclick={() => {
-					pingKey += 1;
-					openMethod(m.id);
-				}}
-			>
-				<span class="quick__chip-icon" aria-hidden="true"><Icon name={m.icon} size={18} /></span>
-				{m.name}
-			</button>
-		{/each}
-	</div>
-{/snippet}
-
 <div
 	class="quick"
 	bind:this={quickEl}
@@ -1807,9 +1777,6 @@
 	class:quick--ready={ready}
 	class:quick--sheet-open={working && padOpen && !asList}
 >
-	<nav class="quick__methods" aria-label="Calculators" bind:this={methodsEl}>
-		{@render methodChips()}
-	</nav>
 	<div class="quick__display">
 		<SegmentedControl
 			label="Display"
@@ -2470,7 +2437,7 @@
 	.quick {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'methods' 'display' 'pad' 'numbers' 'top' 'ideas';
+		grid-template-areas: 'display' 'pad' 'numbers' 'top' 'ideas';
 		gap: var(--rt-space-6);
 		color: var(--rt-ink);
 		font-variant-numeric: tabular-nums;
@@ -2478,7 +2445,7 @@
 	@media (min-width: 1024px) {
 		.quick {
 			grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-			grid-template-areas: 'methods methods' 'display display' 'pad numbers' 'pad top' 'pad ideas';
+			grid-template-areas: 'display display' 'pad numbers' 'pad top' 'pad ideas';
 			align-items: start;
 		}
 		.quick__pad {
@@ -2496,9 +2463,19 @@
 			min-height: 2.75rem;
 		}
 	}
+	@media (min-width: 1024px) and (max-width: 1279px) {
+		.quick:not(.quick--list) {
+			grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+		}
+	}
+	@media (max-width: 1023px) {
+		.quick {
+			margin-top: var(--rt-space-5);
+		}
+	}
 	.quick__display {
 		grid-area: display;
-		margin-block: calc(var(--rt-space-4) - var(--rt-space-6));
+		margin-bottom: calc(var(--rt-space-4) - var(--rt-space-6));
 		display: flex;
 		justify-content: flex-end;
 	}
@@ -2927,7 +2904,7 @@
 	.quick__row--filled {
 		box-shadow: inset 0 0 0 var(--quick-row-line) var(--rt-blue);
 	}
-	@media (max-width: 40rem) {
+	@media (max-width: 40rem), (min-width: 1024px) and (max-width: 1199px) {
 		.quick__rows > .quick__item--half {
 			grid-column: 1 / -1;
 		}
@@ -3166,43 +3143,6 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 	}
-	.quick__methods {
-		grid-area: methods;
-		min-width: 0;
-		scroll-margin-top: var(--rt-space-3);
-	}
-	.quick__chips {
-		position: relative;
-		z-index: var(--rt-z-raised);
-		display: flex;
-		align-items: flex-start;
-		gap: var(--rt-space-2);
-		padding-top: var(--rt-space-1);
-		padding-bottom: var(--rt-space-2);
-		scroll-padding: 0 var(--rt-bleed, 0rem);
-		overflow-x: auto;
-		overflow-y: hidden;
-		overscroll-behavior-x: contain;
-		scrollbar-width: none;
-	}
-	@media (pointer: fine) {
-		.quick__chips {
-			cursor: grab;
-		}
-		.quick__chips[data-dragging] {
-			cursor: grabbing;
-			user-select: none;
-		}
-	}
-	.quick__chips::-webkit-scrollbar {
-		display: none;
-	}
-	.quick__chip-icon {
-		display: inline-flex;
-	}
-	.quick__chip .quick__chip-icon :global(svg) {
-		color: currentColor;
-	}
 	.quick__chip {
 		position: relative;
 		flex: none;
@@ -3241,22 +3181,12 @@
 		pointer-events: none;
 	}
 	@media (hover: hover) {
-		.quick__chip:hover:not(.quick__chip--on) {
+		.quick__chip:hover {
 			background: var(--rt-motion-tint);
 		}
 	}
 	.quick__chip :global(svg) {
 		color: var(--rt-up);
-	}
-	.quick__chip--on,
-	.quick__chip--on:hover {
-		border-color: var(--rt-cta);
-		border-bottom-color: color-mix(in srgb, var(--rt-cta) 72%, black);
-		background: var(--rt-cta);
-		color: var(--rt-on-cta);
-	}
-	.quick__chip--on :global(svg) {
-		color: var(--rt-on-cta);
 	}
 	.quick__ping {
 		position: absolute;
@@ -3328,10 +3258,10 @@
 		color: var(--rt-ink);
 		text-align: center;
 	}
-	.quick__pad > :not(.quick__chips) {
+	.quick__pad > * {
 		margin: 0 var(--rt-space-6);
 	}
-	.quick__pad > :first-child:not(.quick__chips) {
+	.quick__pad > :first-child {
 		margin-top: var(--rt-space-6);
 	}
 	.quick__pad-label,
@@ -3809,7 +3739,7 @@
 			padding-bottom: var(--quick-sheet);
 		}
 		.quick--working {
-			grid-template-areas: 'methods' 'display' 'numbers' 'top' 'ideas';
+			grid-template-areas: 'display' 'numbers' 'top' 'ideas';
 		}
 		.quick :global(.rt-sheet--docked) {
 			display: flex;
@@ -3938,7 +3868,6 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.quick__chip--shake,
 		.quick__caret,
 		.quick__live,
 		.quick__editing::before {
@@ -3950,23 +3879,15 @@
 			transition: none;
 		}
 	}
-	.quick__tabs {
-		overflow-x: auto;
-		scrollbar-width: none;
-		padding-bottom: var(--rt-space-4);
-	}
-	.quick__tabs::-webkit-scrollbar {
-		display: none;
-	}
 	.quick--list {
 		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'methods' 'display' 'numbers' 'top' 'ideas';
+		grid-template-areas: 'display' 'numbers' 'top' 'ideas';
 		align-content: start;
 	}
 	.quick--list:not(
 		:has(> .quick__top > :global(:not(.result-chart)), > .quick__top > :global(.result-chart > *))
 	) {
-		grid-template-areas: 'methods' 'display' 'numbers' 'ideas';
+		grid-template-areas: 'display' 'numbers' 'ideas';
 	}
 	.quick--list
 		> .quick__top:not(:has(> :global(:not(.result-chart)), > :global(.result-chart > *))) {

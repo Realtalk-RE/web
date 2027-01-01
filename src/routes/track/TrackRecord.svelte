@@ -6,6 +6,7 @@
 	import SharedDealCard from '#lib/vault/SharedDealCard.svelte';
 	import { calculationFor } from '#lib/vault/dealCard.js';
 	import { setContact, setMarket, setRecord, setStage } from '#lib/vault/deals.js';
+	import { daysOut, stamp } from '#lib/vault/reminderTimes.js';
 	import { addReminder, reminders, whenText } from '#lib/vault/reminders.svelte.js';
 	import { findCalculator, prefillHref } from '#lib/calculators/index.js';
 
@@ -93,20 +94,14 @@
 		onchange();
 	}
 
-	function stamp(d) {
-		const pad = (n) => String(n).padStart(2, '0');
-		return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-	}
-
-	function daysOut(days) {
-		const d = new Date();
-		d.setDate(d.getDate() + days);
-		d.setHours(9, 0, 0, 0);
-		return d;
-	}
-
 	function remind(at, title = `Follow up with ${who}`) {
-		addReminder({ dealId: deal.id, title, place: deal.title, href: '/track', at });
+		addReminder({
+			dealId: deal.id,
+			title,
+			place: deal.title,
+			href: `/track?home=${encodeURIComponent(deal.id)}`,
+			at
+		});
 		picking = false;
 	}
 

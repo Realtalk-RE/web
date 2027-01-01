@@ -23,6 +23,7 @@ import {
 	saysYear
 } from './read.js';
 import { debtOf } from './numbers.js';
+import { assetShort, readAsset } from './assets.js';
 import { splitPlace, stateCode, townOf } from './places.js';
 import { LOAN_TYPES } from './record.js';
 
@@ -96,6 +97,7 @@ function readCell(sheet, c, raw, house) {
 	const base = baseKey(key);
 	if (DATE_KEYS.includes(key)) return readMonth(raw);
 	if (TEXT_KEYS.includes(base)) return raw;
+	if (key === 'use') return readAsset(raw) || null;
 	if (key === 'escrow') return readYesNo(raw);
 	if (base === 'loanType') return readLoanType(raw) || null;
 	const n = readMoney(raw.replace('%', ''));
@@ -123,7 +125,7 @@ function currentValue(house, owner, key) {
 		return loan[base === 'loanType' ? 'type' : base] ?? null;
 	}
 	if (key === 'value' || key === 'paid') return house[key] || null;
-	if (key === 'rent' || DATE_KEYS.includes(key)) return house[key];
+	if (key === 'rent' || key === 'use' || DATE_KEYS.includes(key)) return house[key];
 	if (PUT_KEYS.includes(key)) return house.put[key];
 	return house.costs[key] ?? null;
 }
@@ -258,6 +260,7 @@ export function showCell(sheet, r, c, house) {
 	const had = raw ? readCell(sheet, c, raw, house) : null;
 	if (now === null || now === undefined || now === '') return same(had === null ? raw : '');
 	if (now === had) return same(raw);
+	if (key === 'use') return same(assetShort(now));
 	if (key === 'escrow') return same(now ? 'Yes' : 'No');
 	if (typeof now === 'string') return same(now);
 	if (!now && !had && (!raw || had === null)) return same(raw);
@@ -297,6 +300,7 @@ export function showTotal(sheet, r, c, houseFor) {
 function complaint(key) {
 	const base = baseKey(key);
 	if (DATE_KEYS.includes(key)) return 'Use month and year, like 06/2027.';
+	if (key === 'use') return 'Try LTR, MTR, STR, commercial, house hacking or other.';
 	if (key === 'escrow') return 'Type Yes or No.';
 	if (base === 'loanType') return 'Try 30-yr fixed, 15-yr fixed, HELOC or adjustable.';
 	if (PERCENT_KEYS.includes(key) || base === 'rate') return 'Enter a percent, like 8%.';
@@ -380,7 +384,7 @@ function setPlace(key, text, house) {
 
 function setNumber(key, value, house, owner) {
 	const base = baseKey(key);
-	if (DATE_KEYS.includes(key)) house[key] = value;
+	if (key === 'use' || DATE_KEYS.includes(key)) house[key] = value;
 	else if (isLoanKey(key))
 		ensureLoan(house, owner, key)[base === 'loanType' ? 'type' : base] = value;
 	else if (['value', 'paid', 'rent'].includes(key)) house[key] = Math.round(value);

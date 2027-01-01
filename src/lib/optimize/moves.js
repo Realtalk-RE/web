@@ -12,23 +12,36 @@ import {
 	usd
 } from '#lib/doors/numbers.js';
 import { paymentOn, typicalInsurance, typicalTax } from '#lib/doors/suggest.js';
+import { assetOf } from '#lib/doors/assets.js';
 import { townOf } from '#lib/doors/places.js';
 import {
 	EMPTY_MONTHS_PERCENT,
+	FACELIFT_PER_BEDROOM,
+	BUYING_COSTS,
+	FEW_OPTIONS,
+	HACK_DOWN,
+	HELOC_RATE,
+	HELOC_SHARE,
 	LOAN_COSTS,
+	LOW_RETURN,
 	LOAN_MONTHS,
 	LONGEST_PAYBACK,
+	MEDIUM_TERM,
 	NEXT_RETURN,
 	BUILD_COST,
 	REFI_SHARE,
 	RESERVE_MONTHS,
 	SELLING_COSTS,
-	SMALLEST_GAIN
+	SHORT_TERM,
+	SMALLEST_GAIN,
+	SMALLEST_HELOC
 } from './assumptions.js';
 import {
 	copyHouse,
 	furnishedFor,
 	isFalling,
+	isFurnished,
+	marketGap,
 	rentShareSpent,
 	roomToAdd,
 	waysToRent
@@ -51,16 +64,34 @@ const EFFORT = {
 	vacancy: { rank: 5, time: '' },
 	reserve: { rank: 6, time: '' },
 	snowball: { rank: 11, time: '' },
+	review: { rank: 7, time: 'A phone call' },
+	listing: { rank: 8, time: 'An afternoon' },
+	photos: { rank: 9, time: 'A day or two' },
+	amenities: { rank: 11, time: 'A few weeks' },
+	facelift: { rank: 12, time: 'A few weeks of work' },
 	refinance: { rank: 13, time: 'About 30 to 45 days' },
+	heloc: { rank: 14, time: 'A few weeks to set up' },
 	cashout: { rank: 14, time: 'About 30 to 45 days' },
 	furnish: { rank: 15, time: 'Starts when the lease ends' },
 	space: { rank: 16, time: 'A few months of work' },
 	payoff: { rank: 17, time: 'One payment, if you have the cash' },
 	area: { rank: 18, time: '' },
+	moveout: { rank: 19, time: 'A move and a new lease' },
+	nexthack: { rank: 20, time: 'A few months' },
 	next: { rank: 20, time: '' },
 	sell: { rank: 21, time: 'A few months' },
 	swap: { rank: 22, time: 'Up to 6 months' }
 };
+const NO_NUMBERS = [
+	'moveout',
+	'nexthack',
+	'insurance',
+	'heloc',
+	'review',
+	'listing',
+	'photos',
+	'amenities'
+];
 const LAST_QUICK_WIN = 10;
 const LAST_WORTH_A_LOOK = 20;
 
@@ -68,22 +99,25 @@ export function tierOf(move) {
 	const { rank } = EFFORT[move.type];
 	return rank < LAST_QUICK_WIN ? 0 : rank < LAST_WORTH_A_LOOK ? 1 : 2;
 }
-export const timeFor = (move) => EFFORT[move.type].time;
+export const timeFor = (move) => move.time ?? EFFORT[move.type].time;
 const easiestFirst = (a, b) =>
 	EFFORT[a.type].rank - EFFORT[b.type].rank || (b.gain || 0) - (a.gain || 0);
 
 export const bestOf = (moves, goal) =>
 	[...moves].sort((a, b) => b.score[goal] - a.score[goal])[0] ?? null;
-export const isOption = (move) => !!move.houseId && (!!move.apply || move.type === 'insurance');
+export const isOption = (move) =>
+	!!move.houseId && (!!move.apply || NO_NUMBERS.includes(move.type));
 
 const rateText = (rate) => `${rate.toFixed(2)}%`;
 const range = ([low, high]) => `${usd(low)} to ${usd(high)}`;
 export const rangeText = range;
+const isHeloc = (loan) => /heloc/i.test(`${loan.kind} ${loan.type}`);
 const canChange = (loan) => /heloc|adjust/i.test(`${loan.kind} ${loan.type}`);
 const listOf = (names) =>
 	names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
-function rentMove({ house, area, costs }) {
+function rentMove({ house, area, costs, use }) {
+	if (!['', 'ltr', 'househack'].includes(use)) return null;
 	const market = area?.rent;
 	if (!market || market - house.rent < house.rent * 0.04) return null;
 	const extra = market - house.rent;
@@ -122,7 +156,8 @@ function rentMove({ house, area, costs }) {
 	};
 }
 
-function sellMove({ house, costs, debt }) {
+function sellMove({ house, costs, debt, use }) {
+	if (use === 'househack') return null;
 	const loss = -costs.cashFlow;
 	if (loss <= 100) return null;
 	const spent = rentShareSpent(house);
@@ -163,14 +198,16 @@ function sellMove({ house, costs, debt }) {
 }
 
 function payoffMove({ house }, loan, index, payment) {
-	const name = loan.kind === 'HELOC' ? 'HELOC' : 'loan';
+	const name = isHeloc(loan) ? 'HELOC' : 'loan';
+	const costliest =
+		house.loans.length > 1 && house.loans.every((other) => (other.rate ?? 0) <= loan.rate);
 	return {
 		type: 'payoff',
 		key: index,
 		title: `Pay off the ${rateText(loan.rate)} ${name}`,
 		short: `Pay off the ${rateText(loan.rate)} ${name}`,
 		fact: `${usd(loan.balance)} balance at ${rateText(loan.rate)}`,
-		why: `${house.loans.length > 1 ? 'It’s the most expensive money in this house, and the' : 'The'} rate can change. Every $10,000 you pay down saves about ${usd(loan.rate * 100)} a year in interest. Paying it all off frees up ${usd(payment)} a month.`,
+		why: `${costliest ? 'It’s the most expensive money in this house, and the' : 'The'} rate can change. Every $10,000 you pay down saves about ${usd(loan.rate * 100)} a year in interest. Paying it all off frees up ${usd(payment)} a month.`,
 		gain: payment,
 		cash: loan.balance,
 		rows: [
@@ -188,7 +225,7 @@ function payoffMove({ house }, loan, index, payment) {
 	};
 }
 
-function refinanceMove({ rate }, loan, index, payment) {
+function refinanceMove({ rate, use }, loan, index, payment) {
 	const next = Math.round(paymentOn(loan.balance, rate.percent, LOAN_MONTHS));
 	const gain = payment - next;
 	const cost = Math.round(loan.balance * LOAN_COSTS);
@@ -209,7 +246,7 @@ function refinanceMove({ rate }, loan, index, payment) {
 			['Estimated cost, 3%', usd(cost)],
 			['Savings / mo', usd(gain)]
 		],
-		note: `${rate.note} A new 30-year loan can cost more interest overall, even with a lower payment.`,
+		note: `${rate.note} A new 30-year loan can cost more interest overall, even with a lower payment.${use === 'househack' ? ' You live here, so ask about owner-occupied loans, which often have lower rates.' : ''}`,
 		changesLoan: true,
 		score: { cash: gain, wealth: gain, risk: gain / 2 },
 		apply: (copy) => {
@@ -224,29 +261,37 @@ function refinanceMove({ rate }, loan, index, payment) {
 }
 
 function loanMoves(facts) {
-	const { house, rate } = facts;
+	const { house, rate, use } = facts;
 	return house.loans.map((loan, index) => {
 		const payment = Math.round(loanPart(loan, house.costs) || 0);
 		if (!loan.rate || !loan.balance || !payment) return null;
-		if (canChange(loan) && loan.rate >= 7.5) return payoffMove(facts, loan, index, payment);
-		if (loan.rate >= rate.percent + 0.75 && !/seller/i.test(loan.type))
+		if (isHeloc(loan) || (canChange(loan) && loan.rate >= 7.5))
+			return payoffMove(facts, loan, index, payment);
+		if (use !== 'commercial' && loan.rate >= rate.percent + 0.75 && !/seller/i.test(loan.type))
 			return refinanceMove(facts, loan, index, payment);
 		return null;
 	});
 }
 
-function swapMove({ house, costs, debt, equity, onEquity }) {
-	if (equity < 100000 || onEquity === null || onEquity < 0 || onEquity >= 0.03) return null;
+function swapMove({ house, costs, debt, equity, onEquity, use }) {
+	if (use === 'househack') return null;
+	if (onEquity === null || onEquity >= LOW_RETURN) return null;
 	const moved = Math.round(house.value * (1 - SELLING_COSTS) - debt);
 	const cashFlow = Math.round((moved * NEXT_RETURN) / 12);
 	const gain = cashFlow - costs.cashFlow;
-	if (moved <= 50000 || gain <= 0) return null;
+	if (moved <= 0) return null;
+	const earns = `${onEquity < 0 ? 'loses' : 'earns'} ${percent(Math.abs(onEquity))} a year`;
+	const toMatch = percent((costs.cashFlow * 12) / moved);
 	return {
 		type: 'swap',
 		title: 'Sell and 1031 into something better',
 		short: 'Sell and 1031',
-		fact: `${usd(equity)} of equity earns ${percent(onEquity)} a year`,
-		why: `You have ${usd(equity)} of equity here, and it earns ${percent(onEquity)} a year. If the next property earned ${percent(NEXT_RETURN)} on that money, you’d make about ${usd(cashFlow)} a month instead of ${usd(costs.cashFlow)}. A 1031 exchange can put off the tax on the sale. You get 45 days to pick the next property and 180 days to close.`,
+		fact: `${usd(equity)} of equity ${earns}`,
+		why: `You have ${usd(equity)} of equity here, and it ${earns}. We look for at least ${percent(LOW_RETURN)}. After selling costs you’d have about ${usd(moved)} to move. ${
+			gain > 0
+				? `If the next property earned ${percent(NEXT_RETURN)} on that money, you’d make about ${usd(cashFlow)} a month instead of ${usd(costs.cashFlow)}.`
+				: `The next property would have to earn more than ${toMatch} on that money to beat what this one makes, so only swap if you find one that does.`
+		} A 1031 exchange can put off the tax on the sale. You get 45 days to pick the next property and 180 days to close.`,
 		gain,
 		cash: 0,
 		rows: [
@@ -268,8 +313,8 @@ function swapMove({ house, costs, debt, equity, onEquity }) {
 	};
 }
 
-function cashOutMove({ house, area, costs, debt, rate }) {
-	if (debt >= house.value * 0.6) return null;
+function cashOutMove({ house, area, costs, debt, rate, use }) {
+	if (use === 'commercial' || debt >= house.value * 0.6) return null;
 	const loan = Math.round(house.value * REFI_SHARE);
 	const cost = Math.round(loan * LOAN_COSTS);
 	const cash = loan - debt - cost;
@@ -327,6 +372,240 @@ function cashOutMove({ house, area, costs, debt, rate }) {
 	};
 }
 
+export const unitRentGuess = ({ rent, units }) =>
+	rent > 0 && units > 1 ? Math.round(rent / (units - 1) / 10) * 10 : null;
+
+function moveOutMove({ house, costs, use }) {
+	if (use !== 'househack') return null;
+	const unit = house.unitRent || 0;
+	const rent = house.rent + unit;
+	const after = costsOf({ ...house, rent }).cashFlow;
+	const gain = after - costs.cashFlow;
+	return {
+		type: 'moveout',
+		title: 'Move out and rent the part you live in',
+		short: 'Move out and rent your unit',
+		fact: unit ? `Your unit could rent for ${usd(unit)}` : 'The part you live in brings in no rent',
+		why: [
+			'When you’re ready to move, keep this house and rent out the part you live in.',
+			unit
+				? `At ${usd(unit)} a month for your unit, this house would bring in ${usd(rent)} a month instead of ${usd(house.rent)}.`
+				: 'Tell us what it could rent for and we’ll add it to your rental income.'
+		].join(' '),
+		gain: unit ? gain : undefined,
+		cash: 0,
+		price: 'Plus the cost of your next home',
+		worth: 'Add the rent',
+		extra: 'unitRent',
+		rows: unit
+			? [
+					['Rent today / mo', usd(house.rent)],
+					['Market rent for your unit / mo', usd(unit)],
+					['Rent after you move / mo', usd(rent)],
+					['Added costs that rise with rent / mo', usd(unit - gain)],
+					['Added cash flow / mo', signedUsd(gain)]
+				]
+			: [],
+		note: 'This leaves out what you’ll pay to live somewhere else. Many owner-occupied loans ask you to live in the home for at least a year, so check yours first. Tell your insurance company before you move. Once you’ve moved, update the rent and asset type in My doors.',
+		changesRent: true,
+		score: { cash: unit ? gain : 6, wealth: 930, risk: 20 },
+		apply: unit
+			? (copy) => {
+					copy.rent += unit;
+				}
+			: undefined
+	};
+}
+
+function nextHackMove(house, moves, houses) {
+	const needed = Math.round(house.value * (HACK_DOWN + BUYING_COSTS));
+	const source = moves
+		.filter(({ type, line }) => type === 'heloc' && line >= needed)
+		.sort((a, b) => b.line - a.line)[0];
+	const from = source && houses.find(({ id }) => id === source.houseId).address;
+	return {
+		type: 'nexthack',
+		title: 'Buy your next house hack',
+		short: 'Buy your next house hack',
+		fact: source ? `You may have the equity at ${from}` : 'If you have cash available',
+		why: [
+			source
+				? `A HELOC on ${from} could give you up to about ${usd(source.line)} to work with.`
+				: 'If you have cash available, you can do this again.',
+			`A house hack at this home’s value of ${usd(house.value)} would take about ${usd(needed)} with ${HACK_DOWN * 100}% down.`,
+			'Look for one you can improve. Buying below market, fixing it up, or adding a bedroom or unit can force equity. Renting the extra space and raising low rents can force cash flow.',
+			'Live in it while you do the work, then move out and repeat.'
+		].join(' '),
+		worth: 'Builds equity',
+		price: `About ${usd(needed)} plus repairs`,
+		rows: [
+			['Example price, same as this home', usd(house.value)],
+			[`Down payment, ${HACK_DOWN * 100}%`, usd(house.value * HACK_DOWN)],
+			[`Closing costs, about ${BUYING_COSTS * 100}%`, usd(house.value * BUYING_COSTS)],
+			['Cash to buy it', usd(needed)]
+		],
+		note: `${HACK_DOWN * 100}% down is an example for a home you’ll live in. What you qualify for depends on the lender and the property. Leave room for repairs and reserves.${source ? ' Money you borrow from a HELOC adds a payment.' : ''}`,
+		score: { cash: 4, wealth: 970, risk: -40 }
+	};
+}
+
+function helocMove({ house, area, costs, debt, rate, use }) {
+	if (use === 'commercial' || debt >= house.value * 0.6 || house.loans.some(isHeloc)) return null;
+	if (costs.cashFlow < 0 && use !== 'househack') return null;
+	const line = Math.floor((house.value * HELOC_SHARE - debt) / 1000) * 1000;
+	if (line < SMALLEST_HELOC) return null;
+	const monthly = (amount) => Math.round((amount * HELOC_RATE) / 1200);
+	const low = house.loans.map((loan) => loan.rate).filter((n) => n !== null && n < rate.percent);
+	return {
+		type: 'heloc',
+		title: `Open a HELOC for up to ${usd(line)}`,
+		short: 'Open a HELOC',
+		line,
+		fact: debt
+			? `You owe ${Math.round((debt / house.value) * 100)}% of its value`
+			: `No loan on a ${usd(house.value)} house`,
+		why: [
+			`You have ${usd(house.value - debt)} of equity here. A HELOC lets you borrow against it when you need it, for a down payment, repairs or a rehab, and you only pay interest on what you use.`,
+			low.length ? `You’d also keep your ${rateText(Math.min(...low))} loan.` : '',
+			`At ${rateText(HELOC_RATE)}, every $10,000 you use costs about ${usd(monthly(10000))} a month.`,
+			costs.cashFlow > 0
+				? `This house’s cash flow could cover the interest on about ${usd(Math.min(line, Math.floor((costs.cashFlow * 1200) / HELOC_RATE / 1000) * 1000))}.`
+				: '',
+			isFalling(area) ? 'Values in this area are falling, so leave yourself extra cushion.' : ''
+		]
+			.filter(Boolean)
+			.join(' '),
+		worth: `Up to ${usd(line)}`,
+		price: 'You pay only on what you use',
+		rows: [
+			['Value today', usd(house.value)],
+			[`Most you could owe, ${HELOC_SHARE * 100}% of value`, usd(house.value * HELOC_SHARE)],
+			['Loans on it now', usd(-debt)],
+			['HELOC limit', usd(line)],
+			['Interest / mo on $50,000', usd(monthly(50000))],
+			['Interest / mo if you used it all', usd(monthly(line))]
+		],
+		note: `The ${rateText(HELOC_RATE)} rate is an example, not an offer, and HELOC rates can go up. The house secures the loan, so missed payments put it at risk. Not every lender offers HELOCs on rentals, and the lender decides your limit.`,
+		score: { cash: 5, wealth: low.length ? 960 : 900, risk: -30 }
+	};
+}
+
+const STAY_TIPS = [
+	{
+		type: 'review',
+		title: 'Have Coast to Coast Getaways review this property',
+		short: 'Get a property review',
+		price: 'Ask what a review costs',
+		why: 'Someone who manages furnished rentals can look at your home, listing, prices and reviews, then tell you what’s holding it back.'
+	},
+	{
+		type: 'listing',
+		title: 'Improve the listing',
+		short: 'Improve the listing',
+		fact: {
+			str: 'Title, description, prices and minimum stay',
+			mtr: 'Title, description, price and where it’s listed'
+		},
+		price: 'No cash needed',
+		why: {
+			str: 'Lead with what makes the home special, list every amenity, and check your nightly prices and minimum stay against similar homes nearby.',
+			mtr: 'Lead with what longer guests care about, like the workspace, parking, laundry and distance to the nearest hospital. Check your price against similar homes, and list it where traveling nurses and relocating workers look.'
+		}
+	},
+	{
+		type: 'photos',
+		title: 'Get better photos',
+		short: 'Get better photos',
+		fact: 'Photos are the first thing guests see',
+		price: 'Cost of a photographer',
+		why: 'Hire a photographer who shoots rentals. Stage each room, shoot in daylight, and put your best photo first.'
+	},
+	{
+		type: 'amenities',
+		title: 'Add amenities guests will pay for',
+		short: 'Add amenities',
+		fact: {
+			str: 'Like a hot tub, fire pit or game room',
+			mtr: 'Like a desk, fast Wi-Fi and a washer and dryer'
+		},
+		price: 'Cost depends on what you add',
+		why: {
+			str: 'A hot tub, fire pit, game room or kids’ gear can set the home apart. See what the busiest homes near you have that yours doesn’t, and start there.',
+			mtr: 'Longer guests want a real desk, fast Wi-Fi, a washer and dryer, a stocked kitchen and parking. Add whatever is missing first.'
+		}
+	}
+];
+
+function stayMoves({ house, area, costs, use }) {
+	const gap = marketGap(house, area);
+	if (!gap) return [];
+	const losing = costs.cashFlow < 0;
+	if (gap.known ? gap.gain < SMALLEST_GAIN : !losing) return [];
+	const pick = (words) => words?.[use] ?? words;
+	const numbers = gap.known
+		? `This home brings in ${usd(house.rent)} a month. ${gap.says}`
+		: `This home loses ${usd(-costs.cashFlow)} a month.`;
+	return STAY_TIPS.map((tip) => ({
+		type: tip.type,
+		title: tip.title,
+		short: tip.short,
+		fact:
+			pick(tip.fact) ??
+			(gap.known
+				? `Brings in ${usd(house.rent)} a month, ${gap.level} ${usd(gap.target)}`
+				: `Loses ${usd(-costs.cashFlow)} a month`),
+		why: `${numbers} ${pick(tip.why)}`,
+		after: gap.known
+			? `Closing that gap would add about ${usd(gap.gain)} a month.`
+			: house.size?.beds
+				? 'We don’t have furnished rental income for this area, so we can’t estimate the gain.'
+				: 'Add the number of bedrooms and we can compare it with similar rentals nearby.',
+		worth: gap.known && tip.type === 'review' ? `Up to ${usd(gap.gain)} / mo` : 'Could earn more',
+		price: tip.price,
+		rows: gap.known
+			? [
+					['Income today / mo', usd(house.rent)],
+					['Market income / mo', usd(gap.target)],
+					['Gap / mo', usd(gap.target - house.rent)],
+					['Added cash flow if you closed it / mo', signedUsd(gap.gain)]
+				]
+			: [],
+		note: gap.known
+			? 'Market income is a ballpark for the whole metro area. The gain is for closing the whole gap, which may take more than one of these changes, and it isn’t guaranteed.'
+			: '',
+		score: { cash: 8, wealth: 60, risk: 30 }
+	}));
+}
+
+function faceliftMove({ house, area, costs }) {
+	const gap = marketGap(house, area);
+	if (!gap?.target || (!gap.behind && costs.cashFlow >= 0)) return null;
+	const { gain, cost, target } = gap;
+	if (gain < SMALLEST_GAIN || cost / gain > LONGEST_PAYBACK) return null;
+	return {
+		type: 'facelift',
+		title: 'Give this rental a facelift',
+		short: 'Give it a facelift',
+		fact: `Brings in ${usd(house.rent)} a month, ${gap.level} ${usd(target)}`,
+		why: `This home brings in ${usd(house.rent)} a month. ${gap.says} Fresh paint, new bedding, furniture and decor can help it stand out and earn more. Reaching ${usd(target)} would add about ${usd(gain)} a month and earn back the cost in about ${Math.ceil(cost / gain)} months.`,
+		gain,
+		cash: cost,
+		rows: [
+			['Income today / mo', usd(house.rent)],
+			['Market income / mo', usd(target)],
+			['Extra income / mo', signedUsd(target - house.rent)],
+			['Facelift, one time', usd(cost)],
+			['Added cash flow / mo', signedUsd(gain)]
+		],
+		note: `${usd(FACELIFT_PER_BEDROOM)} a bedroom is an example, not a quote, and a facelift doesn’t guarantee more bookings. Income is a ballpark for the whole metro area.`,
+		changesRent: true,
+		score: { cash: gain, wealth: 450, risk: 40 },
+		apply: (copy) => {
+			copy.rent += target - house.rent;
+		}
+	};
+}
+
 function furnishMove({ house, area, costs }) {
 	const furnished = furnishedFor(house, area);
 	if (!furnished) return null;
@@ -339,6 +618,7 @@ function furnishMove({ house, area, costs }) {
 	const gain = best ? best.cashFlow - now : 0;
 	if (gain < SMALLEST_GAIN || furnished.setup / gain > LONGEST_PAYBACK) return null;
 	const nightly = best.id === 'short';
+	const already = isFurnished(house);
 	const why = nightly ? furnished.whyShort : furnished.whyMedium;
 	const result =
 		best.cashFlow < 0
@@ -350,7 +630,10 @@ function furnishMove({ house, area, costs }) {
 		type: 'furnish',
 		title: nightly
 			? 'Turn it into a short-term rental'
-			: 'Turn it into a furnished medium-term rental',
+			: already
+				? 'Switch to medium-term stays'
+				: 'Turn it into a furnished medium-term rental',
+		time: already ? 'Starts after your current bookings' : undefined,
 		short: nightly ? 'Short-term rental' : 'Medium-term rental',
 		fact: nightly
 			? `About ${usd(furnished.nightly)} a night, you get ${usd(house.rent)} a month now`
@@ -360,8 +643,12 @@ function furnishMove({ house, area, costs }) {
 				? `A ${furnished.beds}-bedroom home in the ${furnished.place} area brings in about ${range(furnished.short)} a month by the night. At the low end, renting by the night ${result}`
 				: `Furnished ${furnished.beds}-bedroom homes in the ${furnished.place} area ask about ${range(furnished.medium)} a month. At the low end, renting it furnished for 1 to 6 months at a time ${result}`,
 			why,
-			`Furniture and setup would take about ${Math.ceil(furnished.setup / gain)} months to earn back.`,
-			house.leaseEnds ? `The lease ends ${house.leaseEnds}, so that’s the time to switch.` : ''
+			already
+				? 'It’s already furnished, so we didn’t count setup costs.'
+				: `Furniture and setup would take about ${Math.ceil(furnished.setup / gain)} months to earn back.`,
+			house.leaseEnds && !already
+				? `The lease ends ${house.leaseEnds}, so that’s the time to switch.`
+				: ''
 		]
 			.filter(Boolean)
 			.join(' '),
@@ -378,8 +665,8 @@ function furnishMove({ house, area, costs }) {
 					]),
 			['Income / mo', usd(best.rent)],
 			[`Management, ${best.fee}%`, usd((-best.rent * best.fee) / 100)],
-			['Utilities and supplies', usd(-best.utilities)],
-			['Furniture and setup, one time', usd(furnished.setup)],
+			...(best.utilities ? [['Added utilities and supplies', usd(-best.utilities)]] : []),
+			...(already ? [] : [['Furniture and setup, one time', usd(furnished.setup)]]),
 			['Added cash flow / mo', signedUsd(gain)]
 		],
 		note: 'Income is a ballpark for the whole metro area. Setup, utilities and management costs are examples. Cleaning, booking fees and lodging taxes aren’t counted yet.',
@@ -428,8 +715,8 @@ function spaceMove({ house, area }) {
 	};
 }
 
-function areaMove({ house, area, costs, equity }) {
-	if (!isFalling(area)) return null;
+function areaMove({ house, area, costs, equity, use }) {
+	if (use === 'commercial' || !isFalling(area)) return null;
 	const drop = house.value * 0.1;
 	return {
 		type: 'area',
@@ -454,7 +741,8 @@ function areaMove({ house, area, costs, equity }) {
 	};
 }
 
-function taxMove({ house }) {
+function taxMove({ house, use }) {
+	if (use === 'commercial') return null;
 	const typical = typicalTax(house.value, house.city);
 	if (!typical || house.costs.tax <= typical * 1.25) return null;
 	const gain = Math.round((house.costs.tax - typical) / 12);
@@ -479,32 +767,59 @@ function taxMove({ house }) {
 	};
 }
 
-function managerMove({ house }) {
+function usualFee(house, use) {
+	if (use === 'commercial' || use === 'other') return null;
+	if (use === 'str')
+		return {
+			above: 25,
+			ask: SHORT_TERM.fee,
+			usual: `about ${SHORT_TERM.fee}%`,
+			kind: 'Short-term'
+		};
+	if (use === 'mtr')
+		return {
+			above: 18,
+			ask: MEDIUM_TERM.fee,
+			usual: `about ${MEDIUM_TERM.fee}%`,
+			kind: 'Medium-term'
+		};
+	const guessing = !use && (house.costs.management >= 15 || house.rent >= 8000);
+	return guessing ? null : { above: 10, ask: 10, usual: '8% to 10%', kind: 'Long-term' };
+}
+
+function managerMove({ house, use }) {
 	const fee = house.costs.management;
-	if (fee <= 10 || fee >= 15 || house.rent >= 8000) return null;
-	const gain = Math.round((house.rent * (fee - 10)) / 100);
+	const plan = usualFee(house, use);
+	if (!plan || fee <= plan.above) return null;
+	const gain = Math.round((house.rent * (fee - plan.ask)) / 100);
+	const furnished = isFurnished(house);
 	return {
 		type: 'manager',
 		title: 'Ask for a lower management fee',
 		short: 'Lower the management fee',
-		fact: `You pay ${fee}%, typical is 8% to 10%`,
-		why: `You pay ${fee}% of rent. Long-term rentals often run 8% to 10%.${house.managerEnds ? ` The agreement renews ${house.managerEnds}.` : ''}`,
+		fact: `You pay ${fee}%, ${furnished ? 'we plan on' : 'typical is'} ${plan.usual}`,
+		why: `You pay ${fee}% of ${furnished ? 'income' : 'rent'}. ${furnished ? `We plan on ${plan.usual} for a ${plan.kind.toLowerCase()} rental.` : `Long-term rentals often run ${plan.usual}.`}${house.managerEnds ? ` The agreement renews ${house.managerEnds}.` : ''}`,
 		gain,
 		cash: 0,
 		rows: [
 			['Fee today', `${fee}%`],
-			['Fee to ask for', '10%'],
+			['Fee to ask for', `${plan.ask}%`],
 			['Savings / mo', usd(gain)]
 		],
-		note: 'Short-term rentals usually cost more to manage, so a higher fee may be fair.',
+		note: furnished
+			? `${plan.ask}% is an example. Some managers include more, like cleaning or pricing, so compare what each one does.`
+			: 'Short-term rentals usually cost more to manage, so a higher fee may be fair.',
 		score: { cash: gain, wealth: gain, risk: 5 },
 		apply: (copy) => {
-			copy.costs.management = 10;
+			copy.costs.management = plan.ask;
 		}
 	};
 }
 
-function insuranceMove({ house }) {
+function insuranceMove({ house, use }) {
+	if (use === 'commercial') return null;
+	const guests =
+		use === 'str' ? ' A short-term rental needs a policy that covers paying guests.' : '';
 	const typical = typicalInsurance(house.value, house.city);
 	const paid = house.costs.insurance;
 	if (!typical) return null;
@@ -520,7 +835,9 @@ function insuranceMove({ house }) {
 				['You pay / yr', usd(paid)],
 				['Typical for this state and value', usd(typical)]
 			],
-			note: 'The estimate scales the state average to your home’s value and adds 25% for a rental policy, so treat it as rough. Your agent can confirm what’s covered.',
+			note:
+				'The estimate scales the state average to your home’s value and adds 25% for a rental policy, so treat it as rough. Your agent can confirm what’s covered.' +
+				guests,
 			score: { cash: 20, wealth: 80, risk: 1000 - (paid / typical) * 500 }
 		};
 	if (paid <= typical * 1.4) return null;
@@ -538,7 +855,7 @@ function insuranceMove({ house }) {
 			['Typical', usd(typical)],
 			['Possible savings / mo', usd(gain)]
 		],
-		note: 'The typical figure is a rough state average.',
+		note: `The typical figure is a rough state average.${guests}`,
 		score: { cash: gain * 0.7, wealth: gain, risk: gain / 2 },
 		apply: (copy) => {
 			copy.costs.insurance = typical;
@@ -547,7 +864,7 @@ function insuranceMove({ house }) {
 }
 
 function vacancyMove(houses) {
-	const without = houses.filter((house) => !house.costs.vacancy);
+	const without = houses.filter((house) => !house.costs.vacancy && assetOf(house) !== 'str');
 	if (!without.length) return null;
 	const share = (house) => Math.round((house.rent * EMPTY_MONTHS_PERCENT) / 100);
 	const loss = without.reduce((sum, house) => sum + share(house), 0);
@@ -680,7 +997,11 @@ const PER_HOUSE = [
 	sellMove,
 	loanMoves,
 	swapMove,
+	moveOutMove,
+	helocMove,
 	cashOutMove,
+	stayMoves,
+	faceliftMove,
 	furnishMove,
 	spaceMove,
 	areaMove,
@@ -697,6 +1018,7 @@ export function findMoves(allHouses, areas, rate) {
 		const equity = house.value - debt;
 		const facts = {
 			house,
+			use: assetOf(house),
 			area: areas[house.id] ?? null,
 			rate,
 			costs,
@@ -713,6 +1035,12 @@ export function findMoves(allHouses, areas, rate) {
 				why: [move.why, investmentLine(house, move), move.after].filter(Boolean).join(' ')
 			}));
 	});
+	for (const house of houses.filter((home) => assetOf(home) === 'househack'))
+		moves.push({
+			...nextHackMove(house, moves, houses),
+			id: `nexthack:${house.id}`,
+			houseId: house.id
+		});
 	const whole = [
 		vacancyMove(houses),
 		snowballMove(houses),
@@ -722,6 +1050,12 @@ export function findMoves(allHouses, areas, rate) {
 		.filter(Boolean)
 		.map((move) => ({ ...move, id: move.type }));
 	return [...moves, ...whole].sort(easiestFirst);
+}
+
+export function fewOptions(allHouses, moves) {
+	const known = allHouses.filter(isKnown);
+	const options = moves.filter((move) => isOption(move) && move.type !== 'nexthack');
+	return known.length > 0 && options.length <= known.length * FEW_OPTIONS;
 }
 
 export function clashes(move, other) {
@@ -767,11 +1101,13 @@ export function planTotals(houses, moves, chosen) {
 }
 
 export const cashText = (move) =>
-	!move.apply || !move.cash
-		? 'No cash needed'
-		: move.cash > 0
-			? `Needs ${usd(move.cash)}`
-			: `${usd(-move.cash)} cash to you`;
+	move.price
+		? move.price
+		: !move.apply || !move.cash
+			? 'No cash needed'
+			: move.cash > 0
+				? `Needs ${usd(move.cash)}`
+				: `${usd(-move.cash)} cash to you`;
 
 export function checkedAndFine(house, moves, area, rate) {
 	const has = (type) => moves.some((move) => move.type === type);
@@ -786,39 +1122,84 @@ export function checkedAndFine(house, moves, area, rate) {
 	const town = townOf(house.city);
 	const room = roomToAdd(house, area);
 	const sqft = house.size?.sqft;
+	const use = assetOf(house);
+	const market = furnishedFor(house, area);
 	const list = [];
-	if (!has('refinance'))
+	if (use === 'commercial')
+		list.push(
+			[
+				'Loan options',
+				'Commercial loans are priced one by one, so a loan officer has to quote it.'
+			],
+			['Taxes and insurance', 'Our averages cover homes, not commercial buildings.']
+		);
+	if (!has('refinance') && use !== 'commercial')
 		list.push([
 			'Refinance',
 			fixed.length
 				? `Your ${rateText(highest)} rate is ${highest < rate.percent ? 'below' : 'close to'} ${rate.live ? 'today’s' : 'the'} ${rateText(rate.percent)}${rate.live ? '' : ' we checked it against'}.`
 				: 'There’s no fixed-rate loan to replace.'
 		]);
-	if (!has('cashout'))
+	if (!has('cashout') && use !== 'commercial')
 		list.push([
 			'Cash-out refinance',
 			debt >= house.value * 0.6
 				? `You owe ${Math.round((debt / house.value) * 100)}% of the value. We look for under 60%.`
 				: 'The new loan would leave this house losing money, or free up too little cash.'
 		]);
+	if (!has('heloc') && use !== 'commercial')
+		list.push([
+			'Open a HELOC',
+			house.loans.some(isHeloc)
+				? 'You already have one on this house.'
+				: cashFlow < 0
+					? 'This house loses money each month, so it can’t cover another payment.'
+					: debt >= house.value * 0.6
+						? `You owe ${Math.round((debt / house.value) * 100)}% of the value. We look for under 60%.`
+						: `The limit would be under ${usd(SMALLEST_HELOC)}.`
+		]);
 	if (!has('rent') && area?.rent)
 		list.push([
 			'Raise the rent',
 			`You’re already close to nearby rents of about ${usd(area.rent)}.`
 		]);
-	if (!has('swap') && equity > 0 && cashFlow >= 0)
+	if (use === 'househack') {
 		list.push([
 			'Sell and 1031',
-			onEquity >= 0.03
-				? `It earns ${percent(onEquity)} on your equity. We look for under 3%.`
-				: 'There isn’t enough equity here to make a swap worth it.'
+			'The part you live in generally doesn’t qualify for a 1031 exchange.'
+		]);
+		if (cashFlow < 0)
+			list.push([
+				'Sell it',
+				`You live here, so we count the ${usd(-cashFlow)} a month as your housing cost, not a loss.`
+			]);
+	}
+	if (!has('swap') && use !== 'househack' && equity > 0)
+		list.push([
+			'Sell and 1031',
+			onEquity >= LOW_RETURN
+				? `It earns ${percent(onEquity)} on your equity. We look for under ${LOW_RETURN * 100}%.`
+				: 'Selling costs would use up the equity you have here.'
 		]);
 	if (!has('sell') && cashFlow >= 0) list.push(['Sell it', 'It isn’t losing money.']);
-	if (!has('furnish') && furnishedFor(house, area))
+	const gap = marketGap(house, area);
+	if (gap?.known && !has('review'))
 		list.push([
-			'Furnished rental',
-			'Switching doesn’t add enough to earn back the setup cost within three years.'
+			'Income',
+			`It brings in ${usd(house.rent)} a month, in line with or above similar rentals here.`
 		]);
+	if (!has('furnish') && market)
+		list.push(
+			isFurnished(house)
+				? [
+						use === 'str' ? 'Medium-term stays' : 'Short-term stays',
+						'Switching doesn’t add enough, or demand for it here is low.'
+					]
+				: [
+						'Furnished rental',
+						'Switching doesn’t add enough to earn back the setup cost within three years.'
+					]
+		);
 	if (!has('space') && area?.homes && sqft)
 		list.push([
 			'Add square feet',
@@ -826,16 +1207,16 @@ export function checkedAndFine(house, moves, area, rate) {
 				? `It’s small for ${town}, but ${room.added} more square feet would cost about ${usd(room.cost)} and add only ${usd(room.values[1])}.`
 				: `At ${sqft.toLocaleString('en-US')} square feet, it’s ${sqft > area.homes.sqft * 1.1 ? 'bigger than' : 'close to'} the typical ${area.homes.sqft.toLocaleString('en-US')} in ${town}.`
 		]);
-	if (!has('tax') && typicalTax(house.value, house.city))
+	if (!has('tax') && use !== 'commercial' && typicalTax(house.value, house.city))
 		list.push(['Property taxes', 'They don’t look high for the state.']);
-	if (house.costs.management > 0 && !has('manager'))
+	if (house.costs.management > 0 && !has('manager') && use !== 'commercial')
 		list.push([
 			'Management fee',
 			house.costs.management > 10
 				? `${house.costs.management}% is normal for a furnished rental.`
 				: `${house.costs.management}% is in the usual range.`
 		]);
-	if (area?.metro && !has('area'))
+	if (area?.metro && !has('area') && use !== 'commercial')
 		list.push([
 			'Area home values',
 			`The ${area.metro.name} area doesn’t show the warning signs we look for.`

@@ -46,7 +46,10 @@
 	import { closeDeal } from './closeDeal.js';
 	import { stepGroups } from './steps.js';
 	import { recordFor } from './records.js';
+	import ReminderSheet from './ReminderSheet.svelte';
 	import StepRecord from './StepRecord.svelte';
+	import { REACH_OUT } from './reminderTimes.js';
+	import { completeReminder, reminders, whenText } from './reminders.svelte.js';
 	import { syncStatus } from './syncStatus.svelte.js';
 
 	let { id } = $props();
@@ -56,6 +59,8 @@
 	const NOTES_DELAY_MS = 500;
 
 	let deal = $state(null);
+	let reminding = $state(null);
+	const dealReminders = $derived(deal ? reminders.forDeal(deal.id) : []);
 	let loaded = $state(false);
 	let drafts = $state({ analyze: '', offer: '', escrow: '', prep: '' });
 	let closing = $state(false);
@@ -529,6 +534,30 @@
 						</section>
 					{/if}
 
+					<section class="deal__section" aria-label="Reminders">
+						<SectionHead title="Reminders" level={2} size="title" />
+						{#if dealReminders.length}
+							<Card>
+								{#each dealReminders as reminder (reminder.id)}
+									<ListRow title={reminder.title} sub={whenText(reminder.at)}>
+										{#snippet trailing()}
+											<Button
+												variant="ghost-quiet"
+												size="compact"
+												onclick={() => completeReminder(reminder.id)}>Done</Button
+											>
+										{/snippet}
+									</ListRow>
+								{/each}
+							</Card>
+						{/if}
+						<div class="deal__actions">
+							<Button variant="tint" size="compact" onclick={() => (reminding = deal)}
+								><Icon name="bell" size={16} /> Set a reminder</Button
+							>
+						</div>
+					</section>
+
 					<section class="deal__section" aria-label="Notes">
 						<SectionHead title="Notes" level={2} size="title" />
 						<Input kind="multiline" rows={5} label="Notes on this deal" bind:value={notes} />
@@ -560,6 +589,12 @@
 		</div>
 	</PageSheet>
 {/if}
+
+<ReminderSheet
+	bind:home={reminding}
+	task={deal?.stage === 'watch' ? REACH_OUT : 'Follow up on this deal'}
+	href={deal ? `/deals/${encodeURIComponent(deal.id)}` : ''}
+/>
 
 <style>
 	.deal {

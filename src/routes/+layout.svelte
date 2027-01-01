@@ -180,7 +180,7 @@
 	</div>
 	{#if !chromeless}
 		<div class="app-floaters" inert={behindAuth}>
-			<SneakyRentalPopup />
+			<SneakyRentalPopup held={behindAuth} />
 			<FloatingBrief />
 		</div>
 	{/if}

@@ -1,6 +1,7 @@
 export const FEATURES = {
 	reports: false,
 	notifications: true,
+	messages: false,
 	rates: false,
 	textletter: false,
 	channels: false,

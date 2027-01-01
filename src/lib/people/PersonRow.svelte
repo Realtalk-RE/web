@@ -2,6 +2,7 @@
 	import Avatar from '#lib/components/Avatar/Avatar.svelte';
 	import Skeleton from '#lib/components/Skeleton/Skeleton.svelte';
 	import { profilePath } from '#lib/nav.js';
+	import MessageButton from '#lib/messages/MessageButton.svelte';
 	import FollowButton from './FollowButton.svelte';
 
 	let { person = null, details = '', mine = false, loading = false, onfollow, action } = $props();
@@ -29,6 +30,7 @@
 	{:else if action}
 		{@render action()}
 	{:else if !mine}
+		<MessageButton {person} small />
 		<FollowButton {person} {onfollow} />
 	{/if}
 </div>

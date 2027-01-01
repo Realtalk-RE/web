@@ -3,12 +3,14 @@
 	import MathRows from './MathRows.svelte';
 	import PlanButton from './PlanButton.svelte';
 	import RentWays from './RentWays.svelte';
+	import UnitRent from './UnitRent.svelte';
 	import { featureOn } from '#lib/features.js';
 	import { consultLink } from '#lib/doors/links.js';
 	import { percent, returnsOf, equityOf, signedUsd, usd } from '#lib/doors/numbers.js';
+	import { advisorFor } from './advisors.js';
 	import { afterMove, investmentChange, timeFor } from './moves.js';
 
-	let { house, area, move, plan, ontoggle } = $props();
+	let { house, area, move, plan, ontoggle, onunitrent } = $props();
 
 	const now = $derived(returnsOf(house));
 	const after = $derived(move.apply ? afterMove(house, move) : null);
@@ -49,6 +51,7 @@
 			});
 		return list;
 	});
+	const advisor = $derived(advisorFor(move, house));
 	const better = $derived(after && after.cashFlow >= now.cashFlow);
 </script>
 
@@ -84,14 +87,23 @@
 	{/if}
 	<p>{move.why}</p>
 	{#if move.extra === 'ways'}<RentWays {house} {area} best={move.way} />{/if}
-	{#if move.apply || featureOn('consult')}
+	{#if move.extra === 'unitRent'}
+		{#key house.id}<UnitRent {house} onsave={onunitrent} />{/key}
+	{/if}
+	{#if move.apply || advisor || featureOn('consult')}
 		<div class="detail__actions">
 			{#if move.apply}<PlanButton {move} {plan} {ontoggle} />{/if}
+			{#if advisor}
+				<Button variant="outline" size="compact" href={advisor.href} target="_blank" rel="noopener">
+					Talk to {advisor.company}
+				</Button>
+			{/if}
 			{#if featureOn('consult')}
 				<Button variant="link" href={consultLink(house.id)}>Talk to a professional</Button>
 			{/if}
 		</div>
 	{/if}
+	{#if advisor?.fine}<small>{advisor.fine}</small>{/if}
 	<MathRows rows={move.rows} note={move.note} />
 </section>
 

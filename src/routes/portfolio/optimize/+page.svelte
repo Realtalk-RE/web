@@ -9,10 +9,10 @@
 	import Icon from '#lib/components/Icon/Icon.svelte';
 	import { getPortfolioMode } from '#lib/portfolio/guest.js';
 	import { ADD, LIST, reviewLink } from '#lib/doors/links.js';
-	import { loadDoors } from '#lib/doors/save.js';
+	import { loadDoors, saveHouse } from '#lib/doors/save.js';
 	import { areasFor } from '#lib/optimize/areas.js';
 	import { EXAMPLE_RATE } from '#lib/optimize/assumptions.js';
-	import { clashes, findMoves } from '#lib/optimize/moves.js';
+	import { clashes, findMoves, isOption } from '#lib/optimize/moves.js';
 	import { reviewRate } from '#lib/optimize/rate.js';
 	import HouseReview from '#lib/optimize/HouseReview.svelte';
 	import PortfolioReview from '#lib/optimize/PortfolioReview.svelte';
@@ -30,10 +30,14 @@
 	let plan = $state([]);
 
 	const moves = $derived(findMoves(houses, areas, rate));
+	const listing = $derived(page.url.searchParams.get('view') === 'all');
+	const quickest = $derived(moves.find((move) => move.houseId && isOption(move))?.houseId);
 	const kept = $derived(plan.filter((id) => moves.some((move) => move.id === id)));
-	const index = $derived(
-		houses.findIndex((house) => house.id === page.url.searchParams.get('house'))
-	);
+	const at = (id) => houses.findIndex((house) => house.id === id);
+	const index = $derived.by(() => {
+		const asked = at(page.url.searchParams.get('house'));
+		return asked >= 0 ? asked : Math.max(at(quickest), 0);
+	});
 
 	async function load() {
 		loading = true;
@@ -69,7 +73,18 @@
 		plan = [...kept.filter((id) => !against.has(id)), move.id];
 	}
 
-	const show = (at, top = false) => goto(reviewLink(houses[at].id), { replace: true, reset: top });
+	async function saveUnitRent(house, unitRent) {
+		const changed = { ...house, unitRent };
+		houses = houses.map((home) => (home.id === house.id ? changed : home));
+		if (demo) return '';
+		try {
+			return (await saveHouse(changed, userId)).warning;
+		} catch (err) {
+			return `This rent didn’t save. ${err.message}`;
+		}
+	}
+
+	const show = (i, top = false) => goto(reviewLink(houses[i].id), { replace: true, reset: top });
 </script>
 
 <svelte:head><title>Optimize my portfolio · RealTalk</title></svelte:head>
@@ -95,17 +110,19 @@
 		>
 			{#snippet action()}<Button href={ADD}>Add a property</Button>{/snippet}
 		</EmptyState>
-	{:else if index >= 0}
+	{:else if !listing}
 		<HouseReview
 			{houses}
 			{index}
 			{moves}
 			{rate}
 			{goal}
-			area={areas[houses[index].id]}
+			{loading}
+			area={areas[houses[index]?.id]}
 			plan={kept}
 			ongoal={(id) => (goal = id)}
 			ontoggle={toggle}
+			onunitrent={saveUnitRent}
 			onpick={show}
 		/>
 	{:else}

@@ -49,6 +49,9 @@ test('a same-named city in another state is not mistaken for the big one', () =>
 	assert.equal(city.label, 'Phoenix, NY');
 	assert.equal(city.center, null);
 	assert.equal(splitByDistance([{ city }], resolveCity('Phoenix, AZ')).near.length, 0);
+	const suburb = resolveCity('Mesa, AZ');
+	assert.equal(suburb.label, 'Mesa, AZ');
+	assert.equal(splitByDistance([{ city: suburb }], resolveCity('Phoenix, AZ')).near.length, 1);
 });
 
 test('a town we have no map point for still matches itself', () => {

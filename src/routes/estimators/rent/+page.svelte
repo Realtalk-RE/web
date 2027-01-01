@@ -100,7 +100,7 @@
 	description="Estimate what a home rents for from its address or ZIP code and its bedrooms."
 />
 
-<main class="rent-page with-estimators">
+<main class="rent-page with-side-tabs">
 	<EstimatorTabs active="rent" />
 	<div class="rent">
 		<header class="rent__head">

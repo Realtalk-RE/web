@@ -22,7 +22,7 @@
 		<b>{question}</b>
 		{#if note}<span>{note}</span>{/if}
 	</span>
-	{#if href.startsWith('mailto:')}
+	{#if href.startsWith('mailto:') || href.startsWith('/')}
 		<a class="help__link" {href}>{label}</a>
 	{:else}
 		<a class="help__link" {href} target="_blank" rel="noopener">{label}</a>
@@ -97,6 +97,9 @@
 	@media (max-width: 30rem) {
 		.help {
 			flex-wrap: wrap;
+		}
+		.help__words {
+			flex-basis: 60%;
 		}
 		.help__link {
 			margin-left: var(--rt-space-7);

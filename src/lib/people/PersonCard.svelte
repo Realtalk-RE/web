@@ -5,6 +5,7 @@
 	import Tag from '#lib/components/Tag/Tag.svelte';
 	import { profilePath } from '#lib/nav.js';
 	import { roleLabel } from '#lib/squad/squad.js';
+	import MessageButton from '#lib/messages/MessageButton.svelte';
 	import FollowButton from './FollowButton.svelte';
 
 	let { person = null, mine = false, loading = false, onfollow } = $props();
@@ -51,6 +52,7 @@
 				<Skeleton kind="block" width="5rem" height="2.5rem" />
 			{:else if !mine}
 				<FollowButton {person} {onfollow} />
+				<MessageButton {person} />
 			{/if}
 		</div>
 	</div>
@@ -110,6 +112,8 @@
 		line-height: var(--rt-body-line);
 	}
 	.person-card__action {
+		display: flex;
+		gap: var(--rt-space-2);
 		margin-top: auto;
 	}
 </style>

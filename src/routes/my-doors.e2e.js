@@ -59,7 +59,7 @@ test('a house typed in by hand keeps the suggested costs and lands in My doors',
 	await page.getByRole('link', { name: 'Edit property' }).click();
 	await page.getByRole('button', { name: 'Delete property' }).click();
 	await page.getByRole('button', { name: 'Delete', exact: true }).click();
-	await expect(page.getByRole('link', { name: 'Add your first property' })).toBeVisible();
+	await expect(page.getByRole('button', { name: /Future property 1/ })).toBeVisible();
 	await expect(row(page, '31 Sample Ln')).toHaveCount(0);
 	expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain('365000');
 });
@@ -122,8 +122,8 @@ for (const width of [390, 1440]) {
 		const start = await edge();
 		const frame = await scroller.boundingBox();
 		expect(start).toBeLessThan(frame.x + frame.width);
-		await scroller.evaluate((el) => (el.scrollLeft = 300));
-		expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(300);
+		await scroller.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+		expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50);
 		expect(await edge()).toBe(start);
 	});
 }
@@ -223,6 +223,10 @@ test('Optimize opens for everyone in the beta, and the consultation form stays c
 	await page.getByRole('button', { name: 'Save and finish later' }).click();
 	await page.getByRole('link', { name: 'Optimize my portfolio' }).click();
 	await expect(page).toHaveURL(/\/portfolio\/optimize$/);
+	await expect(page.getByRole('heading', { name: '31 Sample Ln' })).toBeVisible();
+	await page.getByRole('link', { name: 'All properties' }).first().click();
+	await expect(page).toHaveURL(/\/portfolio\/optimize\?view=all$/);
+	await expect(page.getByRole('heading', { name: 'Your properties' })).toBeVisible();
 	await expect(page.getByRole('main').getByText('31 Sample Ln').first()).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Talk through my plan' })).toHaveCount(0);
 	await page.getByRole('link', { name: 'Back to My doors' }).click();
@@ -292,5 +296,5 @@ test('My doors in the profile still works when the rest of the profile doesn’t
 	await page.route('**/api/v1/portfolio', (route) => route.fulfill({ json: { properties: [] } }));
 	await open(page, '/me/profile?tab=doors');
 	await expect(page.getByText('You can still use My doors.')).toBeVisible({ timeout: HYDRATED_MS });
-	await expect(page.getByRole('link', { name: 'Add your first property' })).toBeVisible();
+	await expect(page.getByRole('button', { name: /Future property 1/ })).toBeVisible();
 });

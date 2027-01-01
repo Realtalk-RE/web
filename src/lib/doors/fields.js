@@ -1,5 +1,6 @@
 import { propertyTypes } from '#lib/properties/types.js';
 import { monthlyCost, usd } from './numbers.js';
+import { ASSET_OPTIONS } from './assets.js';
 import { LOAN_TYPES, amountOf, monthNumber } from './record.js';
 import {
 	REPAIRS_PERCENT,
@@ -26,6 +27,13 @@ export const FIELDS = {
 		hint: 'Your best guess at what it would sell for now',
 		full: true
 	}),
+	use: {
+		label: 'Asset type',
+		kind: 'options',
+		options: ASSET_OPTIONS,
+		hint: 'How you use it. Optimize bases its advice on this',
+		full: true
+	},
 	type: {
 		label: 'Property type',
 		kind: 'options',

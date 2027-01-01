@@ -1,4 +1,5 @@
 import { cardCalculation, dealCardCalculation } from '#lib/vault/dealCard.js';
+import { assetFromCalculator } from './assets.js';
 import { splitPlace } from './places.js';
 import { amountOf, blankDraft, detailsFrom, houseFromProperty, newLoan } from './record.js';
 import { sameHouse } from './importer.js';
@@ -30,6 +31,7 @@ export function draftFromDeal(deal) {
 	const price = n('price');
 	const down = n('down');
 	const draft = { ...blankDraft(), ...placeOf(deal.title), image: deal.image ?? '' };
+	draft.use = assetFromCalculator(deal.calc?.id);
 	draft.paid = text(price);
 	if (price && down !== null && down <= 100) draft.down = text(Math.round((price * down) / 100));
 	draft.rehab = text(n('rehab'));
@@ -68,6 +70,7 @@ export function detailsForDeal(property, deal) {
 	const rate = amountOf(draft.loans[0]?.rate);
 	return detailsFrom({
 		...house,
+		use: draft.use,
 		put: {
 			down: amountOf(draft.down),
 			rehab: amountOf(draft.rehab),

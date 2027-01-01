@@ -12,6 +12,8 @@
 	const DELAY_MS = 20000;
 	const SKIP = /^\/(ask|auth|welcome|billing|membership|start|beta)(\/|$)/;
 
+	let { held = false } = $props();
+
 	const viewport = viewportVariant();
 
 	let open = $state(false);
@@ -84,7 +86,7 @@
 </script>
 
 <EditSheet
-	{open}
+	open={open && !held}
 	title="Pre-order The Sneaky Rental Strategy"
 	variant={viewport.variant}
 	{saving}

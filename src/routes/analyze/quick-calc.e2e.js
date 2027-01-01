@@ -216,7 +216,7 @@ test('no verdict banner shows on a deal that cash flows or one that loses money'
 
 test('tiles show the strategy name alone, before and after a result', async ({ page }) => {
 	await open(page, '/analyze/cash-flow');
-	const tiles = page.locator('.quick__chips .quick__chip');
+	const tiles = page.getByRole('navigation', { name: 'Calculators' }).getByRole('link');
 	await expect(tiles).toHaveCount(9);
 	await expect(page.locator('.quick__chip-value')).toHaveCount(0);
 	await expect(tiles.filter({ hasText: '—' })).toHaveCount(0);
@@ -311,20 +311,23 @@ test('Make it work starts from the price the bar is on', async ({ page }) => {
 	await expect(card.locator('dd s').first()).toHaveText('$500,000');
 });
 
-test('Make it work shows only under a 2% return, and forced equity stays closed until asked', async ({
+test('Make it work turns into Make it better once the deal cash flows, and forced equity stays closed until asked', async ({
 	page
 }) => {
 	await open(page, `${filled}&sqft=1600&addSqft=500`);
-	const button = page.getByRole('button', { name: 'Make it work!' });
+	const work = page.getByRole('button', { name: 'Make it work!' });
+	const better = page.getByRole('button', { name: 'Make it better!' });
 	const returnShown = page.locator('.quick__return b').first();
-	expect(parseFloat(await returnShown.innerText())).toBeGreaterThanOrEqual(2);
-	await expect(button).toHaveCount(0);
+	expect(parseFloat(await returnShown.innerText())).toBeGreaterThan(0);
+	await expect(better).toBeVisible();
+	await expect(work).toHaveCount(0);
 	await expect(page.getByText('Could add about')).toHaveCount(0);
 	await page.getByRole('button', { name: 'See forced equity' }).click();
 	await expect(page.getByText('Could add about')).toBeVisible();
 	await open(page, `${filled.replace('price=100000', 'price=500000')}&addSqft=0`);
-	expect(parseFloat((await returnShown.innerText()).replace('−', '-'))).toBeLessThan(2);
-	await expect(button).toBeVisible();
+	expect(parseFloat((await returnShown.innerText()).replace('−', '-'))).toBeLessThan(0);
+	await expect(work).toBeVisible();
+	await expect(better).toHaveCount(0);
 });
 
 test('The deal receipt opens only from its button', async ({ page }) => {

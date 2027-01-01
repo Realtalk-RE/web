@@ -8,6 +8,7 @@ for (const width of [390, 1440]) {
 		page
 	}) => {
 		await visitAsGuest(page);
+		await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
 		await page.emulateMedia({ colorScheme: 'dark' });
 		await page.setViewportSize({ width, height: 900 });
 		await open(page, '/portfolio');

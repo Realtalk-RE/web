@@ -261,7 +261,7 @@
 		<div class="people__main">
 			<header class="people__head">
 				<h1 class="people__title">
-					People
+					Connect with members
 					{#if view !== NEAR}<PlacePicker inTitle {city} onpick={pickPlace} />{/if}
 				</h1>
 				<p class="people__note">Who runs things, who shows up, and who can help.</p>
