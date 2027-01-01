@@ -833,7 +833,7 @@ Set `CONSULT_WEBHOOK_URL` on Railway to where requests should go, then set `cons
 
 ## Design system changes (Jason's `systems/design`)
 
-The project rules say not to edit the synced copies in `src/lib/components`. These belong in the design system, then `pnpm design:sync`:
+These belong in the design system components in `src/lib/components`:
 
 - **PostCard:**
   - a "Report" item in the More menu for posts that aren't yours (today it's a link under the post, outside the card)

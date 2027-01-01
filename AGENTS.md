@@ -8,7 +8,7 @@ This repository stands on its own. The API lives in `Realtalk-RE/server`.
 
 ## Checks
 
-`pnpm lint` runs every mechanical rule: `sync:check` (the design system and COETMap copies have not drifted from their sources, when those are on this machine), `design:check` (no hand-rolled color, type, spacing, radius, shadow, motion or z-index, no raw form element or hand-built overlay outside `src/lib/components/`), `comments:check` (no comment in any tracked file), prettier and eslint. The hooks in `.claude/hooks/` block the same design and layout cases as they are written. Run `pnpm lint` and `pnpm test` before calling work done.
+`pnpm lint` runs every mechanical rule: `sync:check` (the COETMap copy has not drifted from its source, when that is on this machine), `design:check` (no hand-rolled color, type, spacing, radius, shadow, motion or z-index, no raw form element or hand-built overlay outside `src/lib/components/`), `comments:check` (no comment in any tracked file), prettier and eslint. The hooks in `.claude/hooks/` block the same design and layout cases as they are written. Run `pnpm lint` and `pnpm test` before calling work done.
 
 The design is drawn in the Real Talk design artifact: https://claude.ai/artifact/XnJnskgJrTTBzNMJEZrsYz. Build a screen exactly as it draws it. `src/lib/components/` and `src/lib/styles/*.css` are the only code copy of the design system, so change them here. `vendor/coet-map` is a copy of `~/COET/Libraries/COETMap`: never edit it, change the library and run `pnpm vendor:sync`.
 
@@ -63,7 +63,7 @@ railway config apply
 `railway.json` stays until that file has been applied; Railway stops reading it on 2027-01-01.
 The repo has to build on its own, so nothing in it may point outside this folder:
 
-- **Design system.** The components and styles in `src/lib` are committed files.
+- **Design system.** The components and styles in `src/lib` are committed files. The old `systems/design` folder is retired: nothing copies from it.
 - **Map library.** `scripts/sync-coet-map.js` does the same for `@coet/map`, copying
   `~/COET/Libraries/COETMap` into `vendor/coet-map`. Update with `pnpm vendor:sync`.
 - **No build-time variables.** Every variable in `src/env.js` is read when the server starts,
