@@ -17,7 +17,9 @@ const API = {
 	waitMs: 900000,
 	command: 'cargo',
 	args: ['run', '-p', 'rt-dev', '--', 'mock'],
-	env: hasAppleContainers() ? {} : { PATH: `${path.join(ROOT, 'scripts/practice-bin')}${path.delimiter}${process.env.PATH}` }
+	env: hasAppleContainers()
+		? {}
+		: { PATH: `${path.join(ROOT, 'scripts/practice-bin')}${path.delimiter}${process.env.PATH}` }
 };
 const WEB = {
 	name: 'practice website',
@@ -58,7 +60,10 @@ const portIsTaken = (port) =>
 	});
 
 function launch({ command, args, env, needs, cwd, name }) {
-	if (!existsSync(needs)) throw new Error(`The ${name} needs ${needs}. Clone Realtalk-RE/server next to this repo, as ../server.`);
+	if (!existsSync(needs))
+		throw new Error(
+			`The ${name} needs ${needs}. Clone Realtalk-RE/server next to this repo, as ../server.`
+		);
 	mkdirSync(path.dirname(LOG), { recursive: true });
 	const log = openSync(LOG, 'a');
 	const child = spawn(command, args, {
