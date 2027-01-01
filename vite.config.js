@@ -2,7 +2,7 @@ import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
-const LOCAL_API = 'http://localhost:8080';
+const LOCAL_API = process.env.API_ORIGIN || 'http://localhost:8080';
 const API_EXCEPT_RESEARCH = '^/api/(?!v1/research(/|$))';
 
 export default defineConfig({
