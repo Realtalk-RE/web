@@ -3,14 +3,14 @@
 On computers and tablets (768px and wider) the first tab in the header is **Menu**. Clicking it opens
 a column down the left side, under the header, and the page moves over to make room; clicking Menu
 again (or pressing Escape) closes it. It stays open while you move between pages. The column lists
-Map, Calculators, Deal funnel, Learn, Podcasts/Media and Blog as headings that open to show the specific
+Markets, Calculators, Deal funnel, Learn, Podcasts/Media and Blog as headings that open to show the specific
 features under each, then a **More** group (Today's rates, Free guides, Ask David, Mentorship,
 People, What did you pay?, Manager reviews, How we check, RealTalk Plus, Send feedback), then a link
 to the whole site map. Feed is left out on purpose. Deal funnel holds the Deal
 pipeline with its five stages (Watchlist, Analyze, Offer, Escrow, Post closing, each linking to its
 stage on `/deals#<stage>`), My doors, Support services and Wishlist. The tab for the page you are on starts open; the rest start closed.
 
-The tabs give the broad sections; the menu gives the specific places inside them. For example, Map
+The tabs give the broad sections; the menu gives the specific places inside them. For example, Markets
 opens to Markets, Compare cities on the map, Discover markets, Compare markets and RealTalk
 Recommends.
 
@@ -48,12 +48,14 @@ the one address (`?add=choose`, `?add=new`, `?import=file`, `?edit=`, `?expenses
 (`/portfolio/optimize`) is open to everyone during the beta. It opens on the house cards, and `?view=all` is the property list. Talk to a professional
 (`/portfolio/consult`) is built and switched off. Squad invite counts now show on the Deal funnel tab.
 
-The Map tab works the same way. Four pages share a row of tabs (`src/lib/MapTabs.svelte`, list
+The Markets tab works the same way. Four pages share a row of tabs (`src/lib/MapTabs.svelte`, list
 `MAP_TABS` in `src/lib/nav.js`): Map (`/map`), Markets (`/map/markets`), Compare
 (`/map/markets/compare`) and RealTalk Recommends (`/map/markets/recommended`). Markets is the full
 market research page (`src/lib/learn/markets/MarketResearch.svelte`): the globe and the two-minute
 quiz, city and zip search, our picks, and the primary, secondary and tertiary markets with their
-scores, sort and Compare. It replaces the Research markets pop-up that used to float over the map.
+scores, sort and Compare. Searching a city or zip (`?at=<market id>`, plus `&zip=`) moves the map to its
+primary market, draws lines to the secondary and tertiary markets around it and lists them by distance
+(`src/lib/learn/markets/groups.js`). Secondary and tertiary cards sit under their primary market. It replaces the Research markets pop-up that used to float over the map.
 Old `/map#research`, `/learn/markets` and `/map/markets/find` links open it.
 
 ## Deal pipeline steps

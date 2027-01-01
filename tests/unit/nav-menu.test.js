@@ -136,3 +136,8 @@ test('the menu selects the one link that best matches the address', () => {
 	assert.equal(selected('/map'), '/map');
 	assert.equal(selected('/'), '');
 });
+
+test('the top menu calls the map section Markets and opens on it', () => {
+	const section = SECTIONS.find(({ id }) => id === 'map');
+	assert.deepEqual([section.label, section.href], ['Markets', '/map/markets']);
+});

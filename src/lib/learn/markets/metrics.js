@@ -521,15 +521,15 @@ export function rentOutlook(metrics = {}) {
 
 export const TIERS = {
 	primary: {
-		label: 'Major metro',
-		plural: 'Major metros',
+		label: 'Primary market',
+		plural: 'Primary markets',
 		people: '500,000 people or more',
 		note: 'Deep job markets and the most competition from other buyers.'
 	},
 	secondary: {
 		label: 'Secondary market',
 		plural: 'Secondary markets',
-		people: '100,000 to 500,000 people, near a major metro',
+		people: '100,000 to 500,000 people, near a primary market',
 		note: 'Often better prices with real job growth.'
 	},
 	tertiary: {
