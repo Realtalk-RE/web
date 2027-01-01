@@ -6,7 +6,14 @@
 	import { CARD_STAT_LABELS, TIERS, cardStats } from './metrics.js';
 	import { placeName } from './data.js';
 
-	let { market = {}, near = '', nearby = 0, loading = false } = $props();
+	let {
+		market = {},
+		near = '',
+		nearby = 0,
+		around = '',
+		aroundHref = '',
+		loading = false
+	} = $props();
 
 	const stats = $derived(
 		loading
@@ -60,7 +67,9 @@
 		{/if}
 		{#if loading && nearby}
 			<p class="mc__meta"><Skeleton width="10rem" /></p>
-		{:else if nearbyLabel}<p class="mc__meta">{nearbyLabel}</p>{/if}
+		{:else if around}<p class="mc__meta">
+				<a class="mc__around" href={aroundHref} data-sveltekit-reset="false">{around}</a>
+			</p>{:else if nearbyLabel}<p class="mc__meta">{nearbyLabel}</p>{/if}
 	</div>
 </Card>
 
@@ -95,6 +104,13 @@
 		font-size: var(--rt-meta-size);
 		line-height: var(--rt-meta-line);
 		color: var(--rt-ink-2);
+	}
+	.mc__around {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		font-weight: var(--rt-weight-semibold);
+		color: var(--rt-blue-text);
 	}
 	.mc__stats {
 		margin: 0;

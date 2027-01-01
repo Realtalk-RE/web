@@ -605,7 +605,7 @@ test('Market research walks from a metro to a secondary market and a neighborhoo
 	await expect(page).toHaveURL(/\/map\/markets$/);
 	await expect(page.getByRole('meter', { name: 'Big City, ZZ cash flow score' })).toBeVisible();
 	await expect(page.getByRole('meter', { name: 'Big City, ZZ growth score' })).toBeVisible();
-	await expect(page.getByText('1 smaller market nearby')).toBeVisible();
+	await expect(page.getByRole('link', { name: '1 secondary market around it' })).toBeVisible();
 
 	await page.getByRole('link', { name: 'Big City, ZZ' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Big City, ZZ' })).toBeVisible();
