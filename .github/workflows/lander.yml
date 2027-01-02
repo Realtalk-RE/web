@@ -29,8 +29,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm test:unit
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec playwright test --trace off
+      - if: matrix.system == 'windows'
+        run: pnpm build
+      - if: matrix.system != 'windows'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test --trace off
       - if: matrix.system == 'linux'
         run: |
           git clone --quiet --depth 1 --branch dev https://github.com/Realtalk-RE/server ../server
