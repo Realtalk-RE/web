@@ -608,9 +608,7 @@ test('Market research walks from a metro to a secondary market and a neighborhoo
 	await expect(page.getByRole('link', { name: '1 secondary market around it' })).toBeVisible();
 
 	await page.getByRole('link', { name: 'Big City, ZZ' }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Big City, ZZ' })).toBeVisible({
-		timeout: 20000
-	});
+	await expect(page.getByRole('heading', { level: 1, name: 'Big City, ZZ' })).toBeVisible();
 	await expect(
 		page.getByText(
 			'Rents are up 3.2% over the last year, and expected to rise 2.1% in the next 12 months.'
