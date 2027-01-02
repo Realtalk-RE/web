@@ -1,0 +1,53 @@
+name: lander
+on:
+  push:
+    branches: ['lander/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    name: test (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: linux, os: ubuntu-latest }
+          - { system: macos, os: macos-latest }
+          - { system: windows, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.24.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test:unit
+      - if: matrix.system == 'windows'
+        run: pnpm build
+      - if: matrix.system != 'windows'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test --trace off
+      - if: matrix.system == 'linux'
+        run: |
+          git clone --quiet --depth 1 --branch dev https://github.com/Realtalk-RE/server ../server
+          pnpm pages:check
+
+  cleanup:
+    name: delete the test branch
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}

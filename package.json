@@ -8,10 +8,9 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
-		"design:sync": "node scripts/sync-design.js",
 		"vendor:sync": "node scripts/sync-coet-map.js",
-		"sync": "node scripts/sync-design.js && node scripts/sync-coet-map.js",
-		"sync:check": "node scripts/sync-design.js --check && node scripts/sync-coet-map.js --check",
+		"sync": "node scripts/sync-coet-map.js",
+		"sync:check": "node scripts/sync-coet-map.js --check",
 		"predev": "pnpm sync",
 		"dev": "vite dev",
 		"prebuild": "pnpm sync",

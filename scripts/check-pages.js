@@ -2,6 +2,7 @@
 import { chromium } from '@playwright/test';
 import { CLEAN, PLANTED, pageFaults } from './page-faults.js';
 import { SITE, openPracticeSite } from './practice-site.js';
+import { stubSignIn } from '../tests/support/visitor.js';
 
 const SIZES = [
 	{ width: 390, height: 844 },
@@ -155,6 +156,7 @@ async function visit(browser, path, size, visitor) {
 		route.continue({ headers: { ...route.request().headers(), 'x-forwarded-for': visitor } })
 	);
 	const page = await context.newPage();
+	await stubSignIn(page, 'user_test');
 	const crashes = [];
 	let limited = false;
 	page.on('pageerror', (error) => crashes.push(String(error.message).split('\n')[0].slice(0, 160)));

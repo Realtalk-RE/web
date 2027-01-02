@@ -3,7 +3,7 @@ const ANY_API = '**/api/v1/**';
 const randomAddress = () =>
 	`10.${Array.from({ length: 3 }, () => Math.floor(Math.random() * 256)).join('.')}`;
 
-function stubSignIn(page, userId) {
+export function stubSignIn(page, userId) {
 	return page.addInitScript((id) => {
 		const user = id ? { id } : null;
 		const session = user && {

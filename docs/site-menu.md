@@ -23,8 +23,7 @@ everyone, whatever their device is set to, and remembers the choice in the brows
 **Site map** (`/site-map`) is a link to the right of the search bar, not a tab. It opens a page that
 shows the same lists all at once, one column per tab, with the pages that fit no tab along the
 bottom. The spot beside the search bar is a `searchEnd` slot added to the header component
-(`src/lib/components/Masthead/Masthead.svelte`); that change also has to be made in
-`systems/design` or the next `pnpm design:sync` will undo it.
+(`src/lib/components/Masthead/Masthead.svelte`).
 
 Code: the lists are `MENU` and `MENU_EXTRAS` in `src/lib/nav.js`. The column is
 `src/lib/SiteMenu.svelte`, placed by `src/lib/RailHost.svelte`; whether it is open lives in
