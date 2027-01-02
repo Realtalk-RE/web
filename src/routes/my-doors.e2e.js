@@ -122,8 +122,9 @@ for (const width of [390, 1440]) {
 		const start = await edge();
 		const frame = await scroller.boundingBox();
 		expect(start).toBeLessThan(frame.x + frame.width);
-		await scroller.evaluate((el) => (el.scrollLeft = el.scrollWidth));
-		expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50);
+		const scrolled = () =>
+			scroller.evaluate((el) => ((el.scrollLeft = el.scrollWidth), el.scrollLeft));
+		await expect.poll(scrolled).toBeGreaterThan(50);
 		expect(await edge()).toBe(start);
 	});
 }
